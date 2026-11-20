@@ -78,12 +78,13 @@ int main(int argc, char** argv) {
   double w = argc > 1 ? atof(argv[1]) : 5; int top = argc > 2 ? atoi(argv[2]) : 16;
   unsigned long i0, t0, i1, t1, f0, c0, f1, c1; unsigned long ci0[2], ca0[2], ci1[2], ca1[2]; cores(ci0, ca0); counts(&f0, &c0); cpu(&i0, &t0); double s0 = now(); int na = snap(a); double s1 = now();
   // the window itself, sampled: core 1 online or not, and core 0's clock (a reading costs two small sysfs reads)
-  unsigned samples = 0, online1 = 0; unsigned long fsum = 0; unsigned fq[8] = {0}; static const unsigned long fb[8] = { 384000, 648000, 864000, 1026000, 1188000, 1512000, 1728000, ~0ul };
+  // fsum 64 bits: kHz summed every 20 ms passes 2^32 in a minute (the review of 2026-11-20); a failed read is not a 0 MHz sample
+  unsigned samples = 0, online1 = 0, fread_ = 0; unsigned long long fsum = 0; unsigned fq[8] = {0}; static const unsigned long fb[8] = { 384000, 648000, 864000, 1026000, 1188000, 1512000, 1728000, ~0ul };
   while (now() - s1 < w) {
     char l[64] = ""; FILE* o = fopen("/sys/devices/system/cpu/online", "r"); if (o) { if (!fgets(l, sizeof l, o)) l[0] = 0; fclose(o); }
     if (strchr(l, '1')) online1++;
     unsigned long f = 0; FILE* q = fopen("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq", "r"); if (q) { if (fscanf(q, "%lu", &f) != 1) f = 0; fclose(q); }
-    fsum += f; for (int i = 0; i < 8; i++) if (f <= fb[i]) { fq[i]++; break; }
+    if (f) { fsum += f; fread_++; for (int i = 0; i < 8; i++) if (f <= fb[i]) { fq[i]++; break; } }
     samples++; usleep(20000);
   }
   double e0 = now(); int nb = snap(b); double e1 = now(); cpu(&i1, &t1);
@@ -105,7 +106,7 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 10; k++) { int best = -1; for (int j = 0; j < nb; j++) { int used = 0; for (int q = 0; q < no; q++) used |= ord[q] == j; if (!used && (best < 0 || b[j].vcs > b[best].vcs)) best = j; } if (best < 0 || !b[best].vcs) break; ord[no++] = best; }
     for (int q = 0; q < no; q++) printf("wakes %.0f/s preempted %.0f/s cpu %.1f%% tid %d pid %d %s\n", b[ord[q]].vcs / win, b[ord[q]].ivcs / win, 100.0 * b[ord[q]].t / hz / win, b[ord[q]].tid, b[ord[q]].pid, b[ord[q]].name); }
   printf("window: core 1 online in %u of %u samples (%.0f%%), core 0's clock %.0f MHz on average; MHz <=384 %u, <=648 %u, <=864 %u, <=1026 %u, <=1188 %u, <=1512 %u, <=1728 %u, more %u\n",
-         online1, samples, samples ? 100.0 * online1 / samples : 0, samples ? fsum / 1000.0 / samples : 0, fq[0], fq[1], fq[2], fq[3], fq[4], fq[5], fq[6], fq[7]);
+         online1, samples, samples ? 100.0 * online1 / samples : 0, fread_ ? fsum / 1000.0 / fread_ : 0, fq[0], fq[1], fq[2], fq[3], fq[4], fq[5], fq[6], fq[7]);
   printf("device: busy %.0f%% of 200%%, the window %.2f s, the readings %.0f and %.0f ms\n", t1 > t0 ? 200.0 * ((t1 - t0) - (i1 - i0)) / (t1 - t0) : 0, win, (s1 - s0) * 1e3, (e1 - e0) * 1e3);
   static const char* names[7] = { "user", "nice", "system", "idle", "iowait", "irq", "softirq" };
   printf("device:");

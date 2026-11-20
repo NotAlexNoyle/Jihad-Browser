@@ -26,12 +26,19 @@ def uses_keys(id_):
     g = G.get(id_, {}); return g.get("input") == "keys" or any(a[0] == "key" for a in g.get("seq", []))
 
 
+def usable(m):
+    # a minute fit to be a bar: played (it reacted in every window), its picture there at the end, its player the same one
+    # throughout, no fault: a failed software minute's rate of 0 would otherwise make the bar 0 (the review of 2026-11-20)
+    return bool(m and m.get("windows") and m.get("reacted", 0) >= m["windows"] and m.get("colours", 0) >= 8
+                and m.get("same_player", True) and not m.get("faults") and m.get("card", True))
+
+
 def bar_of(id_, st, sf):
     # which minute the game is held to: the stock browser's where it played the game, else the software path's, else none;
-    # a game played with keys: the software path's (above)
-    if uses_keys(id_): return ("software path", sf) if sf and sf.get("windows") else ("authored", None)
+    # a game played with keys: the software path's only (above): without a usable one its rate is not judged (verdict says so)
+    if uses_keys(id_): return ("software path", sf) if usable(sf) else ("none", None)
     if st and st.get("windows") and st.get("reacted") and st.get("colours", 0) >= 8: return "stock", st
-    if sf and sf.get("windows"): return "software path", sf
+    if usable(sf): return "software path", sf
     return "authored", None
 
 
@@ -48,13 +55,15 @@ def verdict(id_, r, st, sf=None, rh=None):
             if not rh["same_player"]: why.append("hardware-keyboard minute: plugin-container changed or gone")
             if not rh.get("card", True): why.append("hardware-keyboard minute: the card closed")
             if rh.get("colours", 99) < 8: why.append("hardware-keyboard minute: blank at the end")
+            if rh.get("ref", -1) < 0 or rh["ref"] >= 8: why.append("hardware-keyboard minute: first screen %.1f off its reference" % rh.get("ref", -1))
+        if not usable(sf): why.append("the software path's minute %s" % ("not run" if not sf else "not usable (it must react in every window, healthy)"))
         rr = dict(r); rr.update({k: rh[k] for k in ("content", "p90")} if rh else {"content": 0.0, "p90": 10 ** 6})
         r = rr
     if r["ref"] < 0 or r["ref"] >= 8: why.append("first screen %.1f off its reference" % r["ref"])
     if r["windows"] == 0 or r["reacted"] < r["windows"]: why.append("reacted in %d of %d windows" % (r["reacted"], r["windows"]))
-    _, b = bar_of(id_, st, sf)
+    kind, b = bar_of(id_, st, sf)
     bar = 0.9 * min(fps, b["content"]) if b else 0.9 * fps
-    if r["content"] < bar: why.append("content %.1f/s under the bar %.1f" % (r["content"], bar))
+    if kind != "none" and r["content"] < bar: why.append("content %.1f/s under the bar %.1f" % (r["content"], bar))
     p90_ok = r["p90"] <= 2 * 1000.0 / fps or (b and b.get("p90") and r["p90"] <= 1.1 * b["p90"])
     if not p90_ok: why.append("spacing p90 %d ms" % r["p90"])
     if r.get("colours", 99) < 8: why.append("blank at the end")

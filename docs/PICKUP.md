@@ -130,7 +130,10 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
 
 **Next, in order.**
 1. Flash: T-576 (the games round on 0126, `docs/rounds/t576-games-2026-11-19/`, ran from 2026-11-20 01:40: read
-   `report.md`, then the four low-reacting games, soak scripts, QWOP's growth), T-578 (H.264 drops: the CPU group is
+   `report.md`; then R1's stress on 0126, `headroom-stress.sh` against `docs/rounds/headroom-2026-11-08`, and two busy
+   movies in two shells: if the system is starved the player's group goes back to opt-in (the Codex review's caution,
+   `docs/rounds/review-2026-11-20/README.md`); `game-round.py`'s player by its parent and its pins restored (review 1-2,
+   left while the round ran the tool); then the four low-reacting games, soak scripts, QWOP's growth), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA
    scoreboard is done, `docs/rounds/tablet-ua-2026-11-19/README.md`: the same pages as before, no site serves a tablet

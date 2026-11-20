@@ -1191,10 +1191,18 @@ fl_launch_from() { # OTHER_APP_ID URL
 # app, and brought back from the card view
 # A new card of this shell on URL (after card-close: `launch` only sends a URL to the page the card had, gone with it),
 # its load done and a frame painted
+# The old card must be gone (card-close's) and a card process there after the load: a reopening that reached the
+# old card would measure nothing new (the review of 2026-11-20).
 fl_card_open() { # URL [SECS]
+  local old i=0
+  old=$(fl_app_pids "$FL_ID")
+  while [ -n "$old" ] && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); old=$(fl_app_pids "$FL_ID"); done
+  [ -z "$old" ] || { echo "  card-open: the old card (process $old) still there"; return 1; }
   fl_mark
   luna-send -n 1 palm://com.palm.applicationManager/launch '{"id":"'"$FL_ID"'","params":{"target":"'"$1"'"}}' >/dev/null 2>&1
   fl_wait_load ${2:-40} >/dev/null || { echo "  card-open: no load done for $1 in ${2:-40} s"; return 1; }
+  [ -n "$(fl_app_pids "$FL_ID")" ] || { echo "  card-open: loaded, but no card process of $FL_ID"; return 1; }
+  echo "  card-open: a new card (process $(fl_app_pids "$FL_ID" | tr '\n' ' '))"
   FL_HDR=0; fl_wait_painted 20 >/dev/null
 }
 fl_card_close() { local pid n=0; for pid in $(fl_app_pids "$FL_ID"); do luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1; n=$((n+1)); done; fl_cs > /tmp/fl-closed-at; echo "  the card closed ($n process(es))"; }

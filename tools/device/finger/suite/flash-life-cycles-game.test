@@ -1,6 +1,7 @@
 # Twenty cycles of a movie's life on a corpus game (Bloxorz) (cavekit-flash.md R10, T-580): navigated away (about:blank), back, reloaded,
-# the card closed and the page opened in a new one; after each, at most one plugin-container of this shell and none
-# stopped. The daemon's resident memory is marked after the first cycle and read after the last (10 MB at most more);
+# the card closed and the page opened in a new one (`card-open`: the old card gone first); after each new card, at most
+# one plugin-container of this shell, none
+# stopped, and a live one (its CPU time moving over 3 s: Flash really playing, the review of 2026-11-20). The daemon's resident memory is marked after the first cycle and read after the last (10 MB at most more);
 # the last card closed, the player must be gone 35 s on (the engine keeps it 30 s after its last movie): no orphan.
 id: flash-life-cycles-game
 section: Flash
@@ -9,6 +10,7 @@ shells: enyo mochi mojo
 page: http://192.168.1.245:8097/title/bloxorz
 kit: cavekit-flash.md R10
 wait rect m 40
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -18,6 +20,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 rss-mark
 launch about:blank
 chrome back
@@ -28,6 +31,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -37,6 +41,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -46,6 +51,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -55,6 +61,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -64,6 +71,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -73,6 +81,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -82,6 +91,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -91,6 +101,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -100,6 +111,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -109,6 +121,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -118,6 +131,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -127,6 +141,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -136,6 +151,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -145,6 +161,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -154,6 +171,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -163,6 +181,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -172,6 +191,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -181,6 +201,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 launch about:blank
 chrome back
 wait rect m 30
@@ -190,6 +211,7 @@ card-close
 card-open http://192.168.1.245:8097/title/bloxorz 60
 wait rect m 40
 expect plugins 1
+expect plugin 3 alive
 expect rss-within 10240
 card-close
 wait quiet 'FATAL SIGNAL' 36

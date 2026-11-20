@@ -26,6 +26,9 @@ CLIPS = [("gen-spark-240.flv", "spark", 240, 24), ("gen-spark-360.flv", "spark",
          ("zelda-spark.flv", "spark", 120, 12), ("sheep-spark.flv", "spark", 480, 25), ("bbb-h264-360.mp4", "h264 (mp4)", 360, 30)]
 
 
+CG = os.environ.get("JIHAD_PLAYER_CGROUP", "")
+
+
 def script(clip, app, top, secs):
     R = "40,%d,440,%d" % (top + 40, top + 340)
     g = os.environ.get("JIHAD_PLAYER_CGROUP", "")
@@ -51,6 +54,8 @@ close_all; rm -f /tmp/fl-x /tmp/fl-rate
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("browser", choices=list(APPS)); ap.add_argument("dir"); ap.add_argument("--only", default=""); ap.add_argument("--label", default=""); o = ap.parse_args()
+    if CG and o.browser == "stock": ap.error("JIHAD_PLAYER_CGROUP is for a shell's player (the stock browser's runs in its own process)")
+    if CG and (CG in ("0", "none") or ".." in CG): ap.error("JIHAD_PLAYER_CGROUP here names a group under /dev/cpuacct (e.g. UX/APP, REST/DAEMONS)")
     app, top = APPS[o.browser]; os.makedirs(o.dir, exist_ok=True); only = set(x for x in o.only.split(",") if x); tmp = tempfile.mkdtemp()
     label = o.label or o.browser; out_json = os.path.join(o.dir, label + "-video.json"); res = json.load(open(out_json)) if os.path.exists(out_json) else {}
     for clip, codec, rows, fps in CLIPS:
@@ -63,6 +68,12 @@ def main():
         m = re.search(r"FIRST (\d+)", out); r["first_s"] = int(m.group(1)) if m else -1
         m = re.search(r"CGROUP (.*)", out)
         if m: r["cgroup"] = m.group(1).strip()
+        if CG:
+            # the trial counts only if this shell's player was found and every thread of it reads the group asked for
+            # (the review of 2026-11-20: a missing group or a partial move still measured)
+            g = re.findall(r"\d+ 1:cpuacct,cpu:/(\S+)", r.get("cgroup", "")); pid = (r.get("cgroup", "").split() or [""])[0]
+            r["cgroup_asked"] = CG; r["cgroup_ok"] = bool(pid.isdigit() and g and all(x == CG for x in g))
+            if not r["cgroup_ok"]: print("CGROUP FAIL: asked %s, read [%s]: this trial does not count" % (CG, r.get("cgroup", "")), flush=True)
         m = re.search(r"DRAWN .*colours (\d+)", out); r["colours"] = int(m.group(1)) if m else 0
         m = re.search(r"RATE .*changes \d+ \(([\d.]+)/s\), reads \d+, distinct (\d+)(?:, spacing median (\d+) p90 (\d+) max (\d+) ms)?", out)
         r["content"] = float(m.group(1)) if m else 0.0

@@ -1,4 +1,4 @@
-# PICKUP — Jihad Browser, current state (2026-08-10 body, deltas 2026-08-15 … 2026-11-19 below)
+# PICKUP — Jihad Browser, current state (2026-08-10 body, deltas 2026-08-15 … 2026-11-20 below)
 
 **Read this file first. It is the only current handoff.** Everything else in `docs/` is
 reference material for a specific subsystem, not a status document.
@@ -94,12 +94,12 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 - **The end goal stands** (2026-11-13): better than the stock browser AND Atlas in speed AND memory. Scoreboard
   2026-11-12: ahead of Atlas on both; ahead of stock on speed, behind on memory by 1.3-2.7x (T-652's target, later).
 
-## HANDOFF 2026-11-19 — START HERE
+## HANDOFF 2026-11-20 — START HERE
 
 The start prompt is `.cavekit/handoff-2026-11-19/next-agent-prompt.md` (local, not in git). This section is the state
 it points to; the dated sections below it are the record, newest first.
 
-**Repository.** `main` at the T-576 commit after `b3f9851d`; 45+ commits from `c27cc32a` on are unpushed and the
+**Repository.** `main` at the T-576 games-round commit after `d22fbe1f`; 45+ commits from `c27cc32a` on are unpushed and the
 owner's to push (Gitea only: `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror and has no push
 URL). **Engine:** `third_party/uxp` on branch `jihad/uxp-RB_20261027` at `19c515ad76`, patch queue 0001-0126, and
 `build/engine/patch-queue.sh --check` reproduces it exactly. The gitlink bump (`fac2b0f814` → `19c515ad76`) is in the
@@ -110,9 +110,10 @@ working tree, uncommitted: it is the owner's.
 the find commit (`make-device-bundle.sh`, then `push-engine-update.sh --daemon-only enyo mochi mojo`); the PDK
 adapters carry `findInPage(text, backwards)`. The three cards carry the find files pushed by `push-card-js.sh`: the
 installed .ipks are older. A package rebuild (`build/webos-oe/build-all-device.sh`) is what puts it all in packages.
-No fixture is up, no emulated keyboard is attached, and the USB alert is closed. (If a session stopped while the
-T-576 games round ran (`docs/rounds/t576-games-2026-11-19/run.sh`, from 2026-11-20 01:40): the emulated keyboard may still stand, or Enyo's hand
-daemon: `suite/fixtures/kernel-kbd.sh down enyo`, `daemon-stop.sh enyo`, then `device-check.sh`.)
+No fixture is up, no emulated keyboard is attached, no card of ours is open, and the USB alert is closed. (A round
+stopped part way leaves its card and player up: close the card (`applicationManager/close` by its processId) and
+check that no `plugin-container` is left; one stopped in `run.sh`'s first passes may leave the emulated keyboard or
+Enyo's hand daemon: `suite/fixtures/kernel-kbd.sh down enyo`, `daemon-stop.sh enyo`, then `device-check.sh`.)
 
 **The kits** (counted 2026-11-19, `context/kits/cavekit-overview.md`). Complete: 16 of 38, among them site data and
 saved logins, find on page, finger testing, input bridging, and the Enyo and Mochi shells (Mojo's has two partial). Open:
@@ -129,11 +130,15 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
   T-629, T-652, T-656, T-673, and any PGO retrain.
 
 **Next, in order.**
-1. Flash: T-576 (the games round on 0126, `docs/rounds/t576-games-2026-11-19/`, ran from 2026-11-20 01:40: read
-   `report.md`; then R1's stress on 0126, `headroom-stress.sh` against `docs/rounds/headroom-2026-11-08`, and two busy
-   movies in two shells: if the system is starved the player's group goes back to opt-in (the Codex review's caution,
-   `docs/rounds/review-2026-11-20/README.md`); `game-round.py`'s player by its parent and its pins restored (review 1-2,
-   left while the round ran the tool); then the four low-reacting games, soak scripts, QWOP's growth), T-578 (H.264 drops: the CPU group is
+1. Flash: T-576 (the games round on 0126, `docs/rounds/t576-games-2026-11-19/README.md`: Enyo and Mochi whole, Mojo's
+   system-keyboard pass stopped at 9 of 37 when Claude Code ended the host shell for the host's memory: its other 28
+   games are `game-round.py mojo docs/rounds/t576-games-2026-11-19 --only <the 28>` (the json is merged), then
+   `game-report.py` again; ask the owner first if the stop was the memory reaper's: it says to restart only when asked.
+   Then R1's stress on 0126, `headroom-stress.sh` against `docs/rounds/headroom-2026-11-08`, and two busy movies in two
+   shells: if the system is starved the player's group goes back to opt-in (the Codex review's caution,
+   `docs/rounds/review-2026-11-20/README.md`); the scripts of Age of War (never reaches play), Motherload (its splash),
+   Alien Hominid (dies in the minute), Wonderputt; soak scripts, QWOP's growth; the vector-heavy games' rate against the
+   stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA
    scoreboard is done, `docs/rounds/tablet-ua-2026-11-19/README.md`: the same pages as before, no site serves a tablet
@@ -173,6 +178,25 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
   - stay in `~/eclipse-workspace`;
   - new subagents use model "fable".
 - **Logging:** never log what a person types (F-163): not keys, not a search's text.
+
+## 2026-11-20 — T-576: the games round on engine 0126 (Mojo's last pass cut short); game-round.py's review fixes
+
+- **The round** (`docs/rounds/t576-games-2026-11-19/README.md`, `report.md`): the software path, the 16 keys games on
+  the hardware keyboard in three shells, every game on the system keyboard in Enyo and Mochi, Mojo 9 of 37. Enyo 10
+  pass, 20 fail, 7 limit; Mochi 13/17/7 (5/25/7 each on 2026-11-16); no faults. The keys games pass on the hardware
+  keyboard (1.2-1.3 times their system-keyboard minute). The other games' rates read as on 2026-11-16: the new passes
+  are R6's rule and the software-path bar, not a faster player. The gap that stands: the vector-heavy games against
+  the stock browser (Raft Wars 7.2 against 25.0, Ragdoll Cannon 2, Paper Airplane, Indestructo Copter), the software
+  path slower still in each.
+- **Scripts, not the browser** (frames looked at): Age of War's minute ends on its instructions page in both rounds,
+  Motherload's software-path minute never left the XGen splash, Alien Hominid dies within the minute ("PLAY AGAIN?").
+- **`game-round.py`** (the Codex review's 1 and 2): the player is this shell's (`myplayers`: a plugin-container whose
+  parent's command line holds `/<app id>/deviceroot/hl`); another shell's is named (`OTHERPLAYER`, `other_player` in
+  the json), not killed. `JIHAD_ISOLATE` and `JIHAD_PIN` save every thread's mask first (`pin get PID`, new in
+  `pin.c`) and put each back on the script's exit, the daemon's too.
+- **Trap: Claude Code ends a background shell when the host runs low on memory** while the session waits (12:53: the
+  round's host shell, not the device's work; the host had 2.8 GB free with other programs' 20 GB). The device is left
+  mid-game: the card and its player up. Its note says to start the stopped command again only when the owner asks.
 
 ## 2026-11-19 (night) — T-576: the player's share of a core was webOS's CPU groups (engine 0126); the system keyboard's cost (READ FIRST)
 

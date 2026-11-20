@@ -50,6 +50,9 @@ def body(t, g, app, top, seconds, ref, steps=False, winshots=False):
     pt = lambda f: "%d %d" % (round(f[0] * w), top + round(f[1] * h))
     s = [f"""
 close_all() {{ for pid in $(luna-send -n 1 palm://com.palm.applicationManager/running '{{}}' 2>/dev/null | tr ',' '\\n' | grep -A1 '"{app}"' | grep processid | sed 's/.*"processid": *"\\([^"]*\\)".*/\\1/'); do luna-send -n 1 palm://com.palm.applicationManager/close '{{"processId":"'"$pid"'"}}' >/dev/null 2>&1; done; }}
+# this shell's players: a plugin-container whose parent is this shell's daemon (the job's, or one started by hand); another
+# shell's (one lingers 30 s after its last movie) is not this game's and is not touched (the Codex review, 2026-11-20)
+myplayers() {{ for p in $(pgrep -f plugin-container); do pp=$(sed 's/.*) //' /proc/$p/stat 2>/dev/null | cut -d' ' -f2); case "$(tr '\\0' ' ' < /proc/$pp/cmdline 2>/dev/null)" in *'/{app}/deviceroot/hl'*) echo $p;; esac; done; }}
 shot() {{ luna-send -n 1 palm://com.palm.systemmanager/takeScreenShot '{{"file":"/tmp/fl-'$1'.png"}}' >/dev/null 2>&1; usleep 700000; }}
 J=$(echo {app} | sed 's/net.riverstonerelay.jihad-browser/jihad/'); V=enyo; case {app} in *mochi) V=mochi;; *mojo) V=mojo;; esac
 # the faults from this game on: the job daemon's daemon.log and a hand-started daemon's daemon-gpu.log; 'FAULT' is the plugin child's
@@ -60,8 +63,10 @@ D=/var/palm/jihad/$V; B0=$(wc -c < $D/daemon.log 2>/dev/null); G0=$(wc -c < $D/d
 since() {{ [ -f $1 ] || return 0; E=$(wc -c < $1); if [ "$E" -lt "${{2:-0}}" ]; then if [ -n "$3" ] && [ -f $3 ]; then O=$(wc -c < $3); [ "$O" -gt "$2" ] && tail -c $((O - $2)) $3; fi; cat $1; elif [ "$E" -gt "${{2:-0}}" ]; then tail -c $((E - ${{2:-0}})) $1; fi; }}
 newlog() {{ since $D/daemon.log "${{B0:-0}}" $D/daemon.log.old; since $D/daemon-gpu.log "${{G0:-0}}"; }}
 close_all; usleep 500000
-# a player left from an earlier game would be read as this game's, and it takes the CPU: named and stopped
-for p in $(pgrep -f plugin-container); do echo "STALE $p"; kill -9 $p 2>/dev/null; done
+# a player of this shell's left from an earlier game would be read as this game's, and it takes the CPU: named and stopped;
+# another shell's is named only
+for p in $(myplayers); do echo "STALE $p"; kill -9 $p 2>/dev/null; done
+usleep 300000; for p in $(pgrep -f plugin-container); do echo "OTHERPLAYER $p"; done
 luna-send -n 1 palm://com.palm.applicationManager/launch '{{"id":"{app}","params":{{"target":"http://{HOST}/title/{t['id']}{QUERY}"}}}}' >/dev/null
 sleep {load}
 """]
@@ -82,20 +87,25 @@ sleep {load}
     # the stock browser has no lock: a double tap zooms its page, and the round would read a zoomed page
     if needs_lock and not locked and "stockbench" not in app and not os.environ.get("JIHAD_NO_LOCK"):   # the switch: an experiment (the game with no keyboard up, as the stock browser has it)
         s.append(f"/tmp/finger dtap {pt(g.get('lock_at', [0.5, 0.5]))}; sleep 6\n")
-    s.append("""PID=$(pgrep -n -f plugin-container); echo "PLUGIN0 $PID"\n""")
+    s.append("""PID=$(myplayers | tail -1); echo "PLUGIN0 $PID"\n""")
     if os.environ.get("JIHAD_PLAYER_NICE"): s.append("for t in /proc/$PID/task/*; do renice %d ${t##*/} >/dev/null 2>&1 || renice %d -p ${t##*/} >/dev/null; done; echo RENICED $(cut -d' ' -f19 /proc/$PID/stat)\n" % ((int(os.environ["JIHAD_PLAYER_NICE"]),) * 2))   # an experiment
     # an experiment (T-576, 2026-11-19): the player's threads into another cpu cgroup of webOS's (cpushareholder: the stock
     # browserserver job and its in-process player are in UX/APP, our daemons and their players in REST/DAEMONS by default)
     if os.environ.get("JIHAD_PLAYER_CGROUP"): s.append("for t in /proc/$PID/task/*; do echo ${t##*/} > /dev/cpuacct/%s/tasks; done; echo \"CGROUP $(grep cpuacct /proc/$PID/cgroup) $(for t in /proc/$PID/task/*; do grep cpuacct $t/cgroup; done | sort | uniq -c | tr -s ' ' | tr '\\n' ' ')\"\n" % os.environ["JIHAD_PLAYER_CGROUP"])
-    # an experiment (T-576): the player alone on core 1 for the minute, every other task's threads held to core 0 (the
-    # kernel's per-core threads refuse, and stay); put back to both cores after the minute (and on the script's exit)
-    if os.environ.get("JIHAD_ISOLATE"): s.append("""[ -x /tmp/pin ] || echo 'ISOLATE FAIL: no /tmp/pin (run with --threads)'
-unpin_all() { for q in $(ls /proc | grep '^[0-9]*$'); do /tmp/pin 3 $q >/dev/null 2>&1; done; echo "ISOLATE undone"; }
-trap unpin_all EXIT
-for q in $(ls /proc | grep '^[0-9]*$'); do [ "$q" = "$PID" ] || /tmp/pin 1 $q >/dev/null 2>&1; done; echo "ISOLATE $(/tmp/pin 2 $PID)"
+    # the two pin experiments (T-576): each thread's own mask is saved first and put back on the script's exit (Palm pins
+    # some of its own: WebAppMgr in cpuset cpu0, LunaSysMgr's main thread to cpu1); a thread born since takes its
+    # process's main thread's mask (the Codex review, 2026-11-20: masks were set to 3, and the daemon never unpinned)
+    if os.environ.get("JIHAD_ISOLATE") or os.environ.get("JIHAD_PIN"): s.append("""[ -x /tmp/pin ] || echo 'PIN FAIL: no /tmp/pin (run with --threads)'
+for q in $(ls /proc | grep '^[0-9]*$'); do /tmp/pin get $q 2>/dev/null; done > /tmp/fl-masks
+masks_back() { awk '$1 == $2 {print $3, $1}' /tmp/fl-masks | while read m q; do /tmp/pin $m $q >/dev/null 2>&1; done; while read q t m; do /tmp/pin $m $t main >/dev/null 2>&1; done < /tmp/fl-masks; echo "PINS put back: $(wc -l < /tmp/fl-masks) threads"; rm -f /tmp/fl-masks; }
+trap masks_back EXIT
+""")
+    # an experiment: the player alone on core 1 for the minute, every other task's threads held to core 0 (the kernel's
+    # per-core threads refuse, and stay)
+    if os.environ.get("JIHAD_ISOLATE"): s.append("""for q in $(ls /proc | grep '^[0-9]*$'); do [ "$q" = "$PID" ] || /tmp/pin 1 $q >/dev/null 2>&1; done; echo "ISOLATE $(/tmp/pin 2 $PID)"
 """)
     if os.environ.get("JIHAD_PIN"):   # an experiment: "P D" = the player's main thread to the cores of mask P, every thread of the daemon to mask D
-        pm, dm = os.environ["JIHAD_PIN"].split(); s.append("DPID=$(sed 's/.*) //' /proc/$PID/stat | cut -d' ' -f2); [ -x /tmp/pin ] || echo 'PIN FAIL: no /tmp/pin (run with --threads)'; /tmp/pin %s $PID main; /tmp/pin %s $DPID; echo \"PIN daemon $DPID $(tr '\\0' ' ' < /proc/$DPID/cmdline | cut -c1-60)\"\n" % (pm, dm))
+        pm, dm = os.environ["JIHAD_PIN"].split(); s.append("DPID=$(sed 's/.*) //' /proc/$PID/stat | cut -d' ' -f2); /tmp/pin %s $PID main; /tmp/pin %s $DPID; echo \"PIN daemon $DPID $(tr '\\0' ' ' < /proc/$DPID/cmdline | cut -c1-60)\"\n" % (pm, dm))
     def act(a):
         # a game's own mixed sequence (flash-games.json "seq"): ["tap",x,y], ["drag",x1,y1,x2,y2(,ms)], ["hold",x,y,ms], ["key",name]
         if a[0] == "tap": return f"/tmp/finger tap {pt(a[1:3])}"
@@ -131,7 +141,7 @@ elif [ -f $D/last-load ] && [ "$(sed -n 2p $D/last-load)" != "$LL0" ] && ! sed -
     for w_i in range(n):
         s.append(f"""if [ -z "$AWAY" ]; then
 {"sleep %d" % win if NOFB else f"/tmp/fbstream /tmp/fl-ctl -C {R} -s {win} -P 2000 >/dev/null 2>&1"}
-{"FP=$(grep -l libflashplayer /proc/[0-9]*/maps 2>/dev/null | head -1 | cut -d/ -f3); echo PCPU%d a $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat)" % w_i if THREADS else ""}
+{"FP=${PID:-$(grep -l libflashplayer /proc/[0-9]*/maps 2>/dev/null | head -1 | cut -d/ -f3)}; echo PCPU%d a $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat)" % w_i if THREADS else ""}
 {"sleep %d &" % win if NOFB else f"{FBNICE}/tmp/fbstream /tmp/fl-win -C {R} -s {win} -P 4000 -B /tmp/fl-ctl > /tmp/fl-win.out 2>&1 &"}
 FB=$!; {"/tmp/cputop 4 22 > /tmp/fl-tt.out 2>&1 & " + STACK + " > /tmp/fl-pc.out 2>&1 & (for k in 1 2 3 4; do echo FREQ $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq) $(cat /sys/devices/system/cpu/online); sleep 1; done > /tmp/fl-fq.out) &" if THREADS and w_i in (2, 4) else ""}
 {block(w_i)}
@@ -146,7 +156,7 @@ wait $FB; {"echo PCPU%d b $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /pro
 shot play
 echo "SHOWN $(/tmp/fbstream /tmp/fl-sig -Q {R} 2>/dev/null | sed -n 's/.* colours \\([0-9]*\\).*/\\1/p')"
 echo "CARD $(luna-send -n 1 palm://com.palm.applicationManager/running '{{}}' 2>/dev/null | grep -c '"{app}"')"
-PID2=$(pgrep -n -f plugin-container); echo "PLUGIN1 $PID2"; [ -n "$PID2" ] && echo "RSS $(grep VmRSS /proc/$PID2/status | tr -s ' ' | cut -d' ' -f2)"
+PID2=$(myplayers | tail -1); echo "PLUGIN1 $PID2"; [ -n "$PID2" ] && echo "RSS $(grep VmRSS /proc/$PID2/status | tr -s ' ' | cut -d' ' -f2)"
 newlog | grep -a -E 'FAULT|SIGSEGV|FATAL' | head -5 | sed 's/^/FAULTLINE /' | cut -c1-200
 echo "FAULTS $(newlog | grep -a -c -E 'FAULT sig|SIGSEGV|FATAL')"
 # the player's own account of the input: events given to it, and those it took (handled=1)
@@ -156,7 +166,7 @@ echo "DRAWS $(newlog | grep -a 'palm draw:' | sed -n 's/.*(\\([0-9.]*\\) fps).*/
 close_all; rm -f /tmp/fl-ctl /tmp/fl-win /tmp/fl-win.out /tmp/fl-sig
 # the player goes with its card (cavekit-flash.md R10): the engine keeps it 30 s for the next movie
 # (dom.ipc.plugins.unloadTimeoutSecs), so one still there 35 s after the card closed is named
-i=0; while [ $i -lt 35 ] && pgrep -f plugin-container >/dev/null; do sleep 1; i=$((i+1)); done; for p in $(pgrep -f plugin-container); do echo "ORPHAN $p"; done
+i=0; while [ $i -lt 35 ] && [ -n "$(myplayers)" ]; do sleep 1; i=$((i+1)); done; for p in $(myplayers); do echo "ORPHAN $p"; done
 """)
     return "".join(s), w, h
 
@@ -230,7 +240,7 @@ def main():
         r = {"ref": float((re.search(r"^REF ([\d.]+)", out, re.M) or [None, -1])[1]), "windows": len(wins), "reacted": sum(1 for a, b, c, d in wins if b and a * 2 >= b), "changed": sum(1 for a, b, c, d in wins if c >= 1),
              "content": med([c for a, b, c, d in wins]), "p90": med([d for a, b, c, d in wins if d]), "rates": [c for a, b, c, d in wins],
              "same_player": bool(p0) and p0 == p1, "rss": int((re.search(r"^RSS (\d+)", out, re.M) or [None, 0])[1]), "faults": int((re.search(r"^FAULTS (-?\d+)", out, re.M) or [None, -1])[1]), "colours": int((re.search(r"^SHOWN (\d+)", out, re.M) or [None, 0])[1]), "card": int((re.search(r"^CARD (\d+)", out, re.M) or [None, 0])[1]) > 0,
-             "stale": re.findall(r"^STALE (\d+)", out, re.M), "orphan": re.findall(r"^ORPHAN (\d+)", out, re.M), "fault_lines": re.findall(r"^FAULTLINE (.*)", out, re.M), "away": (re.search(r"^AWAY (.*)", out, re.M) or [None, ""])[1], "new_cards": re.findall(r"^NEWCARD (.*)", out, re.M), "events": [int(x) for x in ((re.search(r"^EVENTS (\d+) (\d+)", out, re.M) or None) and re.search(r"^EVENTS (\d+) (\d+)", out, re.M).groups() or (0, 0))], "secs": round(time.time() - t0)}
+             "stale": re.findall(r"^STALE (\d+)", out, re.M), "orphan": re.findall(r"^ORPHAN (\d+)", out, re.M), "other_player": re.findall(r"^OTHERPLAYER (\d+)", out, re.M), "fault_lines": re.findall(r"^FAULTLINE (.*)", out, re.M), "away": (re.search(r"^AWAY (.*)", out, re.M) or [None, ""])[1], "new_cards": re.findall(r"^NEWCARD (.*)", out, re.M), "events": [int(x) for x in ((re.search(r"^EVENTS (\d+) (\d+)", out, re.M) or None) and re.search(r"^EVENTS (\d+) (\d+)", out, re.M).groups() or (0, 0))], "secs": round(time.time() - t0)}
         if SMAPS: open(os.path.join(o.dir, f"{name}-{id_}-smaps.txt"), "w").write("\n".join(l for l in out.splitlines() if l.startswith("SMAP")) + "\n")
         # the soak (R6: 15 minutes, the player's resident memory and the content rate at the end within 10 % of minute 1): the first
         # minute's six windows against the last minute's, the memory read after each window
@@ -241,7 +251,7 @@ def main():
                          "ok": bool(r1) and abs(rn - r1) <= 0.1 * r1 and abs(rw[-1] - rw[5]) <= 0.1 * rw[5]}
             print("%-24s soak %.1f min: rate %.1f -> %.1f, rss %d -> %d kB (max %d): %s" % (id_, r["soak"]["minutes"], r1, rn, rw[5], rw[-1], max(rw), "ok" if r["soak"]["ok"] else "OUTSIDE 10 %"), flush=True)
         results[id_] = r; json.dump(results, open(out_path, "w"), indent=1)
-        print("%-24s ref %5.1f reacted %2d/%2d changed %2d content %5.1f p90 %4d player %-5s rss %6d faults %2d (%d s) ev %d/%d%s%s" % (id_, r["ref"], r["reacted"], r["windows"], r["changed"], r["content"], r["p90"], r["same_player"], r["rss"], r["faults"], r["secs"], r["events"][1], r["events"][0], " STALE" if r["stale"] else "", " ORPHAN" if r["orphan"] else ""), flush=True)
+        print("%-24s ref %5.1f reacted %2d/%2d changed %2d content %5.1f p90 %4d player %-5s rss %6d faults %2d (%d s) ev %d/%d%s%s" % (id_, r["ref"], r["reacted"], r["windows"], r["changed"], r["content"], r["p90"], r["same_player"], r["rss"], r["faults"], r["secs"], r["events"][1], r["events"][0], " STALE" if r["stale"] else "", " ORPHAN" if r["orphan"] else "") + (" OTHER-SHELL-PLAYER" if r["other_player"] else ""), flush=True)
 
 
 if __name__ == "__main__":

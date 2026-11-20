@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Thu, 19 Nov 2026 20:34:51 -0500
+Subject: [PATCH] plugin-container: a Flash player joins webOS's app cpu group,
+ as the stock browser's player is
+
+webOS divides the CPU between cgroups first (/dev/cpuacct, cpushareholder):
+the browserserver job, and with it the stock in-process Flash player, is in
+UX/APP; our daemons' jobs fall to REST/DAEMONS, and every player forked from
+them with them. Measured on Achievement Unlocked (Enyo): the player's main
+thread put off its core 290-800 times a second and given 58-68 % of a core;
+in UX/APP 100-165 times and 71-72 %, its own draws 14.3 -> 15.6/14.9 a second.
+The process writes itself to UX/APP's tasks before its first thread, so every
+thread inherits the group. $JIHAD_PLAYER_CGROUP names another group; 0 or
+none leaves it where it was started. The plugin scan's runs are not moved.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MpagfPLrjwLCnAtZnbtxhf
+---
+ ipc/contentproc/plugin-container.cpp | 52 ++++++++++++++++++++++++++++
+ 1 file changed, 52 insertions(+)
+
+diff --git a/ipc/contentproc/plugin-container.cpp b/ipc/contentproc/plugin-container.cpp
+index 5480ea3ba9..75c462acd3 100644
+--- a/ipc/contentproc/plugin-container.cpp
++++ b/ipc/contentproc/plugin-container.cpp
+@@ -32,6 +32,7 @@ extern "C" int jihad_pmlog_sem_installed(void);
+ // inherits from the daemon, so it lands in the variant's daemon.log. The maps dump is the
+ // part that matters on ARM: even a single frame is enough to name the faulting library.
+ #if defined(OS_POSIX) || defined(XP_UNIX)
++#include <errno.h>
+ #include <execinfo.h>
+ #include <signal.h>
+ #include <ucontext.h>
+@@ -161,6 +162,51 @@ jihad_plugin_scan(const char* aPath)
+ }
+ #endif
+ 
++#if defined(XP_LINUX)
++// JIHAD (cavekit-flash.md R3/R6, T-576, 2026-11-19): A PLAYER IN THE SYSTEM'S APP GROUP.
++// webOS divides the CPU between cgroups before it divides it between tasks (/dev/cpuacct,
++// /etc/default/cpushareholder): UX (7500 shares; UX/APP 10000 under it) against REST (2500;
++// REST/DAEMONS 2200, shared by some 270 tasks). Its rules put the `browserserver` job, and with
++// it the stock browser's in-process Flash player, in UX/APP beside LunaSysMgr and the web app
++// manager; our daemons' jobs (`jihad`, `jihad-mochi`, `jihad-mojo`) fall to the default,
++// REST/DAEMONS, and every player forked from them with them. Measured in play (Achievement
++// Unlocked, Enyo): the player's main thread runnable all the time and given 58-68 % of a core,
++// put off its core 600-800 times a second, with a fifth of the device idle; the stock player 81-84 %
++// and 87 times. The daemon itself stays where its job puts it (cavekit-device-headroom.md R1: a
++// page's script is what starves the system); the player goes where the stock player is.
++// Written to `tasks` here, before the process's first thread: every thread inherits the group of
++// the thread that creates it. $JIHAD_PLAYER_CGROUP names another group under /dev/cpuacct;
++// "0" or "none" leaves the process where it was started.
++static void
++jihad_join_player_cgroup()
++{
++  const char* g = getenv("JIHAD_PLAYER_CGROUP");
++  if (g && (!*g || !strcmp(g, "0") || !strcmp(g, "none"))) {
++    fprintf(stderr, "[jihad-npapi-child] cpu group: left as started ($JIHAD_PLAYER_CGROUP=%s)\n", g);
++    return;
++  }
++  if (!g) {
++    g = "UX/APP";
++  }
++  if (strstr(g, "..") || strlen(g) > 64) {
++    fprintf(stderr, "[jihad-npapi-child] cpu group: '%s' refused\n", g);
++    return;
++  }
++  char path[128];
++  snprintf(path, sizeof path, "/dev/cpuacct/%s/tasks", g);
++  FILE* f = fopen(path, "w");
++  if (!f) {
++    // a system without webOS's groups (a desktop build, a test): nothing to join
++    fprintf(stderr, "[jihad-npapi-child] cpu group %s: not joined (%s)\n", g, strerror(errno));
++    return;
++  }
++  const int wrote = fprintf(f, "%d", (int)getpid());
++  const int closed = fclose(f);
++  fprintf(stderr, "[jihad-npapi-child] cpu group %s: %s\n", g,
++          wrote > 0 && closed == 0 ? "joined" : strerror(errno));
++}
++#endif
++
+ int
+ content_process_main(int argc, char* argv[])
+ {
+@@ -223,6 +269,12 @@ content_process_main(int argc, char* argv[])
+ 
+     XRE_SetProcessType(argv[--argc]);
+ 
++#if defined(XP_LINUX)
++    if (XRE_GetProcessType() == GeckoProcessType_Plugin) {
++      jihad_join_player_cgroup();
++    }
++#endif
++
+ #ifdef XP_WIN
+     // For plugins, this is done in PluginProcessChild::Init, as we need to
+     // avoid it for unsupported plugins.  See PluginProcessChild::Init for

@@ -1,0 +1,34 @@
+WAIT ok 11-rect m
+WAIT ok 12-launch: load done
+  chrome back tapped at 222 983
+WAIT ok 14-rect m
+  chrome reload tapped at 740 51
+WAIT ok 16-rect m
+  the card closed (1 process(es))
+  load: no load done for http://192.168.1.245:8097/title/bloxorz in 60 s
+CHECK FAIL 18-launch: no load done for http://192.168.1.245:8097/title/bloxorz
+  frame kept: /media/internal/jihad-finger/18-launch_.last.raw
+CHECK FAIL 19-wait-rect: no element m with a size within the bound
+  frame kept: /media/internal/jihad-finger/19-wait-rect_.last.raw
+CHECK ok 20-plugins: plugin-containers: none (at most 1)
+  the daemon's resident memory marked:  kB (process )
+  load: no load done for about:blank in 40 s
+CHECK FAIL 22-launch: no load done for about:blank
+  frame kept: /media/internal/jihad-finger/22-launch_.last.raw
+  chrome back tapped at 222 983
+CHECK FAIL 24-wait-rect: no element m with a size within the bound
+  frame kept: /media/internal/jihad-finger/24-wait-rect_.last.raw
+  chrome reload tapped at 740 51
+CHECK FAIL 26-wait-rect: no element m with a size within the bound
+  frame kept: /media/internal/jihad-finger/26-wait-rect_.last.raw
+  the card closed (0 process(es))
+  load: no load done for http://192.168.1.245:8097/title/bloxorz in 60 s
+CHECK FAIL 28-launch: no load done for http://192.168.1.245:8097/title/bloxorz
+  frame kept: /media/internal/jihad-finger/28-launch_.last.raw
+CHECK FAIL 29-wait-rect: no element m with a size within the bound
+  frame kept: /media/internal/jihad-finger/29-wait-rect_.last.raw
+CHECK ok 30-plugins: plugin-containers: none (at most 1)
+  load: no load done for about:blank in 40 s
+CHECK FAIL 31-launch: no load done for about:blank
+  frame kept: /media/internal/jihad-finger/31-launch_.last.raw
+  chrome back tapped at 222 983

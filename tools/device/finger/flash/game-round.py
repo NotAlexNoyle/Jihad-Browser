@@ -20,6 +20,20 @@ HOST = "192.168.1.245:8097"; REFS = os.path.expanduser("~/.cache/jihad-flash/ref
 ARROW = {"up": "702 757 702 700", "down": "702 757 702 810", "left": "702 757 640 757", "right": "702 757 760 757"}
 
 
+# JIHAD_KERNEL_KEYS=1 (T-576, R6: a keys game's rate is read on this minute, the owner 2026-11-19; --label <shell>-hw): a game's keys from the emulated hardware keyboard (suite/fixtures/
+# kernel-kbd.sh up first, down after), not the system keyboard's: with a hardware keyboard attached the system keyboard stays
+# down, as the stock browser's minute has it (it cannot raise one over a movie). The system keyboard drawn over the card cost
+# LunaSysMgr, pinned to core 1, about 9 % of a core at rest and 19 ms a shown frame in play (2026-11-19)
+KCODE = {"a": 30, "d": 32, "f": 33, "o": 24, "p": 25, "q": 16, "s": 31, "w": 17, "x": 45, "z": 44, "space": 57,
+         "up": 103, "down": 108, "left": 105, "right": 106}
+KERNEL_KEYS = bool(os.environ.get("JIHAD_KERNEL_KEYS"))
+
+
+def kkey(name):
+    # a press held as long as the system keyboard's: the joystick's drag 500 ms, a key's tap a little longer than a finger's
+    return f"echo 'hold {KCODE[name]} {500 if name in ARROW else 300}' > /tmp/uinput.cmd"
+
+
 def keypos(c):
     # as fl_kb_key: the system keyboard's letters
     for letters, x0, y in (("qwertyuiop", 34, 813), ("asdfghjkl", 69, 873), ("zxcvbnm", 104, 933)):
@@ -70,6 +84,16 @@ sleep {load}
         s.append(f"/tmp/finger dtap {pt(g.get('lock_at', [0.5, 0.5]))}; sleep 6\n")
     s.append("""PID=$(pgrep -n -f plugin-container); echo "PLUGIN0 $PID"\n""")
     if os.environ.get("JIHAD_PLAYER_NICE"): s.append("for t in /proc/$PID/task/*; do renice %d ${t##*/} >/dev/null 2>&1 || renice %d -p ${t##*/} >/dev/null; done; echo RENICED $(cut -d' ' -f19 /proc/$PID/stat)\n" % ((int(os.environ["JIHAD_PLAYER_NICE"]),) * 2))   # an experiment
+    # an experiment (T-576, 2026-11-19): the player's threads into another cpu cgroup of webOS's (cpushareholder: the stock
+    # browserserver job and its in-process player are in UX/APP, our daemons and their players in REST/DAEMONS by default)
+    if os.environ.get("JIHAD_PLAYER_CGROUP"): s.append("for t in /proc/$PID/task/*; do echo ${t##*/} > /dev/cpuacct/%s/tasks; done; echo \"CGROUP $(grep cpuacct /proc/$PID/cgroup) $(for t in /proc/$PID/task/*; do grep cpuacct $t/cgroup; done | sort | uniq -c | tr -s ' ' | tr '\\n' ' ')\"\n" % os.environ["JIHAD_PLAYER_CGROUP"])
+    # an experiment (T-576): the player alone on core 1 for the minute, every other task's threads held to core 0 (the
+    # kernel's per-core threads refuse, and stay); put back to both cores after the minute (and on the script's exit)
+    if os.environ.get("JIHAD_ISOLATE"): s.append("""[ -x /tmp/pin ] || echo 'ISOLATE FAIL: no /tmp/pin (run with --threads)'
+unpin_all() { for q in $(ls /proc | grep '^[0-9]*$'); do /tmp/pin 3 $q >/dev/null 2>&1; done; echo "ISOLATE undone"; }
+trap unpin_all EXIT
+for q in $(ls /proc | grep '^[0-9]*$'); do [ "$q" = "$PID" ] || /tmp/pin 1 $q >/dev/null 2>&1; done; echo "ISOLATE $(/tmp/pin 2 $PID)"
+""")
     if os.environ.get("JIHAD_PIN"):   # an experiment: "P D" = the player's main thread to the cores of mask P, every thread of the daemon to mask D
         pm, dm = os.environ["JIHAD_PIN"].split(); s.append("DPID=$(sed 's/.*) //' /proc/$PID/stat | cut -d' ' -f2); [ -x /tmp/pin ] || echo 'PIN FAIL: no /tmp/pin (run with --threads)'; /tmp/pin %s $PID main; /tmp/pin %s $DPID; echo \"PIN daemon $DPID $(tr '\\0' ' ' < /proc/$DPID/cmdline | cut -c1-60)\"\n" % (pm, dm))
     def act(a):
@@ -77,6 +101,7 @@ sleep {load}
         if a[0] == "tap": return f"/tmp/finger tap {pt(a[1:3])}"
         if a[0] == "drag": return f"/tmp/finger drag {pt(a[1:3])} {pt(a[3:5])} {a[5] if len(a) > 5 else 500}"
         if a[0] == "hold": return f"/tmp/finger hold {pt(a[1:3])} {a[3]}"
+        if KERNEL_KEYS: return kkey(a[1])
         return f"/tmp/finger drag {ARROW[a[1]]} 500" if a[1] in ARROW else f"/tmp/finger tap {keypos(a[1])}"
     def one(i):
         if seq: return act(seq[i % len(seq)])
@@ -86,6 +111,7 @@ sleep {load}
             a, b = (g["from"], g["to"]) if i % 2 == 0 else (g["to"], g["from"])
             return f"/tmp/finger drag {pt(a)} {pt(b)} 500"
         key = g["keys"][i % len(g["keys"])]
+        if KERNEL_KEYS: return kkey(key)
         if key in ARROW: return f"/tmp/finger drag {ARROW[key]} 500"
         return f"/tmp/finger tap {keypos(key)}"
     win = 5; n = max(1, seconds // win)
@@ -109,7 +135,7 @@ elif [ -f $D/last-load ] && [ "$(sed -n 2p $D/last-load)" != "$LL0" ] && ! sed -
 {"sleep %d &" % win if NOFB else f"{FBNICE}/tmp/fbstream /tmp/fl-win -C {R} -s {win} -P 4000 -B /tmp/fl-ctl > /tmp/fl-win.out 2>&1 &"}
 FB=$!; {"/tmp/cputop 4 22 > /tmp/fl-tt.out 2>&1 & " + STACK + " > /tmp/fl-pc.out 2>&1 & (for k in 1 2 3 4; do echo FREQ $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq) $(cat /sys/devices/system/cpu/online); sleep 1; done > /tmp/fl-fq.out) &" if THREADS and w_i in (2, 4) else ""}
 {block(w_i)}
-wait $FB; {"echo PCPU%d b $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat); " % w_i if THREADS else ""}{"wait; sed 's/^/TT%d /' /tmp/fl-tt.out; head -1500 /tmp/fl-pc.out | sed 's/^/PC%d /'; sed 's/^/PC%d /' /tmp/fl-fq.out; " % (w_i, w_i, w_i) if THREADS and w_i in (2, 4) else ""}{"shot w%d; " % w_i if winshots else ""}echo "RSSW $(grep VmRSS /proc/$PID/status 2>/dev/null | tr -s ' ' | cut -d' ' -f2)"; echo "WIN $(sed -n 's/.* new \\([0-9]*\\) of \\([0-9]*\\).*/\\1 \\2/p' /tmp/fl-win.out) $(sed -n 's/.*changes [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.* p90 \\([0-9]*\\) .*/\\1/p' /tmp/fl-win.out)"
+wait $FB; {"echo PCPU%d b $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat); " % w_i if THREADS else ""}{"wait; sed 's/^/TT%d /' /tmp/fl-tt.out; head -1500 /tmp/fl-pc.out | sed 's/^/PC%d /'; sed 's/^/PC%d /' /tmp/fl-fq.out; " % (w_i, w_i, w_i) if THREADS and w_i in (2, 4) else ""}{"shot w%d; " % w_i if winshots else ""}echo "RSSW $(grep VmRSS /proc/$PID/status 2>/dev/null | tr -s ' ' | cut -d' ' -f2)"; echo "WIN $(sed -n 's/.* new \\([0-9]*\\) of \\([0-9]*\\).*/\\1 \\2/p' /tmp/fl-win.out) $(sed -n 's/.*changes [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.* p90 \\([0-9]*\\) .*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.*flips [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out)"
 {away}fi
 """)
         # --smaps: the player's resident memory by mapping after the first minute and at the end (what grows, in a soak)
@@ -125,6 +151,8 @@ newlog | grep -a -E 'FAULT|SIGSEGV|FATAL' | head -5 | sed 's/^/FAULTLINE /' | cu
 echo "FAULTS $(newlog | grep -a -c -E 'FAULT sig|SIGSEGV|FATAL')"
 # the player's own account of the input: events given to it, and those it took (handled=1)
 echo "EVENTS $(newlog | grep -a -c 'palm event') $(newlog | grep -a -c 'palm event.*handled=1')"
+# the player's own draws a second, every two seconds from its start (the child's readout): the reading where no frame reader runs
+echo "DRAWS $(newlog | grep -a 'palm draw:' | sed -n 's/.*(\\([0-9.]*\\) fps).*/\\1/p' | tr '\\n' ' ')"
 close_all; rm -f /tmp/fl-ctl /tmp/fl-win /tmp/fl-win.out /tmp/fl-sig
 # the player goes with its card (cavekit-flash.md R10): the engine keeps it 30 s for the next movie
 # (dom.ipc.plugins.unloadTimeoutSecs), so one still there 35 s after the card closed is named
@@ -136,7 +164,8 @@ i=0; while [ $i -lt 35 ] && pgrep -f plugin-container >/dev/null; do sleep 1; i=
 SMAPS = False
 FBNICE = ""
 # the player's thread sampled: its program counter alone (pcsample.c), or with JIHAD_STACK=1 its stack too (stacksample.c: the thread is stopped for each sample)
-STACK = "/tmp/stacksample $FP 4 20000" if os.environ.get("JIHAD_STACK") else "/tmp/pcsample $FP 4 1000"
+# (JIHAD_NO_PC=1: no sampler at all; at 1 kHz it is a waker of its own and counts in the preemptions cputop reads)
+STACK = "true" if os.environ.get("JIHAD_NO_PC") else "/tmp/stacksample $FP 4 20000" if os.environ.get("JIHAD_STACK") else "/tmp/pcsample $FP 4 1000"
 NOFB = bool(os.environ.get("JIHAD_FB_OFF"))    # an experiment: the minute played with no frame reading at all (the player's own count in the log is the reading)
 QUERY = os.environ.get("JIHAD_GAME_QUERY", "")     # "?quality=low": the title page's own switches, for an experiment
 THREADS = False
@@ -171,7 +200,7 @@ def main():
         p = os.path.join(tmp, "s.sh"); open(p, "w").write(text); t0 = time.time()
         for attempt in (1, 2):
             out = subprocess.run([DEVSH, "-t", str(300 + o.seconds * 3 + g[id_].get("extra", 0)), p], capture_output=True, text=True, errors="replace").stdout
-            if THREADS: open(os.path.join(o.dir, f"{name}-{id_}-threads.txt"), "w").write("".join(l + "\n" for l in out.splitlines() if l.startswith(("TT", "WIN", "PC", "PCPU"))))
+            if THREADS: open(os.path.join(o.dir, f"{name}-{id_}-threads.txt"), "w").write("".join(l + "\n" for l in out.splitlines() if l.startswith(("TT", "WIN", "PC", "PCPU", "CGROUP", "RENICED", "PIN", "DRAWS", "ISOLATE"))))
             if re.search(r"^FAULTS ", out, re.M) or ref == "": break
             # novacom now and then loses the device for a while with it up: wait for it, close what the lost run left, play it again
             open(os.path.join(o.dir, f"{name}-{id_}-incomplete{attempt}.out"), "w").write(out)

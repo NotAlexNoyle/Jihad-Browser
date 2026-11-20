@@ -19,6 +19,7 @@
 #                   kit: FILE Rn        what the test is evidence for (the report cites it)
 #                   person: REASON      a person's item: no device session, listed as such
 #   launch URL                          a page through the inject channel, its load done and a frame painted
+#   card-open URL [SECS]                a new card of the shell on URL (after card-close), its load done and a frame painted
 #   wait load|painted|zoom|settled [BOUND]      a mark with a bound (a wait that times out is a FAILED check)
 #   wait rect SEL [BOUND] | wait line PATTERN [BOUND] | wait still REGION [BOUND] | wait changed REGION [BOUND] |
 #   wait text SEL TEXT [BOUND]
@@ -75,7 +76,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEVSH = os.path.join(ROOT, "build", "webos-oe", "dev-sh.sh")
 REFS = os.path.join(os.environ.get("JIHAD_FLASH_CACHE", os.path.expanduser("~/.cache/jihad-flash")), "refs")   # a movie's screens (cavekit-flash R2)
 SHELLS = ["enyo", "mochi", "mojo"]
-GESTURES = {"card-close", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "calibrate", "daemon-restart"}
+GESTURES = {"card-close", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart"}
 UNMARKED = {"kernel-key", "kernel-chord", "chrome", "dismiss", "touch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pinch", "type-keys", "key-hold"}       # no mark of their own: a wait must follow before an expect
 WAITING_EXPECTS = {"clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio"}            # these expects wait with a bound themselves
 CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "card-scroll-min": "fl_check_card_scroll_min", "zoom": "fl_check_zoom",
@@ -107,7 +108,7 @@ def split_args(rest):
     return out
 ARITY = {"turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "measure": (1, 1),
          "hold-on": (1, 2), "hold-off": (3, 4), "stage-tap": (5, 5), "stage-drag": (7, 8), "touch": (1, 1), "key-hold": (1, 2), "drag": (4, 5), "drag-off": (5, 6), "drag-slow": (4, 4), "drag-jitter": (4, 5), "drag-paused": (4, 6), "flick": (4, 5), "pinch": (4, 5), "hold": (2, 3), "dtap": (2, 4),
-         "key": (1, 1), "launch": (1, 2), "pause": (1, 1), "daemon-restart": (1, 1), "stream-start": (0, 9), "stream-stop": (0, 0),
+         "key": (1, 1), "launch": (1, 2), "card-open": (1, 2), "pause": (1, 1), "daemon-restart": (1, 1), "stream-start": (0, 9), "stream-stop": (0, 0),
          "header-away": (0, 0), "kernel-key": (1, 1), "kernel-chord": (2, 2), "flash-tap": (6, 6), "flash-control": (2, 2), "plugin-signal": (1, 1), "sig-save": (2, 2), "probe": (2, 2)}
 EXPECT_ARITY = {"above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3), "decoder": (1, 1), "flash-el": (4, 4), "lock": (1, 2), "flash-behind": (3, 3), "flash-rate-report": (2, 2), "flash-at": (2, 3), "flash-drawn": (2, 2), "flash-rate": (4, 4), "flash-reacted": (3, 3), "plugin": (0, 2), "audio": (1, 2), "screen": (3, 4), "scroll": (3, 3), "card-scroll": (2, 2), "card-scroll-min": (1, 1), "zoom": (2, 2), "zoom-min": (1, 1), "zoom-max": (1, 1), "visible": (1, 1), "stream": (2, 2),
                 "hit": (1, 1), "file": (2, 2), "file-lacks": (2, 2), "gpu-calm": (0, 0), "min-height": (2, 2), "element-at": (3, 3), "text": (2, 2), "text-has": (2, 2), "text-lacks": (2, 2), "clipboard": (1, 1),
@@ -193,6 +194,8 @@ def compile_steps(t, shell=None):
         m = [x.replace('"', "'").replace('$', '').replace('`', '') for x in a]   # a's words safe inside a "…" message
         if verb == "launch":
             out.append(f'fl_load {q[0]} {a[1] if len(a) > 1 else 40} && echo "WAIT ok {n}-launch: load done" || fl_check FAIL "{n}-launch" "no load done for {m[0]}"')
+        elif verb == "card-open":
+            out.append(f'fl_card_open {q[0]} {a[1] if len(a) > 1 else 40} && echo "WAIT ok {n}-card-open: load done" || fl_check FAIL "{n}-card-open" "no load done in a new card for {m[0]}"')
         elif verb == "wait":
             mark = a[0]; b = a[-1] if len(a) > 1 and a[-1].isdigit() else ""
             if mark in ("load", "painted", "zoom"):
@@ -322,7 +325,7 @@ def script_bound(t):
     total = 90
     for _n, verb, rest, _sh in t["steps"]:
         a = split_args(rest)
-        own = 30 if verb == "probe" else (int(a[-1]) if verb in ("wait", "expect", "launch") and a and a[-1].isdigit() else 0)
+        own = 30 if verb == "probe" else (int(a[-1]) if verb in ("wait", "expect", "launch", "card-open") and a and a[-1].isdigit() else 0)
         if verb == "expect" and a and a[0] in ("flash-rate", "flash-rate-report"): own = 0   # their numbers are rates
         total += max(25, own + 10)
     return min(3600, total)

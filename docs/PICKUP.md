@@ -99,17 +99,20 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 The start prompt is `.cavekit/handoff-2026-11-19/next-agent-prompt.md` (local, not in git). This section is the state
 it points to; the dated sections below it are the record, newest first.
 
-**Repository.** `main` at the handoff commit after `60f6fc46`; 44+ commits from `c27cc32a` on are unpushed and the
+**Repository.** `main` at the T-576 commit after `b3f9851d`; 45+ commits from `c27cc32a` on are unpushed and the
 owner's to push (Gitea only: `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror and has no push
-URL). **Engine:** `third_party/uxp` on branch `jihad/uxp-RB_20261027` at `734eeedac4`, patch queue 0001-0125, and
-`build/engine/patch-queue.sh --check` reproduces it exactly. The gitlink bump (`fac2b0f814` → `734eeedac4`) is in the
+URL). **Engine:** `third_party/uxp` on branch `jihad/uxp-RB_20261027` at `19c515ad76`, patch queue 0001-0126, and
+`build/engine/patch-queue.sh --check` reproduces it exactly. The gitlink bump (`fac2b0f814` → `19c515ad76`) is in the
 working tree, uncommitted: it is the owner's.
 
-**The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0125. The daemon and its chrome come from
+**The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0126 in the three shells
+(`push-engine-update.sh enyo mochi mojo`: the Flash player joins UX/APP). The daemon and its chrome come from
 the find commit (`make-device-bundle.sh`, then `push-engine-update.sh --daemon-only enyo mochi mojo`); the PDK
 adapters carry `findInPage(text, backwards)`. The three cards carry the find files pushed by `push-card-js.sh`: the
 installed .ipks are older. A package rebuild (`build/webos-oe/build-all-device.sh`) is what puts it all in packages.
-No fixture is up, no emulated keyboard is attached, and the USB alert is closed.
+No fixture is up, no emulated keyboard is attached, and the USB alert is closed. (If a session stopped while the
+T-576 games round ran (`docs/rounds/t576-games-2026-11-19/run.sh`, from 2026-11-20 01:40): the emulated keyboard may still stand, or Enyo's hand
+daemon: `suite/fixtures/kernel-kbd.sh down enyo`, `daemon-stop.sh enyo`, then `device-check.sh`.)
 
 **The kits** (counted 2026-11-19, `context/kits/cavekit-overview.md`). Complete: 16 of 38, among them site data and
 saved logins, find on page, finger testing, input bridging, and the Enyo and Mochi shells (Mojo's has two partial). Open:
@@ -126,7 +129,10 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
   T-629, T-652, T-656, T-673, and any PGO retrain.
 
 **Next, in order.**
-1. Flash: T-576, T-578, then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA
+1. Flash: T-576 (the games round on 0126, `docs/rounds/t576-games-2026-11-19/`, ran from 2026-11-20 01:40: read
+   `report.md`, then the four low-reacting games, soak scripts, QWOP's growth), T-578 (H.264 drops: the CPU group is
+   not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
+   with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA
    scoreboard is done, `docs/rounds/tablet-ua-2026-11-19/README.md`: the same pages as before, no site serves a tablet
    layout; numbers within the baseline's spread but Wikipedia's memory growth, 298 MB in one run, worth three runs.)
 2. Eaglercraft T-666..T-671, as far as they go without T-673.
@@ -164,6 +170,40 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
   - stay in `~/eclipse-workspace`;
   - new subagents use model "fable".
 - **Logging:** never log what a person types (F-163): not keys, not a search's text.
+
+## 2026-11-19 (night) — T-576: the player's share of a core was webOS's CPU groups (engine 0126); the system keyboard's cost (READ FIRST)
+
+- **The cause** (`docs/rounds/t576-threads-2026-11-19/README.md`): the kernel schedules by cgroup first
+  (`CONFIG_FAIR_GROUP_SCHED`; `/etc/default/cpushareholder`: UX 7500 with UX/APP 10000 under it, REST 2500 with
+  REST/DAEMONS 2200). Upstart's `*browserserver` rule puts the stock browser and its in-process player in UX/APP; our
+  jobs match no rule and fall to REST/DAEMONS with some 270 other tasks, and every player forked from them with them.
+  Nice moves a thread only inside its group, which is why renicing changed nothing. **Engine patch 0126**
+  (`plugin-container.cpp`): a Flash player writes itself into `/dev/cpuacct/UX/APP/tasks` at its start
+  (`$JIHAD_PLAYER_CGROUP` names another, `0`/`none` leaves it): preempted 290-310 → 100-165 a second, its share
+  66-67 → 71-72 %, its draws up 5-14 %. The daemon stays in REST/DAEMONS (cavekit-device-headroom.md R1).
+- **The system keyboard costs LunaSysMgr about 17 ms a shown frame** (1.5 % → 11 % of a core at 5.6 frames a second,
+  the three shells alike) on core 1, where Palm pins LunaSysMgr's main thread; WebAppMgr is pinned to core 0. The stock
+  browser cannot raise the keyboard over a movie, so its keys-game minute is mostly a game standing still. **The owner
+  (2026-11-19):** a keys game's rate is read on a minute played from the emulated hardware keyboard
+  (`JIHAD_KERNEL_KEYS=1`, `kernel-kbd.sh up`; label `<shell>-hw`), held to this browser's software path played the same
+  way (label `soft`); the system keyboard's minute must still react in every window. R6 reworded; `game-report.py`
+  judges it so.
+- **The regression subset on 0126** (`docs/rounds/cgroup-2026-11-19/README.md`): 25 of 30, none the patch's. The
+  `flash-life-cycles-*` scripts had never run: after `card-close` their `launch` sent a URL to a page gone with the card,
+  and `fl_daemon_pid` asked upstart while a round runs a hand daemon. New step `card-open URL [SECS]`; `fl_daemon_pid`
+  reads the hand daemon first. H.264 360 with the player moved back to REST/DAEMONS reads the same as in UX/APP (Mojo,
+  four runs each): the drops are not the group.
+- **Tools:** `cputop.c` (per-thread switches, voluntary and preempted, the core, the ten wakers, core 1's online share
+  and the clock), `game-round.py` (`JIHAD_NO_PC`, `JIHAD_PLAYER_CGROUP`, `JIHAD_ISOLATE`, `JIHAD_PIN`,
+  `JIHAD_KERNEL_KEYS`, `DRAWS`, flips), `video-round.py` (`--label`, `JIHAD_PLAYER_CGROUP` on this shell's player).
+- **Traps:**
+  - never put `&` in a command given to `run_in_background`: the job detaches, the tool reports it done, and the next
+    device session overlaps it (two runs voided);
+  - `finger-run.py --self` is not a lint: it runs the whole suite on the device (it ran two minutes beside an A/B and
+    left twelve test pads in Enyo's profile: `suite/fixtures/pads.sh down enyo`). Lint is `--lint` alone;
+  - `pgrep -n -f plugin-container` can be another shell's player: a player lingers 30 s after its last movie;
+  - a process's CPU group, not its nice, decides its share against the system: compare `/proc/PID/cgroup` first;
+  - `JIHAD_ISOLATE` cannot give the player a core: the system puts LunaSysMgr back on core 1 within a second.
 
 ## 2026-11-19 (evening) — Find on Page in each interface; the Codex review's fixes; Ctrl is 0x40 (READ FIRST)
 

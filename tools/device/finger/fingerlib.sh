@@ -1189,6 +1189,14 @@ fl_launch_from() { # OTHER_APP_ID URL
 }
 # The card's life (cavekit-flash.md R9, R10): this shell's card closed by the application manager, sent behind another
 # app, and brought back from the card view
+# A new card of this shell on URL (after card-close: `launch` only sends a URL to the page the card had, gone with it),
+# its load done and a frame painted
+fl_card_open() { # URL [SECS]
+  fl_mark
+  luna-send -n 1 palm://com.palm.applicationManager/launch '{"id":"'"$FL_ID"'","params":{"target":"'"$1"'"}}' >/dev/null 2>&1
+  fl_wait_load ${2:-40} >/dev/null || { echo "  card-open: no load done for $1 in ${2:-40} s"; return 1; }
+  FL_HDR=0; fl_wait_painted 20 >/dev/null
+}
 fl_card_close() { local pid n=0; for pid in $(fl_app_pids "$FL_ID"); do luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1; n=$((n+1)); done; fl_cs > /tmp/fl-closed-at; echo "  the card closed ($n process(es))"; }
 fl_card_away() { # OTHER_APP_ID
   luna-send -n 1 palm://com.palm.applicationManager/launch '{"id":"'"$1"'"}' >/dev/null 2>&1; fl_mark; echo "$1" > /tmp/fl-other-app; fl_cs > /tmp/fl-away-at
@@ -1224,7 +1232,20 @@ fl_check_plugins() { # NAME MAX: at most MAX plugin-containers of this shell, no
   n=0; for p in $(fl_plugin_pids); do st=$(sed 's/.*) //' /proc/$p/stat 2>/dev/null | cut -d' ' -f1); l="$l $p:$st"; n=$((n+1)); case "$st" in T|D|Z) n=$((n+100));; esac; done
   if [ $n -le $2 ]; then fl_check ok "$1" "plugin-containers:${l:- none} (at most $2)"; else fl_check FAIL "$1" "plugin-containers:$l (wanted at most $2, none stopped)"; fi
 }
-fl_daemon_pid() { initctl status $FL_JOB 2>/dev/null | sed -n 's/.*process \([0-9]*\).*/\1/p'; }
+# The daemon a round runs against is daemon-start.sh's hand daemon, not the upstart job (stopped for the round: its
+# status names no process, and flash-life-cycles-* read an empty pid, 2026-11-19); the job's own when no hand daemon is
+# up. The loader's command line names the shell's own library path ("/<app id>/deviceroot/hl": the Enyo id is a prefix
+# of the other two, the "/deviceroot" after it is not).
+fl_daemon_pid() {
+  local p
+  for p in $(pidof ld-2.23.so); do
+    case "$(tr '\0' ' ' 2>/dev/null < /proc/$p/cmdline)" in
+      *plugin-container*) ;;
+      *jihad-browserserver*"/$FL_ID/deviceroot/hl"*) echo $p; return 0;;
+    esac
+  done
+  initctl status $FL_JOB 2>/dev/null | sed -n 's/.*process \([0-9]*\).*/\1/p'
+}
 fl_rss_kb() { sed -n 's/^VmRSS: *\([0-9]*\) kB/\1/p' /proc/$(fl_daemon_pid)/status 2>/dev/null; }
 fl_rss_mark() { fl_rss_kb > /tmp/fl-rss0; echo "$(fl_daemon_pid)" > /tmp/fl-rss0.pid; echo "  the daemon's resident memory marked: $(cat /tmp/fl-rss0) kB (process $(cat /tmp/fl-rss0.pid))"; }
 fl_check_rss_within() { # NAME KB: the daemon's resident memory now within KB of the mark, the same process

@@ -18,7 +18,9 @@ stock browser's player does); the throughput numbers do not show that the system
 (cavekit-device-headroom.md R1). Not a measured defect; it is measured next: `headroom-stress.sh` (Learn to Fly 3 in
 Mochi and YouTube in Enyo, the application manager's and the window server's answer times, the USB probe beside it) on
 engine 0126 against the 2026-11-08 run, and the same with two busy movies in two shells. If the system is starved, the
-player's group goes back to opt-in (`JIHAD_PLAYER_CGROUP`).
+player's group goes back to opt-in (`JIHAD_PLAYER_CGROUP`). **Measured** (`docs/rounds/headroom-2026-11-20/README.md`):
+the stress held on 0126, and with two busy players the application manager, the screenshot and the USB probe read the
+same in UX/APP as in REST/DAEMONS; the cost is WebAppMgr's share (58 → 41 %). The group stays.
 
 Its other checks found the engine side sound: the group name cannot leave `/dev/cpuacct/` (no `..`, bounded), no page
 reaches the environment, the plugin scan and non-plugin children skip the move, a missing group only logs, and writing

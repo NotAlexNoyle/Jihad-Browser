@@ -132,11 +132,13 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
 **Next, in order.**
 1. Flash: T-576 (the games round on 0126 is whole, `docs/rounds/t576-games-2026-11-19/README.md`: Enyo 10 pass, 20
    fail, 7 limit, Mochi 13/17/7, Mojo 10/20/7; Mojo reads 0.87 of Enyo's rate in both rounds, the Mojo shell's cost).
-   Then R1's stress on 0126: `bash docs/rounds/headroom-2026-11-20/run.sh` (detached, ~45 min: `headroom-stress.sh`
-   against `docs/rounds/headroom-2026-11-08`, then `headroom-players.sh`, two busy movies in two shells, twice with the
-   players where 0126 puts them and twice in REST/DAEMONS): if the system is starved the player's group goes back to opt-in (the Codex review's caution,
-   `docs/rounds/review-2026-11-20/README.md`); the scripts of Age of War (never reaches play), Motherload (its splash),
-   Alien Hominid (dies in the minute), Wonderputt; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
+   R1 on 0126 is measured (`docs/rounds/headroom-2026-11-20/README.md`): the stress held, and the system answers the
+   same with two busy players in UX/APP as in REST/DAEMONS, so the group stays (the Codex review's caution,
+   `docs/rounds/review-2026-11-20/README.md`). Next: Motherload's splash stall, 3 of 8 minutes on 11-19 (the
+   player 37 MB against 45: the 4 MB movie never loaded; a stream stall would be the engine's), and the scripts of Age of
+   War (never reaches play), Motherload (GAME OVER, out of fuel),
+   Alien Hominid (dies in the minute: PLAY AGAIN?'s GO! at 0.32,0.78), Wonderputt; the trial that
+   starts all of it is `docs/rounds/t576-trial-2026-11-20/run.sh`; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
    stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA
@@ -182,6 +184,23 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
   - stay in `~/eclipse-workspace`;
   - new subagents use model "fable".
 - **Logging:** never log what a person types (F-163): not keys, not a search's text.
+
+## 2026-11-20 (evening) — R1 on engine 0126: the stress held; the player's group stays
+
+- **The stress** (`docs/rounds/headroom-2026-11-20/README.md`, `headroom-stress.sh` as on 2026-11-08): 107 of 107 USB
+  probes, worst 1.7 s; the application manager under 1.2 s; the SCHED_FIFO witness 1 ms late at worst; Mochi's guard
+  ended the player at t=127; YouTube kept playing (the CPUs 92 % busy after).
+- **Two busy players in Mochi and Mojo** (`tools/device/finger/headroom-players.sh`, twice each way): the application
+  manager's median 530-640 ms in UX/APP against 570-620 ms in REST/DAEMONS, the screenshot 1.7-2.6 s both, 320 of 320
+  probes. The group gives the players 91 % of a core against 65 % and takes WebAppMgr's share from 58 % to 41 %.
+  No starvation, so the group stays (kit R1's first criterion, the review's README).
+- **WebAppMgr takes 41-58 % of a core with two game cards up**: the cards' own cost, a lead for the Mojo shell's 13 %.
+- **Trap: on CE both LunaSysMgr instances run as `LunaSysMgr -s`.** The window server's comm is `LunaSysMgr`, the web
+  app manager's is `WebAppMgr`; tell them apart by `/proc/PID/comm`. A script that looked for the one without `-s`
+  found nothing and left two game cards running for 15 minutes.
+- **The next device trial** is `docs/rounds/t576-trial-2026-11-20/run.sh`: Motherload 3 times with the kernel keyboard
+  and 3 times without (`--seconds 20`), then `game-round.py enyo DIR --only age-of-war,alien-hominid,wonderputt --steps
+  --winshots`, then Bubble Tanks 2 with `--threads` in Enyo and in Mojo (WebAppMgr's share in each shell).
 
 ## 2026-11-20 — T-576: the games round on engine 0126; game-round.py's review fixes
 

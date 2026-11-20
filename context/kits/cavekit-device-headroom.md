@@ -35,7 +35,12 @@ autoplay switch). This kit covers the device's headroom against any page, and Yo
   spare. 2026-11-08: both set at the daemon's start before its first thread (Main.cpp: nice 5 = the system UI's, oom_adj
   5; JIHAD_NICE, JIHAD_OOM_ADJ), read back on the three daemons at once after a restart and on a player ("nice=5
   oom_adj=5", inherited); the frame threads keep their boost. The stress's stall was NOT the priorities' (the next
-  criterion); the nice stays as the measurement asked)*
+  criterion); the nice stays as the measurement asked. 2026-11-20: engine 0126 puts each Flash player in UX/APP, the
+  system UI's group (cavekit-flash.md R6). Measured with two busy players in two shells, twice in UX/APP and twice
+  moved to REST/DAEMONS (tools/device/finger/headroom-players.sh): the application manager answered in a median of
+  530-640 ms against 570-620 ms, a screenshot took 1.7-2.6 s in both groups, and 320 of 320 USB probes answered. The
+  players took 91 % of a core against 65 %, and WebAppMgr (every web app's cards) fell from 58 % to 41 %. No
+  starvation was measured, so the group stays; the stress held on 0126, docs/rounds/headroom-2026-11-20/README.md)*
 - [x] When available memory stays under a floor after the engine's caches are flushed, or the system swaps in
   without pause for 10 s, the browser sheds load in a fixed order (its Flash players — one plugin process serves every
   movie of a daemon's pages, so the background and foreground players of the first wording are one step — then the

@@ -130,14 +130,13 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
   T-629, T-652, T-656, T-673, and any PGO retrain.
 
 **Next, in order.**
-1. Flash: T-576 (the games round on 0126, `docs/rounds/t576-games-2026-11-19/README.md`: Enyo and Mochi whole, Mojo's
-   system-keyboard pass stopped at 9 of 37 when Claude Code ended the host shell for the host's memory: its other 28
-   games are `game-round.py mojo docs/rounds/t576-games-2026-11-19 --only <the 28>` (the json is merged), then
-   `game-report.py` again; ask the owner first if the stop was the memory reaper's: it says to restart only when asked.
-   Then R1's stress on 0126, `headroom-stress.sh` against `docs/rounds/headroom-2026-11-08`, and two busy movies in two
-   shells: if the system is starved the player's group goes back to opt-in (the Codex review's caution,
+1. Flash: T-576 (the games round on 0126 is whole, `docs/rounds/t576-games-2026-11-19/README.md`: Enyo 10 pass, 20
+   fail, 7 limit, Mochi 13/17/7, Mojo 10/20/7; Mojo reads 0.87 of Enyo's rate in both rounds, the Mojo shell's cost).
+   Then R1's stress on 0126: `bash docs/rounds/headroom-2026-11-20/run.sh` (detached, ~45 min: `headroom-stress.sh`
+   against `docs/rounds/headroom-2026-11-08`, then `headroom-players.sh`, two busy movies in two shells, twice with the
+   players where 0126 puts them and twice in REST/DAEMONS): if the system is starved the player's group goes back to opt-in (the Codex review's caution,
    `docs/rounds/review-2026-11-20/README.md`); the scripts of Age of War (never reaches play), Motherload (its splash),
-   Alien Hominid (dies in the minute), Wonderputt; soak scripts, QWOP's growth; the vector-heavy games' rate against the
+   Alien Hominid (dies in the minute), Wonderputt; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
    stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA
@@ -147,7 +146,12 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
 3. T-655, T-605/T-606, T-594/T-611.
 4. A review of the newest work by ck:inspector on Fable (back 2026-11-21) or Codex (`codex exec -s read-only -C <repo>
    --skip-git-repo-check -o review.md "$(cat PROMPT.md)" < /dev/null`): the site-data and freeze work, the guard.
-5. Enyo's launch error (the evening section's item 3).
+5. Enyo's launch error (the evening section's item 3). Read on the host 2026-11-20 (Enyo 1's source in
+   `build/webos-oe/pdk/.../enyo/1.0/framework`): the XHR line is `xhr.js`'s own `console.error("enyo.xhr.request()
+   exception: ...")`, a sync request that failed; `setuplogging.js` reads the app's `framework_config.json` at load by
+   `palmGetResource(path, "const json")` with no try, and `app/` has none (an empty answer parsed is V8's "Unexpected
+   end of input"). On the device: the launch log beside a stock Enyo app's, then with an `app/framework_config.json` of
+   `{}` (`setLogLevel(undefined)` is a no-op), before any change is kept.
 
 **Standing rules (the owner's).**
 - **Device:**
@@ -179,11 +183,13 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
   - new subagents use model "fable".
 - **Logging:** never log what a person types (F-163): not keys, not a search's text.
 
-## 2026-11-20 — T-576: the games round on engine 0126 (Mojo's last pass cut short); game-round.py's review fixes
+## 2026-11-20 — T-576: the games round on engine 0126; game-round.py's review fixes
 
 - **The round** (`docs/rounds/t576-games-2026-11-19/README.md`, `report.md`): the software path, the 16 keys games on
-  the hardware keyboard in three shells, every game on the system keyboard in Enyo and Mochi, Mojo 9 of 37. Enyo 10
-  pass, 20 fail, 7 limit; Mochi 13/17/7 (5/25/7 each on 2026-11-16); no faults. The keys games pass on the hardware
+  the hardware keyboard in three shells, every game on the system keyboard in three shells (Mojo's last 28 after the
+  host shell was ended, on the fixed `game-round.py`). Enyo 10 pass, 20 fail, 7 limit; Mochi 13/17/7; Mojo 10/20/7
+  (5/25/7, 5/25/7, 3/27/7 on 2026-11-16); no faults. Mojo reads 0.87 of Enyo's rate, as on 2026-11-16 (0.89): a cost
+  of the Mojo shell, not yet looked for. The keys games pass on the hardware
   keyboard (1.2-1.3 times their system-keyboard minute). The other games' rates read as on 2026-11-16: the new passes
   are R6's rule and the software-path bar, not a faster player. The gap that stands: the vector-heavy games against
   the stock browser (Raft Wars 7.2 against 25.0, Ragdoll Cannon 2, Paper Airplane, Indestructo Copter), the software

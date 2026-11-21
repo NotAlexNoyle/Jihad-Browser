@@ -1,0 +1,91 @@
+{
+ "date": "2026-11-20T22:35:29",
+ "shells": [
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mojo",
+   "id": "appmenu-find",
+   "kit": "cavekit-ui-shell.md R7",
+   "item": "The app menu's Find on Page: a word typed on the keyboard is found by the engine",
+   "section": "Chrome, menus and dialogs",
+   "verdict": "fail",
+   "checks": [
+    "calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 104 landed on document y 31)",
+    "WAIT ok 10-differs 0,30,300,180",
+    "WAIT ok 11-still 0,30,300,180",
+    "CHECK ok 13-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)",
+    "CHECK FAIL 16-wait-log: no line ebrafind' -> 1 in the daemon log within the bound"
+   ],
+   "kept": [
+    "kept/mojo-appmenu-find-16-wait-log_.jpg"
+   ],
+   "seconds": 74,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +5 s, 4 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mojo: (01129/867659635) jihad-mojo (start) running, process 22064; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-video-controls",
+   "kit": "cavekit-flash.md R8",
+   "item": "A Flash video pauses (the picture still, the sound gone), resumes (the picture moving, the sound back) and seeks ahead (the time at the target, the picture following), then plays to its end",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 13-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]",
+    "WAIT ok 14-text video = [video t=2.403 dropped=4 fps=24.922118380062305]",
+    "WAIT ok 15-content m",
+    "CHECK ok 16-sound: sound at the output sink: peak 1292 rms 254 frames 45056 hz 147 env 306,870,858,1292,1085,1132, the speaker amp on, the media volume 23",
+    "WAIT ok 18-text vctl = [vctl pause t=10.292]",
+    "WAIT ok 19-still m",
+    "CHECK ok 21-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0",
+    "CHECK ok 22-region-near: the picture against the sample paused: difference 0.1 (2 or less)",
+    "WAIT ok 24-text vctl = [vctl resume t=10.292]",
+    "WAIT ok 25-differs m",
+    "CHECK ok 26-sound: sound at the output sink: peak 4231 rms 1148 frames 45056 hz 146 env 3734,4231,2948,3581,2830,2570, the speaker amp on, the media volume 23",
+    "WAIT ok 29-text vctl = [vctl seek 40 t=23.457]",
+    "WAIT ok 30-differs m",
+    "WAIT ok 31-text video = [video t=44.329 dropped=23 fps=25.559105431309906]",
+    "CHECK ok 32-number: vtime = 46.367 (wanted 38..58)",
+    "WAIT ok 33-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.778 dropped=66 fps=23.80952380952381]",
+    "CHECK ok 34-number: vendtime = 86.778 (wanted 84.3..87.3)",
+    "CHECK ok 35-plugin: plugin-container 23533: alive (state S, cpu ticks 2639 to 2650)"
+   ],
+   "kept": [],
+   "seconds": 136,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/harrypotter-vp6.flv%26seek=40: connected at +1 s, load done at +7 s, 7 content frame",
+   "restore": "mojo: (01266/56550424) jihad-mojo (start) running, process 27147; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "screen-lock",
+   "kit": "cavekit-gre-widgets.md R1",
+   "item": "The screen lock while a video plays (T-602, from the Atlas app): its button stands while the video plays; locked, a tap on the video does not reach it (the video plays on); a tap on the notice asks, a second unlocks, and a tap on the video pauses it again",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 9-rect v",
+    "calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 93 landed on document y 25)",
+    "WAIT ok 11-text status = [playing]",
+    "WAIT ok 20-text status = [playing]",
+    "CHECK ok 22-text: status = [playing]",
+    "WAIT ok 34-text status = [paused t=41.4]"
+   ],
+   "kept": [
+    "kept/mojo-screen-lock-lock-button_.jpg",
+    "kept/mojo-screen-lock-locked_.jpg",
+    "kept/mojo-screen-lock-ask_.jpg",
+    "kept/mojo-screen-lock-unlocked_.jpg"
+   ],
+   "seconds": 88,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-media-test.html?src=clip60av.webm&wide=1: connected at +1 s, load done at +7 s, 25 content frames at +7 s; the GPU path, frames off the main thread (the ex",
+   "restore": "mojo: (01354/62657074) jihad-mojo (start) running, process 30935; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (01354/146543296) jihad (start) running, process 4042\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (01367/537114404) jihad-mochi (start) running, process 4056\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (01374/358560181) jihad-mojo (start) running, process 30935\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 328
+}

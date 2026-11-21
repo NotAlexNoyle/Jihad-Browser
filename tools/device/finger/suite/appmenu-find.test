@@ -13,4 +13,5 @@ chrome appmenu-find
 expect keyboard up 8
 type-keys zebrafind
 chrome kb-enter
-wait log "ebrafind' -> 1" 8
+# the daemon logs a search's length, never its text (F-163, the find commit 60f6fc46): "zebrafind" is 9 bytes
+wait log "find (9 bytes) -> 1" 8

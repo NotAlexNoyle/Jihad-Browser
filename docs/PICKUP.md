@@ -109,7 +109,9 @@ working tree, uncommitted: it is the owner's.
 (`push-engine-update.sh enyo mochi mojo`: the Flash player joins UX/APP). The daemon and its chrome come from
 the find commit (`make-device-bundle.sh`, then `push-engine-update.sh --daemon-only enyo mochi mojo`); the PDK
 adapters carry `findInPage(text, backwards)`; Mojo's adapter was rebuilt 2026-11-20 with the paint log's count of
-whole-card invalidations (the T-576 trial commit; gated, no paint-log gate left in `/var/palm/jihad/*`). The three cards carry the find files pushed by `push-card-js.sh`: the
+whole-card invalidations (the T-576 trial commit; gated, no paint-log gate left in `/var/palm/jihad/*`). The Mojo card's
+stylesheet on the device is the repo's (`push-card-js.sh`, the composited-layer fix). Rebooted 2026-11-20 about
+22:15 EST, the three jobs started by hand. The three cards carry the find files pushed by `push-card-js.sh`: the
 installed .ipks are older. A package rebuild (`build/webos-oe/build-all-device.sh`) is what puts it all in packages.
 No fixture is up, no emulated keyboard is attached, no card of ours is open, and the USB alert is closed. (A round
 stopped part way leaves its card and player up: close the card (`applicationManager/close` by its processId) and
@@ -142,10 +144,10 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
    in Piranha's software blit against Enyo's 205 kpx movie rect; the adapter asks for the small rect, WebKit widens it;
    the floating toolbar and command row ruled out). The cause: the Mojo card has no composited layer, so WebAppMgr
    paints it in software (Enyo's BasicWebView and the Mochi shell put the plugin on a `translate3d` layer; their cards
-   go through GLES). The same layer in the Mojo shell's CSS took Bubble Tanks 2 from 18.4 to 27.2 frames a second, but
-   `flash-video-controls` then failed twice in Mojo (the daemon answering late, the video at 4.8 fps), so it is not
-   committed: next, find what in the Mojo card slows the video with the layer (first suspect the screen-lock button
-   over a playing video), then keep the layer; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
+   go through GLES). FIXED in the Mojo shell's CSS: the plugin on that layer, and the screen lock's parts `absolute`
+   (a fixed element over the layer starved the device during a Flash video). Bubble Tanks 2 27.8 in Mojo as in Enyo
+   (18.4 in the round), Raft Wars 8.4 (5.2). Next: Mojo's two passes of the games round again on the fix, and the three
+   fixed scripts in every pass (Age of War's stock bar too), merged into `t576-games-2026-11-19`; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
    stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA
@@ -205,7 +207,12 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
 - **Trap: on CE both LunaSysMgr instances run as `LunaSysMgr -s`.** The window server's comm is `LunaSysMgr`, the web
   app manager's is `WebAppMgr`; tell them apart by `/proc/PID/comm`. A script that looked for the one without `-s`
   found nothing and left two game cards running for 15 minutes.
-- **The next device trial** is `docs/rounds/t576-trial-2026-11-20/run.sh`: Motherload 3 times with the kernel keyboard
+- **Trap: an evening of LunaSysMgr restarts slows the device** to a third in every shell (some fifteen restarts in four
+  hours; nothing at rest shows it). A reboot fixes it: a dev-sh script with `nohup sh -c "sleep 3; reboot" &` (a plain
+  background job dies with the session), then `close-usb-alert.sh`, `start jihad`, `start jihad-mochi`, `start
+  jihad-mojo`; `/tmp/fbstream` comes back with the next `finger-run.py`. Measure a control in Enyo before believing a
+  regression (`docs/rounds/t576-trial-2026-11-20/README.md`).
+- **The trial** was `docs/rounds/t576-trial-2026-11-20/run.sh`: Motherload 3 times with the kernel keyboard
   and 3 times without (`--seconds 20`), then `game-round.py enyo DIR --only age-of-war,alien-hominid,wonderputt --steps
   --winshots`, then Bubble Tanks 2 with `--threads` in Enyo and in Mojo (WebAppMgr's share in each shell).
 

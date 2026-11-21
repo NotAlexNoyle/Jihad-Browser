@@ -37,7 +37,9 @@ def bar_of(id_, st, sf):
     # which minute the game is held to: the stock browser's where it played the game, else the software path's, else none;
     # a game played with keys: the software path's only (above): without a usable one its rate is not judged (verdict says so)
     if uses_keys(id_): return ("software path", sf) if usable(sf) else ("none", None)
-    if st and st.get("windows") and st.get("reacted") and st.get("colours", 0) >= 8: return "stock", st
+    # a stock minute that never left a menu is no reading of the game (flash-games.json "stock_idle", with its reason and
+    # frame): the stock browser has no gesture lock, so a drag pans its page (R3: "cannot be measured")
+    if st and st.get("windows") and st.get("reacted") and st.get("colours", 0) >= 8 and not G.get(id_, {}).get("stock_idle"): return "stock", st
     if usable(sf): return "software path", sf
     return "authored", None
 
@@ -92,7 +94,8 @@ def main():
             hw = ("; hardware keys %d/%d, %.1f/s, p90 %d" % (rh["reacted"], rh["windows"], rh["content"], rh["p90"])) if uses_keys(id_) and rh else ""
             cells.append("**%s** %d/%d, %.1f/s, p90 %d%s%s" % (v, r["reacted"], r["windows"], r["content"], r["p90"], hw, (": " + "; ".join(why)) if why else ""))
         one = lambda x: ("%d/%d, %.1f/s, p90 %d" % (x["reacted"], x["windows"], x["content"], x["p90"])) if x and x.get("windows") else "-"
-        sp = one(st) + " | " + one(sf) + " | " + bar_of(id_, st, sf)[0]
+        idle = G[id_].get("stock_idle")
+        sp = one(st) + ((" (not in play: %s)" % idle) if idle else "") + " | " + one(sf) + " | " + bar_of(id_, st, sf)[0]
         lim = G[id_].get("limit")
         print("| %s%s | %s | %g fps | %s | %s |" % (id_, (" (limit: %s)" % lim) if lim else "", G[id_]["input"], M[id_].get("fps") or 0, sp, " | ".join(cells)))
     print("\n" + ", ".join("%s %d" % kv for kv in sorted(tally.items())))

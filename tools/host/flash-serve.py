@@ -5,7 +5,7 @@
 # title a page holding it the same way in this browser and in the stock one, so an internet failure is never a Flash verdict.
 #
 #   tools/host/flash-serve.py [--port 8097]            (8078 is jihad-identity-server.py's)
-#   /title/ID[?w=W&h=H&wmode=W&quality=Q]    the movie at the page's top left, fitted to the card's width, element id "m"
+#   /title/ID[?w=W&h=H&wmode=W&quality=Q&fit=1]    the movie at the page's top left, fitted to the card's width, element id "m"
 #                                   a video: its player with its media; the report elements of jihad-flash-instr.html
 #   /slow/BPS/STALL_AT/STALL_S/PATH a cache file throttled, with one stall
 #   /swf/, /game/ID.swf ...        the cache's own paths
@@ -76,12 +76,16 @@ def page(tid, q, host):
     w = int(q.get("w", [round(sw * k)])[0]); h = int(q.get("h", [round(sh * k)])[0])
     wmode = ('wmode="%s"' % q["wmode"][0]) if "wmode" in q else ""
     if "quality" in q: wmode += ' quality="%s"' % q["quality"][0]
-    return ("""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>%s</title>
+    # ?fit=1: a page that cannot be zoomed and does not scroll. isis's adapter then hands the pen's press, moves and release
+    # straight to the page (shouldPassInputEvents), so a drag reaches the movie in the stock browser, which has no gesture
+    # lock and otherwise pans its page with it: the stock browser's minute of a drag game in play (T-576)
+    vp = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" if "fit" in q else "width=device-width"
+    return ("""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="%s"><title>%s</title>
 <style>body{margin:0;min-width:768px;background:#888;font:14px monospace}#m{display:block}</style></head><body>
 <embed id="m" src="%s" type="application/x-shockwave-flash" width="%d" height="%d" allowScriptAccess="always" allowFullScreen="true" flashvars="%s" %s>
 <div id="count">0</div><div id="last">-</div>
 <script>var n=0;function jihadFlash(s){n++;document.getElementById("count").textContent=n;document.getElementById("last").textContent=s;}</script>
-</body></html>""" % (tid, movie, w, h, fv, wmode)).encode()
+</body></html>""" % (vp, tid, movie, w, h, fv, wmode)).encode()
 
 
 class H(http.server.SimpleHTTPRequestHandler):

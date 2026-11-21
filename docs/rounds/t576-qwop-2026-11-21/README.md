@@ -1,5 +1,10 @@
 # T-576: QWOP's player memory on engine 0126 (2026-11-21, Enyo)
 
+**Read `docs/rounds/t576-qwop-2026-11-21b/README.md` first.** The memory was flat in this run because the runner
+knelt at the start and no round ever ended (the picture below is that game), not because of engine 0126: when the
+rounds are played the player grows 2.6 MB a minute on any daemon. The preloaded tracer only moved the timing that
+decides which game the same keys make.
+
 `run.sh`: QWOP played 10 minutes (`--seconds 300`: 60 windows) on a hand-started Enyo daemon, with
 `render/goanna/test/mmaptrace_shim.c` preloaded to count the player's anonymous mappings by caller.
 

@@ -45,7 +45,12 @@ def body(t, g, app, top, seconds, ref, steps=False, winshots=False):
     sw, sh = t.get("width") or 640, t.get("height") or 480; k = min(1.0, 768.0 / sw); w, h = round(sw * k), round(sh * k)
     # under the lock the keyboard is up: read above it, its keys light up as they are tapped
     seq = g.get("seq"); needs_lock = g["input"] != "tap" or bool(seq and any(a[0] != "tap" for a in seq))
-    bottom = 730 if needs_lock or any(f[0] == "dtap" for f in g.get("start", [])) else top + min(h, 700)
+    # the system keyboard is a keys game's alone (2026-11-21): a drag or a hold needs the gesture lock, which the first
+    # tap on the movie engages (T-289, the owner 2026-11-08), and a person playing such a game never raises a keyboard.
+    # The rounds until 2026-11-20 locked every such game with the double tap that also raises it, and LunaSysMgr drawing
+    # it costs about 17 ms a shown frame on the player's core (docs/rounds/t576-threads-2026-11-19)
+    needs_kbd = g["input"] == "keys" or bool(seq and any(a[0] == "key" for a in seq))
+    bottom = 730 if needs_kbd or any(f[0] == "dtap" for f in g.get("start", [])) else top + min(h, 700)
     R = "0,%d,%d,%d" % (top, w, min(top + h, bottom)); R0 = "0,%d,%d,%d" % (top, w, top + min(h, 700)); load = 14 + min(30, t["size"] // 400000) + g.get("extra", 0)
     pt = lambda f: "%d %d" % (round(f[0] * w), top + round(f[1] * h))
     s = [f"""
@@ -88,7 +93,8 @@ sleep {load}
     locked = any(f[0] == "dtap" for f in g.get("start", []))
     # the stock browser has no lock: a double tap zooms its page, and the round would read a zoomed page
     if needs_lock and not locked and "stockbench" not in app and not os.environ.get("JIHAD_NO_LOCK"):   # the switch: an experiment (the game with no keyboard up, as the stock browser has it)
-        s.append(f"/tmp/finger dtap {pt(g.get('lock_at', [0.5, 0.5]))}; sleep 6\n")
+        if needs_kbd or os.environ.get("JIHAD_LOCK_DTAP"): s.append(f"/tmp/finger dtap {pt(g.get('lock_at', [0.5, 0.5]))}; sleep 6\n")
+        else: s.append(f"/tmp/finger tap {pt(g.get('lock_at', [0.5, 0.5]))}; sleep 3\n")
     s.append("""PID=$(myplayers | tail -1); echo "PLUGIN0 $PID"\n""")
     if os.environ.get("JIHAD_PLAYER_NICE"): s.append("for t in /proc/$PID/task/*; do renice %d ${t##*/} >/dev/null 2>&1 || renice %d -p ${t##*/} >/dev/null; done; echo RENICED $(cut -d' ' -f19 /proc/$PID/stat)\n" % ((int(os.environ["JIHAD_PLAYER_NICE"]),) * 2))   # an experiment
     # an experiment (T-576, 2026-11-19): the player's threads into another cpu cgroup of webOS's (cpushareholder: the stock
@@ -159,6 +165,9 @@ wait $FB; {"echo PCPU%d b $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /pro
         if SMAPS and w_i in (5, n - 1):
             s.append("""echo "SMAPS %d"; awk '/^[0-9a-f]+-[0-9a-f]+ /{n=$6; if(n=="")n="[anon]"} /^Rss:/{r[n]+=$2} END{for(k in r) if(r[k]>100) print "SMAP", r[k], k}' /proc/$PID/smaps 2>/dev/null | sort -k2 -n -r | head -40\n""" % w_i)
             s.append("""awk '/^[0-9a-f]+-[0-9a-f]+ /{a=$1; n=$6} /^Rss:/{if(n=="" && $2>=256) print "SMAPA", $2, a}' /proc/$PID/smaps 2>/dev/null\n""")
+            # and at the end every mapping with no file behind it, with its permissions: a region reserved and not committed
+            # (---p) apart from one in use (rw-p), which the resident sizes above cannot tell
+            if w_i == n - 1: s.append("""awk '$6=="" || $6 ~ /^\\[/ {print "SMAPM", $1, $2, $6}' /proc/$PID/maps 2>/dev/null\n""")
     s.append(f"""
 shot play
 echo "SHOWN $(/tmp/fbstream /tmp/fl-sig -Q {R} 2>/dev/null | sed -n 's/.* colours \\([0-9]*\\).*/\\1/p')"

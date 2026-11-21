@@ -1,0 +1,52 @@
+WAIT ok 14-rect city
+  probe seed1: set 6
+  tap at 320,666 -> clickAt 321 588
+WAIT ok 17-text sent = [sent Lisbon]
+  probe seed2: set 4
+  tap at 320,666 -> clickAt 321 588
+WAIT ok 20-text sent = [sent Lima]
+  probe seed3: set 5
+  tap at 320,666 -> clickAt 321 588
+WAIT ok 23-text sent = [sent Lille]
+WAIT ok 26-launch: load done
+WAIT ok 27-rect city
+  tap at 320,640 -> clickAt 321 562
+CHECK ok 29-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+  typed [li] on the keyboard
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field (over it: more room there)
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,538 600x48 list 20,402 600x134 rows of 44 within 0,0,768,655 zoom 1
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,538 600x48 list 20,402 600x134 rows of 44 within 0,0,768,655 zoom 1
+  frame kept: /media/internal/jihad-finger/over_.last.raw
+  pause 500 ms (the slow human)
+  tap at 220,591 -> clickAt 221 513
+WAIT ok 36-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+WAIT ok 37-text state = [city=Lisbon q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=0 grew=0]
+CHECK ok 38-text-has: state = [city=Lisbon q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=0 grew=0] holds [grew=0]
+WAIT ok 40-launch: load done
+WAIT ok 41-rect city
+  tap at 320,500 -> clickAt 321 1632
+CHECK ok 43-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+  typed [li] on the keyboard
+WAIT ok 45-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,398 600x48 list 20,448 600x134 rows of 44 within 0,0,768,655 zoom 1
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,398 600x48 list 20,448 600x134 rows of 44 within 0,0,768,655 zoom 1
+  frame kept: /media/internal/jihad-finger/scrolled_.last.raw
+  pause 500 ms (the slow human)
+  tap at 220,593 -> clickAt 221 1725
+WAIT ok 50-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+WAIT ok 51-text state = [city=Lima q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=0 grew=0]
+CHECK ok 52-text-has: state = [city=Lima q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=0 grew=0] holds [grew=0]
+WAIT ok 54-launch: load done
+WAIT ok 55-rect city
+  tap at 219,164 -> clickAt 320 125
+CHECK ok 57-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+  typed [li] on the keyboard
+WAIT ok 59-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 600x48 list 20,152 600x194 rows of 64 within 0,0,768,655 zoom 0.6857
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 600x48 list 20,152 600x194 rows of 64 within 0,0,768,655 zoom 0.6857
+  frame kept: /media/internal/jihad-finger/zoomed_.last.raw
+  pause 500 ms (the slow human)
+  tap at 151,249 -> clickAt 221 249
+WAIT ok 64-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+WAIT ok 65-text state = [city=Lima q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=0 grew=0]
+CHECKS 5 FAILS 0

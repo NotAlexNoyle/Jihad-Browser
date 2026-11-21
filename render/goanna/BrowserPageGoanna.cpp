@@ -4880,6 +4880,9 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
       const char* t = (e.type == PM_DOWN) ? "mousedown"
                     : (e.type == PM_UP)   ? "mouseup"
                     : (e.type == PM_MOVE) ? "mousemove" : "contextmenu";
+      // A long press on the offered form values (T-679) is nothing of the page's: no contextmenu event for what lies
+      // under the list, no menu from the card for it (the inspector's review, 2026-11-21, F-004).
+      if (e.type == PM_CONTEXTMENU && mPage->FormFillTap(e.x, e.y, false)) continue;
       // The component listens for what the page does with its contextmenu event: a page
       // that claims it (preventDefault) has a menu of its own and gets no second one.
       if (e.type == PM_CONTEXTMENU) runPageCommand("holdArm");

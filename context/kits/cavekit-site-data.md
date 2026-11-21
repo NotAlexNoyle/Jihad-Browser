@@ -1,6 +1,6 @@
 ---
 created: "2026-11-18"
-last_edited: "2026-11-18"
+last_edited: "2026-11-21"
 complexity: medium
 ---
 
@@ -118,11 +118,21 @@ next time.
 **Description:** what a person typed into a page's field is offered back under that field the next time, as a desktop
 browser does: the reason the form history is kept at all (the owner, 2026-11-21: "Wire suggestions").
 **Acceptance Criteria:**
-- [ ] A text field of a page (not a password, not `autocomplete=off`) offers the values kept for its name that begin with
-  what is typed, newest and most used first, in a list under the field, in each of the three shells
-- [ ] A tap on a value puts it in the field and fires the page's `input` and `change`; the list goes with a tap
-  elsewhere, Enter, the system keyboard going down, or the field losing focus, and never covers the field itself
-- [ ] A value can be removed from the list where it is offered, and about:data's form tab shows the same entries
-- [ ] Nothing is offered with "Remember form entries" off, in a private context, or in a document without an origin of
-  its own (R1), and the list's values are never logged nor put on the variant's Luna channel
+- [x] A text field of a page (not a password, not `autocomplete=off`) offers the values kept for its name that begin with
+  what is typed, newest and most used first, in a list under the field, in each of the three shells *(2026-11-21, T-679: `site-forms-offer`, Enyo, Mochi and Mojo, docs/rounds/t679-2026-11-21: "be" typed on the system keyboard lists Berlin (sent twice), Bergen, Bern (the newer of two sent once first); "b" adds Boston; a value typed whole is not offered to itself. The list is the engine's own picture in the page's top document (native anonymous content: `render/goanna/components/jihadLogins.js`, `Offer`), a row a finger tall on the screen at any zoom (`site-forms-offer-geometry`: rows of 64 px of the page's at the zoom 0.69))*
+- [x] A tap on a value puts it in the field and fires the page's `input` and `change`; the list goes with a tap
+  elsewhere, Enter, the system keyboard going down, or the field losing focus, and never covers the field itself *(2026-11-21: `site-forms-offer` (one `input`, one `change`, the keyboard still up), `site-forms-offer-close` (a tap elsewhere, a script's blur, the keyboard's own hide key, Enter in a field of no form), `site-forms-offer-geometry` (a field with no room under it: the list over it, the row tapped there taken; a page scrolled down; a page zoomed out), the three shells. It also goes with any scroll, a resize, a change of zoom, the page leaving, and when its field moves or leaves its document)*
+- [x] A value can be removed from the list where it is offered, and about:data's form tab shows the same entries *(2026-11-21: `site-forms-offer-remove`, the three shells: the × of the first row, the list drawn again with the one left, about:data's Form data without the removed value)*
+- [x] Nothing is offered with "Remember form entries" off or in a document without an origin of its own (R1), and the
+  list's values are never logged nor put on the variant's Luna channel. (In a private context neither: this browser has
+  no private mode yet; the engine's own flag is asked before anything is kept or offered, so one that comes is covered.)
+  *(2026-11-21: `site-forms-offer-never`, the three shells: a value sent by POST, offered and taken, is in neither the daemon's log nor the system's; nothing is offered under the field once it is `autocomplete=off` or has been a password field, in a sandboxed frame of the site, or with the pref off, each read from what a tap does where the first row would stand. No message to the card carries a value: the list never leaves the engine, and the daemon's question to the component is a point and its answer a digit (`GoannaRenderPage::FormFillTap`))*
+- [x] The list is nothing a page can read, measure or use (the inspector's review, 2026-11-21, F-001, F-002): it adds
+  nothing to the document's scrollable size, gives the page no event, and its size depends on no value; only a person's
+  typing raises it (no event of the page's or of the browser's own login fill), only a finger's tap on a list that has
+  stood 0.4 s takes a value, and that tap, press or long press is no event for what lies under the list; a field in a
+  frame of another origin gets its list inside the frame's own box *(2026-11-21: the test page counts every pointer event it gets and watches its document's scrollable size: `ptr=0 grew=0` after each pick in `site-forms-offer` and `site-forms-offer-close` (the list over a link, which is not followed; a long press on a row), the three shells; `site-forms-offer-never`: a frame on :8079 is offered its list inside the frame and a tap fills the frame's field. The first build drew the list in the document's own coordinates, where it lengthened the page: a page could have counted the values kept for a name and prefix of its choosing from `scrollHeight`)*
+- [x] What is kept is what a person typed: a field sent still holding the value its page gave it, and a read-only or
+  disabled field, are not kept (the review's F-003: a settings page's read-only key would have been offered under every
+  field of that name, on every site) *(2026-11-21: `site-forms-offer-kept`, the three shells)*
 **Dependencies:** R3, cavekit-gre-widgets.md

@@ -1,0 +1,76 @@
+# The offered form values go when they should (cavekit-site-data.md R5, T-679): with a tap elsewhere on the page, when
+# the field loses the focus, when the keyboard is put down by its own key, and with Enter (in a field of no form, where
+# Enter sends nothing). A tap that picks a value is no tap on what the list stands over: the search field's list
+# stands over a link, which is not followed, and the page gets no pointer event (ptr=0). Where a field has no room
+# under it the list stands over it, never on it: the row tapped there is over the field.
+id: site-forms-offer-close
+section: Privacy and site data
+item: The offered values go with a tap elsewhere, Enter, the keyboard going down and the field losing the focus; a value is picked with no click on the link under the list; with no room under the field the list stands over it
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=3
+kit: cavekit-site-data.md R5
+fixture: site-data-clean
+wait rect q 30
+probe seed1 '(function(v){document.getElementById("q").value=v;document.getElementById("city").value="xa";return "set "+v.length;})("webos")'
+tap go
+wait text sent "sent xa" 15
+probe seed2 '(function(v){document.getElementById("q").value=v;document.getElementById("city").value="xb";return "set "+v.length;})("webkit")'
+tap go
+wait text sent "sent xb" 15
+# Enter in a field of no form: the list goes, nothing is sent (the city's name: "xa" and "xb" are kept for it)
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=6
+wait rect solo 15
+tap solo
+expect keyboard up 8
+type-keys x
+wait line 'form data offered: 2 under a field' 10
+chrome kb-enter
+wait line 'form data offered: the list closed' 8
+expect url r=6
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=4
+wait rect q 15
+# a tap elsewhere
+tap q
+expect keyboard up 8
+type-keys we
+wait line 'form data offered: 2 under a field' 10
+tap head
+wait line 'form data offered: the list closed' 6
+# the field losing the focus ("web": both still begin with it)
+tap q
+expect keyboard up 8
+type-keys b
+wait line 'form data offered: 2 under a field' 10
+probe blur '(function(){document.getElementById("q").blur();return "blurred";})()'
+wait line 'form data offered: the list closed' 6
+# the keyboard put down by its own key
+tap q
+expect keyboard up 8
+type-keys <
+wait line 'form data offered: 2 under a field' 10
+chrome kb-hide
+wait line 'form data offered: the list closed' 8
+# the search field's list stands over the link under it: the second row is picked, the link is not followed and the
+# page gets nothing of the tap
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=5
+wait rect q 15
+tap q
+expect keyboard up 8
+type-keys we
+wait line 'form data offered: 2 under a field' 10
+shoot over-link
+probe zero2 'zero()'
+pause 500
+tap-off q 200 117
+wait line 'form data offered: one taken' 6
+wait text state "city=(empty) q=webos card=(empty) solo=(empty) inputs=1 changes=1 ptr=0 grew=0" 6
+expect text sent "-"
+expect url r=5
+# a long press on a row: no contextmenu for the link under it, nothing taken
+type-keys <<<
+wait line 'form data offered: 2 under a field' 10
+probe zero3 'zero()'
+hold-off q 200 117 1200
+wait text state "q=we card=(empty) solo=(empty) inputs=0 changes=0 ptr=0 grew=0" 6
+expect url r=5

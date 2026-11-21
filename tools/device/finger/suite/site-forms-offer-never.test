@@ -1,0 +1,100 @@
+# Where the form history is never offered (cavekit-site-data.md R5, T-679), and never written down. A value sent by a
+# POST (in no address) is offered back and taken, and neither the daemon's log nor the system's holds it. Then, with
+# that value kept for the city field's name, nothing is offered: under the field once it is marked autocomplete=off,
+# under it once it has been a password field, in a sandboxed frame of the site (a document with no origin of its own),
+# and with "Remember form entries" off. Each is read from what a tap does where the first row would stand: the field
+# keeps what was typed. In a frame of another origin (the second-origin fixture) the value is offered, inside the frame.
+id: site-forms-offer-never
+section: Privacy and site data
+item: An offered value is in no log; nothing is offered under an autocomplete=off field or one that was a password, in a sandboxed frame, or with Remember form entries off; a frame of another origin is offered its list inside the frame
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-form-offer.html?v=3&post&r=9
+kit: cavekit-site-data.md R5
+fixture: site-data-clean second-origin
+wait rect city 30
+tap city
+expect keyboard up 8
+type-keys zanzibar
+tap card
+type-keys zanzicard
+tap go
+wait line 'logins: a form submitted' 10
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=10
+wait rect city 15
+tap city
+expect keyboard up 8
+type-keys za
+wait line 'form data offered: 1 under a field' 10
+pause 500
+tap-off city 200 73
+wait line 'form data offered: one taken' 6
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log anzibar
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log anzibar
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log anzibar
+expect file-lacks /var/log/messages anzibar
+wait text state "city=zanzibar" 6
+# the autocomplete=off field's value was not kept: under the city's name it would be offered beside zanzibar
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=11
+wait rect city 15
+tap city
+expect keyboard up 8
+type-keys zanzi
+wait line 'form data offered: 1 under a field' 10
+# autocomplete=off on the field itself
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=12
+wait rect city 15
+probe off '(function(){document.getElementById("city").setAttribute("autocomplete","off");return "off";})()'
+tap city
+expect keyboard up 8
+type-keys za
+wait text state "city=za q=(empty)" 8
+pause 900
+tap-off city 200 73
+wait text state "city=za q=(empty)" 4
+# a field that was a password field (a page's "show password")
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=13
+wait rect city 15
+probe waspw '(function(){var c=document.getElementById("city");c.type="password";c.focus();c.blur();c.type="text";return "was "+c.type;})()'
+tap city
+expect keyboard up 8
+type-keys za
+wait text state "city=za q=(empty)" 8
+pause 900
+tap-off city 200 73
+wait text state "city=za q=(empty)" 4
+# a sandboxed frame of the site: the same field name, the site's own address, no origin of its own
+launch http://192.168.1.245:8077/jihad-login-frame.html?frame=http%3A%2F%2F192.168.1.245%3A8077%2Fjihad-form-offer.html%3Fv%3D3%26sandboxed%3D1&sandbox=1&h=280&r=14
+wait text framestate "city=(empty)" 15
+tap-off f 200 125
+expect keyboard up 8
+type-keys za
+wait text framestate "city=za q=(empty)" 8
+pause 900
+tap-off f 200 177
+wait text framestate "city=za q=(empty)" 4
+# a frame of another origin: offered (the history is kept by a field's name, as a desktop browser's), the list inside
+# the frame's own box, and a tap on it fills the frame's field
+launch http://192.168.1.245:8077/jihad-login-frame.html?frame=http%3A%2F%2F192.168.1.245%3A8079%2Fjihad-form-offer.html%3Fv%3D3%26framed%3D1&h=280&r=15
+wait text framestate "city=(empty)" 15
+tap-off f 200 125
+expect keyboard up 8
+type-keys za
+wait line 'form data offered: 1 under a field' 10
+shoot framed
+pause 500
+tap-off f 200 177
+wait line 'form data offered: one taken' 6
+wait text framestate "city=zanzibar" 8
+# Remember form entries off: nothing offered
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=16
+wait rect city 15
+setpref b browser.formfill.enable false
+wait pref b browser.formfill.enable false 5
+tap city
+expect keyboard up 8
+type-keys za
+wait text state "city=za q=(empty)" 8
+pause 900
+tap-off city 200 73
+wait text state "city=za q=(empty)" 4

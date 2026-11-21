@@ -281,7 +281,7 @@ enyo.kind({
 		}
 	},
 	urlChanged: function() {
-		this.log(this.url);
+		// (isis logged every address here: into the system's log, which is not the browser's to fill with where a person goes or what they type: F-163)
 		// Jihad's own pages open with the keyboard away, so the whole page shows: the address field
 		// (focused on the start page, or by typing) gives up the focus (the owner, 2026-10-12).
 		if (/^about:(settings|preferences|personas|addons)(?:[#?]|$)/.test(this.url || "") &&
@@ -302,7 +302,7 @@ enyo.kind({
 		this.$.actionbar.setDefaultSearch(this.defaultSearch);
 	},
 	pageTitleChanged: function(inSender, inTitle, inUrl, inBack, inForward) {
-		this.log(inUrl, inTitle, inBack, inForward);
+		// (isis logged every page's address and title here: into the system's log, which is not the browser's to fill with where a person goes or what they type: F-163)
 		// T-600: did this load put a real page up (not the interim about:blank of the engine's www. retry)?
 		this._loadCommitted = !!inUrl && inUrl.indexOf("about:blank") !== 0;
 		this._committedUrl = inUrl;

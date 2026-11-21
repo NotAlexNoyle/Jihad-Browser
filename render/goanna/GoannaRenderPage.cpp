@@ -45,6 +45,7 @@
 #include "JihadRuntimePaths.h"      // RuntimeProfileDir (Flash availability)
 #include "JihadCrashGuard.h"        // note each top-level load that starts
 #include "nsIObserverService.h"     // NotifyChrome: hand a page to a bundled JS component
+#include "nsISupportsPrimitives.h"   // FormFillTap: the question and its answer in one nsISupportsString
 #include "imgIEncoder.h"            // PNG out of a frame (bookmark thumbnails)
 #include "nsComponentManagerUtils.h" // do_CreateInstance
 #include "nsIInputStream.h"
@@ -1690,6 +1691,10 @@ void GoannaRenderPage::FlushPendingInputEvent() {
   ev->InitEvent(NS_LITERAL_STRING("input"), true, false);   // bubbles, non-cancelable
   nsCOMPtr<nsIDOMEventTarget> tgt = do_QueryInterface(el);
   bool dummy = false; if (tgt) tgt->DispatchEvent(ev, &dummy);
+  // A person's key changed this field: the one thing that raises the form history's offered values (T-679). Said
+  // here and not heard from the page's `input` events, which a page and the browser's own login fill also make.
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  if (obs && mChrome) obs->NotifyObservers(el, "jihad-formfill-typed", nullptr);
 }
 
 // Dispatch the `change` the engine will not: see PageChrome::mEditedEl. Due once the edited field
@@ -1978,6 +1983,7 @@ void GoannaRenderPage::EditKey(int action) {
 // loop (BrowserPageGoanna defers Enter there), never synchronously from the YAP key callback (F-219).
 bool GoannaRenderPage::HandleEnter() {
   if (!mChrome || !mChrome->mFocusedEditable) return false;
+  NotifyChrome("jihad-formfill-close", "enter");   // Enter is not a choice from the offered form values: the list goes
   nsCOMPtr<nsIDOMElement> el = mChrome->mFocusedEditable;
   nsCOMPtr<nsIDOMHTMLTextAreaElement> ta = do_QueryInterface(el);
   if (ta) {
@@ -2187,6 +2193,11 @@ void GoannaRenderPage::SetZoom(double zoom) {
   // device test 2026-07-27). renderedX/Y + contentZoom keep the adapter composite at inv==1.
   (void)ds;
   mRenderZoom = (zoom > 0.0) ? zoom : 1.0;
+  // the offered form values are drawn in the page, so they are sized by this zoom to stay a finger tall (T-679)
+  if (mRenderZoom != mFormFillZoom) {
+    char zb[32]; snprintf(zb, sizeof zb, "%.4f", mRenderZoom);
+    if (NotifyChrome("jihad-render-zoom", zb)) mFormFillZoom = mRenderZoom;
+  }
   // Zoom doesn't resize the native window, so nudge a repaint to refresh readback.
   nsCOMPtr<nsIBaseWindow> bw = do_QueryInterface(mChrome->mBrowser);
   if (bw) bw->Repaint(true);
@@ -2982,6 +2993,25 @@ bool GoannaRenderPage::NotifyChrome(const char* topic, const char* data) {
   return NS_SUCCEEDED(obs->NotifyObservers(win, topic, NS_ConvertUTF8toUTF16(data ? data : "").get()));
 }
 
+// See the header. The question goes to the logins component as an observer notification whose subject is a string it
+// answers in place ("probe|tap <the page's outer window id> <x> <y>" in, "0|1|2" out); the point is in the top
+// window's client pixels, as ClickAt has it. No value passes here in either direction.
+int GoannaRenderPage::FormFillTap(int x, int y, bool act) {
+  if (!mChrome || !mChrome->mBrowser) return 0;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  nsCOMPtr<nsISupportsString> q = do_CreateInstance("@mozilla.org/supports-string;1");
+  if (!u || !obs || !q) return 0;
+  uint64_t id = 0;
+  if (NS_FAILED(u->GetOuterWindowID(&id))) return 0;
+  char b[96];
+  snprintf(b, sizeof b, "%s %llu %d %d", act ? "tap" : "probe", (unsigned long long)id, x, y);
+  q->SetData(NS_ConvertASCIItoUTF16(b));
+  obs->NotifyObservers(q, "jihad-formfill-tap", nullptr);
+  nsAutoString a; q->GetData(a);
+  return a.EqualsLiteral("2") ? 2 : a.EqualsLiteral("1") ? 1 : 0;
+}
+
 // Notification with no page behind it (printer discovery).
 bool NotifyChromeGlobal(const char* topic, const char* data) {
   nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
@@ -3650,6 +3680,22 @@ NS_IMPL_ISUPPORTS(ClickProbe, nsIDOMEventListener)
 
 void GoannaRenderPage::MouseEvent(const char* type, int x, int y, int button) {
   if (!mChrome) return;
+  // A press on the offered form values (FormFillTap) is not the page's: the list is a picture over the page, and the
+  // press would land on whatever lies under it (a link, or anything that takes the focus from the field). The whole
+  // press is swallowed, with no click recorded for ClickAt to pair with; the tap gesture that follows acts on the list.
+  if (strcmp(type, "mousedown") == 0) {
+    mFormFillPress = FormFillTap(x, y, false) != 0;
+    if (mFormFillPress) {
+      mRawDownMs = 0; mRawClickMs = 0;
+      mFormFillPressMs = jihadInputNowMs(); mFormFillPressX = x; mFormFillPressY = y;
+      return;
+    }
+  } else if (mFormFillPress && (strcmp(type, "mousemove") == 0 || strcmp(type, "mouseup") == 0)) {
+    if (strcmp(type, "mouseup") == 0) mFormFillPress = false;
+    return;
+  }
+  // (asked before ActivateContent: that focuses the top window, which takes the focus from a field in a frame, and the
+  // list goes with its field's focus: found on the device 2026-11-21, a list under a framed field never took a tap)
   ActivateContent(mChrome->mBrowser);
   nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
   if (!u) return;
@@ -3780,6 +3826,30 @@ static void jihadLinkReferrer(nsIDOMElement* anchor, std::string* referrer, uint
 void GoannaRenderPage::ClickAt(int x, int y, int numClicks) {
   if (!mChrome) return;
   mChrome->mUserInteracted = true;   // Atlas autofocus gate: a real tap unlocks VKB raises
+  // The offered form values first (FormFillTap), before ActivateContent (MouseEvent says why): a tap on one is not a
+  // tap on the page under it. The field keeps the
+  // focus and the keyboard stays as it is. A value put in the field came with its own `change`, so the edit this
+  // daemon was tracking for that field is settled (FlushPendingChangeEvent would send a second one when it is left).
+  // A press swallowed on the list a moment ago at this point was this tap's own: if the list has gone or shrunk since
+  // (a search answered, the field blurred), the tap is still not a tap on the page that was under it.
+  bool pressWasOnList = false;
+  if (mFormFillPressMs) {
+    const int64_t age = jihadInputNowMs() - mFormFillPressMs;
+    const int pdx = x - mFormFillPressX, pdy = y - mFormFillPressY;
+    pressWasOnList = age >= 0 && age <= 1500 && (pdx * pdx + pdy * pdy) <= 24 * 24;
+    mFormFillPressMs = 0;
+  }
+  const int ff = FormFillTap(x, y, true);
+  if (ff || pressWasOnList) {
+    fprintf(stderr, "[jihad-bs] clickAt (%d,%d) on the offered form values: %s\n", x, y,
+            ff == 2 ? "one taken" : ff ? "handled" : "the list went under the finger, the tap dropped");
+    if (!mChrome) return;   // the page's input and change handlers ran
+    if (ff == 2 && mChrome->mEditedEl == mChrome->mFocusedEditable) {
+      mChrome->mEditedEl = nullptr; mChrome->mEditedBaseline.Truncate(); mChrome->mPendingInputEl = nullptr;
+    }
+    mRawClickMs = 0;
+    return;
+  }
   ActivateContent(mChrome->mBrowser);   // offscreen widget needs explicit activation (see above)
   nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
   if (!u) return;
@@ -4423,6 +4493,7 @@ void GoannaRenderPage::ClickAt(int x, int y, int numClicks) {
 bool GoannaRenderPage::TakeEditorFocus(bool* focused, int* fieldType, int* fieldActions) {
   if (!mEditorFocusDirty) return false;
   mEditorFocusDirty = false;
+  if (!mEditorFocused) NotifyChrome("jihad-formfill-close", "keyboard");   // the keyboard goes down: so do the offered values
   if (focused) *focused = mEditorFocused;
   if (fieldType) *fieldType = mEditorFieldType;
   if (fieldActions) *fieldActions = 0;
@@ -4644,6 +4715,16 @@ bool GoannaRenderPage::TouchEvent(const char* type, int x, int y) {
 
 bool GoannaRenderPage::TouchEvent(const char* type, const int* px, const int* py, int count) {
   if (!mChrome || !px || !py || count <= 0) return false;
+  // A touch that begins on the offered form values (FormFillTap) is kept from the page to its end, and is not
+  // "consumed": the pen events and the tap that follow are what act on the list.
+  if (strcmp(type, "touchstart") == 0 && count == 1) {
+    mFormFillTouch = FormFillTap(px[0], py[0], false) != 0;
+    if (mFormFillTouch) { mFormFillPressMs = jihadInputNowMs(); mFormFillPressX = px[0]; mFormFillPressY = py[0]; }
+  }
+  if (mFormFillTouch) {
+    if (strcmp(type, "touchend") == 0 && count <= 1) mFormFillTouch = false;
+    return false;
+  }
   nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
   if (!u) return false;
   // One identifier per contact, stable across the start/move/end of a gesture — that is what

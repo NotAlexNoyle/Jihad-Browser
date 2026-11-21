@@ -212,7 +212,7 @@ enyo.kind({
 		               this.defaultSearchPreferences[0];
 		if (!provider || !provider.url) { return; }
 		this.closeSearchPopup();
-		this.log(this.$.address.getUserInput(true));
+		// (isis logged the search typed here: into the system's log, which is not the browser's to fill with where a person goes or what they type: F-163)
 		this.doLoad(enyo.macroize(provider.url, {query: escape(this.$.address.getUserInput(true))}));
 	},
 	resultsListGetItem: function(inSender, inIndex) {

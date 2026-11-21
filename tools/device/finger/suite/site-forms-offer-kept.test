@@ -1,0 +1,31 @@
+# What the form history keeps is what a person typed (cavekit-site-data.md R5, T-679; the inspector's review of
+# 2026-11-21, F-003): a form sent with a field still holding the value its page gave it, and a read-only field, keeps
+# neither (a settings page's read-only key would otherwise be offered under every field of that name, on every site).
+# The same field typed in is kept.
+id: site-forms-offer-kept
+section: Privacy and site data
+item: A field sent with its page's own default value, and a read-only field, are not kept in the form history; the same field typed in is
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-form-offer.html?v=4&preset=1&r=30
+kit: cavekit-site-data.md R5
+fixture: site-data-clean
+wait rect city 30
+tap go
+wait text sent "sent Presetville" 15
+# and the address the form was sent to (a GET: its values are in it) is not in the system's log: the Enyo shell wrote
+# every page's address and title there, as isis did, until 2026-11-21
+expect file-lacks /var/log/messages Presetville
+launch about:data?pane=forms
+wait text forms "Nothing typed" 10
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=4&preset=1&r=31
+wait rect city 15
+tap city
+expect keyboard up 8
+type-keys x
+wait text state "inputs=1" 8
+tap go
+wait text sent "sent " 15
+launch about:data?pane=forms
+wait text forms "resetville" 10
+expect text-lacks forms "Lockedtown"

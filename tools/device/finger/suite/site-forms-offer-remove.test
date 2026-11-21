@@ -1,0 +1,42 @@
+# A value removed where it is offered (cavekit-site-data.md R5, T-679): the × at the end of a row takes its value out of
+# the form history; the list is drawn again without it, and about:data's Form data lists what is left, the same entries.
+id: site-forms-offer-remove
+section: Privacy and site data
+item: The × of an offered value removes it from the form history; the list is drawn without it and about:data's Form data shows the same entries
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=7
+kit: cavekit-site-data.md R5
+fixture: site-data-clean
+wait rect city 30
+probe seed1 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Madrid")'
+tap go
+wait text sent "sent Madrid" 15
+probe seed2 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Malmo")'
+tap go
+wait text sent "sent Malmo" 15
+probe seed3 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Madrid")'
+tap go
+wait text sent "sent Madrid" 15
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=8
+wait rect city 15
+tap city
+expect keyboard up 8
+type-keys ma
+wait line 'form data offered: 2 under a field' 10
+# the first row's ×: Madrid, the most used
+pause 500
+tap-off city 578 73
+wait line 'form data offered: one removed' 6
+wait line 'form data offered: 1 under a field' 6
+wait text state "city=ma q=(empty)" 4
+expect text-has state "changes=0"
+shoot one-left
+# what is left is Malmo
+pause 500
+tap-off city 200 73
+wait line 'form data offered: one taken' 6
+wait text state "city=Malmo" 6
+launch about:data?pane=forms
+wait text forms "Malmo" 10
+expect text-lacks forms "Madrid"

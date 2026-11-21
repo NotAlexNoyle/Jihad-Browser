@@ -257,6 +257,13 @@ public:
   // Raise an observer notification whose SUBJECT is this page's content window — how a bundled
   // JS component is asked to do something with THIS page (printing: components/jihadPrint.js).
   bool NotifyChrome(const char* topic, const char* data);
+  // The form history offered back (cavekit-site-data.md R5, T-679): the list of kept values the logins component draws
+  // under a field is a picture only (native anonymous content, no events of its own, nothing a page can read or
+  // press), so every way a finger reaches the page asks here first whether its point is on that list. `act` false
+  // only asks (a press, a touch: swallowed when it is); true is the tap itself: the component puts the value in the
+  // field, or removes the entry, and a tap anywhere else closes the list. 0: not on the list (the tap is the page's);
+  // 1: on the list, handled; 2: a value was put in the field, with the page's input and change events.
+  int FormFillTap(int x, int y, bool act);
 
   // Pump the event loop for up to msBudget milliseconds (paint/idle work).
   // SPENDS the budget: it keeps spinning even with an empty queue, which is what a caller
@@ -660,6 +667,11 @@ private:
   int64_t mPopupOpenMs = 0;
   int mPopupOpenX = 0, mPopupOpenY = 0;
   int64_t mRawClickMs = 0;             // >0 when a raw down+up pair completed and no clickAt consumed it
+  bool mFormFillPress = false;         // a raw press that began on the offered form values: swallowed to its release
+  int64_t mFormFillPressMs = 0;        // when a press or a touch was last swallowed there, and where: the tap gesture of
+  int mFormFillPressX = 0, mFormFillPressY = 0;   // that same finger is not the page's either, list or no list by then
+  bool mFormFillTouch = false;         // a touch that began there: swallowed to its end
+  double mFormFillZoom = 0.0;          // the render zoom the logins component was last told
   // Focused element at the raw mousedown, for the F-7 "focus actually CHANGED" test on the raw
   // path. COMPARED ONLY, never dereferenced (same rule as DocShellKey) — it may be dead by then.
   const void* mRawFocusBefore = nullptr;

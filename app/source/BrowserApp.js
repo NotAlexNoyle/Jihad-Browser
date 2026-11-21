@@ -176,7 +176,7 @@ enyo.kind({
 		this.fetchInitialPreferences();
 		this.subscribeNotifications();
 		this.subscribeMediaKeys();
-		this.log(enyo.json.stringify(enyo.windowParams));
+		// (isis logged the launch's parameters, its address among them here: into the system's log, which is not the browser's to fill with where a person goes or what they type: F-163)
 	},
 	//* Open the daemon's message subscription (cavekit-gre-widgets.md R5). Off device there is
 	//* no Luna bus at all, so this is skipped rather than left to fail asynchronously.

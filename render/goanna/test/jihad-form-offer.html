@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     A form for cavekit-site-data.md R5 (T-679), the form history offered back: a city field and a search field whose
+     values are kept when the form is submitted, a field marked autocomplete=off and a password, whose values never are,
+     and a field of the city's name outside any form (Enter in it submits nothing). A tall link stands right under the
+     search field, where its list comes: a tap on an offered value must not follow it.
+     Submitted to this same page (GET, so the static test server answers it; ?post makes it a POST, which that server
+     refuses: the form's values are then in no address and no log, for the script that reads the log).
+     #state says what the fields hold and, since the last zero(): the input and change events the page got, every
+     pointer event it got anywhere (ptr: mousedown, mouseup, click, touchstart, touchend, contextmenu), and whether the
+     document's scrollable size ever grew past what it was at its load (grew: an offered list must add nothing to it).
+     #sent says what the last submission carried. ?low=N puts N px over the form; ?wide=1 is a page with no viewport
+     of its own, 1100 px wide, which the card shows zoomed out; ?over=1 leaves the city field alone at the foot of a
+     page that does not scroll (with ?low=N), where a list has no room under it; ?preset=1 gives the city field a
+     default value and the search field a read-only one. -->
+<html><head><meta charset="utf-8">
+<script>if (!/[?&]wide=1/.test(location.search)) document.write('<meta name="viewport" content="width=device-width">');</script>
+<title>jihad-form-offer</title>
+<style>
+body{font:20px sans-serif;margin:20px;background:#fff;color:#000}
+input,button{font-size:22px;height:48px;box-sizing:border-box;margin:6px 0;display:block;width:600px}
+#gap{height:0}
+#under{display:block;width:600px;height:240px;background:#dfe8ff;margin:6px 0}
+/* a fixed height: the state's own text growing a line must not read as the document growing */
+#state{height:56px;overflow:hidden}
+</style></head>
+<body>
+<h1 id="head">Where to?</h1>
+<div id="gap"></div>
+<form id="f" action="jihad-form-offer.html" method="get">
+<input id="city" name="city" type="text" placeholder="City">
+<input id="q" name="q" type="search" placeholder="Search">
+<a id="under" href="jihad-form-offer.html?followed=1">a link that a list stands over</a>
+<input id="card" name="card" type="text" autocomplete="off" placeholder="Not kept (autocomplete off)">
+<input id="pin" name="pin" type="password" placeholder="Not kept (a password)">
+<button id="go" type="submit">Go</button>
+</form>
+<input id="solo" name="city" type="text" placeholder="City again, in no form">
+<div id="state">-</div>
+<div id="sent">-</div>
+<script>
+var inputs = 0, changes = 0, ptr = 0, grew = 0, base = null;
+function val(id) { return document.getElementById(id).value || "(empty)"; }
+function size() { var e = document.documentElement; return [e.scrollWidth, e.scrollHeight, document.body.scrollWidth, document.body.scrollHeight]; }
+function rep() {
+  document.getElementById("state").textContent = "city=" + val("city") + " q=" + val("q") + " card=" + val("card") + " solo=" + val("solo") +
+    " inputs=" + inputs + " changes=" + changes + " ptr=" + ptr + " grew=" + grew;
+  // framed (jihad-login-frame.html): the state told to the page around it, which a check can read
+  if (window.parent !== window) { try { window.parent.postMessage("frame " + location.host + " " + document.getElementById("state").textContent, "*"); } catch (e) {} }
+}
+function zero() { inputs = 0; changes = 0; ptr = 0; rep(); return "zeroed"; }
+document.addEventListener("input", function () { inputs++; rep(); }, true);
+document.addEventListener("change", function () { changes++; rep(); }, true);
+["mousedown", "mouseup", "click", "touchstart", "touchend", "contextmenu"].forEach(function (t) {
+  window.addEventListener(t, function () { ptr++; rep(); }, true);
+});
+if (/[?&]post\b/.test(location.search)) { var f = document.getElementById("f"); f.method = "post"; f.action = "jihad-form-offer.html?post"; }
+if (/[?&]over=1/.test(location.search)) {
+  ["q", "under", "card", "pin", "go", "solo"].forEach(function (id) { document.getElementById(id).style.display = "none"; });
+  var g = document.getElementById("gap"), b = document.body; b.insertBefore(document.getElementById("state"), g); b.insertBefore(document.getElementById("sent"), g);
+}
+// ?preset=1: values nobody typed: the city field comes holding its page's default, the search field one it cannot change
+if (/[?&]preset=1/.test(location.search)) {
+  document.getElementById("city").setAttribute("value", "Presetville");
+  var lq = document.getElementById("q"); lq.setAttribute("value", "Lockedtown"); lq.readOnly = true;
+}
+var low = /[?&]low=(\d+)/.exec(location.search);
+if (low) document.getElementById("gap").style.height = low[1] + "px";
+if (/[?&]wide=1/.test(location.search)) document.body.style.minWidth = "1100px";
+var m = /[?&]city=([^&]*)/.exec(location.search);
+if (m) document.getElementById("sent").textContent = "sent " + decodeURIComponent(m[1].replace(/\+/g, " "));
+if (/[?&]followed=1/.test(location.search)) document.getElementById("sent").textContent = "the link was followed";
+window.addEventListener("load", function () {
+  setTimeout(function () {
+    rep(); base = size();
+    setInterval(function () { var s = size(); for (var i = 0; i < 4; i++) if (s[i] > base[i]) { if (!grew) { grew = 1; rep(); } } }, 100);
+  }, 300);
+});
+</script>
+</body></html>

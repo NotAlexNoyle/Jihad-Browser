@@ -1,0 +1,31 @@
+WAIT ok 11-rect city
+  probe seed1: set 6
+  tap at 320,661 -> clickAt 321 588
+WAIT ok 14-text sent = [sent Madrid]
+  probe seed2: set 5
+  tap at 320,661 -> clickAt 321 588
+WAIT ok 17-text sent = [sent Malmo]
+  probe seed3: set 6
+  tap at 320,661 -> clickAt 321 588
+WAIT ok 20-text sent = [sent Madrid]
+WAIT ok 21-launch: load done
+WAIT ok 22-rect city
+  tap at 320,199 -> clickAt 321 126
+CHECK ok 24-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+  typed [ma] on the keyboard
+WAIT ok 26-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field
+  pause 500 ms (the slow human)
+  tap at 598,248 -> clickAt 599 175
+WAIT ok 30-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one removed
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 1 under a field
+WAIT ok 32-text state = [city=ma q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=0 grew=0]
+CHECK ok 33-text-has: state = [city=ma q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=0 grew=0] holds [changes=0]
+  frame kept: /media/internal/jihad-finger/one-left_.last.raw
+  pause 500 ms (the slow human)
+  tap at 220,248 -> clickAt 221 175
+WAIT ok 38-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+WAIT ok 39-text state = [city=Malmo q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=0 grew=0]
+WAIT ok 40-launch: load done
+WAIT ok 41-text forms = [Form data (1)Malmocity · used 1 timeRemoveRemove all form dataRemove all]
+CHECK ok 42-text-lacks: forms = [Form data (1)Malmocity · used 1 timeRemoveRemove all form dataRemove all] lacks [Madrid]
+CHECKS 3 FAILS 0

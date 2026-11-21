@@ -1,0 +1,62 @@
+# The form history offered back (cavekit-site-data.md R5, T-679): a city submitted five times (Berlin twice, Bern,
+# Bergen, Boston). "be" typed on the system keyboard lists the three that begin with it under the field, the most used
+# first (Berlin) and of the two used once the newer first (Bergen); a tap on a row puts its value in the field: the page
+# gets one input and one change for it and no pointer event of any kind, the keyboard stays up and the list goes. The
+# list is the engine's picture over the page: the page's own text holds none of it, and the document's scrollable size
+# does not grow with it (grew=0).
+id: site-forms-offer
+section: Privacy and site data
+item: Typing in a text field lists the values kept for it that begin with what is typed, the most used and the newest first; a tap on one puts it in the field with the page's input and change events and nothing else of the tap
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=1
+kit: cavekit-site-data.md R5
+fixture: site-data-clean
+wait rect city 30
+probe seed1 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Berlin")'
+tap go
+wait text sent "sent Berlin" 15
+probe seed2 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Bern")'
+tap go
+wait text sent "sent Bern" 15
+probe seed3 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Bergen")'
+tap go
+wait text sent "sent Bergen" 15
+probe seed4 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Boston")'
+tap go
+wait text sent "sent Boston" 15
+probe seed5 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Berlin")'
+tap go
+wait text sent "sent Berlin" 15
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=2
+wait rect city 15
+tap city
+expect keyboard up 8
+type-keys be
+wait line 'form data offered: 3 under a field' 10
+shoot offered
+show-log 'form data offered: geometry'
+expect text-lacks 'sel:html' "Bergen"
+probe zero1 'zero()'
+# the first row: the most used
+pause 500
+tap-off city 200 73
+wait line 'form data offered: one taken' 6
+wait text state "city=Berlin q=(empty) card=(empty) solo=(empty) inputs=1 changes=1 ptr=0 grew=0" 6
+expect keyboard up 4
+# back to "Be" by the keyboard's Backspace: the three again (what is typed, whatever its case), and the second row is
+# the newer of the two used once
+type-keys <<<<
+wait line 'form data offered: 3 under a field' 10
+pause 500
+tap-off city 200 117
+wait line 'form data offered: one taken' 6
+wait text state "city=Bergen" 6
+# "b" alone: Boston too
+type-keys <<<<<
+wait line 'form data offered: 4 under a field' 10
+# a value typed whole is not offered to itself: "bern" leaves nothing to offer, and the list goes
+type-keys ern
+wait line 'form data offered: the list closed' 10
+wait text state "city=Bern q=(empty)" 6
+expect text-has state "grew=0"

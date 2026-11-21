@@ -1,0 +1,65 @@
+# Where the offered form values stand (cavekit-site-data.md R5, T-679). On a page that does not scroll, a field at the
+# foot of what the keyboard leaves has no room under it: the list stands over the field, and the row tapped there (over
+# the field) is taken. On a page scrolled far down the list stands by its field and its rows take the taps aimed at
+# them. On a page with no viewport of its own, which the card shows zoomed out, the rows are taller in the page's own
+# pixels, so that they stay a finger tall on the screen, and the tap aimed at the second row takes the second value.
+id: site-forms-offer-geometry
+section: Privacy and site data
+item: The offered values stand over a field with no room under it, by their field on a page scrolled down, and a finger tall on a page shown zoomed out; in each place the row tapped is the value taken
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-form-offer.html?v=5&r=20
+kit: cavekit-site-data.md R5
+fixture: site-data-clean
+wait rect city 30
+probe seed1 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Lisbon")'
+tap go
+wait text sent "sent Lisbon" 15
+probe seed2 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Lima")'
+tap go
+wait text sent "sent Lima" 15
+probe seed3 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Lille")'
+tap go
+wait text sent "sent Lille" 15
+# no room under the field for three rows (one in Enyo and Mochi, two in Mojo, whose card is taller): over it, the
+# newest value in the first row, the row next to the field the third
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=5&over=1&low=350&r=21
+wait rect city 15
+tap city
+expect keyboard up 8
+type-keys li
+wait line 'form data offered: 3 under a field (over it' 10
+show-log 'form data offered: geometry'
+shoot over
+pause 500
+tap-off city 200 -25
+wait line 'form data offered: one taken' 6
+wait text state "city=Lisbon" 6
+expect text-has state "grew=0"
+# a page scrolled far down
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=5&low=1500&r=22
+wait rect city 15
+tap city
+expect keyboard up 8
+type-keys li
+wait line 'form data offered: 3 under a field' 10
+show-log 'form data offered: geometry'
+shoot scrolled
+pause 500
+tap-off city 200 117
+wait line 'form data offered: one taken' 6
+wait text state "city=Lima" 6
+expect text-has state "grew=0"
+# a page shown zoomed out: rows of 44 screen px, 65 of the page's
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=5&wide=1&r=23
+wait rect city 15
+tap city
+expect keyboard up 8
+type-keys li
+wait line 'form data offered: 3 under a field' 10
+show-log 'form data offered: geometry'
+shoot zoomed
+pause 500
+tap-off city 200 148
+wait line 'form data offered: one taken' 6
+wait text state "city=Lima" 6

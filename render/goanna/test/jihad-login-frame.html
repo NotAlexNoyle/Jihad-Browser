@@ -16,6 +16,9 @@ var src = m ? decodeURIComponent(m[1]) : "http://" + location.hostname + ":8079/
 window.addEventListener("message", function (e) {
   if (typeof e.data === "string" && e.data.indexOf("frame ") === 0) { document.getElementById("framestate").textContent = e.data.slice(6); }
 });
+// ?h=N: the frame N px tall (a page that does not scroll with the keyboard up: a scroll takes an offered list away)
+var fh = /[?&]h=(\d+)/.exec(location.search);
+if (fh) document.getElementById("f").style.height = fh[1] + "px";
 if (/[?&]sandbox=1/.test(location.search)) { document.getElementById("f").setAttribute("sandbox", "allow-scripts allow-forms"); }
 document.getElementById("f").src = src;
 </script>

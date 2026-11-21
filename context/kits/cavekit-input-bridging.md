@@ -59,6 +59,7 @@ with correct coordinate mapping under zoom and scroll. Reference:
 - [x] `<input type=number>`/`email` etc. (no text-selection API) still accept typed characters.
 - [x] Focus/blur handlers that navigate or submit run in the page-lifetime-protected pump/tick context, never synchronously in the YAP key callback (same crash class as R1).
 - [x] No keystroke, character, or field value is ever written to the daemon log (F-163).
+- [x] Nor does a shell write where a person goes or what they type into the system's log *(added and met 2026-11-21, found by T-679's check of that log: the Enyo shell, as isis before it, logged every page's address and title (`Browser.pageTitleChanged`, `urlChanged`), the launch's parameters and the search typed in the address field (`URLSearch.js`) to `/var/log/messages`; those four calls are gone, and the Mojo shell's download lines carry the address without its query. `site-forms-offer-kept`, the three shells: a form sent by GET, its value in the address, and the system's log without it, docs/rounds/t679-2026-11-21)*
 **Dependencies:** cavekit-offscreen-rendering.md (RENDER_CARET — a visible caret requires the offscreen render to draw it)
 
 ### R3: Touch and gesture input

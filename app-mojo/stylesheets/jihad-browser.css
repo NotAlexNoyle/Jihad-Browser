@@ -161,7 +161,10 @@
    page and the address bar with it (the owner, 2026-10-12: "the lost connection to the browser engine
    message moves the urlbar when it shouldnt"). */
 .jihad-error {
-	position: fixed;   /* T-600: the whole page area under the bar (bottom: 0), not a band over the engine's own error page */
+	/* T-600: the whole page area under the bar (bottom: 0), not a band over the engine's own error page. Absolute, not
+	   fixed: nothing fixed may stand over the plugin's composited layer (the screen lock's parts below; the inspector's
+	   review, 2026-11-21, F-014). The scene does not scroll, so it stands where a fixed one did. */
+	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;

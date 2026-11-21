@@ -43,6 +43,18 @@ function originOf(spec) {
   try { return Services.io.newURI(spec, null, null).prePath; } catch (e) { return ""; }
 }
 
+// the origin a document's logins belong to: its principal's, never its address's. A sandboxed frame keeps its site's
+// address but has a null principal, chosen so its content is not the site's: no login is filled into it or asked about
+// (the inspector's review, 2026-11-21, F-004). "" when the document has no logins of its own.
+function loginOrigin(doc) {
+  try {
+    let p = doc && doc.nodePrincipal;
+    if (!p || p.isSystemPrincipal || p.isNullPrincipal || !p.isCodebasePrincipal) return "";
+    let o = p.originNoSuffix;
+    return /^https?:\/\//.test(o) ? o : "";
+  } catch (e) { return ""; }
+}
+
 // The NSS key store is locked behind a master password that was not entered: no login can be read without a prompt
 function locked() {
   try {
@@ -60,7 +72,7 @@ const gWasPassword = new WeakSet();
 function notePassword(e) { try { if (e && e.localName === "input" && e.type === "password") gWasPassword.add(e); } catch (x) {} }
 // what a field is for, by the page's own words: a credential, a one-time code or a card's security number
 const SECRET_AUTOCOMPLETE = /\b(current-password|new-password|one-time-code|cc-csc|cc-number)\b/i;
-const SECRET_NAME = /pass(word|wd|code)?|pwd|\bpin\b|otp|cvv|cvc|csc|secret|token/i;
+const SECRET_NAME = /pass(word|wd|code)?|pwd|\bpin\b|otp|cvv|cvc|csc|secret|token|\bssn\b|social.?sec|answer|\bdob\b|birth/i;
 function isSecretField(e) {
   if (gWasPassword.has(e)) return true;
   if (SECRET_AUTOCOMPLETE.test(String(e.getAttribute("autocomplete") || ""))) return true;
@@ -87,6 +99,25 @@ function JihadLogins() {
   try { Services.prefs.addObserver(PREF_TEST_MASTER, this, true); } catch (e) {}
   // said a moment later: the component is made before the console's bridge to the daemon's log is on
   setTimeout(() => log("ready: remember " + boolPref("signon.rememberSignons", true) + ", fill " + boolPref("signon.autofillForms", true)), 5000);
+  // the form data's age limit (browser.formfill.expire_days, the preferences page's "Keep form entries for"): the engine
+  // applies it on "idle-daily", which nothing sends in this embedding, so it is applied here, a minute after the start
+  // and once a day after that (the inspector's review, 2026-11-21, F-008)
+  setTimeout(expireFormData, 60000);
+  setInterval(expireFormData, 86400000);
+}
+
+function expireFormData() {
+  try {
+    let days = 180;
+    try { days = Services.prefs.getIntPref("browser.formfill.expire_days"); } catch (e) {}
+    if (!(days > 0)) return;
+    let FormHistory = Cu.import("resource://gre/modules/FormHistory.jsm", {}).FormHistory;
+    // FormHistory's times are in microseconds
+    FormHistory.update({ op: "remove", lastUsedEnd: (Date.now() - days * 86400000) * 1000 }, {
+      handleError: function (x) { log("form data expiry: " + x.message); },
+      handleCompletion: function () { log("form data older than " + days + " days removed"); }
+    });
+  } catch (e) { log("form data expiry: " + e); }
 }
 
 JihadLogins.prototype = {
@@ -142,7 +173,7 @@ JihadLogins.prototype = {
   _keepFormData: function (form) {
     if (!boolPref("browser.formfill.enable", true)) return;
     let doc = form.ownerDocument;
-    if (!doc || doc.nodePrincipal.isSystemPrincipal || !/^https?:/.test(doc.documentURI || "")) return;
+    if (!loginOrigin(doc)) return;   // as logins: not a sandboxed frame's, not the system's
     if (String(form.getAttribute("autocomplete") || "").toLowerCase() === "off") return;
     let changes = [];
     Array.prototype.forEach.call(form.elements, function (e) {
@@ -180,9 +211,8 @@ JihadLogins.prototype = {
     let f = fieldsOf(form);
     if (!f || !f.pw.value) { log("no login in the form (" + (f ? "an empty password" : "no password field") + ")"); return; }
     let doc = form.ownerDocument;
-    if (!doc || doc.nodePrincipal.isSystemPrincipal) return;
-    let hostname = originOf(doc.documentURI);
-    if (!/^https?:/.test(hostname)) return;
+    let hostname = loginOrigin(doc);
+    if (!hostname) return;
     let action = actionURI ? actionURI.prePath : hostname;
     if (!Services.logins.getLoginSavingEnabled(hostname)) { log("never-save list: " + hostname); return; }
     if (locked()) { log("the master password was not entered: not asking for " + hostname); return; }
@@ -192,7 +222,18 @@ JihadLogins.prototype = {
     try { saved = Services.logins.findLogins({}, hostname, "", null); } catch (e) { return; }
     // the login of this form's action (or one saved with no action) is the one this submission can update: the same
     // username on another action origin of the page is another account and is left alone (Codex review 2026-11-19)
-    let same = saved.filter(l => l.username === username && (l.formSubmitURL === action || !l.formSubmitURL));
+    let forThis = saved.filter(l => l.formSubmitURL === action || !l.formSubmitURL);
+    let same = forThis.filter(l => l.username === username);
+    // a form with no username field (a password change: old, new, again) is about the site's one saved login; with
+    // several, it cannot say which, and a login with no username beside them would stop every later fill (the
+    // inspector's review, 2026-11-21, F-003)
+    if (!f.user && !same.length && forThis.length) {
+      let named = forThis.filter(l => l.username);
+      if (named.length !== 1) { log("a password with no username, " + named.length + " saved logins for " + hostname + ": not asked"); return; }
+      same = named;
+      username = named[0].username;
+      usernameField = named[0].usernameField || "";
+    }
     same.sort((a, b) => (b.formSubmitURL === action) - (a.formSubmitURL === action));
     if (same.length && same[0].password === password) {
       try {
@@ -230,7 +271,7 @@ JihadLogins.prototype = {
 
   _onDocument: function (doc) {
     let win = doc && doc.defaultView;
-    if (!win || doc.nodePrincipal.isSystemPrincipal || !/^https?:/.test(doc.documentURI || "")) return;
+    if (!win || !loginOrigin(doc)) return;
     let fill = () => { try { this._fill(doc); } catch (e) { log("fill: " + e); } };
     // every password field seen (isSecretField): at the page's load, and at each focus or typing, in the system group
     let seen = ev => notePassword(ev.target);
@@ -247,8 +288,8 @@ JihadLogins.prototype = {
     if (!boolPref("signon.autofillForms", true) || !boolPref("signon.rememberSignons", true)) return;
     let forms = doc.forms;
     if (!forms || !forms.length) return;
-    let hostname = originOf(doc.documentURI);
-    if (locked()) return;
+    let hostname = loginOrigin(doc);
+    if (!hostname || locked()) return;
     let saved = null;
     for (let i = 0; i < forms.length; i++) {
       let f = fieldsOf(forms[i]);
@@ -260,6 +301,7 @@ JihadLogins.prototype = {
       let action = originOf(forms[i].action || doc.documentURI);
       let fit = saved.filter(l => !l.formSubmitURL || l.formSubmitURL === action);
       if (f.user && f.user.value) fit = fit.filter(l => l.username === f.user.value);
+      if (fit.length > 1) { let named = fit.filter(l => l.username); if (named.length === 1) fit = named; }
       if (fit.length !== 1) continue;
       let l = fit[0];
       let put = (el, v) => {

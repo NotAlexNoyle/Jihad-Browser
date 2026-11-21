@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     A site's password-change form for cavekit-site-data.md R1: the old password, the new one and the new one again, and
+     no username field, submitted to this same page (GET). A saved login of this origin is the one it changes. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-login-change</title>
+<style>body{font:20px sans-serif;margin:20px;background:#fff;color:#000} input,button{font-size:22px;min-height:48px;margin:6px 0;display:block;width:90%}</style></head>
+<body>
+<h1>Change your password</h1>
+<form id="f" action="jihad-login-change.html" method="get">
+<input id="old" name="old" type="password" placeholder="Current password">
+<input id="new1" name="new1" type="password" placeholder="New password">
+<input id="new2" name="new2" type="password" placeholder="New password again">
+<button id="go" type="submit">Change</button>
+</form>
+<div id="sent">-</div>
+<script>
+if (/[?&]new1=/.test(location.search)) { document.getElementById("sent").textContent = "sent change"; }
+</script>
+</body></html>

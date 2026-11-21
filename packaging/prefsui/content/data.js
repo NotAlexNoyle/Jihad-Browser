@@ -423,6 +423,24 @@ function forget(domain, s, then) {
 		let qms = Cc["@mozilla.org/dom/quota-manager-service;1"].getService(Ci.nsIQuotaManagerService);
 		s.storage.forEach(function (x) { if (x.kind !== "local") { try { qms.clearStoragesForPrincipal(principalOf(x.origin.replace(/\^.*$/, ""))); } catch (e) {} } });
 	} catch (e) {}
+	// what Firefox's ForgetAboutSite clears besides (the inspector's review, 2026-11-21, F-007): the HTTP cache and the
+	// HTTP authentication cache (neither has a per-site call in this engine: the whole of each, as ForgetAboutSite
+	// does), the site's HSTS state, and each plugin's own data for the site (Flash's local shared objects; a plugin
+	// that keeps none, or cannot clear, refuses and nothing is lost)
+	try { Cc["@mozilla.org/netwerk/cache-storage-service;1"].getService(Ci.nsICacheStorageService).clear(); } catch (e) {}
+	try { Cc["@mozilla.org/network/http-auth-manager;1"].getService(Ci.nsIHttpAuthManager).clearAll(); } catch (e) {}
+	try {
+		let sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService);
+		[domain, "www." + domain].forEach(function (h) {
+			try { sss.removeState(Ci.nsISiteSecurityService.HEADER_HSTS, Services.io.newURI("https://" + h, null, null), 0); } catch (e) {}
+		});
+	} catch (e) {}
+	try {
+		let ph = Cc["@mozilla.org/plugin/host;1"].getService(Ci.nsIPluginHost);
+		ph.getPluginTags().forEach(function (tag) {
+			try { ph.clearSiteData(tag, domain, Ci.nsIPluginHost.FLAG_CLEAR_ALL, -1, { callback: function () {} }); } catch (e) {}
+		});
+	} catch (e) {}
 	// the local storage last: clearLocal's purge is the engine's "forget this domain" notice, which its other keepers
 	// (service workers among them) take too
 	let rest = function () { clearLocal(domain, then); };
@@ -497,7 +515,13 @@ function route() {
 	// an about: address has no search or hash parts to read through location: its whole text is read
 	let href = String(location.href);
 	let m = /[?&]site=([^&#]*)/.exec(href);
-	if (m) { renderSite(decodeURIComponent(m[1]).toLowerCase()); return; }
+	if (m) {
+		// a malformed escape (about:data?site=%E0) is read as typed, not a blank page (the 2026-11-21 review, F-010)
+		let site;
+		try { site = decodeURIComponent(m[1]); } catch (e) { site = m[1]; }
+		renderSite(site.toLowerCase());
+		return;
+	}
 	if (/[?&]pane=forms\b/.test(href) || /#forms$/.test(href)) { renderForms(); return; }
 	renderSites();
 }

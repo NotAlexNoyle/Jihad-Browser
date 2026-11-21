@@ -159,7 +159,16 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
    falls 14 % as its arena fills, Age of War's load grows; Hobo 2 and Red Ball 4 to run when the device is back).
    QWOP's player stayed at 33-34 MB over 10 minutes on 0126 (`docs/rounds/t576-qwop-2026-11-21/`): confirm with a
    15-minute soak on the job's daemon. A ck:inspector review on Fable of Find on Page, the frozen card, site data and
-   this week's tools is in `docs/rounds/review-2026-11-21/` (when it lands); soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
+   this week's tools is in `docs/rounds/review-2026-11-21/` (when it lands);
+   **The 2026-11-21 review's fixes wait for the device** (`docs/rounds/review-2026-11-21/README.md`): engine 0127 (a
+   plugin the scan could not judge is no longer made invalid for good; the scanner reaped within its limit), the
+   daemon (Ctrl+F: a page in a field keeps it, a movie that holds the keys gets it), its components (logins: a password
+   change with no username, sandboxed frames; Forget this site clears the cache, auth, HSTS, plugin data; form data's
+   expiry), the Mojo error panel absolute. All built; push them, then run `flash-hostile-plugins`, `site-logins-change`,
+   `site-logins-sandbox`, the `site-logins-*` and `site-data-*` tests, `find-ctrl-f`, `appmenu-find` in the three
+   shells, read Flash's scan time in the daemon's log, and look at Mojo's error panel on a refused address. **Owner's
+   question:** the form history (what was typed into pages' fields) is kept and listed in about:data but never offered
+   back as suggestions: wire suggestions, or stop keeping it? soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
    stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA

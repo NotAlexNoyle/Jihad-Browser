@@ -2124,6 +2124,21 @@ bool GoannaRenderPage::HasFocusedEditable() const {
   return mChrome && mChrome->mFocusedEditable;
 }
 
+// A movie that holds the keys (its <embed>/<object> focused, as a tap on it leaves it): Ctrl+F is the movie's, not the
+// card's (cavekit-flash.md R5: with the movie engaged the card acts on no key; the inspector's review, 2026-11-21,
+// F-009). GetDisplayedType, a plain attribute read, not hasRunningPlugin (its caller check SIGSEGVs with no script on
+// the stack: see the plugin rects' walk).
+bool GoannaRenderPage::FocusedIsPlugin() const {
+  nsCOMPtr<nsIFocusManager> fm = do_GetService("@mozilla.org/focus-manager;1");
+  if (!fm) return false;
+  nsCOMPtr<nsIDOMElement> el;
+  if (NS_FAILED(fm->GetFocusedElement(getter_AddRefs(el))) || !el) return false;
+  nsCOMPtr<nsIObjectLoadingContent> olc = do_QueryInterface(el);
+  if (!olc) return false;
+  uint32_t displayed = 0;
+  return NS_SUCCEEDED(olc->GetDisplayedType(&displayed)) && displayed == nsIObjectLoadingContent::TYPE_PLUGIN;
+}
+
 // The keyboard went away with a field still focused: the field gives up the focus, so no caret is
 // left in a page the keyboard no longer serves (the owner, 2026-10-12: "when the keyboard is closed
 // in about:addons the cursor in the search panel is still there").

@@ -3108,10 +3108,12 @@ void BrowserPageGoanna::keyDown(int key, int modifiers, int chr) {
   flushKeyUps(key);   // T-576: a held-back release of this key goes before its next press
   mKeyDownMs[key] = jihadNowMs();
   // cavekit-find-on-page.md R1 (T-675..T-677): Ctrl+F on a hardware keyboard opens the find bar of the card in front
-  // ("find-open"). A page that takes the key for itself (preventDefault on its keydown) keeps it, as on a desktop; in a
-  // text field it is never typed. With Ctrl held the device sends the letter, or its control code (6).
-  if ((modifiers & 1) && (key == 'f' || key == 'F' || chr == 'f' || chr == 'F' || chr == 6)) {
-    const bool open = mPage->HasFocusedEditable() || mPage->KeyEvent("keydown", key, chr, modifiers);
+  // ("find-open"). A page that takes the key for itself (preventDefault on its keydown) keeps it, as on a desktop, a
+  // focused field's page included (its keydown goes to the field: evenIfEditing; only a keydown, so the letter is never
+  // typed). A movie that holds the keys gets the key as any other, and no find bar opens over the game (the inspector's
+  // review, 2026-11-21, F-009). With Ctrl held the device sends the letter, or its control code (6).
+  if ((modifiers & 1) && (key == 'f' || key == 'F' || chr == 'f' || chr == 'F' || chr == 6) && !mPage->FocusedIsPlugin()) {
+    const bool open = mPage->KeyEvent("keydown", key, chr, modifiers, /*evenIfEditing*/ true);
     if (open) jihad::PostNotification("find-open", "1");
     mNeedsPaint = true;
     return;

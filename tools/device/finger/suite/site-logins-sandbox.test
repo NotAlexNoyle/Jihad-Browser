@@ -1,0 +1,27 @@
+# A sandboxed frame of the site itself (sandbox without allow-same-origin: a null principal, the site's own address):
+# the site's saved login is not put into it (cavekit-site-data.md R1; the inspector's review of 2026-11-21, F-004: the
+# login's origin was taken from the document's address, and a sandboxed frame keeps its site's).
+id: site-logins-sandbox
+section: Privacy and site data
+item: A sandboxed frame of a site with a saved login is not filled, though it has the site's address
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true
+page: http://192.168.1.245:8077/jihad-login.html
+kit: cavekit-site-data.md R1
+fixture: site-data-clean
+wait rect user 30
+probe save '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-tester","sandbox-pass-1")'
+tap go
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait text sent "sent jihad-tester" 15
+launch http://192.168.1.245:8077/jihad-login-frame.html?frame=http%3A%2F%2F192.168.1.245%3A8077%2Fjihad-login.html&sandbox=1
+wait text framestate "user=(empty) pass=(empty)" 15
+wait quiet 'logins: filled for' 3
+launch about:logins
+wait text logins "jihad-tester" 10
+tap 'sel:#remove-all'
+tap 'sel:#remove-all'
+wait text logins "No logins are saved" 6

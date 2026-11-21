@@ -12,13 +12,14 @@ CC="$ROOT/build/webos-oe/toolchain/out-toolchain/x-tools/arm-webos-linux-gnueabi
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 if [ "$1" = up ]; then
   "$CC" -shared -fPIC -O2 -DHANG -o "$T/libjihadhang.so" "$HERE/hostile-plugins.c" || exit 1
+  "$CC" -shared -fPIC -O2 -DMUTE -o "$T/libjihadmute.so" "$HERE/hostile-plugins.c" || exit 1
   "$CC" -shared -fPIC -O2 -DABORT -o "$T/libjihadabort.so" "$HERE/hostile-plugins.c" || exit 1
   "$CC" -shared -fPIC -O2 -DNOTNP -o "$T/libjihadnotnp.so" "$HERE/hostile-plugins.c" || exit 1
   head -c 8192 /dev/urandom > "$T/libjihadjunk.so"
   novacom run file://bin/mkdir -- -p $P/plugins < /dev/null
-  for f in libjihadhang.so libjihadabort.so libjihadnotnp.so libjihadjunk.so; do novacom put file://$P/plugins/$f < "$T/$f"; done
+  for f in libjihadhang.so libjihadmute.so libjihadabort.so libjihadnotnp.so libjihadjunk.so; do novacom put file://$P/plugins/$f < "$T/$f"; done
   novacom run file://bin/rm -- -f $P/pluginreg.dat < /dev/null
 else
-  novacom run file://bin/rm -- -f $P/plugins/libjihadhang.so $P/plugins/libjihadabort.so $P/plugins/libjihadnotnp.so $P/plugins/libjihadjunk.so $P/pluginreg.dat < /dev/null
+  novacom run file://bin/rm -- -f $P/plugins/libjihadhang.so $P/plugins/libjihadmute.so $P/plugins/libjihadabort.so $P/plugins/libjihadnotnp.so $P/plugins/libjihadjunk.so $P/pluginreg.dat < /dev/null
 fi
 echo "hostile plugins: $1 ($2)"

@@ -7,7 +7,13 @@
   (`trace.json`, `rss_w`; the soak line "ok"). On 2026-11-14 (engine 0113), the same script grew the player 1.4 MB a
   minute, 32 → 55 MB in 15 minutes, at about 12 frames a second (`docs/rounds/t576-soaks-2026-11-14/README.md`). The
   runner falls in this run too (`trace-qwop-play.jpg`).
-- **The shim wrote nothing** (`mmaptrace.txt`): it was never active in the player. So the reading is the plain one.
+- **The shim's summary was lost, not absent** (`mmaptrace.txt`). `run.sh` stopped the daemon before it pulled the
+  summary, and `daemon-stop.sh` deletes `/media/internal/jihad-stream`, where the summary is written. This README first
+  said the shim "was never active in the player"; that was not shown (the inspector's review, 2026-11-21, F-006:
+  nothing strips `LD_PRELOAD` on the way to `plugin-container`). `run.sh` now pulls first, the shim makes its
+  directory and says `[mmaptrace] active pid N` in the daemon's log. Its blind spot for a rerun: mozjemalloc maps with
+  the raw system call, so the player's `malloc` growth would not show in it. The memory reading above stands either way
+  (`rss_w` comes from `/proc`, not from the shim).
 - **Open until confirmed:** a 15-minute soak on the job's daemon (not a hand-started one), and a look at whether the
   rounds restart as they did on 11-14. Engine changes since 0113 that could explain it: 0114 (no second tick before a
   draw) and 0126 (the player in UX/APP).

@@ -1,0 +1,36 @@
+# A password changed through the site's own form, which has no username field (old, new, new again): the one saved login
+# of the site is updated, and no second login with an empty username is added beside it (cavekit-site-data.md R1; the
+# inspector's review of 2026-11-21, F-003: the empty-username login made every later fill of the site refuse to choose).
+id: site-logins-change
+section: Privacy and site data
+item: A password changed on a form with no username field updates the site's one saved login, adds none, and the login form is filled with the new password
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true
+page: http://192.168.1.245:8077/jihad-login.html
+kit: cavekit-site-data.md R1
+fixture: site-data-clean
+wait rect user 30
+probe save '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-tester","old-pass-1")'
+tap go
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait text sent "sent jihad-tester" 15
+launch http://192.168.1.245:8077/jihad-login-change.html
+wait rect old 30
+probe change '(function(){document.getElementById("old").value="old-pass-1";document.getElementById("new1").value="new-pass-2";document.getElementById("new2").value="new-pass-2";return "filled";})()'
+tap go
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait line 'logins: updated for http://192.168.1.245:8077' 6
+wait text sent "sent change" 15
+launch http://192.168.1.245:8077/jihad-login.html
+wait text state "user=jihad-tester pass=new-pass-2" 10
+launch about:logins
+wait text logins "jihad-tester" 10
+expect text-lacks logins "old-pass-1"
+tap 'sel:#remove-all'
+tap 'sel:#remove-all'
+wait text logins "No logins are saved" 6

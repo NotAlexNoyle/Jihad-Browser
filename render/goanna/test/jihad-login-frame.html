@@ -2,7 +2,8 @@
 <!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
      cavekit-site-data.md R1 (T-664): jihad-login.html framed from ANOTHER origin, the same host on port 8079 (the
      finger suite's second-origin fixture), or ?frame=<url>. This page has no login form of its own; the frame's form is
-     filled, or not, for the frame's own origin, and the frame says what its fields hold (#framestate). -->
+     filled, or not, for the frame's own origin, and the frame says what its fields hold (#framestate). ?sandbox=1 frames
+     it with sandbox="allow-scripts allow-forms" (no allow-same-origin: a null principal, whatever its address). -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-login-frame</title>
 <style>body{font:20px sans-serif;margin:20px;background:#fff;color:#000} iframe{width:95%;height:520px;border:2px solid #888}</style></head>
 <body>
@@ -15,6 +16,7 @@ var src = m ? decodeURIComponent(m[1]) : "http://" + location.hostname + ":8079/
 window.addEventListener("message", function (e) {
   if (typeof e.data === "string" && e.data.indexOf("frame ") === 0) { document.getElementById("framestate").textContent = e.data.slice(6); }
 });
+if (/[?&]sandbox=1/.test(location.search)) { document.getElementById("f").setAttribute("sandbox", "allow-scripts allow-forms"); }
 document.getElementById("f").src = src;
 </script>
 </body></html>

@@ -348,6 +348,7 @@ public:
   // Guarded pump only — it runs page script.
   void FlushPendingChangeEvent(bool force = false);
   bool HasFocusedEditable() const;                 // true when a tapped editable is the type target
+  bool FocusedIsPlugin() const;                    // true when the focused element is a running plugin (a movie holds the keys)
   void BlurFocusedEditable();                      // the field typed into gives up the focus
   bool Find(const char* text, bool forward);       // find in page (YAP: findString)
   void ForgetFind();                               // the find bar's Done: the next search is a new word

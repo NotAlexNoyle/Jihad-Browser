@@ -52,7 +52,9 @@ def body(t, g, app, top, seconds, ref, steps=False, winshots=False):
 close_all() {{ for pid in $(luna-send -n 1 palm://com.palm.applicationManager/running '{{}}' 2>/dev/null | tr ',' '\\n' | grep -A1 '"{app}"' | grep processid | sed 's/.*"processid": *"\\([^"]*\\)".*/\\1/'); do luna-send -n 1 palm://com.palm.applicationManager/close '{{"processId":"'"$pid"'"}}' >/dev/null 2>&1; done; }}
 # this shell's players: a plugin-container whose parent is this shell's daemon (the job's, or one started by hand); another
 # shell's (one lingers 30 s after its last movie) is not this game's and is not touched (the Codex review, 2026-11-20)
-myplayers() {{ for p in $(pgrep -f plugin-container); do pp=$(sed 's/.*) //' /proc/$p/stat 2>/dev/null | cut -d' ' -f2); case "$(tr '\\0' ' ' < /proc/$pp/cmdline 2>/dev/null)" in *'/{app}/deviceroot/hl'*) echo $p;; esac; done; }}
+# (a player whose daemon died is init's child: its own command line, which names the shell's hl directory, decides then;
+# the inspector's review, 2026-11-21, F-012)
+myplayers() {{ for p in $(pgrep -f plugin-container); do pp=$(sed 's/.*) //' /proc/$p/stat 2>/dev/null | cut -d' ' -f2); c=$(tr '\\0' ' ' < /proc/$pp/cmdline 2>/dev/null); [ "$pp" = 1 ] && c=$(tr '\\0' ' ' < /proc/$p/cmdline 2>/dev/null); case "$c" in *'/{app}/deviceroot/hl'*) echo $p;; esac; done; }}
 shot() {{ luna-send -n 1 palm://com.palm.systemmanager/takeScreenShot '{{"file":"/tmp/fl-'$1'.png"}}' >/dev/null 2>&1; usleep 700000; }}
 J=$(echo {app} | sed 's/net.riverstonerelay.jihad-browser/jihad/'); V=enyo; case {app} in *mochi) V=mochi;; *mojo) V=mojo;; esac
 # the faults from this game on: the job daemon's daemon.log and a hand-started daemon's daemon-gpu.log; 'FAULT' is the plugin child's
@@ -95,14 +97,19 @@ sleep {load}
     # the two pin experiments (T-576): each thread's own mask is saved first and put back on the script's exit (Palm pins
     # some of its own: WebAppMgr in cpuset cpu0, LunaSysMgr's main thread to cpu1); a thread born since takes its
     # process's main thread's mask (the Codex review, 2026-11-20: masks were set to 3, and the daemon never unpinned)
+    # the masks are put back on any end of the script, a dropped session's HUP or PIPE included (busybox runs the EXIT
+    # trap on none of those by itself), and a script that finds masks a lost run left puts those back before it reads
+    # any: the pinned state is never taken for the original (the inspector's review, 2026-11-21, F-005)
     if os.environ.get("JIHAD_ISOLATE") or os.environ.get("JIHAD_PIN"): s.append("""[ -x /tmp/pin ] || echo 'PIN FAIL: no /tmp/pin (run with --threads)'
+masks_back() { [ -s /tmp/fl-masks ] || return 0; awk '$1 == $2 {print $3, $1}' /tmp/fl-masks | while read m q; do /tmp/pin $m $q >/dev/null 2>&1; done; while read q t m; do /tmp/pin $m $t main >/dev/null 2>&1; done < /tmp/fl-masks; echo "PINS put back: $(wc -l < /tmp/fl-masks) threads"; rm -f /tmp/fl-masks; }
+[ -s /tmp/fl-masks ] && { echo "PINS a lost run's masks found"; masks_back; }
 for q in $(ls /proc | grep '^[0-9]*$'); do /tmp/pin get $q 2>/dev/null; done > /tmp/fl-masks
-masks_back() { awk '$1 == $2 {print $3, $1}' /tmp/fl-masks | while read m q; do /tmp/pin $m $q >/dev/null 2>&1; done; while read q t m; do /tmp/pin $m $t main >/dev/null 2>&1; done < /tmp/fl-masks; echo "PINS put back: $(wc -l < /tmp/fl-masks) threads"; rm -f /tmp/fl-masks; }
 trap masks_back EXIT
+trap 'exit 1' HUP INT TERM PIPE
 """)
     # an experiment: the player alone on core 1 for the minute, every other task's threads held to core 0 (the kernel's
     # per-core threads refuse, and stay)
-    if os.environ.get("JIHAD_ISOLATE"): s.append("""for q in $(ls /proc | grep '^[0-9]*$'); do [ "$q" = "$PID" ] || /tmp/pin 1 $q >/dev/null 2>&1; done; echo "ISOLATE $(/tmp/pin 2 $PID)"
+    if os.environ.get("JIHAD_ISOLATE"): s.append("""if [ -n "$PID" ]; then for q in $(ls /proc | grep '^[0-9]*$'); do [ "$q" = "$PID" ] || /tmp/pin 1 $q >/dev/null 2>&1; done; echo "ISOLATE $(/tmp/pin 2 $PID)"; else echo "ISOLATE FAIL: no player"; fi
 """)
     if os.environ.get("JIHAD_PIN"):   # an experiment: "P D" = the player's main thread to the cores of mask P, every thread of the daemon to mask D
         pm, dm = os.environ["JIHAD_PIN"].split(); s.append("DPID=$(sed 's/.*) //' /proc/$PID/stat | cut -d' ' -f2); /tmp/pin %s $PID main; /tmp/pin %s $DPID; echo \"PIN daemon $DPID $(tr '\\0' ' ' < /proc/$DPID/cmdline | cut -c1-60)\"\n" % (pm, dm))

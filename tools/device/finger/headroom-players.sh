@@ -18,8 +18,9 @@ close_app() { for pid in $(luna-send -n 1 palm://com.palm.applicationManager/run
 avail() { awk '/^MemFree:/{f=$2} /^Buffers:/{b=$2} /^Cached:/{c=$2} /^Shmem:/{s=$2} END{print f+b+c-s}' /proc/meminfo; }
 cs() { cut -d' ' -f1 /proc/uptime | tr -d '.'; }
 jif() { cut -d')' -f2 /proc/$1/stat 2>/dev/null | awk '{print $12 + $13}'; }
-# a shell's players: a plugin-container whose parent's command line holds the shell's /<app id>/deviceroot/hl
-players() { for p in $(pgrep -f plugin-container); do pp=$(sed 's/.*) //' /proc/$p/stat 2>/dev/null | cut -d' ' -f2); case "$(tr '\0' ' ' < /proc/$pp/cmdline 2>/dev/null)" in *"/$1/deviceroot/hl"*) echo $p;; esac; done; }
+# a shell's players: a plugin-container whose parent's command line holds the shell's /<app id>/deviceroot/hl (its own,
+# when its daemon died and init took it: F-012 of the 2026-11-21 review)
+players() { for p in $(pgrep -f plugin-container); do pp=$(sed 's/.*) //' /proc/$p/stat 2>/dev/null | cut -d' ' -f2); c=$(tr '\0' ' ' < /proc/$pp/cmdline 2>/dev/null); [ "$pp" = 1 ] && c=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null); case "$c" in *"/$1/deviceroot/hl"*) echo $p;; esac; done; }
 # the window server and the web app manager: both run as `LunaSysMgr -s` on CE; only their comm tells them apart (2026-11-20)
 LSM=""; WAM=""; for p in $(pidof LunaSysMgr); do case "$(cat /proc/$p/comm 2>/dev/null)" in LunaSysMgr) LSM=$p;; WebAppMgr) WAM=$p;; esac; done
 echo "group=${GROUP:-as the engine puts it} mochi=$GA mojo=$GB LunaSysMgr=${LSM:-none} WebAppMgr=${WAM:-none}"
@@ -27,6 +28,10 @@ echo "group=${GROUP:-as the engine puts it} mochi=$GA mojo=$GB LunaSysMgr=${LSM:
 close_app $M; close_app $J; sleep 2
 # the cards go with the script, however it ends (a failed line left both games running for 15 minutes, 2026-11-20)
 trap 'close_app $M; close_app $J' EXIT
+# busybox runs the EXIT trap on none of a dropped session's HUP or PIPE, nor on INT or TERM, by itself (the inspector's
+# review, 2026-11-21, F-011)
+trap 'exit 1' HUP INT TERM PIPE
+mkdir -p /media/internal/jihad-stream
 LM=/var/palm/jihad/mochi/daemon.log; LJ=/var/palm/jihad/mojo/daemon.log; nm=$(wc -l < $LM 2>/dev/null); nj=$(wc -l < $LJ 2>/dev/null)
 guard() { for f in $LM $LJ; do n=$(wc -l < $f 2>/dev/null); [ $f = $LM ] && o=${nm:-0} || o=${nj:-0}; [ "${n:-0}" -gt "$o" ] && tail -n +$((o + 1)) $f | grep -a -E 'memory (shed|pressure)' | sed "s|^|  ${f#/var/palm/jihad/} |"; [ $f = $LM ] && nm=${n:-0} || nj=${n:-0}; done; }
 luna-send -n 1 palm://com.palm.applicationManager/launch '{"id":"'$M'","params":{"target":"http://'$HOST'/title/'$GA'"}}' >/dev/null; sleep 40

@@ -45,38 +45,39 @@
   "input": "tap",
   "points": [
    [
-    0.72,
-    0.08
+    0.68,
+    0.09
    ],
    [
     0.5,
-    0.7
+    0.71
    ],
    [
-    0.76,
-    0.08
-   ],
-   [
-    0.5,
-    0.54
-   ],
-   [
-    0.8,
-    0.08
+    0.68,
+    0.09
    ],
    [
     0.5,
     0.48
    ],
    [
-    0.84,
-    0.08
+    0.76,
+    0.09
    ],
    [
     0.5,
-    0.37
+    0.38
+   ],
+   [
+    0.68,
+    0.09
+   ],
+   [
+    0.84,
+    0.09
    ]
-  ]
+  ],
+  "note": "start: Play, the menu's Play, Normal. A unit bought a tap; the game is lost in about 30 s (Defeat!), so each cycle also taps Play again (0.5,0.71), the menu's Play (0.5,0.48) and Normal (0.5,0.38) in that order: the old (0.5,0.54) hit Instructions, whose page held the rest of the minute (2026-11-20, docs/rounds/t576-trial-2026-11-20)"
  },
  "alien-hominid": {
   "start": [
@@ -94,7 +95,44 @@
    "s",
    "left",
    "a"
-  ]
+  ],
+  "seq": [
+   [
+    "key",
+    "right"
+   ],
+   [
+    "key",
+    "a"
+   ],
+   [
+    "key",
+    "s"
+   ],
+   [
+    "tap",
+    0.25,
+    0.75
+   ],
+   [
+    "key",
+    "right"
+   ],
+   [
+    "key",
+    "a"
+   ],
+   [
+    "key",
+    "left"
+   ],
+   [
+    "tap",
+    0.25,
+    0.75
+   ]
+  ],
+  "note": "the ten lives go in about 25 s; the credits' PLAY AGAIN? has GO! at (0.25,0.75), tapped once a window (2026-11-20, docs/rounds/t576-trial-2026-11-20; the store link at (0.78,0.8) is not near it)"
  },
  "bejeweled-2": {
   "start": [
@@ -866,7 +904,44 @@
    "down",
    "up"
   ],
-  "ref_wait": 0
+  "ref_wait": 0,
+  "seq": [
+   [
+    "key",
+    "down"
+   ],
+   [
+    "key",
+    "right"
+   ],
+   [
+    "key",
+    "down"
+   ],
+   [
+    "tap",
+    0.5,
+    0.89
+   ],
+   [
+    "key",
+    "left"
+   ],
+   [
+    "key",
+    "down"
+   ],
+   [
+    "key",
+    "up"
+   ],
+   [
+    "tap",
+    0.5,
+    0.89
+   ]
+  ],
+  "note": "the miner digs until its fuel runs out within the minute (GAME OVER, its Continue at (0.5,0.89)): tapped once a window (2026-11-20)"
  },
  "papas-burgeria": {
   "extra": 10,

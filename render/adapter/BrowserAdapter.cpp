@@ -4460,6 +4460,28 @@ void BrowserAdapter::scrollCaretIntoViewAfterResize(int oldwidth, int oldheight,
  */
 void BrowserAdapter::invalidate()
 {
+    // T-576 (2026-11-20): while the paint log is on, the whole-card invalidations a 2 s span and up to four of their
+    // callers (return addresses; the log gives jihadPaintLog's own address to place them in this library): the Mojo card
+    // was asked for the whole card at every frame of a movie whose daemon sent a partial rect
+    if (FILE* lf = jihadPaintLog()) {
+        static int s_n = 0, s_cn[4];
+        static void* s_ca[4];
+        static struct timeval s_since;
+        struct timeval now;
+        gettimeofday(&now, NULL);
+        if (s_n == 0) { s_since = now; memset(s_cn, 0, sizeof(s_cn)); memset(s_ca, 0, sizeof(s_ca)); }
+        s_n++;
+        void* ra = __builtin_return_address(0);
+        for (int i = 0; i < 4; i++) {
+            if (s_ca[i] == ra || !s_ca[i]) { s_ca[i] = ra; s_cn[i]++; break; }
+        }
+        const double span = jihadMsSince(s_since, now);
+        if (span >= 2000.0) {
+            fprintf(lf, "[inval] %.0f ms: %d whole-card invalidations; callers %p:%d %p:%d %p:%d %p:%d (jihadPaintLog at %p)\n",
+                    span, s_n, s_ca[0], s_cn[0], s_ca[1], s_cn[1], s_ca[2], s_cn[2], s_ca[3], s_cn[3], (void*)&jihadPaintLog);
+            s_n = 0;
+        }
+    }
     NPRect dirty;
     dirty.top = 0;
     dirty.left = 0;

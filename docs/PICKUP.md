@@ -108,7 +108,8 @@ working tree, uncommitted: it is the owner's.
 **The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0126 in the three shells
 (`push-engine-update.sh enyo mochi mojo`: the Flash player joins UX/APP). The daemon and its chrome come from
 the find commit (`make-device-bundle.sh`, then `push-engine-update.sh --daemon-only enyo mochi mojo`); the PDK
-adapters carry `findInPage(text, backwards)`. The three cards carry the find files pushed by `push-card-js.sh`: the
+adapters carry `findInPage(text, backwards)`; Mojo's adapter was rebuilt 2026-11-20 with the paint log's count of
+whole-card invalidations (the T-576 trial commit; gated, no paint-log gate left in `/var/palm/jihad/*`). The three cards carry the find files pushed by `push-card-js.sh`: the
 installed .ipks are older. A package rebuild (`build/webos-oe/build-all-device.sh`) is what puts it all in packages.
 No fixture is up, no emulated keyboard is attached, no card of ours is open, and the USB alert is closed. (A round
 stopped part way leaves its card and player up: close the card (`applicationManager/close` by its processId) and
@@ -134,11 +135,12 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
    fail, 7 limit, Mochi 13/17/7, Mojo 10/20/7; Mojo reads 0.87 of Enyo's rate in both rounds, the Mojo shell's cost).
    R1 on 0126 is measured (`docs/rounds/headroom-2026-11-20/README.md`): the stress held, and the system answers the
    same with two busy players in UX/APP as in REST/DAEMONS, so the group stays (the Codex review's caution,
-   `docs/rounds/review-2026-11-20/README.md`). Next: Motherload's splash stall, 3 of 8 minutes on 11-19 (the
-   player 37 MB against 45: the 4 MB movie never loaded; a stream stall would be the engine's), and the scripts of Age of
-   War (never reaches play), Motherload (GAME OVER, out of fuel),
-   Alien Hominid (dies in the minute: PLAY AGAIN?'s GO! at 0.32,0.78), Wonderputt; the trial that
-   starts all of it is `docs/rounds/t576-trial-2026-11-20/run.sh`; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
+   `docs/rounds/review-2026-11-20/README.md`). The trials (`docs/rounds/t576-trial-2026-11-20/README.md`): Motherload's
+   stall did not reproduce (0 of 6); Age of War, Alien Hominid and Motherload's scripts fixed in `flash-games.json` (not
+   yet run: next, in each shell and keyboard, and the stock browser for Age of War's bar); Wonderputt plays (its low
+   reaction is the scene). **The Mojo shell's 13 % is WebAppMgr repainting the whole plugin at every frame** (765 kpx
+   in Piranha's software blit against Enyo's 205 kpx movie rect; the adapter asks for the small rect, WebKit widens it;
+   the floating toolbar and command row ruled out): next, a stack sample of WebAppMgr's main thread in both shells; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
    stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA

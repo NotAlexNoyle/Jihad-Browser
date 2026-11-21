@@ -1,4 +1,4 @@
-# T-576: the games round on engine 0126 (2026-11-20)
+# T-576: the games round on engine 0126 (2026-11-20; re-read that night)
 
 `run.sh` (`game-round.py`, engine 0126: the player in UX/APP), from 01:28 to 12:53:
 
@@ -18,11 +18,25 @@ parent; no other shell's player was seen, `other_player` empty in all 28).
 
 ## What it says
 
-| shell | pass | fail | limit | 2026-11-16 (engine 0114) |
-|---|---|---|---|---|
-| Enyo | 10 | 20 | 7 | 5 / 25 / 7 |
-| Mochi | 13 | 17 | 7 | 5 / 25 / 7 |
-| Mojo | 10 | 20 | 7 | 3 / 27 / 7 |
+| shell | pass | fail | limit | before the re-readings | 2026-11-16 (engine 0114) |
+|---|---|---|---|---|---|
+| Enyo | 10 | 20 | 7 | 10 / 20 / 7 | 5 / 25 / 7 |
+| Mochi | 14 | 16 | 7 | 13 / 17 / 7 | 5 / 25 / 7 |
+| Mojo | 12 | 18 | 7 | 10 / 20 / 7 | 3 / 27 / 7 |
+
+**The re-readings of 2026-11-20 night** (`rerun-2026-11-20.sh`, merged; `report.md` regenerated):
+
+- **Mojo's two passes again** on the shell's composited-layer fix (`5c7133ba`, `docs/rounds/t576-trial-2026-11-20/README.md`):
+  Mojo now reads 1.01 of Enyo's rate (the median of 31 games; 0.98 on the hardware keyboard; it was 0.87). Mojo's
+  fails beside the other shells' passes are gone: Bubble Tanks 2 28.2, Helicopter 23.8, Papa's Burgeria 20.0.
+- **The three fixed scripts** in every pass. Age of War plays its minute in every shell (12/12, 13.6-14.4 a second).
+  The stock browser's own minute was read again on the same script: 17.4 a second in play, where it had read the
+  instructions page. Our shells fail its bar (15.7) by 1.3-2.1 a second. Alien Hominid passes in Mochi and misses by
+  one window of twelve in Enyo and Mojo (the replay's intro). Motherload reacts in 10 of 12 windows everywhere (it was
+  0-6): the two still windows are GAME OVER and the title before NEW GAME is taken.
+- A first stock read of Age of War that night found no stock app on the device: the reboot that evening had come after
+  the bench app's last removal (`stock-bench.sh up` installs it for a round, `down` removes it). It was read again under
+  `stock-bench.sh up`; its failed reading was not kept.
 
 - **No faults, the player alive** in every minute of the four passes but Duck Life 4's (its limit: the plugin hang
   timeout ends the player after its speed screen).
@@ -40,17 +54,18 @@ parent; no other shell's player was seen, `other_player` empty in all 28).
 - **The rate gap that stands is the vector-heavy games against the stock browser:** Raft Wars 7.2 a second against
   25.0, Ragdoll Cannon 2 6.4-7.0 against 20.4, Paper Airplane 6.2-8.6 against 18.6, Indestructo Copter 10.2-10.8
   against 14.4. The software path is slower still in each (5.0, 3.2, 3.4, 9.4): the GPU path is not what holds them.
-- **Mojo reads about 0.87 of Enyo** (the median of 31 games' system-keyboard minutes; 0.80 on the hardware
-  keyboard), Mochi 0.99; on 2026-11-16 Mojo 0.89, Mochi 1.0. A cost of the Mojo shell that both engines show, not of
-  0126: what in the Mojo card takes it is not yet looked for. Its fails beside Enyo's and Mochi's passes
-  (Helicopter 20.6 a second against the bar 20.9, Papa's Burgeria 13.8 against 14.2, Desktop Tower Defense 17.8
-  against 23.6) are that gap. Learn to Fly 3 in Mojo ends after one window, as on 2026-11-16: its start tap opens
-  a link and Mojo pushes a scene on the same card (`t576-games-2026-11-15/README.md`; a limit already).
-- **Age of War** read 8.8 and 10.4 against 17.4 and 16.6 on 2026-11-16; both rounds end its minute on the game's
-  instructions page (`enyo-age-of-war-play.jpg` and 11-16's): its script never reaches play, so neither is a reading of
-  play. The script is T-576's to fix.
+- **Mojo read about 0.87 of Enyo** before the re-readings (Mochi 0.99; on 2026-11-16 Mojo 0.89). The cause was the
+  Mojo card painted in software (no composited layer for the plugin), fixed and re-read above. Learn to Fly 3 in Mojo
+  ends after one window, as on 2026-11-16: its start tap opens a link, and Mojo pushes a scene on the same card
+  (`t576-games-2026-11-15/README.md`; a limit already).
+- **Age of War** read 8.8 and 10.4 against 17.4 and 16.6 on 2026-11-16. Both rounds ended its minute on the
+  game's instructions page, the stock browser's minute too: its script never reached play. Fixed and re-read above.
 
-## The low-reacting games (frames looked at)
+## The low-reacting games (frames looked at, before the re-readings)
+
+The re-readings replaced these games' frames in this directory; the scripts' account is in
+`docs/rounds/t576-trial-2026-11-20/README.md`. Motherload's splash stall (three minutes here) did not come back in six
+trials nor in the re-readings.
 
 - **Motherload**: the software path's minute never left the XGen splash (`soft-motherload-play.jpg`); Mochi's
   hardware-keyboard minute started on it (`mochi-hw-motherload-first.jpg`, the report's "first screen 69.9 off its
@@ -62,5 +77,5 @@ parent; no other shell's player was seen, `other_player` empty in all 28).
   minute reacts in all twelve.
 - **GemCraft** 9/12 and **Happy Wheels** 8-9/12 on the system keyboard (12/12 on the hardware keyboard).
 
-Next for T-576: the scripts of Age of War, Motherload, Alien Hominid,
-Wonderputt; the soak scripts; QWOP's growth; the Mojo shell's 13 %.
+Next for T-576: the soak scripts; QWOP's growth; the vector-heavy games' rate against the stock browser; Age of War's
+1.3-2.1 a second under its bar.

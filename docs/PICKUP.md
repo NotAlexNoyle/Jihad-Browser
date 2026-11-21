@@ -146,8 +146,10 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
    paints it in software (Enyo's BasicWebView and the Mochi shell put the plugin on a `translate3d` layer; their cards
    go through GLES). FIXED in the Mojo shell's CSS: the plugin on that layer, and the screen lock's parts `absolute`
    (a fixed element over the layer starved the device during a Flash video). Bubble Tanks 2 27.8 in Mojo as in Enyo
-   (18.4 in the round), Raft Wars 8.4 (5.2). Next: Mojo's two passes of the games round again on the fix, and the three
-   fixed scripts in every pass (Age of War's stock bar too), merged into `t576-games-2026-11-19`; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
+   (18.4 in the round), Raft Wars 8.4 (5.2). Re-read that night (`t576-games-2026-11-19/rerun-2026-11-20.sh`): Enyo 10
+   pass, 20 fail, 7 limit, Mochi 14/16/7, Mojo 12/18/7; Mojo 1.01 of Enyo's rate; Age of War plays everywhere and fails
+   the stock browser's 15.7 bar by 1.3-2.1 a second (`stock-bench.sh up` first: the bench app is not on the device
+   between rounds); soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
    stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA

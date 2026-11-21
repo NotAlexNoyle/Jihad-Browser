@@ -140,7 +140,12 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
    yet run: next, in each shell and keyboard, and the stock browser for Age of War's bar); Wonderputt plays (its low
    reaction is the scene). **The Mojo shell's 13 % is WebAppMgr repainting the whole plugin at every frame** (765 kpx
    in Piranha's software blit against Enyo's 205 kpx movie rect; the adapter asks for the small rect, WebKit widens it;
-   the floating toolbar and command row ruled out): next, a stack sample of WebAppMgr's main thread in both shells; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
+   the floating toolbar and command row ruled out). The cause: the Mojo card has no composited layer, so WebAppMgr
+   paints it in software (Enyo's BasicWebView and the Mochi shell put the plugin on a `translate3d` layer; their cards
+   go through GLES). The same layer in the Mojo shell's CSS took Bubble Tanks 2 from 18.4 to 27.2 frames a second, but
+   `flash-video-controls` then failed twice in Mojo (the daemon answering late, the video at 4.8 fps), so it is not
+   committed: next, find what in the Mojo card slows the video with the layer (first suspect the screen-lock button
+   over a playing video), then keep the layer; soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
    stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA

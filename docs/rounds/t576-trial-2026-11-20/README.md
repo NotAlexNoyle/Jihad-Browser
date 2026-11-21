@@ -59,9 +59,27 @@ The three fixed scripts are next run in each shell, on both keyboards, and on th
 - **The overlays are not it.** A device-only copy of the Mojo card hid the toolbar 55 s after setup and the command
   row 80 s after. Screenshots confirm each hide. WebAppMgr read 78 % of a core with both overlays, 79 % with the
   toolbar hidden and 78 % with both hidden. The card was put back as the repo has it.
-- **Open: why a Mojo card repaints the whole plugin.** In Enyo, on the same static screen, WebAppMgr's main thread
-  sleeps while the card is painted 53 times a second. In Mojo the paints run on that thread and cover the whole
-  plugin. The hot routine is Piranha's *rotate* blit. The remaining candidates are in how WebAppMgr paints a Mojo
-  card (its window settings, the rotation applied in software) and in the Mojo scene's DOM (the scene scroller's clip,
-  the scene's background). The next reading is a stack sample of WebAppMgr's main thread (`stacksample.c`) in both
-  shells, resolved against the device's `libWebKitLuna.so` and `LunaSysMgr`, which carry symbols.
+- **The cause: the Mojo card had no composited layer, so WebAppMgr painted it in software.** A stack census of
+  WebAppMgr's main thread (`stacksample.c`, 4 s each) shows the Enyo card's paints going through the GPU (libEGL and
+  libGLESv2 in 72 % of samples, the thread mostly waiting). The Mojo card's go through software (libPiranha in 87 %, no
+  GL). LunaSysMgr leaves accelerated compositing on for every card unless the app is in its settings' blocklist
+  (`PrvEnableAccelCompositing`, disassembled). What differs is the DOM: Enyo's `BasicWebView` gives the plugin its own
+  layer with `-webkit-transform: translate3d(0,0,0)`, the Mochi shell's `JihadWebView` does the same, and
+  `Mojo.Widget.WebView` does not.
+- **The fix found, not yet kept** (`.jihad-web object { -webkit-transform: translate3d(0,0,0) }` in
+  `app-mojo/stylesheets/jihad-browser.css`, pushed to the device for the trial).
+  With the plugin on its own layer, WebAppMgr's main thread in Mojo sleeps on the static screen (0 % of samples
+  running, against 98 %), and WebAppMgr as a whole reads 32 % against Enyo's 33 %. Bubble Tanks 2's minute in Mojo is
+  27.2 frames a second (18.4 in the 11-19 round, Enyo 27.0) and Raft Wars' 8.4 (5.2, Enyo 7.2) (`layer-*`). The card
+  looks right: the toolbar over the page, the command row at its foot, the movie in place.
+- **But it breaks a Flash video test in Mojo, so it is not committed.** The Mojo finger tests with the layer
+  (`finger-mojo-layer/`): pan, pinch, rotate, double-tap zoom, field zoom and HTML video controls pass as on 11-16
+  (`pan-long-flick` and `pan-speeds` read "known", as before). `flash-video-controls` failed twice: the seek tap came at
+  47.4 s and 56.7 s into the 87 s clip, after its 40 s target, and the clip ended at 4.8 frames a second. The same test
+  without the layer (`finger-mojo-nolayer/`) passed, with the seek at 34.5 s and 13.5 frames a second at the end. Enyo,
+  whose widget gives the plugin the same layer (`finger-enyo-ref/`), passed with the seek at 33.9 s and 24 frames a
+  second. Each step that reads the page (`wait text`) asks the daemon's main thread. With the layer, the first such
+  reading came at 9.0 s of playback, against 2.2 s without it and 5.2 s in Enyo. So in a Mojo card with the layer, the
+  daemon answers late and the video falls behind. What in the Mojo card does that, beside the layer, is next: the
+  shell's screen-lock button, shown over a playing video (fixed, translucent, with an opacity transition), is the first
+  suspect. The device runs the shell without the layer, as the repo has it.

@@ -1,0 +1,21 @@
+#!/bin/bash
+# T-576, QWOP's player memory: where its anonymous mappings come from. render/goanna/test/mmaptrace_shim.c preloaded into
+# a hand-started Enyo daemon (active in plugin-container alone), QWOP played 5 minutes (--smaps), the daemon stopped and the
+# shim removed; the shim's last summary pulled here (mmaptrace.txt), and the player library for its symbols.
+set -u
+cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
+D=docs/rounds/t576-qwop-2026-11-21
+HL=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl
+TC=build/webos-oe/toolchain/out-toolchain/x-tools/arm-webos-linux-gnueabi/bin/arm-webos-linux-gnueabi-gcc
+T=$(mktemp -d)
+$TC -O2 -march=armv7-a -mfloat-abi=softfp -std=gnu99 -shared -fPIC -Wall -o $T/jihad-mmaptrace.so render/goanna/test/mmaptrace_shim.c -lpthread || exit 1
+novacom put file://$HL/jihad-mmaptrace.so < $T/jihad-mmaptrace.so
+printf 'rm -f /media/internal/jihad-stream/mmaptrace.*.txt\n' > $T/clean.sh; bash build/webos-oe/dev-sh.sh -t 20 $T/clean.sh
+bash build/webos-oe/dev-sh.sh -t 180 tools/device/finger/daemon-start.sh enyo about:blank LD_PRELOAD=$HL/jihad-mmaptrace.so 2>&1 | tail -3
+echo "== $(date) qwop"
+python3 -I tools/device/finger/flash/game-round.py enyo $D --only qwop --seconds 300 --smaps --label trace
+bash build/webos-oe/dev-sh.sh -t 180 tools/device/finger/daemon-stop.sh enyo 2>&1 | tail -2
+printf 'ls -la /media/internal/jihad-stream/mmaptrace.*.txt\nfor f in /media/internal/jihad-stream/mmaptrace.*.txt; do echo "== $f"; cat $f; done\nrm -f /media/internal/jihad-stream/mmaptrace.*.txt %s/jihad-mmaptrace.so\nls %s/jihad-mmaptrace.so 2>&1\ngrep -l libflashplayer /proc/[0-9]*/maps 2>/dev/null | head -1\nls /usr/lib/BrowserPlugins/ | grep -i flash\n' "$HL" "$HL" > $T/pull.sh
+bash build/webos-oe/dev-sh.sh -t 30 $T/pull.sh > $D/mmaptrace.txt 2>&1
+rm -rf $T
+bash tools/device/close-usb-alert.sh 60

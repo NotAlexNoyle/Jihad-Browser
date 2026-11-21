@@ -23,8 +23,21 @@ changed. Nothing below has run on the device yet: the TouchPad left USB at about
 | F-013 | P3 | a field's own selection equal to the search text can be reported as the current match | plausible, narrow | noted, not changed: needs a device case (a field with that selection and the match in a frame) |
 | F-014 | P3 | Mojo's error panel is still `position: fixed` over the plugin's layer | holds | `absolute` (the scene does not scroll); to be seen on the device on a refused address |
 
-**To run when the device is back:** engine 0127 (`push-engine-update.sh`), the daemon and its components
-(`make-device-bundle.sh`, `push-engine-update.sh --daemon-only enyo mochi mojo`), the Mojo stylesheet
-(`push-card-js.sh mojo stylesheets/jihad-browser.css`); then `flash-hostile-plugins`, `site-logins-change`,
-`site-logins-sandbox`, `site-logins-*`, `site-data-page`, `find-ctrl-f`, `appmenu-find` in the three shells, Flash's
-scan time read from the daemon's log, and a look at Mojo's error panel.
+**On the device** (it came back at about 06:05, rebooted; engine 0127, the daemon, its components and the Mojo stylesheet
+pushed): `finger/` holds the round, **48 runs in the three shells, all passing** — `flash-hostile-plugins` with five
+bad libraries, `site-logins-change`, `site-logins-sandbox`, every `site-logins-*` and `site-data-*` test, `find-ctrl-f`,
+`appmenu-find`. Two needed a rerun:
+
+- `site-logins-sandbox` failed first in every shell: no fill (the fix held), but the framed page never reported its
+  state. A sandboxed document may not touch `document.cookie`, and `jihad-login.html`'s cookie writes were unguarded,
+  so its script stopped. The writes are guarded now, and the test frames the page under a query of its own, because
+  the engine's cache still held the old copy.
+- Mojo's `site-logins-switches` lost one probe answer (30 s with no reply from the daemon on a page that had loaded and
+  filled); it passed on its rerun.
+
+Flash's own scan reads 0.63-0.95 s in the three shells (the daemons' logs), a tenth of the 10 s limit at rest. The form
+data's expiry ran in the three daemons a minute after their start ("form data older than 180 days removed"). Mojo's
+error panel, now absolute, covers the page area under the bar on a refused address, as before. (Its text calls
+`http://…:9/` "not understood": the engine blocks that port, and the shell has no words for a blocked port. Minor.)
+
+**The owner's answer to F-008 (2026-11-21): "Wire suggestions"** — cavekit-site-data.md R5, the build site's T-679.

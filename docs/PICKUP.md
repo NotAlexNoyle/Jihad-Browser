@@ -99,24 +99,20 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 The start prompt is `.cavekit/handoff-2026-11-19/next-agent-prompt.md` (local, not in git). This section is the state
 it points to; the dated sections below it are the record, newest first.
 
-**Repository.** `main` at the T-576 soaks commit after `6ef83f50`; 45+ commits from `c27cc32a` on are unpushed and the
+**Repository.** `main` at the 2026-11-21 review's device round, after `e2815d67`; 45+ commits from `c27cc32a` on are unpushed and the
 owner's to push (Gitea only: `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror and has no push
 URL). **Engine:** `third_party/uxp` on branch `jihad/uxp-RB_20261027` at `19c515ad76`, patch queue 0001-0126, and
 `build/engine/patch-queue.sh --check` reproduces it exactly. The gitlink bump (`fac2b0f814` → `19c515ad76`) is in the
 working tree, uncommitted: it is the owner's.
 
-**THE DEVICE LEFT USB at about 05:10 on 2026-11-21** (during a 15-minute soak, after more than a day of games on USB
-power; not back by 06:00). Someone has to look at the TouchPad (charge it, or hold power to restart it), then
-`close-usb-alert.sh` and `start jihad`, `start jihad-mochi`, `start jihad-mojo` if the jobs are down, and `/tmp/fbstream`
-comes back with the next `finger-run.py`. Until then: host work only.
-
-**The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0126 in the three shells
-(`push-engine-update.sh enyo mochi mojo`: the Flash player joins UX/APP). The daemon and its chrome come from
-the find commit (`make-device-bundle.sh`, then `push-engine-update.sh --daemon-only enyo mochi mojo`); the PDK
+**The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0127 in the three shells (it left USB at
+about 05:10 on 2026-11-21 during a soak and came back rebooted at about 06:05; the jobs started by hand, then the
+push)
+(`push-engine-update.sh enyo mochi mojo`: the Flash player in UX/APP, the plugin scan's fix). The daemon and its
+chrome come from the review commit `e2815d67` (`make-device-bundle.sh`, then `push-engine-update.sh`); the PDK
 adapters carry `findInPage(text, backwards)`; Mojo's adapter was rebuilt 2026-11-20 with the paint log's count of
 whole-card invalidations (the T-576 trial commit; gated, no paint-log gate left in `/var/palm/jihad/*`). The Mojo card's
-stylesheet on the device is the repo's (`push-card-js.sh`, the composited-layer fix). Rebooted 2026-11-20 about
-22:15 EST, the three jobs started by hand. The three cards carry the find files pushed by `push-card-js.sh`: the
+stylesheet on the device is the repo's (`push-card-js.sh`: the composited-layer fix, the error panel absolute). The three cards carry the find files pushed by `push-card-js.sh`: the
 installed .ipks are older. A package rebuild (`build/webos-oe/build-all-device.sh`) is what puts it all in packages.
 No fixture is up, no emulated keyboard is attached, no card of ours is open, and the USB alert is closed. (A round
 stopped part way leaves its card and player up: close the card (`applicationManager/close` by its processId) and
@@ -160,15 +156,12 @@ saved logins, find on page, finger testing, input bridging, and the Enyo and Moc
    QWOP's player stayed at 33-34 MB over 10 minutes on 0126 (`docs/rounds/t576-qwop-2026-11-21/`): confirm with a
    15-minute soak on the job's daemon. A ck:inspector review on Fable of Find on Page, the frozen card, site data and
    this week's tools is in `docs/rounds/review-2026-11-21/` (when it lands);
-   **The 2026-11-21 review's fixes wait for the device** (`docs/rounds/review-2026-11-21/README.md`): engine 0127 (a
-   plugin the scan could not judge is no longer made invalid for good; the scanner reaped within its limit), the
-   daemon (Ctrl+F: a page in a field keeps it, a movie that holds the keys gets it), its components (logins: a password
-   change with no username, sandboxed frames; Forget this site clears the cache, auth, HSTS, plugin data; form data's
-   expiry), the Mojo error panel absolute. All built; push them, then run `flash-hostile-plugins`, `site-logins-change`,
-   `site-logins-sandbox`, the `site-logins-*` and `site-data-*` tests, `find-ctrl-f`, `appmenu-find` in the three
-   shells, read Flash's scan time in the daemon's log, and look at Mojo's error panel on a refused address. **Owner's
-   question:** the form history (what was typed into pages' fields) is kept and listed in about:data but never offered
-   back as suggestions: wire suggestions, or stop keeping it? soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
+   **The 2026-11-21 review is done** (`docs/rounds/review-2026-11-21/README.md`): thirteen of fourteen findings fixed
+   and proven on the device (48 runs in the three shells, all passing): engine 0127 (a plugin the scan could not judge
+   is no longer made invalid for good), Ctrl+F (a page keeps it in a field, a movie that holds the keys gets it), logins
+   (a password change with no username, sandboxed frames), Forget this site (cache, auth, HSTS, plugin data), form
+   data's expiry, the device tools' traps. F-013 noted. **The owner chose suggestions for the form history** (T-679,
+   cavekit-site-data.md R5): after T-576's open items, or with them. soak scripts, QWOP's growth; the Mojo shell's 13 %; the vector-heavy games' rate against the
    stock browser (Raft Wars 7.2 against 25)), T-578 (H.264 drops: the CPU group is
    not it, `docs/rounds/cgroup-2026-11-19/README.md`), T-580 (its `flash-life-cycles-*` scripts now open a new card
    with `card-open`; never run to their end yet), then T-579..T-584 (`cavekit-flash.md` R6 onward, the build site's Tier 93). (The Tablet UA

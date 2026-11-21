@@ -17,7 +17,9 @@ chrome dialog-ok
 expect dialog answered 8
 wait line 'logins: remembered for http://192.168.1.245:8077' 6
 wait text sent "sent jihad-tester" 15
-launch http://192.168.1.245:8077/jihad-login-frame.html?frame=http%3A%2F%2F192.168.1.245%3A8077%2Fjihad-login.html&sandbox=1
+# the framed page with a query of its own: an engine cache holding the page from before its cookie writes were guarded
+# would serve a script that stops in the sandbox before it reports
+launch http://192.168.1.245:8077/jihad-login-frame.html?frame=http%3A%2F%2F192.168.1.245%3A8077%2Fjihad-login.html%3Fsandboxed%3D1&sandbox=1
 wait text framestate "user=(empty) pass=(empty)" 15
 wait quiet 'logins: filled for' 3
 launch about:logins

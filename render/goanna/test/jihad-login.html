@@ -19,8 +19,8 @@
 <div id="sent">-</div>
 <script>
 var events = 0;
-document.cookie = "jihadtest=1; max-age=86400; path=/";
-document.cookie = "jihadsecond=2; max-age=86400; path=/";
+// a sandboxed frame of this page (no allow-same-origin) may not touch its cookies: the rest of the script still runs
+try { document.cookie = "jihadtest=1; max-age=86400; path=/"; document.cookie = "jihadsecond=2; max-age=86400; path=/"; } catch (e) {}
 try { localStorage.setItem("jihad-login", new Array(4097).join("x")); } catch (e) {}
 // and 8 KB in an IndexedDB database, which the quota manager counts (about:data's "databases, caches" row)
 try {

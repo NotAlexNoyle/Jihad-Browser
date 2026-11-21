@@ -50,12 +50,13 @@ next time.
 - [x] A form in a frame of another origin than the page is filled only for the frame's own origin *(2026-11-18: `site-logins-frame`, the three shells: a page on :8077 framing :8079 (fixture `second-origin`); the frame filled with :8079's login, never :8077's)*
 - [x] Logins persist across a daemon restart and live in the variant's own profile (`logins.json`), encrypted by the
   engine's own login storage *(2026-11-18: `site-logins-persist`, the three shells: filled again after `daemon-restart`; `logins.json` in the shell's own profile holds `encryptedPassword` and neither the username nor the password in clear)*
-- [ ] A password changed through a form with no username field (old, new, again) updates the site's one saved login
+- [x] A password changed through a form with no username field (old, new, again) updates the site's one saved login
   and adds none; with several saved logins it asks nothing *(the inspector's review, 2026-11-21, F-003: it added an
-  empty-username login and every later fill refused to choose; fixed in `jihadLogins.js`, `site-logins-change` to run)*
-- [ ] A document with no origin of its own (a sandboxed frame: a null principal, though it has the site's address) is
+  empty-username login and every later fill refused to choose; fixed in `jihadLogins.js`. 2026-11-21: `site-logins-change`
+  passes in the three shells, docs/rounds/review-2026-11-21/finger)*
+- [x] A document with no origin of its own (a sandboxed frame: a null principal, though it has the site's address) is
   neither filled nor asked about, and its form data is not kept *(the inspector's review, 2026-11-21, F-004: the login's
-  origin is now the document's principal's; `site-logins-sandbox` to run)*
+  origin is now the document's principal's. 2026-11-21: `site-logins-sandbox` passes in the three shells, docs/rounds/review-2026-11-21/finger)*
 **Dependencies:** cavekit-browser-services.md, cavekit-preferences-ui.md
 
 ### R2: about:logins
@@ -87,15 +88,17 @@ next time.
 - [x] The site's saved logins are counted with a link to `about:logins` narrowed to the site *(2026-11-18: `site-data-page`, Enyo, Mochi and Mojo, docs/rounds/finger-2026-11-17: "1 saved login", and its link opens `about:logins?filter=192.168.1.245` listing it)*
 - [x] The site's stored data (localStorage, IndexedDB, the cache it holds, as the quota manager reports) is shown with
   its size and can be cleared *(2026-11-18: `site-data-page`, Enyo, Mochi and Mojo, docs/rounds/finger-2026-11-17: the test page keeps 4 KB of localStorage and 8 KB of IndexedDB on each origin; the site's page lists both origins' local storage (read from webappsstore.sqlite: UXP keeps it outside the quota manager) and databases (the quota manager's usage, 48 KB); :8077's local storage and databases each cleared, :8079's left. Found on the way: the databases' Clear read the list again before the quota manager had cleared; it now waits for the request's callback)*
-- [ ] **Forget this site** clears every kind of data the engine keeps for it, after a confirm, and the site leaves the
+- [x] **Forget this site** clears every kind of data the engine keeps for it, after a confirm, and the site leaves the
   list *(reopened 2026-11-21, the inspector's review F-007: it left the HTTP cache, the HTTP auth cache, the site's HSTS
   state and Flash's own data for the site; `data.js` now clears those too (the cache and the auth cache whole, as
-  Firefox's ForgetAboutSite does: the engine has no per-site call), `site-data-page` to run again. 2026-11-18: `site-data-page`, Enyo, Mochi and Mojo, docs/rounds/finger-2026-11-17: after its confirm ("Forget everything…"), the site with both origins leaves the list. The form history is not the site's to forget: the engine keeps it by field name and value, with no site (Firefox's Forget About Site leaves it too); it is cleared in its own pane (the criterion below). A locked key store keeps the site's logins, and Forget says so (Codex review 2026-11-19))*
+  Firefox's ForgetAboutSite does: the engine has no per-site call); `site-data-page` passes again in the three shells,
+  docs/rounds/review-2026-11-21/finger. 2026-11-18: `site-data-page`, Enyo, Mochi and Mojo, docs/rounds/finger-2026-11-17: after its confirm ("Forget everything…"), the site with both origins leaves the list. The form history is not the site's to forget: the engine keeps it by field name and value, with no site (Firefox's Forget About Site leaves it too); it is cleared in its own pane (the criterion below). A locked key store keeps the site's logins, and Forget says so (Codex review 2026-11-19))*
 - [x] The form history is listed (field name and value) with a search, each entry removable, and Remove all *(2026-11-18: `site-data-page`, Enyo, Mochi and Mojo, docs/rounds/finger-2026-11-17: the username and the note typed into the test form listed with their field names; the search narrows them and says "No entry matches"; the note removed, then Remove all after its confirm)*
-- [ ] Form entries older than `browser.formfill.expire_days` (Settings' "Keep form entries for") are removed: the
+- [x] Form entries older than `browser.formfill.expire_days` (Settings' "Keep form entries for") are removed: the
   engine does it on `idle-daily`, which nothing sends in this embedding, so the logins component does it a minute
   after the start and daily *(the inspector's review, 2026-11-21, F-008; whether the history is offered back as
-  suggestions, or not kept at all, is the owner's to decide)*
+  suggestions, or not kept at all, is the owner's to decide. 2026-11-21: "form data older than 180 days removed" in the
+  three daemons' logs a minute after their start. The owner chose suggestions: R5)*
 **Dependencies:** R1
 
 ### R4: In all three interfaces, safe, and reached the ways a person looks
@@ -110,3 +113,16 @@ next time.
 - [x] Each criterion of R1-R3 is a finger script of the suite run in the three shells (`docs/FINGER-TESTS.md`), from test
   pages served on the host (a login form, a page that sets cookies and stores data, a page that asks a permission) *(2026-11-18: `site-logins-{save,refuse-update,switches,page,frame,persist,master}`, `site-data-{page,reach,address}`, every one passing in the three shells in docs/rounds/finger-2026-11-17, from `jihad-login.html` (a login form that sets two cookies and keeps local storage and IndexedDB data), `jihad-login-frame.html` and the second origin on :8079. No page here asks for a permission that is then kept: this embedding has no permission prompt (the prompts are each feature's own kit, this kit's Out of scope); the permission is set in about:data and read back from the engine)*
 **Dependencies:** R1, R2, R3, cavekit-chrome-look.md, cavekit-finger-testing.md
+
+### R5: The form history offered back
+**Description:** what a person typed into a page's field is offered back under that field the next time, as a desktop
+browser does: the reason the form history is kept at all (the owner, 2026-11-21: "Wire suggestions").
+**Acceptance Criteria:**
+- [ ] A text field of a page (not a password, not `autocomplete=off`) offers the values kept for its name that begin with
+  what is typed, newest and most used first, in a list under the field, in each of the three shells
+- [ ] A tap on a value puts it in the field and fires the page's `input` and `change`; the list goes with a tap
+  elsewhere, Enter, the system keyboard going down, or the field losing focus, and never covers the field itself
+- [ ] A value can be removed from the list where it is offered, and about:data's form tab shows the same entries
+- [ ] Nothing is offered with "Remember form entries" off, in a private context, or in a document without an origin of
+  its own (R1), and the list's values are never logged nor put on the variant's Luna channel
+**Dependencies:** R3, cavekit-gre-widgets.md

@@ -17,7 +17,10 @@ only = [i for i in o.only.split(",") if i]
 for lab in labels:
     jp = os.path.join(o.dir, lab + ".json")
     res = json.load(open(jp)) if os.path.exists(jp) else {}
+    # a game of this label: one its json names (label "enyo" must not take "enyo-fixed-qwop" for a game "fixed-qwop" and
+    # prune its pictures: the review 2026-11-21b, F-009); with no json, whatever the names say
     ids = sorted({re.match(re.escape(lab) + r"-(.+)-w0\.jpg$", os.path.basename(p)).group(1) for p in glob.glob(os.path.join(o.dir, lab + "-*-w0.jpg"))})
+    if res: ids = [i for i in ids if i in res]
     for id_ in ids:
         if only and id_ not in only: continue
         r = res.get(id_, {}); wins = r.get("wins", []); rates = r.get("rates", [])

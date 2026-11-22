@@ -44,6 +44,10 @@ def device_ready(note=""):
         fb = os.path.join(tmp, "fbstream")
         if subprocess.run([tc, "-O2", "-march=armv7-a", "-mfpu=neon", "-mfloat-abi=softfp", "-std=gnu99", "-o", fb, os.path.join(F, "fbstream.c")]).returncode == 0:
             subprocess.run(["novacom", "put", "file:///tmp/fbstream"], stdin=open(fb, "rb")); subprocess.run(["novacom", "run", "file://bin/chmod", "--", "+x", "/tmp/fbstream"], stdin=subprocess.DEVNULL)
+        # and the finger every input goes by (close-usb-alert.sh puts it back only when an alert is up: the review 2026-11-21b, F-008)
+        fg = os.path.join(tmp, "finger")
+        if subprocess.run([tc, "-O2", "-march=armv7-a", "-mfpu=neon", "-mfloat-abi=softfp", "-std=gnu99", "-o", fg, os.path.join(F, "finger.c")]).returncode == 0:
+            subprocess.run(["novacom", "put", "file:///tmp/finger"], stdin=open(fg, "rb")); subprocess.run(["novacom", "run", "file://bin/chmod", "--", "+x", "/tmp/finger"], stdin=subprocess.DEVNULL)
         print(f"{note}the device had no frame reader (it restarted?): pushed again" + (", jobs started: " + " ".join(started) if started else ""), flush=True)
         subprocess.run([CLOSE_ALERT, "300"], stdin=subprocess.DEVNULL, capture_output=True)
     if started: time.sleep(25)
@@ -265,7 +269,7 @@ def main():
             out = subprocess.run([DEVSH, "-t", str(300 + o.seconds * 3 + g[id_].get("extra", 0)), p], capture_output=True, text=True, errors="replace").stdout
             if THREADS: open(os.path.join(o.dir, f"{name}-{id_}-threads.txt"), "w").write("".join(l + "\n" for l in out.splitlines() if l.startswith(("TT", "WIN", "PC", "PCPU", "CGROUP", "RENICED", "PIN", "DRAWS", "ISOLATE"))))
             # played to its end, and read: a game that ends with no window read at all was played on a device with no frame reader
-            if (re.search(r"^FAULTS ", out, re.M) and (re.search(r"^WIN ", out, re.M) or NOFB)) or ref == "": break
+            if (re.search(r"^FAULTS ", out, re.M) and (re.search(r"^WIN \d", out, re.M) or NOFB)) or ref == "": break
             # novacom now and then loses the device for a while with it up: wait for it, close what the lost run left, play it again
             open(os.path.join(o.dir, f"{name}-{id_}-incomplete{attempt}.out"), "w").write(out)
             print(id_, "incomplete (the device lost?): waiting and playing it again", flush=True)
@@ -288,7 +292,11 @@ def main():
         if al and "none" not in al: print(id_, "usb-alert:", al.replace("\n", " ")[:160], flush=True)
         sig = (re.search(r"^SIG (\S+)", out, re.M) or [None, ""])[1]
         if o.make_refs and sig: open(rp, "w").write(sig + "\n")
-        wins = [(int(a), int(b), float(c), int(d) if d else 0) for a, b, c, d in re.findall(r"^WIN (\d+) (\d+) ([\d.]+) ?(\d*)", out, re.M)]
+        # a window whose line holds no numbers (nothing read) keeps its place, so the picture w<i> stays its own (the review 2026-11-21b, F-009)
+        wins = []
+        for wl in re.findall(r"^WIN(.*)$", out, re.M):
+            wm = re.match(r" (\d+) (\d+) ([\d.]+) ?(\d*)", wl)
+            wins.append((int(wm.group(1)), int(wm.group(2)), float(wm.group(3)), int(wm.group(4)) if wm.group(4) else 0) if wm else (0, 0, 0.0, 0))
         # the minute's rate and spacing are the windows under input: the median window
         med = lambda v: sorted(v)[len(v) // 2] if v else 0
         p0 = (re.search(r"^PLUGIN0 (\d+)", out, re.M) or [None, ""])[1]; p1 = (re.search(r"^PLUGIN1 (\d+)", out, re.M) or [None, ""])[1]

@@ -263,6 +263,7 @@ public:
   // only asks (a press, a touch: swallowed when it is); true is the tap itself: the component puts the value in the
   // field, or removes the entry, and a tap anywhere else closes the list. 0: not on the list (the tap is the page's);
   // 1: on the list, handled; 2: a value was put in the field, with the page's input and change events.
+  int FindStepInField(const char* text, bool forward);   // Find's step from a match inside a text field (jihadPageCommands.js)
   int FormFillTap(int x, int y, bool act);
 
   // Pump the event loop for up to msBudget milliseconds (paint/idle work).

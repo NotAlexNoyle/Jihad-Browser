@@ -1416,6 +1416,7 @@ bool GoannaRenderPage::Find(const char* text, bool forward) {
     mChrome->mBrowser->GetContentDOMWindow(getter_AddRefs(win));
     if (win) focus->SetFocusedWindow(win);
   }
+  const bool step = mLastFind == text;   // the same word again: Next or Prev
   // Another word (the next letter of a find as you type) starts where the last match starts, so the
   // match grows where it stands; the same word again is "next". And past the last match it goes round.
   // By finger 2026-11-05, Mochi, a page with the word twice: 'ze' found the first, 'zeb' the second,
@@ -1479,6 +1480,14 @@ bool GoannaRenderPage::Find(const char* text, bool forward) {
   // the subject principal only when a JSContext exists; with none, the caller is native
   // embedding code, already inside libxul's own process holding this docShell's finder.
   bool found = false;
+  // A step from a match inside a text field. The engine's finder goes on from a field's own selection only while the
+  // field has the focus, and here it has not (the find bar has the keyboard): the finder started again at the top of
+  // the page, and no match after a field was ever reached. The page's component moves on inside the field (1), or
+  // puts the document's selection just past it for the finder (2).
+  if (step && FindStepInField(text, forward) == 1) {
+    fprintf(stderr, "[jihad-bs] find (%u bytes) -> 1 (the next in its field)\n", (unsigned)strlen(text));
+    return true;
+  }
   finder->FindNext(&found);
   if (found && stepFrames) {
     // One selection on the page: the match's. The engine's own finder clears only the window that had the focus
@@ -2996,6 +3005,25 @@ bool GoannaRenderPage::NotifyChrome(const char* topic, const char* data) {
 // See the header. The question goes to the logins component as an observer notification whose subject is a string it
 // answers in place ("probe|tap <the page's outer window id> <x> <y>" in, "0|1|2" out); the point is in the top
 // window's client pixels, as ClickAt has it. No value passes here in either direction.
+// Find's step from a match in a text field, asked of jihadPageCommands.js (findStepInField): 1 the field had another
+// match that way and it is selected, 2 the document's selection stands just past the field, 0 no match is in a field.
+int GoannaRenderPage::FindStepInField(const char* text, bool forward) {
+  if (!mChrome || !mChrome->mBrowser || !text) return 0;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  nsCOMPtr<nsISupportsString> q = do_CreateInstance("@mozilla.org/supports-string;1");
+  if (!u || !obs || !q) return 0;
+  uint64_t id = 0;
+  if (NS_FAILED(u->GetOuterWindowID(&id))) return 0;
+  char b[40];
+  snprintf(b, sizeof b, "%s %llu ", forward ? "f" : "b", (unsigned long long)id);
+  nsAutoString d; d.AssignASCII(b); d.Append(NS_ConvertUTF8toUTF16(text));
+  q->SetData(d);
+  obs->NotifyObservers(q, "jihad-find-step", nullptr);
+  nsAutoString a; q->GetData(a);
+  return a.EqualsLiteral("1") ? 1 : a.EqualsLiteral("2") ? 2 : 0;
+}
+
 int GoannaRenderPage::FormFillTap(int x, int y, bool act) {
   if (!mChrome || !mChrome->mBrowser) return 0;
   nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);

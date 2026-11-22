@@ -20,7 +20,7 @@ changed. Nothing below has run on the device yet: the TouchPad left USB at about
 | F-010 | P3 | `about:data?site=%E0` is a blank page | holds | the decode guarded |
 | F-011 | P3 | `headroom-players.sh` keeps its cards on a HUP/PIPE; writes screenshots to a directory that may not exist | holds | the same trap; the directory made |
 | F-012 | P3 | a player whose daemon died (init's child) is not this shell's to the round tools | holds | `myplayers` / `players`: its own command line decides when its parent is init |
-| F-013 | P3 | a field's own selection equal to the search text can be reported as the current match | plausible, narrow | noted, not changed: needs a device case (a field with that selection and the match in a frame) |
+| F-013 | P3 | a field's own selection equal to the search text can be reported as the current match | plausible, narrow | fixed 2026-11-21 evening with the larger defect its test found (a step from a match in a text field went back to the page's first match): `jihadPageCommands.js` (`fieldWithMatch`, `findStepInField`), `GoannaRenderPage::FindStepInField`, test `find-field-then-frame`; docs/rounds/f013-2026-11-21 |
 | F-014 | P3 | Mojo's error panel is still `position: fixed` over the plugin's layer | holds | `absolute` (the scene does not scroll); to be seen on the device on a refused address |
 
 **On the device** (it came back at about 06:05, rebooted; engine 0127, the daemon, its components and the Mojo stylesheet

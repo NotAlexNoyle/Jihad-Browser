@@ -1,0 +1,35 @@
+# cavekit-find-on-page.md R2, R4 (the inspector's review 2026-11-21, F-013): a match in a text field, then on to the
+# matches after it. jihad-find.html?field=zebra has "zebra" seven times in the finder's order: four in the page, the
+# fifth in the text field, the sixth in the page under it, the seventh in a frame. The field keeps its own selection
+# when the finder goes on, and the count took that selection for the current match whenever the page's own document
+# had none (the match being in the frame): "5 of 7" again where the seventh stood. Through the daemon's own find, the
+# path the cards' findInPage takes; `mark` before the last step, whose line an earlier one would answer.
+id: find-field-then-frame
+section: Find on page
+item: A match in a text field, then on (jihad-find.html?field=zebra, "zebra" seven times: the fifth in a text field, the sixth under it, the seventh in a frame): the count goes 5, 6, 7 of 7 and round to 1; the field's kept selection is not taken for the match in the frame
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-find.html?field=zebra&v=1
+kit: cavekit-find-on-page.md R2, R4
+prefs: jihad.compat.trace=true
+calibrate top
+inject find zebra
+wait line 'find-result: {"index":1,"total":7' 8
+inject find zebra
+wait line 'find-result: {"index":2,"total":7' 8
+inject find zebra
+wait line 'find-result: {"index":3,"total":7' 8
+inject find zebra
+wait line 'find-result: {"index":4,"total":7' 8
+inject find zebra
+wait line 'find-result: {"index":5,"total":7' 8
+probe field 'var f = document.getElementById("field"); f.value.slice(f.selectionStart, f.selectionEnd)'
+expect probe-has zebra
+inject find zebra
+wait line 'find-result: {"index":6,"total":7' 8
+inject find zebra
+wait line 'find-result: {"index":7,"total":7' 8
+probe frame 'String(document.getElementById("frame").contentWindow.getSelection())'
+expect probe-has zebra
+mark
+inject find zebra
+wait line 'find-result: {"index":1,"total":7' 8

@@ -2,7 +2,9 @@
 <!-- Copyright 2026 NotAlexNoyle. MPL-2.0. -->
 <!-- cavekit-find-on-page.md (T-678): a long page with "zebra" six times in three cases (five in the page, one in a frame
      after them, as the engine's finder goes: the page, then its frames), one on a dark band, accented and non-Latin text,
-     a word only in a text field ("okapi"), and "the last" once at the end. -->
+     a word only in a text field ("okapi"), and "the last" once at the end. ?field=zebra puts a seventh "zebra" in
+     the text field, the fifth in the finder's order: a match in a field with matches of the page and of a frame after
+     it. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -33,6 +35,7 @@
   // where the page stands, for the eye and for a probe: Done leaves it at the last match (R5)
   var w = document.getElementById("where");
   window.addEventListener("scroll", function () { w.textContent = "y=" + Math.round(window.scrollY); });
+  if (/[?&]field=zebra/.test(location.search)) document.getElementById("field").value = "a zebra in a text field";
 </script>
 </body>
 </html>

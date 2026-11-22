@@ -159,6 +159,12 @@ follow this list.)
 2. **Flash T-578** (H.264 drops frames and the first clip after a card's start is late; two real pages, the audio over
    a clip's whole length, five stock runs for the bars, the first H.264 clip after a restart), **T-580** (its
    `flash-life-cycles-*` scripts open a new card with `card-open`; never run to their end), then **T-579, T-581..T-584**.
+   **A lead for T-578's H.264 drops, not yet measured:** the instrumented video page writes its report lines four
+   times a second, each a change of the page's outside the movie, and the plugin lane shuts at every one and waits
+   500 ms before it tries again (`pluginLaneClose`), so on that page the player's frames may go the compositor's way
+   nearly all the time, which holds the player back at two frames in flight. `game-round.py`'s `LANE` line is the
+   reading to take first (the same grep of the daemon's log works under `finger-run.py`); the beat's fix of
+   2026-11-21 does not cover a page that keeps changing.
 3. **Eaglercraft T-666..T-671**, as far as they go without T-673.
 4. **T-655** (a daemon segfault on Etsy's search, once in six loads), **T-605/T-606** (verify-frame correctness on
    desktop Wikipedia), **T-594/T-611** (hardware H.264).

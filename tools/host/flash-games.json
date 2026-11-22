@@ -193,6 +193,16 @@
     0.34,
     0.46,
     6
+   ],
+   [
+    0.5,
+    0.46,
+    8
+   ],
+   [
+    0.95,
+    0.82,
+    6
    ]
   ],
   "input": "tap",
@@ -468,12 +478,15 @@
   "input": "keys",
   "keys": [
    "right",
-   "right",
+   "s",
+   "left",
+   "s",
+   "left",
    "s",
    "right",
-   "left",
    "s"
-  ]
+  ],
+  "note": "2026-11-21: a jump after every step: runs against the first room's wall changed under half a window's pictures (enyo-fancy-pants-1-windows.jpg)"
  },
  "fantastic-contraption": {
   "extra": 10,
@@ -492,6 +505,16 @@
     0.91,
     0.91,
     4
+   ],
+   [
+    0.41,
+    0.655,
+    6
+   ],
+   [
+    0.77,
+    0.355,
+    3
    ]
   ],
   "input": "drag",
@@ -506,7 +529,22 @@
   "lock_at": [
    0.5,
    0.03
-  ]
+  ],
+  "seq": [
+   [
+    "tap",
+    0.085,
+    0.09
+   ],
+   [
+    "drag",
+    0.3,
+    0.6,
+    0.55,
+    0.75
+   ]
+  ],
+  "note": "the tutorial's first level skipped (its Victory! dialog, Continue), the second level's hint closed (OK): then START and STOP by turns (the contraption runs and is put back) and a drag in the build area. Until 2026-11-21 the minute's drags fell on the Victory! dialog, a still picture with clouds drifting behind it"
  },
  "fireboy-watergirl": {
   "extra": 15,
@@ -600,6 +638,24 @@
     0.5,
     0.5,
     4
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    0.5,
+    0.5,
+    4
+   ],
+   [
+    0.5,
+    0.5,
+    4
+   ],
+   [
+    "wait",
+    8
    ]
   ],
   "input": "tap",
@@ -660,12 +716,12 @@
   "input": "keys",
   "keys": [
    "up",
+   "left",
    "up",
-   "up",
-   "right",
-   "up",
-   "left"
-  ]
+   "right"
+  ],
+  "arrow_ms": 900,
+  "note": "2026-11-21: arrows held 900 ms and a lean in every window: on 500 ms pushes from the system keyboard the rider stayed rocking in the first dip (enyo-happy-wheels-demo-windows.jpg)"
  },
  "helicopter": {
   "start": [
@@ -1100,15 +1156,16 @@
   ],
   "input": "keys",
   "keys": [
+   "space",
    "q",
    "w",
    "o",
-   "p",
    "space",
-   "w",
+   "p",
    "o",
    "q"
-  ]
+  ],
+  "note": "2026-11-21: space first in every window (a fallen runner waits for it: a window of q w o p on \"press space to restart\" moved nothing, docs/rounds/t576-windows-2026-11-21/enyo-qwop-windows.jpg)"
  },
  "raft-wars": {
   "start": [
@@ -1190,7 +1247,17 @@
    "up",
    "right",
    "left"
-  ]
+  ],
+  "soak": {
+   "keys": [
+    "left",
+    "right"
+   ],
+   "note": "the ball rolled to and fro on the first ledge of level 1: no jump, no fall, no new level, so the player holds one state for the 15 minutes",
+   "arrow_ms": 500
+  },
+  "arrow_ms": 800,
+  "note": "2026-11-21: arrows held 800 ms (a push of 500 ms left the ball at the first wall in some runs, under half a window's pictures new); the soak keeps 500"
  },
  "robot-unicorn-attack": {
   "start": [
@@ -1313,6 +1380,16 @@
   ],
   "seq": [
    [
+    "tap",
+    0.9,
+    0.93
+   ],
+   [
+    "tap",
+    0.23,
+    0.37
+   ],
+   [
     "key",
     "w"
    ],
@@ -1320,6 +1397,16 @@
     "tap",
     0.3,
     0.5
+   ],
+   [
+    "tap",
+    0.9,
+    0.93
+   ],
+   [
+    "tap",
+    0.23,
+    0.37
    ],
    [
     "key",
@@ -1331,8 +1418,23 @@
     0.5
    ],
    [
+    "tap",
+    0.9,
+    0.93
+   ],
+   [
+    "tap",
+    0.23,
+    0.37
+   ],
+   [
     "key",
     "s"
+   ],
+   [
+    "tap",
+    0.3,
+    0.5
    ],
    [
     "tap",
@@ -1340,15 +1442,21 @@
     0.93
    ],
    [
+    "tap",
+    0.23,
+    0.37
+   ],
+   [
     "key",
     "a"
    ],
    [
     "tap",
-    0.23,
-    0.37
+    0.7,
+    0.5
    ]
-  ]
+  ],
+  "note": "2026-11-21: replay? and NORMAL tapped first in every window (in play they are two shots): a death screen stood a whole window when it came in the half of the cycle without them (enyo-sas-zombie-assault-windows.jpg)"
  },
  "super-mario-flash": {
   "start": [

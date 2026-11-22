@@ -940,6 +940,14 @@ private:
     const unsigned char* lastRows = nullptr;   // the plugin's rows in the newest slot: the frame to go back to
     int lastStride = 0;
     const char* lastNo = nullptr;
+    // The time the lane stays open before the normal path's frame is asked for again (the beat). Each of those frames
+    // costs the movie a third of a second or more of frames that go the compositor's way, so the beat is not a fixed
+    // 5 s: it doubles each time the frame it brought holds, outside the plugin, exactly what the one before held, up
+    // to beatCapMs, and falls back to the first value whenever the page shows a change (T-576, 2026-11-21)
+    int64_t beatMs = 0;
+    bool byBeat = false;        // the last close was the beat's own
+    uint64_t baseHash = 0;      // the base frame outside the plugin's rect, and the shape it was read in
+    int hashGeom[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
   } mLane;
   int64_t            mLastRectSyncMs = 0;
   int64_t            mLastGeomDirtyMs = 0;   // cadence for the post-load size re-measure

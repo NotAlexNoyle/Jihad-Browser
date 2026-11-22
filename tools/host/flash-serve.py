@@ -80,12 +80,15 @@ def page(tid, q, host):
     # straight to the page (shouldPassInputEvents), so a drag reaches the movie in the stock browser, which has no gesture
     # lock and otherwise pans its page with it: the stock browser's minute of a drag game in play (T-576)
     vp = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" if "fit" in q else "width=device-width"
+    # ?nosel=1: nothing on the page can be selected (an experiment, T-576 2026-11-21: does a drag on the movie start the
+    # page's own selection drag?)
+    nosel = "body,#m{-moz-user-select:none;user-select:none}" if "nosel" in q else ""
     return ("""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="%s"><title>%s</title>
-<style>body{margin:0;min-width:768px;background:#888;font:14px monospace}#m{display:block}</style></head><body>
+<style>body{margin:0;min-width:768px;background:#888;font:14px monospace}#m{display:block}%s</style></head><body>
 <embed id="m" src="%s" type="application/x-shockwave-flash" width="%d" height="%d" allowScriptAccess="always" allowFullScreen="true" flashvars="%s" %s>
 <div id="count">0</div><div id="last">-</div>
 <script>var n=0;function jihadFlash(s){n++;document.getElementById("count").textContent=n;document.getElementById("last").textContent=s;}</script>
-</body></html>""" % (vp, tid, movie, w, h, fv, wmode)).encode()
+</body></html>""" % (vp, tid, nosel, movie, w, h, fv, wmode)).encode()
 
 
 class H(http.server.SimpleHTTPRequestHandler):

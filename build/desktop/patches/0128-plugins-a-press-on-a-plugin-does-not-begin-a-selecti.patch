@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Sat, 21 Nov 2026 22:23:25 -0500
+Subject: [PATCH] plugins: a press on a plugin does not begin a selection drag
+ of the page
+
+nsFrame::HandleEvent takes a mouse-down as the start of a selection drag
+unless the plugin's listener prevented the default, and with the Palm pen
+events (sent without waiting for the player's answer) it never does. Every
+move of a drag on a movie was the page's selection drag as well, each one
+asking the compositor for a frame with nothing changed; the embedder's
+plugin lane shut at every drag.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MpagfPKDkyqAroCoDtDfn1
+---
+ layout/generic/nsPluginFrame.cpp | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/layout/generic/nsPluginFrame.cpp b/layout/generic/nsPluginFrame.cpp
+index b1670cccc6..384f0e3e87 100644
+--- a/layout/generic/nsPluginFrame.cpp
++++ b/layout/generic/nsPluginFrame.cpp
+@@ -1565,6 +1565,18 @@ nsPluginFrame::HandleEvent(nsPresContext* aPresContext,
+   }
+ #endif
+ 
++  // JIHAD (T-576): a press on a plugin is the plugin's, and does not begin a selection of the page.
++  // nsFrame::HandleEvent takes a mouse-down as the start of a selection drag (HandlePress) unless the
++  // plugin's listener prevented the default, and on webOS it never does: the Palm pen events go to the
++  // player without waiting for its answer. Every move of a drag on a movie was then the page's own
++  // selection drag as well (HandleDrag, its autoscroll timer), each one asking the compositor for a
++  // frame with nothing changed. The embedder's plugin lane reads such a request as a change of the
++  // page's and shut at every drag: a third of a drag game's frames went the compositor's way
++  // (Raft Wars, 9 shown frames a second against 12.6 with the page's selection turned off).
++  if (anEvent->mMessage == eMouseDown) {
++    return rv;
++  }
++
+   rv = nsFrame::HandleEvent(aPresContext, anEvent, anEventStatus);
+ 
+   // We need to be careful from this point because the call to

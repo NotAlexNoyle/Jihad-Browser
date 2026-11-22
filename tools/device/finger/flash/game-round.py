@@ -29,9 +29,31 @@ KCODE = {"a": 30, "d": 32, "f": 33, "o": 24, "p": 25, "q": 16, "s": 31, "w": 17,
 KERNEL_KEYS = bool(os.environ.get("JIHAD_KERNEL_KEYS"))
 
 
-def kkey(name):
-    # a press held as long as the system keyboard's: the joystick's drag 500 ms, a key's tap a little longer than a finger's
-    return f"echo 'hold {KCODE[name]} {500 if name in ARROW else 300}' > /tmp/uinput.cmd"
+def device_ready(note=""):
+    # A device that restarted in the middle of a round (2026-11-21: its kernel panicked in the USB driver, 14 hours up)
+    # has an empty /tmp and only Enyo's job running: the games after it read nothing, with no fault to show for it.
+    # The frame reader is put back and the three jobs started; the emulated keyboard and a hand-started daemon are the
+    # round script's own and are not: a pass that needs them says so in its numbers.
+    tmp = tempfile.mkdtemp(); q = os.path.join(tmp, "q.sh")
+    # the jobs only where /tmp is empty: with the frame reader there, a stopped job is a round script's doing (Enyo's daemon run by hand)
+    open(q, "w").write("if [ -x /tmp/fbstream ]; then echo HAVE_FB; else for j in jihad jihad-mochi jihad-mojo; do initctl status $j 2>/dev/null | grep -q running || { echo STARTED $j; initctl start $j >/dev/null 2>&1; }; done; fi\n")
+    out = subprocess.run([DEVSH, "-t", "60", q], capture_output=True, text=True, errors="replace").stdout
+    started = re.findall(r"^STARTED (\S+)", out, re.M)
+    if "HAVE_FB" not in out:
+        tc = os.path.join(ROOT, "build", "webos-oe", "toolchain", "out-toolchain", "x-tools", "arm-webos-linux-gnueabi", "bin", "arm-webos-linux-gnueabi-gcc")
+        fb = os.path.join(tmp, "fbstream")
+        if subprocess.run([tc, "-O2", "-march=armv7-a", "-mfpu=neon", "-mfloat-abi=softfp", "-std=gnu99", "-o", fb, os.path.join(F, "fbstream.c")]).returncode == 0:
+            subprocess.run(["novacom", "put", "file:///tmp/fbstream"], stdin=open(fb, "rb")); subprocess.run(["novacom", "run", "file://bin/chmod", "--", "+x", "/tmp/fbstream"], stdin=subprocess.DEVNULL)
+        print(f"{note}the device had no frame reader (it restarted?): pushed again" + (", jobs started: " + " ".join(started) if started else ""), flush=True)
+        subprocess.run([CLOSE_ALERT, "300"], stdin=subprocess.DEVNULL, capture_output=True)
+    if started: time.sleep(25)
+    return "HAVE_FB" in out and not started
+
+
+def kkey(name, ms=500):
+    # a press held as long as the system keyboard's: the joystick's drag 500 ms (a game's own "arrow_ms"), a key's tap a
+    # little longer than a finger's
+    return f"echo 'hold {KCODE[name]} {ms if name in ARROW else 300}' > /tmp/uinput.cmd"
 
 
 def keypos(c):
@@ -119,13 +141,14 @@ trap 'exit 1' HUP INT TERM PIPE
 """)
     if os.environ.get("JIHAD_PIN"):   # an experiment: "P D" = the player's main thread to the cores of mask P, every thread of the daemon to mask D
         pm, dm = os.environ["JIHAD_PIN"].split(); s.append("DPID=$(sed 's/.*) //' /proc/$PID/stat | cut -d' ' -f2); /tmp/pin %s $PID main; /tmp/pin %s $DPID; echo \"PIN daemon $DPID $(tr '\\0' ' ' < /proc/$DPID/cmdline | cut -c1-60)\"\n" % (pm, dm))
+    AMS = int(g.get("arrow_ms", 500))   # how long an arrow is held: a game that needs a longer push (Happy Wheels out of its first dip)
     def act(a):
         # a game's own mixed sequence (flash-games.json "seq"): ["tap",x,y], ["drag",x1,y1,x2,y2(,ms)], ["hold",x,y,ms], ["key",name]
         if a[0] == "tap": return f"/tmp/finger tap {pt(a[1:3])}"
         if a[0] == "drag": return f"/tmp/finger drag {pt(a[1:3])} {pt(a[3:5])} {a[5] if len(a) > 5 else 500}"
         if a[0] == "hold": return f"/tmp/finger hold {pt(a[1:3])} {a[3]}"
-        if KERNEL_KEYS: return kkey(a[1])
-        return f"/tmp/finger drag {ARROW[a[1]]} 500" if a[1] in ARROW else f"/tmp/finger tap {keypos(a[1])}"
+        if KERNEL_KEYS: return kkey(a[1], AMS)
+        return f"/tmp/finger drag {ARROW[a[1]]} {AMS}" if a[1] in ARROW else f"/tmp/finger tap {keypos(a[1])}"
     def one(i):
         if seq: return act(seq[i % len(seq)])
         if g["input"] == "tap": return f"/tmp/finger tap {pt(g['points'][i % len(g['points'])])}"
@@ -134,8 +157,8 @@ trap 'exit 1' HUP INT TERM PIPE
             a, b = (g["from"], g["to"]) if i % 2 == 0 else (g["to"], g["from"])
             return f"/tmp/finger drag {pt(a)} {pt(b)} 500"
         key = g["keys"][i % len(g["keys"])]
-        if KERNEL_KEYS: return kkey(key)
-        if key in ARROW: return f"/tmp/finger drag {ARROW[key]} 500"
+        if KERNEL_KEYS: return kkey(key, AMS)
+        if key in ARROW: return f"/tmp/finger drag {ARROW[key]} {AMS}"
         return f"/tmp/finger tap {keypos(key)}"
     win = 5; n = max(1, seconds // win)
     def block(w):
@@ -179,6 +202,10 @@ echo "FAULTS $(newlog | grep -a -c -E 'FAULT sig|SIGSEGV|FATAL')"
 echo "EVENTS $(newlog | grep -a -c 'palm event') $(newlog | grep -a -c 'palm event.*handled=1')"
 # the player's own draws a second, every two seconds from its start (the child's readout): the reading where no frame reader runs
 echo "DRAWS $(newlog | grep -a 'palm draw:' | sed -n 's/.*(\\([0-9.]*\\) fps).*/\\1/p' | tr '\\n' ' ')"
+# the plugin lane over the game (BrowserPageGoanna::pluginLaneFrame: the player's frames straight into the card's slot; shut,
+# they go through the page's compositor, several times the daemon's work a frame): how often it opened, the frames it
+# carried, why it shut and why it stayed shut, and how many frames the daemon took from the player in all
+echo "LANE opens $(newlog | grep -a -c 'plugin lane open:') frames $(newlog | grep -a 'plugin lane closed after' | sed 's/.*closed after \\([0-9]*\\) frames.*/\\1/' | awk '{{f += $1}} END {{print f + 0}}') taken $(newlog | grep -a 'RecvShow:' | sed 's/.*RecvShow: \\([0-9]*\\) in.*/\\1/' | awk '{{f += $1}} END {{print f + 0}}') drawn $(newlog | grep -a 'palm draw:' | sed 's/.*palm draw: \\([0-9]*\\) in.*/\\1/' | awk '{{f += $1}} END {{print f + 0}}'); shut: $(newlog | grep -a 'plugin lane closed after' | sed 's/.*frames: //; s/ (damage .*//' | sort | uniq -c | sed 's/^ *//' | tr '\\n' ';') not open: $(newlog | grep -a 'plugin lane: not open' | sed 's/.*not open: //; s/ (.*//; s/[0-9-][0-9,x-]*/N/g' | sort | uniq -c | sed 's/^ *//' | tr '\\n' ';')"
 close_all; rm -f /tmp/fl-ctl /tmp/fl-win /tmp/fl-win.out /tmp/fl-sig
 # the player goes with its card (cavekit-flash.md R10): the engine keeps it 30 s for the next movie
 # (dom.ipc.plugins.unloadTimeoutSecs), so one still there 35 s after the card closed is named
@@ -206,6 +233,12 @@ def main():
     ap.add_argument("--threads", action="store_true")
     # --label soft: the results and pictures under another name, for the shell's daemon on its software path (R3's bar where the
     # stock browser cannot play a game: daemon-start.sh enyo URL JIHAD_GPU_COMPOSITOR=0 first, daemon-stop.sh after)
+    # --soak: a game's "soak" entry of flash-games.json laid over its own (its input, keys, seq, points): an input that holds
+    # the game in ONE state for 15 minutes. A game that moves on (a new level's pictures, a fuller arena, a round that ends
+    # and starts again) moves its player's memory and its rate with it, which is the game and not the browser (2026-11-21:
+    # Red Ball 4 sat at 71-75 MB for twelve minutes and went to 150 MB with its next level; QWOP grows with every round
+    # and not at all while no round ends)
+    ap.add_argument("--soak", action="store_true")
     ap.add_argument("--label", default=""); o = ap.parse_args(); name = o.label or o.shell
     global SMAPS; SMAPS = o.smaps
     global FBNICE; FBNICE = "nice -n %s " % os.environ["JIHAD_FB_NICE"] if os.environ.get("JIHAD_FB_NICE") else ""
@@ -219,15 +252,20 @@ def main():
     app, top = SHELLS[o.shell]; os.makedirs(o.dir, exist_ok=True); os.makedirs(REFS, exist_ok=True)
     m = {t["id"]: t for t in json.load(open(MANIFEST))["titles"]}; g = json.load(open(GAMES)); only = set(x for x in o.only.split(",") if x)
     out_path = os.path.join(o.dir, name + ".json"); results = json.load(open(out_path)) if os.path.exists(out_path) else {}; tmp = tempfile.mkdtemp()
+    device_ready()
     for id_ in sorted(k for k in g if k != "_"):
         if only and id_ not in only: continue
         t = m[id_]; rp = os.path.join(REFS, id_ + ".first"); ref = open(rp).read().strip() if os.path.exists(rp) and not o.make_refs else ""
-        text, w, h = body(t, g[id_], app, top, o.seconds, ref, o.steps, o.winshots)
+        gi = g[id_]
+        if o.soak and "soak" in gi:
+            gi = {k: v for k, v in gi.items() if k not in ("seq", "soak")}; gi.update(g[id_]["soak"])
+        text, w, h = body(t, gi, app, top, o.seconds, ref, o.steps, o.winshots)
         p = os.path.join(tmp, "s.sh"); open(p, "w").write(text); t0 = time.time()
         for attempt in (1, 2):
             out = subprocess.run([DEVSH, "-t", str(300 + o.seconds * 3 + g[id_].get("extra", 0)), p], capture_output=True, text=True, errors="replace").stdout
             if THREADS: open(os.path.join(o.dir, f"{name}-{id_}-threads.txt"), "w").write("".join(l + "\n" for l in out.splitlines() if l.startswith(("TT", "WIN", "PC", "PCPU", "CGROUP", "RENICED", "PIN", "DRAWS", "ISOLATE"))))
-            if re.search(r"^FAULTS ", out, re.M) or ref == "": break
+            # played to its end, and read: a game that ends with no window read at all was played on a device with no frame reader
+            if (re.search(r"^FAULTS ", out, re.M) and (re.search(r"^WIN ", out, re.M) or NOFB)) or ref == "": break
             # novacom now and then loses the device for a while with it up: wait for it, close what the lost run left, play it again
             open(os.path.join(o.dir, f"{name}-{id_}-incomplete{attempt}.out"), "w").write(out)
             print(id_, "incomplete (the device lost?): waiting and playing it again", flush=True)
@@ -238,6 +276,7 @@ def main():
             # a USB drop brings the system's "Connected / USB Drive" alert up in the upper right: closed first (the owner's rule),
             # by looking (tools/device/close-usb-alert.sh finds it on a screenshot and proves it gone)
             subprocess.run([CLOSE_ALERT, "300"], stdin=subprocess.DEVNULL, capture_output=True)
+            device_ready(id_ + ": ")
         for shot in ["first", "play"] + ([f"s{k}" for k in range(len(g[id_].get("start", [])))] if o.steps else []) + ([f"w{k}" for k in range(max(1, o.seconds // 5))] if o.winshots else []):
             raw = subprocess.run(["novacom", "get", f"file:///tmp/fl-{shot}.png"], capture_output=True).stdout
             q = os.path.join(tmp, "x.png"); open(q, "wb").write(raw); subprocess.run(["novacom", "run", "file://bin/rm", "--", "-f", f"/tmp/fl-{shot}.png"], stdin=subprocess.DEVNULL, capture_output=True)
@@ -255,8 +294,10 @@ def main():
         p0 = (re.search(r"^PLUGIN0 (\d+)", out, re.M) or [None, ""])[1]; p1 = (re.search(r"^PLUGIN1 (\d+)", out, re.M) or [None, ""])[1]
         r = {"ref": float((re.search(r"^REF ([\d.]+)", out, re.M) or [None, -1])[1]), "windows": len(wins), "reacted": sum(1 for a, b, c, d in wins if b and a * 2 >= b), "changed": sum(1 for a, b, c, d in wins if c >= 1),
              "content": med([c for a, b, c, d in wins]), "p90": med([d for a, b, c, d in wins if d]), "rates": [c for a, b, c, d in wins],
+             # each window by itself: [changed cells under input, changed cells in the control read before it]; with --winshots the picture w<i> is its last frame
+             "wins": [[a, b] for a, b, c, d in wins],
              "same_player": bool(p0) and p0 == p1, "rss": int((re.search(r"^RSS (\d+)", out, re.M) or [None, 0])[1]), "faults": int((re.search(r"^FAULTS (-?\d+)", out, re.M) or [None, -1])[1]), "colours": int((re.search(r"^SHOWN (\d+)", out, re.M) or [None, 0])[1]), "card": int((re.search(r"^CARD (\d+)", out, re.M) or [None, 0])[1]) > 0,
-             "stale": re.findall(r"^STALE (\d+)", out, re.M), "orphan": re.findall(r"^ORPHAN (\d+)", out, re.M), "other_player": re.findall(r"^OTHERPLAYER (\d+)", out, re.M), "fault_lines": re.findall(r"^FAULTLINE (.*)", out, re.M), "away": (re.search(r"^AWAY (.*)", out, re.M) or [None, ""])[1], "new_cards": re.findall(r"^NEWCARD (.*)", out, re.M), "events": [int(x) for x in ((re.search(r"^EVENTS (\d+) (\d+)", out, re.M) or None) and re.search(r"^EVENTS (\d+) (\d+)", out, re.M).groups() or (0, 0))], "secs": round(time.time() - t0)}
+             "stale": re.findall(r"^STALE (\d+)", out, re.M), "orphan": re.findall(r"^ORPHAN (\d+)", out, re.M), "other_player": re.findall(r"^OTHERPLAYER (\d+)", out, re.M), "fault_lines": re.findall(r"^FAULTLINE (.*)", out, re.M), "away": (re.search(r"^AWAY (.*)", out, re.M) or [None, ""])[1], "new_cards": re.findall(r"^NEWCARD (.*)", out, re.M), "events": [int(x) for x in ((re.search(r"^EVENTS (\d+) (\d+)", out, re.M) or None) and re.search(r"^EVENTS (\d+) (\d+)", out, re.M).groups() or (0, 0))], "lane": (re.search(r"^LANE (.*)", out, re.M) or [None, ""])[1], "secs": round(time.time() - t0)}
         if SMAPS: open(os.path.join(o.dir, f"{name}-{id_}-smaps.txt"), "w").write("\n".join(l for l in out.splitlines() if l.startswith("SMAP")) + "\n")
         # the soak (R6: 15 minutes, the player's resident memory and the content rate at the end within 10 % of minute 1): the first
         # minute's six windows against the last minute's, the memory read after each window

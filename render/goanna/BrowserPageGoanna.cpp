@@ -6833,8 +6833,9 @@ void BrowserPageGoanna::requestNextPluginFrame() {
 // slot reads it whole, because the slots' records were dropped when the lane opened.
 // $JIHAD_PLUGIN_LANE=0 keeps it shut, for A/B runs.
 void BrowserPageGoanna::pluginLaneClose(const char* why) {
-  fprintf(stderr, "[jihad-bs] plugin lane closed after %ld frames: %s\n", mLane.frames, why);
+  fprintf(stderr, "[jihad-bs] plugin lane closed after %ld frames: %s (damage %d,%d %dx%d valid %d)\n", mLane.frames, why, mDamageX, mDamageY, mDamageW, mDamageH, (int)mDamageValid);
   mLane.on = false;
+  mLane.byBeat = false;   // the beat's own close says so after this
   gJihadLanesOpen--;
   mLane.lastNo = why;
   mLane.retryMs = jihadNowMs() + 500;
@@ -6885,7 +6886,11 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     // On the GPU path the page paints its layers by itself at the engine's refresh, and what the daemon
     // sees of that is the compositor's count of requests, not the widget's mark. The plugin's frames move
     // that count too, but not while it marks nothing.
-    if (mLane.proofDue == 0 && (mDamageValid || mLane.pageDirty || mPage->CompositorSeq() != mLane.seq)) no = "the page changed";
+    // which of the three said so is in the log: they have different causes (T-576, 2026-11-21: a drag on the movie shut
+    // the lane every time, and its frames went the compositor's way for the half second after)
+    if (mLane.proofDue == 0 && mDamageValid) no = "the page changed (damage)";
+    else if (mLane.proofDue == 0 && mLane.pageDirty) no = "the page changed (marked)";
+    else if (mLane.proofDue == 0 && mPage->CompositorSeq() != mLane.seq) no = "the page changed (a composite asked)";
     else if (mLane.proofDue != 0 && now >= mLane.proofDue) {
       mLane.proofDue = 0;
       mLane.pageDirty = false;
@@ -6896,7 +6901,7 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     // What came in that first time is taken for the plugin's own, and a change of the page's among it
     // would stay off the card for as long as nothing else changed. So the lane does not stay open long:
     // the normal path's frame, with all the page has, every few seconds
-    else if (now - mLane.openMs >= sBeatMs) no = "the time is up";
+    else if (now - mLane.openMs >= (mLane.beatMs > 0 ? mLane.beatMs : sBeatMs)) no = "the time is up";
   }
   if (mLane.on && !no) {
     if (w != mLane.w || h != mLane.h) no = "resized";
@@ -6907,7 +6912,8 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   if (no) {
     if (mLane.on) {
       pluginLaneClose(no);
-      if (!strcmp(no, "the time is up")) mLane.retryMs = now;   // one frame of the normal path, and back
+      mLane.byBeat = !strcmp(no, "the time is up");
+      if (mLane.byBeat) mLane.retryMs = now;   // one frame of the normal path, and back
     } else if (no != mLane.lastNo) {
       fprintf(stderr, "[jihad-bs] plugin lane: not open: %s (damage %d,%d %dx%d valid %d)\n", no, mDamageX, mDamageY, mDamageW, mDamageH, (int)mDamageValid);
       mLane.lastNo = no;
@@ -6966,6 +6972,30 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     // Direct when the frame holds the plugin whole: its rows are the frame to go back to at the close
     P.direct = r.l - P.x >= 0 && r.t - P.y >= 0 && r.l - P.x + fw <= w && r.t - P.y + fh <= P.rows;
     mPage->PluginLaneSet(P.direct ? 2 : 1, nullptr, 0);
+    // The beat: what this base frame holds outside the plugin against what the last one held. The same, after a close
+    // that was the beat's own: the page stood still for a whole beat, and the next one may come later. Anything else
+    // (another shape, another picture, a close for a change of the page's): the first value again.
+    {
+      static const int64_t sBeatCapMs = getenv("JIHAD_PLUGIN_LANE_BEAT_CAP_MS") ? atol(getenv("JIHAD_PLUGIN_LANE_BEAT_CAP_MS")) : 40000;
+      const int geom[9] = { w, P.rows, P.win, P.x, P.y, r.l, r.t, fw, fh };
+      const unsigned char* base = mShmBuf[L] + hdr + (size_t)P.win * (size_t)w * 4;
+      int c0 = r.l - P.x, r0 = r.t - P.y, c1 = c0 + fw, r1 = r0 + fh;
+      if (c0 < 0) c0 = 0; if (r0 < 0) r0 = 0; if (c1 > w) c1 = w; if (r1 > P.rows) r1 = P.rows;
+      uint64_t hsh = 1469598103934665603ULL;
+      for (int y = 0; y < P.rows; y++) {
+        const uint32_t* px = (const uint32_t*)(base + (size_t)y * (size_t)w * 4);
+        const bool in = y >= r0 && y < r1;
+        for (int x = 0; x < w; x++) {
+          if (in && x == c0 && c1 > c0) { x = c1 - 1; continue; }
+          hsh = (hsh ^ px[x]) * 1099511628211ULL;
+        }
+      }
+      const bool same = P.byBeat && hsh == P.baseHash && !memcmp(geom, P.hashGeom, sizeof(geom));
+      const int64_t was = P.beatMs;
+      P.beatMs = (same && P.beatMs > 0) ? std::min<int64_t>(P.beatMs * 2, std::max<int64_t>(sBeatCapMs, sBeatMs)) : sBeatMs;
+      P.baseHash = hsh; memcpy(P.hashGeom, geom, sizeof(geom)); P.byBeat = false;
+      if (P.beatMs != was) fprintf(stderr, "[jihad-bs] plugin lane: the next whole frame in %lld ms (%s)\n", (long long)P.beatMs, same ? "the page stood still" : "the first value");
+    }
     fprintf(stderr, "[jihad-bs] plugin lane open: %dx%d at %d,%d of a frame %dx%d, window %d\n", fw, fh, r.l - P.x, r.t - P.y, w, P.rows, P.win);
   }
   const uint32_t frameSeq = mPage->PluginFrameSeq();

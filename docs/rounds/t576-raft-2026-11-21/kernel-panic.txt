@@ -1,0 +1,56 @@
+# The TouchPad's kernel panic of 2026-11-21 20:41 New York time (/var/log/klog_1.txt.gz, its lines that say what happened;
+# the register and stack dumps left out). webOS CE 3.1.0, kernel 2.6.35-palm-tenderloin, up 14.6 hours, on USB, a novacom
+# session of game-round.py open (Indestructo Copter in Enyo). The kernel's command line after it: lastboot=panic.
+<1>Unable to handle kernel NULL pointer dereference at virtual address 00000000
+<1>pgd = 88c1c000
+<1>[00000000] *pgd=48e10031, *pte=00000000, *ppte=00000000
+<0>Internal error: Oops: 80000007 [#1] PREEMPT SMP
+<0>last sysfs file: /sys/devices/system/cpu/cpu0/rq-stats/def_timer_ms
+<d>Modules linked in: ar6000
+CPU: 0    Not tainted  (2.6.35-palm-tenderloin #1)
+PC is at 0x0
+LR is at __wake_up_common+0x30/0x74
+pc : [<00000000>]    lr : [<800a3114>]    psr: 28000193
+sp : a8399ee8  ip : 80000093  fp : a8399f0c
+r10: 00000000  r9 : 00000003  r8 : 00000001
+r7 : 850c7f1c  r6 : fffffff4  r5 : 00000000  r4 : 80000087
+r3 : 00000000  r2 : 00000000  r1 : 00000003  r0 : 80000087
+Flags: nzCv  IRQs off  FIQs on  Mode SVC_32  ISA ARM  Segment user
+Control: 10c57c7d  Table: 48e1c06a  DAC: 00000015
+<0>Process ld-2.23.so (pid: 26523, stack limit = 0xa83982f0)
+<0>Stack: (0xa8399ee8 to 0xa839a000)
+[<800a3114>] (__wake_up_common+0x30/0x74) from [<800a358c>] (complete+0x48/0x5c)
+[<800a358c>] (complete+0x48/0x5c) from [<803a1374>] (usb_interrupt+0x828/0x938)
+[<803a1374>] (usb_interrupt+0x828/0x938) from [<800e7fec>] (handle_IRQ_event+0x24/0xc0)
+[<800e7fec>] (handle_IRQ_event+0x24/0xc0) from [<800e9f64>] (handle_level_irq+0xbc/0x138)
+[<800e9f64>] (handle_level_irq+0xbc/0x138) from [<8003f08c>] (asm_do_IRQ+0x8c/0xcc)
+[<8003f08c>] (asm_do_IRQ+0x8c/0xcc) from [<8003fe88>] (__irq_usr+0x48/0xe0)
+Exception stack(0xa8399fb0 to 0xa8399ff8)
+<0>Code: bad PC value
+<4>---[ end trace e77a1b4dd41d4e3e ]---
+<0>Kernel panic - not syncing: Fatal exception in interrupt
+[<80046ae8>] (unwind_backtrace+0x0/0x158) from [<80563758>] (panic+0x68/0xe8)
+[<80563758>] (panic+0x68/0xe8) from [<800443b4>] (die+0x180/0x1c0)
+[<800443b4>] (die+0x180/0x1c0) from [<8004a2b0>] (__do_kernel_fault+0x64/0x84)
+[<8004a2b0>] (__do_kernel_fault+0x64/0x84) from [<8004a54c>] (do_page_fault+0x27c/0x29c)
+[<8004a54c>] (do_page_fault+0x27c/0x29c) from [<8003f438>] (do_PrefetchAbort+0x34/0x98)
+[<8003f438>] (do_PrefetchAbort+0x34/0x98) from [<8003fdb0>] (__pabt_svc+0x50/0xa0)
+Exception stack(0xa8399ea0 to 0xa8399ee8)
+[<8003fdb0>] (__pabt_svc+0x50/0xa0) from [<800a3114>] (__wake_up_common+0x30/0x74)
+[<800a3114>] (__wake_up_common+0x30/0x74) from [<800a358c>] (complete+0x48/0x5c)
+[<800a358c>] (complete+0x48/0x5c) from [<803a1374>] (usb_interrupt+0x828/0x938)
+[<803a1374>] (usb_interrupt+0x828/0x938) from [<800e7fec>] (handle_IRQ_event+0x24/0xc0)
+[<800e7fec>] (handle_IRQ_event+0x24/0xc0) from [<800e9f64>] (handle_level_irq+0xbc/0x138)
+[<800e9f64>] (handle_level_irq+0xbc/0x138) from [<8003f08c>] (asm_do_IRQ+0x8c/0xcc)
+[<8003f08c>] (asm_do_IRQ+0x8c/0xcc) from [<8003fe88>] (__irq_usr+0x48/0xe0)
+Exception stack(0xa8399fb0 to 0xa8399ff8)
+evlog: beg
+<2>CPU1: stopping
+evlog: end
+[<80046ae8>] (unwind_backtrace+0x0/0x158) from [<8003f310>] (do_IPI+0xc8/0x13c)
+<0>Rebooting in 5 seconds..[<8003f310>] (do_IPI+0xc8/0x13c) from [<8003fc4c>] (__irq_svc+0x4c/0xe4)
+Exception stack(0xbcd5df18 to 0xbcd5df60)
+[<8003fc4c>] (__irq_svc+0x4c/0xe4) from [<80566c4c>] (_raw_spin_unlock_irq+0xc/0x38)
+[<80566c4c>] (_raw_spin_unlock_irq+0xc/0x38) from [<800b1210>] (do_syslog+0x170/0x430)
+[<800b1210>] (do_syslog+0x170/0x430) from [<80040140>] (ret_fast_syscall+0x0/0x30)
+<5>Going down for restart now

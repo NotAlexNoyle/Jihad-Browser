@@ -23,7 +23,7 @@ inject find in a frame
 wait line 'find-result: {"index":1,"total":1' 8
 inject find okapi
 wait line 'inject find "okapi" -> 1' 8
-wait line 'find-result: {"index":[01],"total":1' 8
+wait line 'find-result: {"index":1,"total":1' 8
 inject find zebra
 wait line 'find-result: {"index":[1-9],"total":6' 8
 probe add 'var p = document.createElement("p"); p.textContent = "a zebra the page added"; document.body.insertBefore(p, document.getElementById("p2")); "added"'

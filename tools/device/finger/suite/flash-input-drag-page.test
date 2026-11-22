@@ -1,0 +1,32 @@
+# A drag on a movie is the movie's alone (cavekit-flash.md R5; T-576, engine patches 0128 and 0129): the page it sits
+# on gets no drag of its own. Before 0128 a press on a plugin began the page's selection drag, whose every move asked
+# the compositor for a frame and shut the plugin lane (Raft Wars lost a third of its frames); with that gone the event
+# state manager's drag gesture ran instead and sent the page a `dragstart` (the review 2026-11-21b, F-007), which 0129
+# stops. The page counts `dragstart` and `selectionchange` (jihad-flash-instr.html, read by a probe). Three long drags
+# with the lock engaged: the movie has their moves, the page neither event, nothing selected, and it did not scroll.
+# The counters start after the tap that takes the lock (the focus going to the movie is one selection change).
+# Not seen failing: the engines before 0129 were not put back for it.
+id: flash-input-drag-page
+section: Flash
+item: A drag on an engaged movie is the movie's alone: the movie counts its moves, the page gets no dragstart and no selection change, nothing is selected and the page does not scroll
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&over=1
+kit: cavekit-flash.md R5
+prefs: jihad.compat.trace=true
+wait text ready stage= 30
+flash-tap m 400 300 showAll 200 150
+expect number n-down 1 1
+probe reset 'window.nDragStart = 0; window.nSelChange = 0; "counting from here"'
+expect probe-has counting
+pause 800
+drag 140 250 340 340 700
+wait settled 5
+drag 340 340 140 250 700
+wait settled 5
+drag 140 340 340 250 700
+wait settled 5
+expect number n-move 15 1200
+expect card-scroll 0 10
+probe page '"ds" + window.nDragStart + "/sc" + window.nSelChange + "/sel[" + String(window.getSelection()) + "]"'
+expect probe-has ds0/sc0/sel[]
+expect plugin 3 alive

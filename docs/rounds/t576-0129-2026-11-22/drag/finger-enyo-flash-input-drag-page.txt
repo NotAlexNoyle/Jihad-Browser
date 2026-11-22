@@ -1,0 +1,15 @@
+WAIT ok 16-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+  flash tap on stage 200,150 (showAll) at 240 272
+CHECK ok 18-number: n-down = 1 (wanted 1..1)
+  probe reset: counting from here
+CHECK ok 20-probe-has: the probe's answer holds [counting]
+  pause 800 ms (the slow human)
+WAIT ok 23-settled: the card's scroll 0 0
+WAIT ok 25-settled: the card's scroll 0 0
+WAIT ok 27-settled: the card's scroll 0 0
+CHECK ok 28-number: n-move = 18 (wanted 15..1200)
+CHECK ok 29-card-scroll: the card's scroll y 0 (want 0 within 10); the engine's 0
+  probe page: ds0/sc0/sel[]
+CHECK ok 31-probe-has: the probe's answer holds [ds0/sc0/sel[]]
+CHECK ok 32-plugin: plugin-container 19567: alive (state S, cpu ticks 157 to 164)
+CHECKS 6 FAILS 0

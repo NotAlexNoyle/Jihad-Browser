@@ -263,6 +263,8 @@ def main():
         gi = g[id_]
         if o.soak and "soak" in gi:
             gi = {k: v for k, v in gi.items() if k not in ("seq", "soak")}; gi.update(g[id_]["soak"])
+        if KERNEL_KEYS and "hw" in gi:   # a game's own script for a real keyboard, where a key is held and not pushed (Happy Wheels)
+            gi = {k: v for k, v in gi.items() if k != "hw"}; gi.update(g[id_]["hw"])
         text, w, h = body(t, gi, app, top, o.seconds, ref, o.steps, o.winshots)
         p = os.path.join(tmp, "s.sh"); open(p, "w").write(text); t0 = time.time()
         for attempt in (1, 2):

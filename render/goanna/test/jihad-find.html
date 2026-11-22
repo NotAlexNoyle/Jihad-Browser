@@ -4,7 +4,7 @@
      after them, as the engine's finder goes: the page, then its frames), one on a dark band, accented and non-Latin text,
      a word only in a text field ("okapi"), and "the last" once at the end. ?field=zebra puts a seventh "zebra" in
      the text field, the fifth in the finder's order: a match in a field with matches of the page and of a frame after
-     it. -->
+     it. ?field=two puts two there, and ?email=1 adds an email field holding one more after it. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -36,6 +36,13 @@
   var w = document.getElementById("where");
   window.addEventListener("scroll", function () { w.textContent = "y=" + Math.round(window.scrollY); });
   if (/[?&]field=zebra/.test(location.search)) document.getElementById("field").value = "a zebra in a text field";
+  // ?field=two: the word twice in the text field (a step inside a field, both ways). ?email=1: an email field with the
+  // word after it (a script reads no selection from one; the finder searches it all the same)
+  if (/[?&]field=two/.test(location.search)) document.getElementById("field").value = "a zebra here and a zebra there";
+  if (/[?&]email=1/.test(location.search)) {
+    var em = document.createElement("input"); em.type = "email"; em.id = "email"; em.value = "zebra@example.org";
+    var pe = document.createElement("p"); pe.appendChild(em); document.body.insertBefore(pe, document.getElementById("end"));
+  }
 </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Copyright 2026 NotAlexNoyle. MPL-2.0.
      jihad-flash-instr.html: an instrumented movie (make-instrument-swf.py) and what it reports, in elements a check reads
-     (cavekit-flash.md R2, R4). ?movie=avm1|avm2|text&swf=FILE&scale=showAll&w=400&h=300&vars=a=b&wmode=&allow=&bg=&tag=&layout=&api=1&over=1&bench=1&clip=1|TEXT -->
+     (cavekit-flash.md R2, R4). ?movie=avm1|avm2|text&swf=FILE&scale=showAll&w=400&h=300&vars=a=b&wmode=&allow=&bg=&tag=&layout=&api=1&over=1&bench=1&quiet=1&clip=1|TEXT -->
 <html><head><meta charset="utf-8"><title>jihad-flash-instr</title>
 <script>if (!/[?&]fit=1/.test(location.search)) { document.write('<meta name="viewport" content="width=device-width">'); }</script>
 <style>
@@ -22,6 +22,11 @@
 <script>
   var q = {}; location.search.replace(/[?&]([^=]+)=([^&]*)/g, function (m, k, v) { q[k] = decodeURIComponent(v); });
   var benchFrames = 0, benchT0 = Date.now();
+  // what a drag on the movie must not do to its page (engine patches 0128, 0129): begin a drag of the page's, or a
+  // selection. Read by a probe; no element, the page's layout as it was.
+  window.nDragStart = 0; window.nSelChange = 0;
+  document.addEventListener("dragstart", function () { window.nDragStart++; }, true);
+  document.addEventListener("selectionchange", function () { window.nSelChange++; }, true);
   var n = 0, all = [], keyAt = 0, pressAt = 0, movesInPress = 0, firstMove = 0, lastMove = 0;
   // With a video the report lines are applied four times a second, not as each arrives: every line changes the page, a
   // changed page is painted, and on the device a movie's call into its page waits behind that paint (20 to 40 ms a
@@ -32,7 +37,13 @@
     if (!/(^|&)video=/.test(q.vars || "")) { jihadApply(s, Date.now()); return; }
     pend.push([s, Date.now()]);
   }
-  setInterval(function () { if (pend.length) { var p = pend; pend = []; p.forEach(function (x) { jihadApply(x[0], x[1]); }); } }, 250);
+  // ?quiet=1 (a measurement, T-578): nothing of the page changes while the clip plays; the lines are applied when the
+  // stream's Play.Stop has come. What the page's own four changes a second cost a video is the difference.
+  setInterval(function () {
+    if (!pend.length) { return; }
+    if (q.quiet && !pend.some(function (x) { return x[0].indexOf("NetStream.Play.Stop") >= 0; })) { return; }
+    var p = pend; pend = []; p.forEach(function (x) { jihadApply(x[0], x[1]); });
+  }, 250);
   function jihadApply(s, now) {
     s.split(";").forEach(function (line) {
       if (!line) { return; }

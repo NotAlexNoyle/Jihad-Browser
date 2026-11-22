@@ -1,6 +1,9 @@
 # A real Flash video player with a corpus clip (cavekit-flash.md R8, T-578): Flowplayer playing VP6 with alpha, 14 s, by autoplay. The
 # player reports nothing to the page, so the checks are the screen's and the sink's: the picture drawn and moving while it
 # plays, the audio stream running, still once the clip's length has gone by (the player at its end), drawn at the end, the plugin alive.
+# 2026-11-22: the first reading of the rate is 3 s, not 5. The clip is 14.0 s and plays from the page's load; the plugin
+# has its place 3 to 4 s into it, and the checks from there took 11 s: the second reading fell past the clip's end in
+# two runs of three ("Play again" on the kept frame; docs/rounds/t578-lane-2026-11-22/, `finger-run.py --clock`).
 id: flash-video-flowplayer
 section: Flash
 item: Flowplayer plays a VP6 with alpha clip to its end: the picture drawn and moving while it plays, the audio stream running, still at the clip's end, the plugin alive
@@ -9,7 +12,7 @@ page: http://192.168.1.245:8097/title/i004-vp6a
 kit: cavekit-flash.md R8
 wait rect m 40
 wait content m 30
-expect flash-rate m 5 5 40
+expect flash-rate m 3 5 40
 expect audio running 6
 expect flash-drawn m yes
 expect flash-rate m 3 5 40

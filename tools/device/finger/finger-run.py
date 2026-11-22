@@ -186,12 +186,14 @@ def lint(tests):
             errs.append(f"{t['id']}: no expect and no wait: nothing is checked")
     return errs
 
+CLOCK = False
 def compile_steps(t, shell=None):
     out = []
     for n, verb, rest, sh in t["steps"]:
         if sh and sh != shell: continue
         a = split_args(rest); q = [sh_quote(x) for x in a]; name = f"{n}-{verb}"
         m = [x.replace('"', "'").replace('$', '').replace('`', '') for x in a]   # a's words safe inside a "…" message
+        if CLOCK: out.append(f'echo "CLOCK $(( $(date +%s) - ${{FL_CLOCK0:=$(date +%s)}} )) s: line {n} {verb}"')   # --clock: when each step began
         if verb == "launch":
             out.append(f'fl_load {q[0]} {a[1] if len(a) > 1 else 40} && echo "WAIT ok {n}-launch: load done" || fl_check FAIL "{n}-launch" "no load done for {m[0]}"')
         elif verb == "card-open":
@@ -352,10 +354,12 @@ def main():
     ap.add_argument("--shells", default=",".join(SHELLS)); ap.add_argument("--only", default="")
     ap.add_argument("--suite", default=os.path.join(HERE, "suite")); ap.add_argument("--self", action="store_true", help="the suite's own scripts under suite/self too")
     ap.add_argument("--lint", action="store_true", help="lint the suite and stop"); ap.add_argument("--round", default="")
+    ap.add_argument("--clock", action="store_true", help="each step prints the second it began at (a check that falls after the thing it reads: which step ran long)")
     ap.add_argument("--make-refs", action="store_true", help="a sig-save line stores its reference in the corpus's cache where there is none")
     ap.add_argument("--merge", action="store_true", help="keep the round's last report and replace only the runs made now (marked rerun), the kept frames of the replaced runs removed")
     ap.add_argument("--no-end-check", action="store_true"); ap.add_argument("--with", dest="with_", default="", help="what the host provides this run: proxy, webone, internet (scripts with `needs:` beyond it are skipped)")
     o = ap.parse_args()
+    global CLOCK; CLOCK = o.clock
     files = sorted(f for f in os.listdir(o.suite) if f.endswith(".test"))
     paths = [os.path.join(o.suite, f) for f in files]
     if o.self and os.path.isdir(os.path.join(o.suite, "self")):

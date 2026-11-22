@@ -592,6 +592,11 @@ void JihadBrowserServer::processInjectFile() {
       std::string q = c.substr(5);
       while (!q.empty() && (q.back()=='\n' || q.back()=='\r')) q.pop_back();
       printf("[jihad-bs] inject find \"%s\" -> %d\n", q.c_str(), (int)p->findString(q.c_str(), true));
+    } else if (strncmp(c.c_str(), "findback ", 9) == 0) {
+      // DEBUG: the same going back (the find bar's Prev)
+      std::string q = c.substr(9);
+      while (!q.empty() && (q.back()=='\n' || q.back()=='\r')) q.pop_back();
+      printf("[jihad-bs] inject findback \"%s\" -> %d\n", q.c_str(), (int)p->findString(q.c_str(), false));
     } else if (strncmp(c.c_str(), "popupsel ", 9) == 0) {
       // DEBUG: `popupsel <identifier> <index>` — answer an open card <select> list the way the
       // card does (asyncCmdPopupMenuSelect), with the identifier popupMenuShow logged. The list

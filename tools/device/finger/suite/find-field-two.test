@@ -1,0 +1,68 @@
+# cavekit-find-on-page.md R2-R4 (the review 2026-11-21b, F-001, F-003, F-004): steps inside a text field and an email
+# field, both ways. jihad-find.html?field=two&email=1 has "zebra" nine times in the finder's order: four in the page,
+# two in the text field (5, 6), one in an email field (7: a script reads no selection from an email field, and the
+# count had looked for the match by one), one in the page under it (8), one in a frame (9). Forward through all and
+# round; then back: 9, 8, 7, 6, 5, 4. The field is on the screen at its matches, and the second match in the field is
+# the field's own selection (shot for the eye: the match is drawn). Through the daemon's own find, forward by
+# `inject find`, back by `inject findback`; `mark` wherever an earlier line would answer.
+id: find-field-two
+section: Find on page
+item: Steps inside a text field and an email field, both ways (jihad-find.html?field=two&email=1, "zebra" nine times: 5 and 6 in a text field, 7 in an email field, 8 under them, 9 in a frame): forward 1 to 9 and round to 1, back 9, 8, 7, 6, 5, 4; the field on the screen at its matches
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-find.html?field=two&email=1&v=1
+kit: cavekit-find-on-page.md R2, R3, R4
+prefs: jihad.compat.trace=true
+calibrate top
+inject find zebra
+wait line 'find-result: {"index":1,"total":9' 8
+inject find zebra
+wait line 'find-result: {"index":2,"total":9' 8
+inject find zebra
+wait line 'find-result: {"index":3,"total":9' 8
+inject find zebra
+wait line 'find-result: {"index":4,"total":9' 8
+inject find zebra
+wait line 'find-result: {"index":5,"total":9' 8
+expect visible field
+probe first 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 2-7
+inject find zebra
+wait line 'find-result: {"index":6,"total":9' 8
+expect visible field
+probe second 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 19-24
+shoot second-in-field
+inject find zebra
+wait line 'find-result: {"index":7,"total":9' 8
+expect visible email
+probe left 'var f = document.getElementById("field"); "sel" + (f.selectionEnd - f.selectionStart)'
+expect probe-has sel0
+inject find zebra
+wait line 'find-result: {"index":8,"total":9' 8
+inject find zebra
+wait line 'find-result: {"index":9,"total":9' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":1,"total":9' 8
+mark
+inject findback zebra
+wait line 'find-result: {"index":9,"total":9' 8
+mark
+inject findback zebra
+wait line 'find-result: {"index":8,"total":9' 8
+mark
+inject findback zebra
+wait line 'find-result: {"index":7,"total":9' 8
+mark
+inject findback zebra
+wait line 'find-result: {"index":6,"total":9' 8
+probe back 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 19-24
+mark
+inject findback zebra
+wait line 'find-result: {"index":5,"total":9' 8
+mark
+inject findback zebra
+wait line 'find-result: {"index":4,"total":9' 8
+probe gone 'var f = document.getElementById("field"); "sel" + (f.selectionEnd - f.selectionStart) + "|" + String(getSelection())'
+expect probe-has sel0|zebra

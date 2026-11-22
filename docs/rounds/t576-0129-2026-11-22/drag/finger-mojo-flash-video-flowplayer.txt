@@ -1,0 +1,10 @@
+WAIT ok 13-rect m
+WAIT ok 14-content m
+CHECK ok 15-flash-rate: content 0,74-478,502: 3.0 s, flips 44 (14.7/s), changes 44 (14.7/s), reads 45, distinct 45, spacing median 67 p90 82 max 139 ms (wanted 5..40/s)
+CHECK ok 16-audio: the movie's audio: open running audible
+CHECK ok 17-flash-drawn: drawn: region 0,74-478,502: colours 4096 hash 3ad37987 rows 428 uniform 96 light 74-466 blue none
+CHECK ok 18-flash-rate: content 0,74-478,502: 3.0 s, flips 45 (15.0/s), changes 45 (15.0/s), reads 46, distinct 46, spacing median 68 p90 75 max 88 ms (wanted 5..40/s)
+WAIT ok 19-still m
+CHECK ok 20-flash-drawn: drawn: region 0,74-478,502: colours 4096 hash 6b8e994c rows 428 uniform 103 light 74-474 blue none
+CHECK ok 21-plugin: plugin-container 17951: alive (state S, cpu ticks 821 to 834)
+CHECKS 6 FAILS 0

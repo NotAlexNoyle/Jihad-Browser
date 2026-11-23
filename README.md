@@ -115,8 +115,9 @@ all three; each keeps its own profile, add-ons, Personas, history and bookmarks.
 In the order they are being done; the requirements are in `context/kits/`, the day's state in
 `docs/PICKUP.md`.
 
-- **Flash games at the stock browser's frame rate.** The player keeps pace; frames are lost on the
-  way to the screen, most under a finger. 62 of 111 scripted minutes hold the stock browser's bar.
+- **Flash games at the stock browser's frame rate.** 71 of 111 scripted minutes hold the stock
+  browser's bar; the rest are within a frame or two a second of it, or are games the stock browser
+  cannot run either.
 - **Flash, the rest**: video on busy pages, sound across cards, twenty open-and-close cycles, a
   movie under pan, pinch and rotation.
 - **Eaglercraft** (Minecraft's web port): starts, not yet playable.
@@ -165,8 +166,8 @@ The short list; the rest, with causes, is in `docs/KNOWN-ISSUES.md` and `docs/MO
 - YouTube plays at 144p to 360p, decoded in software, and is heavy.
 - Flash movies made for Flash Player 11 and later may show nothing (Run 3, Learn to Fly 3); the
   stock browser does the same. Flash Player itself is the device's and is not distributed.
-- Some Flash games show fewer frames than in the stock browser, most while a finger is on the
-  game (Age of War: 20 a second against 27 under taps).
+- A few Flash games show slightly fewer frames than in the stock browser (Raft Wars: 13 to 15 a
+  second against 16).
 - Eaglercraft starts but does not play yet.
 - The TLS fix covers Jihad only, not the stock browser or Mail.
 

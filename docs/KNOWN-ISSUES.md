@@ -53,12 +53,12 @@ Site-by-site details, with causes and what was tried, are in `docs/MODERN-WEB.md
   with them.
 - **A Flash movie in a card behind another one can go quiet** while the front card plays sound.
   Being looked at.
-- **Some Flash games show fewer frames than in the stock browser.** The player draws as fast here
-  as there (Age of War: 32 frames a second), but one frame in six does not reach the screen, and
-  more while a finger is on the game: 27 a second against the stock browser's 31 left alone, 20
-  against 27 under taps (`docs/rounds/t576-count-2026-11-22`). Of 37 games in the three interfaces
-  (111 minutes of scripted play), 62 hold the stock browser's rate and spacing, 28 fall short and
-  21 are games the device's Flash Player cannot run in any browser. Being worked on.
+- **A few Flash games show slightly fewer frames than in the stock browser.** Of 37 games in the
+  three interfaces (111 minutes of scripted play), 71 hold the stock browser's rate and spacing, 19
+  fall short and 21 are games the device's Flash Player cannot run in any browser. The ones that
+  fall short are within a frame or two a second (Raft Wars 13 to 15 against 16, Age of War 15 to
+  17.6 against 17.4) or hold the rate with less even spacing: three or four frames a second reach
+  the card and are not shown (`docs/rounds/t576-games-2026-11-23`, `docs/rounds/t576-count-2026-11-22`).
 - **A Flash video on a page that keeps changing** (a counter beside the clip, a busy chat) drops
   frames at each change: 17 to 19 of a 24-frame clip's frames a second, against 22 to 23 on a page
   that stands still (`docs/rounds/t578-lane-2026-11-22`).

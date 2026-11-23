@@ -197,9 +197,9 @@ follow this list.)
      The instruments are all in: `JIHAD_PLUGIN_COUNT_MS`, `JIHAD_TICK_LONG_MS` ("long tick", "long lane frame",
      "long pump", "long input"), `JIHAD_PUMP_EACH_PLUGIN_FRAME`, `JIHAD_STALL_SAMPLER` (with each sample's callers
      into libxul in `/tmp/jihad-stall-stacks.txt`), and `game-round.py --threads`' `counts.txt`.
-   - **The device's queue now**: `docs/rounds/t576-games-2026-11-23/run.sh` (the seven games that were under the
-     bar, in the three shells, on engine 0131: about two hours; then its README, `cavekit-flash.md` R6's note and
-     the T-576 row). The three shells have engine 0131 and the daemon of the tree.
+   - **The device's queue now: empty.** The three shells have engine 0131 and the daemon of the tree. The games
+     after the day's fixes: `docs/rounds/t576-games-2026-11-23/README.md` (**pass 71, fail 19, limit 21**; the rate
+     like for like is played with no pictures; a stock minute of a drag game needs `JIHAD_GAME_QUERY=?fit=1`).
    - **The README** was brought up to date at the owner's word (2026-11-23): features, a new "In the works", known
      issues, and two toolbar pictures taken on https://riverstonerelay.org/ in the three shells, cropped to the
      toolbar: `toolbars.webp` and, each shell wearing a Persona of the project's own, `toolbars-themed.webp`

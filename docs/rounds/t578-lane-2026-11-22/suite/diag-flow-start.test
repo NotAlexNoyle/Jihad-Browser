@@ -1,0 +1,18 @@
+# diagnosis (T-578): the screen's reading of Flowplayer's movie in 2 s windows from the moment the plugin has its place
+id: diag-flow-start
+section: Flash
+item: diagnosis: Flowplayer's first seconds on the screen, two seconds at a time
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/i004-vp6a
+kit: cavekit-flash.md R8
+wait rect m 40
+expect flash-rate m 2 0 40
+expect flash-rate m 2 0 40
+expect flash-rate m 2 0 40
+expect flash-rate m 2 0 40
+expect flash-rate m 2 0 40
+expect flash-rate m 2 0 40
+expect flash-rate m 2 0 40
+expect flash-rate m 2 0 40
+expect flash-rate m 2 0 40
+expect plugin 3 alive

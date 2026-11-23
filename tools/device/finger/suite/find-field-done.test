@@ -1,0 +1,43 @@
+# cavekit-find-on-page.md R4, R5 (the review 2026-11-22, F-008): Done with the match standing in a text field.
+# jihad-find.html?field=zebra has "zebra" seven times, the fifth in the text field. Through the shell's own bar:
+# the word typed, Next four times into the field (the field's own selection is the match: the shot), Done: the
+# field's selection is dropped with the bar.
+id: find-field-done
+section: Find on page
+item: Done with the match standing in a text field (jihad-find.html?field=zebra, the fifth of seven): the field's selection is the match while the bar is up (the shot) and is dropped by Done
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-find.html?field=zebra&v=1
+kit: cavekit-find-on-page.md R4, R5
+prefs: jihad.compat.trace=true
+calibrate top
+sample before-menu 0,30,300,180
+chrome appmenu
+wait differs 0,30,300,180 before-menu 5
+wait still 0,30,300,180 3
+mark
+chrome appmenu-find
+expect keyboard up 8
+type-keys zebra
+wait line 'find .5 bytes. -> 1' 10
+wait line 'find-result: {"index":1,"total":7' 10
+mark
+chrome find-next
+wait line 'find: 2 of 7' 8
+mark
+chrome find-next
+wait line 'find: 3 of 7' 8
+mark
+chrome find-next
+wait line 'find: 4 of 7' 8
+mark
+chrome find-next
+wait line 'find: 5 of 7' 8
+probe infield 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 2-7
+shoot field-match
+mark
+chrome find-done
+wait line 'find: cleared' 8
+expect keyboard down 8
+probe dropped 'var f = document.getElementById("field"); "sel" + (f.selectionEnd - f.selectionStart)'
+expect probe-has sel0

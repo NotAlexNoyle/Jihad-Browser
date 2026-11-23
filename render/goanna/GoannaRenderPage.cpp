@@ -2770,17 +2770,26 @@ static void JihadStallEventEnd() {
 // Not sleeping costs nothing in throughput: if the queue is empty there is by definition no
 // engine work to do, and the next tick is 16 ms away. The budget is kept as a CEILING so a
 // pathological event storm still cannot hold the tick indefinitely.
-int PumpReadyMainThread(int msBudget) {
+//
+// stopAtPluginFrame (T-576, 2026-11-23): with the plugin lane open every frame of the player's is a frame for the
+// card, and the lane copies the player's newest. A pump that went on after taking one took the next as well before
+// anything was painted, and the first was never shown: 3 of Age of War's 33 frames a second with nothing touched, 5
+// to 11 under taps and clicks, every one of them this (the count's "lost late": docs/rounds/t576-count-2026-11-22).
+// So the pump returns at the event that brought a frame; the tick paints it and the next tick goes on.
+int PumpReadyMainThread(int msBudget, bool stopAtPluginFrame) {
   nsCOMPtr<nsIThread> thread;
   NS_GetCurrentThread(getter_AddRefs(thread));
   struct timespec ts0; clock_gettime(CLOCK_MONOTONIC, &ts0);
   int ran = 0;
+  const bool watch = stopAtPluginFrame && jihad_plugin_frame_seq;
+  const uint32_t seq0 = watch ? jihad_plugin_frame_seq() : 0;
   for (;;) {
     JihadStallEventBegin();
     bool ran1 = NS_ProcessNextEvent(thread, false);
     JihadStallEventEnd();
     if (!ran1) break;   // nothing ready: do not wait for more
     ++ran;
+    if (watch && jihad_plugin_frame_seq() != seq0) break;
     JIHAD_GTK_PUMP();
     struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
     long ms = (ts.tv_sec - ts0.tv_sec) * 1000 + (ts.tv_nsec - ts0.tv_nsec) / 1000000;
@@ -2789,7 +2798,7 @@ int PumpReadyMainThread(int msBudget) {
   return ran;
 }
 
-void GoannaRenderPage::PumpReady(int msBudget) { PumpReadyMainThread(msBudget); }
+void GoannaRenderPage::PumpReady(int msBudget, bool stopAtPluginFrame) { PumpReadyMainThread(msBudget, stopAtPluginFrame); }
 
 bool GoannaRenderPage::TakeThemeEvent(std::string* kind, std::string* json, std::string* origin, std::string* base) {
   if (!mChrome || mChrome->mThemeKind.empty()) return false;

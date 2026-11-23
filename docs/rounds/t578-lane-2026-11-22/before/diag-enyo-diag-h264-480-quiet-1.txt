@@ -1,0 +1,34 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-rect m
+CLOCK 1 s: line 10 expect
+CHECK ok 10-flash-rate: 10.0 s, flips 347 (34.7/s), changes 216 (21.6/s)
+CLOCK 13 s: line 11 wait
+WAIT ok 11-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=4 fps=25.16778523489933]
+CLOCK 19 s: line 12 expect
+CHECK ok 12-number: venddropped = 4 (wanted 0..480)
+CLOCK 20 s: line 13 expect
+CHECK ok 13-plugin: plugin-container 11661: alive (state S, cpu ticks 1768 to 1778)
+CHECKS 3 FAILS 0
+LANE opens 6 frames 689 taken 799 drawn 791; shut: 2 the page changed (a composite asked);3 the time is up; not open: 1 damage outside the plugin;2 frames in flight;1 no opaque frame;1 the card is moving;
+-- the lane's opens, shuts and refusals
+[jihad-bs] plugin lane: not open: damage outside the plugin (damage -32,-32 832x1006 valid 1)
+[jihad-bs] plugin lane: not open: no opaque frame (damage -32,-32 832x1006 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 115 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 170 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 382 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 20 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane: not open: the card is moving (damage 40,40 400x300 valid 1)
+[jihad-bs] plugin lane: not open: frames in flight (damage 0,0 768x942 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 2 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane: not open: frames in flight (damage 40,40 400x300 valid 1)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+-- the player's draws (palm draw) and the frames taken (RecvShow), every window
+24 in 2008ms (12.0 fps);69 in 2020ms (34.2 fps);65 in 2018ms (32.2 fps);78 in 2008ms (38.8 fps);76 in 2017ms (37.7 fps);75 in 2015ms (37.2 fps);81 in 2005ms (40.4 fps);83 in 2004ms (41.4 fps);88 in 2002ms (44.0 fps);89 in 2009ms (44.3 fps);42 in 2245ms (18.7 fps);10 in 2063ms (4.8 fps);11 in 2000ms (5.5 fps);
+
+27 in 2119ms (12.7 fps), 296 us each;74 in 2006ms (36.9 fps), 1000 us each;66 in 2015ms (32.8 fps), 1621 us each;76 in 2011ms (37.8 fps), 302 us each;75 in 2000ms (37.5 fps), 66 us each;77 in 2009ms (38.3 fps), 181 us each;81 in 2014ms (40.2 fps), 148 us each;85 in 2021ms (42.1 fps), 835 us each;87 in 2016ms (43.2 fps), 68 us each;81 in 2022ms (40.1 fps), 86 us each;41 in 2192ms (18.7 fps), 780 us each;10 in 2024ms (4.9 fps), 1100 us each;11 in 2030ms (5.4 fps), 272 us each;8 in 2106ms (3.8 fps), 0 us each;
+

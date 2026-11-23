@@ -1,0 +1,30 @@
+{
+ "date": "2026-11-23T03:11:21",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "diag-h264-360-look300",
+   "kit": "cavekit-flash.md R8",
+   "item": "diagnosis: the page loud, the look after a change at 300 ms",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-rect m",
+    "CHECK ok 11-flash-rate: content 40,123-440,421: 10.0 s, flips 158 (15.8/s), changes 122 (12.2/s), reads 166, distinct 122, spacing median 40 p90 115 max 1611 ms (wanted 0..40/s)",
+    "WAIT ok 12-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=56 fps=53.9568345323741]",
+    "CHECK ok 13-number: venddropped = 56 (wanted 0..480)",
+    "CHECK ok 14-plugin: plugin-container 14797: alive (state S, cpu ticks 1356 to 1367)"
+   ],
+   "kept": [],
+   "seconds": 80,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-360.flv: connected at +2 s, load done at +9 s, 8 content frames at +9 s; th",
+   "restore": "enyo: (109906/245448932) jihad (start) running, process 16743; daemons running: 1"
+  }
+ ],
+ "end_check": "",
+ "seconds": 80
+}

@@ -1,0 +1,33 @@
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 124 landed on document y 51)
+  sample before-menu of 0,30,300,180: hash ab7d1482
+  chrome appmenu tapped at 50 14
+WAIT ok 15-differs 0,30,300,180
+WAIT ok 16-still 0,30,300,180
+  the log marked
+  chrome appmenu-find tapped at 70 57
+CHECK ok 19-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+  typed [zebra] on the keyboard
+WAIT ok 21-line: [jihad-bs] find (5 bytes) -> 1
+WAIT ok 22-line: [jihad-bs] notify: find-result: {"index":1,"total":7,"more":false,"wrapped":false} (pushed)
+  the log marked
+  chrome find-next tapped at 574 110
+WAIT ok 25-line: [jihad-bs] js-console (no source):0:0 page: find: 2 of 7
+  the log marked
+  chrome find-next tapped at 574 110
+WAIT ok 28-line: [jihad-bs] js-console (no source):0:0 page: find: 3 of 7
+  the log marked
+  chrome find-next tapped at 574 110
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 page: find: 4 of 7
+  the log marked
+  chrome find-next tapped at 574 110
+WAIT ok 34-line: [jihad-bs] js-console (no source):0:0 page: find: 5 of 7
+  probe infield: 2-7
+CHECK ok 36-probe-has: the probe's answer holds [2-7]
+  frame kept: /media/internal/jihad-finger/field-match_.last.raw
+  the log marked
+  chrome find-done tapped at 662 110
+WAIT ok 40-line: [jihad-bs] js-console (no source):0:0 page: find: cleared
+CHECK ok 41-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+  probe dropped: sel0
+CHECK ok 43-probe-has: the probe's answer holds [sel0]
+CHECKS 4 FAILS 0

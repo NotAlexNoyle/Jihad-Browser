@@ -1,6 +1,6 @@
 ---
 created: "2026-11-07"
-last_edited: "2026-11-07"
+last_edited: "2026-11-23"
 complexity: thorough
 ---
 
@@ -99,12 +99,12 @@ autoplay switch). This kit covers the device's headroom against any page, and Yo
 ### R3: YouTube's pages lighter
 **Description:** the page's own work cut where the browser can cut it, without losing what a person uses there.
 **Acceptance Criteria:**
-- [ ] Each lever is tried alone against the R2 baseline and kept only if it lowers CPU or memory beyond the spread of
+- *(moved 2026-11-23 to cavekit-youtube-acceleration.md R3; no longer counted here)* Each lever is tried alone against the R2 baseline and kept only if it lowers CPU or memory beyond the spread of
   three runs: at least the web fonts, the animation library, the telemetry calls, the JS heap budget and off-thread
   script parsing; the result of each recorded
-- [ ] With the kept levers the home feed, a search, the watch page, playback and the comments still work (a finger
+- *(moved 2026-11-23 to cavekit-youtube-acceleration.md R3; no longer counted here)* With the kept levers the home feed, a search, the watch page, playback and the comments still work (a finger
   test each)
-- [ ] The watch page left alone settles: from 30 to 60 s its main-thread CPU is under a quarter of a core, or what is
+- *(moved 2026-11-23 to cavekit-youtube-acceleration.md R3; no longer counted here)* The watch page left alone settles: from 30 to 60 s its main-thread CPU is under a quarter of a core, or what is
   still running is named and recorded as the site's *(2026-11-07, the watch page's profile: its own JavaScript 35 % of
   the main thread, compiling 18 % of that, collection 8 %, paint and style 4 %. The levers not yet tried)*
 **Dependencies:** R2
@@ -127,15 +127,15 @@ autoplay switch). This kit covers the device's headroom against any page, and Yo
   cookie's f5 bit is rewritten by YouTube, no autonav toggle exists in this site's DOM), and with it on it does not
   even navigate. The mobile feed has no video elements at all (`youtube-feed-no-preview`). docs/rounds/finger-2026-11-08/,
   docs/rounds/headroom-2026-11-08/notes.txt)*
-- [ ] A 60 s play at the default quality drops under 5 % of its frames, with its CPU and memory recorded *(2026-11-08,
+- *(moved 2026-11-23 to cavekit-youtube-acceleration.md R2, at 480p by the owner's answer; no longer counted here)* A 60 s play at the default quality drops under 5 % of its frames, with its CPU and memory recorded *(2026-11-08,
   T-593, tools/device/finger/yt-play.sh: at 360p (640x360, YouTube's own choice) 361 of 1593 frames dropped, 22.7 %;
   the main thread 35-84 % of a core, the daemon 1.0-1.2 cores, 220-251 MB. The row cap (jihad.youtube.maxRows, 480)
   binds at the API — with 240 the page's isTypeSupported refuses height 360 and up — but YouTube's mobile player
   chooses its H.264 ladder by bandwidth regardless and played 640x360 all the same (221 of 1016 dropped, 21.8 %). NOT
   MET: the bar waits on hardware decoding (T-594) or a decision of the owner's)*
-- [ ] Hardware H.264 decoding through the device's OMX decoder (what Atlas does with gst-omx) is evaluated with a
+- *(moved 2026-11-23 to cavekit-youtube-acceleration.md R1; no longer counted here)* Hardware H.264 decoding through the device's OMX decoder (what Atlas does with gst-omx) is evaluated with a
   probe that decodes a clip from the daemon's process; built, or declined by the owner with the measured cost
-- [ ] Atlas's hardware H.264 recipe weighed for Jihad: its gst-omx TouchPad patch, the MDP4 rotator de-tile, the V4L2
+- *(moved 2026-11-23 to cavekit-youtube-acceleration.md R1; no longer counted here)* Atlas's hardware H.264 recipe weighed for Jihad: its gst-omx TouchPad patch, the MDP4 rotator de-tile, the V4L2
   overlay and the hand-off that frees `pmem_smipool` (docs from the 2026-11-11 research, `webos-projects.md` §B6)
 **Dependencies:** R2, cavekit-modern-web.md R6
 

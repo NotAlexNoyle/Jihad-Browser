@@ -1,0 +1,25 @@
+# (a tool's run, not a test) wears a Persona of the project's own, opens the page and keeps the screen: the README's themed picture
+id: readme-wear-mojo
+section: README
+item: (tool) wears Bubble Lagoon in mojo and keeps the screen on the page
+shells: mojo
+page: about:personas
+needs: internet
+kit: cavekit-personas-ui.md R6
+wait rect 'sel:#mine .card:nth-child(5) button' 30
+calibrate 'sel:.group-title'
+expect text-has 'sel:#mine .card:nth-child(5)' 'Bubble Lagoon'
+tap 'sel:#mine .card:nth-child(5) button'
+wait text status-text Wearing 8
+wait pref b lightweightThemes.isThemeSelected true 8
+launch https://riverstonerelay.org/
+wait still 0,100,756,900 20
+shoot themed
+drag 384 720 384 660 500
+drag 384 720 384 660 500
+drag 384 720 384 660 500
+drag 384 720 384 660 500
+drag 384 720 384 660 500
+drag 384 720 384 660 500
+wait still 0,300,756,900 10
+shoot themed-foot

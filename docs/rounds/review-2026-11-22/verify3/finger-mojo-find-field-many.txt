@@ -1,0 +1,30 @@
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 124 landed on document y 51)
+  inject findback zebra
+WAIT ok 17-line: [jihad-bs] notify: find-result: {"index":0,"total":904,"more":true,"wrapped":false} (pushed)
+  the log marked
+  inject findback zebra
+WAIT ok 20-line: [jihad-bs] notify: find-result: {"index":0,"total":539,"more":true,"wrapped":false} (pushed)
+  probe under: sel0|end
+CHECK ok 22-probe-has: the probe's answer holds [sel0|end]
+  the log marked
+  inject findback zebra
+WAIT ok 25-line: [jihad-bs] notify: find-result: {"index":0,"total":220,"more":true,"wrapped":false} (pushed)
+CHECK ok 26-visible: field on the screen at 16,880-232,912 (the reach ends at 1024, keyboard 0)
+  probe infield: 2-7
+CHECK ok 28-probe-has: the probe's answer holds [2-7]
+  the log marked
+  inject findback zebra
+WAIT ok 31-line: [jihad-bs] notify: find-result: {"index":0,"total":688,"more":true,"wrapped":false} (pushed)
+  probe before: sel0|dark
+CHECK ok 33-probe-has: the probe's answer holds [sel0|dark]
+  the log marked
+  inject find zebra
+WAIT ok 36-line: [jihad-bs] notify: find-result: {"index":0,"total":174,"more":true,"wrapped":false} (pushed)
+  probe again: 2-7
+CHECK ok 38-probe-has: the probe's answer holds [2-7]
+  the log marked
+  inject find zebra
+WAIT ok 41-line: [jihad-bs] notify: find-result: {"index":0,"total":651,"more":true,"wrapped":false} (pushed)
+  probe after: sel0|end
+CHECK ok 43-probe-has: the probe's answer holds [sel0|end]
+CHECKS 6 FAILS 0

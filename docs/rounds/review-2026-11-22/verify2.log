@@ -1,0 +1,57 @@
+== Mon Nov 23 02:58:47 AM EST 2026 push
+bundle rc 0
+push rc 0
+== Mon Nov 23 03:00:03 AM EST 2026 find-field-many, Enyo
+WAIT ok 17-line: [jihad-bs] notify: find-result: {"index":0,"total":870,"more":true,"wrapped":false} (pushed)
+WAIT ok 20-line: [jihad-bs] notify: find-result: {"index":0,"total":792,"more":true,"wrapped":false} (pushed)
+CHECK ok 22-probe-has: the probe's answer holds [sel0|end]
+WAIT ok 25-line: [jihad-bs] notify: find-result: {"index":0,"total":152,"more":true,"wrapped":false} (pushed)
+CHECK ok 26-visible: field on the screen at 16,835-232,867 (the reach ends at 1024, keyboard 0)
+CHECK ok 28-probe-has: the probe's answer holds [2-7]
+WAIT ok 31-line: [jihad-bs] notify: find-result: {"index":0,"total":339,"more":true,"wrapped":false} (pushed)
+CHECK FAIL 33-probe-has: the probe's answer [sel5|] lacks [sel0|dark]
+WAIT ok 36-line: [jihad-bs] notify: find-result: {"index":0,"total":836,"more":true,"wrapped":false} (pushed)
+CHECK ok 38-probe-has: the probe's answer holds [2-7]
+CHECK FAIL 41-wait-line: no line find-result: {'index':0, within the bound
+CHECK FAIL 43-probe-has: the probe's answer [sel5|p1] lacks [sel0|end]
+CHECKS 7 FAILS 3
+[jihad-bs] find (5 bytes) -> 1
+[jihad-bs] js-console (no source):0:0 page: find diag: inDocument=true cands=0 focus=none fe=null active=iframe fs=false fields=1 withSel=0 known=false
+[jihad-bs] js-console (no source):0:0 page: find: 0 of 870+
+[jihad-bs] find (5 bytes) -> 1
+[jihad-bs] js-console (no source):0:0 page: find diag: inDocument=true cands=0 focus=none fe=null active=body fs=false fields=1 withSel=0 known=false
+[jihad-bs] js-console (no source):0:0 page: find: 0 of 792+
+[jihad-bs] find (5 bytes) -> 1
+[jihad-bs] js-console (no source):0:0 page: find diag: inDocument=false cands=0 focus=none fe=null active=body fs=false fields=1 withSel=1 known=false
+[jihad-bs] js-console (no source):0:0 page: find: 0 of 152+
+[jihad-bs] find (5 bytes) -> 1
+[jihad-bs] js-console (no source):0:0 page: find diag: inDocument=true cands=0 focus=none fe=null active=body fs=false fields=1 withSel=1 known=false
+[jihad-bs] js-console (no source):0:0 page: find: 0 of 339+
+[jihad-bs] find (5 bytes) -> 1
+[jihad-bs] js-console (no source):0:0 page: find diag: inDocument=true cands=0 focus=none fe=null active=iframe fs=false fields=1 withSel=1 known=false
+[jihad-bs] js-console (no source):0:0 page: find: 0 of 836+
+[jihad-bs] find (5 bytes) -> 1
+[jihad-bs] js-console (no source):0:0 page: find: 1 of 743+
+== Mon Nov 23 03:02:11 AM EST 2026 the lane
+diag-h264-360-loud 1: changes 175 (17.5/s) venddropped = 31 LANE opens 39 frames 512 taken 676 drawn 676; shut: 2 damage outside the plugin;2 the card is moving;30 the page changed (a composite asked)
+diag-h264-360-look300 1: changes 162 (16.2/s) venddropped = 49 LANE opens 52 frames 399 taken 561 drawn 562; shut: 2 damage outside the plugin;1 the card is moving;27 the page changed (a composite ask
+diag-h264-360-nolook 1: changes 166 (16.6/s) venddropped = 23 LANE opens 37 frames 531 taken 699 drawn 692; shut: 1 damage outside the plugin;35 the page changed (a composite asked); not open: 4 damag
+diag-spark-360-loud 1: changes 220 (22.0/s) venddropped = 56 LANE opens 38 frames 362 taken 434 drawn 435; shut: 2 the card is moving;28 the page changed (a composite asked);7 the time is up; not open
+diag-spark-360-look300 1: changes 216 (21.6/s) venddropped = 59 LANE opens 50 frames 330 taken 424 drawn 424; shut: 4 the card is moving;25 the page changed (a composite asked);21 the time is up; not 
+diag-spark-360-nolook 1: changes 217 (21.7/s) venddropped = 50 LANE opens 37 frames 372 taken 434 drawn 433; shut: 1 damage outside the plugin;2 the card is moving;33 the page changed (a composite ask
+diag-h264-360-loud 2: changes 186 (18.6/s) venddropped = 28 LANE opens 39 frames 536 taken 689 drawn 682; shut: 2 damage outside the plugin;1 the card is moving;28 the page changed (a composite asked)
+diag-h264-360-look300 2: changes 122 (12.2/s) venddropped = 56 LANE opens 45 frames 314 taken 525 drawn 516; shut: 1 damage outside the plugin;2 the card is moving;24 the page changed (a composite ask
+diag-h264-360-nolook 2: changes 178 (17.8/s) venddropped = 33 LANE opens 35 frames 510 taken 686 drawn 677; shut: 2 damage outside the plugin;1 the card is moving;31 the page changed (a composite aske
+diag-spark-360-loud 2: changes 202 (20.2/s) venddropped = 44 LANE opens 39 frames 357 taken 434 drawn 435; shut: 1 damage outside the plugin;2 the card is moving;27 the page changed (a composite asked
+diag-spark-360-look300 2: changes 209 (20.9/s) venddropped = 42 LANE opens 52 frames 340 taken 429 drawn 427; shut: 2 the card is moving;26 the page changed (a composite asked);24 the time is up; not 
+diag-spark-360-nolook 2: changes 203 (20.3/s) venddropped = 57 LANE opens 37 frames 360 taken 423 drawn 424; shut: 1 damage outside the plugin;1 the card is moving;34 the page changed (a composite ask
+usb-alert: none
+== Mon Nov 23 03:18:04 AM EST 2026 the one-off failures
+CHECKS 4 FAILS 0
+CHECKS 10 FAILS 0
+CHECKS 4 FAILS 0
+CHECKS 10 FAILS 0
+CHECKS 4 FAILS 0
+CHECKS 10 FAILS 0
+usb-alert: none
+exit 0

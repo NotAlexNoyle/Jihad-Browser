@@ -66,7 +66,7 @@ what is next, is in the kit itself, `docs/PICKUP.md` (the current handoff) and `
 | Proxies & Certificates | cavekit-proxies-certs.md | 6 | 🟢 24 met / 2 partial / 0 open | Settings → Proxy (none, webOS's setting, the Relay, WebOne, own, PAC); webOS's added and patched CAs trusted; a proxy's CA asked when opened; the Relay's CA an option, off |
 | Certificate Trust | cavekit-certificate-trust.md | 7 | ✅ 20 met / 0 partial / 0 open | Which certificates the browser trusts: the device's own store and the user's choices |
 | Finger Emulation | cavekit-finger-emulation.md | 4 | 🟢 12 met / 2 partial / 1 open | An emulated finger that sends the touch panel's own datagrams to LunaSysMgr, and the round of finger tests it drives. |
-| Device Headroom and YouTube | cavekit-device-headroom.md | 5 | 🟡 10 met / 0 partial / 8 open | The device kept reachable whatever a page does; YouTube measured, lighter, cheap to play |
+| Device Headroom and YouTube | cavekit-device-headroom.md | 5 | 🟢 10 met / 0 partial / 2 open | The device kept reachable whatever a page does; YouTube measured, lighter, cheap to play |
 | Flash, Finished | cavekit-flash.md | 14 | 🟡 40 met / 1 partial / 33 open | The device's Flash Player proven on real games, apps and videos in every shell, by the emulated finger |
 | Autonomous Finger Testing | cavekit-finger-testing.md | 7 | 🟡 24 met / 0 partial / 1 open | The finger round judged by instruments a machine reads, not by an eye on a still |
 | Low-Power Engine Tuning | cavekit-lowpower-uxp.md | 6 | ✅ 20 met / 0 partial / 0 open | Each candidate lever (JS helper threads for two cores, -O2, the allocator's retained memory, memory prefs, reduced motion, lazy images, decoders, omni.ja) measured on the TouchPad against one baseline, kept only where it gains |
@@ -75,6 +75,9 @@ what is next, is in the kit itself, `docs/PICKUP.md` (the current handoff) and `
 | Saved Logins and Site Data | cavekit-site-data.md | 5 | ✅ 35 met / 0 partial / 0 open | about:logins and about:data in all three interfaces; logins saved and filled (the password manager connected); the form history offered back under a field (R5, the owner 2026-11-21; T-679) |
 | Eaglercraft | cavekit-eaglercraft.md | 7 | 🟡 3 met / 0 partial / 18 open | Eaglercraft 1.5.2 and EaglercraftX 1.8.8 load, play by touch, keep a world, join a server, in every shell |
 | Find on Page, in Each Interface | cavekit-find-on-page.md | 6 | ✅ 19 met / 0 partial / 0 open | Find on Page in Enyo, Mochi and Mojo: opened from the menus and Ctrl+F, found as you type, Next and Previous, "n of m" and none, Done leaving the page as it was |
+| Password Autofill and the Offer by the Padlock | cavekit-login-autofill.md | 5 | ⬜ 0 met / 0 partial / 37 open | The owner, 2026-11-23: a login is offered for saving after it went through, by a key beside the padlock (the modal question at the submission goes); the login used last is filled and a site's others are listed under the username field; logins a script sends without a form; in the three interfaces |
+| The Image's Menu | cavekit-image-menu.md | 7 | ⬜ 0 met / 0 partial / 33 open | The owner, 2026-11-23: a hold on an image offers Copy Image, Copy Image Address, Copy To Photos and Set Wallpaper in each interface's own menu, and each does it (today the daemon's answer is a stub); by calls webOS 3.0.5, CE 3.1.0 and LuneOS all have (3.0.5 and LuneOS wait for real devices) |
+| YouTube Acceleration | cavekit-youtube-acceleration.md | 4 | ⬜ 0 met / 0 partial / 26 open | The owner, 2026-11-23: H.264 video decoded by the TouchPad's own hardware (software the fallback by itself), YouTube at 480p under 5 % of its frames dropped, its feed, search and watch page faster by levers each measured; takes over the headroom kit's open YouTube criteria |
 | Global Jihad (after Jihad Browser) | cavekit-global-jihad.md | 3 | ⬜ 0 met / 0 partial / 11 open | Goanna in place of WebKit and Chromium for every app across the webOS family, replacing the system engine, never beside it; CE OTA updates blocked while installed. Will support: TouchPad (stock 3.0.x, CE), the 1.x/2.x phones, LuneOS, webOS OSE. Won't: Lunacy, LG TVs, Open webOS, Android/iOS generally |
 | The Atlas References, Current | cavekit-atlas-references.md | 3 | ✅ 9 met / 0 partial / 0 open | The Atlas reference checkouts tracking their real upstreams, one update command, what moved weighed for Jihad |
 
@@ -147,6 +150,12 @@ Notes:
 - The three UI variants share the BrowserAdapter contract and were built in parallel with the engine work.
 
 ## Changelog
+- 2026-11-23: cavekit-youtube-acceleration.md added at the owner's word ("new kit: youtube acceleration"); six open
+  criteria of cavekit-device-headroom.md moved into it.
+- 2026-11-23: cavekit-image-menu.md added at the owner's word ("new kit: hold on an image to copy, or set desktop
+  background, in a way that works with webos and webos CE and luneos").
+- 2026-11-23: cavekit-login-autofill.md added at the owner's word ("new kit: password autofill, with suggestions in
+  the address bar by the certificate for saving after logging in, like a desktop browser").
 - 2026-11-19: the table recounted from the kits for the handoff (site data, find on page, finger testing, input
   bridging and the UI shell complete; Flash and Eaglercraft moved; three kits' requirement counts corrected).
 - 2026-11-07: swept (the owner: "do a sweep to remove irrelevant or duplicate information in readme and kits"): the

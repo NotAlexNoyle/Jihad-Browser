@@ -1,0 +1,30 @@
+{
+ "date": "2026-11-22T12:34:22",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "diag-spark-360-loud",
+   "kit": "cavekit-flash.md R8",
+   "item": "diagnosis: spark-360, the page loud",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 9-rect m",
+    "CHECK ok 10-flash-rate: content 40,123-440,421: 10.0 s, flips 199 (19.9/s), changes 196 (19.6/s), reads 201, distinct 197, spacing median 44 p90 81 max 275 ms (wanted 0..40/s)",
+    "WAIT ok 11-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=43 fps=24.03846153846154]",
+    "CHECK ok 12-number: venddropped = 43 (wanted 0..480)",
+    "CHECK ok 13-plugin: plugin-container 566: alive (state S, cpu ticks 725 to 736)"
+   ],
+   "kept": [],
+   "seconds": 76,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-360.flv: connected at +2 s, load done at +8 s, 8 content frames at +8 s; t",
+   "restore": "enyo: (57284/522075869) jihad (start) running, process 2699; daemons running: 1"
+  }
+ ],
+ "end_check": "",
+ "seconds": 76
+}

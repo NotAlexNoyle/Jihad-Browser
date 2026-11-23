@@ -115,16 +115,16 @@ EXPECT_ARITY = {"above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3)
                 "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
 
 def parse(path):
-    t = {"id": os.path.basename(path)[:-5], "shells": SHELLS[:], "page": "about:blank", "prefs": [], "kit": "", "person": "", "steps": [], "path": path,
+    t = {"id": os.path.basename(path)[:-5], "shells": SHELLS[:], "page": "about:blank", "prefs": [], "env": [], "kit": "", "person": "", "steps": [], "path": path,
          "item": "", "section": "", "stream": "", "stream-mojo": "", "tool": "", "needs": [], "skip": "", "fixture": [], "known": ""}
     for n, raw in enumerate(open(path), 1):
         line = raw.strip()
         if not line or line.startswith("#"): continue
-        m = re.match(r"^(id|shells|page|prefs|kit|person|item|section|stream|stream-mojo|tool|needs|skip|fixture|known):\s*(.*)$", line)
+        m = re.match(r"^(id|shells|page|prefs|env|kit|person|item|section|stream|stream-mojo|tool|needs|skip|fixture|known):\s*(.*)$", line)
         if m:
             k, v = m.group(1), m.group(2).strip()
             if k == "shells": t[k] = v.split()
-            elif k in ("prefs", "needs", "fixture"): t[k] = v.split()
+            elif k in ("prefs", "needs", "fixture", "env"): t[k] = v.split()   # env: NAME=VALUE for the daemon of this script (a measurement's switch)
             else: t[k] = v
             continue
         # `mojo: wait content 10,90,400,300 5`: a step for ONE shell (a panel that lies elsewhere there)
@@ -344,7 +344,10 @@ def raw_to_jpg(raw, jpg):
         from PIL import Image
         b = np.fromfile(raw, dtype=np.uint8)
         fb = b[:1024 * 768 * 4].reshape(768, 1024, 4)[:, :, [2, 1, 0]]
-        Image.fromarray(np.ascontiguousarray(np.transpose(fb[::-1], (1, 0, 2)))).save(jpg, quality=80)
+        im = Image.fromarray(np.ascontiguousarray(np.transpose(fb[::-1], (1, 0, 2))))
+        im.save(jpg, quality=80)
+        # FINGER_KEEP_PNG=1: the frame without loss beside it (a picture for the README, docs/screenshots/toolbar-shots.sh)
+        if os.environ.get("FINGER_KEEP_PNG"): im.save(jpg[:-4] + ".png")
         return True
     except Exception as e:
         print(f"  (the frame {raw} could not be converted: {e})"); return False
@@ -416,7 +419,7 @@ def main():
             if device_ready() < 0:
                 rec["verdict"] = "fail"; rec["note"] = "the device did not come back in 300 s"; print(f"[{shell}] {t['id']}: no device"); continue
             print(f"[{shell}] {t['id']}: the daemon on {t['page']}")
-            rc, out = devsh(open(os.path.join(HERE, "daemon-start.sh")).read(), [shell, t["page"]] + ["PREF=" + p for p in t["prefs"]], 150, tmp)
+            rc, out = devsh(open(os.path.join(HERE, "daemon-start.sh")).read(), [shell, t["page"]] + ["PREF=" + p for p in t["prefs"]] + t["env"], 150, tmp)
             start_line = [l for l in out.splitlines() if "content frames" in l or "FATAL" in l]
             rec["start"] = start_line[-1][:200] if start_line else out.strip()[-200:]
             if "CRASH-BEGIN" in out:       # the daemon's fatal report, kept whole beside the round's texts
@@ -469,6 +472,10 @@ def main():
                 ended = any(l.startswith("CHECKS ") for l in out.splitlines())
                 if not ended and not any("CALIBRATION FAIL" in l for l in rec["checks"]):
                     rec["verdict"] = "fail"; rec["note"] = "the session did not reach its end (rc %d)" % rc
+                    # the daemon's log of such a session is all there is to say why, and the next script begins it afresh
+                    # (docs/rounds/t578-2026-11-22: a card that took 80 s to load, nothing kept): its last 400 lines
+                    rc2, tail = devsh("tail -n 400 /var/palm/jihad/$1/daemon-gpu.log 2>/dev/null; echo; echo \"== $(cat /proc/loadavg) | $(grep -E 'MemFree|SwapFree' /proc/meminfo | tr -s ' \\n' ' ')\"\n", [shell], 60, tmp)
+                    open(os.path.join(round_dir, f"finger-{shell}-{t['id']}-daemon-tail.txt"), "w").write(tail)
                 else:
                     rec["verdict"] = "fail" if fails else "pass"
                     # `known: T-NNN word`: failures all holding `word` are that open defect's, reported and not new

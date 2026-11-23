@@ -412,7 +412,7 @@ function docShellOf(win) {
 // document's matches and its offset in the field's value. Capped at 1000 matches and 300 ms: past either the count says
 // "more". The time is read after every search of the range finder and every frame, matched or not (Codex review
 // 2026-11-19: it was read only after a match); one search over a very long text with no match is still one search.
-const FIND_MAX = 1000, FIND_MS = 300;
+const FIND_MAX = 1000, FIND_MS = 300, FIND_FIELDS = 400;
 // Whether any document of the page has a selection (the finder's match, when it is not inside a text field).
 function anyDocSelection(win) {
   try { const sel = win.getSelection(); if (sel && sel.rangeCount && !sel.isCollapsed) { return true; } } catch (e) {}
@@ -445,17 +445,31 @@ function fieldSelection(el) {
 // again at the top of the page, and nothing after the field was ever reached; found 2026-11-21 by find-field-then-frame).
 // mode "f" and "b": Next and Prev. "n": another word (a letter more), which looks from where the match starts.
 // "1": the field has a match that way; it is selected, shown and scrolled to as the finder does it. "2": it has none:
-// its selection is dropped and the document's put just past the field (before it, going back), where the finder goes
+// its selection is dropped and the document's put just past the field (before it, going back or for another word), where the finder goes
 // on. "0": no match stands in a field. The field is the one the last count named (pageState's findField).
 function findStepInField(top, text, mode) {
   const st = pageState(top, false);
   let el = null;
   try { el = st && st.findField ? st.findField.get() : null; } catch (e) { el = null; }
   if (!text || !el || anyDocSelection(top)) { return "0"; }
-  const fs = fieldSelection(el);
+  let fs = fieldSelection(el);
   let doc = null, win = null;
   try { doc = el.ownerDocument; win = doc.defaultView; } catch (e) { return "0"; }
-  if (!fs || !win) { return "0"; }
+  if (!win) { return "0"; }
+  // Another word after one nothing held (a letter too many, taken back): the word is looked for from where the
+  // field's match began, so the match comes back where it was and not at the field's first (a field with the word
+  // twice: found 2026-11-23 by find-field-word). That place is kept by the step that missed (findMiss, below): the
+  // field's own selection and the one parked before the field cannot be counted on after the engine's finder has
+  // gone round every frame and found nothing. The field is still the one the last count named: no count is taken
+  // for a word that was not found.
+  if (!fs && mode === "n" && st.findMiss) {
+    try {
+      const ed = el.QueryInterface(Ci.nsIDOMNSEditableElement).editor;
+      if (ed && ed.selection && ed.rootElement.contains(st.findMiss.startContainer)) { fs = { ed: ed, sel: ed.selection, range: st.findMiss }; }
+    } catch (e) { fs = null; }
+  }
+  st.findMiss = null;
+  if (!fs) { return "0"; }
   const back = mode === "b";
   try {
     const finder = Cc["@mozilla.org/embedcomp/rangefind;1"].createInstance(Ci.nsIFind);
@@ -473,9 +487,14 @@ function findStepInField(top, text, mode) {
       sc.scrollSelectionIntoView(C.SELECTION_NORMAL, C.SELECTION_WHOLE_SELECTION, C.SCROLL_CENTER_VERTICALLY | C.SCROLL_SYNCHRONOUS);
       return "1";
     }
-    if (back) { fs.sel.collapseToStart(); } else { fs.sel.collapseToEnd(); }
+    // Another word that the field does not hold from the match on (a letter too many): the finder looks from just
+    // before the field, so the word with the letter taken back is found where it was and not after the field
+    // (the review of 2026-11-22)
+    const before = back || mode === "n";
+    if (mode === "n") { try { st.findMiss = fs.range.cloneRange(); st.findMiss.collapse(true); } catch (e) { st.findMiss = null; } }
+    if (before) { fs.sel.collapseToStart(); } else { fs.sel.collapseToEnd(); }
     const r = doc.createRange();
-    if (back) { r.setStartBefore(el); } else { r.setStartAfter(el); }
+    if (before) { r.setStartBefore(el); } else { r.setStartAfter(el); }
     r.collapse(true);
     const sel = win.getSelection();
     sel.removeAllRanges(); sel.addRange(r);
@@ -536,10 +555,52 @@ function findCount(top, text, forward, lastIndex) {
   // The field's match. Several fields may hold a selection that is a match (one a person made, one a search left):
   // the finder's is the next one from the last match the way the step went, and the others are dropped, as the
   // finder drops a document's (the review 2026-11-21b, F-002).
+  // The focused field, where there is one, is the finder's whatever the last index says (nsWebBrowserFind's
+  // SetSelectionAndScroll asks the focus for the field it selects in; the review of 2026-11-22). It is seldom
+  // there: with the find bar holding the keyboard the page has no focused element at all (read on the device
+  // 2026-11-23, the match standing selected in a field), so the focus only settles a choice among fields.
+  let focusField = null;
+  if (!index && !inDocument) {
+    try {
+      const fm = Cc["@mozilla.org/focus-manager;1"].getService(Ci.nsIFocusManager);
+      const fe = fm.getFocusedElementForWindow(top, true, {});
+      focusField = fe ? fieldOfNode(fe) : null;
+    } catch (e) { focusField = null; }
+  }
+  // When the count stopped at its time or its thousand before it came to the match, there is no index to give, but
+  // the field must still be known: the next step goes on from it and Done drops its selection (without it a step
+  // from such a field began again at the top of the page; find-field-many). No document has a selection, so the
+  // match is some field's own: the fields are read (a bounded number of them, and no longer than a count may take)
+  // and the one whose selected text is the word is the finder's. Of several, the field the last count named, then
+  // the focused one, then the first the way the step went.
   let nowField = null;
+  if (!index && !cands.length && more && !inDocument) {
+    const norm = function (t) { return String(t).replace(/\u00AD/g, "").replace(/\s+/g, " ").toLowerCase(); };
+    const want = norm(text), held = [], t1 = Date.now();
+    let seen = 0;
+    const fields = function (win, depth) {
+      let list = null;
+      try { list = win.document.querySelectorAll("input, textarea"); } catch (e) { return; }
+      for (let i = 0; i < list.length && seen < FIND_FIELDS && Date.now() - t1 <= FIND_MS; i++, seen++) {
+        const fs = fieldSelection(list[i]);
+        let same = false;
+        try { same = !!fs && norm(fs.range.toString()) === want; } catch (e) {}
+        if (same) { held.push(list[i]); }
+      }
+      try { for (let i = 0; depth < 8 && i < win.frames.length; i++) { fields(win.frames[i], depth + 1); } } catch (e) {}
+    };
+    fields(top, 0);
+    let was = null;
+    try { const st = pageState(top, false); was = st && st.findField ? st.findField.get() : null; } catch (e) { was = null; }
+    if (held.indexOf(was) >= 0) { nowField = was; }
+    else if (held.indexOf(focusField) >= 0) { nowField = focusField; }
+    else if (held.length) { nowField = forward ? held[0] : held[held.length - 1]; }
+  }
   if (!index && cands.length) {
     let pick = null;
-    if (forward) { for (let i = 0; i < cands.length && !pick; i++) { if (cands[i].at > lastIndex) { pick = cands[i]; } } pick = pick || cands[0]; }
+    for (let i = 0; i < cands.length && !pick; i++) { if (cands[i].el === focusField) { pick = cands[i]; } }
+    if (pick) { /* the focused field's */ }
+    else if (forward) { for (let i = 0; i < cands.length && !pick; i++) { if (cands[i].at > lastIndex) { pick = cands[i]; } } pick = pick || cands[0]; }
     else { for (let i = cands.length - 1; i >= 0 && !pick; i--) { if (lastIndex && cands[i].at < lastIndex) { pick = cands[i]; } } pick = pick || cands[cands.length - 1]; }
     index = pick.at; nowField = pick.el;
     for (let i = 0; i < cands.length; i++) { if (cands[i] !== pick && cands[i].el !== pick.el) { try { cands[i].fs.sel.collapseToEnd(); } catch (e) {} } }

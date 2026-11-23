@@ -1,0 +1,84 @@
+diff --git a/dom/plugins/ipc/PluginInstanceChild.cpp b/dom/plugins/ipc/PluginInstanceChild.cpp
+index eaf4e3edd4..01e3e07bbe 100644
+--- a/dom/plugins/ipc/PluginInstanceChild.cpp
++++ b/dom/plugins/ipc/PluginInstanceChild.cpp
+@@ -32,6 +32,9 @@ using mozilla::gfx::SharedDIBSurface;
+ #endif
+ #include "gfxSharedImageSurface.h"
+ #include <dlfcn.h>   // Jihad R7: reach the plugin's own glib for npPalmEventLoopValue
++#include <sched.h>   // Jihad, T-576: the drawing thread held to a core
++#include <errno.h>
++#include <unistd.h>
+ #include <link.h>    // Jihad T-575: where the player is loaded
+ #include <sys/mman.h>
+ #include "gfxUtils.h"
+@@ -4506,6 +4509,59 @@ JihadStartGlibPump(PluginInstanceChild* aInstance)
+ // The context is cached per (buffer,size) because a plugin repaints constantly and both
+ // objects would otherwise leak once per frame.
+ 
++// THE PLAYER'S CORE (Jihad, cavekit-flash.md R6, T-576, 2026-11-22).
++//
++// A game's player is one thread that would use a whole core and gets what the scheduler leaves it. webOS holds the
++// web app manager's threads to core 0 (its cpuset) and LunaSysMgr's main thread to core 1; the kernel (2.6.35) balances
++// the two cores by the tasks' weights, not by how busy each is, and it left the player on core 0 beside the card's
++// thread while core 1 stood two fifths idle: 72 to 74 % of a core in play, where the stock browser's in-process
++// player, which the same scheduler happens to put on core 1, has 81 to 85 %. Held to core 1 the player has 81 to
++// 82 % and Age of War shows 15.2 to 15.6 frames a second for 13.4 (docs/rounds/t576-pin-2026-11-22).
++//
++// So the thread that draws holds itself to core 1 while it draws. Core 1 is unplugged when the device idles, and
++// the kernel then gives a thread held to it every core back without a word (Effing Meteors in that round: the pin
++// set once at the start was gone when play began): asked again at every report, every two seconds. Only on webOS
++// (its CPU groups are there), and $JIHAD_PLAYER_CORE names another core; `none` leaves the thread where it is.
++static void
++JihadHoldPlayerCore()
++{
++    static int sCore = -2;
++    if (sCore == -2) {
++        const char* e = getenv("JIHAD_PLAYER_CORE");
++        if (e) {
++            sCore = (!*e || !strcmp(e, "none")) ? -1 : atoi(e);
++        } else {
++            sCore = access("/dev/cpuacct/UX/APP/tasks", F_OK) == 0 ? 1 : -1;
++        }
++        if (sCore >= CPU_SETSIZE) {
++            sCore = -1;
++        }
++    }
++    if (sCore < 0) {
++        return;
++    }
++    cpu_set_t cur;
++    CPU_ZERO(&cur);
++    if (sched_getaffinity(0, sizeof(cur), &cur) != 0) {
++        return;
++    }
++    if (CPU_ISSET(sCore, &cur) && CPU_COUNT(&cur) == 1) {
++        return;
++    }
++    cpu_set_t want;
++    CPU_ZERO(&want);
++    CPU_SET(sCore, &want);
++    static int sLast = -1;
++    const int ok = sched_setaffinity(0, sizeof(want), &want) == 0 ? 1 : 0;
++    if (ok != sLast) {
++        // a core that is unplugged refuses (EINVAL): said once, and once more when it holds again
++        fprintf(stderr, "[jihad-npapi-child] the drawing thread on core %d: %s\n", sCore,
++                ok ? "held" : strerror(errno));
++        fflush(stderr);
++        sLast = ok;
++    }
++}
++
+ static void*
+ JihadPiranhaContextFor(unsigned char* aData, int aWidth, int aHeight, int aStride)
+ {
+@@ -4799,7 +4855,9 @@ PluginInstanceChild::PaintRectToPlatformSurface(const nsIntRect& aRect,
+                 uint32_t nowMs = uint32_t(PR_IntervalToMilliseconds(PR_IntervalNow()));
+                 if (!sLastReport) {
+                     sLastReport = nowMs;
++                    JihadHoldPlayerCore();
+                 } else if (nowMs - sLastReport >= 2000) {
++                    JihadHoldPlayerCore();
+                     fprintf(stderr, "[jihad-npapi-child] palm draw: %u in %ums (%.1f fps)\n",
+                             sDraws, nowMs - sLastReport,
+                             sDraws * 1000.0 / double(nowMs - sLastReport));

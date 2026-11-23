@@ -1,0 +1,14 @@
+WAIT ok 13-text vmeta = [vmeta codec=avc1 w=640 h=360 d=10]
+WAIT ok 14-text video = [video t=4 dropped=11 fps=66.66666666666667]
+CHECK ok 15-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CHECK ok 16-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 3e27de9e rows 298 uniform 0 light none blue none
+CHECK FAIL 17-flash-rate: content 40,114-440,412: 5.0 s, flips 30 (6.0/s), changes 8 (1.6/s), reads 34, distinct 2, spacing median 179 p90 207 max 250 ms (wanted 7.5..40/s)
+  frame kept: /media/internal/jihad-finger/17-flash-rate_.last.raw
+CHECK ok 18-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash fe58850c rows 298 uniform 0 light none blue none
+WAIT ok 19-text vend = [vend NetStream.Play.Stop t=10 after video t=10 dropped=11 fps=67.22689075630252]
+CHECK ok 20-number: vendtime = 10 (wanted 7.5..10.5)
+CHECK ok 21-number: venddropped = 11 (wanted 0..180)
+CHECK ok 22-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash fe58850c rows 298 uniform 0 light none blue none
+CHECK ok 23-plugin: plugin-container 25619: alive (state S, cpu ticks 799 to 807)
+CHECKS 8 FAILS 1
+novacom: unexpected EOF from server

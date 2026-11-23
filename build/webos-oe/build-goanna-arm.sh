@@ -56,7 +56,12 @@ echo "sysroot glib: $(PKG_CONFIG_SYSROOT_DIR=/sysroot pkg-config --modversion gl
 if [ -d /cfg/patches ]; then
   for p in /cfg/patches/*.patch; do
     [ -e "$p" ] || continue; name=$(basename "$p")
-    if patch -p1 -d "$SRC" --forward --dry-run < "$p" >/dev/null 2>&1; then
+    # A patch that comes off cleanly is in the tree: asked FIRST. A forward dry run alone is no test of that: a patch
+    # that only adds lines between two lines of context applies a second time just as well (2026-11-22: 0129's block
+    # stood twice in EventStateManager.cpp after a build on the branch that already holds it).
+    if patch -p1 -d "$SRC" --reverse --dry-run < "$p" >/dev/null 2>&1; then
+      echo "patch already applied/skipped: $name"
+    elif patch -p1 -d "$SRC" --forward --dry-run < "$p" >/dev/null 2>&1; then
       patch -p1 -d "$SRC" --forward < "$p" && echo "applied patch: $name"
     else echo "patch already applied/skipped: $name"; fi
   done

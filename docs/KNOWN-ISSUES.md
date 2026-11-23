@@ -53,6 +53,17 @@ Site-by-site details, with causes and what was tried, are in `docs/MODERN-WEB.md
   with them.
 - **A Flash movie in a card behind another one can go quiet** while the front card plays sound.
   Being looked at.
+- **Some Flash games show fewer frames than in the stock browser.** The player draws as fast here
+  as there (Age of War: 32 frames a second), but one frame in six does not reach the screen, and
+  more while a finger is on the game: 27 a second against the stock browser's 31 left alone, 20
+  against 27 under taps (`docs/rounds/t576-count-2026-11-22`). Of 37 games in the three interfaces
+  (111 minutes of scripted play), 62 hold the stock browser's rate and spacing, 28 fall short and
+  21 are games the device's Flash Player cannot run in any browser. Being worked on.
+- **A Flash video on a page that keeps changing** (a counter beside the clip, a busy chat) drops
+  frames at each change: 17 to 19 of a 24-frame clip's frames a second, against 22 to 23 on a page
+  that stands still (`docs/rounds/t578-lane-2026-11-22`).
+- **The image menu's Copy To Photos and Set Wallpaper do nothing yet**, and the three interfaces
+  offer different entries on an image. Specified (`context/kits/cavekit-image-menu.md`), not built.
 - **Eaglercraft doesn't play yet.** EaglercraftX 1.8.8 gets past its launch, but its start takes
   15-20 minutes: its Java longs run as JavaScript BigInts, which this engine runs about sixty times
   slower than numbers. On the way it can run the tablet out of memory, and then the memory guard

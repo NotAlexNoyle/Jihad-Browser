@@ -1,0 +1,16 @@
+WAIT ok 13-text vmeta = [vmeta codec=7 w=640 h=360 d=20.025]
+WAIT ok 14-text video = [video t=0.627 dropped=0 fps=75.75757575757575]
+CHECK ok 15-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CHECK ok 16-flash-drawn: drawn: region 40,119-440,417: colours 3789 hash 606c84d4 rows 298 uniform 0 light none blue 119-416
+CHECK ok 17-audio: the movie's audio: open running audible
+  the audio watched every second from here
+CHECK ok 19-sound: sound at the output sink: peak 3898 rms 2750 frames 45056 hz 440 env 3896,3897,3896,3897,3897,3898, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+CHECK ok 20-flash-rate: content 40,119-440,417: 10.0 s, flips 233 (23.3/s), changes 177 (17.7/s), reads 236, distinct 173, spacing median 27 p90 99 max 222 ms (wanted 13.4..40/s)
+CHECK ok 21-flash-drawn: drawn: region 40,119-440,417: colours 3802 hash 098c4193 rows 298 uniform 0 light none blue 119-416
+WAIT ok 22-text vend = [vend NetStream.Play.Stop t=20.01 after video t=19.304 dropped=32 fps=67.87330316742081]
+CHECK ok 23-audio-watched: the audio watched: 15 readings over 15 s, all running, the stream the plugin's
+CHECK ok 24-number: vendtime = 19.304 (wanted 17.5..20.5)
+CHECK ok 25-number: venddropped = 32 (wanted 0..288)
+CHECK ok 26-flash-drawn: drawn: region 40,119-440,417: colours 3820 hash 09d16b5c rows 298 uniform 0 light none blue 119-416
+CHECK ok 27-plugin: plugin-container 25075: alive (state S, cpu ticks 1485 to 1496)
+CHECKS 11 FAILS 0

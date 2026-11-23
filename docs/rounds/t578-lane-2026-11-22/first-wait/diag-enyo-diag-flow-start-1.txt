@@ -1,0 +1,38 @@
+CLOCK 0 s: line 8 wait
+CLOCK 0 s: line 9 expect
+CHECK ok 9-flash-rate: 2.0 s, flips 31 (15.5/s), changes 31 (15.5/s)
+CLOCK 3 s: line 10 expect
+CHECK ok 10-flash-rate: 2.0 s, flips 30 (15.0/s), changes 30 (15.0/s)
+CLOCK 5 s: line 11 expect
+CHECK ok 11-flash-rate: 2.0 s, flips 30 (15.0/s), changes 30 (15.0/s)
+CLOCK 8 s: line 12 expect
+CHECK ok 12-flash-rate: 2.0 s, flips 30 (15.0/s), changes 30 (15.0/s)
+CLOCK 10 s: line 13 expect
+CHECK ok 13-flash-rate: 2.0 s, flips 30 (15.0/s), changes 30 (15.0/s)
+CLOCK 13 s: line 14 expect
+CHECK ok 14-flash-rate: 2.0 s, flips 12 (6.0/s), changes 4 (2.0/s)
+CLOCK 16 s: line 15 expect
+CHECK ok 15-flash-rate: 2.0 s, flips 11 (5.5/s), changes 0 (0.0/s)
+CLOCK 19 s: line 16 expect
+CHECK ok 16-flash-rate: 2.0 s, flips 10 (5.0/s), changes 0 (0.0/s)
+CLOCK 21 s: line 17 expect
+CHECK ok 17-flash-rate: 2.0 s, flips 11 (5.5/s), changes 0 (0.0/s)
+CLOCK 24 s: line 18 expect
+LANE opens 4 frames 211 taken 296 drawn 297; shut: 1 the page changed (a composite asked);2 the time is up; not open: 1 a whole frame is owed;1 frames in flight;2 no opaque frame;
+-- the lane's opens, shuts and refusals
+[jihad-bs] plugin lane: not open: no opaque frame (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane: not open: a whole frame is owed (damage 0,0 768x942 valid 0)
+[jihad-bs] plugin lane: not open: no opaque frame (damage 0,0 768x942 valid 0)
+[jihad-bs] plugin lane open: 478x430 at 0,141 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 2 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane: not open: frames in flight (damage 0,0 478x430 valid 1)
+[jihad-bs] plugin lane open: 478x430 at 0,141 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 58 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 478x430 at 0,141 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 151 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 478x430 at 0,141 of a frame 768x1224, window 1350
+-- the player's draws (palm draw) and the frames taken (RecvShow), every window
+10 in 2244ms (4.5 fps);28 in 2008ms (13.9 fps);30 in 2057ms (14.6 fps);30 in 2004ms (15.0 fps);30 in 2013ms (14.9 fps);31 in 2063ms (15.0 fps);31 in 2063ms (15.0 fps);29 in 2050ms (14.1 fps);11 in 2088ms (5.3 fps);11 in 2109ms (5.2 fps);11 in 2040ms (5.4 fps);11 in 2070ms (5.3 fps);11 in 2069ms (5.3 fps);11 in 2093ms (5.3 fps);12 in 2128ms (5.6 fps);
+
+9 in 2102ms (4.3 fps), 1222 us each;29 in 2054ms (14.1 fps), 137 us each;29 in 2002ms (14.5 fps), 206 us each;31 in 2061ms (15.0 fps), 32 us each;30 in 2002ms (15.0 fps), 33 us each;30 in 2001ms (15.0 fps), 66 us each;31 in 2066ms (15.0 fps), 64 us each;29 in 2099ms (13.8 fps), 379 us each;11 in 2039ms (5.4 fps), 90 us each;11 in 2108ms (5.2 fps), 0 us each;11 in 2039ms (5.4 fps), 545 us each;11 in 2072ms (5.3 fps), 181 us each;11 in 2069ms (5.3 fps), 0 us each;11 in 2093ms (5.3 fps), 0 us each;12 in 2128ms (5.6 fps), 83 us each;
+

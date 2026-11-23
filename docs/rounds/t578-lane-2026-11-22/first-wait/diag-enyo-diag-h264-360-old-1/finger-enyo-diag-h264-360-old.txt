@@ -1,0 +1,11 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect m
+CLOCK 2 s: line 11 expect
+CHECK ok 11-flash-rate: content 40,123-440,421: 10.0 s, flips 197 (19.7/s), changes 145 (14.5/s), reads 200, distinct 146, spacing median 36 p90 107 max 276 ms (wanted 0..40/s)
+CLOCK 14 s: line 12 wait
+WAIT ok 12-text vend = [vend NetStream.Play.Stop t=20.01 after video t=19.67 dropped=54 fps=76.92307692307692]
+CLOCK 20 s: line 13 expect
+CHECK ok 13-number: venddropped = 54 (wanted 0..480)
+CLOCK 21 s: line 14 expect
+CHECK ok 14-plugin: plugin-container 10498: alive (state S, cpu ticks 1354 to 1365)
+CHECKS 3 FAILS 0

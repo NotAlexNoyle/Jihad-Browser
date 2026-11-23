@@ -1,0 +1,17 @@
+motherload               ref   0.0 reacted  4/12 changed 12 content  25.8 p90   46 player True  rss  45496 faults  0 (447 s) ev 9/13
+wonderputt incomplete (the device lost?): waiting and playing it again
+wonderputt incomplete (the device lost?): waiting and playing it again
+wonderputt               ref   0.0 reacted  0/12 changed  0 content   0.0 p90    0 player True  rss  53476 faults  0 (709 s) ev 17/24
+Traceback (most recent call last):
+  File "/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/tools/device/finger/flash/game-round.py", line 356, in <module>
+    main()
+    ~~~~^^
+  File "/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/tools/device/finger/flash/game-round.py", line 299, in main
+    text, w, h = body(t, gi, app, top, o.seconds, ref, o.steps, o.winshots)
+                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/tools/device/finger/flash/game-round.py", line 75, in body
+    seq = g.get("seq"); needs_lock = g["input"] != "tap" or bool(seq and any(a[0] != "tap" for a in seq))
+                                     ~^^^^^^^^^
+KeyError: 'input'
+usb-alert: none
+exit 0

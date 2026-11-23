@@ -1,0 +1,12 @@
+WAIT ok 13-rect m
+WAIT ok 14-content m
+CHECK ok 15-flash-rate: content 0,74-478,502: 3.0 s, flips 45 (15.0/s), changes 45 (15.0/s), reads 46, distinct 46, spacing median 67 p90 75 max 101 ms (wanted 5..40/s)
+CHECK ok 16-audio: the movie's audio: open running audible
+CHECK ok 17-flash-drawn: drawn: region 0,74-478,502: colours 2856 hash b25b9b79 rows 428 uniform 96 light 74-501 blue none
+CHECK FAIL 18-flash-rate: content 0,74-478,502: 3.0 s, flips 16 (5.3/s), changes 2 (0.7/s), reads 18, distinct 2, spacing median 189 p90 197 max 246 ms (wanted 5..40/s)
+  frame kept: /media/internal/jihad-finger/18-flash-rate_.last.raw
+WAIT ok 19-still m
+CHECK ok 20-flash-drawn: drawn: region 0,74-478,502: colours 4096 hash 6b8e994c rows 428 uniform 103 light 74-474 blue none
+CHECK ok 21-plugin: plugin-container 11179: alive (state S, cpu ticks 803 to 815)
+CHECKS 6 FAILS 1
+novacom: unexpected EOF from server

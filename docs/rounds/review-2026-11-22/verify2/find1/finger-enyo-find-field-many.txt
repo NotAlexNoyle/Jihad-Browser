@@ -1,0 +1,34 @@
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 133 landed on document y 51)
+  inject findback zebra
+WAIT ok 17-line: [jihad-bs] notify: find-result: {"index":0,"total":870,"more":true,"wrapped":false} (pushed)
+  the log marked
+  inject findback zebra
+WAIT ok 20-line: [jihad-bs] notify: find-result: {"index":0,"total":792,"more":true,"wrapped":false} (pushed)
+  probe under: sel0|end
+CHECK ok 22-probe-has: the probe's answer holds [sel0|end]
+  the log marked
+  inject findback zebra
+WAIT ok 25-line: [jihad-bs] notify: find-result: {"index":0,"total":152,"more":true,"wrapped":false} (pushed)
+CHECK ok 26-visible: field on the screen at 16,835-232,867 (the reach ends at 1024, keyboard 0)
+  probe infield: 2-7
+CHECK ok 28-probe-has: the probe's answer holds [2-7]
+  the log marked
+  inject findback zebra
+WAIT ok 31-line: [jihad-bs] notify: find-result: {"index":0,"total":339,"more":true,"wrapped":false} (pushed)
+  probe before: sel5|
+CHECK FAIL 33-probe-has: the probe's answer [sel5|] lacks [sel0|dark]
+  frame kept: /media/internal/jihad-finger/33-probe-has_.last.raw
+  the log marked
+  inject find zebra
+WAIT ok 36-line: [jihad-bs] notify: find-result: {"index":0,"total":836,"more":true,"wrapped":false} (pushed)
+  probe again: 2-7
+CHECK ok 38-probe-has: the probe's answer holds [2-7]
+  the log marked
+  inject find zebra
+CHECK FAIL 41-wait-line: no line find-result: {'index':0, within the bound
+  frame kept: /media/internal/jihad-finger/41-wait-line_.last.raw
+  probe after: sel5|p1
+CHECK FAIL 43-probe-has: the probe's answer [sel5|p1] lacks [sel0|end]
+  frame kept: /media/internal/jihad-finger/43-probe-has_.last.raw
+CHECKS 7 FAILS 3
+novacom: unexpected EOF from server

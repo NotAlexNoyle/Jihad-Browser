@@ -1,0 +1,42 @@
+{
+ "date": "2026-11-23T03:00:04",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "find-field-many",
+   "kit": "cavekit-find-on-page.md R2, R3, R4",
+   "item": "A match in a text field past the count's thousand (jihad-find.html?field=zebra&many=1100): steps back reach it from under it and go on to the match before it, steps forward come back through it, its selection dropped behind",
+   "section": "Find on page",
+   "verdict": "fail",
+   "checks": [
+    "calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 133 landed on document y 51)",
+    "WAIT ok 17-line: [jihad-bs] notify: find-result: {\"index\":0,\"total\":870,\"more\":true,\"wrapped\":false} (pushed)",
+    "WAIT ok 20-line: [jihad-bs] notify: find-result: {\"index\":0,\"total\":792,\"more\":true,\"wrapped\":false} (pushed)",
+    "CHECK ok 22-probe-has: the probe's answer holds [sel0|end]",
+    "WAIT ok 25-line: [jihad-bs] notify: find-result: {\"index\":0,\"total\":152,\"more\":true,\"wrapped\":false} (pushed)",
+    "CHECK ok 26-visible: field on the screen at 16,835-232,867 (the reach ends at 1024, keyboard 0)",
+    "CHECK ok 28-probe-has: the probe's answer holds [2-7]",
+    "WAIT ok 31-line: [jihad-bs] notify: find-result: {\"index\":0,\"total\":339,\"more\":true,\"wrapped\":false} (pushed)",
+    "CHECK FAIL 33-probe-has: the probe's answer [sel5|] lacks [sel0|dark]",
+    "WAIT ok 36-line: [jihad-bs] notify: find-result: {\"index\":0,\"total\":836,\"more\":true,\"wrapped\":false} (pushed)",
+    "CHECK ok 38-probe-has: the probe's answer holds [2-7]",
+    "CHECK FAIL 41-wait-line: no line find-result: {'index':0, within the bound",
+    "CHECK FAIL 43-probe-has: the probe's answer [sel5|p1] lacks [sel0|end]"
+   ],
+   "kept": [
+    "kept/enyo-find-field-many-33-probe-has_.jpg",
+    "kept/enyo-find-field-many-41-wait-line_.jpg",
+    "kept/enyo-find-field-many-43-probe-has_.jpg"
+   ],
+   "seconds": 90,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-find.html?field=zebra&many=1100&v=1: connected at +3 s, load done at +8 s, 5 content frames at +8 s; the GPU path, frames off the main thread (the express ",
+   "restore": "enyo: (109239/684400469) jihad (start) running, process 18575; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (109239/810188914) jihad (start) running, process 18575\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (109253/4134096) jihad-mochi (start) running, process 13492\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (109263/610801799) jihad-mojo (start) running, process 14424\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 48% of /tmp used",
+ "seconds": 127
+}

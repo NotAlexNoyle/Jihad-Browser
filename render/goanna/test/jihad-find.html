@@ -39,6 +39,20 @@
   // ?field=two: the word twice in the text field (a step inside a field, both ways). ?email=1: an email field with the
   // word after it (a script reads no selection from one; the finder searches it all the same)
   if (/[?&]field=two/.test(location.search)) document.getElementById("field").value = "a zebra here and a zebra there";
+  // ?many=N: the word N times more in one small paragraph under the shouted one (a count that stops at its thousand
+  // before it comes to the field)
+  var mm = /[?&]many=(\d+)/.exec(location.search);
+  if (mm) {
+    var pm = document.createElement("p"); pm.id = "many"; pm.style.cssText = "font-size:5px;line-height:5px;word-spacing:1px";
+    pm.textContent = new Array(parseInt(mm[1], 10) + 1).join("zebra ");
+    document.body.insertBefore(pm, document.getElementById("dark"));
+  }
+  // ?second=1: a second text field with the word, after the first (two fields that each hold a selection that is a
+  // match: the count's pick among them)
+  if (/[?&]second=1/.test(location.search)) {
+    var f2 = document.createElement("input"); f2.type = "text"; f2.id = "field2"; f2.value = "zebra two";
+    var p2 = document.createElement("p"); p2.appendChild(f2); document.body.insertBefore(p2, document.getElementById("end"));
+  }
   if (/[?&]email=1/.test(location.search)) {
     var em = document.createElement("input"); em.type = "email"; em.id = "email"; em.value = "zebra@example.org";
     var pe = document.createElement("p"); pe.appendChild(em); document.body.insertBefore(pe, document.getElementById("end"));

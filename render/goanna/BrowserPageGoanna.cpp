@@ -4998,7 +4998,10 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
       mSink.msgLoadStarted();
     }
   }
-  if (drainOnly) mPage->PumpReady(msBudget); else mPage->PumpFor(msBudget);
+  // JIHAD_PUMP_EACH_PLUGIN_FRAME=0: the pump as it was (it took the player's next frame over an unpainted one), for a
+  // measurement
+  static const bool sEachFrame = !(getenv("JIHAD_PUMP_EACH_PLUGIN_FRAME") && atoi(getenv("JIHAD_PUMP_EACH_PLUGIN_FRAME")) == 0);
+  if (drainOnly) mPage->PumpReady(msBudget, sEachFrame && mLane.on); else mPage->PumpFor(msBudget);
   // Engine-driven repaint (UXP patch 0012): PumpFor just ran layout/JS/imagelib work; if any of it
   // invalidated content (incremental page render, SPA/JS DOM update, async image decode, animation),
   // repaint. This is the frame-delivery loop the stock QtWebKit server got from Qt paint events —
@@ -6838,7 +6841,30 @@ void BrowserPageGoanna::pluginLaneClose(const char* why) {
   mLane.byBeat = false;   // the beat's own close says so after this
   gJihadLanesOpen--;
   mLane.lastNo = why;
-  mLane.retryMs = jihadNowMs() + 500;
+  // How soon the lane may open again. It was half a second whatever shut it, and on a page that changes four times a
+  // second beside a video the lane was then shut more than it was open: half the video's frames went the compositor's
+  // way, which holds the player at two frames in flight (T-578, docs/rounds/t578-lane-2026-11-22: H.264 at 360 rows
+  // dropped 44 to 56 frames of 480 on such a page and 0 to 5 on a still one). After a change of the page's the lane
+  // now waits only for the one frame of the normal path that shows it, as after its own beat, when it had lasted;
+  // while each lane is shut again as soon as it opens (an animation beside the movie) the wait doubles, back up to
+  // the half second. "Lasted" is counted from the end of the tenth of a second in which a lane cannot be shut for a
+  // composite (the review of 2026-11-22: counted from its opening, a page changing every 100 to 150 ms never reached
+  // the half second). Damage of the widget's outside the plugin is a change of the page's like the other three.
+  // JIHAD_PLUGIN_LANE_RETRY_MS: a fixed wait, for a measurement.
+  static const int64_t sRetryMs = getenv("JIHAD_PLUGIN_LANE_RETRY_MS") ? atol(getenv("JIHAD_PLUGIN_LANE_RETRY_MS")) : -1;
+  const int64_t now = jihadNowMs();
+  const bool changed = !strncmp(why, "the page changed", 16) || !strcmp(why, "damage outside the plugin");
+  int64_t gap = 500;
+  if (sRetryMs >= 0) gap = sRetryMs;
+  else if (changed)
+    gap = now - mLane.openMs >= 250 ? 0 : std::min<int64_t>(500, std::max<int64_t>(60, mLane.retryGapMs * 2));
+  // The lane that opens after this one is looked at again soon (its beat, below): a second change that follows the
+  // first inside that lane's blind tenth of a second would stay off the card for the whole beat otherwise, and a
+  // change of the page's is seldom alone (a transition's last frames, two updates in a row). The old half second
+  // kept the blind time away from the change; a fixed wait is that old behaviour and needs no look.
+  mLane.afterChange = changed && sRetryMs < 0;
+  if (strcmp(why, "the time is up")) mLane.retryGapMs = gap;   // the beat's own close is no reading of how long a lane lasts
+  mLane.retryMs = now + gap;
   if (mPage) mPage->PluginLaneSet(0, mLane.lastRows, mLane.lastStride);
   mLane.lastRows = nullptr;
   pubDirtyAll();
@@ -6848,6 +6874,24 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   static const bool sOff = getenv("JIHAD_PLUGIN_LANE") && atoi(getenv("JIHAD_PLUGIN_LANE")) == 0;
   static const int64_t sBeatMs = getenv("JIHAD_PLUGIN_LANE_BEAT_MS") ? atol(getenv("JIHAD_PLUGIN_LANE_BEAT_MS")) : 5000;
   mLane.drain = false;
+  // A measurement's switch (T-576, 2026-11-22): the player's frames as the daemon has them, every so many ms on the
+  // kernel's own clock (/proc/uptime's), so a round can count them over any stretch it timed: taken from the player,
+  // carried by the lane, and every publish to the card (the lane's frames among them).
+  // "plugin count: <ms> <taken> <lane> <published> <lost held> <lost late> <put off>": the player's frames that no
+  // lane frame carried (the taken count went on by more than one between two carried), with a paint put off for a
+  // buffer the card still held in between (the card's hold) and without one (this thread came late); and those
+  // put-off paints themselves.
+  static const int64_t sCountMs = getenv("JIHAD_PLUGIN_COUNT_MS") ? atol(getenv("JIHAD_PLUGIN_COUNT_MS")) : 0;
+  if (sCountMs > 0) {
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+    const int64_t up = (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+    if (up - mLane.countMs >= sCountMs) {
+      mLane.countMs = up;
+      fprintf(stderr, "[jihad-bs] plugin count: %lld %u %llu %u %llu %llu %llu\n", (long long)up, mPage->PluginFrameSeq(),
+              (unsigned long long)mLane.framesAll, mPubSeq, (unsigned long long)mLane.skipDefer,
+              (unsigned long long)mLane.skipLate, (unsigned long long)mLane.deferAll);
+    }
+  }
   if (sOff || !mPage->GpuPath() || mEmittedFlashRects.empty()) {
     if (mLane.on) pluginLaneClose("no plugin");
     return false;
@@ -6924,7 +6968,7 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   if (slot < 0) return false;
   if (!mLane.on) {
     if (now < mLane.retryMs) return false;
-    mLane.retryMs = now + 500;
+    mLane.retryMs = now + std::max<int64_t>(120, mLane.retryGapMs);   // an attempt that does not open: not at every frame
     const int L = mGpuLatestSlot;
     if (L < 0 || L == slot || !mGpuSlotValid[L] || !mShmBuf[L] || mGpuSlotZoom[L] != 1.0 || mGpuSlotW[L] != w ||
         mAdapterScrollX != mGpuSlotX[L] || mAdapterScrollY - mGpuSlotY[L] != mGpuViewRow) {
@@ -6941,6 +6985,8 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     int px = 0, py = 0, pw = 0, ph = 0;
     const int proof = mPage->CompositorAnimating() ? -4 : mPage->PluginLaneProof(&px, &py, &pw, &ph);
     if (proof != 1) {
+      // an animation beside the movie says no at every attempt: twice a second as before, whatever the wait after a close is
+      mLane.retryMs = now + 500;
       fprintf(stderr, "[jihad-bs] plugin lane: not open: the proof says %d\n", proof);
       return false;
     }
@@ -6990,11 +7036,22 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
           hsh = (hsh ^ px[x]) * 1099511628211ULL;
         }
       }
+      // A lane that opens straight after a change of the page's has a short beat, the look: one whole frame most of
+      // a second on, which shows whatever followed the change in this lane's blind time. A look that finds the
+      // page other than this base is a change too and is followed by another; one that finds it the same goes back
+      // to the first value. The look is later than a busy page's next change, which shuts the lane and shows all
+      // there is by itself: at a third of a second it came just before each change of a page that changes three
+      // times a second and cost a video there a fifth of its frames (docs/rounds/review-2026-11-22: 15.6 and 17.5
+      // shown a second where the lane without a look had 19.1 and 19.3).
+      // JIHAD_PLUGIN_LANE_LOOK_MS: that time; 0 for none.
+      static const int64_t sLookMs = getenv("JIHAD_PLUGIN_LANE_LOOK_MS") ? atol(getenv("JIHAD_PLUGIN_LANE_LOOK_MS")) : 800;
       const bool same = P.byBeat && hsh == P.baseHash && !memcmp(geom, P.hashGeom, sizeof(geom));
+      const bool look = sLookMs > 0 && (P.afterChange || (P.byBeat && P.look && !same));
       const int64_t was = P.beatMs;
-      P.beatMs = (same && P.beatMs > 0) ? std::min<int64_t>(P.beatMs * 2, std::max<int64_t>(sBeatCapMs, sBeatMs)) : sBeatMs;
-      P.baseHash = hsh; memcpy(P.hashGeom, geom, sizeof(geom)); P.byBeat = false;
-      if (P.beatMs != was) fprintf(stderr, "[jihad-bs] plugin lane: the next whole frame in %lld ms (%s)\n", (long long)P.beatMs, same ? "the page stood still" : "the first value");
+      if (look) P.beatMs = std::min<int64_t>(sLookMs, sBeatMs);
+      else P.beatMs = (same && !P.look && P.beatMs > 0) ? std::min<int64_t>(P.beatMs * 2, std::max<int64_t>(sBeatCapMs, sBeatMs)) : sBeatMs;
+      P.baseHash = hsh; memcpy(P.hashGeom, geom, sizeof(geom)); P.byBeat = false; P.look = look; P.afterChange = false;
+      if (P.beatMs != was) fprintf(stderr, "[jihad-bs] plugin lane: the next whole frame in %lld ms (%s)\n", (long long)P.beatMs, look ? "a look after a change of the page's" : same ? "the page stood still" : "the first value");
     }
     fprintf(stderr, "[jihad-bs] plugin lane open: %dx%d at %d,%d of a frame %dx%d, window %d\n", fw, fh, r.l - P.x, r.t - P.y, w, P.rows, P.win);
   }
@@ -7003,6 +7060,9 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     mNeedsPaint = false;   // nothing new to show
     return true;
   }
+  if (mLane.frames > 0 && frameSeq - mLane.frameSeq > 1)
+    (mLane.deferAll != mLane.deferMark ? mLane.skipDefer : mLane.skipLate) += frameSeq - mLane.frameSeq - 1;
+  mLane.deferMark = mLane.deferAll;
   mLane.frameSeq = frameSeq;
   const size_t stride = (size_t)w * 4;
   if (segSize < hdr + ((size_t)mLane.win + mLane.rows) * stride) { pluginLaneClose("the segment"); return false; }
@@ -7043,6 +7103,7 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   }
   mLane.pubSeq = mPubSeq;
   mLane.frames++;
+  mLane.framesAll++;
   jihadTimelineFirstPainted();
   // Tools count these lines to know a page has frames; one per frame is a write per frame
   if (mLane.frames <= 30 || (mLane.frames % 32) == 0) {
@@ -7085,7 +7146,7 @@ void BrowserPageGoanna::paintToSharedBuffer() {
       // for it shrinks the torn-geometry window to near-nothing. The real fix is a frame
       // sequence number in the header + an adapter-side re-read guard — that needs an
       // adapter rebuild, queued for the next adapter change.
-      if (jihadNowMs() - mPaintMs[gs] < 2000) { gJihadPaintDeferInFlight++; if (!mGpuJobs.empty()) mGpuTrace[3]++; return; }  // adapter may still hold it
+      if (jihadNowMs() - mPaintMs[gs] < 2000) { gJihadPaintDeferInFlight++; mLane.deferAll++; if (!mGpuJobs.empty()) mGpuTrace[3]++; return; }  // adapter may still hold it
       mInFlight[gs] = false;                            // stale: assume the return was lost, reclaim
     }
   }

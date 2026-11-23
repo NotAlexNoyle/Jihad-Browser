@@ -21,7 +21,7 @@ s = re.sub(r'"id"\s*:\s*"[^"]*"', '"id": "%s"' % i, s, count=1); s = re.sub(r'"t
 open(p, "w").write(s)
 PY
   palm-package -o "$T" "$A" 2>&1 | tail -1 | cut -c1-120
-  palm-install "$T"/${ID}_*.ipk 2>&1 | tail -1 | cut -c1-120
+  palm-install "$T"/${ID}_*.ipk 2>&1 | tail -1 | sed "s/ {[0-9a-f]*.*$/ {the device}/" | cut -c1-120
 else
-  palm-install -r "$ID" 2>&1 | tail -1 | cut -c1-120
+  palm-install -r "$ID" 2>&1 | tail -1 | sed "s/ {[0-9a-f]*.*$/ {the device}/" | cut -c1-120
 fi

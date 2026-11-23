@@ -1,0 +1,59 @@
+# cavekit-find-on-page.md R2-R4 (the review 2026-11-22, F-008): another word while the match stands in a text field.
+# jihad-find.html?field=two has "zebra" eight times, the fifth and sixth in the text field. A letter taken back
+# ("zebr") and put again keeps the match where it stands, at both of the field's matches; a letter too many
+# ("zebrax") finds nothing, and the word with that letter taken back is found where it was, not after the field.
+id: find-field-word
+section: Find on page
+item: Another word while the match stands in a text field (jihad-find.html?field=two): a letter taken back and put again keeps the match at its place, at both of the field's matches, and after a letter too many the word is found where it was
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-find.html?field=two&v=1
+kit: cavekit-find-on-page.md R2, R3, R4
+prefs: jihad.compat.trace=true
+calibrate top
+inject find zebra
+wait line 'find-result: {"index":1,"total":8' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":2,"total":8' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":3,"total":8' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":4,"total":8' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":5,"total":8' 8
+mark
+probe first 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 2-7
+inject find zebr
+wait line 'find-result: {"index":5,"total":8' 8
+probe shorter 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 2-6
+mark
+inject find zebra
+wait line 'find-result: {"index":5,"total":8' 8
+probe grown 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 2-7
+mark
+inject find zebra
+wait line 'find-result: {"index":6,"total":8' 8
+probe second 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 19-24
+mark
+inject find zebr
+wait line 'find-result: {"index":6,"total":8' 8
+probe second-shorter 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 19-23
+mark
+inject find zebra
+wait line 'find-result: {"index":6,"total":8' 8
+mark
+inject find zebrax
+wait line 'find-result: {"index":0,"total":0' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":6,"total":8' 8
+probe back 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 19-24

@@ -1,0 +1,14 @@
+# diagnosis (T-578): the h264-360 clip on the instrumented page, its report lines applied as they come (loud) or only at
+# the clip's end (quiet): the dropped frames and the screen's rate with and without the page changing beside the movie
+id: diag-h264-360-nolook
+section: Flash
+item: diagnosis: the page loud, no look after a change
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-360.flv
+env: JIHAD_PLUGIN_LANE_LOOK_MS=0
+kit: cavekit-flash.md R8
+wait rect m 40
+expect flash-rate m 10 0 40
+wait text vend "Play.Stop" 45
+expect number venddropped 0 480
+expect plugin 3 alive

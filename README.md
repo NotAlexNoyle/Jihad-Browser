@@ -7,7 +7,11 @@
 <p align="center"><b>UXP inside, webOS alive, inshallah!</b></p>
 
 <p align="center">
-  <img src="docs/screenshots/toolbars.webp" alt="The toolbars of the three interfaces on the same page, top to bottom: Jihad Mojo, Jihad Enyo, Jihad Mochi" width="760">
+  <img src="docs/screenshots/toolbars.webp" alt="The toolbars of the three interfaces on riverstonerelay.org, top to bottom: Jihad Mojo, Jihad Enyo, Jihad Mochi" width="760">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/toolbars-themed.webp" alt="The same three toolbars wearing Personas: Jihad Mojo in Bubble Lagoon, Jihad Enyo in Meadow Morning, Jihad Mochi in Aurora Silk" width="760">
 </p>
 
 ---
@@ -32,21 +36,21 @@ and touches nothing else.
 <!-- progress:start -->
 ## Status
 
-**`██████████████████░░` 90 % done** (everything but tabs, which are on hold).
+**`████████████████░░░░` 83 % done** (everything but tabs, which are on hold).
 
 | Area | Progress | What it covers |
 |---|---|---|
 | Engine and page drawing | `██████████████████░░` 94 % | Goanna inside the webOS card, frames to the card, the card's messages |
 | Drawing on the GPU | `██████████████████░░` 90 % | the Adreno 220 composes the page; WebGL; pan and zoom speed |
 | The modern web | `█████████████████░░░` 87 % | today's sites: TLS, missing features filled in, video |
-| Speed and memory | `███████████████░░░░░` 78 % | the engine tuned for the TouchPad; no page can starve the device; YouTube made light |
-| The three interfaces | `███████████████████░` 96 % | Enyo, Mochi and Mojo |
+| Speed and memory | `██████████░░░░░░░░░░` 51 % | the engine tuned for the TouchPad; no page can starve the device; YouTube made light |
+| The three interfaces | `███████████████░░░░░` 79 % | Enyo, Mochi and Mojo |
 | Touch and keyboard | `████████████████████` 100 % | taps, gestures, the on-screen keyboard |
 | Settings and services | `███████████████████░` 96 % | the settings panes, downloads, history, printing |
 | Add-ons and Personas | `███████████████████░` 96 % | XPI add-ons, plugins, Personas, the add-on site |
 | Flash, finished | `██████████░░░░░░░░░░` 54 % | the device's own Flash Player proven on real games, apps and videos in every shell |
 | Eaglercraft | `██░░░░░░░░░░░░░░░░░░` 14 % | Minecraft's web port: loads, plays by touch, keeps a world, joins a server |
-| Privacy and security | `███████████████████░` 97 % | the ad and tracker blocker, proxies, certificates, saved logins and site data |
+| Privacy and security | `██████████████░░░░░░` 72 % | the ad and tracker blocker, proxies, certificates, saved logins and site data |
 | Building and updating | `███████████████████░` 95 % | one repository builds every package; engine updates; the SDK; licences |
 | Tabs | `░░░░░░░░░░░░░░░░░░░░` held | groundwork only, held by the owner's decision |
 
@@ -67,6 +71,10 @@ The device's Flash Player 10.3 runs on today's pages, in its own process: animat
 and keys. The first tap engages a movie, so drags and holds go to the game and not the page; a
 double tap brings up the on-screen keyboard, arrow pad included, so keyboard games play with no
 keyboard attached.
+
+Thirty-seven games are played by script in every interface and measured against the stock browser
+on the same tablet; Flash video (H.264, Sorenson Spark and VP6) plays to its end, with pause and
+seek.
 
 ### Three interfaces, one engine
 
@@ -90,14 +98,35 @@ all three; each keeps its own profile, add-ons, Personas, history and bookmarks.
   OpenSSL. TLS 1.3 on a stock 3.0.5 device.
 - **Ads and trackers blocked** from EasyList and EasyPrivacy, built in, refreshed every four days.
 - **Saved logins and site data**: passwords saved and filled, behind an optional master password, in
-  `about:logins`; each site's cookies, storage and form history in `about:data`.
+  `about:logins`; each site's cookies, storage and form history in `about:data`; what you typed in
+  a field before is offered under it as you type.
 - **Find on Page** in every interface: found as you type, "3 of 12", Next and Previous going round,
-  and Ctrl+F on a Bluetooth keyboard.
+  matches inside text fields and frames, and Ctrl+F on a Bluetooth keyboard.
 - **Bot checks**: a site that turns Firefox 52 away is retried once as a current Firefox and
   remembered.
 - **A memory guard**: a page that pushes the 1 GB tablet into swapping is stopped, with a notice
   and a link back, before the tablet stops answering.
 - **GPU drawing** on the Adreno 220, WebGL 1, printing to IPP and AirPrint printers.
+
+---
+
+## In the works
+
+In the order they are being done; the requirements are in `context/kits/`, the day's state in
+`docs/PICKUP.md`.
+
+- **Flash games at the stock browser's frame rate.** The player keeps pace; frames are lost on the
+  way to the screen, most under a finger. 62 of 111 scripted minutes hold the stock browser's bar.
+- **Flash, the rest**: video on busy pages, sound across cards, twenty open-and-close cycles, a
+  movie under pan, pinch and rotation.
+- **Eaglercraft** (Minecraft's web port): starts, not yet playable.
+- **The offer to save a password beside the padlock**, after the login went through, as desktop
+  browsers do it, with a site's other accounts listed under the username field.
+- **YouTube acceleration**: H.264 video through the TouchPad's hardware decoder, 480p without
+  dropped frames, and lighter YouTube pages.
+- **One image menu in every interface**: Copy Image, Copy Image Address, Copy To Photos and Set
+  Wallpaper, by calls webOS 3.0.5, webOS CE and LuneOS all have.
+- **Tabs** are on hold.
 
 ---
 
@@ -136,6 +165,9 @@ The short list; the rest, with causes, is in `docs/KNOWN-ISSUES.md` and `docs/MO
 - YouTube plays at 144p to 360p, decoded in software, and is heavy.
 - Flash movies made for Flash Player 11 and later may show nothing (Run 3, Learn to Fly 3); the
   stock browser does the same. Flash Player itself is the device's and is not distributed.
+- Some Flash games show fewer frames than in the stock browser, most while a finger is on the
+  game (Age of War: 20 a second against 27 under taps).
+- Eaglercraft starts but does not play yet.
 - The TLS fix covers Jihad only, not the stock browser or Mail.
 
 ## Thanks

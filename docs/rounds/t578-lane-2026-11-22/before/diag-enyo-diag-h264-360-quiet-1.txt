@@ -1,0 +1,36 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-rect m
+CLOCK 1 s: line 10 expect
+CHECK ok 10-flash-rate: 10.0 s, flips 408 (40.8/s), changes 230 (23.0/s)
+CLOCK 13 s: line 11 wait
+WAIT ok 11-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=5 fps=53.763440860215056]
+CLOCK 18 s: line 12 expect
+CHECK ok 12-number: venddropped = 5 (wanted 0..480)
+CLOCK 19 s: line 13 expect
+CHECK ok 13-plugin: plugin-container 29617: alive (state S, cpu ticks 1691 to 1701)
+CHECKS 3 FAILS 0
+LANE opens 6 frames 817 taken 1033 drawn 1033; shut: 2 the page changed (a composite asked);3 the time is up; not open: 1 damage outside the plugin;4 frames in flight;1 no opaque frame;1 the card is moving;
+-- the lane's opens, shuts and refusals
+[jihad-bs] plugin lane: not open: no opaque frame (damage -32,-32 832x1006 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 127 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 199 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 435 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 53 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane: not open: frames in flight (damage 40,40 400x300 valid 0)
+[jihad-bs] plugin lane: not open: the card is moving (damage 40,40 400x300 valid 0)
+[jihad-bs] plugin lane: not open: frames in flight (damage 40,40 400x300 valid 0)
+[jihad-bs] plugin lane: not open: damage outside the plugin (damage 0,0 768x942 valid 1)
+[jihad-bs] plugin lane: not open: frames in flight (damage 0,0 768x942 valid 0)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 3 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane: not open: frames in flight (damage 40,40 400x300 valid 1)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+-- the player's draws (palm draw) and the frames taken (RecvShow), every window
+13 in 2015ms (6.5 fps);100 in 2012ms (49.7 fps);90 in 2008ms (44.8 fps);87 in 2007ms (43.3 fps);103 in 2006ms (51.3 fps);101 in 2012ms (50.2 fps);112 in 2002ms (55.9 fps);107 in 2003ms (53.4 fps);111 in 2011ms (55.2 fps);102 in 2019ms (50.5 fps);74 in 2140ms (34.6 fps);10 in 2071ms (4.8 fps);11 in 2019ms (5.4 fps);12 in 2134ms (5.6 fps);
+
+17 in 2043ms (8.3 fps), 411 us each;106 in 2004ms (52.9 fps), 698 us each;86 in 2028ms (42.4 fps), 1000 us each;92 in 2011ms (45.7 fps), 684 us each;101 in 2002ms (50.4 fps), 168 us each;102 in 2010ms (50.7 fps), 362 us each;113 in 2017ms (56.0 fps), 176 us each;110 in 2014ms (54.6 fps), 436 us each;108 in 2007ms (53.8 fps), 555 us each;101 in 2085ms (48.4 fps), 920 us each;64 in 2037ms (31.4 fps), 437 us each;10 in 2035ms (4.9 fps), 1200 us each;11 in 2033ms (5.4 fps), 0 us each;12 in 2639ms (4.5 fps), 0 us each;
+

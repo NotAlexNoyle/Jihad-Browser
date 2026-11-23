@@ -1,0 +1,43 @@
+# cavekit-find-on-page.md R2-R5 (the review 2026-11-22): a match in a text field the count never comes to.
+# jihad-find.html?field=zebra&many=1100 has "zebra" 1107 times: three in the page, 1100 in one small paragraph, one on
+# the dark band, one in the text field, one under it and one in a frame. The count stops at its thousand (or its
+# time) inside the small paragraph, so every match from the dark band on answers index 0; the field's match must
+# still be known, for the next step goes on from it: back from the frame's match to the one under the field, into
+# the field, and on to the dark band (not round to the frame again, as a step from an unknown field went); then
+# forward into the field and out to the one under it, the field's selection dropped behind each step.
+id: find-field-many
+section: Find on page
+item: A match in a text field past the count's thousand (jihad-find.html?field=zebra&many=1100): steps back reach it from under it and go on to the match before it, steps forward come back through it, its selection dropped behind
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-find.html?field=zebra&many=1100&v=1
+kit: cavekit-find-on-page.md R2, R3, R4
+prefs: jihad.compat.trace=true
+calibrate top
+inject findback zebra
+wait line 'find-result: {"index":0,' 8
+mark
+inject findback zebra
+wait line 'find-result: {"index":0,' 8
+probe under 'var f = document.getElementById("field"); "sel" + (f.selectionEnd - f.selectionStart) + "|" + getSelection().anchorNode.parentNode.id'
+expect probe-has sel0|end
+mark
+inject findback zebra
+wait line 'find-result: {"index":0,' 8
+expect visible field
+probe infield 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 2-7
+mark
+inject findback zebra
+wait line 'find-result: {"index":0,' 8
+probe before 'var f = document.getElementById("field"); "sel" + (f.selectionEnd - f.selectionStart) + "|" + getSelection().anchorNode.parentNode.parentNode.id'
+expect probe-has sel0|dark
+mark
+inject find zebra
+wait line 'find-result: {"index":0,' 8
+probe again 'var f = document.getElementById("field"); f.selectionStart + "-" + f.selectionEnd'
+expect probe-has 2-7
+mark
+inject find zebra
+wait line 'find-result: {"index":0,' 8
+probe after 'var f = document.getElementById("field"); "sel" + (f.selectionEnd - f.selectionStart) + "|" + getSelection().anchorNode.parentNode.id'
+expect probe-has sel0|end

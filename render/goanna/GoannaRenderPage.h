@@ -273,7 +273,7 @@ public:
 
   // Drain what the engine already has ready, then return. Same work as PumpFor, opposite
   // contract about time: it never sleeps and stops as soon as the queue is empty.
-  void PumpReady(int msBudget);
+  void PumpReady(int msBudget, bool stopAtPluginFrame = false);
 
   // Monotonic count of plugin frames delivered into this process. The embedder compares it
   // against the value it saw at its last publish to tell a NEW plugin frame from a repeat,
@@ -689,7 +689,7 @@ private:
 // anything on a timer) waited for the first card to connect (device 2026-10-06: 41 s).
 // Returns how many events it ran: the idle tick uses that to tell "the engine has work in
 // flight" (a chain hopping through worker-thread replies) from "nothing at all".
-int PumpReadyMainThread(int msBudget);
+int PumpReadyMainThread(int msBudget, bool stopAtPluginFrame = false);
 
 } // namespace jihad
 

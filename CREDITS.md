@@ -37,6 +37,11 @@ apart from being cut and scaled into the gallery's rows:
 | Space Fantasy | fx5800p | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/space-fantasy/) |
 | Linen Light | DVemer | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/linen-light/) |
 
+`docs/screenshots/toolbars-themed.webp` (2026-11-23, composed by `docs/screenshots/toolbars.py` from device
+captures) shows three Personas of the project's own on the three interfaces' toolbars: **Bubble Lagoon** (Jihad
+Mojo), **Meadow Morning** (Jihad Enyo) and **Aurora Silk** (Jihad Mochi), all drawn by `make-personas.py`, MPL-2.0.
+The page in it and in `toolbars.webp` is https://riverstonerelay.org/, the project owner's own site.
+
 ## The filter lists
 
 The content blocker uses **EasyList** and **EasyPrivacy**, by The EasyList authors

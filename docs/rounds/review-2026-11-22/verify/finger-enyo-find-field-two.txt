@@ -1,0 +1,55 @@
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 133 landed on document y 51)
+  inject find zebra
+WAIT ok 17-line: [jihad-bs] notify: find-result: {"index":1,"total":9,"more":false,"wrapped":false} (pushed)
+  inject find zebra
+WAIT ok 19-line: [jihad-bs] notify: find-result: {"index":2,"total":9,"more":false,"wrapped":false} (pushed)
+  inject find zebra
+WAIT ok 21-line: [jihad-bs] notify: find-result: {"index":3,"total":9,"more":false,"wrapped":false} (pushed)
+  inject find zebra
+WAIT ok 23-line: [jihad-bs] notify: find-result: {"index":4,"total":9,"more":false,"wrapped":false} (pushed)
+  inject find zebra
+WAIT ok 25-line: [jihad-bs] notify: find-result: {"index":5,"total":9,"more":false,"wrapped":false} (pushed)
+CHECK ok 26-visible: field on the screen at 16,789-232,821 (the reach ends at 1024, keyboard 0)
+  probe first: 2-7
+CHECK ok 28-probe-has: the probe's answer holds [2-7]
+  inject find zebra
+WAIT ok 30-line: [jihad-bs] notify: find-result: {"index":6,"total":9,"more":false,"wrapped":false} (pushed)
+CHECK ok 31-visible: field on the screen at 16,789-232,821 (the reach ends at 1024, keyboard 0)
+  probe second: 19-24
+CHECK ok 33-probe-has: the probe's answer holds [19-24]
+  frame kept: /media/internal/jihad-finger/second-in-field_.last.raw
+  inject find zebra
+WAIT ok 36-line: [jihad-bs] notify: find-result: {"index":7,"total":9,"more":false,"wrapped":false} (pushed)
+CHECK ok 37-visible: email on the screen at 16,845-215,868 (the reach ends at 1024, keyboard 0)
+  probe left: sel0
+CHECK ok 39-probe-has: the probe's answer holds [sel0]
+  inject find zebra
+WAIT ok 41-line: [jihad-bs] notify: find-result: {"index":8,"total":9,"more":false,"wrapped":false} (pushed)
+  inject find zebra
+WAIT ok 43-line: [jihad-bs] notify: find-result: {"index":9,"total":9,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 46-line: [jihad-bs] notify: find-result: {"index":1,"total":9,"more":false,"wrapped":true} (pushed)
+  the log marked
+  inject findback zebra
+WAIT ok 49-line: [jihad-bs] notify: find-result: {"index":9,"total":9,"more":false,"wrapped":true} (pushed)
+  the log marked
+  inject findback zebra
+WAIT ok 52-line: [jihad-bs] notify: find-result: {"index":8,"total":9,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject findback zebra
+WAIT ok 55-line: [jihad-bs] notify: find-result: {"index":7,"total":9,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject findback zebra
+WAIT ok 58-line: [jihad-bs] notify: find-result: {"index":6,"total":9,"more":false,"wrapped":false} (pushed)
+  probe back: 19-24
+CHECK ok 60-probe-has: the probe's answer holds [19-24]
+  the log marked
+  inject findback zebra
+WAIT ok 63-line: [jihad-bs] notify: find-result: {"index":5,"total":9,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject findback zebra
+WAIT ok 66-line: [jihad-bs] notify: find-result: {"index":4,"total":9,"more":false,"wrapped":false} (pushed)
+  probe gone: sel0|zebra
+CHECK ok 68-probe-has: the probe's answer holds [sel0|zebra]
+CHECKS 8 FAILS 0

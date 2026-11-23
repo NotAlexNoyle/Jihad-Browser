@@ -1,0 +1,93 @@
+diff --git a/dom/plugins/ipc/PluginInstanceChild.cpp b/dom/plugins/ipc/PluginInstanceChild.cpp
+index eaf4e3edd4..744daa680b 100644
+--- a/dom/plugins/ipc/PluginInstanceChild.cpp
++++ b/dom/plugins/ipc/PluginInstanceChild.cpp
+@@ -4180,6 +4180,51 @@ JihadPumpGlib(int aMaxIterations)
+     return n;
+ }
+ 
++// WHEN THE PLAYER'S LOOP NEXT HAS WORK (Jihad, cavekit-flash.md R6, T-576, 2026-11-22).
++//
++// The milliseconds until the loop's next timer is due, as glib itself reckons them: 0 when a source is ready now,
++// -1 when the loop has no timer at all or cannot be asked. This is what a real glib main loop would sleep for, and
++// the stock browser's player runs in one. A descriptor that becomes readable is not in the answer (nothing is polled
++// here): the caller still looks in at its own short interval.
++static int
++JihadGlibTimeoutMs()
++{
++    typedef void* (*DefaultFn)(void);
++    typedef int (*AcquireFn)(void*);
++    typedef void (*ReleaseFn)(void*);
++    typedef int (*PrepareFn)(void*, int*);
++    typedef int (*QueryFn)(void*, int, int*, void*, int);
++    static bool sTried = false;
++    static DefaultFn sDefault = nullptr;
++    static AcquireFn sAcquire = nullptr;
++    static ReleaseFn sRelease = nullptr;
++    static PrepareFn sPrepare = nullptr;
++    static QueryFn sQuery = nullptr;
++    if (!sTried) {
++        sTried = true;
++        if (void* glib = dlopen("libglib-2.0.so.0", RTLD_NOW | RTLD_GLOBAL)) {
++            sDefault = (DefaultFn)dlsym(glib, "g_main_context_default");
++            sAcquire = (AcquireFn)dlsym(glib, "g_main_context_acquire");
++            sRelease = (ReleaseFn)dlsym(glib, "g_main_context_release");
++            sPrepare = (PrepareFn)dlsym(glib, "g_main_context_prepare");
++            sQuery = (QueryFn)dlsym(glib, "g_main_context_query");
++        }
++    }
++    if (!sDefault || !sAcquire || !sRelease || !sPrepare || !sQuery) {
++        return -1;
++    }
++    void* ctx = sDefault();
++    if (!ctx || !sAcquire(ctx)) {
++        return -1;
++    }
++    int priority = 0;
++    int timeout = -1;
++    const int ready = sPrepare(ctx, &priority);
++    sQuery(ctx, priority, &timeout, nullptr, 0);
++    sRelease(ctx);
++    return ready ? 0 : timeout;
++}
++
+ // ── RUN THE PLUGIN'S EVENT LOOP CONTINUOUSLY (Jihad, addons R7) ───────────────────────────
+ //
+ // Pumping glib only just before a paint deadlocks a webOS plugin, because its startup is
+@@ -4457,12 +4502,34 @@ public:
+         // this delay starts when the frame's work ended. 16 ms after 20 ms of work caps a movie at
+         // 27 frames a second however fast it could go (Bloxorz, 36 fps, 2026-11-06). While a movie
+         // plays the delay is short; a still one wakes as seldom as before.
++        //
++        // And the short delay was itself a wait on every frame (2026-11-22, T-576). A game whose frame takes longer
++        // than its period has its timer due again the moment the work ends, and the pump came 4 ms after: the
++        // player's own readout in Raft Wars had 45 to 61 pumps in 2 s around 34 to 48 frames, 1.7 to 1.8 s of the 2 in
++        // the frames' work and a tenth of a second in the draws, the rest waiting for a pump; a game that keeps its
++        // rate had its timer fire up to 4 ms late each frame. The stock browser's player sits in a real glib loop,
++        // which sleeps exactly until the next timer. So does this now: the loop is asked when its next timer is due
++        // and the pump comes then, at once if it is due already; never later than the short delay, which is still
++        // how often the loop's descriptors are looked at (they are not in glib's answer). A pump that came at once
++        // and found nothing to run waits a millisecond, so nothing can spin. $JIHAD_PLUGIN_PUMP_EXACT=0: as before.
+         static const int sPlayingMs = getenv("JIHAD_PLUGIN_PUMP_MS") ? atoi(getenv("JIHAD_PLUGIN_PUMP_MS")) : 4;
++        static const bool sExact = !(getenv("JIHAD_PLUGIN_PUMP_EXACT") && atoi(getenv("JIHAD_PLUGIN_PUMP_EXACT")) == 0);
+         const uint32_t pumpNowMs = uint32_t(PR_IntervalToMilliseconds(PR_IntervalNow()));
+         const bool playing = gJihadSelfInvalMs && (pumpNowMs - gJihadSelfInvalMs) < 250;
++        int delayMs = playing ? sPlayingMs : kJihadGlibPumpIntervalMs;
++        if (playing && sExact) {
++            static bool sLastWasAtOnce = false;
++            const int due = JihadGlibTimeoutMs();
++            if (due >= 0 && due < delayMs) {
++                delayMs = due;
++            }
++            if (delayMs == 0 && n == 0 && sLastWasAtOnce) {
++                delayMs = 1;
++            }
++            sLastWasAtOnce = delayMs == 0;
++        }
+         MessageLoop::current()->PostDelayedTask(
+-            RefPtr<Runnable>(new JihadGlibPumpTask()).forget(),
+-            playing ? sPlayingMs : kJihadGlibPumpIntervalMs);
++            RefPtr<Runnable>(new JihadGlibPumpTask()).forget(), delayMs);
+         return NS_OK;
+     }
+ };

@@ -24,6 +24,7 @@
 //   echo "key 108 5" > /tmp/uinput.cmd  # 5 presses of KEY_DOWN (108)
 //   echo "hold 106 600" > /tmp/uinput.cmd # KEY_RIGHT held 600 ms
 //   echo "chord 29 47" > /tmp/uinput.cmd  # Ctrl (29) held over one press of V (47)
+//   echo "hold2 106 103 700" > /tmp/uinput.cmd # KEY_RIGHT and KEY_UP held together 700 ms
 //   echo "quit"      > /tmp/uinput.cmd  # destroy the device and exit
 //
 // Key codes are raw Linux input codes: KEY_UP=103, KEY_LEFT=105, KEY_RIGHT=106, KEY_DOWN=108,
@@ -131,6 +132,20 @@ int main(int argc, char** argv)
           emit(EV_SYN, SYN_REPORT, 0);
           usleep(60000);
           tap(code);
+          emit(EV_KEY, mod, 0);
+          emit(EV_SYN, SYN_REPORT, 0);
+          usleep(70000);
+        } else if (sscanf(line, "hold2 %d %d %d", &mod, &code, &ms) == 3) {
+          // two keys held together MS ms (a running jump: an arrow with the jump's key), the first down 40 ms before
+          fprintf(stderr, "[uinput-kbd] hold2 %d+%d %d ms\n", mod, code, ms);
+          fflush(stderr);
+          emit(EV_KEY, mod, 1);
+          emit(EV_SYN, SYN_REPORT, 0);
+          usleep(40000);
+          emit(EV_KEY, code, 1);
+          emit(EV_SYN, SYN_REPORT, 0);
+          usleep(ms * 1000);
+          emit(EV_KEY, code, 0);
           emit(EV_KEY, mod, 0);
           emit(EV_SYN, SYN_REPORT, 0);
           usleep(70000);

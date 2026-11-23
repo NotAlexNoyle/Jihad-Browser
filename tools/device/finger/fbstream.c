@@ -140,7 +140,7 @@ int main(int argc, char** argv) {
   const char* out = argv[1]; const char* dev = "/dev/fb1"; const char* trace = NULL;
   double seconds = 12; int hz = 15, stride = 8, use_pread = 0, poll_us = 1000, raw_every = 0, last_raw = 0, uni_event = 0;
   int col_lo = 0, col_hi = 768; const char* region = NULL; const char* content = NULL; const char* baseline = NULL;
-  int want_grid = 0; const char* grid_ref = NULL;
+  int want_grid = 0; const char* grid_ref = NULL; int cells_w = 16, cells_h = 12;
   for (int i = 2; i < argc; i++) {
     const char* a = argv[i]; const char* v = (i + 1 < argc) ? argv[i + 1] : "";
     if (!strcmp(a, "-s")) { seconds = atof(v); i++; } else if (!strcmp(a, "-z")) { hz = atoi(v); i++; }
@@ -152,6 +152,7 @@ int main(int argc, char** argv) {
     else if (!strcmp(a, "-c")) { col_lo = atoi(v); const char* h = strchr(v, '-'); col_hi = h ? atoi(h + 1) : 768; i++; }
     else if (!strcmp(a, "-Q")) { region = v; i++; }
     else if (!strcmp(a, "-C")) { content = v; i++; } else if (!strcmp(a, "-B")) { baseline = v; i++; }
+    else if (!strcmp(a, "-G")) { if (sscanf(v, "%dx%d", &cells_w, &cells_h) != 2 || cells_w < 1 || cells_h < 1 || cells_w > 64 || cells_h > 48) { fprintf(stderr, "fbstream: -G wants WxH, 64x48 at most\n"); return 2; } i++; }
     else if (!strcmp(a, "-S")) want_grid = 1; else if (!strcmp(a, "-M")) { grid_ref = v; want_grid = 1; i++; }
     else { fprintf(stderr, "fbstream: unknown option %s\n", a); return 2; }
   }
@@ -250,11 +251,14 @@ int main(int argc, char** argv) {
     if (x1 > (int)vi.yres) x1 = vi.yres;
     if (y1 > rows) y1 = rows;
     if (x1 <= x0 || y1 <= y0) { fprintf(stderr, "fbstream: -C wants X0,Y0,X1,Y1 inside 768x1024\n"); return 2; }
-    enum { MAXD = 4096, GW = 16, GH = 12, GB = GW * GH * 3, MAXG = 400 }; static uint32_t dist[MAXD]; int nd = 0;
-    static unsigned char grids[MAXG][GB]; int ng = 0; static unsigned char base[MAXG][GB]; int nb = 0;
+    /* the cells of a distinct picture: 16 x 12, or -G WxH for a game whose only moving thing is smaller than such a cell
+       (Wonderputt's ball, 2026-11-22): up to 64 x 48. The control and its window must be read with the same -G. */
+    enum { MAXD = 4096, MAXGW = 64, MAXGH = 48, GBMAX = MAXGW * MAXGH * 3, MAXG = 400 }; static uint32_t dist[MAXD]; int nd = 0;
+    const int GW = cells_w, GH = cells_h, GB = GW * GH * 3;
+    static unsigned char grids[MAXG][GBMAX]; int ng = 0; static unsigned char base[MAXG][GBMAX]; int nb = 0;
     if (baseline) {
       FILE* bf = fopen(baseline, "r");
-      if (bf) { char hx[GB * 2 + 8]; while (nb < MAXG && fgets(hx, sizeof hx, bf)) { if (strlen(hx) < GB * 2) continue; for (int k = 0; k < GB; k++) { char h2[3] = { hx[k * 2], hx[k * 2 + 1], 0 }; base[nb][k] = (unsigned char)strtol(h2, NULL, 16); } nb++; } fclose(bf); }
+      if (bf) { static char hx[GBMAX * 2 + 8]; while (nb < MAXG && fgets(hx, sizeof hx, bf)) { if (strlen(hx) < GB * 2) continue; for (int k = 0; k < GB; k++) { char h2[3] = { hx[k * 2], hx[k * 2 + 1], 0 }; base[nb][k] = (unsigned char)strtol(h2, NULL, 16); } nb++; } fclose(bf); }
     }
     struct timeval t0, t; gettimeofday(&t0, NULL); double last_read = -1; unsigned flips = 0, changes = 0, reads = 0, fresh = 0; uint32_t prev = 0; int have = 0;
     enum { MAXF = 8192 }; static float gaps[MAXF]; int ngap = 0; double last_flip = -1, first_new = -1;
@@ -271,7 +275,7 @@ int main(int argc, char** argv) {
            read: a quarter of them, twice, cost 25 % of a core at 30 flips a second, on a device with none spare, and
            cost a browser with more busy threads more frames than one with fewer (T-576) */
         uint32_t h = 2166136261u;
-        static uint32_t sum[GW * GH][4]; memset(sum, 0, sizeof sum);
+        static uint32_t sum[MAXGW * MAXGH][4]; memset(sum, 0, sizeof sum[0] * (size_t)(GW * GH));
         for (int py = y0; py < y1; py += 4) {
           const int gy = (py - y0) * GH / (y1 - y0);
           for (int px = x0; px < x1; px += 4) {
@@ -286,7 +290,7 @@ int main(int argc, char** argv) {
         prev = h; have = 1;
         int seen = 0; for (int k = 0; k < nd; k++) if (dist[k] == h) { seen = 1; break; }
         if (!seen && nd < MAXD) dist[nd++] = h;
-        unsigned char g[GB];
+        static unsigned char g[GBMAX];
         for (int k = 0; k < GW * GH; k++) {
           const uint32_t n = sum[k][3] ? sum[k][3] : 1;
           g[k * 3] = sum[k][0] / n; g[k * 3 + 1] = sum[k][1] / n; g[k * 3 + 2] = sum[k][2] / n;

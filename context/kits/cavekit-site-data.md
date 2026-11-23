@@ -1,6 +1,6 @@
 ---
 created: "2026-11-18"
-last_edited: "2026-11-21"
+last_edited: "2026-11-23"
 complexity: medium
 ---
 
@@ -57,6 +57,10 @@ next time.
 - [x] A document with no origin of its own (a sandboxed frame: a null principal, though it has the site's address) is
   neither filled nor asked about, and its form data is not kept *(the inspector's review, 2026-11-21, F-004: the login's
   origin is now the document's principal's. 2026-11-21: `site-logins-sandbox` passes in the three shells, docs/rounds/review-2026-11-21/finger)*
+*(The owner, 2026-11-23: the question in the card at the submission is to be replaced by an offer beside the padlock
+after the login went through, cavekit-login-autofill.md R1; and with several saved logins the one used last is filled
+and the others listed, R2 there. The first and third criteria above stand as built until that kit's R1 is met, and are
+rewritten then.)*
 **Dependencies:** cavekit-browser-services.md, cavekit-preferences-ui.md
 
 ### R2: about:logins

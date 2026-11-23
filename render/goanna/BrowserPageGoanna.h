@@ -933,6 +933,14 @@ private:
     std::vector<unsigned char> stuck;   // and its JihadStuckBlock, if it had one
     long frames = 0;
     int64_t retryMs = 0;
+    int64_t retryGapMs = 500;   // the wait the last close set (pluginLaneClose)
+    bool afterChange = false;   // the last close was for a change of the page's: the lane that opens next is looked at soon
+    bool look = false;          // this lane's beat is such a look
+    int64_t countMs = 0;        // JIHAD_PLUGIN_COUNT_MS: the last count line
+    uint64_t framesAll = 0;     // every frame a lane carried, for that line
+    // for that line too: paints put off for a buffer the card still held, and the player's frames no lane frame
+    // carried, with such a paint in between and without one (this thread came late)
+    uint64_t deferAll = 0, deferMark = 0, skipDefer = 0, skipLate = 0;
     int64_t proofDue = 0;       // while set: damage inside the plugin's rect is the plugin's last, and the proof is asked again then
     int64_t openMs = 0;
     bool pageDirty = false;     // the widget was marked since: the plugin does not mark it while the lane is open

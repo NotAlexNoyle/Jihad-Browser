@@ -94,32 +94,34 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 - **The end goal stands** (2026-11-13): better than the stock browser AND Atlas in speed AND memory. Scoreboard
   2026-11-12: ahead of Atlas on both; ahead of stock on speed, behind on memory by 1.3-2.7x (T-652's target, later).
 
-## HANDOFF 2026-11-21 — START HERE
+## HANDOFF 2026-11-22 — START HERE
 
 The start prompt is `.cavekit/handoff-2026-11-21/next-agent-prompt.md` (local, not in git). This section is the state
 it points to; the dated sections below it are the record, newest first.
 
-**Repository.** `main` is pushed to Gitea through `726cd1b0` (the owner, 2026-11-21); the commits after it (the handoff,
-T-679 `c1d52342`, T-576's soaks and tools `74293b57`, Find's step from a field `32e2e0f1`, T-576's frame losses
-`ffeb6b04`, and what follows) are the owner's to push (Gitea only: `bash .cavekit/handoff-2026-11-08/push.sh`; the
-`github` remote is a mirror with no push URL). **Engine:** `third_party/uxp` on branch `jihad/uxp-RB_20261027` at
-`d056e9a55a`, patch queue 0001-0128 (0128: a press on a plugin does not begin a selection drag), and
-`build/engine/patch-queue.sh --check` reproduces it exactly. The gitlink bump (`fac2b0f814` → `d056e9a55a`) is in the
-working tree, uncommitted: it is the owner's. Never commit it.
+**Repository.** `main` is pushed to Gitea through `726cd1b0` (the owner, 2026-11-21); the commits after it (through
+`1d986388` of 2026-11-22 and what follows) are the owner's to push (Gitea only:
+`bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror with no push URL). **Engine:**
+`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `de3021d5e9`, patch queue 0001-0129 (0128: a press on a plugin
+does not begin a selection drag; 0129: nor a drag gesture of the page's), and `build/engine/patch-queue.sh --check`
+reproduces it exactly. The gitlink bump (`fac2b0f814` → `de3021d5e9`) is in the working tree, uncommitted: it is the
+owner's. Never commit it.
 
-**The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0128 in the three shells with the daemon,
-its chrome and components of `ffeb6b04` (`make-device-bundle.sh`, then `push-engine-update.sh enyo mochi mojo`, the
-evening of 2026-11-21); the cards' JS as before (`push-card-js.sh`; the installed .ipks are older:
-`build/webos-oe/build-all-device.sh` puts it all in packages). **It restarted twice on 2026-11-21, at about 06:05 and
-at 20:41: a kernel panic in its USB gadget driver** (`lastboot=panic` on the kernel's command line;
-`docs/rounds/t576-raft-2026-11-21/kernel-panic.txt`: a NULL call under `usb_interrupt` → `complete`), both after some
-14 hours up with novacom sessions coming and going. It is the kernel's, not the browser's. After a restart `/tmp` is
-empty and only Enyo's job runs: `close-usb-alert.sh`, `start jihad-mochi`, `start jihad-mojo` (`game-round.py` does
-both and puts its frame reader back by itself; `finger-run.py` pushes its tools at every start). **A games round was
-started at 23:01 on 2026-11-21** (`docs/rounds/t576-games-2026-11-21b/run.sh`, some 11 hours: the stock bench,
-the emulated keyboard and Enyo's hand daemon come and go inside it; its `run.log` ends with `exit 0` when it is whole).
-If it was cut short: close the card by its processId, check no `plugin-container` is left,
-`suite/fixtures/kernel-kbd.sh down enyo`, `daemon-stop.sh enyo`, `flash/stock-bench.sh down`, then `device-check.sh`.
+**Not committed when this was written (2026-11-22 evening): see "The working tree" under Next.**
+
+**The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0129 in the three shells (the committed
+queue, rebuilt and pushed again at 18:10 on 2026-11-22 after two engine experiments that were not kept) with the
+daemon, its chrome and components of the working tree (`make-device-bundle.sh`, then `push-engine-update.sh enyo mochi
+mojo`); the cards' JS as before (`push-card-js.sh`; the installed .ipks are older:
+`build/webos-oe/build-all-device.sh` puts it all in packages). **Its kernel panics in the USB gadget driver after
+some 14 hours up with novacom sessions coming and going** (twice on 2026-11-21: `lastboot=panic` on the kernel's
+command line, `docs/rounds/t576-raft-2026-11-21/kernel-panic.txt`); it is the kernel's, not the browser's. It was last
+restarted by that panic at 20:41 on 2026-11-21 and was 22 hours up at 19:00 on 2026-11-22: a restart may come at any
+time. After one `/tmp` is empty and only Enyo's job runs: `close-usb-alert.sh`, `start jihad-mochi`,
+`start jihad-mojo` (`game-round.py` does both and puts its frame reader back by itself; `finger-run.py` pushes its
+tools at every start). If a round was cut short: close the card by its processId, check no `plugin-container` is
+left, `suite/fixtures/kernel-kbd.sh down enyo`, `daemon-stop.sh enyo`, `flash/stock-bench.sh down`, then
+`device-check.sh`.
 
 **The host** serves the test pages on :8077 (`cd render/goanna/test && python3 -m http.server 8077 --bind 0.0.0.0`) and
 the Flash corpus on :8097 (`cd tools/host && python3 -I ./flash-serve.py`); start either if it is gone.
@@ -142,29 +144,124 @@ criteria met, 37 partial, 105 open; 15 of 38 kits complete. Open:
 
 **Next, in order.** (`cavekit-tools.cjs next-task` proposes T-651; that is the owner's Atlas branch outside this repo:
 follow this list.)
-1. **Flash T-576, its last step.** Read `docs/rounds/t576-games-2026-11-21b/` (`report.md`, `run.log`; a sheet a game
-   and shell, `<shell>-<game>-windows.jpg`: look at a game's sheet before its numbers), write its README, update
-   `cavekit-flash.md` R6 and the build site's row. What was done on 2026-11-21 is in four rounds:
-   `t576-games-2026-11-21` (the stock browser's drag-game bars had been its menus), `t576-windows-2026-11-21` (every
-   window that did not react is the game's own state; eight scripts rewritten), `t576-raft-2026-11-21` (two frame
-   losses fixed: engine 0128 and the plugin lane's beat) and `t576-soaks-2026-11-21c` (the soaks met). What will
-   still fail after the round, and is **the owner's to decide** (asked as a question when the round is read):
-   - **Rates under the stock bar with nothing left to fix cheaply**: on 0128 in Enyo, Raft Wars 12.8 of 16.4 a second,
-     Age of War 13.0 of 17.4, Effing Meteors 10.8 of 12.2. The player is as fast here as in the stock browser (its CPU
-     a frame); what is left is the player's share of a core beside the daemon and the card's path. Optimisation, by the
-     order of work ("finish, then optimise"): a deferred row, or work now?
-   - **Minutes the game itself ends** (Motherload's tank runs dry, Alien Hominid dies and replays its intro) **or the
-     check cannot see** (Wonderputt's ball): R6 says "reacted throughout". A recorded limit of the scripted play with
-     its sheet, or scripts until every window reacts?
-2. **Flash T-578** (H.264 drops frames and the first clip after a card's start is late; two real pages, the audio over
-   a clip's whole length, five stock runs for the bars, the first H.264 clip after a restart), **T-580** (its
-   `flash-life-cycles-*` scripts open a new card with `card-open`; never run to their end), then **T-579, T-581..T-584**.
-   **A lead for T-578's H.264 drops, not yet measured:** the instrumented video page writes its report lines four
-   times a second, each a change of the page's outside the movie, and the plugin lane shuts at every one and waits
-   500 ms before it tries again (`pluginLaneClose`), so on that page the player's frames may go the compositor's way
-   nearly all the time, which holds the player back at two frames in flight. `game-round.py`'s `LANE` line is the
-   reading to take first (the same grep of the daemon's log works under `finger-run.py`); the beat's fix of
-   2026-11-21 does not cover a page that keeps changing.
+0. **The working tree** (2026-11-22 evening; commit it, never the gitlink). Verified on the device: the lane's wait
+   after a change of the page's as first written (`docs/rounds/t578-lane-2026-11-22/`), the sixteen video scripts
+   (`docs/rounds/t578-2026-11-22/`, with `flash-video-flowplayer` and `flash-video-h264-mp4` reading earlier),
+   `finger-run.py`'s `env:` header and `--clock`. **The review's fixes run on the device, 40 of 45**
+   (`docs/rounds/review-2026-11-22/verify.log`, `verify/finger-report.md`), and three things came of it:
+   (a) **`find-field-many` fails in the three shells**: past the count's stop the field is still not known (a step
+   back from the field's match went to "end" again, a step forward to the top). The first fix read the focused
+   field; the device said why that is empty (`verify2/find-diag.txt`, 2026-11-23: with the finder's match standing
+   selected in the field the page has **no focused element at all**; the find bar has the keyboard). `findCount`
+   now reads the fields' own selections when it stops short of the match (a bounded walk; the diagnosis line is
+   out again; `verify3.sh` ran it, below);
+   (b) **the look at 300 ms cost the loud video a fifth of its frames** (H.264 360 rows 15.6 and 17.5 shown a second
+   where the lane without a look had 19.1 and 19.3: `docs/rounds/t578-lane-2026-11-22/look-300/`): the look's default
+   is now 800 ms, later than a busy page's next change (the suite there has `-look300` and `-nolook` variants of the
+   two loud clips; `verify2.sh` runs the three); (c) two one-off failures, Mojo `find-reopen` (the third Next searched
+   nothing) and Enyo `flash-input-lock` (the last drag scrolled 25 px, 97 before): run again three times each by
+   `verify2.sh`.
+   **2026-11-23, what the night's runs said** (each has its README):
+   - `verify2`, `verify3` (`docs/rounds/review-2026-11-22/README.md`, "The fixes on the device"): the look at 0.8 s
+     costs nothing; the two one-off failures passed three times more; `find-field-many` passes with the count
+     reading the fields' own selections; three new scripts for F-008 (`find-field-word`, `find-field-pick`,
+     `find-field-done`): 44 of 45, and `find-field-word`'s last step was a defect (after a letter too many at a
+     field's second match the word came back at its first), fixed in `findStepInField`, **unrun: `verify4.sh`**.
+   - The six games' round (`docs/rounds/t576-games-2026-11-22/README.md`): five games 12 of 12 in the three shells.
+     **Motherload's script is rewritten** (x9, `docs/rounds/t576-scripts-2026-11-22/`: four pushes of 0.8 s in a
+     window's measured five seconds; 12 of 12 in five runs: Mojo twice, Enyo, Mochi, the hardware keyboard) and is
+     `tools/host/flash-games.json`'s now. **Unrun: `t576-games-2026-11-22/motherload.sh`** (its legs of the round
+     again, the stock browser's minute, and the stock browser's Happy Wheels and Red Ball 4 once more, which did not
+     start in `stock.sh`); then that README's Motherload lines and `report.md`'s count.
+   - **The rate work's finding** (`docs/rounds/t576-count-2026-11-22/README.md`): the stock browser loses 13 % under
+     taps too; our player draws 32 to 33 frames a second and 27 reach the screen with nothing touched (stock: 31);
+     every frame the lane does not carry is one the daemon took and had not painted when it took the next ("lost
+     late"; the card's hold of a buffer costs nothing). The pump now returns at the event that brings a frame while
+     the lane is open (`PumpReadyMainThread`'s `stopAtPluginFrame`; built). **Unrun: `run3.sh`** (the A/B, with the
+     daemon's tick lines). If "lost late" does not go to nothing with it: the tick lines say whether one engine event
+     or the tick's own paint outlasts a frame; and the 2 frames a second that are published and do not change the
+     screen are the card's side, not yet looked at.
+   - **The device's queue now**: `review-2026-11-22/verify4.sh` (pushes the daemon and the component) ->
+     `t576-count-2026-11-22/run3.sh` -> `t576-games-2026-11-22/motherload.sh`; each waits for the `^exit` line of the log before it; by hand in this order if
+     a session ends first. Then the commit of the whole tree (never the gitlink).
+   - **The README** was brought up to date at the owner's word (2026-11-23): features, a new "In the works", known
+     issues, and two toolbar pictures taken on https://riverstonerelay.org/ in the three shells, cropped to the
+     toolbar: `toolbars.webp` and, each shell wearing a Persona of the project's own, `toolbars-themed.webp`
+     (`docs/screenshots/toolbar-shots.sh` takes them, `toolbars.py` composes; the raw captures are not kept). What
+     that cost to learn: `finger-run.py` gives a shell its profile back after a run, so a Persona worn by a run is
+     gone after it (the themed frame is kept inside the run, `FINGER_KEEP_PNG=1`); a frame read from the framebuffer
+     has no system bar; Mojo's own bar goes with a scroll, and its buttons float over whatever the page's foot holds.
+   - palm-install's line in round logs named the device's id in part: `stock-bench.sh` masks it now and the kept
+     logs were scrubbed; the commits before today still have it in history (the owner's call whether that matters).
+   Tools changed and unrun in part:
+   `game-round.py` (`--games`, `--actshots`, `["wait",s]`, `["key",name,ms]`, `["chain",...]`, `["key2",a,b,ms]`, a
+   game's `grid`, the `CNT` and `SPAN` lines, the pins given back; and `EDGE` and `PCNT`
+   lines with `<label>-<game>-counts.txt`: the daemon's `JIHAD_PLUGIN_COUNT_MS=250` logs the player's frames taken,
+   carried by the lane and published every quarter second on the kernel's clock, and the tool lays them over every
+   control and window), `fbstream -G WxH`, `uinput_kbd`'s `hold2`,
+   `finger-run.py` keeping the daemon's log of a session that did not end, the two build scripts' patch loop.
+1. **Flash T-576, by the owner's two answers of 2026-11-22** (asked when the round was read; the round is
+   `docs/rounds/t576-games-2026-11-21b/`: pass 52, fail 38, limit 21; every window that did not react is a game's own
+   state, no fault in any minute):
+   - **The rates under the stock browser's bar: "work on it now"**, not a deferred row and not a limit. Raft Wars
+     13.0 / 11.4 / 12.0 a second in the three shells against 16.4 (the bar 14.8), Age of War 14.8 / 12.8 / 13.2 against
+     17.4, Effing Meteors 10.8 / 10.4 / 10.2 against 12.2, Paper Airplane and Indestructo Copter by their spacing.
+     **Where it is, found 2026-11-22** (read `docs/rounds/t576-idle-2026-11-22/README.md` and
+     `docs/rounds/t576-account-2026-11-22/README.md` first): **with nothing touched our games run as the stock
+     browser's** (Raft Wars 18.9 a second against 19.4, Age of War 19.2-20.2 against 19.9; Age of War left alone 28-30
+     against 26-29); **the loss is under a touch.** `game-round.py --threads` prints `CNT` after every window (the
+     screen's flips and changes in the 5 s control with nothing touched and in the 5 s window under input) and `SPAN`
+     (the player's draws, the frames the daemon took and the lane carried, over the same stretch). Age of War left
+     alone, four taps a window where the game has nothing: taps on the page cost a quarter of the window's frames,
+     taps on the system's own bar a seventh, clicks put to the daemon with no touch (`["click",x,y]`) a sixteenth;
+     the player's thread keeps its share of a core (79-82 %) while the screen's flips fall. Nothing is lost between
+     the player and the daemon (the daemon takes every draw).
+     **Tried and not kept** (`docs/rounds/t576-pin-2026-11-22/README.md`, `t576-daemon-core-2026-11-22/`,
+     `t576-pump-2026-11-22/`): the player's thread held to core 1 (a larger share, no more frames), the daemon's
+     threads held to core 0 (nothing), the player at nice 0 (nothing: it is at nice 5 since 2026-11-07 by the daemon's
+     own doing, the stock player at 0), the player's loop pumped when its next timer is due (far worse). No pin is
+     shipped.
+     **Next**: (0) read `docs/rounds/t576-count-2026-11-22/` when it has run (queued, see item 0): the stock
+     browser's idle minutes under the sky's and the bar's taps, four runs, and ours with the daemon counting the
+     player's frames in every control and window (`*-counts.txt`, its last line the means): **does the player draw
+     fewer frames under a touch, or draw them and they do not reach the screen?** Fewer taken: the loss is in the
+     player's process (what a touch gives it to do, or its core). As many taken and fewer flips: it is after the
+     daemon (the lane's copy, the card, the window server).
+     (1) more stock minutes of the idle game (its loss under the same taps rests on three windows: 5 %), which that
+     round has; (2) the daemon's own work on a click timed in its log (`BrowserPageGoanna::pump`, PM_CLICK: the hit test that
+     flushes layout, the activation, the synthesised events) and a drag's moves (`a press of N ms: M moves from the
+     card ... sent on` is already there); (3) the card's side: a tap the card takes and does not pass on; (4) in the
+     plugin process `PluginInstanceChild::JihadDrainPen` hands the player every queued pen move one by one: a run
+     of moves could be handed over as its last. The three shells differ by 10-15 % on the same engine under input.
+     **A trap found on the way**: `game-round.py`'s `JIHAD_PIN`/`JIHAD_ISOLATE` put every thread's core mask "back"
+     from a reading taken while core 1 was unplugged, and held the whole device to core 0 (Age of War at 4 a second);
+     fixed (both cores are given back at the end, whatever was read). If numbers ever collapse like that:
+     `/tmp/pin 3 <pid>` for every pid.
+   - **The minutes a scripted play cannot hold "reacted throughout" in: "keep scripting"**, not a recorded limit.
+     **All six react in all 12 windows in Enyo at the real pace** (`docs/rounds/t576-scripts-2026-11-22/`: `x4`, `x5`,
+     `x7`; `x1..x6` are explorations with `--actshots`, a picture after every action; `<label>-games.json` is the
+     script tried, `<label>.json` the result), and the scripts are in `flash-games.json` with a note each: Alien
+     Hominid (GO tapped first in every window), Desktop Tower Defense (24 towers on distinct squares along the lane),
+     Happy Wheels (the level restarted every second window), Red Ball 4 (a jump and the way at once: `key2`, on a
+     hardware keyboard `uinput_kbd`'s `hold2`), Wonderputt (taps at the hole, the reaction's pictures in 64 x 48 cells:
+     the game's `grid`, `fbstream -G`), Motherload (the tank is dry 50 s into any game, so its end is part of the
+     minute: dialog-dismiss, Continue and a dig at once, two seconds, NEW GAME, a dig).
+     **The round** `docs/rounds/t576-games-2026-11-22/` (`run.sh`: the six on the software path, the four keys games
+     on the hardware keyboard in the three shells, the six in the three shells with sheets; every other game's entry
+     copied from `t576-games-2026-11-21b`; `report.md` at its end) was started late on 2026-11-22: **read its sheets
+     first** (`<shell>-<game>-windows.jpg`), then its report, write its README, and bring `cavekit-flash.md` R6's notes
+     and the build site's T-576 row up to date.
+2. **Flash T-578.** Done 2026-11-22 (`docs/rounds/t578-lane-2026-11-22/`, `docs/rounds/t578-2026-11-22/`): **the
+   dropped frames of R8's table were the test page's own changes**, not the codec: on a page that stands still
+   (`jihad-flash-instr.html?quiet=1`) H.264 and Spark show 22 to 23.5 of their 24 frames a second and drop 0 to 10 of
+   480. The plugin lane now opens again at once after a change of the page's (it waited half a second); the sixteen
+   `flash-video-*` scripts in the three shells on that daemon: every clip to its end, the dropped frames about half
+   the old table's, 46 of 48 runs pass and the two failures were the scripts' (a reading that ended at a short
+   clip's last second). Left: about one frame a change of the page's (the stock browser pays none: an
+   optimisation); one Enyo session whose card took 80 s to load (nothing kept; the runner keeps the daemon's log of
+   such a session now); the first clip after a restart of the device; two real pages; five stock runs for the bars.
+   Then **T-580** (its `flash-life-cycles-*` scripts open a new card with `card-open`; never run to their end), then
+   **T-579, T-581..T-584**.
 3. **Eaglercraft T-666..T-671**, as far as they go without T-673.
 4. **T-655** (a daemon segfault on Etsy's search, once in six loads), **T-605/T-606** (verify-frame correctness on
    desktop Wikipedia), **T-594/T-611** (hardware H.264).
@@ -174,11 +271,59 @@ follow this list.)
    launch log beside a stock Enyo app's, then with an `app/framework_config.json` of `{}`, before any change is kept.
 6. **Reviews:** after the next milestone, ck:inspector on Fable (its usage limit resets at 06:00 New York; an agent cut
    off by it cannot be resumed, relaunch it with the same brief), or Codex (`codex exec -s read-only -C <repo>
-   --skip-git-repo-check -o review.md "$(cat PROMPT.md)" < /dev/null`). Not yet reviewed: T-679 after its own review's
-   fixes, Find's step from a field (`32e2e0f1`), the lane's beat and engine 0128 (`ffeb6b04`). The 2026-11-21
-   review's F-013 is closed (`docs/rounds/f013-2026-11-21/`).
+   --skip-git-repo-check -o review.md "$(cat PROMPT.md)" < /dev/null`). The review of 2026-11-21 night
+   (`docs/rounds/review-2026-11-21b/`: Find's step from a field, the lane's beat, engine 0128, the games tools) is
+   closed, its nine findings fixed and run on the device. Not yet reviewed: T-679 after its own review's fixes, the
+   Find rework and engine 0129 (`1d986388`), the lane's wait after a change of the page's.
 7. **T-679's known limit**: the suggestions list is bounded by the engine's view (innerWidth/innerHeight), not by the
    zoomed visible region.
+8. **The owner's new kit of 2026-11-23, `context/kits/cavekit-login-autofill.md`** ("new kit: password autofill, with
+   suggestions in the address bar by the certificate for saving after logging in, like a desktop browser"): T-680 to
+   T-686 (build site, Tier 99), nothing built. Three answers the same day: the offer by the padlock **replaces** the
+   modal question at the submission (`jihadLogins.js` `_onSubmit`'s `confirmEx`); several saved logins: the one used
+   last is filled, the others listed under the username field (T-679's list); the offer stays until answered or the
+   site is left. What the card may be told is that an offer stands and its kind, never a username or a password (the
+   variant's Luna channel is a public bus). Start at T-680 (the daemon's half), then T-681 and the three sheets.
+9. **The owner's second kit of 2026-11-23, `context/kits/cavekit-image-menu.md`** ("new kit: hold on an image to copy,
+   or set desktop background, in a way that works with webos and webos CE and luneos"): T-687 to T-694 (Tier 100),
+   nothing built. The owner's answers: Copy Image, Copy Image Address and Copy To Photos, beside Set Wallpaper, in
+   each interface's own menu "with per variant themeing"; webOS 3.0.5 and LuneOS: **"Wait for real devices"** (T-694
+   is blocked on them: pause and ask). Read in the source that day: the daemon's `asyncCmdSaveImageAtPoint` and
+   `asyncCmdGetImageInfoAtPoint` are empty stubs, so Enyo's three stock entries do nothing; Mochi fetches the address
+   again through the download manager (no cookies); Mojo has Copy Image URL only. Start at T-687.
+10. **The owner's third kit of 2026-11-23, `context/kits/cavekit-youtube-acceleration.md`** ("new kit: youtube
+   acceleration"): hardware H.264 decoding in the engine's own media pipeline with software as the fallback by
+   itself (R1), YouTube at **480p under 5 % of its frames dropped** (R2, the owner's bar), its pages faster by
+   levers each measured (R3: T-592 is no longer deferred, the owner asked for "the pages themselves"), one table
+   (R4). The owner did not choose a watch page of the browser's own. T-594 and T-611 (item 4) are its first rows
+   and name it now; then T-695 to T-698 (Tier 101). Six open criteria of `cavekit-device-headroom.md` moved into it.
+
+**Traps of 2026-11-22:**
+- **A thread's core mask read while core 1 is unplugged says "core 0"** (`sched_getaffinity` leaves out cores that
+  are off, and core 1 goes off whenever the device idles). Never save masks to put back; give both cores back. A pin
+  to a core that is off is refused, and one that held is dropped when the core goes.
+- **The ARM and desktop engine builds apply `build/desktop/patches/*.patch` to the tree they are given.** On the
+  branch that already holds the queue a patch that only adds lines applied a second time (0129's block stood twice in
+  `EventStateManager.cpp` after a build). The loops now ask first whether a patch comes off cleanly; after any engine
+  build, `git -C third_party/uxp status --short` must show only what was meant.
+- **`pcsample`'s hottest address is not a cost.** For a running thread `/proc` gives the place of its last entry into
+  the kernel, so a system call made often (`clock_gettime`) is over-counted. Sum its lines by library. And the
+  player's own readout in the daemon's log (`palm draw`, `per draw`, `the loop`) says where its thread's time goes.
+- **An engine experiment is not on the device after it is "not kept" until the committed tree is built and pushed
+  again**: say which build the device runs in the round's README.
+- **A long hold on a movie is the shell's** (its own bar comes up over the card): a game is played with taps, drags
+  and keys.
+- **`--winshots` changes a game with waves.** Desktop Tower Defense read p90 119 ms with a picture after each window
+  and 56-58 without: the pictures shift when the script's taps fall. Rates are read without them; pictures are for
+  what the game did.
+- **A script that fails a rate check may be reading after its clip.** `finger-run.py --clock` prints the second each
+  step began; Flowplayer's 14 s clip had ended before its second reading.
+- **The suite's daemon writes `daemon-gpu.log`, begun afresh by every script**; `game-round.py`'s job daemon writes
+  `daemon.log`. `docs/rounds/t578-lane-2026-11-22/lane.sh` reads the first, `game-round.py`'s `LANE` line both.
+- **A game whose file loads late is never started** (Bubble Tanks 2 on "Click to Play" for its minute, 0 of 12): the
+  start's taps go by the clock after the first screen. Look at the sheet; play it again.
+- A game's hardware-keyboard minute can need its own script (`flash-games.json` `hw`): a key held is not a push of
+  the system keyboard's joystick.
 
 **Traps of 2026-11-21** (each cost hours):
 - **A Flash run is its pictures.** A minute's rate, memory and "reacted" describe whatever the game did. QWOP's

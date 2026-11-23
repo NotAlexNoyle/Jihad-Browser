@@ -1,0 +1,52 @@
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 129 landed on document y 51)
+  inject find zebra
+WAIT ok 14-line: [jihad-bs] notify: find-result: {"index":1,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 17-line: [jihad-bs] notify: find-result: {"index":2,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 20-line: [jihad-bs] notify: find-result: {"index":3,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 23-line: [jihad-bs] notify: find-result: {"index":4,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 26-line: [jihad-bs] notify: find-result: {"index":5,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  probe first: 2-7
+CHECK ok 29-probe-has: the probe's answer holds [2-7]
+  inject find zebr
+WAIT ok 31-line: [jihad-bs] notify: find-result: {"index":5,"total":8,"more":false,"wrapped":false} (pushed)
+  probe shorter: 2-6
+CHECK ok 33-probe-has: the probe's answer holds [2-6]
+  the log marked
+  inject find zebra
+WAIT ok 36-line: [jihad-bs] notify: find-result: {"index":5,"total":8,"more":false,"wrapped":false} (pushed)
+  probe grown: 2-7
+CHECK ok 38-probe-has: the probe's answer holds [2-7]
+  the log marked
+  inject find zebra
+WAIT ok 41-line: [jihad-bs] notify: find-result: {"index":6,"total":8,"more":false,"wrapped":false} (pushed)
+  probe second: 19-24
+CHECK ok 43-probe-has: the probe's answer holds [19-24]
+  the log marked
+  inject find zebr
+WAIT ok 46-line: [jihad-bs] notify: find-result: {"index":6,"total":8,"more":false,"wrapped":false} (pushed)
+  probe second-shorter: 19-23
+CHECK ok 48-probe-has: the probe's answer holds [19-23]
+  the log marked
+  inject find zebra
+WAIT ok 51-line: [jihad-bs] notify: find-result: {"index":6,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebrax
+WAIT ok 54-line: [jihad-bs] notify: find-result: {"index":0,"total":0,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+CHECK FAIL 57-wait-line: no line find-result: {'index':6,'total':8 within the bound
+  frame kept: /media/internal/jihad-finger/57-wait-line_.last.raw
+  probe back: 2-7
+CHECK FAIL 59-probe-has: the probe's answer [2-7] lacks [19-24]
+  frame kept: /media/internal/jihad-finger/59-probe-has_.last.raw
+CHECKS 7 FAILS 2
+novacom: unexpected EOF from server

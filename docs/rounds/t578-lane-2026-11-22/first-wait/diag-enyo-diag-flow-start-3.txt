@@ -1,0 +1,36 @@
+CLOCK 0 s: line 8 wait
+CLOCK 1 s: line 9 expect
+CHECK ok 9-flash-rate: 2.0 s, flips 34 (17.0/s), changes 34 (17.0/s)
+CLOCK 4 s: line 10 expect
+CHECK ok 10-flash-rate: 2.0 s, flips 30 (15.0/s), changes 30 (15.0/s)
+CLOCK 7 s: line 11 expect
+CHECK ok 11-flash-rate: 2.0 s, flips 30 (15.0/s), changes 30 (15.0/s)
+CLOCK 9 s: line 12 expect
+CHECK ok 12-flash-rate: 2.0 s, flips 29 (14.5/s), changes 29 (14.5/s)
+CLOCK 12 s: line 13 expect
+CHECK ok 13-flash-rate: 2.0 s, flips 12 (6.0/s), changes 5 (2.5/s)
+CLOCK 15 s: line 14 expect
+CHECK ok 14-flash-rate: 2.0 s, flips 11 (5.5/s), changes 0 (0.0/s)
+CLOCK 18 s: line 15 expect
+CHECK ok 15-flash-rate: 2.0 s, flips 10 (5.0/s), changes 0 (0.0/s)
+CLOCK 21 s: line 16 expect
+CHECK ok 16-flash-rate: 2.0 s, flips 11 (5.5/s), changes 0 (0.0/s)
+CLOCK 23 s: line 17 expect
+CHECK ok 17-flash-rate: 2.0 s, flips 11 (5.5/s), changes 0 (0.0/s)
+CLOCK 26 s: line 18 expect
+LANE opens 4 frames 196 taken 289 drawn 284; shut: 1 the page changed (a composite asked);2 the time is up; not open: 1 frames in flight;1 no opaque frame;
+-- the lane's opens, shuts and refusals
+[jihad-bs] plugin lane: not open: no opaque frame (damage -32,-32 832x1006 valid 0)
+[jihad-bs] plugin lane open: 478x430 at 0,141 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 2 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane: not open: frames in flight (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 478x430 at 0,141 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 61 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 478x430 at 0,141 of a frame 768x1224, window 1350
+[jihad-bs] plugin lane closed after 133 frames: the time is up (damage 0,0 0x0 valid 0)
+[jihad-bs] plugin lane open: 478x430 at 0,141 of a frame 768x1224, window 1350
+-- the player's draws (palm draw) and the frames taken (RecvShow), every window
+9 in 2117ms (4.3 fps);33 in 2026ms (16.3 fps);30 in 2059ms (14.6 fps);30 in 2017ms (14.9 fps);30 in 2009ms (14.9 fps);30 in 2002ms (15.0 fps);31 in 2070ms (15.0 fps);13 in 2430ms (5.3 fps);11 in 2048ms (5.4 fps);11 in 2037ms (5.4 fps);11 in 2071ms (5.3 fps);11 in 2047ms (5.4 fps);11 in 2003ms (5.5 fps);11 in 2020ms (5.4 fps);12 in 2157ms (5.6 fps);
+
+8 in 2047ms (3.9 fps), 875 us each;34 in 2060ms (16.5 fps), 205 us each;30 in 2056ms (14.6 fps), 600 us each;30 in 2018ms (14.9 fps), 100 us each;30 in 2016ms (14.9 fps), 33 us each;30 in 2017ms (14.9 fps), 100 us each;31 in 2042ms (15.2 fps), 225 us each;12 in 2373ms (5.1 fps), 6000 us each;11 in 2048ms (5.4 fps), 90 us each;11 in 2036ms (5.4 fps), 90 us each;11 in 2071ms (5.3 fps), 181 us each;11 in 2048ms (5.4 fps), 0 us each;11 in 2002ms (5.5 fps), 909 us each;11 in 2021ms (5.4 fps), 181 us each;12 in 2156ms (5.6 fps), 0 us each;6 in 2214ms (2.7 fps), 166 us each;
+

@@ -1,0 +1,17 @@
+WAIT ok 13-text vmeta = [vmeta codec=2 w=640 h=360 d=20.025]
+WAIT ok 14-text video = [video t=0.025 dropped=0 fps=0]
+CHECK ok 15-flash-drawn: drawn: region 40,123-440,421: colours 3205 hash f5cb302a rows 298 uniform 0 light none blue 198-210
+CHECK ok 16-audio: the movie's audio: open running audible
+  the audio watched every second from here
+CHECK ok 18-sound: sound at the output sink: peak 3897 rms 2750 frames 45056 hz 440 env 3895,3897,3897,3895,3896,3896, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+CHECK FAIL 19-flash-rate: content 40,123-440,421: 10.0 s, flips 55 (5.5/s), changes 18 (1.8/s), reads 75, distinct 2, spacing median 184 p90 238 max 447 ms (wanted 12.8..40/s)
+  frame kept: /media/internal/jihad-finger/19-flash-rate_.last.raw
+CHECK ok 20-flash-drawn: drawn: region 40,123-440,421: colours 3976 hash bf4db10d rows 298 uniform 0 light none blue 186-198
+WAIT ok 21-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=40 fps=23.703703703703702]
+CHECK ok 22-audio-watched: the audio watched: 52 readings over 55 s, all running, the stream the plugin's
+CHECK ok 23-number: vendtime = 20.01 (wanted 17.5..20.5)
+CHECK ok 24-number: venddropped = 40 (wanted 0..288)
+CHECK ok 25-flash-drawn: drawn: region 40,123-440,421: colours 4096 hash 70587089 rows 298 uniform 0 light none blue none
+CHECK ok 26-plugin: plugin-container 32014: alive (state S, cpu ticks 950 to 962)
+CHECKS 10 FAILS 1
+novacom: unexpected EOF from server

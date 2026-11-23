@@ -1,0 +1,36 @@
+{
+ "date": "2026-11-22T11:51:13",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-video-flowplayer",
+   "kit": "cavekit-flash.md R8",
+   "item": "Flowplayer plays a VP6 with alpha clip to its end: the picture drawn and moving while it plays, the audio stream running, still at the clip's end, the plugin alive",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 10-rect m",
+    "WAIT ok 11-content m",
+    "CHECK ok 12-flash-rate: content 0,83-478,511: 5.0 s, flips 75 (15.0/s), changes 75 (15.0/s), reads 76, distinct 76, spacing median 67 p90 78 max 158 ms (wanted 5..40/s)",
+    "CHECK ok 13-audio: the movie's audio: open running audible",
+    "CHECK ok 14-flash-drawn: drawn: region 0,83-478,511: colours 2514 hash 1e164e7c rows 428 uniform 101 light 83-510 blue none",
+    "CHECK FAIL 15-flash-rate: content 0,83-478,511: 3.0 s, flips 16 (5.3/s), changes 2 (0.7/s), reads 20, distinct 2, spacing median 187 p90 214 max 254 ms (wanted 5..40/s)",
+    "WAIT ok 16-still m",
+    "CHECK ok 17-flash-drawn: drawn: region 0,83-478,511: colours 4096 hash 6b8e994c rows 428 uniform 103 light 83-483 blue none",
+    "CHECK ok 18-plugin: plugin-container 7329: alive (state S, cpu ticks 826 to 838)"
+   ],
+   "kept": [
+    "kept/enyo-flash-video-flowplayer-15-flash-rate_.jpg"
+   ],
+   "seconds": 75,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8097/title/i004-vp6a: connected at +2 s, load done at +8 s, 4 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU",
+   "restore": "enyo: (54695/40346592) jihad (start) running, process 9582; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (54695/125527925) jihad (start) running, process 9582\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (54698/881160221) jihad-mochi (start) running, process 10937\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (54702/611939035) jihad-mojo (start) running, process 22714\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 47% of /tmp used",
+ "seconds": 90
+}

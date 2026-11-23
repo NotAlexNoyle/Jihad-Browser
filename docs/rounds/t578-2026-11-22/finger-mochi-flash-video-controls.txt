@@ -1,0 +1,24 @@
+WAIT ok 13-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]
+WAIT ok 14-text video = [video t=2.403 dropped=2 fps=24.464831804281346]
+WAIT ok 15-content m
+CHECK ok 16-sound: sound at the output sink: peak 1400 rms 299 frames 45056 hz 159 env 591,870,1292,1176,1400,1255, the speaker amp on, the media volume 23
+  flash tap on stage 60,260 (showAll) at 100 378
+WAIT ok 18-text vctl = [vctl pause t=9.56]
+WAIT ok 19-still m
+  sample paused of m: hash fc67e853
+CHECK ok 21-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CHECK ok 22-region-near: the picture against the sample paused: difference 0.0 (2 or less)
+  flash tap on stage 200,260 (showAll) at 240 378
+WAIT ok 24-text vctl = [vctl resume t=9.56]
+WAIT ok 25-differs m
+CHECK ok 26-sound: sound at the output sink: peak 3263 rms 699 frames 45056 hz 356 env 1956,2089,2283,2740,3263,2455, the speaker amp on, the media volume 23
+  sample before of m: hash 6d1bc377
+  flash tap on stage 330,260 (showAll) at 370 378
+WAIT ok 29-text vctl = [vctl seek 40 t=21.133]
+WAIT ok 30-differs m
+WAIT ok 31-text video = [video t=45.061 dropped=34 fps=24.8062015503876]
+CHECK ok 32-number: vtime = 45.897 (wanted 38..58)
+WAIT ok 33-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.778 dropped=79 fps=18.64801864801865]
+CHECK ok 34-number: vendtime = 86.778 (wanted 84.3..87.3)
+CHECK ok 35-plugin: plugin-container 6797: alive (state S, cpu ticks 2412 to 2422)
+CHECKS 7 FAILS 0

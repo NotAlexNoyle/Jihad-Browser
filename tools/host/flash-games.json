@@ -1,5 +1,5 @@
 {
- "_": "How each game of the corpus is started and played (cavekit-flash.md R6, T-576), read from its screens. start: fractions of the movie's rect to tap in turn, with seconds after each. input: tap = the points in turn; hold = press and release at the point; drag = from a point to a point; keys = the game's keys on the system keyboard, after the double tap that engages the movie. seq: a mixed cycle instead, each [\"tap\",x,y], [\"drag\",x1,y1,x2,y2(,ms)], [\"hold\",x,y,ms] or [\"key\",name]: a game that ends (a fall, a defeat, a throw landed) is started again by the same cycle.",
+ "_": "How each game of the corpus is started and played (cavekit-flash.md R6, T-576), read from its screens. start: fractions of the movie's rect to tap in turn, with seconds after each. input: tap = the points in turn; hold = press and release at the point; drag = from a point to a point; keys = the game's keys on the system keyboard, after the double tap that engages the movie. seq: a mixed cycle instead, each [\"tap\",x,y], [\"drag\",x1,y1,x2,y2(,ms)], [\"hold\",x,y,ms], [\"key\",name(,ms)], [\"key2\",first,second,ms] (two keys at once), [\"wait\",s] or [\"chain\",action,action...] (no pause between them): a game that ends (a fall, a defeat, a throw landed) is started again by the same cycle. Four actions make a window, so a cycle of 4 x N actions is N windows' plan. hw: the entries that differ on a hardware keyboard. grid: [W,H], the cells of the pictures a reaction is judged by, for a game whose moving thing is smaller than one of the usual 16 x 12. soak: the entries that differ in a 15 minute run.",
  "achievement-unlocked": {
   "start": [
    [
@@ -98,8 +98,9 @@
   ],
   "seq": [
    [
-    "key",
-    "right"
+    "tap",
+    0.25,
+    0.75
    ],
    [
     "key",
@@ -107,7 +108,12 @@
    ],
    [
     "key",
-    "s"
+    "left",
+    200
+   ],
+   [
+    "key",
+    "a"
    ],
    [
     "tap",
@@ -116,23 +122,19 @@
    ],
    [
     "key",
-    "right"
-   ],
-   [
-    "key",
     "a"
    ],
    [
     "key",
-    "left"
+    "right",
+    200
    ],
    [
-    "tap",
-    0.25,
-    0.75
+    "key",
+    "a"
    ]
   ],
-  "note": "the ten lives go in about 25 s; the credits' PLAY AGAIN? has GO! at (0.25,0.75), tapped once a window (2026-11-20, docs/rounds/t576-trial-2026-11-20; the store link at (0.78,0.8) is not near it)"
+  "note": "the ten lives go in about 25 s; the credits' PLAY AGAIN? has GO! at (0.25,0.75), tapped once a window (2026-11-20, docs/rounds/t576-trial-2026-11-20; the store link at (0.78,0.8) is not near it); 2026-11-22: GO is tapped first in every window (the credits come when the ten lives are gone, and a tap at a window's end left the window a still picture), then shots to both sides (docs/rounds/t576-scripts-2026-11-22, x2 and x4: 12 of 12)"
  },
  "bejeweled-2": {
   "start": [
@@ -382,16 +384,32 @@
     0.16
    ],
    [
-    0.3,
-    0.65
+    0.13,
+    0.34
    ],
    [
     0.72,
     0.16
    ],
    [
-    0.55,
-    0.65
+    0.13,
+    0.58
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.19,
+    0.34
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.19,
+    0.58
    ],
    [
     0.72,
@@ -399,17 +417,162 @@
    ],
    [
     0.25,
-    0.35
+    0.34
    ],
    [
     0.72,
     0.16
    ],
    [
-    0.6,
-    0.3
+    0.25,
+    0.58
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.31,
+    0.34
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.31,
+    0.58
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.4,
+    0.34
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.4,
+    0.58
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.5,
+    0.34
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.5,
+    0.58
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.56,
+    0.42
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.56,
+    0.52
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.19,
+    0.26
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.25,
+    0.66
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.31,
+    0.26
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.44,
+    0.66
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.5,
+    0.26
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.56,
+    0.66
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.13,
+    0.66
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.19,
+    0.66
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.25,
+    0.26
+   ],
+   [
+    0.72,
+    0.16
+   ],
+   [
+    0.44,
+    0.26
    ]
-  ]
+  ],
+  "note": "2026-11-22: 24 pellet towers on distinct squares, two rows along the creeps' lane from the left gate first (the four squares tapped in turn until then left the game over after some 110 s with gold unspent); a tap on the tower's button shows its panel and a tap on the board hides it, which is what a window's pictures show (x2, x4: 12 of 12)"
  },
  "duck-life-4": {
   "extra": 30,
@@ -721,18 +884,93 @@
    "right"
   ],
   "arrow_ms": 900,
-  "note": "2026-11-21: arrows held 900 ms and a lean in every window: on 500 ms pushes from the system keyboard the rider stayed rocking in the first dip (enyo-happy-wheels-demo-windows.jpg); 2026-11-22: on a hardware keyboard those 900 ms holds throw the rider off in the first window (1-2 of 12 windows reacted, docs/rounds/t576-games-2026-11-21b), so its own script there (\"hw\") is the one that held 12 of 12 on 2026-11-21",
+  "note": "2026-11-21: arrows held 900 ms and a lean in every window: on 500 ms pushes from the system keyboard the rider stayed rocking in the first dip (enyo-happy-wheels-demo-windows.jpg); 2026-11-22: on a hardware keyboard those 900 ms holds throw the rider off in the first window (1-2 of 12 windows reacted, docs/rounds/t576-games-2026-11-21b), so its own script there (\"hw\") is the one that held 12 of 12 on 2026-11-21; 2026-11-22: every second window restarts the level (the menu button at (0.035,0.95), \"restart level\" at (0.51,0.45)): a rider thrown off answers no key for the rest of a minute (x2, x4: 12 of 12); the hardware keyboard's script is the same with 500 ms holds",
   "hw": {
-   "keys": [
+   "seq": [
+    [
+     "key",
+     "up",
+     500
+    ],
+    [
+     "key",
+     "up",
+     500
+    ],
+    [
+     "key",
+     "right",
+     500
+    ],
+    [
+     "key",
+     "up",
+     500
+    ],
+    [
+     "tap",
+     0.035,
+     0.95
+    ],
+    [
+     "tap",
+     0.51,
+     0.45
+    ],
+    [
+     "key",
+     "up",
+     500
+    ],
+    [
+     "key",
+     "up",
+     500
+    ]
+   ]
+  },
+  "seq": [
+   [
+    "key",
     "up",
-    "up",
-    "up",
-    "right",
-    "up",
-    "left"
+    900
    ],
-   "arrow_ms": 500
-  }
+   [
+    "key",
+    "up",
+    900
+   ],
+   [
+    "key",
+    "right",
+    900
+   ],
+   [
+    "key",
+    "up",
+    900
+   ],
+   [
+    "tap",
+    0.035,
+    0.95
+   ],
+   [
+    "tap",
+    0.51,
+    0.45
+   ],
+   [
+    "key",
+    "up",
+    900
+   ],
+   [
+    "key",
+    "up",
+    900
+   ]
+  ]
  },
  "helicopter": {
   "start": [
@@ -971,54 +1209,42 @@
    "down",
    "up"
   ],
-  "ref_wait": 0,
   "seq": [
    [
-    "key",
-    "down"
+    "chain",
+    [
+     "tap",
+     0.65,
+     0.26
+    ],
+    [
+     "tap",
+     0.5,
+     0.89
+    ],
+    [
+     "key",
+     "down",
+     800
+    ],
+    [
+     "key",
+     "right",
+     800
+    ]
    ],
    [
-    "tap",
-    0.5,
-    0.89
-   ],
-   [
-    "tap",
-    0.22,
-    0.52
-   ],
-   [
-    "tap",
-    0.65,
-    0.26
-   ],
-   [
-    "key",
-    "right"
-   ],
-   [
-    "tap",
-    0.5,
-    0.89
-   ],
-   [
-    "tap",
-    0.22,
-    0.52
-   ],
-   [
-    "tap",
-    0.65,
-    0.26
-   ],
-   [
-    "key",
-    "left"
-   ],
-   [
-    "tap",
-    0.5,
-    0.89
+    "chain",
+    [
+     "key",
+     "down",
+     800
+    ],
+    [
+     "key",
+     "left",
+     800
+    ]
    ],
    [
     "tap",
@@ -1026,12 +1252,59 @@
     0.52
    ],
    [
+    "key",
+    "down",
+    800
+   ],
+   [
+    "chain",
+    [
+     "tap",
+     0.65,
+     0.26
+    ],
+    [
+     "tap",
+     0.5,
+     0.89
+    ],
+    [
+     "key",
+     "down",
+     800
+    ],
+    [
+     "key",
+     "left",
+     800
+    ]
+   ],
+   [
+    "chain",
+    [
+     "key",
+     "down",
+     800
+    ],
+    [
+     "key",
+     "right",
+     800
+    ]
+   ],
+   [
     "tap",
-    0.65,
-    0.26
+    0.22,
+    0.52
+   ],
+   [
+    "key",
+    "down",
+    800
    ]
   ],
-  "note": "the miner digs until its fuel runs out within the minute (GAME OVER; its Continue at (0.5,0.89) leads to the title): every window has one key and then Continue, NEW GAME (0.22,0.52) and the start's dialog point (0.65,0.26), which in play fall on nothing (2026-11-20, docs/rounds/t576-trial-2026-11-20)"
+  "note": "the tank is dry some 50 s into any game at the real pace, whatever the miner does, so the game's end is part of the minute: every window begins with the intro's dialog dismissed (0.65,0.26), GAME OVER's Continue (0.5,0.89) and the first push, all at once (in play the two taps fall on nothing; at the end Continue brings the title while the window is young). A window's measured five seconds are its first two actions: four pushes of 0.8 s (dig, a side, dig, the other side) with one pause, so a miner deep down, where nothing but he moves, is in motion for most of them; then NEW GAME (0.22,0.52: the title takes it by then, and the new game loads over the next control) and a dig. With one push of half a second in the measured span a deep window with the tank low missed (Mojo, twice), and on a hardware keyboard that script sat in the fuel vendor's dialog (docs/rounds/t576-scripts-2026-11-22, x8); x9, 2026-11-23: 12 of 12 in five runs (Mojo twice, Enyo, Mochi, the hardware keyboard)",
+  "ref_wait": 0
  },
  "papas-burgeria": {
   "extra": 10,
@@ -1252,13 +1525,6 @@
    ]
   ],
   "input": "keys",
-  "keys": [
-   "right",
-   "right",
-   "up",
-   "right",
-   "left"
-  ],
   "soak": {
    "keys": [
     "left",
@@ -1268,7 +1534,38 @@
    "arrow_ms": 500
   },
   "arrow_ms": 800,
-  "note": "2026-11-21: arrows held 800 ms (a push of 500 ms left the ball at the first wall in some runs, under half a window's pictures new); the soak keeps 500"
+  "note": "2026-11-21: arrows held 800 ms (a push of 500 ms left the ball at the first wall in some runs, under half a window's pictures new); the soak keeps 500; 2026-11-22: a jump and the way at once (key2: on the system keyboard a short push up and the push right straight after, on a hardware keyboard both keys held): the ball had stood at the first step, which one arrow at a time cannot climb (x2, x4: 12 of 12)",
+  "seq": [
+   [
+    "key2",
+    "right",
+    "up",
+    900
+   ],
+   [
+    "key",
+    "right",
+    900
+   ],
+   [
+    "key2",
+    "right",
+    "up",
+    900
+   ],
+   [
+    "key",
+    "right",
+    900
+   ]
+  ],
+  "keys": [
+   "right",
+   "right",
+   "up",
+   "right",
+   "left"
+  ]
  },
  "robot-unicorn-attack": {
   "start": [
@@ -1524,30 +1821,14 @@
   "input": "tap",
   "points": [
    [
-    0.3,
-    0.8
-   ],
-   [
-    0.15,
-    0.72
-   ],
-   [
-    0.3,
-    0.9
-   ],
-   [
-    0.4,
-    0.8
-   ],
-   [
-    0.2,
-    0.9
-   ],
-   [
-    0.1,
-    0.8
+    0.165,
+    0.75
    ]
   ],
-  "note": "start game, the sponsors, the putter's PLAY; a tap putts towards its point (the drag this had until 2026-11-14 putted nothing); between holes the course rebuilds for seconds and takes no input"
+  "note": "start game, the sponsors, the putter's PLAY; a tap putts towards its point (the drag this had until 2026-11-14 putted nothing); between holes the course rebuilds for seconds and takes no input; 2026-11-22: taps at the first hole, and the reaction's pictures in 64 x 48 cells (grid): the ball is smaller than one of the 16 x 12 and no window could show it moving (x5: the six windows read all reacted); a hold putts nothing and brings the shell's own bar up",
+  "grid": [
+   64,
+   48
+  ]
  }
 }

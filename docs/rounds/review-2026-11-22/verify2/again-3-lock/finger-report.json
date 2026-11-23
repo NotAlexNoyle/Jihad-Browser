@@ -1,0 +1,40 @@
+{
+ "date": "2026-11-23T03:26:39",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-input-lock",
+   "kit": "cavekit-flash.md R5",
+   "item": "The gesture lock is engaged by the first tap on a movie (no keyboard with it) and released by a tap outside: engaged, a drag moves the movie and not the page; a double tap on the engaged movie raises the keyboard; released or outside the movie, the page pans",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]",
+    "WAIT ok 9-settled: the card's scroll 0 100",
+    "CHECK ok 10-card-scroll-min: the card's scroll y 100 (at least 30)",
+    "CHECK ok 11-number: n-move = 0 (wanted 0..0)",
+    "WAIT ok 13-settled: the card's scroll 0 0",
+    "CHECK ok 15-number: n-down = 1 (wanted 1..1)",
+    "CHECK ok 16-number: n-up = 1 (wanted 1..1)",
+    "CHECK ok 17-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)",
+    "WAIT ok 20-settled: the card's scroll 0 0",
+    "CHECK ok 21-card-scroll: the card's scroll y 0 (want 0 within 10); the engine's 0",
+    "CHECK ok 22-number: n-move = 10 (wanted 5..400)",
+    "CHECK ok 24-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)",
+    "CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)",
+    "WAIT ok 30-settled: the card's scroll 0 97",
+    "CHECK ok 31-card-scroll-min: the card's scroll y 97 (at least 30)"
+   ],
+   "kept": [],
+   "seconds": 93,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&over=1: connected at +2 s, load done at +8 s, 9 content frames at +8 s; the GPU path, frames off the main thread (the express l",
+   "restore": "enyo: (110837/58809493) jihad (start) running, process 381; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (110837/173325642) jihad (start) running, process 381\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (110840/885437344) jihad-mochi (start) running, process 13492\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (110844/452967565) jihad-mojo (start) running, process 26507\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 48% of /tmp used",
+ "seconds": 108
+}

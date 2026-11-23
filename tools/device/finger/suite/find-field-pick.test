@@ -1,0 +1,55 @@
+# cavekit-find-on-page.md R2-R4 (the review 2026-11-21b F-002, 2026-11-22 F-008): the count's pick among fields.
+# jihad-find.html?field=zebra&second=1 has "zebra" eight times: four in the page, the fifth in the text field, the
+# sixth in a second one, one under them and one in a frame. A selection a person made in the other field is a match
+# too: the finder's is the next one from the last match the way the step went, and the other field's is dropped.
+# Forward into the first field with the second one's word selected by hand; back from the match under the fields
+# with the first one's selected by hand.
+id: find-field-pick
+section: Find on page
+item: Two text fields that each hold a selection that is a match (jihad-find.html?field=zebra&second=1): going forward the first field's is the match (5 of 8) and going back the second one's (6 of 8), and the selection made by hand in the other field is dropped
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-find.html?field=zebra&second=1&v=1
+kit: cavekit-find-on-page.md R2, R3, R4
+prefs: jihad.compat.trace=true
+calibrate top
+probe person 'var f = document.getElementById("field"), g = document.getElementById("field2"); g.setSelectionRange(0, 5); g.selectionStart + "-" + g.selectionEnd'
+expect probe-has 0-5
+inject find zebra
+wait line 'find-result: {"index":1,"total":8' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":2,"total":8' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":3,"total":8' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":4,"total":8' 8
+mark
+inject find zebra
+wait line 'find-result: {"index":5,"total":8' 8
+mark
+probe forward 'var f = document.getElementById("field"), g = document.getElementById("field2"); f.selectionStart + "-" + f.selectionEnd + "|" + (g.selectionEnd - g.selectionStart)'
+expect probe-has 2-7|0
+inject find zebra
+wait line 'find-result: {"index":6,"total":8' 8
+mark
+probe second 'var f = document.getElementById("field"), g = document.getElementById("field2"); "sel" + (f.selectionEnd - f.selectionStart) + "|" + g.selectionStart + "-" + g.selectionEnd'
+expect probe-has sel0|0-5
+inject find zebra
+wait line 'find-result: {"index":7,"total":8' 8
+mark
+probe person2 'var f = document.getElementById("field"), g = document.getElementById("field2"); f.setSelectionRange(2, 7); f.selectionStart + "-" + f.selectionEnd + "|" + (g.selectionEnd - g.selectionStart)'
+expect probe-has 2-7|0
+inject findback zebra
+wait line 'find-result: {"index":6,"total":8' 8
+probe backward 'var f = document.getElementById("field"), g = document.getElementById("field2"); "sel" + (f.selectionEnd - f.selectionStart) + "|" + g.selectionStart + "-" + g.selectionEnd'
+expect probe-has sel0|0-5
+mark
+inject findback zebra
+wait line 'find-result: {"index":5,"total":8' 8
+probe first 'var f = document.getElementById("field"), g = document.getElementById("field2"); f.selectionStart + "-" + f.selectionEnd + "|" + (g.selectionEnd - g.selectionStart)'
+expect probe-has 2-7|0
+mark
+inject findback zebra
+wait line 'find-result: {"index":4,"total":8' 8

@@ -33,7 +33,11 @@ if [ -d /cfg/patches ]; then
   for p in /cfg/patches/*.patch; do
     [ -e "$p" ] || continue
     name=$(basename "$p")
-    if patch -p1 -d "$SRC" --forward --dry-run < "$p" >/dev/null 2>&1; then
+    # a patch that comes off cleanly is in the tree: asked first (a patch that only adds lines applies twice; see
+    # build/webos-oe/build-goanna-arm.sh, 2026-11-22)
+    if patch -p1 -d "$SRC" --reverse --dry-run < "$p" >/dev/null 2>&1; then
+      echo "patch already applied/skipped: $name"
+    elif patch -p1 -d "$SRC" --forward --dry-run < "$p" >/dev/null 2>&1; then
       patch -p1 -d "$SRC" --forward < "$p" && echo "applied patch: $name"
     else
       echo "patch already applied/skipped: $name"

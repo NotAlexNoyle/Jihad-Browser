@@ -17,7 +17,8 @@ MANIFEST = os.path.join(ROOT, "tools", "host", "flash-corpus.json"); GAMES = os.
 SHELLS = {"stock": ("net.riverstonerelay.stockbench", 82), "enyo": ("net.riverstonerelay.jihad-browser", 82), "mochi": ("net.riverstonerelay.jihad-browser-mochi", 78), "mojo": ("net.riverstonerelay.jihad-browser-mojo", 73)}
 CLOSE_ALERT = os.path.join(ROOT, "tools", "device", "close-usb-alert.sh")
 HOST = "192.168.1.245:8097"; REFS = os.path.expanduser("~/.cache/jihad-flash/refs")
-ARROW = {"up": "702 757 702 700", "down": "702 757 702 810", "left": "702 757 640 757", "right": "702 757 760 757"}
+ARROW = {"up": "702 757 702 700", "down": "702 757 702 810", "left": "702 757 640 757", "right": "702 757 760 757",
+         "upright": "702 757 750 709", "upleft": "702 757 654 709"}   # the joystick pushed to a corner: two arrows at once, if it gives them (tried 2026-11-22)
 
 
 # JIHAD_KERNEL_KEYS=1 (T-576, R6: a keys game's rate is read on this minute, the owner 2026-11-19; --label <shell>-hw): a game's keys from the emulated hardware keyboard (suite/fixtures/
@@ -36,7 +37,11 @@ def device_ready(note=""):
     # round script's own and are not: a pass that needs them says so in its numbers.
     tmp = tempfile.mkdtemp(); q = os.path.join(tmp, "q.sh")
     # the jobs only where /tmp is empty: with the frame reader there, a stopped job is a round script's doing (Enyo's daemon run by hand)
-    open(q, "w").write("if [ -x /tmp/fbstream ]; then echo HAVE_FB; else for j in jihad jihad-mochi jihad-mojo; do initctl status $j 2>/dev/null | grep -q running || { echo STARTED $j; initctl start $j >/dev/null 2>&1; }; done; fi\n")
+    # ... and the reader on the device must be THIS source's build (2026-11-22: a new option of fbstream's was refused
+    # for a whole game by the build pushed that morning): the two sources' hash stands beside it
+    import hashlib
+    ver = hashlib.md5(open(os.path.join(F, "fbstream.c"), "rb").read() + open(os.path.join(F, "finger.c"), "rb").read()).hexdigest()[:12]
+    open(q, "w").write("if [ -x /tmp/fbstream ] && [ \"$(cat /tmp/fl-tools.ver 2>/dev/null)\" = " + ver + " ]; then echo HAVE_FB; elif [ -x /tmp/fbstream ]; then echo OLD_FB; else for j in jihad jihad-mochi jihad-mojo; do initctl status $j 2>/dev/null | grep -q running || { echo STARTED $j; initctl start $j >/dev/null 2>&1; }; done; fi\n")
     out = subprocess.run([DEVSH, "-t", "60", q], capture_output=True, text=True, errors="replace").stdout
     started = re.findall(r"^STARTED (\S+)", out, re.M)
     if "HAVE_FB" not in out:
@@ -48,6 +53,8 @@ def device_ready(note=""):
         fg = os.path.join(tmp, "finger")
         if subprocess.run([tc, "-O2", "-march=armv7-a", "-mfpu=neon", "-mfloat-abi=softfp", "-std=gnu99", "-o", fg, os.path.join(F, "finger.c")]).returncode == 0:
             subprocess.run(["novacom", "put", "file:///tmp/finger"], stdin=open(fg, "rb")); subprocess.run(["novacom", "run", "file://bin/chmod", "--", "+x", "/tmp/finger"], stdin=subprocess.DEVNULL)
+        open(q, "w").write("echo " + ver + " > /tmp/fl-tools.ver\n"); subprocess.run([DEVSH, "-t", "30", q], capture_output=True)
+        if "OLD_FB" in out: print(f"{note}the device's frame reader was another build: this source's pushed", flush=True); return True
         print(f"{note}the device had no frame reader (it restarted?): pushed again" + (", jobs started: " + " ".join(started) if started else ""), flush=True)
         subprocess.run([CLOSE_ALERT, "300"], stdin=subprocess.DEVNULL, capture_output=True)
     if started: time.sleep(25)
@@ -67,6 +74,7 @@ def keypos(c):
     return "384 993"
 
 
+ACTSHOTS = False
 def body(t, g, app, top, seconds, ref, steps=False, winshots=False):
     sw, sh = t.get("width") or 640, t.get("height") or 480; k = min(1.0, 768.0 / sw); w, h = round(sw * k), round(sh * k)
     # under the lock the keyboard is up: read above it, its keys light up as they are tapped
@@ -75,8 +83,9 @@ def body(t, g, app, top, seconds, ref, steps=False, winshots=False):
     # tap on the movie engages (T-289, the owner 2026-11-08), and a person playing such a game never raises a keyboard.
     # The rounds until 2026-11-20 locked every such game with the double tap that also raises it, and LunaSysMgr drawing
     # it costs about 17 ms a shown frame on the player's core (docs/rounds/t576-threads-2026-11-19)
-    needs_kbd = g["input"] == "keys" or bool(seq and any(a[0] == "key" for a in seq))
+    needs_kbd = g["input"] == "keys" or bool(seq and any(a[0] in ("key", "key2", "chain") for a in seq))
     bottom = 730 if needs_kbd or any(f[0] == "dtap" for f in g.get("start", [])) else top + min(h, 700)
+    GO = " -G %dx%d" % tuple(g["grid"]) if g.get("grid") else ""   # a game's own cells for the reaction's pictures (fbstream -G): a thing smaller than a 16 x 12 cell
     R = "0,%d,%d,%d" % (top, w, min(top + h, bottom)); R0 = "0,%d,%d,%d" % (top, w, top + min(h, 700)); load = 14 + min(30, t["size"] // 400000) + g.get("extra", 0)
     pt = lambda f: "%d %d" % (round(f[0] * w), top + round(f[1] * h))
     s = [f"""
@@ -132,10 +141,14 @@ sleep {load}
     # the masks are put back on any end of the script, a dropped session's HUP or PIPE included (busybox runs the EXIT
     # trap on none of those by itself), and a script that finds masks a lost run left puts those back before it reads
     # any: the pinned state is never taken for the original (the inspector's review, 2026-11-21, F-005)
+    # What an experiment held is given both cores back at its end, whatever it was before. NOT each thread's own mask
+    # read at the start: the kernel answers a thread's mask without the cores that are unplugged at that moment
+    # (sched_getaffinity), so a reading taken while core 1 slept said "core 0" of all 330 threads, and putting that
+    # "back" held the whole device to one core (2026-11-22, docs/rounds/t576-pin-2026-11-22: Age of War at 4 frames a
+    # second in the run after). A thread a cpuset holds keeps its cores (the kernel cuts the mask to them), the
+    # kernel's per-core threads refuse, and LunaSysMgr holds its own main thread to core 1 again by itself.
     if os.environ.get("JIHAD_ISOLATE") or os.environ.get("JIHAD_PIN"): s.append("""[ -x /tmp/pin ] || echo 'PIN FAIL: no /tmp/pin (run with --threads)'
-masks_back() { [ -s /tmp/fl-masks ] || return 0; awk '$1 == $2 {print $3, $1}' /tmp/fl-masks | while read m q; do /tmp/pin $m $q >/dev/null 2>&1; done; while read q t m; do /tmp/pin $m $t main >/dev/null 2>&1; done < /tmp/fl-masks; echo "PINS put back: $(wc -l < /tmp/fl-masks) threads"; rm -f /tmp/fl-masks; }
-[ -s /tmp/fl-masks ] && { echo "PINS a lost run's masks found"; masks_back; }
-for q in $(ls /proc | grep '^[0-9]*$'); do /tmp/pin get $q 2>/dev/null; done > /tmp/fl-masks
+masks_back() { n=0; for q in $(ls /proc | grep '^[0-9]*$'); do /tmp/pin 3 $q >/dev/null 2>&1 && n=$((n+1)); done; echo "PINS given back: $n processes on both cores"; }
 trap masks_back EXIT
 trap 'exit 1' HUP INT TERM PIPE
 """)
@@ -144,15 +157,29 @@ trap 'exit 1' HUP INT TERM PIPE
     if os.environ.get("JIHAD_ISOLATE"): s.append("""if [ -n "$PID" ]; then for q in $(ls /proc | grep '^[0-9]*$'); do [ "$q" = "$PID" ] || /tmp/pin 1 $q >/dev/null 2>&1; done; echo "ISOLATE $(/tmp/pin 2 $PID)"; else echo "ISOLATE FAIL: no player"; fi
 """)
     if os.environ.get("JIHAD_PIN"):   # an experiment: "P D" = the player's main thread to the cores of mask P, every thread of the daemon to mask D
-        pm, dm = os.environ["JIHAD_PIN"].split(); s.append("DPID=$(sed 's/.*) //' /proc/$PID/stat | cut -d' ' -f2); /tmp/pin %s $PID main; /tmp/pin %s $DPID; echo \"PIN daemon $DPID $(tr '\\0' ' ' < /proc/$DPID/cmdline | cut -c1-60)\"\n" % (pm, dm))
+        pm, dm = os.environ["JIHAD_PIN"].split(); s.append("DPID=$(sed 's/.*) //' /proc/$PID/stat | cut -d' ' -f2); echo \"PIN player $(/tmp/pin %s $PID main 2>&1) online $(cat /sys/devices/system/cpu/online)\"; /tmp/pin %s $DPID >/dev/null; echo \"PIN daemon $DPID $(tr '\\0' ' ' < /proc/$DPID/cmdline | cut -c1-60)\"\n" % (pm, dm))
     AMS = int(g.get("arrow_ms", 500))   # how long an arrow is held: a game that needs a longer push (Happy Wheels out of its first dip)
     def act(a):
-        # a game's own mixed sequence (flash-games.json "seq"): ["tap",x,y], ["drag",x1,y1,x2,y2(,ms)], ["hold",x,y,ms], ["key",name]
+        # a game's own mixed sequence (flash-games.json "seq"): ["tap",x,y], ["drag",x1,y1,x2,y2(,ms)], ["hold",x,y,ms], ["key",name(,ms)], ["wait",s],
+        # ["chain",action,action...], ["key2",first,second,ms], ["click",x,y], ["rawtap",X,Y]
+        if a[0] == "wait": return f"usleep {int(float(a[1]) * 1000000)}"
         if a[0] == "tap": return f"/tmp/finger tap {pt(a[1:3])}"
         if a[0] == "drag": return f"/tmp/finger drag {pt(a[1:3])} {pt(a[3:5])} {a[5] if len(a) > 5 else 500}"
         if a[0] == "hold": return f"/tmp/finger hold {pt(a[1:3])} {a[3]}"
-        if KERNEL_KEYS: return kkey(a[1], AMS)
-        return f"/tmp/finger drag {ARROW[a[1]]} {AMS}" if a[1] in ARROW else f"/tmp/finger tap {keypos(a[1])}"
+        if a[0] == "chain": return "; ".join(act(x) for x in a[1:])   # actions with no pause between them
+        # two actions for telling where an input's cost lies (T-576, 2026-11-22): ["click",x,y] is a click put to the
+        # daemon itself (its inject channel: no touch, no card), ["rawtap",X,Y] a finger's tap at a point of the screen
+        # (the system's bar, the shell's chrome: a touch that is not the page's)
+        if a[0] == "click": return f"echo 'click {round(a[1] * w)} {round(a[2] * h)} 1' > $D/inject.cmd"
+        if a[0] == "rawtap": return f"/tmp/finger tap {int(a[1])} {int(a[2])}"
+        if a[0] == "key2":   # ["key2", first, second, ms]: two keys at once. A hardware keyboard holds both; the system
+            # keyboard's joystick gives one at a time, so there the second is a short push and the first follows at once
+            # (a jump, then the way: a game that steers in the air)
+            if KERNEL_KEYS: return f"echo 'hold2 {KCODE[a[1]]} {KCODE[a[2]]} {a[3]}' > /tmp/uinput.cmd; usleep {int(a[3]) * 1000}"
+            return f"/tmp/finger drag {ARROW[a[2]]} 120; /tmp/finger drag {ARROW[a[1]]} {a[3]}"
+        ms = int(a[2]) if len(a) > 2 else AMS   # a key's own hold in a sequence
+        if KERNEL_KEYS: return kkey(a[1], ms)
+        return f"/tmp/finger drag {ARROW[a[1]]} {ms}" if a[1] in ARROW else f"/tmp/finger tap {keypos(a[1])}"
     def one(i):
         if seq: return act(seq[i % len(seq)])
         if g["input"] == "tap": return f"/tmp/finger tap {pt(g['points'][i % len(g['points'])])}"
@@ -166,7 +193,8 @@ trap 'exit 1' HUP INT TERM PIPE
         return f"/tmp/finger tap {keypos(key)}"
     win = 5; n = max(1, seconds // win)
     def block(w):
-        return "; ".join(f"{one(w * 4 + i)}; usleep 900000" for i in range(4))
+        # --actshots (a script's exploration): a picture after every action, a0.. ; it moves the timing, never a reading
+        return "; ".join(f"{one(w * 4 + i)}; usleep 900000" + (f"; shot a{w * 4 + i}" if ACTSHOTS else "") for i in range(4))
     # each window under input is read against a control of the same length just before it, with nothing touched: what the game
     # does on its own in that stretch (a background drifting, a timer) is in the control, and only the input's work is new
     # a tap that reaches an ad's link takes the card off the game (2026-11-07: Learn to Fly 3's sponsor, then a YouTube page
@@ -178,15 +206,26 @@ trap 'exit 1' HUP INT TERM PIPE
 if [ $(echo $P | wc -w) -gt 1 ]; then for x in $(echo $P | tr ' ' '\\n' | tail -n +2); do luna-send -n 1 palm://com.palm.applicationManager/close '{{"processId":"'"$x"'"}}' >/dev/null 2>&1; done; LL0=$(sed -n 2p $D/last-load); echo "NEWCARD $(echo "$LL0" | cut -c1-150)"; sleep 2
 elif [ -f $D/last-load ] && [ "$(sed -n 2p $D/last-load)" != "$LL0" ] && ! sed -n 2p $D/last-load | grep -q '/title/{t['id']}'; then echo "AWAY $(sed -n 2p $D/last-load | cut -c1-150)"; AWAY=1; close_all; fi\n"""
     s.append("AWAY=; LL0=\n")
+    # The minute's own account, like for like (2026-11-22, T-576): what the player says it drew, what the daemon took
+    # from it and what the lane carried, from the logs over exactly the stretch the windows and their controls span
+    # (SPAN), beside the screen's flips and changes in every control and window (CNT: control flips changes, window
+    # flips changes). The player's DRAWS line is its whole session, menus and loading with it.
+    s.append("""SB=$(wc -c < $D/daemon.log 2>/dev/null); SG=$(wc -c < $D/daemon-gpu.log 2>/dev/null); ST=$(cut -d' ' -f1 /proc/uptime)
+spanlog() { since $D/daemon.log "${SB:-0}" $D/daemon.log.old; since $D/daemon-gpu.log "${SG:-0}"; }
+""")
     for w_i in range(n):
         s.append(f"""if [ -z "$AWAY" ]; then
-{"sleep %d" % win if NOFB else f"/tmp/fbstream /tmp/fl-ctl -C {R} -s {win} -P 2000 >/dev/null 2>&1"}
+EC=$(cut -d' ' -f1 /proc/uptime)
+{"sleep %d" % win if NOFB else f"/tmp/fbstream /tmp/fl-ctl -C {R}{GO} -s {win} -P 2000 > /tmp/fl-ctl.out 2>&1"}
+EW=$(cut -d' ' -f1 /proc/uptime)
 {"FP=${PID:-$(grep -l libflashplayer /proc/[0-9]*/maps 2>/dev/null | head -1 | cut -d/ -f3)}; echo PCPU%d a $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat)" % w_i if THREADS else ""}
-{"sleep %d &" % win if NOFB else f"{FBNICE}/tmp/fbstream /tmp/fl-win -C {R} -s {win} -P 4000 -B /tmp/fl-ctl > /tmp/fl-win.out 2>&1 &"}
+{"sleep %d &" % win if NOFB else f"{FBNICE}/tmp/fbstream /tmp/fl-win -C {R}{GO} -s {win} -P 4000 -B /tmp/fl-ctl > /tmp/fl-win.out 2>&1 &"}
 FB=$!; {"/tmp/cputop 4 22 > /tmp/fl-tt.out 2>&1 & " + STACK + " > /tmp/fl-pc.out 2>&1 & (for k in 1 2 3 4; do echo FREQ $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq) $(cat /sys/devices/system/cpu/online); sleep 1; done > /tmp/fl-fq.out) &" if THREADS and w_i in (2, 4) else ""}
 {block(w_i)}
-wait $FB; {"echo PCPU%d b $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat); " % w_i if THREADS else ""}{"wait; sed 's/^/TT%d /' /tmp/fl-tt.out; head -1500 /tmp/fl-pc.out | sed 's/^/PC%d /'; sed 's/^/PC%d /' /tmp/fl-fq.out; " % (w_i, w_i, w_i) if THREADS and w_i in (2, 4) else ""}{"shot w%d; " % w_i if winshots else ""}echo "RSSW $(grep VmRSS /proc/$PID/status 2>/dev/null | tr -s ' ' | cut -d' ' -f2)"; echo "WIN $(sed -n 's/.* new \\([0-9]*\\) of \\([0-9]*\\).*/\\1 \\2/p' /tmp/fl-win.out) $(sed -n 's/.*changes [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.* p90 \\([0-9]*\\) .*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.*flips [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out)"
+wait $FB; echo "EDGE {w_i} $EC $EW $(cut -d' ' -f1 /proc/uptime)"; {"echo PCPU%d b $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat); " % w_i if THREADS else ""}{"wait; sed 's/^/TT%d /' /tmp/fl-tt.out; head -1500 /tmp/fl-pc.out | sed 's/^/PC%d /'; sed 's/^/PC%d /' /tmp/fl-fq.out; " % (w_i, w_i, w_i) if THREADS and w_i in (2, 4) else ""}{"shot w%d; " % w_i if winshots else ""}echo "RSSW $(grep VmRSS /proc/$PID/status 2>/dev/null | tr -s ' ' | cut -d' ' -f2)"; echo "WIN $(sed -n 's/.* new \\([0-9]*\\) of \\([0-9]*\\).*/\\1 \\2/p' /tmp/fl-win.out) $(sed -n 's/.*changes [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.* p90 \\([0-9]*\\) .*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.*flips [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out)"
 {away}fi
+""")
+        if not NOFB: s.append("""[ -n "$AWAY" ] || echo "CNT $(sed -n 's/.*flips \\([0-9]*\\) (.*changes \\([0-9]*\\) (.*/\\1 \\2/p' /tmp/fl-ctl.out | head -1) $(sed -n 's/.*flips \\([0-9]*\\) (.*changes \\([0-9]*\\) (.*/\\1 \\2/p' /tmp/fl-win.out | head -1)"
 """)
         # --smaps: the player's resident memory by mapping after the first minute and at the end (what grows, in a soak)
         if SMAPS and w_i in (5, n - 1):
@@ -195,6 +234,12 @@ wait $FB; {"echo PCPU%d b $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /pro
             # and at the end every mapping with no file behind it, with its permissions: a region reserved and not committed
             # (---p) apart from one in use (rw-p), which the resident sizes above cannot tell
             if w_i == n - 1: s.append("""awk '$6=="" || $6 ~ /^\\[/ {print "SMAPM", $1, $2, $6}' /proc/$PID/maps 2>/dev/null\n""")
+    s.append("""echo "SPAN $ST $(cut -d' ' -f1 /proc/uptime) draws $(spanlog | grep -a 'palm draw:' | sed 's/.*palm draw: \\([0-9]*\\) in \\([0-9]*\\)ms.*/\\1 \\2/' | awk '{d += $1; t += $2} END {print d + 0, t + 0}') taken $(spanlog | grep -a 'RecvShow:' | sed 's/.*RecvShow: \\([0-9]*\\) in.*/\\1/' | awk '{f += $1} END {print f + 0}') lane $(spanlog | grep -a 'plugin lane closed after' | sed 's/.*closed after \\([0-9]*\\) frames.*/\\1/' | awk '{f += $1} END {print f + 0}') shuts $(spanlog | grep -a -c 'plugin lane closed after')"
+""")
+    # the daemon's own count of the player's frames (JIHAD_PLUGIN_COUNT_MS in its environment), for the host to lay
+    # over the edges of every control and window (EDGE)
+    s.append("""spanlog | grep -a 'plugin count:' | sed 's/.*plugin count: /PCNT /'
+""")
     s.append(f"""
 shot play
 echo "SHOWN $(/tmp/fbstream /tmp/fl-sig -Q {R} 2>/dev/null | sed -n 's/.* colours \\([0-9]*\\).*/\\1/p')"
@@ -222,14 +267,48 @@ SMAPS = False
 FBNICE = ""
 # the player's thread sampled: its program counter alone (pcsample.c), or with JIHAD_STACK=1 its stack too (stacksample.c: the thread is stopped for each sample)
 # (JIHAD_NO_PC=1: no sampler at all; at 1 kHz it is a waker of its own and counts in the preemptions cputop reads)
-STACK = "true" if os.environ.get("JIHAD_NO_PC") else "/tmp/stacksample $FP 4 20000" if os.environ.get("JIHAD_STACK") else "/tmp/pcsample $FP 4 1000"
+# JIHAD_PC_DAEMON=1: the sampler on the daemon's main thread (the player's parent), not the player's: where the daemon's
+# own time goes while a movie plays
+STACK = "true" if os.environ.get("JIHAD_NO_PC") else "/tmp/stacksample $FP 4 20000" if os.environ.get("JIHAD_STACK") else "/tmp/pcsample $(sed 's/.*) //' /proc/$FP/stat | cut -d' ' -f2) 4 1000" if os.environ.get("JIHAD_PC_DAEMON") else "/tmp/pcsample $FP 4 1000"
 NOFB = bool(os.environ.get("JIHAD_FB_OFF"))    # an experiment: the minute played with no frame reading at all (the player's own count in the log is the reading)
 QUERY = os.environ.get("JIHAD_GAME_QUERY", "")     # "?quality=low": the title page's own switches, for an experiment
 THREADS = False
 
+def counts(out):
+    """The daemon's count of the player's frames (its "plugin count" lines, JIHAD_PLUGIN_COUNT_MS in its environment)
+    laid over each control and window (EDGE): a second, the frames taken from the player, those the lane carried and
+    its publishes to the card (the lane's among them), beside the screen's flips and changes (CNT). One line a window, and the means last."""
+    pts = [tuple(float(x) for x in l.split()[1:8]) for l in out.splitlines() if l.startswith("PCNT ") and len(l.split()) >= 5]
+    more = bool(pts) and all(len(p) >= 7 for p in pts)   # the lost frames' two counts and the put-off paints (2026-11-23)
+    edges = [l.split()[1:5] for l in out.splitlines() if l.startswith("EDGE ") and len(l.split()) >= 5]
+    cnt = [l.split()[1:5] for l in out.splitlines() if l.startswith("CNT ")]
+    if len(pts) < 2 or not edges: return ""
+    pts.sort()
+    def at(ms, k):
+        if ms <= pts[0][0]: return pts[0][k]
+        for a, b in zip(pts, pts[1:]):
+            if ms <= b[0]: return a[k] + (b[k] - a[k]) * (ms - a[0]) / max(1.0, b[0] - a[0])
+        return pts[-1][k]
+    rows, tot = ["window: the control's taken lane published a second (flips changes), then the window's"], [0.0] * 10
+    for i, e in enumerate(edges):
+        c, w, x = (float(v) * 1000 for v in e[1:4]); vals = []
+        for a, b in ((c, w), (w, x)):
+            vals += [(at(b, k) - at(a, k)) * 1000 / max(1.0, b - a) for k in (1, 2, 3)]
+        dc, dw = max(1.0, w - c) / 1000, max(1.0, x - w) / 1000
+        fc = [float(v) / d for v, d in zip(cnt[i], (dc, dc, dw, dw))] if i < len(cnt) and len(cnt[i]) == 4 else [0.0] * 4
+        v10 = vals[:3] + fc[:2] + vals[3:] + fc[2:]
+        tot = [t + v for t, v in zip(tot, v10)]
+        rows.append("%2d: %5.1f %5.1f %5.1f (%5.1f %5.1f)   %5.1f %5.1f %5.1f (%5.1f %5.1f)" % ((int(e[0]),) + tuple(v10)))
+        if more:   # a second: lost with the card holding the buffer, lost late, paints put off; the control's, the window's
+            rows[-1] += "   lost held, late, put off: " + " | ".join("%4.1f %4.1f %5.1f" % tuple((at(b, k) - at(a, k)) * 1000 / max(1.0, b - a) for k in (4, 5, 6)) for a, b in ((c, w), (w, x)))
+    rows.append("COUNTS control taken %.1f lane %.1f published %.1f flips %.1f changes %.1f | window taken %.1f lane %.1f published %.1f flips %.1f changes %.1f" % tuple(t / len(edges) for t in tot))
+    return "\n".join(rows) + "\n"
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("shell", choices=list(SHELLS)); ap.add_argument("dir"); ap.add_argument("--only", default="")
     ap.add_argument("--seconds", type=int, default=60); ap.add_argument("--make-refs", action="store_true"); ap.add_argument("--steps", action="store_true")
+    ap.add_argument("--actshots", action="store_true", help="a picture after every action of the play (a<k>), larger pictures: to write a script from, not to read a rate")
+    ap.add_argument("--games", default="", help="a json of game entries laid over flash-games.json's for this run (a script being tried)")
     ap.add_argument("--winshots", action="store_true"); ap.add_argument("--smaps", action="store_true")
     # --threads: where a frame's time goes while the game is played, kept in DIR/<name>-<id>-threads.txt: the player's main thread's
     # share of a core in every window (PCPU), and in the third and fifth every thread's CPU and the device's (TT, cputop.c) and the
@@ -244,6 +323,7 @@ def main():
     # and not at all while no round ends)
     ap.add_argument("--soak", action="store_true")
     ap.add_argument("--label", default=""); o = ap.parse_args(); name = o.label or o.shell
+    global ACTSHOTS; ACTSHOTS = o.actshots
     global SMAPS; SMAPS = o.smaps
     global FBNICE; FBNICE = "nice -n %s " % os.environ["JIHAD_FB_NICE"] if os.environ.get("JIHAD_FB_NICE") else ""
     global THREADS; THREADS = o.threads
@@ -254,7 +334,9 @@ def main():
             if subprocess.run([tc, "-O2", "-march=armv7-a", "-mfloat-abi=softfp", "-std=gnu99", "-static", "-o", pc, os.path.join(HERE, tool + ".c")]).returncode == 0:
                 subprocess.run(["novacom", "put", "file:///tmp/" + tool], stdin=open(pc, "rb")); subprocess.run(["novacom", "run", "file://bin/chmod", "--", "+x", "/tmp/" + tool], stdin=subprocess.DEVNULL)
     app, top = SHELLS[o.shell]; os.makedirs(o.dir, exist_ok=True); os.makedirs(REFS, exist_ok=True)
-    m = {t["id"]: t for t in json.load(open(MANIFEST))["titles"]}; g = json.load(open(GAMES)); only = set(x for x in o.only.split(",") if x)
+    # the run writes DIR/<label>.json: a script file of that name would be its own results by the end (x1..x3, 2026-11-22)
+    if o.games and os.path.realpath(o.games) == os.path.realpath(os.path.join(o.dir, name + ".json")): sys.exit(f"--games {o.games} is this run's own result file: name the script file otherwise (<label>-games.json)")
+    m = {t["id"]: t for t in json.load(open(MANIFEST))["titles"]}; g = json.load(open(GAMES)); g.update(json.load(open(o.games)) if o.games else {}); only = set(x for x in o.only.split(",") if x)
     out_path = os.path.join(o.dir, name + ".json"); results = json.load(open(out_path)) if os.path.exists(out_path) else {}; tmp = tempfile.mkdtemp()
     device_ready()
     for id_ in sorted(k for k in g if k != "_"):
@@ -269,7 +351,9 @@ def main():
         p = os.path.join(tmp, "s.sh"); open(p, "w").write(text); t0 = time.time()
         for attempt in (1, 2):
             out = subprocess.run([DEVSH, "-t", str(300 + o.seconds * 3 + g[id_].get("extra", 0)), p], capture_output=True, text=True, errors="replace").stdout
-            if THREADS: open(os.path.join(o.dir, f"{name}-{id_}-threads.txt"), "w").write("".join(l + "\n" for l in out.splitlines() if l.startswith(("TT", "WIN", "PC", "PCPU", "CGROUP", "RENICED", "PIN", "DRAWS", "ISOLATE"))))
+            if THREADS: open(os.path.join(o.dir, f"{name}-{id_}-threads.txt"), "w").write("".join(l + "\n" for l in out.splitlines() if l.startswith(("TT", "WIN", "PC", "PCPU", "CGROUP", "RENICED", "PIN", "DRAWS", "ISOLATE", "CNT", "SPAN"))))
+            cn = counts(out)
+            if cn: open(os.path.join(o.dir, f"{name}-{id_}-counts.txt"), "w").write(cn); print(cn.splitlines()[-1], flush=True)
             # played to its end, and read: a game that ends with no window read at all was played on a device with no frame reader
             if (re.search(r"^FAULTS ", out, re.M) and (re.search(r"^WIN \d", out, re.M) or NOFB)) or ref == "": break
             # novacom now and then loses the device for a while with it up: wait for it, close what the lost run left, play it again
@@ -283,11 +367,11 @@ def main():
             # by looking (tools/device/close-usb-alert.sh finds it on a screenshot and proves it gone)
             subprocess.run([CLOSE_ALERT, "300"], stdin=subprocess.DEVNULL, capture_output=True)
             device_ready(id_ + ": ")
-        for shot in ["first", "play"] + ([f"s{k}" for k in range(len(g[id_].get("start", [])))] if o.steps else []) + ([f"w{k}" for k in range(max(1, o.seconds // 5))] if o.winshots else []):
+        for shot in ["first", "play"] + ([f"s{k}" for k in range(len(g[id_].get("start", [])))] if o.steps else []) + ([f"w{k}" for k in range(max(1, o.seconds // 5))] if o.winshots else []) + ([f"a{k}" for k in range(4 * max(1, o.seconds // 5))] if o.actshots else []):
             raw = subprocess.run(["novacom", "get", f"file:///tmp/fl-{shot}.png"], capture_output=True).stdout
             q = os.path.join(tmp, "x.png"); open(q, "wb").write(raw); subprocess.run(["novacom", "run", "file://bin/rm", "--", "-f", f"/tmp/fl-{shot}.png"], stdin=subprocess.DEVNULL, capture_output=True)
             try:
-                im = Image.open(q).convert("RGB").rotate(-90, expand=True).crop((0, top, min(768, w), top + min(h, 700))); im.thumbnail((256, 256)); im.save(os.path.join(o.dir, f"{name}-{id_}-{shot}.jpg"), quality=60)
+                im = Image.open(q).convert("RGB").rotate(-90, expand=True).crop((0, top, min(768, w), top + min(h, 700))); im.thumbnail((448, 448) if o.actshots else (256, 256)); im.save(os.path.join(o.dir, f"{name}-{id_}-{shot}.jpg"), quality=60)
             except Exception: pass
         # a drop inside the game's minute can come back before the next one starts: the alert looked for after every game
         al = subprocess.run([CLOSE_ALERT, "120"], stdin=subprocess.DEVNULL, capture_output=True, text=True).stdout.strip()

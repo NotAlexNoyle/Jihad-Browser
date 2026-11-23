@@ -142,9 +142,31 @@ its job starts it, and gets a core only when UX leaves one. The write that wakes
 core at once. The stock browser's server does this same work inside UX/APP. It is also why a touch costs more here:
 a touch is more work for UX.
 
-**The change** (`jihadLaneCpuGroupTick`): the daemon's main thread joins UX/APP while a plugin lane is open (its work
-then is the player's frame on its way to the card) and goes back to the group it came from two seconds after the
-last lane shut; for a page's own work it stays in REST/DAEMONS as cavekit-device-headroom.md R1 has it.
-`JIHAD_LANE_CGROUP=none` leaves it where it is. `run7.sh` (the two by turns, then the games as played): below when
-run. **Owed with it: cavekit-device-headroom.md R1's ten-minute stress again** (a heavy game beside a heavy page:
-the device must still answer with the main thread in UX/APP while the game's lane is open).
+## `run7.sh`: the main thread in UX/APP while a lane is open: tried, and worse (2026-11-23 11:20)
+
+`jihadLaneCpuGroupTick`: the daemon's main thread joined UX/APP while a plugin lane was open and went back two
+seconds after the last one shut. By turns with the thread left in REST/DAEMONS, twice each (`ux1`, `rest1`, `ux2`,
+`rest2`; windows 1 to 4, a second):
+
+| | long lane frames in the minute | nothing touched: taken, carried, **on the screen** | under taps: taken, carried, **on the screen** |
+|---|---|---|---|
+| in REST/DAEMONS (as it was) | 1251, 1289 | 30.8, 30.6, **28.2** and 29.6, 29.5, **26.8** | 27.7, 23.0, **20.4** and 27.0, 22.8, **19.9** |
+| in UX/APP while a lane is open | 241, 141 | 31.4, 31.3, **24.8** and 30.2, 30.2, **25.8** | 28.6, 25.1, **17.6** and 28.3, 24.9, **19.4** |
+
+**The waits go and the screen shows fewer frames**: 25.3 a second for 27.5 with nothing touched, and Desktop Tower
+Defense as played 19.6 for 22 (`play4`, run with the thread in UX/APP). What the daemon's thread no longer waits
+for, the card's thread and the system's UI now wait for, and they are the ones that put the frame on the screen:
+six lane frames a second were published and never shown. **The core beside the player's has no time left**: the
+card's thread, the system's UI, the daemon's copy and the frame reader of this very measurement share it, and a
+larger share for one is a smaller one for the others.
+
+So the switch is **off** (`JIHAD_LANE_CGROUP=UX/APP` turns it on), and no ten-minute stress is owed. What the
+finding leaves is the right lever: **less work a frame on that core**, not more share of it. In the order of what a
+frame costs there:
+1. the lane's copy: 5.5 ms of CPU for a megabyte (a loop that sets each pixel's alpha, in the engine:
+   `PluginInstanceParent::JihadLaneCopy`), a sixth of a core at 30 frames a second, where the device's own
+   `libmemcpy` moves that in under 2 ms; or no copy at all (the player drawing into the card's buffer, as the stock
+   browser's does);
+2. the card's side of a frame (the adapter's blit and the system's composite), which the stock browser pays too;
+3. this measurement's own frame reader (13 to 20 % of a core), which both browsers pay in a round and neither in a
+   person's hands.

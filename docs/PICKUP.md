@@ -144,7 +144,7 @@ criteria met, 37 partial, 105 open; 15 of 38 kits complete. Open:
 
 **Next, in order.** (`cavekit-tools.cjs next-task` proposes T-651; that is the owner's Atlas branch outside this repo:
 follow this list.)
-0. **Committed 2026-11-23 as `20376f76`** (unsigned, on main, not pushed: pushes are the owner's). What follows is what that commit holds and what is still unrun; the next commit is small (the Find step's fix proven, `run3`'s reading, Motherload's legs). The working tree of 2026-11-22 evening: Verified on the device: the lane's wait
+0. **Committed 2026-11-23 as `20376f76`, `075d5ce6`, `9ef48b26` and the notes' commit after them** (unsigned, on main, not pushed: pushes are the owner's). What follows is what that commit holds and what is still unrun; the next commit is small (the Find step's fix proven, `run3`'s reading, Motherload's legs). The working tree of 2026-11-22 evening: Verified on the device: the lane's wait
    after a change of the page's as first written (`docs/rounds/t578-lane-2026-11-22/`), the sixteen video scripts
    (`docs/rounds/t578-2026-11-22/`, with `flash-video-flowplayer` and `flash-video-h264-mp4` reading earlier),
    `finger-run.py`'s `env:` header and `--clock`. **The review's fixes run on the device, 40 of 45**
@@ -181,16 +181,21 @@ follow this list.)
      now returns at the event that brings a frame** while the lane is open (`PumpReadyMainThread`'s
      `stopAtPluginFrame`; `run3.sh`, the A/B): nothing is lost late with nothing touched, half as much under input,
      and the screen gains 2 % and 5 to 6 %: 29 a second left alone, 22 under taps (stock 31 and 27). What is left:
-     (a) **one tick of 24 to 35 ms in every two seconds** of the daemon's (its tick lines), longer than a frame, so
-     two frames reach the card 4 ms apart and it shows one. `run4.sh` (the stall sampler): they are **not** the
-     engine's events (three of 20 ms or more in the battle's 45 s). **`run5.sh`, unrun**: a line a long tick with
-     the thread's own CPU time, the pump's and the paint's parts (`JIHAD_TICK_LONG_MS=15`): waiting (the card's
-     socket, a lock, the scheduler) or working (the lane's copy); (b) under input, frames taken inside one engine
-     event (a call to the player that waits for its answer handles the player's frames meanwhile: which call, not
-     yet named); (c) the player's own 10 % under a touch, which the stock browser has too.
-   - **The device's queue now**: `t576-count-2026-11-22/run5.sh` (pushes the daemon with `JIHAD_TICK_LONG_MS`; the
-     long ticks: waiting or working); each waits for the `^exit` line of the log before it; by hand in this order if
-     a session ends first. Then a commit of what they left (never the gitlink).
+     (a) **the daemon's main thread waits at every lane frame** (run5, run6: a frame's copy 19 ms on 5.5 ms of CPU,
+     the card's message 9 ms on none): it is in webOS's REST/DAEMONS group and the card's and the system's threads,
+     in UX, have the core. **Putting it in UX/APP while a lane is open was tried and is worse** (run7: the waits go,
+     the screen shows 25 a second for 27.5: the card and the system then wait instead; the switch is off,
+     `JIHAD_LANE_CGROUP`). The core beside the player's has no time left, so **the lever is less work a frame
+     there**: first the lane's copy (`PluginInstanceParent::JihadLaneCopy`, an engine patch: 5.5 ms a megabyte in a
+     per-pixel loop; `libmemcpy` or NEON, or the daemon copying from a pointer the engine hands out), then the
+     card's side;
+     (b) under input, frames taken inside one engine event (not yet named: `JIHAD_TICK_LONG_MS=15` gives a line a
+     long tick with the pump's part, `long lane frame` a line a slow frame);
+     (c) the player's own 10 % under a touch, which the stock browser has too.
+     The instruments are all in: `JIHAD_PLUGIN_COUNT_MS`, `JIHAD_TICK_LONG_MS`, `JIHAD_PUMP_EACH_PLUGIN_FRAME`,
+     `JIHAD_STALL_SAMPLER`, and `game-round.py --threads`' `counts.txt`.
+   - **The device's queue now: empty.** The three shells have the daemon of this tree (the group switch off);
+     by hand in the order of the logs if a session ends first never applies now.
    - **The README** was brought up to date at the owner's word (2026-11-23): features, a new "In the works", known
      issues, and two toolbar pictures taken on https://riverstonerelay.org/ in the three shells, cropped to the
      toolbar: `toolbars.webp` and, each shell wearing a Persona of the project's own, `toolbars-themed.webp`

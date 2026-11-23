@@ -70,4 +70,45 @@ mode). The daemon's pump of the engine's events went on after the event that bro
 
 **The change** (`PumpReadyMainThread`'s `stopAtPluginFrame`, `JIHAD_PUMP_EACH_PLUGIN_FRAME=0` for the pump as it
 was): with the lane open the pump returns at the event that brings a frame, the tick paints it, the next tick goes
-on. `run3.sh`: the two by turns, with the daemon's tick lines kept: below when run.
+on. 
+## `run3.sh`: the pump that returns at each frame, against the pump as it was (2026-11-23 08:03 to 08:45)
+
+By turns, twice each, the same daemon (`each1`, `old1`, `each2`, `old2`; `-sky` taps on the sky, `-click` clicks put
+to the daemon; windows 1 to 4, a second):
+
+| | nothing touched: taken, carried, on the screen, lost late | under input: taken, carried, on the screen, lost late |
+|---|---|---|
+| the sky, the pump as it was | 34.0, 29.6, 27.9, 4.2 and 33.0, 30.1, 29.0, 2.7 | 30.4, 22.9, 20.3, 7.4 and 29.8, 23.4, 21.3, 6.6 |
+| the sky, **returning at each frame** | 32.0, 32.0, **28.9**, **0.0** and 31.5, 31.4, **29.3**, **0.0** | 28.9, 24.7, **21.7**, 4.2 and 27.8, 24.0, **21.8**, 3.9 |
+| clicks, the pump as it was | 33.0, 30.2, 28.3, 2.7 and 32.8, 29.6, 27.2, 3.0 | 31.4, 25.5, 22.6, 5.6 and 30.6, 23.9, 21.8, 6.5 |
+| clicks, **returning at each frame** | 30.2, 30.2, **28.9**, **0.0** and 31.2, 31.0, **28.1**, **0.0** | 29.6, 26.3, **24.5**, 3.1 and 29.8, 26.5, **22.8**, 3.2 |
+
+- **With nothing touched the lane now carries every frame** the daemon takes (lost late: nothing). The screen gains
+  less than the lane does: 29.1 a second from 28.5 on the sky's minutes. Three frames a second are now published and
+  do not change the screen (they were two): a frame that would have been lost late now reaches the card 4 ms before
+  the next one, and the card shows one of the two.
+- **Under input half of the late losses are gone** (4 a second from 7 under taps, 3 from 6 under clicks) and the
+  screen gains 5 to 6 % (21.8 from 20.8; 23.7 from 22.2). What is still lost late is taken inside one event of the
+  engine's: the pump cannot return in the middle of one.
+- **The stock browser is still ahead**: 31 a second left alone (ours 29), 27 under taps (ours 22).
+- The games as played with it (`play3`): Desktop Tower Defense 26.6 taken and carried, 24.4 on the screen with
+  nothing touched; Age of War 21.5, 21.4, 20.0; Raft Wars 18.7, 18.7, 18.2; Effing Meteors 13.9, 13.9, 13.3.
+
+**The daemon's tick lines** (`each1-daemon-ticks.txt`, `old1-...`): a tick every 4 ms that works for well under a
+millisecond on average, and **in every two seconds one tick of 24 to 35 ms** (70 and 213 ms now and then), with
+either pump. A tick longer than the player's frame is two frames at once for the card, whatever the pump does with
+them. So the loss with nothing touched is now those ticks, not the lane.
+
+The pump's change stays (the default).
+
+## `run4.sh`: the long ticks are not the engine's events (2026-11-23 10:24)
+
+The daemon's stall sampler over the same minute (`JIHAD_STALL_SAMPLER=20`: every event of the engine's that lasts
+20 ms or more; `stall1-daemon.txt`, `stall1-samples.txt`): 58 such events in the whole run, most of them the game's
+load (two of 0.9 and 1.7 s there). **In the battle's 45 s: three** (35, 37 and 41 ms), where the tick lines have some
+twenty ticks of 24 ms and more. So a long tick is seldom one long event. Of the events that were sampled, two in
+five of the samples stand in libpthread: the main thread waiting, not working. (The samples' function names are not
+to be had: the unstripped libxul on the host is not the build on the device.)
+
+`run5.sh` (a line for every tick of 15 ms or more with the thread's own CPU time over it, the pump's and the paint's
+parts and the loop's gap: `JIHAD_TICK_LONG_MS`): below when run.

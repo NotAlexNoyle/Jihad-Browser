@@ -144,7 +144,7 @@ criteria met, 37 partial, 105 open; 15 of 38 kits complete. Open:
 
 **Next, in order.** (`cavekit-tools.cjs next-task` proposes T-651; that is the owner's Atlas branch outside this repo:
 follow this list.)
-0. **The working tree** (2026-11-22 evening; commit it, never the gitlink). Verified on the device: the lane's wait
+0. **Committed 2026-11-23 as `20376f76`** (unsigned, on main, not pushed: pushes are the owner's). What follows is what that commit holds and what is still unrun; the next commit is small (the Find step's fix proven, `run3`'s reading, Motherload's legs). The working tree of 2026-11-22 evening: Verified on the device: the lane's wait
    after a change of the page's as first written (`docs/rounds/t578-lane-2026-11-22/`), the sixteen video scripts
    (`docs/rounds/t578-2026-11-22/`, with `flash-video-flowplayer` and `flash-video-h264-mp4` reading earlier),
    `finger-run.py`'s `env:` header and `--clock`. **The review's fixes run on the device, 40 of 45**
@@ -166,24 +166,31 @@ follow this list.)
      costs nothing; the two one-off failures passed three times more; `find-field-many` passes with the count
      reading the fields' own selections; three new scripts for F-008 (`find-field-word`, `find-field-pick`,
      `find-field-done`): 44 of 45, and `find-field-word`'s last step was a defect (after a letter too many at a
-     field's second match the word came back at its first), fixed in `findStepInField`, **unrun: `verify4.sh`**.
+     field's second match the word came back at its first). `verify4`, `verify5`: still so. The cause, read at last
+     in the count's handler: it forgot the field whenever a word was not found. The field is kept now while the
+     missed match's place stands (`findMiss`); **`verify6`: 21 of 21**, every find script passes in the three shells
+     and the review's F-008 is answered.
    - The six games' round (`docs/rounds/t576-games-2026-11-22/README.md`): five games 12 of 12 in the three shells.
      **Motherload's script is rewritten** (x9, `docs/rounds/t576-scripts-2026-11-22/`: four pushes of 0.8 s in a
      window's measured five seconds; 12 of 12 in five runs: Mojo twice, Enyo, Mochi, the hardware keyboard) and is
-     `tools/host/flash-games.json`'s now. **Unrun: `t576-games-2026-11-22/motherload.sh`** (its legs of the round
-     again, the stock browser's minute, and the stock browser's Happy Wheels and Red Ball 4 once more, which did not
-     start in `stock.sh`); then that README's Motherload lines and `report.md`'s count.
+     `tools/host/flash-games.json`'s now; its legs of the round again (`motherload.sh`): 12 of 12 in the three
+     shells, on the software path and the hardware keyboard. The corpus: pass 65, fail 25, limit 21 of 111.
    - **The rate work's finding** (`docs/rounds/t576-count-2026-11-22/README.md`): the stock browser loses 13 % under
-     taps too; our player draws 32 to 33 frames a second and 27 reach the screen with nothing touched (stock: 31);
-     every frame the lane does not carry is one the daemon took and had not painted when it took the next ("lost
-     late"; the card's hold of a buffer costs nothing). The pump now returns at the event that brings a frame while
-     the lane is open (`PumpReadyMainThread`'s `stopAtPluginFrame`; built). **Unrun: `run3.sh`** (the A/B, with the
-     daemon's tick lines). If "lost late" does not go to nothing with it: the tick lines say whether one engine event
-     or the tick's own paint outlasts a frame; and the 2 frames a second that are published and do not change the
-     screen are the card's side, not yet looked at.
-   - **The device's queue now**: `review-2026-11-22/verify4.sh` (pushes the daemon and the component) ->
-     `t576-count-2026-11-22/run3.sh` -> `t576-games-2026-11-22/motherload.sh`; each waits for the `^exit` line of the log before it; by hand in this order if
-     a session ends first. Then the commit of the whole tree (never the gitlink).
+     taps too; our player draws 32 to 33 frames a second and 27 reached the screen with nothing touched (stock: 31);
+     every frame the lane did not carry was one the daemon took before it had painted the one it held. **The pump
+     now returns at the event that brings a frame** while the lane is open (`PumpReadyMainThread`'s
+     `stopAtPluginFrame`; `run3.sh`, the A/B): nothing is lost late with nothing touched, half as much under input,
+     and the screen gains 2 % and 5 to 6 %: 29 a second left alone, 22 under taps (stock 31 and 27). What is left:
+     (a) **one tick of 24 to 35 ms in every two seconds** of the daemon's (its tick lines), longer than a frame, so
+     two frames reach the card 4 ms apart and it shows one. `run4.sh` (the stall sampler): they are **not** the
+     engine's events (three of 20 ms or more in the battle's 45 s). **`run5.sh`, unrun**: a line a long tick with
+     the thread's own CPU time, the pump's and the paint's parts (`JIHAD_TICK_LONG_MS=15`): waiting (the card's
+     socket, a lock, the scheduler) or working (the lane's copy); (b) under input, frames taken inside one engine
+     event (a call to the player that waits for its answer handles the player's frames meanwhile: which call, not
+     yet named); (c) the player's own 10 % under a touch, which the stock browser has too.
+   - **The device's queue now**: `t576-count-2026-11-22/run5.sh` (pushes the daemon with `JIHAD_TICK_LONG_MS`; the
+     long ticks: waiting or working); each waits for the `^exit` line of the log before it; by hand in this order if
+     a session ends first. Then a commit of what they left (never the gitlink).
    - **The README** was brought up to date at the owner's word (2026-11-23): features, a new "In the works", known
      issues, and two toolbar pictures taken on https://riverstonerelay.org/ in the three shells, cropped to the
      toolbar: `toolbars.webp` and, each shell wearing a Persona of the project's own, `toolbars-themed.webp`

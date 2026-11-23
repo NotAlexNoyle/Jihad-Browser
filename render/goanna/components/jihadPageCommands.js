@@ -814,7 +814,10 @@ JihadPageCommands.prototype = {
         const st = pageState(win, true), text = String(req.text || "");
         const before = st.findLast && st.findLast.text === text ? st.findLast.index : 0;
         const c = req.found ? findCount(win, text, !!req.forward, before) : { index: 0, total: 0, more: false };
-        if (!req.found) { st.findField = null; }
+        // A word nothing held: no field has the match. But when the search left a field's match for it (a letter too
+        // many: findStepInField's findMiss), that field is still where the word with the letter taken back is looked
+        // for first (find-field-word, 2026-11-23: forgetting the field here sent that word to the field's first match)
+        if (!req.found && !st.findMiss) { st.findField = null; }
         // the same text again in the same direction, and the match no further on: it went round (one match: back to it)
         const last = st.findLast;
         const wrapped = !!(last && last.text === text && c.index && last.index &&
@@ -845,6 +848,7 @@ JihadPageCommands.prototype = {
           if (ffs) { ffs.sel.collapseToEnd(); }
         } catch (e) {}
         stc.findField = null;
+        stc.findMiss = null;
         stc.findLast = null;
         log("find: cleared");
       } else if (req.cmd === "selectAll") {

@@ -1,0 +1,43 @@
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 129 landed on document y 51)
+  probe person: 0-5
+CHECK ok 16-probe-has: the probe's answer holds [0-5]
+  inject find zebra
+WAIT ok 18-line: [jihad-bs] notify: find-result: {"index":1,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 21-line: [jihad-bs] notify: find-result: {"index":2,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 24-line: [jihad-bs] notify: find-result: {"index":3,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 27-line: [jihad-bs] notify: find-result: {"index":4,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  inject find zebra
+WAIT ok 30-line: [jihad-bs] notify: find-result: {"index":5,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  probe forward: 2-7|0
+CHECK ok 33-probe-has: the probe's answer holds [2-7|0]
+  inject find zebra
+WAIT ok 35-line: [jihad-bs] notify: find-result: {"index":6,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  probe second: sel0|0-5
+CHECK ok 38-probe-has: the probe's answer holds [sel0|0-5]
+  inject find zebra
+WAIT ok 40-line: [jihad-bs] notify: find-result: {"index":7,"total":8,"more":false,"wrapped":false} (pushed)
+  the log marked
+  probe person2: 2-7|0
+CHECK ok 43-probe-has: the probe's answer holds [2-7|0]
+  inject findback zebra
+WAIT ok 45-line: [jihad-bs] notify: find-result: {"index":6,"total":8,"more":false,"wrapped":false} (pushed)
+  probe backward: sel0|0-5
+CHECK ok 47-probe-has: the probe's answer holds [sel0|0-5]
+  the log marked
+  inject findback zebra
+WAIT ok 50-line: [jihad-bs] notify: find-result: {"index":5,"total":8,"more":false,"wrapped":false} (pushed)
+  probe first: 2-7|0
+CHECK ok 52-probe-has: the probe's answer holds [2-7|0]
+  the log marked
+  inject findback zebra
+WAIT ok 55-line: [jihad-bs] notify: find-result: {"index":4,"total":8,"more":false,"wrapped":false} (pushed)
+CHECKS 6 FAILS 0

@@ -918,6 +918,14 @@ void JihadBrowserServer::tick() {
   // for 16 ms and the observed period was 28.6 ms while the paint itself cost only 3-7 ms.
   int64_t tickT0 = jihadTickNowMs();
   int64_t pumpMs = 0, paintMs = 0;
+  // A measurement's switch (T-576, 2026-11-23). JIHAD_TICK_LONG_MS=N: a line for every tick that lasted N ms or more,
+  // with this thread's own CPU time over it (a tick that waited, for a lock, a socket or the scheduler, has little of
+  // it), the pump's and the paint's parts, and the loop's gap before it. The tick's 2 s line says only that one such
+  // tick was there.
+  static const int sLongMs = getenv("JIHAD_TICK_LONG_MS") ? atoi(getenv("JIHAD_TICK_LONG_MS")) : 0;
+  static int64_t sLongPrevEnd = 0;
+  int64_t longCpu0 = 0;
+  if (sLongMs > 0) { struct timespec ts; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts); longCpu0 = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000; }
   if (mPanActive) {
     bool alive = false;
     for (auto* pg : snap) if (pg == mPanPage) alive = true;
@@ -971,6 +979,15 @@ void JihadBrowserServer::tick() {
   mTickPlugin = false;
   for (auto* pg : snap) if (pg->hasPlugin()) { mTickPlugin = true; break; }
   int64_t tickT1 = jihadTickNowMs();
+  if (sLongMs > 0) {
+    if (tickT1 - tickT0 >= sLongMs || (sLongPrevEnd && tickT0 - sLongPrevEnd >= sLongMs)) {
+      struct timespec ts; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+      const int64_t cpu = ((int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000 - longCpu0) / 1000;
+      fprintf(stderr, "[jihad-bs] long tick: %ld ms, cpu %ld ms, pump %ld ms, paint %ld ms, the loop's gap before it %ld ms\n",
+              (long)(tickT1 - tickT0), (long)cpu, (long)pumpMs, (long)paintMs, (long)(sLongPrevEnd ? tickT0 - sLongPrevEnd : 0));
+    }
+    sLongPrevEnd = tickT1;
+  }
   {
     static int64_t sPrevStart = 0, sReport = 0;
     static uint32_t sPerMin = 0, sPerMax = 0, sWorkMax = 0, sN = 0;

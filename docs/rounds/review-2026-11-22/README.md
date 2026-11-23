@@ -14,7 +14,7 @@ record; the agent's hand-back is summarised in it, not kept whole.
 | F-005 | P1 | Find: the field a match stands in was known only from the count, and the count stops at 300 ms or a thousand matches. A match in a field past that: index 0, the next step began again at the top, Done left the field's selection | holds | the finder gives its field the focus: the focused field holding the word is taken when the count stopped short (`find-field-many`, new) |
 | F-006 | P2 | with no last index (a first search, another word) and two fields holding a matching selection, the first in the page was taken | holds | the focused field among them is the finder's; the last index decides only without one |
 | F-007 | P2 | a letter too many with the match in a field ("zebrax"): the field's selection dropped and the document's parked after the field, so the letter taken back found the match after the field | holds | for another word with no hit the finder looks from just before the field |
-| F-008 | P2 | no script for another word in a field (mode `n`), for Done from a field's match, for the pick among fields | holds in part | `find-field-many` runs the steps past the count; `find-field-word`, `find-field-pick` and `find-field-done` (2026-11-23) the other three: see the verification below |
+| F-008 | P2 | no script for another word in a field (mode `n`), for Done from a field's match, for the pick among fields | held | answered 2026-11-23: `find-field-many`, `find-field-word`, `find-field-pick` and `find-field-done` pass in the three shells (`verify3`, `verify6`, below); `find-field-word` found one more defect on the way (the field forgotten after a word that was not found) |
 
 **Found nothing in:** engine patch 0129 (`StopTrackingDragGesture` is the exit the checks beside it use; the gesture's
 content is held by a strong reference and a frame gone or changed falls to the stock path; a plugin in a frame has its
@@ -55,5 +55,23 @@ shell's own bar: the field's selection dropped). **`find-field-word` failed its 
 it was the browser: with the match at the field's second "zebra", a letter too many ("zebrax", nothing found) and
 that letter taken back, the word came back at the field's first match. F-007's fix parks the search before the field
 after such a miss, which is right for a field with the word once. `findStepInField` now looks for another word from
-the field's own caret first when the document's selection is so parked. **`verify4.sh`** (the scripts that step in a
-field, the three shells): below when run.
+the field's own caret first when the document's selection is so parked. 
+
+**`verify4.sh`, 2026-11-23: 18 of 21** (`verify4.log`): the same last step of `find-field-word` again in the three
+shells; every other script that steps in a field passes. The caret was not there to look from: when the engine's
+finder goes round every frame and finds nothing it clears each window's selection on the way
+(`nsWebBrowserFind::OnStartSearchFrame`), the one parked before the field among them. `findStepInField` now keeps
+the missed match's place itself (`findMiss`, a range in the field's own text, dropped at the next step).
+
+**`verify5.sh`, 2026-11-23: 17 of 21** (`verify5.log`): `find-field-word`'s last step a third time, and Mochi's
+`find-field-done` once read another test's log line as its probe's answer (the reader's, not the browser's: it
+passed in verify3 and verify4 and in the other two shells here). The real cause was neither the caret nor the
+parked selection: **the count's handler forgot the field whenever a word was not found** (`findCount`'s caller,
+`st.findField = null`), so the step for the word with its letter taken back had no field to look in and went to the
+engine's finder, which began at the field's first match. Two fixes were written to the wrong cause before the
+handler was read. The field is now kept while a missed match's place stands (`findMiss`), and Done drops both.
+
+**`verify6.sh`, 2026-11-23: 21 of 21** (`verify6.log`, `verify6/finger-report.md`): the seven scripts that step in
+a field, in the three shells, `find-field-word` among them. With `verify3`'s other find scripts (all passing there,
+and untouched since) every find script passes in the three shells, and F-008's three paths each have their script:
+**F-008 is answered.**

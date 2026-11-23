@@ -110,5 +110,41 @@ twenty ticks of 24 ms and more. So a long tick is seldom one long event. Of the 
 five of the samples stand in libpthread: the main thread waiting, not working. (The samples' function names are not
 to be had: the unstripped libxul on the host is not the build on the device.)
 
-`run5.sh` (a line for every tick of 15 ms or more with the thread's own CPU time over it, the pump's and the paint's
-parts and the loop's gap: `JIHAD_TICK_LONG_MS`): below when run.
+## `run5.sh`: every lane frame's paint waits (2026-11-23 10:58)
+
+`JIHAD_TICK_LONG_MS=15`: a line for every tick of 15 ms or more, with the thread's own CPU time over it, the pump's
+and the paint's parts and the loop's gap before it (`tick1-daemon.txt`, `tick2-daemon.txt`). The tick's two-second
+line had shown one long tick in a window of some 420 and an average of nothing; the ticks one by one say otherwise:
+
+| | run 1 | run 2 |
+|---|---|---|
+| the busy stretch (the player over 25 frames a second) | 83 s | 80 s |
+| ticks of 15 ms or more in it | **1496** (18 a second) | **1502** |
+| of those, in the paint | 1396 | 1399 |
+| of those, on less than half their time in the thread's own CPU | 1410 | 1415 |
+
+A typical one: 26 ms of wall time, 5 ms of CPU, the pump 0, the paint 26. **Nearly every frame the lane carries
+holds the daemon's main thread for 15 to 45 ms, and for most of that the thread is not running.** The player's next
+frame comes 30 ms after the last, so the daemon is seldom free when it comes: that is the frames lost late, the two
+frames that reach the card 4 ms apart, and, under input, an event that waits behind a paint.
+
+## `run6.sh`: where it waits, and why (2026-11-23 11:15)
+
+"long lane frame" lines (`lane1-daemon.txt`), 1408 of them, each a frame of 650 x 450: **the copy from the player's
+surface 19.1 ms on 5.5 ms of the thread's own CPU; the rows' cleaning nothing; the publish and the card's message
+9.4 ms on no CPU at all.** Nothing in either part blocks: a copy of a megabyte, a short write to a socket. The thread
+is runnable and not run.
+
+**The cause is webOS's CPU groups** (`/dev/cpuacct`: UX 7500 shares with UX/APP 10000 under it, against REST 2500 and
+REST/DAEMONS 2200 for some 270 tasks). The card's thread and the system's UI are in UX and are busy with the frame
+before this one; the player is in UX/APP since engine 0126; **the daemon's main thread is in REST/DAEMONS**, where
+its job starts it, and gets a core only when UX leaves one. The write that wakes the card puts this thread off its
+core at once. The stock browser's server does this same work inside UX/APP. It is also why a touch costs more here:
+a touch is more work for UX.
+
+**The change** (`jihadLaneCpuGroupTick`): the daemon's main thread joins UX/APP while a plugin lane is open (its work
+then is the player's frame on its way to the card) and goes back to the group it came from two seconds after the
+last lane shut; for a page's own work it stays in REST/DAEMONS as cavekit-device-headroom.md R1 has it.
+`JIHAD_LANE_CGROUP=none` leaves it where it is. `run7.sh` (the two by turns, then the games as played): below when
+run. **Owed with it: cavekit-device-headroom.md R1's ten-minute stress again** (a heavy game beside a heavy page:
+the device must still answer with the main thread in UX/APP while the game's lane is open).

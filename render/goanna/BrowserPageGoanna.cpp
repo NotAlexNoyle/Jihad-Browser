@@ -39,6 +39,7 @@ extern bool gJihadViewportFollow;   // EngineHost.cpp: jihad.viewport.followOver
 #include <sys/statvfs.h> // room on /tmp before an on-request frame dump
 #include <poll.h>       // wait for the card's answer with a deadline
 #include <unistd.h>
+#include <sys/syscall.h>
 #include <pthread.h>    // Jihad audio-scenario poll thread
 #include <signal.h>     // kill: the level subscriber's process group
 #include <sys/wait.h>   // waitpid for the detached audio-route helper
@@ -790,6 +791,63 @@ int jihadTickPeriodMs() {
 // With the plugin lane open (T-576) nothing is painted on a tick but the plugin's frame, and that frame
 // waits for the tick: 26 card frames a second of Bloxorz's 36 at 16 ms, 32 at 4 ms, for 3 % of a core.
 static int gJihadLanesOpen = 0;
+
+// T-576 (2026-11-23): THE MAIN THREAD IN THE SYSTEM'S APP GROUP WHILE A PLUGIN LANE IS OPEN: A SWITCH, OFF.
+// webOS divides the CPU between its groups before it divides it between tasks (/dev/cpuacct: UX 7500 shares, UX/APP
+// 10000 under it, against REST 2500 and REST/DAEMONS 2200 for some 270 tasks). The stock browser's server, which
+// draws its player's frames into the card's buffer, is in UX/APP; our player is there too since engine 0126; this
+// daemon is in REST/DAEMONS, where its job starts it (cavekit-device-headroom.md R1: a page's script is what starves
+// the system). With a lane open every frame's copy waited for the card's thread and the system's: 19 ms on 5.5 ms of
+// CPU, and the card's message 9 ms on none, for nearly every frame (docs/rounds/t576-count-2026-11-22, run5, run6).
+// MEASURED (run7, by turns): with this thread in UX/APP those waits go (1250 long lane frames a minute become 200)
+// and the lane carries every frame, AND THE SCREEN SHOWS FEWER: 25 a second for 27.5 with nothing touched, Desktop
+// Tower Defense 19.6 for 22. The non-player core has no time left: what this thread no longer waits for, the card's
+// thread and the system's now wait for, and they are the ones that show the frame. So the default stays as it was;
+// the gain is in less work a frame, not in more share of the core. $JIHAD_LANE_CGROUP=UX/APP (or another group
+// under /dev/cpuacct) turns it on: the thread joins when a lane opens and goes back to the group it came from two
+// seconds after the last one shut.
+static void jihadLaneCpuGroupTick() {
+  static int sState = 0;                 // 0 not looked yet, 1 able (the home group known), -1 not able or off
+  static std::string sHome, sLane;
+  static bool sIn = false;
+  static int64_t sLastOpenMs = 0;
+  if (sState < 0) return;
+  if (sState == 0) {
+    sState = -1;
+    const char* g = getenv("JIHAD_LANE_CGROUP");
+    if (!g || !*g || !strcmp(g, "0") || !strcmp(g, "none")) return;   // off unless named
+    if (strstr(g, "..") || strlen(g) > 64) return;
+    char path[96]; snprintf(path, sizeof path, "/proc/self/task/%d/cgroup", (int)syscall(SYS_gettid));
+    FILE* f = fopen(path, "r");
+    if (!f) return;
+    char line[256];
+    while (fgets(line, sizeof line, f)) {
+      // "N:cpuacct,cpu:/REST/DAEMONS" (the controllers' names between the colons)
+      char* c1 = strchr(line, ':'); char* c2 = c1 ? strchr(c1 + 1, ':') : nullptr;
+      if (!c2 || !strstr(std::string(c1 + 1, c2 - c1 - 1).c_str(), "cpu")) continue;
+      std::string home(c2 + 1);
+      while (!home.empty() && (home.back() == '\n' || home.back() == ' ')) home.pop_back();
+      if (!home.empty() && home[0] == '/' && home.find("..") == std::string::npos) sHome = "/dev/cpuacct" + home + "/tasks";
+      break;
+    }
+    fclose(f);
+    sLane = std::string("/dev/cpuacct/") + g + "/tasks";
+    if (sHome.empty() || access(sLane.c_str(), W_OK) != 0 || access(sHome.c_str(), W_OK) != 0 || sHome == sLane) return;
+    sState = 1;
+  }
+  const int64_t now = jihadNowMs();
+  if (gJihadLanesOpen > 0) sLastOpenMs = now;
+  const bool want = gJihadLanesOpen > 0 || (sIn && now - sLastOpenMs < 2000);
+  if (want == sIn) return;
+  FILE* f = fopen(want ? sLane.c_str() : sHome.c_str(), "w");
+  if (!f) { sState = -1; return; }
+  const int wrote = fprintf(f, "%d", (int)syscall(SYS_gettid));
+  const int closed = fclose(f);
+  if (wrote <= 0 || closed != 0) { fprintf(stderr, "[jihad-bs] lane cpu group: %s not joined (%s)\n", want ? sLane.c_str() : sHome.c_str(), strerror(errno)); sState = -1; return; }
+  sIn = want;
+  fprintf(stderr, "[jihad-bs] lane cpu group: the main thread %s %s\n", want ? "joined" : "back in", want ? sLane.c_str() : sHome.c_str());
+}
+
 int jihadPluginTickPeriodMs() {
   static int s_ms = -1;
   if (s_ms < 0) s_ms = getenv("JIHAD_TICK_MS") ? jihadTickPeriodMs() : 16;
@@ -4724,6 +4782,7 @@ void BrowserPageGoanna::emitScrollIfChanged() {
 
 void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
   if (!mPage) return;
+  jihadLaneCpuGroupTick();
   if (!mHeldKeyUps.empty()) flushKeyUps(-1);
   // Fire the pending 'input' event for a keystroke edit FIRST — before the queued tap AND the Tab/Enter
   // queue below. It targets the element that was actually edited (mPendingInputEl). Flushing before the
@@ -7078,7 +7137,19 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   if (row < 0) { sy = -row; ch += row; row = 0; }
   if (col + cw > w) cw = w - col;
   if (row + ch > mLane.rows) ch = mLane.rows - row;
+  // A measurement's switch (T-576, 2026-11-23). JIHAD_TICK_LONG_MS=N: a lane frame that took N ms or more says where:
+  // the wall time and this thread's own CPU time of the copy from the player's surface, of the rows' cleaning, and of
+  // the publish with the card's message (run5: nearly every lane frame's paint lasted 15 to 45 ms on 4 to 10 ms of
+  // CPU; which part waits).
+  static const int sLongMs = getenv("JIHAD_TICK_LONG_MS") ? atoi(getenv("JIHAD_TICK_LONG_MS")) : 0;
+  auto stamp = [](int64_t* wall, int64_t* cpu) {
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); *wall = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts); *cpu = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+  };
+  int64_t lw[4] = {0, 0, 0, 0}, lc[4] = {0, 0, 0, 0};
+  if (sLongMs > 0) stamp(&lw[0], &lc[0]);
   const int copied = (cw > 0 && ch > 0) ? mPage->PluginLaneCopy(frame + (size_t)row * stride + (size_t)col * 4, (int)stride, sx, sy, cw, ch) : 0;
+  if (sLongMs > 0) stamp(&lw[1], &lc[1]);
   if (copied == 2) {
     mNeedsPaint = false;   // the newest frame is on the card
     return true;
@@ -7088,6 +7159,7 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     return false;
   }
   mPage->CleanRows(frame, row, row + ch);
+  if (sLongMs > 0) stamp(&lw[2], &lc[2]);
   mLane.lastRows = frame + (size_t)row * stride + (size_t)col * 4;
   mLane.lastStride = (int)stride;
   memcpy(buf, mLane.info.data(), mLane.info.size());
@@ -7117,6 +7189,13 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   mDamageValid = false; mDamageX = mDamageY = mDamageW = mDamageH = 0;
   clearBufDamage(slot);
   mSink.msgPainted(mActiveKey); noteShown(mActiveKey);
+  if (sLongMs > 0) {
+    stamp(&lw[3], &lc[3]);
+    if (lw[3] - lw[0] >= (int64_t)sLongMs * 1000)
+      fprintf(stderr, "[jihad-bs] long lane frame: copy %ld ms (cpu %ld), clean %ld ms (cpu %ld), publish and message %ld ms (cpu %ld), %dx%d\n",
+              (long)((lw[1] - lw[0]) / 1000), (long)((lc[1] - lc[0]) / 1000), (long)((lw[2] - lw[1]) / 1000), (long)((lc[2] - lc[1]) / 1000),
+              (long)((lw[3] - lw[2]) / 1000), (long)((lc[3] - lc[2]) / 1000), cw, ch);
+  }
   mInFlight[slot] = true; mPaintMs[slot] = jihadNowMs();
   mActiveKey = nextBufferKey();
   mNeedsPaint = false;

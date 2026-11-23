@@ -102,9 +102,9 @@ it points to; the dated sections below it are the record, newest first.
 **Repository.** `main` is pushed to Gitea through `726cd1b0` (the owner, 2026-11-21); the commits after it (through
 `1d986388` of 2026-11-22 and what follows) are the owner's to push (Gitea only:
 `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror with no push URL). **Engine:**
-`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `de3021d5e9`, patch queue 0001-0129 (0128: a press on a plugin
+`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `b0718835d8`, patch queue 0001-0131 (0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
 does not begin a selection drag; 0129: nor a drag gesture of the page's), and `build/engine/patch-queue.sh --check`
-reproduces it exactly. The gitlink bump (`fac2b0f814` → `de3021d5e9`) is in the working tree, uncommitted: it is the
+reproduces it exactly. The gitlink bump (`fac2b0f814` → `b0718835d8`) is in the working tree, uncommitted: it is the
 owner's. Never commit it.
 
 **Not committed when this was written (2026-11-22 evening): see "The working tree" under Next.**
@@ -144,7 +144,7 @@ criteria met, 37 partial, 105 open; 15 of 38 kits complete. Open:
 
 **Next, in order.** (`cavekit-tools.cjs next-task` proposes T-651; that is the owner's Atlas branch outside this repo:
 follow this list.)
-0. **Committed 2026-11-23 as `20376f76`, `075d5ce6`, `9ef48b26` and the notes' commit after them** (unsigned, on main, not pushed: pushes are the owner's). What follows is what that commit holds and what is still unrun; the next commit is small (the Find step's fix proven, `run3`'s reading, Motherload's legs). The working tree of 2026-11-22 evening: Verified on the device: the lane's wait
+0. **Committed 2026-11-23 as `20376f76`, `075d5ce6`, `9ef48b26`, `e33a7278`, `35b2b681` and the commit after them** (unsigned, on main, not pushed: pushes are the owner's). What follows is what that commit holds and what is still unrun; the next commit is small (the Find step's fix proven, `run3`'s reading, Motherload's legs). The working tree of 2026-11-22 evening: Verified on the device: the lane's wait
    after a change of the page's as first written (`docs/rounds/t578-lane-2026-11-22/`), the sixteen video scripts
    (`docs/rounds/t578-2026-11-22/`, with `flash-video-flowplayer` and `flash-video-h264-mp4` reading earlier),
    `finger-run.py`'s `env:` header and `--clock`. **The review's fixes run on the device, 40 of 45**
@@ -181,21 +181,25 @@ follow this list.)
      now returns at the event that brings a frame** while the lane is open (`PumpReadyMainThread`'s
      `stopAtPluginFrame`; `run3.sh`, the A/B): nothing is lost late with nothing touched, half as much under input,
      and the screen gains 2 % and 5 to 6 %: 29 a second left alone, 22 under taps (stock 31 and 27). What is left:
-     (a) **the daemon's main thread waits at every lane frame** (run5, run6: a frame's copy 19 ms on 5.5 ms of CPU,
-     the card's message 9 ms on none): it is in webOS's REST/DAEMONS group and the card's and the system's threads,
-     in UX, have the core. **Putting it in UX/APP while a lane is open was tried and is worse** (run7: the waits go,
-     the screen shows 25 a second for 27.5: the card and the system then wait instead; the switch is off,
-     `JIHAD_LANE_CGROUP`). The core beside the player's has no time left, so **the lever is less work a frame
-     there**: first the lane's copy (`PluginInstanceParent::JihadLaneCopy`, an engine patch: 5.5 ms a megabyte in a
-     per-pixel loop; `libmemcpy` or NEON, or the daemon copying from a pointer the engine hands out), then the
-     card's side;
-     (b) under input, frames taken inside one engine event (not yet named: `JIHAD_TICK_LONG_MS=15` gives a line a
-     long tick with the pump's part, `long lane frame` a line a slow frame);
-     (c) the player's own 10 % under a touch, which the stock browser has too.
-     The instruments are all in: `JIHAD_PLUGIN_COUNT_MS`, `JIHAD_TICK_LONG_MS`, `JIHAD_PUMP_EACH_PLUGIN_FRAME`,
-     `JIHAD_STALL_SAMPLER`, and `game-round.py --threads`' `counts.txt`.
-   - **The device's queue now: empty.** The three shells have the daemon of this tree (the group switch off);
-     nothing is queued.
+     Then the day's three finds under a tap (`run9` to `run17`): **our own popover shim's click listener looked a
+     property up on the click's target**, which on a plugin's element asks the player in waiting calls (150 to 250 ms
+     of the main thread a tap; `jihadWebCompat.js` now calls `Element.prototype.closest` on the target); **the pen's
+     click was the one pen event still sent with a wait** (engine patch 0131); and the lane's copy took 5.5 ms of
+     CPU a megabyte (0130, NEON: 1.1 ms). **Nothing is lost late now, touched or not.** Enyo as played: Age of War
+     17.6, Effing Meteors 13.2, Indestructo Copter 14.0, Desktop Tower Defense 22.8 to 23.0 (each over the stock
+     browser's bar), Raft Wars 13.8 to 14.0 (bar 14.8). Tried and worse: the daemon's main thread in UX/APP while
+     a lane is open (`JIHAD_LANE_CGROUP`, off).
+     **What is left** (the count round's last section): three or four frames a second published and not shown, with
+     and without a touch (the card's side: the adapter's blit, the system's composite, on the core beside the
+     player's); a pen-up that still stands 46 ms at two taps of five; the player's own 10 % under a touch, which
+     the stock browser has too. **A rule for any listener of ours that runs in a page**: never read a property of
+     an event's target before knowing it is no plugin's element.
+     The instruments are all in: `JIHAD_PLUGIN_COUNT_MS`, `JIHAD_TICK_LONG_MS` ("long tick", "long lane frame",
+     "long pump", "long input"), `JIHAD_PUMP_EACH_PLUGIN_FRAME`, `JIHAD_STALL_SAMPLER` (with each sample's callers
+     into libxul in `/tmp/jihad-stall-stacks.txt`), and `game-round.py --threads`' `counts.txt`.
+   - **The device's queue now**: `docs/rounds/t576-games-2026-11-23/run.sh` (the seven games that were under the
+     bar, in the three shells, on engine 0131: about two hours; then its README, `cavekit-flash.md` R6's note and
+     the T-576 row). The three shells have engine 0131 and the daemon of the tree.
    - **The README** was brought up to date at the owner's word (2026-11-23): features, a new "In the works", known
      issues, and two toolbar pictures taken on https://riverstonerelay.org/ in the three shells, cropped to the
      toolbar: `toolbars.webp` and, each shell wearing a Persona of the project's own, `toolbars-themed.webp`

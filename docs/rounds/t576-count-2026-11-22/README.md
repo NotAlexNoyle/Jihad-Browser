@@ -272,3 +272,32 @@ The sampler with its stacks again: the wait is `PluginInstanceParent::NPP_Handle
 and run10 had named that event's kind: 65536, **the pen's click** (`npPalmPenClickEvent`), which follows a tap's up.
 The pen's down, up and move go to the player without a wait since engine patch 0112; the click and the double click
 were left on the waiting call. Engine patch 0131 sends them the same way. `run17.sh`: below when run.
+
+## `run17.sh`: the pen's click without a wait (engine patch 0131; 2026-11-23 15:10)
+
+| | nothing touched: taken, carried, on the screen | under input: taken, carried, **on the screen**, lost late |
+|---|---|---|
+| taps on the sky (`pen1`) | 31.6, 31.6, 27.6 | 26.6, 26.6, **23.3**, **0.0** |
+| clicks (`pen1`) | 31.1, 31.1, 28.9 | 29.1, 28.9, **26.6**, 0.0 |
+
+(`pen2-sky`'s first windows fell on the game's start: its control's numbers are not the battle's; its windows read
+25.0 on the screen, 0.1 lost late.) **Nothing is lost late any more, touched or not**: the lane carries every frame
+the daemon takes. The games as played (`play7`): Age of War **17.6**, Effing Meteors **13.2**, Indestructo Copter
+**14.0**, Desktop Tower Defense 22.8, Raft Wars 13.8, Paper Airplane 10.0 (10 of 12 windows).
+
+## Where the day leaves the rate (Enyo, Age of War's battle, a second on the screen)
+
+| | nothing touched | under taps on the page |
+|---|---|---|
+| the stock browser | 31 | 27 |
+| this browser, the morning (`sky1`, `sky2`) | 27.4 | 20.1 |
+| this browser, the evening (`pen1`) | 27.6 to 28.9 | 23.3 to 25.0 |
+
+What a tap cost here over the stock browser is gone but for a few frames in a hundred: it was our own listener asking
+the player, the pen's click waiting for it, and the pump taking a second frame before the first was painted. What
+is left is the same with and without a touch: **three or four frames a second that the lane publishes and the screen
+does not show** (the card's side: its thread and the system's UI share the core beside the player's with the daemon,
+and the frame reader of the measurement). That, and the pen-up that still stands 46 ms at two taps of five on 4 ms
+of CPU (`pen1-sky-daemon.txt`), are what comes next.
+
+The three shells and the report: `docs/rounds/t576-games-2026-11-23/`.

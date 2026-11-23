@@ -1,0 +1,95 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Mon, 23 Nov 2026 15:39:01 -0500
+Subject: [PATCH] plugins: the pen's click and double click go to the player
+ without a wait
+
+Since the pen's down, up and move go as JihadPenEvent (no wait for the movie's
+frame), the click that follows a tap's up was the one pen event still sent by
+the waiting call. The daemon's main thread stood some 50 ms at two taps of
+three for the player to come to it between two frames (Jihad-Browser
+docs/rounds/t576-count-2026-11-22, run16). Five kinds of answer are kept
+instead of three.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MpagfPKDkyqAroCoDtDfn1
+---
+ dom/plugins/ipc/PluginInstanceChild.cpp  |  4 +++-
+ dom/plugins/ipc/PluginInstanceChild.h    |  2 +-
+ dom/plugins/ipc/PluginInstanceParent.cpp | 11 ++++++++---
+ dom/plugins/ipc/PluginInstanceParent.h   |  2 +-
+ 4 files changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/dom/plugins/ipc/PluginInstanceChild.cpp b/dom/plugins/ipc/PluginInstanceChild.cpp
+index eaf4e3edd4..dc8e062f4b 100644
+--- a/dom/plugins/ipc/PluginInstanceChild.cpp
++++ b/dom/plugins/ipc/PluginInstanceChild.cpp
+@@ -4385,7 +4385,9 @@ PluginInstanceChild::JihadDrainPen()
+         mJihadPenQueue.RemoveElementAt(0);
+         int16_t handled = 0;
+         AnswerNPP_HandleEvent(next, &handled);
+-        int kind = next.event.eventType == npPalmPenDownEvent ? 0 : next.event.eventType == npPalmPenUpEvent ? 1 : 2;
++        const int et = next.event.eventType;
++        int kind = et == npPalmPenDownEvent ? 0 : et == npPalmPenUpEvent ? 1 : et == npPalmPenMoveEvent ? 2
++                 : et == npPalmPenClickEvent ? 3 : 4;
+         int16_t h = handled ? 1 : 0;
+         if (h != mJihadPenToldHandled[kind]) {
+             mJihadPenToldHandled[kind] = h;
+diff --git a/dom/plugins/ipc/PluginInstanceChild.h b/dom/plugins/ipc/PluginInstanceChild.h
+index 5c54796d44..6060617cb9 100644
+--- a/dom/plugins/ipc/PluginInstanceChild.h
++++ b/dom/plugins/ipc/PluginInstanceChild.h
+@@ -161,7 +161,7 @@ protected:
+     void JihadPenTaskRun();
+     RefPtr<CancelableRunnable> mJihadPenTask;
+     // the answers to each pen kind (down, up, move) the parent was last told of (JihadPenHandled); it starts at 1
+-    int16_t mJihadPenToldHandled[3] = { 1, 1, 1 };
++    int16_t mJihadPenToldHandled[5] = { 1, 1, 1, 1, 1 };   // down, up, move, click, double click
+ 
+     virtual bool
+     AnswerNPP_Destroy(NPError* result) override;
+diff --git a/dom/plugins/ipc/PluginInstanceParent.cpp b/dom/plugins/ipc/PluginInstanceParent.cpp
+index 67aa685851..2ee0717021 100644
+--- a/dom/plugins/ipc/PluginInstanceParent.cpp
++++ b/dom/plugins/ipc/PluginInstanceParent.cpp
+@@ -1162,7 +1162,7 @@ jihad_plugin_lane_copy(unsigned char* aDest, int aDestStride, int aX, int aY, in
+ bool
+ PluginInstanceParent::RecvJihadPenHandled(const int16_t& aKind, const int16_t& aHandled)
+ {
+-    if (aKind >= 0 && aKind < 3)
++    if (aKind >= 0 && aKind < 5)
+         mJihadPenHandled[aKind] = aHandled;
+     return true;
+ }
+@@ -2075,11 +2075,16 @@ PluginInstanceParent::NPP_HandleEvent(void* event)
+     // keeps the page's own default for the press (2026-11-14: a fixed 0 for an AVM2 movie, which answers 1,
+     // lost the Enyo card the drag that followed a hold). JIHAD_PLUGIN_PEN_ASYNC=0 waits as before.
+     static const bool sPenAsync = !getenv("JIHAD_PLUGIN_PEN_ASYNC") || atoi(getenv("JIHAD_PLUGIN_PEN_ASYNC")) != 0;
++    // The pen's click and double click too (2026-11-23): the click that follows a tap's up was the one pen event
++    // still sent with a wait, and the daemon's main thread stood some 50 ms at two taps of three for the player to
++    // come to it between two frames (Jihad-Browser docs/rounds/t576-count-2026-11-22, run16).
+     if (sPenAsync && (npevent->eventType == npPalmPenDownEvent || npevent->eventType == npPalmPenUpEvent ||
+-                      npevent->eventType == npPalmPenMoveEvent)) {
++                      npevent->eventType == npPalmPenMoveEvent || npevent->eventType == npPalmPenClickEvent ||
++                      npevent->eventType == npPalmPenDoubleClickEvent)) {
+         if (!SendJihadPenEvent(npremoteevent))
+             return 0;
+-        int kind = npevent->eventType == npPalmPenDownEvent ? 0 : npevent->eventType == npPalmPenUpEvent ? 1 : 2;
++        int kind = npevent->eventType == npPalmPenDownEvent ? 0 : npevent->eventType == npPalmPenUpEvent ? 1
++                 : npevent->eventType == npPalmPenMoveEvent ? 2 : npevent->eventType == npPalmPenClickEvent ? 3 : 4;
+         return mJihadPenHandled[kind];
+     }
+ #endif
+diff --git a/dom/plugins/ipc/PluginInstanceParent.h b/dom/plugins/ipc/PluginInstanceParent.h
+index 67bfdfed68..9bb8cf5927 100644
+--- a/dom/plugins/ipc/PluginInstanceParent.h
++++ b/dom/plugins/ipc/PluginInstanceParent.h
+@@ -219,7 +219,7 @@ public:
+     // events sent without a wait. Until the movie has answered one: handled (an AVM2 movie's answer).
+     virtual bool
+     RecvJihadPenHandled(const int16_t& aKind, const int16_t& aHandled) override;
+-    int16_t mJihadPenHandled[3] = { 1, 1, 1 };
++    int16_t mJihadPenHandled[5] = { 1, 1, 1, 1, 1 };   // down, up, move, click, double click
+ 
+     // The plugin lane: the one live instance's newest opaque frame (jihad_plugin_lane_copy)
+     static int JihadLaneCopy(unsigned char* aDest, int aDestStride, int aX, int aY, int aW, int aH,

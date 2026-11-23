@@ -4783,6 +4783,28 @@ void BrowserPageGoanna::emitScrollIfChanged() {
 void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
   if (!mPage) return;
   jihadLaneCpuGroupTick();
+  // A measurement's switch (T-576, 2026-11-23). JIHAD_TICK_LONG_MS=N: a pump of N ms or more says where it went: the
+  // queued input and commands before the engine's events, those events, and what comes after them, each with the
+  // thread's own CPU time (run5: under taps a pump of 150 to 300 ms on 15 ms of CPU, at about every tap).
+  struct PumpParts {
+    int64_t w[4] = {0, 0, 0, 0}, c[4] = {0, 0, 0, 0}; int at = 0, longMs = 0;
+    void mark() {
+      if (!longMs || at > 3) return;
+      struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); w[at] = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+      clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts); c[at] = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000; at++;
+    }
+    ~PumpParts() {
+      if (!longMs || at < 3) return;
+      mark();
+      if (w[3] - w[0] >= (int64_t)longMs * 1000)
+        fprintf(stderr, "[jihad-bs] long pump: before the events %ld ms (cpu %ld), the events %ld ms (cpu %ld), after them %ld ms (cpu %ld)\n",
+                (long)((w[1] - w[0]) / 1000), (long)((c[1] - c[0]) / 1000), (long)((w[2] - w[1]) / 1000), (long)((c[2] - c[1]) / 1000),
+                (long)((w[3] - w[2]) / 1000), (long)((c[3] - c[2]) / 1000));
+    }
+  } pumpParts;
+  { static const int sLong = getenv("JIHAD_TICK_LONG_MS") ? atoi(getenv("JIHAD_TICK_LONG_MS")) : 0; pumpParts.longMs = sLong; }
+  pumpParts.mark();
+  JihadStallBracket(true);   // the sampler over the pump's own work before the engine's events
   if (!mHeldKeyUps.empty()) flushKeyUps(-1);
   // Fire the pending 'input' event for a keystroke edit FIRST — before the queued tap AND the Tab/Enter
   // queue below. It targets the element that was actually edited (mPendingInputEl). Flushing before the
@@ -4844,6 +4866,21 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
       // was already cleared by the navigation, but this batch is a local copy.
       if (!mPage || mNavGen != gen) break;
       PendingMouse e = evs[i];
+      // A measurement's switch (T-576, 2026-11-23). JIHAD_TICK_LONG_MS: a queued input that took 20 ms or more says
+      // its kind (at a tap the pump stood 140 ms here in pthread_cond_timedwait: which input waits).
+      struct InputLap {
+        int type; int64_t w = 0, c = 0; bool on;
+        static void now(int64_t* w, int64_t* c) {
+          struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); *w = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+          clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts); *c = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+        }
+        InputLap(int t, bool o) : type(t), on(o) { if (on) now(&w, &c); }
+        ~InputLap() {
+          if (!on) return;
+          int64_t w1, c1; now(&w1, &c1);
+          if (w1 - w >= 20000) fprintf(stderr, "[jihad-bs] long input: kind %d took %ld ms (cpu %ld)\n", type, (long)((w1 - w) / 1000), (long)((c1 - c) / 1000));
+        }
+      } inputLap(e.type, pumpParts.longMs > 0);
       // Double activation: the same finger also produced this pen event on a separate YAP
       // command. Checked HERE, on the still-document coordinates, because the touch anchor it
       // compares against is in document space too (docToViewport below would move one and not
@@ -5060,7 +5097,10 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
   // JIHAD_PUMP_EACH_PLUGIN_FRAME=0: the pump as it was (it took the player's next frame over an unpainted one), for a
   // measurement
   static const bool sEachFrame = !(getenv("JIHAD_PUMP_EACH_PLUGIN_FRAME") && atoi(getenv("JIHAD_PUMP_EACH_PLUGIN_FRAME")) == 0);
+  pumpParts.mark();
+  JihadStallBracket(false);
   if (drainOnly) mPage->PumpReady(msBudget, sEachFrame && mLane.on); else mPage->PumpFor(msBudget);
+  pumpParts.mark();
   // Engine-driven repaint (UXP patch 0012): PumpFor just ran layout/JS/imagelib work; if any of it
   // invalidated content (incremental page render, SPA/JS DOM update, async image decode, animation),
   // repaint. This is the frame-delivery loop the stock QtWebKit server got from Qt paint events —

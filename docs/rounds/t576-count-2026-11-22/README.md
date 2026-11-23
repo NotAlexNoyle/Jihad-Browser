@@ -170,3 +170,105 @@ frame costs there:
 2. the card's side of a frame (the adapter's blit and the system's composite), which the stock browser pays too;
 3. this measurement's own frame reader (13 to 20 % of a core), which both browsers pay in a round and neither in a
    person's hands.
+
+## `run8.sh`: the lane's copy with NEON (engine patch 0130; 2026-11-23 12:10)
+
+`JihadLaneCopy` sixteen pixels a step (`neon1`, `neon2`, every lane frame timed): **the copy 1.9 ms on 1.1 ms of the
+thread's CPU, where it was 19 ms on 5.5**; the card's message 5 ms on none, as before. On the screen: 29.1 and 28.1
+a second with nothing touched, 20.9 and 21.0 under taps: where the day's other minutes stand (28.2, 26.8 and 28.9,
+29.3; 20.4, 19.9 and 21.7, 21.8). The games as played (`play5`): Desktop Tower Defense 22.2 with a spacing of 66 ms
+(p90), Age of War 14.0, Raft Wars 12.6, Effing Meteors 10.6. **Four milliseconds of that core given back each frame
+and no frame more on the screen from it**: kept for what it is (the copy was a sixth of the core). The frames still
+missing with nothing touched (29 of 31 or 32) are published and not shown: the card's side.
+
+(`neon*-counts.txt` have no count of the player's frames: with a line for every frame the daemon's log passed its cap
+and the count lines went with the old generation. Not a reading of nothing taken.)
+
+`run9.sh` (under taps the pump lasts 150 to 300 ms on some 15 ms of CPU at about every tap, `tick1-daemon.txt`:
+where in the pump): below when run.
+
+## `run9.sh`: a tap holds the pump 140 ms, in the click itself (2026-11-23 12:45)
+
+"long pump" lines (`JIHAD_TICK_LONG_MS=40`: a pump of 40 ms or more in three parts: the queued input before the
+engine's events, the events, what comes after; `pump1-<kind>-daemon.txt`), one idle minute each:
+
+| the window's four "taps" | pumps that stood 40 ms or more BEFORE the engine's events | their time | the thread's CPU in it |
+|---|---|---|---|
+| taps on the sky | **39** (of 48 taps) | 141 ms each | 8 ms |
+| clicks put to the daemon | **28** | 124 ms each | 10 ms |
+| taps on the system's bar | 5 | | |
+
+**At about every tap that reaches the page, the daemon's main thread stands 140 ms in the queued click**
+(`GoannaRenderPage::ClickAt`, called from the pump before the engine's events), on 8 ms of its own CPU: it waits for
+something. The player draws four frames in that time and the daemon shows the last. Four taps a window are half a
+second of a five-second window: a tenth of its frames, which is the size of what a tap on the page costs here over
+a tap on the system's bar. (The pumps that are long in the engine's events, some 25 to 30 a minute whatever the
+input, are mostly one or two events of 40 to 100 ms; the load's own are the 1.5 s ones.)
+
+`run10.sh` (which call to the player waits: the engine's line for an event that waited 20 ms or more for the
+player's answer, `JIHAD_PLUGIN_CALL_LOG_MS`): below when run.
+
+## `run10.sh` to `run14.sh`: what the tap waits for (2026-11-23 13:00 to 14:10)
+
+Five short minutes, each with one more instrument, taps on the sky:
+
+- `run10` (the engine's line for an event that waited 20 ms or more for the player's answer, built for the run and
+  taken out again): nine waits of 20 to 28 ms in the minute. **Not the events sent to the player.**
+- `run11` (the steps of the queued click, `GoannaRenderPage::ClickAt`): none took 10 ms. **Not the click's own
+  dispatch** (that instrument is out again).
+- `run12` (the stall sampler put over the pump's own work before the engine's events, `JihadStallBracket`): of the
+  samples of the stalls of 100 ms and more, 202 in some 250 stand at one place of libpthread,
+  **`pthread_cond_timedwait`**. The thread waits for another's answer.
+- `run13` (each queued input timed by its kind, "long input"): **the pen-up of a tap**, 46 of the minute's 48 taps,
+  115 to 250 ms on 8 ms of CPU (and the pen-down nine times, 27 to 77 ms).
+- `run14` (the sampler keeping, with each sample, the stack's words that point into libxul's code;
+  `stall3-stacks.txt`, resolved against the unstripped libxul of the same build): the wait is
+  `mozilla::ipc::MessageChannel::Call` under `PPluginScriptableObjectParent::CallHasProperty` and `CallHasMethod`,
+  under **`NPObjWrapper_Resolve`**.
+
+**A script looked a property up on the movie's element, and the engine asked the player whether it has one.** A
+plugin's element has the plugin's own scriptable object first in its prototype chain: every name that is not the
+element's own is put to the player first, twice (a property? a method?), in calls that wait for its answer, and the
+player answers between two of its frames. The script was ours: the popover shim's capturing `click` listener
+(`jihadWebCompat.js`), which read `t.closest` on the click's target four times. Some 150 to 250 ms of the daemon's
+main thread at every tap on a movie, with the player's frames of that time never shown: the stock browser has no
+such listener, and that is the difference a tap on the page made here over a tap on the system's bar.
+
+**The fix**: the listener calls `Element.prototype.closest` on the target and looks nothing up on it. `run15.sh`
+(the engine as committed and the component in the three shells; the idle minutes; six games as played): below when
+run. For whoever writes a listener that runs on a page with a movie: **never read a property of an event's target
+before knowing it is no plugin's element**; a page's own scripts that do so pay the same in any browser with the
+player in another process.
+
+## `run15.sh`: the shim's fix on the device (2026-11-23 13:58)
+
+The engine as committed (0130) and the component in the three shells. Windows 1 to 4, a second:
+
+| | nothing touched: taken, carried, on the screen | under input: taken, carried, **on the screen**, lost late |
+|---|---|---|
+| taps on the sky, before (`each1`, `each2`, run3) | 32.0, 32.0, 28.9 and 31.5, 31.4, 29.3 | 28.9, 24.7, **21.7**, 4.2 and 27.8, 24.0, **21.8**, 3.9 |
+| taps on the sky, **the shim fixed** (`shim1`, `shim2`) | 32.0, 31.9, 28.1 and 33.8, 33.8, 28.0 | 27.9, 26.9, **22.6**, 0.9 and 28.8, 28.1, **24.4**, 0.8 |
+| clicks, before (`each1`, `each2`) | 30.2, 30.2, 28.9 and 31.2, 31.0, 28.1 | 29.6, 26.3, **24.5**, 3.1 and 29.8, 26.5, **22.8**, 3.2 |
+| clicks, the shim fixed (`shim1`) | 31.3, 30.9, 27.7 | 30.0, 29.1, **25.9**, 0.9 |
+
+Under a tap the lane now carries all but one frame a second of what the player draws (it lost four). The games as
+played (`play6`), against the same day's minutes before:
+
+| game | before | **now** | the stock browser's bar |
+|---|---|---|---|
+| Age of War | 14.0 to 15.6 | **16.8** | 15.7: held |
+| Effing Meteors | 10.6 to 11.0 | **12.4** | 11.0: held |
+| Desktop Tower Defense | 22.0, 22.2 | **23.0** | 21.8: held |
+| Raft Wars | 12.4 to 12.6 | **14.0** | 14.8 |
+| Indestructo Copter | | 12.6 | 13.0 |
+| Paper Airplane | | 10.4 (11 of 12 windows) | 5.9: held |
+
+A pen-up still stood some 56 ms on 5 ms of CPU at two taps of three (`shim1-sky-daemon.txt`: 33 "long input" lines
+of kind 1, where there were 46 of 114 ms).
+
+## `run16.sh`: the pen-up's other wait (2026-11-23 14:25)
+
+The sampler with its stacks again: the wait is `PluginInstanceParent::NPP_HandleEvent` in `CallNPP_HandleEvent`,
+and run10 had named that event's kind: 65536, **the pen's click** (`npPalmPenClickEvent`), which follows a tap's up.
+The pen's down, up and move go to the player without a wait since engine patch 0112; the click and the double click
+were left on the waiting call. Engine patch 0131 sends them the same way. `run17.sh`: below when run.

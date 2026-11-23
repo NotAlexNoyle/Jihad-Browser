@@ -2667,6 +2667,12 @@ const int kStallSamplesMax = 8192;              // 82 s of a stall at 10 ms; a l
 static std::atomic<long> gStallEventStartMs{0}; // 0 = no event running
 static std::atomic<int>  gStallSampleCount{0};
 static uintptr_t         gStallSamples[kStallSamplesMax];
+// T-576 (2026-11-23): with each sample, the words of the stack that point into libxul's code (the link register
+// first): a sample standing in pthread_cond_timedwait says nothing of who waits, and these are its callers and
+// whatever older frames left there. To /tmp/jihad-stall-stacks.txt, as libxul offsets, for addr2line.
+const int kStallStackWords = 10;
+static uintptr_t         gStallStack[kStallSamplesMax][kStallStackWords];
+static uintptr_t         gStallXulLo = 0, gStallXulHi = 0;
 static pthread_t         gStallMainThread;
 static int               gStallThresholdMs = 0;
 static int               gStallCount = 0;
@@ -2684,6 +2690,19 @@ static void StallOnProf(int, siginfo_t*, void* aCtx) {
 #endif
   int n = gStallSampleCount.fetch_add(1);
   if (n < kStallSamplesMax) gStallSamples[n] = pc;
+#if defined(__arm__)
+  if (n < kStallSamplesMax && gStallXulHi) {
+    const uintptr_t* sp = reinterpret_cast<const uintptr_t*>(uc->uc_mcontext.arm_sp);
+    const uintptr_t lr = static_cast<uintptr_t>(uc->uc_mcontext.arm_lr);
+    int k = 0;
+    if (lr >= gStallXulLo && lr < gStallXulHi) gStallStack[n][k++] = lr;
+    for (int i = 0; i < 700 && k < kStallStackWords; i++) {
+      const uintptr_t w = sp[i];
+      if (w >= gStallXulLo && w < gStallXulHi && (!k || gStallStack[n][k - 1] != w)) gStallStack[n][k++] = w;
+    }
+    while (k < kStallStackWords) gStallStack[n][k++] = 0;
+  }
+#endif
 }
 static void* StallSamplerThread(void*) {
   for (;;) {
@@ -2701,6 +2720,14 @@ void JihadStallSamplerInit() {
   gStallThresholdMs = atoi(e);
   if (gStallThresholdMs <= 0) return;
   gStallMainThread = pthread_self();
+  if (FILE* m = fopen("/proc/self/maps", "r")) {   // libxul's code: the first r-xp mapping of it
+    char line[512];
+    while (fgets(line, sizeof line, m)) {
+      unsigned long lo = 0, hi = 0; char perms[8] = "";
+      if (strstr(line, "libxul.so") && sscanf(line, "%lx-%lx %7s", &lo, &hi, perms) == 3 && perms[2] == 'x') { gStallXulLo = lo; gStallXulHi = hi; break; }
+    }
+    fclose(m);
+  }
   struct sigaction sa; memset(&sa, 0, sizeof(sa));
   sa.sa_sigaction = StallOnProf; sa.sa_flags = SA_SIGINFO | SA_RESTART; sigemptyset(&sa.sa_mask);
   sigaction(SIGPROF, &sa, nullptr);
@@ -2745,6 +2772,23 @@ static void JihadStallEventEnd() {
     }
   }
   if (f) fclose(f);
+  if (gStallXulHi) {
+    if (FILE* g = fopen("/tmp/jihad-stall-stacks.txt", "a")) {
+      fprintf(g, "stall %d: %ld ms, %d samples\n", gStallCount, ms, n);
+      for (int i = 0; i < n; i++) {
+        Dl_info di; memset(&di, 0, sizeof(di));
+        const char* nm = "?"; unsigned long off = 0;
+        if (dladdr(reinterpret_cast<void*>(gStallSamples[i]), &di) && di.dli_fname) {
+          nm = strrchr(di.dli_fname, '/'); nm = nm ? nm + 1 : di.dli_fname;
+          off = static_cast<unsigned long>(gStallSamples[i] - reinterpret_cast<uintptr_t>(di.dli_fbase));
+        }
+        fprintf(g, "%s+0x%lx <", nm, off);
+        for (int k = 0; k < kStallStackWords && gStallStack[i][k]; k++) fprintf(g, " 0x%lx", static_cast<unsigned long>(gStallStack[i][k] - gStallXulLo));
+        fprintf(g, "\n");
+      }
+      fclose(g);
+    }
+  }
   std::sort(mods.begin(), mods.end(), [](const Mod& a, const Mod& b) { return a.count > b.count; });
   std::string line;
   for (size_t i = 0; i < mods.size() && i < 6; i++) {
@@ -2753,6 +2797,10 @@ static void JihadStallEventEnd() {
   if (jit) { char b[64]; snprintf(b, sizeof(b), "JIT code %d%%", jit * 100 / n); line += b; }
   fprintf(stderr, "[jihad-bs] stall %d: an event ran %ld ms, %d samples: %s\n", gStallCount, ms, n, line.c_str());
 }
+
+// The sampler over a stretch that is not one of the engine's events (T-576, 2026-11-23: the pump's own work before
+// those events, where a tap held the main thread 140 ms): the same begin and end as around NS_ProcessNextEvent.
+void JihadStallBracket(bool begin) { if (begin) JihadStallEventBegin(); else JihadStallEventEnd(); }
 
 // Drain the engine's ready work and RETURN. This is the tick's pump, and it exists because
 // PumpFor's contract is the opposite one: PumpFor SPENDS its budget, g_usleep(1000)ing between

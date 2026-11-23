@@ -690,6 +690,8 @@ private:
 // Returns how many events it ran: the idle tick uses that to tell "the engine has work in
 // flight" (a chain hopping through worker-thread replies) from "nothing at all".
 int PumpReadyMainThread(int msBudget, bool stopAtPluginFrame = false);
+// The stall sampler ($JIHAD_STALL_SAMPLER) over a stretch of the caller's own: begin, then end.
+void JihadStallBracket(bool begin);
 
 } // namespace jihad
 

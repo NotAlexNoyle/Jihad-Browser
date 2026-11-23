@@ -324,8 +324,15 @@ const SHIMS = String.raw`
     W.Object.defineProperty(W.HTMLElement.prototype, "popover", {configurable: true,
       get: function () { return kind(this); },
       set: function (v) { if (v === null || v === undefined) this.removeAttribute("popover"); else this.setAttribute("popover", String(v)); }});
+    // NO PROPERTY IS LOOKED UP ON THE TARGET. A plugin's element has the plugin's own scriptable object first in its
+    // prototype chain, so t.closest on a Flash movie asks the player, twice (has it such a property, such a
+    // method), in calls that wait for the player's answer between two of its frames: four lookups here were some
+    // 150 to 250 ms of the daemon's main thread at every tap on a movie, the player's frames of that time never
+    // shown (T-576, 2026-11-23, docs/rounds/t576-count-2026-11-22: run9 to run14). Element.prototype's own closest,
+    // called on the target, asks nobody; a target that is no element makes it throw.
+    var closestOf = function (t, sel) { try { return W.Element.prototype.closest.call(t, sel); } catch (x) { return null; } };
     W.document.addEventListener("click", function (e) {
-      var t = e.target, button = t && t.closest ? t.closest("[popovertarget]") : null;
+      var t = e.target, button = closestOf(t, "[popovertarget]");
       if (button) {
         var target = W.document.getElementById(button.getAttribute("popovertarget") || "");
         if (target && kind(target) !== null) {
@@ -334,7 +341,7 @@ const SHIMS = String.raw`
           return;
         }
       }
-      hideOthers(t && t.closest ? t.closest("[popover]." + OPEN) : null);
+      hideOthers(closestOf(t, "[popover]." + OPEN));
     }, true);
     W.document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideOthers(null); }, true);
     installed.push("popover");

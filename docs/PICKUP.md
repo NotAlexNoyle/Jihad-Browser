@@ -195,7 +195,7 @@ follow this list.)
      The instruments are all in: `JIHAD_PLUGIN_COUNT_MS`, `JIHAD_TICK_LONG_MS`, `JIHAD_PUMP_EACH_PLUGIN_FRAME`,
      `JIHAD_STALL_SAMPLER`, and `game-round.py --threads`' `counts.txt`.
    - **The device's queue now: empty.** The three shells have the daemon of this tree (the group switch off);
-     by hand in the order of the logs if a session ends first never applies now.
+     nothing is queued.
    - **The README** was brought up to date at the owner's word (2026-11-23): features, a new "In the works", known
      issues, and two toolbar pictures taken on https://riverstonerelay.org/ in the three shells, cropped to the
      toolbar: `toolbars.webp` and, each shell wearing a Persona of the project's own, `toolbars-themed.webp`

@@ -94,23 +94,29 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 - **The end goal stands** (2026-11-13): better than the stock browser AND Atlas in speed AND memory. Scoreboard
   2026-11-12: ahead of Atlas on both; ahead of stock on speed, behind on memory by 1.3-2.7x (T-652's target, later).
 
-## HANDOFF 2026-11-22 — START HERE
+## HANDOFF 2026-11-23 — START HERE
 
 The start prompt is `.cavekit/handoff-2026-11-21/next-agent-prompt.md` (local, not in git). This section is the state
 it points to; the dated sections below it are the record, newest first.
 
 **Repository.** `main` is pushed to Gitea through `726cd1b0` (the owner, 2026-11-21); the commits after it (through
-`1d986388` of 2026-11-22 and what follows) are the owner's to push (Gitea only:
+`1d986388` of 2026-11-22 and 2026-11-23's `20376f76`, `075d5ce6`, `9ef48b26`, `e33a7278`, `35b2b681`, `369760aa`, `867b5053`
+and what follows) are the owner's to push (Gitea only:
 `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror with no push URL). **Engine:**
 `third_party/uxp` on branch `jihad/uxp-RB_20261027` at `b0718835d8`, patch queue 0001-0131 (0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
 does not begin a selection drag; 0129: nor a drag gesture of the page's), and `build/engine/patch-queue.sh --check`
 reproduces it exactly. The gitlink bump (`fac2b0f814` → `b0718835d8`) is in the working tree, uncommitted: it is the
 owner's. Never commit it.
 
-**Not committed when this was written (2026-11-22 evening): see "The working tree" under Next.**
+**Everything is committed (2026-11-23 evening)** but the gitlink, which is the owner's. Item 0 under Next is the day's
+record; **the next step is item 1's "what is left"**: the three or four frames a second the lane publishes and the
+screen does not show. Nothing has been measured on the card's side yet: begin with a count in the adapter
+(`render/adapter/BrowserAdapter.cpp`, built by `build-adapter-pdk.sh`): the paint messages it takes against the blits
+it makes and the frames the system composes, the way the daemon's `JIHAD_PLUGIN_COUNT_MS` line counts its own.
+Then the three kits of 2026-11-23 (items 8 to 10) in the order of work.
 
-**The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0129 in the three shells (the committed
-queue, rebuilt and pushed again at 18:10 on 2026-11-22 after two engine experiments that were not kept) with the
+**The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0131 in the three shells (the committed
+queue, pushed 2026-11-23 15:10) with the
 daemon, its chrome and components of the working tree (`make-device-bundle.sh`, then `push-engine-update.sh enyo mochi
 mojo`); the cards' JS as before (`push-card-js.sh`; the installed .ipks are older:
 `build/webos-oe/build-all-device.sh` puts it all in packages). **Its kernel panics in the USB gadget driver after

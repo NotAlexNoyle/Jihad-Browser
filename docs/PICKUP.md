@@ -100,15 +100,25 @@ The start prompt is `.cavekit/handoff-2026-11-21/next-agent-prompt.md` (local, n
 it points to; the dated sections below it are the record, newest first.
 
 **Repository.** `main` is pushed to Gitea through `726cd1b0` (the owner, 2026-11-21); the commits after it (through
-`1d986388` of 2026-11-22 and 2026-11-23's `20376f76`, `075d5ce6`, `9ef48b26`, `e33a7278`, `35b2b681`, `369760aa`, `867b5053`
-and what follows) are the owner's to push (Gitea only:
+`1d986388` of 2026-11-22 and 2026-11-23's `20376f76`, `075d5ce6`, `9ef48b26`, `e33a7278`, `35b2b681`, `369760aa`, `867b5053`,
+`f50bd79e`, 2026-11-24's `7885c5c7` and the commit after it) are the owner's to push (Gitea only:
 `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror with no push URL). **Engine:**
 `third_party/uxp` on branch `jihad/uxp-RB_20261027` at `b0718835d8`, patch queue 0001-0131 (0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
 does not begin a selection drag; 0129: nor a drag gesture of the page's), and `build/engine/patch-queue.sh --check`
 reproduces it exactly. The gitlink bump (`fac2b0f814` → `b0718835d8`) is in the working tree, uncommitted: it is the
 owner's. Never commit it.
 
-**Everything is committed (2026-11-23 evening)** but the gitlink, which is the owner's. Item 0 under Next is the day's
+**Everything is committed (2026-11-24)** but the gitlink, which is the owner's. **T-578 is DONE (2026-11-24, R8's six
+criteria met, `docs/rounds/t578-2026-11-23/`): next is T-580.** What the day held, in short: the content blocker's
+list update stopped a playing movie for 8 to 12 s (found by the video scripts in Mojo, whose lists had come due):
+`jihadContentBlocker.js` now does every loop in slices sized by the daemon's pace (the daemon tells the engine
+`quiet`, `plugin` or `work` on the topic `jihad-daemon-pace`, `Main.cpp`'s `jihadTellQuiet`), writes every file off
+the main thread and puts the collection after an update off while a card is open; the movie's longest wait through
+an update is 1.2 to 1.6 s (1.0 to 1.2 with none), the compile's result byte for byte the old code's
+(`blocker-cmp.js` there). The suite has 199 scripts: three real pages with a Flash video player (`needs: internet`)
+and `blocking-rules`. **Known and left:** the suite's Mojo profile carries a `jihad.blocking.lastUpdate` four days
+old and `daemon-stop` puts the profile's prefs back, so every long Mojo run of the suite fetches and compiles the
+lists again (harmless now, but it is traffic to easylist.to at every run). Item 0 under Next is 2026-11-23's
 record; **The rate work's levers of this browser's own are used up for now** (the count round's README to its end: the
 adapter paints for every frame it is sent, `run18`; the daemon's main thread in the system's CPU group shows fewer
 frames, twice measured, `run7` and `run19`): 28 a second of the player's 32 reach the screen with nothing touched
@@ -116,18 +126,19 @@ frames, twice measured, `run7` and `run19`): 28 a second of the player's 32 reac
 "work on it now" has had its day's work. **The owner, 2026-11-23 evening, asked what next for this gap: "Move on,
 keep it open"**: T-576 stays in progress with the gap written down, work goes on in order, and the gap is taken up
 again if a later change gives a new lever (not the deep change of the player drawing into the card's buffer now,
-and not a recorded limit). Next in the order of work: T-578's rest, T-580, T-579, T-581 to T-584, then the
-three kits of 2026-11-23 (items 8 to 10).
+and not a recorded limit). Next in the order of work: T-580, T-579, T-581 to T-584, then the list below from item 3, the three kits of
+2026-11-23 last (items 8 to 10).
 
 **The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0131 in the three shells (the committed
 queue, pushed 2026-11-23 15:10) with the
 daemon, its chrome and components of the working tree (`make-device-bundle.sh`, then `push-engine-update.sh enyo mochi
-mojo`); the cards' JS as before (`push-card-js.sh`; the installed .ipks are older:
+mojo`; the daemon rebuilt and pushed with `--daemon-only` on 2026-11-24, commit `7885c5c7`'s); the cards' JS as before (`push-card-js.sh`; the installed .ipks are older:
 `build/webos-oe/build-all-device.sh` puts it all in packages). **Its kernel panics in the USB gadget driver after
 some 14 hours up with novacom sessions coming and going** (twice on 2026-11-21: `lastboot=panic` on the kernel's
-command line, `docs/rounds/t576-raft-2026-11-21/kernel-panic.txt`); it is the kernel's, not the browser's. It was last
-restarted by that panic at 20:41 on 2026-11-21 and was 22 hours up at 19:00 on 2026-11-22: a restart may come at any
-time. After one `/tmp` is empty and only Enyo's job runs: `close-usb-alert.sh`, `start jihad-mochi`,
+command line, `docs/rounds/t576-raft-2026-11-21/kernel-panic.txt`); it is the kernel's, not the browser's. It ran 54.5 hours
+from that panic's restart and **was restarted on purpose on 2026-11-24** (`docs/rounds/t578-2026-11-23/restart.sh`,
+for the first clip after a restart; the three jobs started after it, the stock bench down): a panic may still come
+at any time. After one `/tmp` is empty and only Enyo's job runs: `close-usb-alert.sh`, `start jihad-mochi`,
 `start jihad-mojo` (`game-round.py` does both and puts its frame reader back by itself; `finger-run.py` pushes its
 tools at every start). If a round was cut short: close the card by its processId, check no `plugin-container` is
 left, `suite/fixtures/kernel-kbd.sh down enyo`, `daemon-stop.sh enyo`, `flash/stock-bench.sh down`, then
@@ -136,10 +147,11 @@ left, `suite/fixtures/kernel-kbd.sh down enyo`, `daemon-stop.sh enyo`, `flash/st
 **The host** serves the test pages on :8077 (`cd render/goanna/test && python3 -m http.server 8077 --bind 0.0.0.0`) and
 the Flash corpus on :8097 (`cd tools/host && python3 -I ./flash-serve.py`); start either if it is gone.
 
-**The kits** (counted 2026-11-21 evening, `context/kits/cavekit-overview.md`, which matches every kit file): 976
+**The kits** (`context/kits/cavekit-overview.md`'s table matches every kit file; the sums here were counted 2026-11-21
+evening, before the three kits of 2026-11-23 and the criteria ticked since): 976
 criteria met, 37 partial, 105 open; 15 of 38 kits complete. Open:
-- **Flash, finished** 40 met, 1 partial, 33 open: T-576 (games) in progress, T-578 (videos) in progress, T-580 (the
-  movie's life) in progress, T-579 and T-581..T-584 pending (`cavekit-flash.md` R6 onward, the build site's Tier 93).
+- **Flash, finished** 44 met, 1 partial, 29 open (2026-11-24): T-576 (games) in progress with its gap written down,
+  T-578 (videos) DONE, T-580 (the movie's life) in progress, T-579 and T-581..T-584 pending (`cavekit-flash.md` R6 onward, the build site's Tier 93).
 - **Eaglercraft** 3 of 21: T-666..T-671 pending; T-673 (BigInt's speed) DEFERRED by the owner.
 - **Device headroom** 10 of 18: T-594 (hardware H.264, in progress), T-611 (Atlas's recipe), T-651 (Atlas's leak,
   outside this repo, staged for the owner), T-592 deferred.
@@ -277,13 +289,16 @@ follow this list.)
      copied from `t576-games-2026-11-21b`; `report.md` at its end) was started late on 2026-11-22: **read its sheets
      first** (`<shell>-<game>-windows.jpg`), then its report, write its README, and bring `cavekit-flash.md` R6's notes
      and the build site's T-576 row up to date.
-2. **Flash T-578.** Done 2026-11-22 (`docs/rounds/t578-lane-2026-11-22/`, `docs/rounds/t578-2026-11-22/`): **the
+2. **Flash T-578: DONE 2026-11-24** (`docs/rounds/t578-2026-11-23/README.md`, nine sections: the bars on five stock
+   runs, VP6-alpha's two speeds a reading past the clip's end, three real pages, the first clip after a restart at
+   14.5 to 17.8 a second, the blocker's update). **Start at T-580**, then T-579, T-581..T-584. The record before it,
+   2026-11-22 (`docs/rounds/t578-lane-2026-11-22/`, `docs/rounds/t578-2026-11-22/`): **the
    dropped frames of R8's table were the test page's own changes**, not the codec: on a page that stands still
    (`jihad-flash-instr.html?quiet=1`) H.264 and Spark show 22 to 23.5 of their 24 frames a second and drop 0 to 10 of
    480. The plugin lane now opens again at once after a change of the page's (it waited half a second); the sixteen
    `flash-video-*` scripts in the three shells on that daemon: every clip to its end, the dropped frames about half
    the old table's, 46 of 48 runs pass and the two failures were the scripts' (a reading that ended at a short
-   clip's last second). Left: about one frame a change of the page's (the stock browser pays none: an
+   clip's last second). Left then (all but the first closed since): about one frame a change of the page's (the stock browser pays none: an
    optimisation); one Enyo session whose card took 80 s to load (nothing kept; the runner keeps the daemon's log of
    such a session now); the first clip after a restart of the device; two real pages; five stock runs for the bars.
    Then **T-580** (its `flash-life-cycles-*` scripts open a new card with `card-open`; never run to their end), then

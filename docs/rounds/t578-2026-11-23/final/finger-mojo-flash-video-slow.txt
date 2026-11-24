@@ -1,0 +1,31 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text vmeta = [vmeta codec=2 w=426 h=240 d=20.025]
+CLOCK 1 s: line 15 wait
+WAIT ok 15-text video = [video t=0.025 dropped=0 fps=0]
+CLOCK 2 s: line 16 expect
+CHECK ok 16-flash-drawn: drawn: region 40,114-440,412: colours 3759 hash cef9fe04 rows 298 uniform 0 light none blue 196-215
+CLOCK 4 s: line 17 wait
+WAIT ok 17-text vstatus = [vstatus NetStream.Buffer.Empty t=3.892]
+CLOCK 9 s: line 18 expect
+CHECK ok 18-plugin: plugin-container 5749: alive (state S, cpu ticks 216 to 231)
+CLOCK 12 s: line 19 wait
+WAIT ok 19-text vstatus = [vstatus NetStream.Buffer.Full t=3.892]
+CLOCK 25 s: line 20 sample
+  sample dry of m: hash 65b23689
+CLOCK 29 s: line 21 wait
+WAIT ok 21-differs m
+CLOCK 30 s: line 22 wait
+WAIT ok 22-text vend = [vend NetStream.Play.Stop t=20.01 after video t=19.905 dropped=5 fps=24.502297090352222 840 ms before]
+CLOCK 46 s: line 23 expect
+CHECK ok 23-number: vmaxgap = 16538 (wanted 8000..30000)
+CLOCK 47 s: line 24 expect
+CHECK FAIL 24-number: vgapat = [3.892] (wanted 4..16)
+  frame kept: /media/internal/jihad-finger/24-number_.last.raw
+CLOCK 48 s: line 25 expect
+CHECK ok 25-number: vendtime = 19.905 (wanted 17.5..20.5)
+CLOCK 49 s: line 26 expect
+CHECK ok 26-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 53017963 rows 298 uniform 0 light none blue none
+CLOCK 51 s: line 27 expect
+CHECK ok 27-plugin: plugin-container 5749: alive (state S, cpu ticks 725 to 736)
+CHECKS 7 FAILS 1
+novacom: unexpected EOF from server

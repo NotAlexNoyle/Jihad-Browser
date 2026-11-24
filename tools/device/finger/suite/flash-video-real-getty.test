@@ -1,0 +1,22 @@
+# A real page with a Flash video player (cavekit-flash.md R8, T-578): the Getty's page of a film on Friedrich and Richter,
+# its own player (SWFObject puts it there once the plugin answers for version 8) playing a VP6 clip of 133 s by
+# itself. The player shows its first frames, then stands some 3.5 s while its buffer fills (the audio stream is open
+# and running through that), then plays: the film's sound at the sink is waited for before the first reading of the
+# rate, or that reading is the buffering's. The screen's and the sink's: the sound heard, the picture drawn and
+# moving at two moments ten seconds apart, the audio stream running. A page that is down is no verdict on Flash.
+id: flash-video-real-getty
+section: Flash
+item: A real page's own Flash player (getty.edu, a VP6 clip) plays by itself: the film's sound heard, the picture drawn and moving at two moments, the audio stream running, the plugin alive
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-card-events.html
+kit: cavekit-flash.md R8
+needs: internet
+launch https://www.getty.edu/art/exhibitions/friedrich_richter/extra_fr_video.html 60
+wait rect 'sel:embed' 40
+wait content 'sel:embed' 40
+expect audio running 30
+expect sound heard 20
+expect flash-rate 'sel:embed' 5 5 40
+expect flash-drawn 'sel:embed' yes
+expect flash-rate 'sel:embed' 5 5 40
+expect plugin 3 alive

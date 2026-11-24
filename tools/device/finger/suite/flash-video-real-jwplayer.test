@@ -1,0 +1,22 @@
+# A real page with a Flash video player (cavekit-flash.md R8, T-578): JW Player 5's own example page as a university
+# still serves it (a static object and embed, a VP6 clip of 6 s behind a preview picture). A tap on the player's
+# middle starts the clip: the picture changes and moves, is still again once the clip's length has gone by, and is
+# drawn. A page that is down is no verdict on Flash.
+id: flash-video-real-jwplayer
+section: Flash
+item: A real page's JW Player 5 (a VP6 clip behind its preview) starts at a tap on it: the picture moving while it plays, still and drawn after its end, the plugin alive
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-card-events.html
+kit: cavekit-flash.md R8
+needs: internet
+launch https://manuelzao.ufmg.br/wp-content/uploads/media/jwplayer/readme.html 60
+wait rect 'sel:embed' 40
+wait content 'sel:embed' 40
+wait still 'sel:embed' 10
+sample preview 'sel:embed'
+stage-tap 'sel:embed' 400 315 200 150
+wait differs 'sel:embed' preview 15
+expect flash-rate 'sel:embed' 2 5 40
+wait still 'sel:embed' 30
+expect flash-drawn 'sel:embed' yes
+expect plugin 3 alive

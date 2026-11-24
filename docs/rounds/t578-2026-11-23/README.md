@@ -50,14 +50,25 @@ reading whole inside the clip.
   comes at once, 0 and 134 ms, and still carries the time before the seek, 17 and 23 s. And Enyo and Mojo ran the
   page of before out of their caches: the video scripts ask for it as `?v=2` now.)
 
-## 3. VP6 alpha reads two ways from run to run (open)
+## 3. VP6 alpha's "two speeds" were the script's reading, not the clip (`count.sh`)
 
 The 15-a-second clip on the screen, every reading of the three days: 13.3 to 14.7 a second with a spacing p90 of 123
 to 145 ms, or 7.8 to 11.9 with a p90 of 133 to 186 ms. Both in every shell (Enyo 10.4, 11.2, 9.0, 13.8, 12.6; Mochi
-14.7, 11.3, 14.5, 11.7, 11.9; Mojo 13.4, 7.8, 14.1, 13.6, 13.3), two of the fifteen under the clip's bar of 9.8 (the
-stock browser's own three runs: 9.0, 10.9, 11.6). Not the list update of section 4 (the clip is over before the
-blocker's first look). `count.sh` (the daemon's count of the player's frames each quarter second, six plays) is
-written for it; see section 7 for whether it ran.
+14.7, 11.3, 14.5, 11.7, 11.9; Mojo 13.4, 7.8, 14.1, 13.6, 13.3), two of the fifteen under the clip's bar of 9.8.
+
+- `count.sh` (Enyo, six plays with the daemon's count of the player's frames each quarter second, `count/`): the
+  screen read 14.3, 8.1, 9.1, 9.2, 10.5 and 9.3 a second, and **the daemon took 12.5 to 14.0 frames a second from the
+  player and published 13.4 to 14.6 in every one of the six**, none lost held or late.
+- The clock of the scripts' own runs says where the rest went: the clip is 14 s and the reading 10. Where the script's
+  first line found the stream at 2.7 s the reading began near 4.7 s and stayed inside the clip (13.3 to 13.8); where
+  it found it at 4.6 s the reading began near 9.6 s, and more than half of it was the clip's still last frame (7.8,
+  9.0). `video-round.py` reads ten seconds from the first picture and does the same.
+
+The same hazard stood in every clip's script whose reading came after the decoder's, the picture's and the sound's
+checks (Mochi's H.264 480 at 13.0 a second in section 1, where its neighbours read 17 to 19, is likely one). **The
+rate is read first now, straight after the stream's first report, and no longer than leaves the script inside the
+clip**: 6 s in the six 20 s clips, 5 s in the VP6 alpha one, 4 s in the 8.8 s one. Section 7 is the suite as it
+stands.
 
 ## 4. The movie that stopped 8 s before its end: the content blocker's list update
 
@@ -164,4 +175,92 @@ runs), and every reading of section 1 is over its clip's new bar: the 24-a-secon
 `jihadContentBlocker.js`, `Main.cpp`, `EngineHost.{h,cpp}` (section 4); `jihad-flash-instr.html` (`vseekms`,
 `vseekt`, `vreportgap`, `vreportgapat`, the `vend` line's "ms before"); `jihad-blocking.html` (the own image's row has
 an id); the suite's `flash-video-*` scripts (the audio watch from the first second, `?v=2`, MediaElement's own load,
-the seek's checks) and `blocking-rules.test`.
+the seek's checks, the rate read first and inside its clip, the bars of section 5, the slow download's stall from
+3 s of the stream) with three new ones for real pages (section 8), and `blocking-rules.test`.
+
+## 7. The suite as it stands (`final.sh`, `final2.sh`): nineteen scripts in the three shells
+
+`final/finger-report.md`: 57 runs, 54 pass. The picture's changes a second over each script's first reading (the
+second reading after a stroke where a script has two), the bar beside the clip's name:
+
+| clip (the bar) | Enyo | Mochi | Mojo |
+|---|---|---|---|
+| Spark 240 (12.5) | 19.5 | 22.2 | 23.3 |
+| Spark 360 (12.8) | 19.7 | 22.5 | 21.8 |
+| Spark 480 (11.7) | 19.7 | 21.7 | 23.3 |
+| Spark 120 (7.8) | 12.7 | 12.2 | 12.4 |
+| Spark 480, sheep (6.9) | 13.0 | 14.2 | 14.8 |
+| H.264 240 (11.8) | 17.2 | 16.8 | 16.8 |
+| H.264 360 (13.4) | 17.3 | 16.8 | 18.0 |
+| H.264 480 (9.3) | 17.3 | 14.2 | 16.8 |
+| H.264 (MP4) 360 (8.7) | 22.0 | 24.3 | 23.3 |
+| VP6 alpha 430 (9.8) | 14.2 | 14.6 | 13.6 |
+| VP6 176 (8.7) | 21.9 | 21.1 | 22.3 |
+| VP6 272 (7.3) | 21.8 | 23.5 | 21.4 |
+| Flowplayer (5) | 13.3 / 15.0 | 8.7 / 15.0 | 13.0 / 15.0 |
+| MediaElement (5) | 10.7 | 25.0 | 15.7 |
+| JW Player, a real page (5) | 19.0 | 20.0 | 18.5 |
+| the Getty's player, a real page (5) | 15.4 / 19.4 | **1.8** / 17.2 | **2.6** / 16.6 |
+
+**Every clip over its bar in every shell, VP6 alpha at 13.6 to 14.6 in all three** (section 3: read inside the clip,
+it has one speed). Every clip to its end by the player's report, drawn, the audio running at every second's reading,
+the plugin alive. `flash-video-controls`: the seek 1270, 506 and 240 ms.
+
+The three failures, each looked at on its kept frame, none the browser's:
+
+- **The Getty page's first reading, Mochi and Mojo** (`final/kept/mochi-flash-video-real-getty-17-flash-rate_.jpg`:
+  the film playing, its painting on the screen). The player shows its first frames, then stands some 3.5 s (3551 and
+  3582 ms without a new frame; 3251 and 3783 ms in `real.sh`'s runs) and plays on: its own buffering, the audio
+  stream open and running through it, so waiting for the stream did not put the reading past it. Enyo passed by
+  reaching the reading three seconds later. The script now waits for **the film's sound at the output sink** before
+  it reads the rate.
+- **The slow download's stall, Mojo**: the stream stood at 3.892 s where every run before stood at 4.023, and the
+  bound was 4. The same stall (16.5 s long) a frame or two earlier; the bound is 3.
+
+`final2.sh`, both scripts twice more in each shell: **twelve of twelve pass.** The Getty film heard at the sink in
+every run (peak 15843 to 24125) and its first reading 14.4 to 16.6 changes a second, the second 17.2 to 18.6; the
+slow download's stall at 3.4 to 4.0 s of the stream, 16.3 to 16.9 s long.
+
+## 8. Real pages with a Flash video player (`real-look.sh`, `real.sh`, the suite's three `flash-video-real-*`)
+
+Four live pages found by fetching (the page, its player and its video all still served), looked at in Enyo by
+pictures first (`real-look/`, frames in `real-look/enyo/kept/`; the "fail" of each there is the look's own `tap`,
+which cannot reach a plugin: `stage-tap` does), then three of them scripted with a verdict:
+
+| page | its player | how it starts | Enyo | Mochi | Mojo |
+|---|---|---|---|---|---|
+| getty.edu, a film on Friedrich and Richter | the page's own (SWFObject, a VP6 clip of 133 s) | by itself | plays, heard, 15 to 19 a second | the same | the same |
+| a JW Player readme (manuelzao.ufmg.br) | JW Player, its sample preview | a tap on the stage | plays to its end, 19.0 a second | 20.0 | 18.5 |
+| a Camtasia lecture (eecis.udel.edu) | Camtasia's player in nested `object`s | a tap on its start button | plays, the lecture heard | the same | the same |
+| mediacollege.com's Flash video page | its own | by itself | draws, its audio stream open and running, the picture still in two readings of 3 s (a look only: no script, no verdict) | | |
+
+- `real.sh`, the scripts as first written: JW Player three of three; Getty's first reading in its buffering (Enyo and
+  Mojo); Camtasia silent in all three, its tap 240 px down the stage where the start button is at 182
+  (`real/kept/`: the poster still standing). Both fixed; `final.sh` and `final2.sh` are the scripts as they are:
+  **JW Player 3 of 3, Camtasia 3 of 3 (the audio stream running and the lecture's sound at the sink, peak 2524),
+  Getty 6 of 6 since its script waits for the sound (2 of 6 before, each failure the first reading in the
+  player's buffering).**
+- The Getty player's stand of 3.5 s after its first frames was not looked at in the stock browser: it is the same
+  plugin binary deciding when its buffer is full, and nothing of the daemon's stands in those seconds (the audio
+  stream runs, the page answers).
+- A page that is down is no verdict on Flash: the three scripts are `needs: internet` and run only with
+  `--with internet`.
+
+## 9. The first clip after a restart of the device (`restart.sh`, `restart.log`)
+
+2026-11-18's finding, never measured again: each shell's first H.264 clip after a restart drew at 3.5, 0.3 and 0.1
+changes a second over its first ten seconds. The device restarted (54.5 hours up, its last start a panic of the
+kernel's USB driver), the three jobs started, and `flash-video-h264-240` once in Enyo, Mochi and Mojo in that order,
+each shell's first H.264 clip since the restart and Enyo's the device's first:
+
+| | Enyo | Mochi | Mojo | the same script in `final.sh` |
+|---|---|---|---|---|
+| the first reading, 6 s from the stream's third second | 14.5 a second | 17.8 | 16.8 | 17.2, 16.8, 16.8 |
+| dropped by the player's count, of 480 | 74 | 47 | 64 | 51 in Enyo |
+| the clip's end | 20.01 s | 20.01 | 19.67 | |
+
+**All three over the bar of 11.8, the decoder with no fault, the sound heard, every check passing.** The device's
+very first clip is the slowest of the three (14.5 where a warm Enyo reads 17.2, a quarter more frames dropped): a
+cold cache's cost, well clear of the bar. The late start of 2026-11-18 is gone; what took it away was not sought
+(the lane's wait and the pump's return at each plugin frame both came since).
+

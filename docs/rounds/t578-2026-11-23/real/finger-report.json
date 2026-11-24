@@ -1,0 +1,242 @@
+{
+ "date": "2026-11-24T01:05:36",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-video-real-camtasia",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's Camtasia player (a lecture, H.264 in MP4) starts at a tap on it: the picture off its poster, the audio stream running and heard, the plugin alive",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 13-launch: load done",
+    "WAIT ok 14-rect sel:object object",
+    "WAIT ok 15-content sel:object object",
+    "WAIT ok 16-still sel:object object",
+    "WAIT ok 19-differs sel:object object",
+    "CHECK ok 20-decoder: the kernel's video decoder: no arena fault in the last two minutes",
+    "CHECK FAIL 21-audio: the movie's audio: closed, wanted running",
+    "CHECK FAIL 22-sound: sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0, the speaker amp on, the media volume 23; wanted heard",
+    "CHECK ok 23-flash-drawn: drawn: region 201,248-756,597: colours 344 hash 55e1cdaa rows 349 uniform 86 light 280-468 blue none",
+    "CHECK ok 24-plugin: plugin-container 21906: alive (state S, cpu ticks 279 to 287)"
+   ],
+   "kept": [
+    "kept/enyo-flash-video-real-camtasia-21-audio_.jpg",
+    "kept/enyo-flash-video-real-camtasia-22-sound_.jpg"
+   ],
+   "seconds": 100,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +3 s, load done at +7 s, 4 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (188780/195207727) jihad (start) running, process 24930; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-video-real-getty",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's own Flash player (getty.edu, a VP6 clip) plays by itself: the picture drawn and moving at two moments, the audio stream running, the plugin alive",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 12-launch: load done",
+    "WAIT ok 13-rect sel:embed",
+    "WAIT ok 14-content sel:embed",
+    "CHECK FAIL 15-flash-rate: content 34,203-302,470: 5.0 s, flips 12 (2.4/s), changes 11 (2.2/s), reads 33, distinct 12, spacing median 104 p90 238 max 3251 ms (wanted 5..40/s)",
+    "CHECK ok 16-audio: the movie's audio: open running audible",
+    "CHECK ok 17-flash-drawn: drawn: region 32,203-302,471: colours 4096 hash 35ed9f34 rows 268 uniform 33 light 203-470 blue none",
+    "CHECK ok 18-flash-rate: content 32,203-302,471: 5.0 s, flips 87 (17.4/s), changes 81 (16.2/s), reads 88, distinct 82, spacing median 53 p90 82 max 131 ms (wanted 5..40/s)",
+    "CHECK ok 19-plugin: plugin-container 26578: alive (state R, cpu ticks 772 to 902)"
+   ],
+   "kept": [
+    "kept/enyo-flash-video-real-getty-15-flash-rate_.jpg"
+   ],
+   "seconds": 87,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +2 s, load done at +7 s, 6 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (188867/365376303) jihad (start) running, process 28799; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-video-real-jwplayer",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's JW Player 5 (a VP6 clip behind its preview) starts at a tap on it: the picture moving while it plays, still and drawn after its end, the plugin alive",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-launch: load done",
+    "WAIT ok 13-rect sel:embed",
+    "WAIT ok 14-content sel:embed",
+    "WAIT ok 15-still sel:embed",
+    "WAIT ok 18-differs sel:embed",
+    "CHECK ok 19-flash-rate: content 22,537-338,783: 2.0 s, flips 47 (23.5/s), changes 36 (18.0/s), reads 48, distinct 37, spacing median 44 p90 67 max 90 ms (wanted 5..40/s)",
+    "WAIT ok 20-still sel:embed",
+    "CHECK ok 21-flash-drawn: drawn: region 22,537-338,783: colours 2981 hash f6ded112 rows 246 uniform 0 light 537-782 blue none",
+    "CHECK ok 22-plugin: plugin-container 30428: alive (state S, cpu ticks 411 to 426)"
+   ],
+   "kept": [],
+   "seconds": 83,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +2 s, load done at +6 s, 5 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (188950/271545916) jihad (start) running, process 363; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-video-real-camtasia",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's Camtasia player (a lecture, H.264 in MP4) starts at a tap on it: the picture off its poster, the audio stream running and heard, the plugin alive",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 13-launch: load done",
+    "WAIT ok 14-rect sel:object object",
+    "WAIT ok 15-content sel:object object",
+    "WAIT ok 16-still sel:object object",
+    "CHECK FAIL 19-wait-differs: sel:object object still shows the sample poster after the bound",
+    "CHECK ok 20-decoder: the kernel's video decoder: no arena fault in the last two minutes",
+    "CHECK FAIL 21-audio: the movie's audio: closed, wanted running",
+    "CHECK FAIL 22-sound: sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0, the speaker amp on, the media volume 23; wanted heard",
+    "CHECK ok 23-flash-drawn: drawn: region 201,244-756,593: colours 348 hash 681d138a rows 349 uniform 86 light 276-464 blue none",
+    "CHECK ok 24-plugin: plugin-container 2114: alive (state S, cpu ticks 779 to 788)"
+   ],
+   "kept": [
+    "kept/mochi-flash-video-real-camtasia-19-wait-differs_.jpg",
+    "kept/mochi-flash-video-real-camtasia-21-audio_.jpg",
+    "kept/mochi-flash-video-real-camtasia-22-sound_.jpg"
+   ],
+   "seconds": 258,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-card-events.html: connected at +3 s, load done at +8 s, 7 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (189208/748276681) jihad-mochi (start) running, process 10135; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-video-real-getty",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's own Flash player (getty.edu, a VP6 clip) plays by itself: the picture drawn and moving at two moments, the audio stream running, the plugin alive",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-launch: load done",
+    "WAIT ok 13-rect sel:embed",
+    "WAIT ok 14-content sel:embed",
+    "CHECK ok 15-flash-rate: content 34,198-302,465: 5.0 s, flips 28 (5.6/s), changes 26 (5.2/s), reads 44, distinct 27, spacing median 63 p90 81 max 163 ms (wanted 5..40/s)",
+    "CHECK ok 16-audio: the movie's audio: open running audible",
+    "CHECK ok 17-flash-drawn: drawn: region 34,198-302,465: colours 4096 hash 5c3517cb rows 267 uniform 33 light 198-464 blue 431-431",
+    "CHECK ok 18-flash-rate: content 34,198-302,465: 5.0 s, flips 87 (17.4/s), changes 85 (17.0/s), reads 89, distinct 86, spacing median 52 p90 76 max 296 ms (wanted 5..40/s)",
+    "CHECK ok 19-plugin: plugin-container 11734: alive (state S, cpu ticks 798 to 927)"
+   ],
+   "kept": [],
+   "seconds": 82,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +6 s, 7 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (189291/223046739) jihad-mochi (start) running, process 13643; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-video-real-jwplayer",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's JW Player 5 (a VP6 clip behind its preview) starts at a tap on it: the picture moving while it plays, still and drawn after its end, the plugin alive",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-launch: load done",
+    "WAIT ok 13-rect sel:embed",
+    "WAIT ok 14-content sel:embed",
+    "WAIT ok 15-still sel:embed",
+    "WAIT ok 18-differs sel:embed",
+    "CHECK ok 19-flash-rate: content 22,533-338,779: 2.0 s, flips 42 (21.0/s), changes 42 (21.0/s), reads 43, distinct 43, spacing median 45 p90 58 max 72 ms (wanted 5..40/s)",
+    "WAIT ok 20-still sel:embed",
+    "CHECK ok 21-flash-drawn: drawn: region 22,533-338,779: colours 2984 hash 86fcde65 rows 246 uniform 0 light 533-778 blue none",
+    "CHECK ok 22-plugin: plugin-container 15252: alive (state S, cpu ticks 426 to 441)"
+   ],
+   "kept": [],
+   "seconds": 78,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +6 s, 5 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (189368/953625983) jihad-mochi (start) running, process 17594; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-video-real-camtasia",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's Camtasia player (a lecture, H.264 in MP4) starts at a tap on it: the picture off its poster, the audio stream running and heard, the plugin alive",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 13-launch: load done",
+    "WAIT ok 14-rect sel:object object",
+    "WAIT ok 15-content sel:object object",
+    "WAIT ok 16-still sel:object object",
+    "WAIT ok 19-differs sel:object object",
+    "CHECK ok 20-decoder: the kernel's video decoder: no arena fault in the last two minutes",
+    "CHECK FAIL 21-audio: the movie's audio: closed, wanted running",
+    "CHECK FAIL 22-sound: sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0, the speaker amp on, the media volume 23; wanted heard",
+    "CHECK ok 23-flash-drawn: drawn: region 201,239-756,588: colours 344 hash 6b67ab9d rows 349 uniform 86 light 271-459 blue none",
+    "CHECK ok 24-plugin: plugin-container 19700: alive (state S, cpu ticks 316 to 325)"
+   ],
+   "kept": [
+    "kept/mojo-flash-video-real-camtasia-21-audio_.jpg",
+    "kept/mojo-flash-video-real-camtasia-22-sound_.jpg"
+   ],
+   "seconds": 142,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +7 s, 2 content frames at +37 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mojo: (189510/658446844) jihad-mojo (start) running, process 22957; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-video-real-getty",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's own Flash player (getty.edu, a VP6 clip) plays by itself: the picture drawn and moving at two moments, the audio stream running, the plugin alive",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 12-launch: load done",
+    "WAIT ok 13-rect sel:embed",
+    "WAIT ok 14-content sel:embed",
+    "CHECK FAIL 15-flash-rate: content 34,194-302,461: 5.0 s, flips 5 (1.0/s), changes 4 (0.8/s), reads 27, distinct 5, spacing median 189 p90 3783 max 3783 ms (wanted 5..40/s)",
+    "CHECK ok 16-audio: the movie's audio: open running audible",
+    "CHECK ok 17-flash-drawn: drawn: region 34,193-302,460: colours 4096 hash 879e4359 rows 267 uniform 33 light 193-459 blue 426-426",
+    "CHECK ok 18-flash-rate: content 34,193-302,460: 5.0 s, flips 74 (14.8/s), changes 72 (14.4/s), reads 77, distinct 73, spacing median 57 p90 80 max 451 ms (wanted 5..40/s)",
+    "CHECK ok 19-plugin: plugin-container 24468: alive (state R, cpu ticks 916 to 1034)"
+   ],
+   "kept": [
+    "kept/mojo-flash-video-real-getty-15-flash-rate_.jpg"
+   ],
+   "seconds": 85,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +6 s, 5 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mojo: (189595/772491569) jihad-mojo (start) running, process 27198; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-video-real-jwplayer",
+   "kit": "cavekit-flash.md R8",
+   "item": "A real page's JW Player 5 (a VP6 clip behind its preview) starts at a tap on it: the picture moving while it plays, still and drawn after its end, the plugin alive",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-launch: load done",
+    "WAIT ok 13-rect sel:embed",
+    "WAIT ok 14-content sel:embed",
+    "WAIT ok 15-still sel:embed",
+    "WAIT ok 18-differs sel:embed",
+    "CHECK ok 19-flash-rate: content 22,524-335,769: 2.0 s, flips 30 (15.0/s), changes 29 (14.5/s), reads 31, distinct 30, spacing median 55 p90 98 max 187 ms (wanted 5..40/s)",
+    "WAIT ok 20-still sel:embed",
+    "CHECK ok 21-flash-drawn: drawn: region 22,524-335,769: colours 2941 hash de76e154 rows 245 uniform 0 light 524-768 blue none",
+    "CHECK ok 22-plugin: plugin-container 28740: alive (state S, cpu ticks 437 to 457)"
+   ],
+   "kept": [],
+   "seconds": 75,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +6 s, 6 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mojo: (189670/572400294) jihad-mojo (start) running, process 31109; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (189670/705218072) jihad (start) running, process 363\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (189676/999476738) jihad-mochi (start) running, process 17594\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (189682/149676292) jihad-mojo (start) running, process 31109\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE FAIL tmp-dumps: /tmp/fl-restart.png /tmp/readme-enyo-themed.png /tmp/readme-enyo.png /tmp/readme-mochi-themed.png /tmp/readme-mochi.png /tmp/readme-mojo-s0.png /tmp/readme-mojo-s1.png /tmp/readme-mojo-s2.png /tmp/readme-mojo-s3.png /tmp/readme-mojo-s4.png /tmp/readme-mojo-s5.png /tmp/readme-mojo-s6.png /tmp/readme-mojo-s7.png /tmp/readme-mojo-s8.png /tmp/readme-mojo-themed-foot.png /tmp/readme-mojo-themed.png /tmp/readme-mojo.png \nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE FAIL overall: 59% of /tmp used\nnovacom: unexpected EOF from server",
+ "seconds": 1011
+}

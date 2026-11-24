@@ -1,0 +1,28 @@
+CLOCK 0 s: line 13 launch
+WAIT ok 13-launch: load done
+CLOCK 5 s: line 14 wait
+WAIT ok 14-rect sel:object object
+CLOCK 6 s: line 15 wait
+WAIT ok 15-content sel:object object
+CLOCK 8 s: line 16 wait
+WAIT ok 16-still sel:object object
+CLOCK 11 s: line 17 sample
+  sample poster of sel:object object: hash 85e6bf1a
+CLOCK 14 s: line 18 stage-tap
+  tap on stage 398,240 at 482 407
+CLOCK 16 s: line 19 wait
+WAIT ok 19-differs sel:object object
+CLOCK 17 s: line 20 expect
+CHECK ok 20-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CLOCK 17 s: line 21 expect
+CHECK FAIL 21-audio: the movie's audio: closed, wanted running
+  frame kept: /media/internal/jihad-finger/21-audio_.last.raw
+CLOCK 38 s: line 22 expect
+CHECK FAIL 22-sound: sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0, the speaker amp on, the media volume 23; wanted heard
+  frame kept: /media/internal/jihad-finger/22-sound_.last.raw
+CLOCK 46 s: line 23 expect
+CHECK ok 23-flash-drawn: drawn: region 201,239-756,588: colours 344 hash 6b67ab9d rows 349 uniform 86 light 271-459 blue none
+CLOCK 47 s: line 24 expect
+CHECK ok 24-plugin: plugin-container 19700: alive (state S, cpu ticks 316 to 325)
+CHECKS 5 FAILS 2
+novacom: unexpected EOF from server

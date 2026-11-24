@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-24T03:18:15",
+ "shells": [
+  "mochi"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "flash-video-h264-240",
+   "kit": "cavekit-flash.md R8",
+   "item": "An H.264 video of 240 rows plays to its end in the instrumented player: the stream's time reaches the clip's length, the picture is never blank, the dropped frames are counted",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 15-text vmeta = [vmeta codec=7 w=426 h=240 d=20.025]",
+    "WAIT ok 16-text video = [video t=2.691 dropped=1 fps=52.26480836236934]",
+    "CHECK ok 18-flash-rate: content 40,119-440,417: 6.0 s, flips 133 (22.2/s), changes 107 (17.8/s), reads 134, distinct 106, spacing median 32 p90 95 max 136 ms (wanted 11.8..40/s)",
+    "CHECK ok 19-decoder: the kernel's video decoder: no arena fault in the last two minutes",
+    "CHECK ok 20-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash 334899a5 rows 298 uniform 0 light none blue 258-277",
+    "CHECK ok 21-audio: the movie's audio: open running audible",
+    "CHECK ok 22-sound: sound at the output sink: peak 3897 rms 2750 frames 45056 hz 440 env 3897,3896,3894,3895,3894,3893, the speaker amp on, the media volume 23, the pitch wanted 440 Hz",
+    "CHECK ok 23-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash adafdba2 rows 298 uniform 0 light none blue none",
+    "WAIT ok 24-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=47 fps=17.301038062283737 22 ms before]",
+    "CHECK ok 25-audio-watched: the audio watched: 15 readings over 15 s, all running, the stream the plugin's",
+    "CHECK ok 26-number: vendtime = 20.01 (wanted 17.5..20.5)",
+    "CHECK ok 27-number: venddropped = 47 (wanted 0..288)",
+    "CHECK ok 28-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash 009f0cb6 rows 298 uniform 0 light none blue none",
+    "CHECK ok 29-plugin: plugin-container 11263: alive (state S, cpu ticks 1546 to 1557)"
+   ],
+   "kept": [],
+   "seconds": 80,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-240.flv: connected at +2 s, load done at +9 s, 3 content frames at +9 ",
+   "restore": "mochi: (00315/743558608) jihad-mochi (start) running, process 13539; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (00315/889873423) jihad (start) running, process 7865\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (00321/882129422) jihad-mochi (start) running, process 13539\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (00327/17239643) jihad-mojo (start) running, process 3749\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 101
+}

@@ -4,6 +4,8 @@
 # counted to the end (a number of the report for R8's table; the bound is 60 % of the clip's frames, above the worst reading of 2026-11-17).
 # The audio stream is read every second from its start to the clip's end (audio-watch). The picture is read too: drawn while playing and at the end, and its content rate over ten seconds (the minimum is
 # set from the stock browser's reading on the same page, docs/rounds/t578-2026-11-17).
+# The rate is read first and 6 s long (2026-11-24): a reading that began late in the clip ran past its end and read the
+# still last frame as a slow clip (VP6 alpha's "two speeds", docs/rounds/t578-2026-11-23/).
 id: flash-video-spark-360
 section: Flash
 item: A Sorenson Spark video of 360 rows plays to its end in the instrumented player: the stream's time reaches the clip's length, the picture is never blank, the dropped frames are counted
@@ -13,10 +15,10 @@ kit: cavekit-flash.md R8
 wait text vmeta "codec=2" 30
 wait text video "video t=" 10
 audio-watch
+expect flash-rate m 6 12.8 40
 expect flash-drawn m yes
 expect audio running 10
 expect sound heard 10 60 440
-expect flash-rate m 10 12.8 40
 expect flash-drawn m yes
 wait text vend "Play.Stop" 45
 expect audio-watched running

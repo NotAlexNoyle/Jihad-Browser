@@ -1,0 +1,19 @@
+CLOCK 0 s: line 13 launch
+WAIT ok 13-launch: load done
+CLOCK 3 s: line 14 wait
+WAIT ok 14-rect m
+CLOCK 5 s: line 15 wait
+WAIT ok 15-content m
+CLOCK 7 s: line 16 expect
+CHECK ok 16-flash-rate: content 0,74-640,432: 3.0 s, flips 84 (28.0/s), changes 47 (15.7/s), reads 85, distinct 48, spacing median 27 p90 46 max 180 ms (wanted 5..40/s)
+CLOCK 13 s: line 17 expect
+CHECK ok 17-flash-drawn: drawn: region 0,74-640,432: colours 4096 hash 561b5711 rows 358 uniform 0 light none blue none
+CLOCK 14 s: line 18 expect
+CHECK ok 18-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CLOCK 15 s: line 19 wait
+WAIT ok 19-still m
+CLOCK 18 s: line 20 expect
+CHECK ok 20-flash-drawn: drawn: region 0,74-640,432: colours 4096 hash 561b5711 rows 358 uniform 0 light none blue none
+CLOCK 20 s: line 21 expect
+CHECK ok 21-plugin: plugin-container 23317: alive (state S, cpu ticks 1015 to 1022)
+CHECKS 5 FAILS 0

@@ -1,0 +1,85 @@
+up 196373.73 s; lastboot=panic
+the device answers again (60 s and more after the restart was asked for)
+usb-alert: /tmp/finger was missing, pushed
+usb-alert: was up, closed
+up 103.40 s; lastboot=reboot
+jihad: (00103/442231093) jihad (start) running, process 3733
+jihad-mochi: (00103/505919983) jihad-mochi (start) running, process 3736
+jihad-mojo: (00103/567156131) jihad-mojo (start) running, process 3749
+report: docs/rounds/t578-2026-11-23/restart/enyo/finger-report.md — 1 runs, 0 failed
+report: docs/rounds/t578-2026-11-23/restart/mochi/finger-report.md — 1 runs, 0 failed
+report: docs/rounds/t578-2026-11-23/restart/mojo/finger-report.md — 1 runs, 0 failed
+enyo/WAIT ok 16-text video = [video t=3.605 dropped=16 fps=46.58385093167702]
+enyo/CLOCK 3 s: line 18 expect
+enyo/CHECK ok 18-flash-rate: 6.0 s, flips 102 (17.0/s), changes 87 (14.5/s) spacing median 51 p90 120 max 223 ms (wanted 11.8..40/s)
+enyo/CLOCK 10 s: line 19 expect
+enyo/CHECK ok 19-decoder: the kernel's video decoder: no arena fault in the last two minutes
+enyo/CLOCK 11 s: line 20 expect
+enyo/CHECK ok 20-flash-drawn: drawn: region 40,123-440,421: colours 4096 hash e210af86 rows 298 uniform 0 light none blue 332-351
+enyo/CLOCK 12 s: line 21 expect
+enyo/CHECK ok 21-audio: the movie's audio: open running audible
+enyo/CLOCK 13 s: line 22 expect
+enyo/CHECK ok 22-sound: sound at the output sink: peak 3899 rms 2750 frames 45056 hz 440 env 3894,3895,3894,3896,3899,3893, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+enyo/CLOCK 15 s: line 23 expect
+enyo/CHECK ok 23-flash-drawn: drawn: region 40,123-440,421: colours 4096 hash 7e1f9573 rows 298 uniform 0 light none blue none
+enyo/CLOCK 20 s: line 25 expect
+enyo/CHECK ok 25-audio-watched: the audio watched: 14 readings over 14 s, all running, the stream the plugin's
+enyo/CLOCK 21 s: line 26 expect
+enyo/CHECK ok 26-number: vendtime = 20.01 (wanted 17.5..20.5)
+enyo/CLOCK 22 s: line 27 expect
+enyo/CHECK ok 27-number: venddropped = 74 (wanted 0..288)
+enyo/CLOCK 23 s: line 28 expect
+enyo/CHECK ok 28-flash-drawn: drawn: region 40,123-440,421: colours 4096 hash dbb3113b rows 298 uniform 0 light none blue none
+enyo/CLOCK 24 s: line 29 expect
+enyo/CHECK ok 29-plugin: plugin-container 5276: alive (state S, cpu ticks 1458 to 1468)
+enyo/CHECKS 11 FAILS 0
+mochi/WAIT ok 16-text video = [video t=2.691 dropped=1 fps=52.26480836236934]
+mochi/CLOCK 3 s: line 18 expect
+mochi/CHECK ok 18-flash-rate: 6.0 s, flips 133 (22.2/s), changes 107 (17.8/s) spacing median 32 p90 95 max 136 ms (wanted 11.8..40/s)
+mochi/CLOCK 11 s: line 19 expect
+mochi/CHECK ok 19-decoder: the kernel's video decoder: no arena fault in the last two minutes
+mochi/CLOCK 12 s: line 20 expect
+mochi/CHECK ok 20-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash 334899a5 rows 298 uniform 0 light none blue 258-277
+mochi/CLOCK 14 s: line 21 expect
+mochi/CHECK ok 21-audio: the movie's audio: open running audible
+mochi/CLOCK 14 s: line 22 expect
+mochi/CHECK ok 22-sound: sound at the output sink: peak 3897 rms 2750 frames 45056 hz 440 env 3897,3896,3894,3895,3894,3893, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+mochi/CLOCK 16 s: line 23 expect
+mochi/CHECK ok 23-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash adafdba2 rows 298 uniform 0 light none blue none
+mochi/CLOCK 22 s: line 25 expect
+mochi/CHECK ok 25-audio-watched: the audio watched: 15 readings over 15 s, all running, the stream the plugin's
+mochi/CLOCK 23 s: line 26 expect
+mochi/CHECK ok 26-number: vendtime = 20.01 (wanted 17.5..20.5)
+mochi/CLOCK 24 s: line 27 expect
+mochi/CHECK ok 27-number: venddropped = 47 (wanted 0..288)
+mochi/CLOCK 26 s: line 28 expect
+mochi/CHECK ok 28-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash 009f0cb6 rows 298 uniform 0 light none blue none
+mochi/CLOCK 27 s: line 29 expect
+mochi/CHECK ok 29-plugin: plugin-container 11263: alive (state S, cpu ticks 1546 to 1557)
+mochi/CHECKS 11 FAILS 0
+mojo/WAIT ok 16-text video = [video t=3.605 dropped=9 fps=54.54545454545455]
+mojo/CLOCK 3 s: line 18 expect
+mojo/CHECK ok 18-flash-rate: 6.0 s, flips 128 (21.3/s), changes 101 (16.8/s) spacing median 29 p90 105 max 264 ms (wanted 11.8..40/s)
+mojo/CLOCK 12 s: line 19 expect
+mojo/CHECK ok 19-decoder: the kernel's video decoder: no arena fault in the last two minutes
+mojo/CLOCK 12 s: line 20 expect
+mojo/CHECK ok 20-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 0d00776f rows 298 uniform 0 light none blue 348-367 (TORN)
+mojo/CLOCK 14 s: line 21 expect
+mojo/CHECK ok 21-audio: the movie's audio: open running audible
+mojo/CLOCK 15 s: line 22 expect
+mojo/CHECK ok 22-sound: sound at the output sink: peak 3899 rms 2750 frames 45056 hz 440 env 3894,3896,3899,3897,3894,3895, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+mojo/CLOCK 16 s: line 23 expect
+mojo/CHECK ok 23-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 51d96535 rows 298 uniform 0 light none blue none
+mojo/CLOCK 22 s: line 25 expect
+mojo/CHECK ok 25-audio-watched: the audio watched: 15 readings over 15 s, all running, the stream the plugin's
+mojo/CLOCK 23 s: line 26 expect
+mojo/CHECK ok 26-number: vendtime = 19.67 (wanted 17.5..20.5)
+mojo/CLOCK 24 s: line 27 expect
+mojo/CHECK ok 27-number: venddropped = 64 (wanted 0..288)
+mojo/CLOCK 25 s: line 28 expect
+mojo/CHECK ok 28-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 88ef57a7 rows 298 uniform 0 light none blue none
+mojo/CLOCK 26 s: line 29 expect
+mojo/CHECK ok 29-plugin: plugin-container 16958: alive (state S, cpu ticks 1474 to 1485)
+mojo/CHECKS 11 FAILS 0
+usb-alert: none
+exit 0

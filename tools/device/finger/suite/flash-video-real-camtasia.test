@@ -1,0 +1,25 @@
+# A real page with a Flash video player (cavekit-flash.md R8, T-578): a university lecture recorded with Camtasia, its
+# controller SWF playing an H.264 (MP4) file of 154 s that the SWF names itself; the page embeds it by nested objects
+# and does not start it. A tap on the player's start button (above its middle: 403,182 of its 796 x 498) starts the
+# lecture: the picture changes from its poster, the
+# audio stream runs and is heard (a lecture's picture stands still for seconds at a time, so the sound is the proof
+# that it plays). A page that is down is no verdict on Flash.
+id: flash-video-real-camtasia
+section: Flash
+item: A real page's Camtasia player (a lecture, H.264 in MP4) starts at a tap on it: the picture off its poster, the audio stream running and heard, the plugin alive
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-card-events.html
+kit: cavekit-flash.md R8
+needs: internet
+launch https://www.eecis.udel.edu/~bohacek/videoLectures/HowToWatch/HowToWatch_v2.html 60
+wait rect 'sel:object object' 40
+wait content 'sel:object object' 40
+wait still 'sel:object object' 10
+sample poster 'sel:object object'
+stage-tap 'sel:object object' 796 498 403 182
+wait differs 'sel:object object' poster 20
+expect decoder ok
+expect audio running 15
+expect sound heard 10
+expect flash-drawn 'sel:object object' yes
+expect plugin 3 alive

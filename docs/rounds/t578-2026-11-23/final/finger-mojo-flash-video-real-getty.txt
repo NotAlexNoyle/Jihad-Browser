@@ -1,0 +1,19 @@
+CLOCK 0 s: line 13 launch
+WAIT ok 13-launch: load done
+CLOCK 5 s: line 14 wait
+WAIT ok 14-rect sel:embed
+CLOCK 7 s: line 15 wait
+WAIT ok 15-content sel:embed
+CLOCK 9 s: line 16 expect
+CHECK ok 16-audio: the movie's audio: open running audible
+CLOCK 9 s: line 17 expect
+CHECK FAIL 17-flash-rate: content 34,193-302,460: 5.0 s, flips 15 (3.0/s), changes 13 (2.6/s), reads 35, distinct 14, spacing median 86 p90 227 max 3582 ms (wanted 5..40/s)
+  frame kept: /media/internal/jihad-finger/17-flash-rate_.last.raw
+CLOCK 17 s: line 18 expect
+CHECK ok 18-flash-drawn: drawn: region 34,193-302,460: colours 4096 hash 3ab45586 rows 267 uniform 33 light 193-459 blue 426-426
+CLOCK 19 s: line 19 expect
+CHECK ok 19-flash-rate: content 34,193-302,460: 5.0 s, flips 84 (16.8/s), changes 83 (16.6/s), reads 85, distinct 84, spacing median 54 p90 85 max 122 ms (wanted 5..40/s)
+CLOCK 27 s: line 20 expect
+CHECK ok 20-plugin: plugin-container 30610: alive (state S, cpu ticks 833 to 965)
+CHECKS 5 FAILS 1
+novacom: unexpected EOF from server

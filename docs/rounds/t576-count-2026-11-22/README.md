@@ -301,3 +301,32 @@ and the frame reader of the measurement). That, and the pen-up that still stands
 of CPU (`pen1-sky-daemon.txt`), are what comes next.
 
 The three shells and the report: `docs/rounds/t576-games-2026-11-23/`.
+
+## `run18.sh`: the card's adapter shows every frame it is sent (2026-11-23 19:15)
+
+The adapter's own paint log (`tools/device/adapter-log.sh enyo on`, the system's UI started again for it and again
+after; `card1-adapter.log`) over an idle minute under taps: **3101 paint messages taken, 3090 paints made** for
+them, nearly all of the plugin's rect alone (`partial=1`). The card's host asks the adapter to paint for every frame
+the lane publishes. So the three or four frames a second that are published and do not change the screen are lost
+after the adapter: in the system's composite of the card, which takes one picture where two frames came too close
+together. The frames come uneven because the daemon's main thread is run uneven (REST/DAEMONS, run6).
+
+`run19.sh` (the main thread in UX/APP while a lane is open, once more: it lost in run7 when a lane frame cost 5.5 ms
+of CPU on that core; the copy is 1.1 ms now and the tap's waits are gone): below when run.
+
+## `run19.sh`: UX/APP for the main thread once more: worse again (2026-11-23 19:30)
+
+| the daemon's main thread while a lane is open | nothing touched: taken, carried, **on the screen** | under taps: taken, carried, **on the screen** |
+|---|---|---|
+| in REST/DAEMONS (`rest3`, `rest4`) | 31.7, 31.6, **28.5** and 32.6, 32.6, **27.3** | 26.5, 26.4, **22.6** and 27.2, 27.0, **22.4** |
+| in UX/APP (`ux3`, `ux4`) | 32.7, 32.6, **23.5** and 32.0, 31.9, **24.9** | 29.6, 29.6, **16.9** and 28.8, 28.7, **17.4** |
+
+With the copy at a fifth of its cost the answer is the same as in run7, and plainer: in UX/APP the lane publishes
+every frame on time and **the system shows three in four**; Desktop Tower Defense as played 20.4 (`play8`) for 22 to
+23. Whatever share of the core this thread takes in the system's own group, the system's UI loses, and it is the
+system's UI that puts a frame on the screen. **The switch stays off, and this lever is closed**: the daemon's thread
+belongs where it yields to the card and the system.
+
+What the day leaves open is therefore small and not of one cause: 28 a second on the screen of the player's 32 with
+nothing touched (the stock browser, which has no second process between its player and the card, shows 31), and 22
+to 25 under taps (27).

@@ -80,13 +80,18 @@ fl_other_of() { case $1 in enyo) echo mochi;; mochi) echo mojo;; *) echo enyo;; 
 fl_shell() { # other|own
   local v
   case $1 in own) v=$FL_V0;; other) v=$(fl_other_of $FL_V0);; *) echo "  shell: other or own"; return 1;; esac
+  # what was measured of the shell being left (its calibrated page top, its bar scrolled away) is kept for its return:
+  # fl_bind sets the table's constants (the review of 2026-11-24, F-012)
+  eval "FL_KEPT_$FL_V=\"$FL_TOP ${FL_HDR:-0}\""
   FL_LOG=""; fl_bind $v; FL_HDR=0
-  [ -f "$FL_LOG" ] || { echo "  shell: no daemon log of $v ($FL_LOG): the fixture other-shell starts that daemon"; return 1; }
+  eval "set -- \${FL_KEPT_$v:-}"; [ -n "${1:-}" ] && { FL_TOP=$1; FL_HDR=$2; }
+  # a daemon that runs, not a log an earlier round left
+  [ -f "$FL_LOG" ] && [ -n "$(fl_daemon_pid)" ] || { echo "  shell: no running daemon of $v with a log ($FL_LOG): the fixture other-shell starts that daemon"; return 1; }
   fl_mark; echo "  the verbs now speak to $v"
 }
 fl_init() {
   fl_kgsl_count > /tmp/fl-kgsl0
-  fl_oom_count > /tmp/fl-oom0
+  fl_oom_last > /tmp/fl-oom0
   FL_V0=$1
   fl_bind $1
   [ -x /tmp/finger ] || { echo "FATAL: no /tmp/finger (tools/device/finger/README.md)"; exit 2; }
@@ -221,14 +226,21 @@ fl_chrome() {
 }
 
 # --- marks and waits ---------------------------------------------------------------------------------------------
-fl_mark() { FL_B=$(wc -c < $FL_LOG); if [ -f $FL_SYS ]; then FL_SB=$(wc -c < $FL_SYS); else FL_SB=0; fi; }
+fl_mark() { FL_B=$(wc -c < $FL_LOG); FL_BO=$(ls -l $FL_LOG.old 2>/dev/null); if [ -f $FL_SYS ]; then FL_SB=$(wc -c < $FL_SYS); else FL_SB=0; fi; }
 # The daemon's log rotates in place at 2 MB (the old lines to .old, the file cut to nothing): a file shorter than the
 # mark is that, and what came since the mark is the old file's rest and the new file whole. A ten minute script
 # meets one rotation; read as "nothing since the mark" it failed four of nine cycle runs on a load that had come
 # (docs/rounds/t580-2026-11-24/).
+# A new file that has grown past the mark again is no shorter than it: the old generation's listing (its size and
+# time), noted at the mark, says a rotation came between (the review of 2026-11-24, F-006: 2 MB between a mark and
+# its read, which the verify mode's lines reach). The old file's rest is counted from its END: this busybox's
+# `tail -c +N` skips some 8 KB whatever N is (found 2026-11-14 in game-round.py).
 fl_since() {
+  local O
   E=$(wc -c < $FL_LOG)
-  if [ "$E" -lt "$FL_B" ]; then [ -f $FL_LOG.old ] && tail -c +$((FL_B + 1)) $FL_LOG.old; cat $FL_LOG
+  if [ "$E" -lt "$FL_B" ] || [ "$(ls -l $FL_LOG.old 2>/dev/null)" != "${FL_BO:-}" ]; then
+    if [ -f $FL_LOG.old ]; then O=$(wc -c < $FL_LOG.old); [ "$O" -gt "$FL_B" ] && tail -c $((O - FL_B)) $FL_LOG.old; fi
+    cat $FL_LOG
   elif [ "$E" -gt "$FL_B" ]; then tail -c $((E - FL_B)) $FL_LOG; fi
 }
 # the syslog rotates under a round (messages -> messages.0 and a new file): a file shorter than the mark is read whole
@@ -691,7 +703,10 @@ fl_check_flash_behind() { # NAME REGION RRGGBB yes|no: that colour, the page's b
 # (cavekit-flash.md R11): the movie's own rows differ between a frame and its later reference, as its picture
 # does; a structurally wrong block anywhere else is the page's. A frame's row r is the page's row y + r, so the
 # movie stands at rows top*zoom - y to bottom*zoom - y of it (a block of 16 rows each side allowed). The line names
-# the first blocks only: more structurally wrong rows than the movie has are wrong outside it too.
+# its runs of blocks, joined; a line that names fewer rows than it counts (cut short, " ..." at its end, or a daemon
+# from before the runs were joined) has rows nobody placed, and those count as outside: the first version let them
+# pass whenever the count was no more than the movie's height, however little of the movie was in the frame (the
+# review of 2026-11-24, F-001).
 fl_check_verify_outside() { # NAME SEL: no structurally wrong rows outside SEL's rows in the verify lines since the mark
   local r v
   r=$(fl_rect "$2") || { fl_check FAIL "$1" "no element $2"; return 1; }
@@ -700,17 +715,17 @@ fl_check_verify_outside() { # NAME SEL: no structurally wrong rows outside SEL's
     { i = index($0, "(y "); j = index($0, " rows structurally wrong:"); if (!i || !j) next
       y = substr($0, i + 3) + 0; k = split(substr($0, 1, j - 1), a, " "); cnt = a[k] + 0; n++
       if (cnt == 0) next
-      sf++; lo = y0 * z - y - 16; hi = (y0 + h) * z - y + 16; out = 0
+      sf++; lo = y0 * z - y - 16; hi = (y0 + h) * z - y + 16; out = 0; named = 0
       runs = substr($0, j + 25); m = split(runs, b, " ")
-      for (q = 1; q <= m; q++) if (split(b[q], c, "[.][.]") == 2 && (c[1] + 0 < lo || c[2] + 0 > hi)) out += c[2] - c[1]
-      if (cnt > hi - lo) out += cnt - (hi - lo)
-      if (out > 0) { bad++; if (worst == "") worst = "frame at y " y ", the movie at rows " int(lo + 16) ".." int(hi - 16) ": " cnt " rows:" runs }
+      for (q = 1; q <= m; q++) if (split(b[q], c, "[.][.]") == 2) { named += c[2] - c[1]; if (c[1] + 0 < lo || c[2] + 0 > hi) out += c[2] - c[1] }
+      if (named < cnt) out += cnt - named
+      if (out > 0) { bad++; if (worst == "") worst = "frame at y " y ", the movie at rows " int(lo + 16) ".." int(hi - 16) ": " cnt " rows (" named " of them named):" runs }
     }
     END { printf "%d %d %d %s\n", n, sf, bad, worst }')
   set -- "$1" "$2" $v
   if [ "${3:-0}" -eq 0 ]; then fl_check FAIL "$1" "no frame was verified (JIHAD_GPU_VERIFY in the script's env, and a pan before the check)"
   elif [ "${5:-0}" -eq 0 ]; then fl_check ok "$1" "$3 frames verified, $4 with structurally wrong rows, all of them in $2's rows"
-  else r=$1; shift 5; fl_check FAIL "$r" "structurally wrong rows outside the movie in a frame: $*"; fi
+  else r=$1; shift 5; fl_check FAIL "$r" "structurally wrong rows outside the movie, or not placed, in a frame: $*"; fi
 }
 fl_screen_sig() { /tmp/fbstream /tmp/fl-sig -Q "$(fl_flash_region "$1")" -S 2>/dev/null | sed -n 's/.* grid \([0-9a-f]*\).*/\1/p'; }
 fl_check_screen() { # NAME REGION REF want [TOL]: want is same|other; the mean difference per channel against the reference
@@ -1387,16 +1402,22 @@ fl_check_rss_within() { # NAME KB: the daemon's resident memory now within KB of
 # The device's memory under a heavy movie (cavekit-flash.md R10): what is left (free, cached and free swap) is at
 # least KB, the kernel has killed nothing for memory since the script began (its log's lines counted at fl_init), and
 # the player and the daemon are both there; their resident memory is printed with it.
-fl_oom_count() { dmesg 2>/dev/null | grep -c 'Out of memory\|Killed process\|lowmemorykiller\|send sigkill to'; }
+# The kernel's kills for memory since the script began. Not a count then and a count now: the kernel's ring is bounded,
+# old lines leave it as new ones come, and two kills behind five old lines gone read as "-3 since" and passed (the
+# review of 2026-11-24, F-005). The last such line at the start is kept; the lines after it now are the new ones, and
+# if it has left the ring every line there counts.
+fl_oom_lines() { dmesg 2>/dev/null | grep 'Out of memory\|Killed process\|lowmemorykiller\|send sigkill to'; }
+fl_oom_last() { fl_oom_lines | tail -n 1; }
+fl_oom_since() { fl_oom_lines | awk -v l="$(cat /tmp/fl-oom0 2>/dev/null)" 'BEGIN { f = (l == "") } f { n++ } $0 == l { f = 1; n = 0 } END { print f ? n + 0 : NR }'; }
 fl_check_memory_left() { # NAME KB
-  local free cached swap left k0 k1 p d q
+  local free cached swap left k1 p d q
   free=$(sed -n 's/^MemFree:[^0-9]*\([0-9]*\) kB/\1/p' /proc/meminfo); cached=$(sed -n 's/^Cached:[^0-9]*\([0-9]*\) kB/\1/p' /proc/meminfo)
   swap=$(sed -n 's/^SwapFree:[^0-9]*\([0-9]*\) kB/\1/p' /proc/meminfo); left=$(( ${free:-0} + ${cached:-0} + ${swap:-0} ))
-  k0=$(cat /tmp/fl-oom0 2>/dev/null); k1=$(fl_oom_count)
+  k1=$(fl_oom_since)
   p=""; for q in $(fl_plugin_pids); do p="$p $(sed -n 's/^VmRSS:[[:space:]]*\([0-9]*\) kB/\1/p' /proc/$q/status 2>/dev/null)"; done
   d=$(fl_rss_kb)
-  q="left $left kB (free ${free:-?}, cached ${cached:-?}, free swap ${swap:-?}), the player's resident memory${p:- none} kB, the daemon's ${d:-none} kB, the kernel's kills for memory since the script began: $(( ${k1:-0} - ${k0:-0} ))"
-  if [ $left -ge $2 ] && [ "${k1:-0}" -le "${k0:-0}" ] && [ -n "$p" ] && [ -n "$d" ]; then fl_check ok "$1" "$q (at least $2 left)"; else fl_check FAIL "$1" "$q (wanted at least $2 left, no kill, the player and the daemon there)"; fi
+  q="left $left kB (free ${free:-?}, cached ${cached:-?}, free swap ${swap:-?}), the player's resident memory${p:- none} kB, the daemon's ${d:-none} kB, the kernel's kills for memory since the script began: ${k1:-unread}"
+  if [ $left -ge $2 ] && [ "${k1:-1}" = 0 ] && [ -n "$p" ] && [ -n "$d" ]; then fl_check ok "$1" "$q (at least $2 left)"; else fl_check FAIL "$1" "$q (wanted at least $2 left, no kill, the player and the daemon there)"; fi
 }
 fl_hw_restore() {
   local pid

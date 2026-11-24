@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Tue, 24 Nov 2026 13:11:27 -0500
+Subject: [PATCH] plugins: the pen's click and double click begin not handled
+
+Sent without a wait since the last patch, they return the movie's last answer,
+and before any answer that was 1 for every kind. Flash answers neither
+(nsPluginInstanceOwner.cpp: its jump table has no case for them), and a
+handled click is a default prevented: a movie inside a link did not follow the
+link at the first tap after each start. Both sides begin at 0 for the two.
+
+The review of 2026-11-24, F-004 (Jihad-Browser docs/rounds/review-2026-11-24).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MpagfPKDkyqAroCoDtDfn1
+---
+ dom/plugins/ipc/PluginInstanceChild.h  | 2 +-
+ dom/plugins/ipc/PluginInstanceParent.h | 5 ++++-
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/dom/plugins/ipc/PluginInstanceChild.h b/dom/plugins/ipc/PluginInstanceChild.h
+index 4a16497771..b95399e000 100644
+--- a/dom/plugins/ipc/PluginInstanceChild.h
++++ b/dom/plugins/ipc/PluginInstanceChild.h
+@@ -161,7 +161,7 @@ protected:
+     void JihadPenTaskRun();
+     RefPtr<CancelableRunnable> mJihadPenTask;
+     // the answers to each pen kind (down, up, move) the parent was last told of (JihadPenHandled); it starts at 1
+-    int16_t mJihadPenToldHandled[5] = { 1, 1, 1, 1, 1 };   // down, up, move, click, double click
++    int16_t mJihadPenToldHandled[5] = { 1, 1, 1, 0, 0 };   // down, up, move, click, double click: as the parent begins
+ 
+     virtual bool
+     AnswerNPP_Destroy(NPError* result) override;
+diff --git a/dom/plugins/ipc/PluginInstanceParent.h b/dom/plugins/ipc/PluginInstanceParent.h
+index 9bb8cf5927..d02a679e9c 100644
+--- a/dom/plugins/ipc/PluginInstanceParent.h
++++ b/dom/plugins/ipc/PluginInstanceParent.h
+@@ -217,9 +217,12 @@ public:
+ 
+     // Jihad (T-576): the movie's last answer to each pen kind (down, up, move), returned for the pen
+     // events sent without a wait. Until the movie has answered one: handled (an AVM2 movie's answer).
++    // The click and the double click begin NOT handled: Flash answers neither (nsPluginInstanceOwner.cpp), and a
++    // handled click is a default prevented, so a movie inside a link did not follow it at its first tap (the
++    // review of 2026-11-24, F-004).
+     virtual bool
+     RecvJihadPenHandled(const int16_t& aKind, const int16_t& aHandled) override;
+-    int16_t mJihadPenHandled[5] = { 1, 1, 1, 1, 1 };   // down, up, move, click, double click
++    int16_t mJihadPenHandled[5] = { 1, 1, 1, 0, 0 };   // down, up, move, click, double click
+ 
+     // The plugin lane: the one live instance's newest opaque frame (jihad_plugin_lane_copy)
+     static int JihadLaneCopy(unsigned char* aDest, int aDestStride, int aX, int aY, int aW, int aH,

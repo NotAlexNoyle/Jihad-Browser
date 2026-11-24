@@ -3817,7 +3817,15 @@ void BrowserPageGoanna::OnDialog(DialogKind kind, const char* text, DialogReply*
   }
 
   std::string path = makeDialogPipe();
-  if (path.empty()) return;
+  if (path.empty()) {
+    // no pipe (a full /var): nobody can be asked, and the player's question about a runaway script is answered as
+    // below for the same reason (the review of 2026-11-24, F-010)
+    if (kind == DialogKind::Confirm && text && strcmp(text, "Kill this Action Script?") == 0) {
+      fprintf(stderr, "[jihad-bs] dialog confirm: no pipe for the player's runaway script's question: it is ended\n");
+      reply->accept = true;
+    }
+    return;
+  }
 
   const char* kindName = (kind == DialogKind::Alert)   ? "alert"
                        : (kind == DialogKind::Confirm) ? "confirm"
@@ -6616,7 +6624,16 @@ void BrowserPageGoanna::verifyCompare(const char* lane, int slot, int y, long sh
   // fractional zoom resamples text by a sub-pixel phase between frames: best at offset
   // 0, a mean difference of a few levels.
   int structural = 0;
-  std::string structRuns;
+  // The blocks as runs (blocks that touch are one run), every run named up to 240 characters and " ..." after
+  // them when there were more: the first form named nine blocks of sixteen rows and stopped without a word, and a
+  // reader of the line could not place the rows it did not name (the review of 2026-11-24, F-001).
+  std::string structRuns; int runLo = -1, runHi = -1; bool structCut = false;
+  auto runOut = [&]() {
+    if (runLo < 0) return;
+    if (structRuns.size() < 240) { char t[32]; snprintf(t, sizeof t, " %d..%d", runLo, runHi); structRuns += t; }
+    else structCut = true;
+    runLo = runHi = -1;
+  };
   auto blockMean = [&](int r0, int r1, int off) {
     long long sum = 0, n = 0;
     for (int r = r0; r < r1; r++) {
@@ -6639,9 +6656,11 @@ void BrowserPageGoanna::verifyCompare(const char* lane, int slot, int y, long sh
     for (int off = -3; off <= 3; off++) if (off) best = std::min(best, blockMean(b0, b1, off));
     if ((best < 0.6 * m0 && m0 > 2.0) || best > 24.0) {
       structural += b1 - b0;
-      if (structRuns.size() < 80) { char t[32]; snprintf(t, sizeof t, " %d..%d", b0, b1); structRuns += t; }
+      if (runHi == b0) runHi = b1; else { runOut(); runLo = b0; runHi = b1; }
     }
   }
+  runOut();
+  if (structCut) structRuns += " ...";
   {
     static bool sDumpedStruct = false;
     if (structural > 0 && !sDumpedStruct && getenv("JIHAD_GPU_VERIFY_DUMP_WRONG")) {

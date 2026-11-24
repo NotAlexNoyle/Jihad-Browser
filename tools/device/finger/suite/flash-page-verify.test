@@ -2,8 +2,8 @@
 # JIHAD_GPU_VERIFY a frame that was not composed whole is compared with a whole composite made after it, and a block
 # of rows that sits elsewhere or differs heavily is logged as structurally wrong. A movie's own rows differ between
 # the two, as its picture does between two moments; any such block outside the movie's rows is the page's, wrongly
-# moved or stale. Three drags and a flick on the long page of flash-page-pan, each read on its own (the log marked
-# before it): frames were verified, and no structurally wrong block lies outside the movie.
+# moved or stale. Three drags and a flick on the long page of flash-page-pan, the log marked once before them and
+# read after each and once more three seconds after the last (a frame compared late is read too): frames were verified, and no structurally wrong block lies outside the movie.
 id: flash-page-verify
 section: Flash
 item: With the daemon's verify mode on and a movie playing, the frames of three drags and a flick have no structurally wrong rows outside the movie's rectangle
@@ -17,15 +17,12 @@ expect flash-rate m 3 5 100
 mark
 drag 600 800 600 660
 expect verify-outside m
-mark
 drag 600 660 600 800
 expect verify-outside m
-mark
 drag 600 800 600 500 1200
 expect verify-outside m
-mark
 flick 600 800 600 600
 expect verify-outside m
-card-to 300
 expect flash-rate m 3 5 100
+expect verify-outside m
 expect plugin 3 alive

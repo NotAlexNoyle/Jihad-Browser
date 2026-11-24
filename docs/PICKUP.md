@@ -168,6 +168,21 @@ whole (sections 1 to 7).
     sound against its picture, rests on it), and whether the recorder keeps up for a minute beside a playing movie.
     What the samples cannot tell: a sound that ends at the very point of its wave where the next begins reads as a
     dropout. R14's sync bar is still to be written into the kit before its round.
+  - *The review of the code of 2026-11-23 and 2026-11-24* (`docs/rounds/review-2026-11-24/README.md`, ck:inspector
+    on Fable, read only): twelve findings, each read true in the code, eleven fixed on the host and one held for a
+    picture (F-009). The ones that change what is on the device: the Flash guard's hold is a state a timer ends,
+    compares the type in lower case, takes a finger's tap only, and is read by the engine where an instance is
+    started (engine 0134: a hidden movie shown inside the hold started a player); the pen's click begins not
+    handled (engine 0133: a movie inside a link did not follow it at the first tap); the runaway script's question
+    with no pipe; the verify mode names every run of structurally wrong blocks. In the tools: `expect
+    verify-outside` no longer passes rows the line did not name, `expect memory-left` counts the kernel's kills by
+    the last line seen, `fl_since` sees a rotation by the old file's listing, `shell own` keeps what was measured,
+    and **`flash-largest-title` and `flash-two-shells` paused 6 ms where 6 s were meant** (Effing Meteors was read
+    on its Primer page, not in play): both to be run again, R10's reading of the largest titles stands on a movie
+    drawing, not yet on one played. A criterion added to R10 (a page that puts its movie back by script) with its
+    script `flash-crash-loop`, not yet run. **The engine and the daemon of these fixes are built, NOT in the
+    bundle, NOT on the device**: run7.sh first (it reads the build that is there), then `make-device-bundle.sh`,
+    `push-engine-update.sh enyo mochi mojo` (a whole push), then the README's list of scripts to run.
   - *A lever against the battery, to try first thing* (not tried: it is a write on the device): the frames are read
     from the framebuffer, never by an eye at the screen, so a round can run with the backlight low. Read the gauge's
     current (`battery.sh`) at the owner's brightness and with it low, a minute each, before deciding; put the
@@ -190,9 +205,9 @@ it points to; the dated sections below it are the record, newest first.
 `1d986388` of 2026-11-22 and 2026-11-23's `20376f76`, `075d5ce6`, `9ef48b26`, `e33a7278`, `35b2b681`, `369760aa`, `867b5053`,
 `f50bd79e`, 2026-11-24's `7885c5c7` and the commit after it) are the owner's to push (Gitea only:
 `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror with no push URL). **Engine:**
-`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `24b7403194`, patch queue 0001-0132 (0132: each plugin instance's own counts in the child's report, built and not yet on the device; 0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
+`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `3576c8a57e`, patch queue 0001-0134 (0134: no plugin instance is started while the Flash guard holds; 0133: the pen's click begins not handled; 0132: each plugin instance's own counts in the child's report; the three built and not yet on the device; 0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
 does not begin a selection drag; 0129: nor a drag gesture of the page's), and `build/engine/patch-queue.sh --check`
-reproduces it exactly. The gitlink bump (`fac2b0f814` → `24b7403194`) is in the working tree, uncommitted: it is the
+reproduces it exactly. The gitlink bump (`fac2b0f814` → `3576c8a57e`) is in the working tree, uncommitted: it is the
 owner's. Never commit it.
 
 **Everything is committed (2026-11-24)** but the gitlink, which is the owner's. **T-578 is DONE (2026-11-24, R8's six
@@ -401,8 +416,10 @@ follow this list.)
    off by it cannot be resumed, relaunch it with the same brief), or Codex (`codex exec -s read-only -C <repo>
    --skip-git-repo-check -o review.md "$(cat PROMPT.md)" < /dev/null`). The review of 2026-11-21 night
    (`docs/rounds/review-2026-11-21b/`: Find's step from a field, the lane's beat, engine 0128, the games tools) is
-   closed, its nine findings fixed and run on the device. Not yet reviewed: T-679 after its own review's fixes, the
-   Find rework and engine 0129 (`1d986388`), the lane's wait after a change of the page's.
+   closed, its nine findings fixed and run on the device. The Find rework, engine 0129 and the lane's wait were
+   reviewed on 2026-11-22 (`docs/rounds/review-2026-11-22/`), the code of 2026-11-23 and 2026-11-24 on 2026-11-24
+   (`docs/rounds/review-2026-11-24/`: its fixes built, not yet on the device). Not yet reviewed: T-679 after its own
+   review's fixes, the sound reader (`tools/host/sound-read.py`, `hwinput record … FILE`), the Mochi address-field fix.
 7. **T-679's known limit**: the suggestions list is bounded by the engine's view (innerWidth/innerHeight), not by the
    zoomed visible region.
 8. **The owner's new kit of 2026-11-23, `context/kits/cavekit-login-autofill.md`** ("new kit: password autofill, with

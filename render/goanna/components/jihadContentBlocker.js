@@ -153,15 +153,31 @@ function log(s) { try { Services.console.logStringMessage("blocker: " + s); } ca
 // which the engine shows as :-moz-user-disabled, and flashOff.xml's third box says why. After the minute a reload
 // (or the page's next try) starts the player as before.
 const FLASH_STOPS = 3, FLASH_WINDOW_MS = 60000, FLASH_HOLD_MS = 60000;
-var gFlashStops = [], gFlashHeldUntil = 0;
+// The hold is a state with a timer to end it, not a time to compare the clock with: the device's clock is set from
+// the network, and a correction of an hour back would have held Flash for an hour under a box that says a minute
+// (the review of 2026-11-24, F-008). While it holds, "jihad.flash.held" is true on the DEFAULT branch (never saved:
+// a daemon started later begins free): the engine reads it where it starts an instance by any path, also the ones
+// that ask no policy (engine patch 0134; F-003).
+var gFlashStops = [], gFlashHeld = false, gFlashHoldTimer = null;
+function flashHoldSet(on) {
+  gFlashHeld = on;
+  try { Services.prefs.getDefaultBranch("").setBoolPref("jihad.flash.held", on); } catch (e) {}
+}
 function flashStopped() {
   let now = Date.now();
   gFlashEverStopped = true;
+  if (gFlashStops.length && now < gFlashStops[gFlashStops.length - 1]) gFlashStops = [];   // the clock went back: these say nothing now
   gFlashStops.push(now);
   while (gFlashStops.length > FLASH_STOPS) gFlashStops.shift();
   if (gFlashStops.length === FLASH_STOPS && now - gFlashStops[0] <= FLASH_WINDOW_MS) {
-    gFlashHeldUntil = now + FLASH_HOLD_MS;
     gFlashStops = [];
+    flashHoldSet(true);
+    try { if (gFlashHoldTimer) gFlashHoldTimer.cancel(); } catch (e) {}
+    gFlashHoldTimer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
+    gFlashHoldTimer.initWithCallback({ notify: function () {
+      gFlashHoldTimer = null; flashHoldSet(false);
+      try { dump("[jihad-flash] the hold is over\n"); } catch (e) {}
+    } }, FLASH_HOLD_MS, Ci.nsITimer.TYPE_ONE_SHOT);
     try { dump("[jihad-flash] the player stopped " + FLASH_STOPS + " times in " + Math.round(FLASH_WINDOW_MS / 1000) + " s: no player is started for " + Math.round(FLASH_HOLD_MS / 1000) + " s\n"); } catch (e) {}
   } else {
     try { dump("[jihad-flash] the player stopped (" + gFlashStops.length + " of the " + FLASH_STOPS + " that hold it)\n"); } catch (e) {}
@@ -175,14 +191,15 @@ function flashStopped() {
 // returns at its first line. The element is seen through chrome's own view of it: nothing here asks the player.
 var gFlashEverStopped = false;
 function flashBoxTap(ev) {
-  if (!gFlashEverStopped || ev.button !== 0) return;
+  // a finger's tap only: a page's own el.click() on its stopped movie would start it again with nobody there (F-007)
+  if (!gFlashEverStopped || ev.button !== 0 || !ev.isTrusted) return;
   try {
     let el = ev.target;
     if (!(el instanceof Ci.nsIObjectLoadingContent)) return;
     let why = el.pluginFallbackType;
     // the stopped box, or the held one (the guard's refusal by type; nothing else here refuses that way)
     if (why !== Ci.nsIObjectLoadingContent.PLUGIN_CRASHED && why !== Ci.nsIObjectLoadingContent.PLUGIN_USER_DISABLED) return;
-    if (gFlashHeldUntil && Date.now() < gFlashHeldUntil) {
+    if (gFlashHeld) {
       if (why === Ci.nsIObjectLoadingContent.PLUGIN_USER_DISABLED) return;   // held, and its box says so already
       dump("[jihad-flash] a tap on a stopped movie's box while Flash is held: the box says so\n");
     } else {
@@ -195,8 +212,9 @@ function flashWatchTaps(doc) {
   try { let w = doc && doc.defaultView; if (w) Services.els.addSystemEventListener(w, "click", flashBoxTap, false); } catch (e) {}
 }
 function flashHeld(mime) {
-  if (!gFlashHeldUntil) return false;
-  if (Date.now() >= gFlashHeldUntil) { gFlashHeldUntil = 0; try { dump("[jihad-flash] the hold is over\n"); } catch (e) {} return false; }
+  if (!gFlashHeld) return false;
+  // the type as the page wrote it: the engine finds the plugin whatever its letters' case (F-002)
+  mime = String(mime || "").toLowerCase();
   return mime === "application/x-shockwave-flash" || mime === "application/futuresplash";
 }
 function boolPref(name, dflt) { try { return Services.prefs.getBoolPref(name); } catch (e) { return dflt; } }

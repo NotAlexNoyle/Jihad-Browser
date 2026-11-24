@@ -67,7 +67,7 @@ what is next, is in the kit itself, `docs/PICKUP.md` (the current handoff) and `
 | Certificate Trust | cavekit-certificate-trust.md | 7 | ✅ 20 met / 0 partial / 0 open | Which certificates the browser trusts: the device's own store and the user's choices |
 | Finger Emulation | cavekit-finger-emulation.md | 4 | 🟢 12 met / 2 partial / 1 open | An emulated finger that sends the touch panel's own datagrams to LunaSysMgr, and the round of finger tests it drives. |
 | Device Headroom and YouTube | cavekit-device-headroom.md | 5 | 🟢 10 met / 0 partial / 2 open | The device kept reachable whatever a page does; YouTube measured, lighter, cheap to play |
-| Flash, Finished | cavekit-flash.md | 14 | 🟡 47 met / 1 partial / 26 open | The device's Flash Player proven on real games, apps and videos in every shell, by the emulated finger |
+| Flash, Finished | cavekit-flash.md | 14 | 🟡 47 met / 1 partial / 27 open | The device's Flash Player proven on real games, apps and videos in every shell, by the emulated finger |
 | Autonomous Finger Testing | cavekit-finger-testing.md | 7 | 🟡 24 met / 0 partial / 1 open | The finger round judged by instruments a machine reads, not by an eye on a still |
 | Low-Power Engine Tuning | cavekit-lowpower-uxp.md | 6 | ✅ 20 met / 0 partial / 0 open | Each candidate lever (JS helper threads for two cores, -O2, the allocator's retained memory, memory prefs, reduced motion, lazy images, decoders, omni.ja) measured on the TouchPad against one baseline, kept only where it gains |
 | The Engine's Next Release | cavekit-engine-release-2026-10.md | 4 | 🟢 11 met / 1 partial / 0 open | The engine moved to UXP's next release with the update procedure: the queue rebased, the roots re-audited, the device re-checked where the new commits touch |

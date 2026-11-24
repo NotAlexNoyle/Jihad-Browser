@@ -218,7 +218,8 @@ guard before a check.
 
 `expect verify-outside SEL` (a script with `env: JIHAD_GPU_VERIFY=1`) reads the verify mode's lines since the mark: a frame
 against its whole composite, and no structurally wrong block of rows outside SEL's rows (a playing movie's own rows differ
-between the two, as its picture does); `mark` before the gesture it reads (a drag sets no mark of its own). An element partly off the
+between the two, as its picture does); `mark` once before the gestures (a drag sets no mark of its own), a check after each
+and one more at the end. A line that names fewer rows than it counts fails: rows nobody placed are not the movie's. An element partly off the
 screen (a zoomed movie) is read in the part that is on it. The instrumented Flash page (`jihad-flash-instr.html`) has
 `?tall=N` (lines that differ under the movie, the report at the page's end: a page a pan can be followed on), `?fixed=1` (a
 fixed header with a button, `n-fixed` its taps), `?nomovie=1` (a box where the movie stands: a control round), and `?over=1`'s

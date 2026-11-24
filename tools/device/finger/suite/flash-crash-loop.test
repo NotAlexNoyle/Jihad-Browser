@@ -1,0 +1,51 @@
+# A crash loop the page drives itself (cavekit-flash.md R10, T-580; the review of 2026-11-24, F-002, F-003, F-007).
+# flash-crash holds the guard to what a finger does; here the page puts its movie back by script after each stop,
+# every way it can at once (jihad-flash-loop.html's tryAll: its own click on the stopped movie, a new element whose
+# type is written in mixed case, a spare element loaded with no box and now shown). Twice that starts a player again,
+# as a page may. After the third stop inside the minute the guard holds: the page tries three times more and no
+# player is started by any of the three ways (the engine's own gate says so in the log: it is asked where an
+# instance is started, policy or none), none lives, and the daemon is the same process.
+id: flash-crash-loop
+section: Flash
+item: A page that puts its movie back by script after each stop (its own click, a new element with the type in mixed case, a hidden spare shown): after the third stop in a minute no player is started by any of them for the hold
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-flash-loop.html
+kit: cavekit-flash.md R10
+wait rect m 40
+expect plugin 3 alive
+rss-mark
+plugin-signal KILL
+expect plugin 2 gone
+wait line 'the player stopped (1 of' 10
+probe try1 'window.tryAll()'
+expect probe-has 'tried 1'
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+plugin-signal KILL
+expect plugin 2 gone
+wait line 'the player stopped (2 of' 10
+probe try2 'window.tryAll()'
+expect probe-has 'tried 2'
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+plugin-signal KILL
+expect plugin 2 gone
+wait line 'no player is started for 60 s' 10
+probe try3 'window.tryAll()'
+expect probe-has 'tried 3'
+wait line 'the Flash guard holds, no player is started' 10
+probe try4 'window.tryAll()'
+expect probe-has 'tried 4'
+probe try5 'window.tryAll()'
+expect probe-has 'tried 5'
+wait quiet 'InstantiatePluginInstance rv=0x0' 8
+expect plugins 0
+expect text-has tries 'tries 5 spares shown 5'
+shoot held
+wait line 'the hold is over' 70
+probe try6 'window.tryAll()'
+expect probe-has 'tried 6'
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect rss-within 30720

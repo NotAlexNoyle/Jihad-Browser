@@ -15,10 +15,10 @@ kit: cavekit-flash.md R10
 wait rect 'sel:embed' 60
 expect plugin 3 alive
 rss-mark
-pause 6
+pause 6000
 stage-tap 'sel:embed' 400 600 80 384
 wait changed 'sel:embed' 10
-pause 6
+pause 6000
 stage-tap 'sel:embed' 400 600 200 300
 wait quiet 'no such line xyzzy' 20
 stage-tap 'sel:embed' 400 600 120 180
@@ -32,7 +32,7 @@ shoot meteors
 launch http://192.168.1.245:8097/title/bloons-td-5 60
 wait rect 'sel:embed' 60
 expect plugin 3 alive
-pause 8
+pause 8000
 stage-tap 'sel:embed' 800 620 648 465
 wait quiet 'no such line xyzzy' 6
 stage-tap 'sel:embed' 800 620 400 310

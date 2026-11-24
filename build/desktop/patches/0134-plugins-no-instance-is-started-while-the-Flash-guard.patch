@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Tue, 24 Nov 2026 13:11:27 -0500
+Subject: [PATCH] plugins: no instance is started while the Flash guard holds
+
+The guard (Jihad-Browser's jihadContentBlocker.js: three stops of the player in
+a minute hold Flash for a minute) refused elements at the content policy. An
+element already typed as a plugin with no instance (loaded with no frame,
+display:none) is started from HasNewFrame, which asks no policy: a page with a
+row of hidden movies started a player in the hold by showing one. The pref
+jihad.flash.held, set by the guard on the default branch, is read where an
+instance is started by any path.
+
+The review of 2026-11-24, F-003.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MpagfPKDkyqAroCoDtDfn1
+---
+ dom/base/nsObjectLoadingContent.cpp | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/dom/base/nsObjectLoadingContent.cpp b/dom/base/nsObjectLoadingContent.cpp
+index f85d0332b4..9867dc2c2d 100644
+--- a/dom/base/nsObjectLoadingContent.cpp
++++ b/dom/base/nsObjectLoadingContent.cpp
+@@ -803,6 +803,18 @@ nsObjectLoadingContent::InstantiatePluginInstance(bool aIsLoading)
+     return NS_OK;
+   }
+ 
++  // Jihad (cavekit-flash.md R10, "a crash loop stops itself within its bound"): while the Flash guard holds
++  // (the player stopped three times in a minute; Jihad-Browser's jihadContentBlocker.js sets this on the default
++  // branch, so it is never saved), no instance is started by ANY path. The content policy's refusal there covers
++  // an element that is loaded; an element already typed as a plugin with no instance yet (loaded while it had no
++  // frame, display:none) is started from HasNewFrame with no policy asked, and a page holding a row of such
++  // elements showed one after each crash (the review of 2026-11-24, F-003). The element stays as it is: typed,
++  // no instance; its next frame or load after the hold starts it.
++  if (Preferences::GetBool("jihad.flash.held", false)) {
++    fprintf(stderr, "[jihad-npapi] InstantiatePluginInstance: the Flash guard holds, no player is started\n");
++    return NS_OK;
++  }
++
+   mInstantiating = true;
+   AutoSetInstantiatingToFalse autoInstantiating(this);
+ 

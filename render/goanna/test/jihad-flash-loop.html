@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. MPL-2.0.
+     jihad-flash-loop.html: a page that puts its movie back by itself, every way a page can (cavekit-flash.md R10: "a
+     crash loop stops itself within its bound"; the review of 2026-11-24, F-002, F-003, F-007). window.tryAll() does,
+     in this order: a click of the page's own on the movie in place (a stopped movie's box takes a finger's tap, not
+     a script's); the movie taken out and a new one put in, its type written in mixed case; one of the page's spare
+     movies, loaded while it had no box (display:none), shown. #tries says how often it was asked. -->
+<html><head><meta charset="utf-8"><title>jihad-flash-loop</title></head>
+<body style="margin:0;background:#222;color:#fff;font:16px sans-serif">
+<p id="tries">tries 0</p>
+<div id="holder"><embed id="m" src="jihad-audio-long.swf" type="application/x-shockwave-flash" width="400" height="300"></div>
+<div id="spares"></div>
+<script>
+  var tries = 0, spare = 0, SPARES = 8;
+  for (var i = 0; i < SPARES; i++) {
+    var e = document.createElement("embed");
+    e.id = "s" + i; e.setAttribute("src", "jihad-audio-long.swf"); e.setAttribute("type", "application/x-shockwave-flash");
+    e.width = 200; e.height = 100; e.style.display = "none";
+    document.getElementById("spares").appendChild(e);
+  }
+  window.tryAll = function () {
+    tries++;
+    var m = document.getElementById("m");
+    try { m.click(); } catch (x) {}
+    var n = document.createElement("embed");
+    n.id = "m"; n.setAttribute("src", "jihad-audio-long.swf"); n.setAttribute("type", "Application/X-Shockwave-Flash");
+    n.width = 400; n.height = 300;
+    m.parentNode.replaceChild(n, m);
+    var s = document.getElementById("s" + spare);
+    if (s) { s.style.display = "block"; spare++; }
+    document.getElementById("tries").textContent = "tries " + tries + " spares shown " + spare;
+    return "tried " + tries;
+  };
+</script>
+</body></html>

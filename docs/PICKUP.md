@@ -137,10 +137,10 @@ whole (sections 1 to 7).
     says the movies invalidate themselves some 25 times a second in all and the host asks 13 times, yet 6 draws are
     made; in the fast state 44 and 19. The daemon's pull is a fallback (it asks after 150 ms of plugin silence: 4 to
     6 a second), so the second card's movie is drawn by the pull alone: its own invalidations lead to no draw, or
-    are few. The totals cannot say which. **Engine patch 0132 (`24b7403194`, built into the PGO objdir, NOT in the
-    bundle and NOT on the device):** while more than one instance lives, a line each in the two-second report
+    are few. The totals cannot say which. **Engine patch 0132 (`24b7403194`, built, in the bundle of 13:35, NOT on
+    the device):** while more than one instance lives, a line each in the two-second report
     (`instance 1 of 2 ...: invalidated by itself N, by the host N; drawn N, hidden N, owed N, refused N; in flight
-    N`, with its window and clip). After run7.sh: `make-device-bundle.sh`, `push-engine-update.sh enyo`, run
+    N`, with its window and clip). After run7.sh and the push below: run
     `flash-two-cards` on Enyo, fetch the daemon's log, read the lines of the slow state (the second card in front
     after the cards were changed twice). Also to read then: the two sound streams of the one player (a clip's
     picture follows its sound's clock; a stream held or starved would slow that movie alone).
@@ -180,9 +180,10 @@ whole (sections 1 to 7).
     and **`flash-largest-title` and `flash-two-shells` paused 6 ms where 6 s were meant** (Effing Meteors was read
     on its Primer page, not in play): both to be run again, R10's reading of the largest titles stands on a movie
     drawing, not yet on one played. A criterion added to R10 (a page that puts its movie back by script) with its
-    script `flash-crash-loop`, not yet run. **The engine and the daemon of these fixes are built, NOT in the
-    bundle, NOT on the device**: run7.sh first (it reads the build that is there), then `make-device-bundle.sh`,
-    `push-engine-update.sh enyo mochi mojo` (a whole push), then the README's list of scripts to run.
+    script `flash-crash-loop`, not yet run. **The engine and the daemon of these fixes are built and in the bundle
+    (made 2026-11-24 13:35, id `e3de8d6a…`; it holds 0132 to 0134), NOT on the device**: run7.sh first (it reads
+    the build that is there), then `push-engine-update.sh enyo mochi mojo` (a whole push; make the bundle again
+    first if anything was built since), then the README's list of scripts to run.
   - *A lever against the battery, to try first thing* (not tried: it is a write on the device): the frames are read
     from the framebuffer, never by an eye at the screen, so a round can run with the backlight low. Read the gauge's
     current (`battery.sh`) at the owner's brightness and with it low, a minute each, before deciding; put the

@@ -106,7 +106,9 @@ whole (sections 1 to 7).
   shell, two shells) and the largest titles. The card closed under the player's "Kill this Action Script?" no longer
   stands the daemon's main thread for 74 s (nobody to ask means yes).
 - **LEFT OF T-580, all on the device, in this order once it is charged** (a reboot's clean state; check
-  `novacom -l`, run `tools/device/close-usb-alert.sh` first):
+  `novacom -l`, run `tools/device/close-usb-alert.sh` first). Items 1 and 2 are one command, written and not yet run:
+  `docs/rounds/t580-2026-11-24/run7.sh` (some 1.5 h; it reads the battery before, between and after with the new
+  `tools/device/battery.sh`, itself not yet tried on the device):
   1. the three `flash-life-cycles-*` in the three shells (`finger-run.py --shells enyo,mochi,mojo --round DIR --clock
      --only flash-life-cycles-tone,flash-life-cycles-instr,flash-life-cycles-game`, some 75 min). R10's first
      criterion is ticked by a clean run. Two things to read in it: a failed `launch about:blank` (about one in fifty,
@@ -117,7 +119,13 @@ whole (sections 1 to 7).
      nobody to ask" not within 10 s; the script gives it 30 now; read the daemon's log if it fails);
   3. Mochi: a tap on the reload button (inside the address field) left the address selected and the keyboard coming
      up (`crash/kept/mochi-flash-crash-held_.jpg`), and after a tap on the page the field stood empty over the loaded
-     page (`final/kept/mochi-flash-crash-held_.jpg`). Look at it by finger tool and fix it in `app-mochi/`.
+     page (`final/kept/mochi-flash-crash-held_.jpg`). The cause of the first, read from the source: the address box
+     is a `<label>` (`mochi.InputDecorator`), and a click inside a label goes on to its field. **A fix stands in the
+     working tree, NOT on the device and NOT committed** (`app-mochi/source/JihadBrowser.js`: `notTheFieldsLabel` on
+     the reload button's and the padlock's click). Push the card's JS (`push-card-js.sh`, the system manager's safe
+     restart), tap reload and the padlock by the finger tool on a page, look at the frame (no selection, no keyboard,
+     the address there after a tap on the page), put the check into `chrome-buttons` and commit; if the field still
+     stands empty, that is a second cause.
 - **Decided to T-579, not fixed:** a frozen card's movie plays on unseen, and with it behind, the second card's
   movie of the same shell is drawn 4 to 5 times a second (README section 4).
 - **A device round of hours on a host's USB port empties the battery** (five hours, 2026-11-24). Read the battery

@@ -133,7 +133,10 @@ whole (sections 1 to 7).
   with the daemon idle. Where to look: `PluginInstanceChild.cpp`'s frame clock and `sJihadPalmInstance` (one
   instance for the whole process), per-instance counts of invalidations and draws (README section 4).
 - **A device round of hours on a host's USB port empties the battery** (five hours, 2026-11-24). Read the battery
-  before a run of more than an hour, and ask the owner for a wall charger for the long ones.
+  before a run of more than an hour: `build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh` (the A6 gauge,
+  `/sys/devices/i2c-3/3-0031`). **The owner, 2026-11-24: "wait until it charges to 100% and stays there for 30
+  minutes"** before the device is worked again. It came back at 11:26 with 2 %, taking in 0.7 A: some nine hours.
+  Nothing is to run on it before that (a reading of the battery once an hour is all).
 - Commits not pushed (pushes are the owner's, Gitea only): 2026-11-23's, `7885c5c7`, `88626504` (T-578), `5c28366b` (T-580's round).
 - New in the finger tools: `card-second`, `card-view`, `card-pick`, `shell other|own` (fixture `other-shell`),
   `shoot-screen` (the system's screenshot: the card view is in it, the framebuffer read is not), `expect

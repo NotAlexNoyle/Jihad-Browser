@@ -122,6 +122,7 @@ whole (sections 1 to 7).
   movie of the same shell is drawn 4 to 5 times a second (README section 4).
 - **A device round of hours on a host's USB port empties the battery** (five hours, 2026-11-24). Read the battery
   before a run of more than an hour, and ask the owner for a wall charger for the long ones.
+- Commits not pushed (pushes are the owner's, Gitea only): 2026-11-23's, `7885c5c7`, `88626504` (T-578), `5c28366b` (T-580's round).
 - New in the finger tools: `card-second`, `card-view`, `card-pick`, `shell other|own` (fixture `other-shell`),
   `shoot-screen` (the system's screenshot: the card view is in it, the framebuffer read is not), `expect
   memory-left`; in the daemon's test channel `inject target first`; in the daemon's log `card frozen` / `card thawed`.

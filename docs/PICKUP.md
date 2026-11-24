@@ -113,8 +113,10 @@ record; **The rate work's levers of this browser's own are used up for now** (th
 adapter paints for every frame it is sent, `run18`; the daemon's main thread in the system's CPU group shows fewer
 frames, twice measured, `run7` and `run19`): 28 a second of the player's 32 reach the screen with nothing touched
 (the stock browser 31) and 22 to 25 under taps (27). What is left of T-576 is in the build site's row; the owner's
-"work on it now" has had its day's work, and whether the last tenth is worth more is a question to put to the
-owner with the round's README. Next in the order of work: T-578's rest, T-580, T-579, T-581 to T-584, then the
+"work on it now" has had its day's work. **The owner, 2026-11-23 evening, asked what next for this gap: "Move on,
+keep it open"**: T-576 stays in progress with the gap written down, work goes on in order, and the gap is taken up
+again if a later change gives a new lever (not the deep change of the player drawing into the card's buffer now,
+and not a recorded limit). Next in the order of work: T-578's rest, T-580, T-579, T-581 to T-584, then the
 three kits of 2026-11-23 (items 8 to 10).
 
 **The device** (TouchPad, webOS CE 3.1.0, on USB via novacom) runs engine 0131 in the three shells (the committed

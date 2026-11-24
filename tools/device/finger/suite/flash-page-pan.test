@@ -1,0 +1,50 @@
+# A playing movie stays part of its page while the page moves (cavekit-flash.md R11, T-581): the instrumented movie
+# plays a 120 s clip half a screen down a long page of lines that differ (?layout=low&tall=80; ?quiet=1: nothing of
+# the page changes while the clip plays). A drag, a flick, a pinch out and back and a double tap in and out, all on
+# the page beside the movie, with the frame sampler over them. After each the movie is drawn at its place on the
+# moved page (8 or more colours in its rectangle, where the page's geometry now puts it); the stream's stale and
+# uniform bands are held to the control's, the same page and gestures with a box where the movie stands
+# (flash-page-pan-control: its reading is the bar; 0 until a round has read it).
+id: flash-page-pan
+section: Flash
+item: A drag, a flick, a pinch and a double tap on a page holding a playing movie: the movie is drawn at its place on the moved page after each, it still plays, and the stream reports no stale or uniform band beyond the control's
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&layout=low&tall=80&quiet=1&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+kit: cavekit-flash.md R11
+stream: --rows 83-1024 --still 29-83
+stream-mojo: --rows 84-945
+wait rect 'sel:embed' 30
+calibrate 'sel:#above p'
+expect flash-rate m 3 5 100
+stream-start 45 -c 0-756 -U 48
+drag 600 800 600 660
+expect flash-drawn m yes
+flick 600 800 600 500
+card-to 300
+expect flash-drawn m yes
+pinch 600 450 150 300
+wait zoom 10
+expect zoom-min 1.3
+card-to 300
+expect flash-drawn m yes
+card-to 600
+pinch 384 700 300 100
+wait zoom 10
+pinch 384 700 300 100
+wait still 460,100,756,700 6
+expect zoom 1.0 0.05
+card-to 0
+dtap 200 300
+wait zoom 10
+expect zoom-min 1.3
+card-to 300
+expect flash-drawn m yes
+dtap 200 200
+wait zoom 10
+expect zoom 1.0 0.05
+stream-stop
+expect stream stale 0
+expect stream uniform 0
+card-to 300
+expect flash-rate m 3 5 100
+expect plugin 3 alive

@@ -132,6 +132,31 @@ whole (sections 1 to 7).
   instances; the plugin lane opens for one live instance only; the player draws the second 4 to 6 times a second
   with the daemon idle. Where to look: `PluginInstanceChild.cpp`'s frame clock and `sJihadPalmInstance` (one
   instance for the whole process), per-instance counts of invalidations and draws (README section 4).
+- **Done on the host while it charged (2026-11-24, nothing of it has run on the device):**
+  - *The second card's rate, read further from the kept log.* In the slow state the process's two-second report
+    says the movies invalidate themselves some 25 times a second in all and the host asks 13 times, yet 6 draws are
+    made; in the fast state 44 and 19. The daemon's pull is a fallback (it asks after 150 ms of plugin silence: 4 to
+    6 a second), so the second card's movie is drawn by the pull alone: its own invalidations lead to no draw, or
+    are few. The totals cannot say which. **Engine patch 0132 (`24b7403194`, built into the PGO objdir, NOT in the
+    bundle and NOT on the device):** while more than one instance lives, a line each in the two-second report
+    (`instance 1 of 2 ...: invalidated by itself N, by the host N; drawn N, hidden N, owed N, refused N; in flight
+    N`, with its window and clip). After run7.sh: `make-device-bundle.sh`, `push-engine-update.sh enyo`, run
+    `flash-two-cards` on Enyo, fetch the daemon's log, read the lines of the slow state (the second card in front
+    after the cards were changed twice). Also to read then: the two sound streams of the one player (a clip's
+    picture follows its sound's clock; a stream held or starved would slow that movie alone).
+  - *T-581's scripts, written and lint-clean, not yet run* (`cavekit-flash.md` R11): `flash-page-pan` and its
+    control `flash-page-pan-control` (the same page with a box for the movie; the control's stream reading sets the
+    bar, the scripts hold 0 until a round has read it), `flash-page-zoom` (zooms 1, about 2, fit: the clip's red
+    and cyan bars at the stage's lower corners, taps near two corners), `flash-page-rotate` (both landscapes by the
+    page's own probe and the player alive, full checks upright; **a tap and a picture check in landscape need the
+    library's geometry turned, to be measured on the device**), `flash-page-verify` (env `JIHAD_GPU_VERIFY=1`; the
+    new `expect verify-outside SEL`: structurally wrong blocks only in the movie's rows), `flash-page-stack` (an
+    element over an opaque and a transparent movie, a fixed header over the scrolled movie, each taking its tap).
+    The instrumented page took `?tall=N` (lines under the movie; the report moves to the page's end),
+    `?fixed=1` (a fixed header with a button), `?nomovie=1` (a box for the movie), lines in `?layout=low`'s room,
+    and `?over=1`'s element now lies over the movie wherever the layout put it and counts its taps (`n-over`).
+    Expect first-run corrections: the screen rows of a pinch and a double tap, the zooms they give, whether the
+    verify mode logs frames beside the plugin lane.
 - **A device round of hours on a host's USB port empties the battery** (five hours, 2026-11-24). Read the battery
   before a run of more than an hour: `build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh` (the A6 gauge,
   `/sys/devices/i2c-3/3-0031`). **The owner, 2026-11-24: "wait until it charges to 100% and stays there for 30
@@ -150,9 +175,9 @@ it points to; the dated sections below it are the record, newest first.
 `1d986388` of 2026-11-22 and 2026-11-23's `20376f76`, `075d5ce6`, `9ef48b26`, `e33a7278`, `35b2b681`, `369760aa`, `867b5053`,
 `f50bd79e`, 2026-11-24's `7885c5c7` and the commit after it) are the owner's to push (Gitea only:
 `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror with no push URL). **Engine:**
-`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `b0718835d8`, patch queue 0001-0131 (0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
+`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `24b7403194`, patch queue 0001-0132 (0132: each plugin instance's own counts in the child's report, built and not yet on the device; 0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
 does not begin a selection drag; 0129: nor a drag gesture of the page's), and `build/engine/patch-queue.sh --check`
-reproduces it exactly. The gitlink bump (`fac2b0f814` → `b0718835d8`) is in the working tree, uncommitted: it is the
+reproduces it exactly. The gitlink bump (`fac2b0f814` → `24b7403194`) is in the working tree, uncommitted: it is the
 owner's. Never commit it.
 
 **Everything is committed (2026-11-24)** but the gitlink, which is the owner's. **T-578 is DONE (2026-11-24, R8's six

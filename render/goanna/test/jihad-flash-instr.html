@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Copyright 2026 NotAlexNoyle. MPL-2.0.
      jihad-flash-instr.html: an instrumented movie (make-instrument-swf.py) and what it reports, in elements a check reads
-     (cavekit-flash.md R2, R4). ?movie=avm1|avm2|text&swf=FILE&scale=showAll&w=400&h=300&vars=a=b&wmode=&allow=&bg=&tag=&layout=&api=1&over=1&bench=1&quiet=1&clip=1|TEXT -->
+     (cavekit-flash.md R2, R4). ?movie=avm1|avm2|text&swf=FILE&scale=showAll&w=400&h=300&vars=a=b&wmode=&allow=&bg=&tag=&layout=&api=1&over=1&bench=1&quiet=1&clip=1|TEXT&tall=N&fixed=1&nomovie=1 -->
 <html><head><meta charset="utf-8"><title>jihad-flash-instr</title>
 <script>if (!/[?&]fit=1/.test(location.search)) { document.write('<meta name="viewport" content="width=device-width">'); }</script>
 <style>
@@ -16,7 +16,7 @@
   <div id="ready">-</div><div id="down">-</div><div id="up">-</div><div id="move">-</div>
   <div id="keydown">-</div><div id="keyup">-</div><div id="frames">-</div><div id="video">-</div><div id="vmeta">-</div><div id="vstatus">-</div><div id="vctl">-</div><div id="vend">-</div><div id="vseekms">-</div><div id="vseekt">-</div><div id="vreportgap">0</div><div id="vreportgapat">-</div><div id="vtime">-</div><div id="vdropped">-</div><div id="vfps">-</div><div id="vmaxgap">0</div><div id="vgapat">-</div><div id="vendtime">-</div><div id="venddropped">-</div>
   <div id="vars">-</div><div id="so">-</div><div id="echo">-</div><div id="echoback">-</div><div id="geturl">-</div><div id="fscommand">-</div><div id="data">-</div><div id="kid">-</div><div id="fs">-</div><div id="detect">-</div><div id="text">-</div><div id="clip">-</div><div id="file">-</div>
-  <div id="n-down">0</div><div id="n-up">0</div><div id="n-move">0</div><div id="heldms">0</div><div id="keyheldms">-</div><div id="moverate">0</div>
+  <div id="n-over">0</div><div id="n-fixed">0</div><div id="n-down">0</div><div id="n-up">0</div><div id="n-move">0</div><div id="heldms">0</div><div id="keyheldms">-</div><div id="moverate">0</div>
   <div id="count">0</div><div id="all"></div>
 </div>
 <script>
@@ -104,6 +104,8 @@
   var src = movie, fv = vars, allow = q.allow || "always", wm = q.wmode ? ' wmode="' + q.wmode + '"' : '', sc = q.scale ? ' scale="' + q.scale + '"' : '';
   var size = ' width="' + (q.layout == "percent" ? "50%" : w) + '" height="' + h + '"';
   function embedOf(id) {
+    // ?nomovie=1: the same page with a box where the movie stands (the control round of a pan, cavekit-flash.md R11)
+    if (q.nomovie) return '<div id="' + id + '" style="width:' + w + 'px;height:' + h + 'px;background:linear-gradient(135deg,#246,#8ac 50%,#e94)"></div>';
     return '<embed id="' + id + '" name="' + id + '" src="' + src + '" type="application/x-shockwave-flash"' + size + ' allowScriptAccess="' + allow + '" allowFullScreen="true" swLiveConnect="true" flashvars="' + fv + '"' + wm + sc + '>';
   }
   function params() {
@@ -157,9 +159,40 @@
     var toggle = document.createElement("button");
     toggle.id = "toggle"; toggle.textContent = "over";
     toggle.style.cssText = "display:block;width:300px;height:60px;margin:20px 0 0 40px";
-    toggle.onclick = function () { over.style.display = over.style.display == "none" ? "block" : "none"; };
+    toggle.onclick = function () {
+      var mm = document.getElementById("m");   // over the movie wherever the layout put it
+      if (mm) { over.style.left = mm.offsetLeft + "px"; over.style.top = mm.offsetTop + "px"; }
+      over.style.display = over.style.display == "none" ? "block" : "none";
+    };
+    over.onclick = function () { var e = document.getElementById("n-over"); e.textContent = String(+e.textContent + 1); };
     document.getElementById("holder").appendChild(toggle);
-    var tall = document.createElement("div"); tall.style.height = "3000px"; document.body.appendChild(tall);
+    if (!q.tall) { var tall = document.createElement("div"); tall.style.height = "3000px"; document.body.appendChild(tall); }
+  }
+  // ?tall=N: N lines under the report, each its own text (a page a pan can be followed on: rows that differ)
+  if (q.tall) {
+    for (var ti = 1; ti <= +q.tall; ti++) {
+      var tp = document.createElement("p"), tt = "line " + ti;
+      for (var tj = 0; tj <= ti % 5; tj++) { tt += " under the movie " + (ti * 7 + tj); }
+      tp.textContent = tt; tp.style.margin = "14px 0 14px " + (40 + (ti % 3) * 20) + "px"; document.body.appendChild(tp);
+    }
+    // ?layout=low: its room above the movie holds lines too, in a block 400 px wide (a double tap on it zooms in)
+    var sp = document.getElementById("holder").firstChild;
+    if (q.layout == "low" && sp && sp.tagName == "DIV") {
+      sp.id = "above"; sp.style.overflow = "hidden"; sp.style.width = "400px"; sp.style.marginLeft = "40px";
+      for (var ai = 1; ai <= 16; ai++) { var ap = document.createElement("p"); ap.textContent = "above " + ai + " the movie " + (ai * 13); ap.style.margin = "10px 0 10px " + ((ai % 4) * 15) + "px"; sp.appendChild(ap); }
+    }
+    // the report after them: its lines of "-" are forty rows alike, and a pan is followed by rows that differ
+    document.body.appendChild(document.getElementById("report"));
+  }
+  // ?fixed=1: a fixed header the movie scrolls under, with a button of the page's in it
+  if (q.fixed) {
+    var fx = document.createElement("div");
+    fx.id = "fixed"; fx.style.cssText = "position:fixed;top:0;left:0;width:100%;height:50px;background:#003366;z-index:5";
+    var fb = document.createElement("button");
+    fb.id = "fixedbtn"; fb.textContent = "fixed"; fb.style.cssText = "display:block;width:120px;height:40px;margin:5px 0 0 200px";
+    fb.onclick = function () { var e = document.getElementById("n-fixed"); e.textContent = String(+e.textContent + 1); };
+    fx.appendChild(fb); document.body.appendChild(fx);
+    document.getElementById("holder").style.paddingTop = "50px";
   }
 </script>
 </body></html>

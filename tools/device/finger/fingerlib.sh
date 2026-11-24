@@ -42,6 +42,7 @@
 #   fl_flash_point SEL SW SH MODE SX SY   a movie's stage point on the screen (showAll, noBorder, exactFit, noScale); fl_flash_tap
 #                                   taps it; fl_check_flash_at NAME SX SY [TOL] reads the instrumented movie's report (3 px)
 #   fl_check_flash_drawn NAME REGION yes|no   8+ colours in a movie's rectangle; fl_flash_rate REGION S the content rate apart
+#   fl_check_verify_outside NAME SEL   the verify mode's frames since the mark: structurally wrong rows only in SEL's rows
 #                                   from the composite; fl_flash_control REGION S, then fl_check_flash_reacted NAME REGION S yes|no
 #   fl_check_screen NAME REGION REF [TOL]  a screen's signature against a stored reference; fl_screen_sig REGION
 #   fl_plugin_pid, fl_check_plugin NAME [S] alive | wedged | gone; fl_check_audio NAME open|closed|running  the movie's audio stream
@@ -685,6 +686,31 @@ fl_check_flash_behind() { # NAME REGION RRGGBB yes|no: that colour, the page's b
   if { [ "$4" = yes ] && [ "${n:-0}" -ge 96 ]; } || { [ "$4" = no ] && [ "${n:-0}" -lt 96 ]; }; then fl_check ok "$1" "the colour $3 in ${n:-0} of 192 cells (wanted $4)"
   else fl_check FAIL "$1" "the colour $3 in ${n:-0} of 192 cells (wanted $4)"; fi
 }
+# The daemon's verify mode (env JIHAD_GPU_VERIFY=1: a frame against its whole composite) beside a playing movie
+# (cavekit-flash.md R11): the movie's own rows differ between a frame and its later reference, as its picture
+# does; a structurally wrong block anywhere else is the page's. A frame's row r is the page's row y + r, so the
+# movie stands at rows top*zoom - y to bottom*zoom - y of it (a block of 16 rows each side allowed). The line names
+# the first blocks only: more structurally wrong rows than the movie has are wrong outside it too.
+fl_check_verify_outside() { # NAME SEL: no structurally wrong rows outside SEL's rows in the verify lines since the mark
+  local r v
+  r=$(fl_rect "$2") || { fl_check FAIL "$1" "no element $2"; return 1; }
+  set -- "$1" "$2" $r
+  v=$(fl_since | grep -a 'verify .*rows structurally wrong:' | awk -v y0=$4 -v h=$6 -v z=$(fl_zoom) '
+    { i = index($0, "(y "); j = index($0, " rows structurally wrong:"); if (!i || !j) next
+      y = substr($0, i + 3) + 0; k = split(substr($0, 1, j - 1), a, " "); cnt = a[k] + 0; n++
+      if (cnt == 0) next
+      sf++; lo = y0 * z - y - 16; hi = (y0 + h) * z - y + 16; out = 0
+      runs = substr($0, j + 25); m = split(runs, b, " ")
+      for (q = 1; q <= m; q++) if (split(b[q], c, "[.][.]") == 2 && (c[1] + 0 < lo || c[2] + 0 > hi)) out += c[2] - c[1]
+      if (cnt > hi - lo) out += cnt - (hi - lo)
+      if (out > 0) { bad++; if (worst == "") worst = "frame at y " y ", the movie at rows " int(lo + 16) ".." int(hi - 16) ": " cnt " rows:" runs }
+    }
+    END { printf "%d %d %d %s\n", n, sf, bad, worst }')
+  set -- "$1" "$2" $v
+  if [ "${3:-0}" -eq 0 ]; then fl_check FAIL "$1" "no frame was verified (JIHAD_GPU_VERIFY in the script's env, and a pan before the check)"
+  elif [ "${5:-0}" -eq 0 ]; then fl_check ok "$1" "$3 frames verified, $4 with structurally wrong rows, all of them in $2's rows"
+  else r=$1; shift 5; fl_check FAIL "$r" "structurally wrong rows outside the movie in a frame: $*"; fi
+}
 fl_screen_sig() { /tmp/fbstream /tmp/fl-sig -Q "$(fl_flash_region "$1")" -S 2>/dev/null | sed -n 's/.* grid \([0-9a-f]*\).*/\1/p'; }
 fl_check_screen() { # NAME REGION REF want [TOL]: want is same|other; the mean difference per channel against the reference
   local l d tol
@@ -894,7 +920,9 @@ fl_region_of() { # X0,Y0,X1,Y1 on the screen | SEL (the element's box) | SEL@SW,
       a=$(fl_flash_point "$sel" ${st%,*} ${st#*,} showAll $(echo $rc | cut -d, -f1) $(echo $rc | cut -d, -f2)) || return 1
       b=$(fl_flash_point "$sel" ${st%,*} ${st#*,} showAll $(echo $rc | cut -d, -f3) $(echo $rc | cut -d, -f4)) || return 1
       echo "${a% *},${a#* },${b% *},${b#* }";;
-    *) set -- $(fl_screen_rect "$1") || return 1; x1=$3; [ $x1 -gt 756 ] && x1=756; echo "$1,$(($2 + 1)),$x1,$(($4 - 1))";;
+    *) set -- $(fl_screen_rect "$1") || return 1; x1=$3; [ $x1 -gt 756 ] && x1=756
+      [ $1 -lt 0 ] && set -- 0 $2 $3 $4; [ $2 -lt 0 ] && set -- $1 0 $3 $4; [ $4 -gt 1023 ] && set -- $1 $2 $3 1023   # partly off the screen: the part on it
+      echo "$1,$(($2 + 1)),$x1,$(($4 - 1))";;
   esac
 }
 fl_region() { local r; r=$(fl_region_of "$1") || { echo "region (no element $1)"; return 1; }; /tmp/fbstream /tmp/fl-region -Q $r 2>/dev/null; }   # "region ...: colours N hash H rows R uniform U"

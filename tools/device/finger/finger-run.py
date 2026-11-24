@@ -68,6 +68,8 @@
 #   tool: TEXT / skip: TEXT / needs: x y  an item covered by another tool (the settings walk), not run with a reason, or
 #                                       needing what the host provides (proxy, webone, internet: `--with proxy,internet`)
 #   expect stream stale|uniform|still|lag-max|error-max VALUE   checked on the host from the stream tool's reading
+#   expect verify-outside SEL            the verify mode's lines since the mark (env: JIHAD_GPU_VERIFY=1): no structurally
+#                                       wrong rows outside SEL's rows (a playing movie's own rows differ, as its picture does)
 #   probe NAME 'JS'                    a script run inside the page (the compat component's on-demand probe: the header
 #                                       needs prefs: jihad.compat.trace=true); what it returns is printed and kept for
 #                                       `expect probe-has TEXT`. A page's Content-Security-Policy cannot refuse it.
@@ -89,7 +91,7 @@ CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "c
           "dialog": "fl_check_dialog", "keyboard": "fl_check_keyboard", "content": "fl_check_content",
           "region-equal": "fl_check_region_equal", "region-near": "fl_check_region_near", "region-changed": "fl_check_region_changed", "top": "fl_check_top",
           "flash-at": "fl_check_flash_at", "flash-drawn": "fl_check_flash_drawn", "flash-rate": "fl_check_flash_rate", "flash-rate-report": "fl_check_flash_rate_report", "flash-reacted": "fl_check_flash_reacted",
-          "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
+          "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "verify-outside": "fl_check_verify_outside", "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
 
 def sh_quote(s):
     return "'" + s.replace("'", "'\\''") + "'"
@@ -116,7 +118,7 @@ ARITY = {"turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-se
          "header-away": (0, 0), "kernel-key": (1, 1), "kernel-chord": (2, 2), "flash-tap": (6, 6), "flash-control": (2, 2), "plugin-signal": (1, 1), "sig-save": (2, 2), "probe": (2, 2)}
 EXPECT_ARITY = {"above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3), "decoder": (1, 1), "flash-el": (4, 4), "lock": (1, 2), "flash-behind": (3, 3), "flash-rate-report": (2, 2), "flash-at": (2, 3), "flash-drawn": (2, 2), "flash-rate": (4, 4), "flash-reacted": (3, 3), "plugin": (0, 2), "audio": (1, 2), "screen": (3, 4), "scroll": (3, 3), "card-scroll": (2, 2), "card-scroll-min": (1, 1), "zoom": (2, 2), "zoom-min": (1, 1), "zoom-max": (1, 1), "visible": (1, 1), "stream": (2, 2),
                 "hit": (1, 1), "file": (2, 2), "file-lacks": (2, 2), "gpu-calm": (0, 0), "min-height": (2, 2), "element-at": (3, 3), "text": (2, 2), "text-has": (2, 2), "text-lacks": (2, 2), "clipboard": (1, 1),
-                "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "memory-left": (1, 1), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
+                "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "memory-left": (1, 1), "verify-outside": (1, 1), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
 
 def parse(path):
     t = {"id": os.path.basename(path)[:-5], "shells": SHELLS[:], "page": "about:blank", "prefs": [], "env": [], "kit": "", "person": "", "steps": [], "path": path,

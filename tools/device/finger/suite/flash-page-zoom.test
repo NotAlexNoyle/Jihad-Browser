@@ -1,0 +1,42 @@
+# A playing movie at the page's settled zooms (cavekit-flash.md R11, T-581; the zooms are R2's: 1, about 2, the fit
+# zoom of a page wider than the card). The clip is colour bars, red at the stage's left edge and cyan at its right:
+# at each zoom the two bars stand where the element's bounds at that zoom put the stage's lower corners (a movie
+# drawn at its old size or place shows the page there instead), the movie plays, and a tap near each of two opposite
+# corners is reported by the movie within 3 stage pixels. The element is 300 x 225, so that at twice the size it
+# still stands whole on the card.
+id: flash-page-zoom
+section: Flash
+item: At the zooms 1, about 2 and the fit zoom a playing movie is redrawn at its new bounds (its left and right colour bars at the stage's corners), plays on, and taps near two opposite corners land within 3 stage pixels
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&w=300&h=225&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+kit: cavekit-flash.md R11
+wait text ready stage= 30
+expect flash-rate m 3 5 100
+expect flash-behind m@400,300:5,200,60,290 ff0000 yes
+expect flash-behind m@400,300:350,200,395,290 00ffff yes
+flash-tap m 400 300 showAll 30 30
+expect flash-at 30 30 3
+flash-tap m 400 300 showAll 370 270
+expect flash-at 370 270 3
+pinch 384 700 150 400
+wait zoom 10
+expect zoom 1.92 0.3
+card-to 0
+expect flash-rate m 3 5 100
+expect flash-behind m@400,300:5,200,60,290 ff0000 yes
+expect flash-behind m@400,300:350,200,395,290 00ffff yes
+flash-tap m 400 300 showAll 30 30
+expect flash-at 30 30 3
+flash-tap m 400 300 showAll 370 270
+expect flash-at 370 270 3
+launch http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&w=300&h=225&fit=1&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+wait text ready stage= 30
+expect zoom-max 0.9
+expect flash-rate m 3 5 100
+expect flash-behind m@400,300:5,200,60,290 ff0000 yes
+expect flash-behind m@400,300:350,200,395,290 00ffff yes
+flash-tap m 400 300 showAll 30 30
+expect flash-at 30 30 3
+flash-tap m 400 300 showAll 370 270
+expect flash-at 370 270 3
+expect plugin 3 alive

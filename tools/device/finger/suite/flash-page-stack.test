@@ -1,0 +1,55 @@
+# Page content over and under a movie, in its order (cavekit-flash.md R11, T-581). An opaque movie playing a clip,
+# then a transparent one on a green page. For each: an element of the page put over the movie shows in the movie's
+# whole box (red) and takes the tap aimed at it, the movie none; taken away, the movie shows again (the transparent
+# one with the page's green behind it). Then the page is scrolled until its fixed header (50 px, dark blue, a button
+# in it) lies across the movie: the header's box is the header's colour where the movie passes under it, a tap on
+# its button is the page's (counted by the page, not by the movie), and a tap on the movie's part below the header
+# still lands on the stage point named.
+id: flash-page-stack
+section: Flash
+item: An element over an opaque and over a transparent movie shows and takes its tap; a fixed header lies over the movie scrolled under it and its button takes its tap; the movie below still takes its own
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&over=1&fixed=1&tall=40&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+kit: cavekit-flash.md R11
+wait text ready stage= 30
+expect flash-rate m 3 5 100
+tap toggle
+wait painted 5
+wait still m 5
+expect flash-behind m ff0000 yes
+tap over
+expect number n-over 1 1
+expect number n-down 0 0
+tap toggle
+wait painted 5
+expect flash-behind m ff0000 no
+card-to 150
+expect flash-behind fixed 003366 yes
+tap fixedbtn
+expect number n-fixed 1 1
+expect number n-down 0 0
+flash-tap m 400 300 showAll 200 250
+expect flash-at 200 250 3
+expect number n-down 1 1
+launch http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm1&bg=00ff00&wmode=transparent&over=1&fixed=1&tall=40
+wait text ready stage= 30
+expect flash-behind m 00ff00 yes
+tap toggle
+wait painted 5
+wait still m 5
+expect flash-behind m ff0000 yes
+tap over
+expect number n-over 1 1
+expect number n-down 0 0
+tap toggle
+wait painted 5
+expect flash-behind m ff0000 no
+card-to 150
+expect flash-behind fixed 003366 yes
+tap fixedbtn
+expect number n-fixed 1 1
+expect number n-down 0 0
+flash-tap m 400 300 showAll 200 250
+expect flash-at 200 250 3
+expect number n-down 1 1
+expect plugin 3 alive

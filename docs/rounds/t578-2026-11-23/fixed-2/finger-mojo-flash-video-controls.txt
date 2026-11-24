@@ -1,0 +1,55 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]
+CLOCK 1 s: line 16 wait
+WAIT ok 16-text video = [video t=1.671 dropped=3 fps=14.453477868112014]
+CLOCK 2 s: line 17 wait
+WAIT ok 17-content m
+CLOCK 2 s: line 18 expect
+CHECK ok 18-sound: sound at the output sink: peak 870 rms 99 frames 45056 hz 149 env 23,41,163,278,870,496, the speaker amp on, the media volume 23
+CLOCK 5 s: line 19 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 373
+CLOCK 7 s: line 20 wait
+WAIT ok 20-text vctl = [vctl pause t=7.523]
+CLOCK 8 s: line 21 wait
+WAIT ok 21-still m
+CLOCK 10 s: line 22 sample
+  sample paused of m: hash 49c7903e
+CLOCK 11 s: line 23 expect
+CHECK ok 23-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CLOCK 13 s: line 24 expect
+CHECK ok 24-region-near: the picture against the sample paused: difference 0.0 (2 or less)
+CLOCK 13 s: line 25 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 373
+CLOCK 16 s: line 26 wait
+WAIT ok 26-text vctl = [vctl resume t=7.523]
+CLOCK 16 s: line 27 wait
+WAIT ok 27-differs m
+CLOCK 17 s: line 28 expect
+CHECK ok 28-sound: sound at the output sink: peak 8401 rms 1513 frames 45056 hz 441 env 8401,5474,4543,4647,4617,4562, the speaker amp on, the media volume 23
+CLOCK 19 s: line 29 sample
+  sample before of m: hash 16f36ec1
+CLOCK 21 s: line 30 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 373
+CLOCK 23 s: line 31 wait
+WAIT ok 31-text vctl = [vctl seek 40 t=15.751]
+CLOCK 23 s: line 32 wait
+WAIT ok 32-differs m
+CLOCK 24 s: line 33 expect
+CHECK FAIL 33-number: vseekms = [(no element)] (wanted 0..2000)
+  frame kept: /media/internal/jihad-finger/33-number_.last.raw
+CLOCK 25 s: line 34 expect
+CHECK FAIL 34-number: vseekt = [(no element)] (wanted 38..46)
+  frame kept: /media/internal/jihad-finger/34-number_.last.raw
+CLOCK 26 s: line 35 wait
+WAIT ok 35-text video = [video t=43.389 dropped=35 fps=25.039123630672925]
+CLOCK 27 s: line 36 expect
+CHECK ok 36-number: vtime = 44.329 (wanted 38..58)
+CLOCK 28 s: line 37 wait
+WAIT ok 37-text vend = [vend NetStream.Play.Stop t=86.833 after video t=79.986 dropped=111 fps=24.72952086553323]
+CLOCK 70 s: line 38 expect
+CHECK FAIL 38-number: vendtime = [79.986] (wanted 84.3..87.3)
+  frame kept: /media/internal/jihad-finger/38-number_.last.raw
+CLOCK 71 s: line 39 expect
+CHECK ok 39-plugin: plugin-container 19710: alive (state S, cpu ticks 2055 to 2065)
+CHECKS 9 FAILS 3
+novacom: unexpected EOF from server

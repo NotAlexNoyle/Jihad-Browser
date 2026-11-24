@@ -20,7 +20,8 @@ var tests = [
   ["img",    "https://ads.yahoo.com/pixel.gif", "EasyList ||ads.yahoo.com^$~image? (typed: not images) or a plain host rule", "see the daemon log"],
   ["img",    location.protocol.indexOf("http") === 0 ? location.href.replace(/[^\/]*$/, "") + "jihad-plain-ok.png" : "jihad-plain-ok.png", "the page's own host (no host rule can refuse it)", "loaded or 404, never refused"]
 ];
-function row(t, cls) { var li = document.createElement("li"); li.className = cls; li.textContent = t; document.getElementById("r").appendChild(li); }
+// (the row of the page's own image has an id: a check reads that row alone)
+function row(t, cls) { var li = document.createElement("li"); li.className = cls; li.textContent = t; if (t.indexOf("jihad-plain-ok.png") >= 0) { li.id = "own"; } document.getElementById("r").appendChild(li); }
 tests.forEach(function (t) {
   var el = document.createElement(t[0]), done = false;
   el.onload = function () { if (!done) { done = true; row("loaded   " + t[1] + "  — " + t[2] + " — expected: " + t[3], "ok"); } };

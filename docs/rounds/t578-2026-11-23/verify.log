@@ -1,0 +1,14 @@
+report: docs/rounds/t578-2026-11-23/fixed-1/finger-report.md — 15 runs, 4 failed
+11
+| enyo | flash-video-controls | **fail** | 18 ok, 2 failed | CHECK FAIL 33-number: vseekms = [(no element)] (wanted 0..2000) / CHECK FAIL 34-number: vseekt = [(no element)] (wanted 38..46); frames: kept/enyo-flash-video-controls-33-number_.jpg, kept/enyo-flash-video-controls-34-number_.jpg | cavekit
+| mochi | flash-video-controls | **fail** | 19 ok, 1 failed | CHECK FAIL 34-number: vseekt = [22.987] (wanted 38..46); frames: kept/mochi-flash-video-controls-34-number_.jpg | cavekit-flash.md R8 |
+| mojo | flash-video-controls | **fail** | 18 ok, 2 failed | CHECK FAIL 33-number: vseekms = [(no element)] (wanted 0..2000) / CHECK FAIL 34-number: vseekt = [(no element)] (wanted 38..46); frames: kept/mojo-flash-video-controls-33-number_.jpg, kept/mojo-flash-video-controls-34-number_.jpg | cavekit
+| mojo | flash-video-vp6a | **fail** | 11 ok, 1 failed | CHECK FAIL 18-flash-rate: content 40,114-440,412: 10.0 s, flips 97 (9.7/s), changes 78 (7.8/s), reads 104, distinct 72, spacing median 75 p90 186 max 297 ms (wanted 9.8..40/s); frames: kept/mojo-flash-video-vp6a-18-flash-rate_.jpg | cavekit-fl
+report: docs/rounds/t578-2026-11-23/fixed-2/finger-report.md — 15 runs, 4 failed
+11
+| enyo | flash-video-controls | **fail** | 16 ok, 4 failed | CHECK FAIL 33-number: vseekms = [(no element)] (wanted 0..2000) / CHECK FAIL 34-number: vseekt = [(no element)] (wanted 38..46) / CHECK FAIL 35-wait-text: video never read video t=4 within the bound / CHECK FAIL 36-number: vtime = [64.026]
+| enyo | flash-video-vp6a | **fail** | 11 ok, 1 failed | CHECK FAIL 18-flash-rate: content 40,123-440,421: 10.0 s, flips 108 (10.8/s), changes 90 (9.0/s), reads 116, distinct 80, spacing median 69 p90 183 max 440 ms (wanted 9.8..40/s); frames: kept/enyo-flash-video-vp6a-18-flash-rate_.jpg | cavekit-
+| mochi | flash-video-controls | **fail** | 19 ok, 1 failed | CHECK FAIL 34-number: vseekt = [17.057] (wanted 38..46); frames: kept/mochi-flash-video-controls-34-number_.jpg | cavekit-flash.md R8 |
+| mojo | flash-video-controls | **fail** | 17 ok, 3 failed | CHECK FAIL 33-number: vseekms = [(no element)] (wanted 0..2000) / CHECK FAIL 34-number: vseekt = [(no element)] (wanted 38..46) / CHECK FAIL 38-number: vendtime = [79.986] (wanted 84.3..87.3); frames: kept/mojo-flash-video-controls-33-numb
+usb-alert: none
+exit 0

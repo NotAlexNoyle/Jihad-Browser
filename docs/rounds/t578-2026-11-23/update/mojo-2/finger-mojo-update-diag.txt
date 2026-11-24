@@ -1,0 +1,37 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text vmeta = [vmeta codec=4 w=320 h=176 d=151.125]
+CLOCK 1 s: line 15 wait
+WAIT ok 15-text video = [video t=3.97 dropped=8 fps=22.988505747126435]
+CLOCK 2 s: line 16 wait
+WAIT ok 16-text video = [video t=9.822 dropped=8 fps=24.232633279483036]
+CLOCK 9 s: line 17 expect
+CHECK ok 17-number: vreportgap = 1040 (wanted 0..100000)
+CLOCK 11 s: line 18 expect
+CHECK ok 18-number: vreportgapat = 12.068 (wanted 0..200)
+CLOCK 11 s: line 19 show-log
+CLOCK 12 s: line 20 show-log
+  log: [jihad-bs] long tick: 108 ms, cpu 41 ms, pump 5 ms, paint 103 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 117 ms, cpu 15 ms, pump 117 ms, paint 0 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 113 ms, cpu 46 ms, pump 36 ms, paint 77 ms, the loop's gap before it 17 ms
+  log: [jihad-bs] long tick: 314 ms, cpu 29 ms, pump 233 ms, paint 80 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 146 ms, cpu 38 ms, pump 25 ms, paint 121 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 161 ms, cpu 25 ms, pump 129 ms, paint 32 ms, the loop's gap before it 1 ms
+  log: [jihad-bs] long tick: 162 ms, cpu 44 ms, pump 18 ms, paint 141 ms, the loop's gap before it 6 ms
+  log: [jihad-bs] long tick: 112 ms, cpu 42 ms, pump 17 ms, paint 95 ms, the loop's gap before it 16 ms
+CLOCK 12 s: line 21 show-log
+  log: [jihad-bs] plugin count: 181403896 19 17 28 0 0 1
+  log: [jihad-bs] plugin count: 181404922 43 33 46 0 0 1
+  log: [jihad-bs] plugin count: 181405972 67 52 67 0 0 1
+  log: [jihad-bs] plugin count: 181406975 91 76 92 0 0 1
+  log: [jihad-bs] plugin count: 181408002 115 95 113 0 0 1
+  log: [jihad-bs] plugin count: 181409028 139 119 138 0 0 1
+  log: [jihad-bs] plugin count: 181410051 164 143 163 0 0 1
+  log: [jihad-bs] plugin count: 181411060 178 156 177 0 0 1
+  log: [jihad-bs] plugin count: 181412081 197 172 195 0 0 1
+  log: [jihad-bs] plugin count: 181413124 220 193 218 0 0 1
+  log: [jihad-bs] plugin count: 181414127 240 213 239 0 0 1
+  log: [jihad-bs] plugin count: 181415190 264 234 262 0 0 1
+  log: [jihad-bs] plugin count: 181416209 287 255 285 0 0 1
+CLOCK 12 s: line 22 expect
+CHECK ok 22-plugin: plugin-container 7712: alive (state S, cpu ticks 408 to 483)
+CHECKS 3 FAILS 0

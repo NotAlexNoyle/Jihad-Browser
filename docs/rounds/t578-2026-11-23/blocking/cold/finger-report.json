@@ -1,0 +1,36 @@
+{
+ "date": "2026-11-23T23:54:44",
+ "shells": [
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mojo",
+   "id": "blocking-cold",
+   "kit": "cavekit-content-blocking.md R1",
+   "item": "The content blocker refuses a listed host, a typed rule's script and a path rule's request, and loads the page's own image",
+   "section": "Privacy",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 15-line: [jihad-bs] js-console (no source):0:0 blocker: compiled: EasyList 202611240435, EasyPrivacy 202611240435 - hosts 87405, third-party 5376, typed 199, path 5712, exceptions 5+1084, generichide 158, selectors 13079 (less 0), site selectors 7947 (less 304, per document), bad selectors 229, skipped 13178, 46248 ms",
+    "WAIT ok 16-line: [jihad-bs] js-console (no source):0:0 blocker: after the compile: the cache written and read back in 16 steps over 27464 ms; the steps of 60 ms and more: the old cache's meta.json and indexes away 66, paths.kv read back 64, meta.json 66",
+    "WAIT ok 18-launch: load done",
+    "WAIT ok 19-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by ad.doubleclick.net",
+    "WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by static.ads-twitter.com",
+    "WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by google-analytics.com$typed",
+    "WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by path facebook.com/tr?",
+    "WAIT ok 23-rect sel:#r li:nth-child(8)",
+    "CHECK FAIL 24-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif \u2014 EasyList ||ad.doubleclick.net^ (host rule) \u2014 expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js \u2014 EasyList ||static.ads-twitter.com^ (host rule) \u2014 expected: refusedrefused/failed https://www.google-analytics.com/analytics.js \u2014 EasyPrivacy ||google-analytics.com^$script,third-party,xmlhttprequest (typed: a scr] lacks [loaded http://192.168.1.245:8077/jihad-plain-ok.png]"
+   ],
+   "kept": [
+    "kept/mojo-blocking-cold-24-text-has_.jpg"
+   ],
+   "seconds": 119,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +5 s, 6 content frames at +5 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mojo: (184546/917776695) jihad-mojo (start) running, process 21391; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (184547/1349435) jihad (start) running, process 30615\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (184552/754618324) jihad-mochi (start) running, process 1398\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (184557/431844841) jihad-mojo (start) running, process 21391\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE FAIL tmp-dumps: /tmp/fl-restart.png /tmp/readme-enyo-themed.png /tmp/readme-enyo.png /tmp/readme-mochi-themed.png /tmp/readme-mochi.png /tmp/readme-mojo-s0.png /tmp/readme-mojo-s1.png /tmp/readme-mojo-s2.png /tmp/readme-mojo-s3.png /tmp/readme-mojo-s4.png /tmp/readme-mojo-s5.png /tmp/readme-mojo-s6.png /tmp/readme-mojo-s7.png /tmp/readme-mojo-s8.png /tmp/readme-mojo-themed-foot.png /tmp/readme-mojo-themed.png /tmp/readme-mojo.png \nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE FAIL overall: 60% of /tmp used\nnovacom: unexpected EOF from server",
+ "seconds": 139
+}

@@ -1,0 +1,17 @@
+WAIT ok 15-line: [jihad-bs] js-console (no source):0:0 blocker: compiled: EasyList 202611240435, EasyPrivacy 202611240435 - hosts 87405, third-party 5376, typed 199, path 5712, exceptions 5+1084, generichide 158, selectors 13079 (less 0), site selectors 7947 (less 304, per document), bad selectors 229, skipped 13178, 10790 ms
+WAIT ok 16-line: [jihad-bs] js-console (no source):0:0 blocker: after the compile: installed and the cache written in 11 steps over 7244 ms; the steps of 60 ms and more: hosts.txt 254, paths.kv 254, site.kv 256, install 184
+  log: [jihad-bs] js-console (no source):0:0 blocker: compiled: EasyList 202611240435, EasyPrivacy 202611240435 - hosts 87405, third-party 5376, typed 199, path 5712, exceptions 5+1084, generichide 158, selectors 13079 (less 0), site sel
+  log: [jihad-bs] js-console (no source):0:0 blocker: the compile: 10790 ms in 48 slices, the longest 280 ms, its finish 2332 ms
+  log: [jihad-bs] js-console (no source):0:0 blocker: hiding on (13079 generic selectors), the sheet registered in 124 ms
+  log: [jihad-bs] js-console (no source):0:0 blocker: excepted generic selectors, per document: 271; generic-hide sites 154 and 4 address prefixes
+  log: [jihad-bs] js-console (no source):0:0 blocker: after the compile: installed and the cache written in 11 steps over 7244 ms; the steps of 60 ms and more: hosts.txt 254, paths.kv 254, site.kv 256, install 184
+WAIT ok 18-launch: load done
+WAIT ok 19-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by ad.doubleclick.net
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by static.ads-twitter.com
+WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by google-analytics.com$typed
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by path facebook.com/tr?
+WAIT ok 23-rect sel:#r li:nth-child(8)
+CHECK FAIL 24-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host rule) — expected: refusedrefused/failed https://www.google-analytics.com/analytics.js — EasyPrivacy ||google-analytics.com^$script,third-party,xmlhttprequest (typed: a scr] lacks [loaded http://192.168.1.245:8077/jihad-plain-ok.png]
+  frame kept: /media/internal/jihad-finger/24-text-has_.last.raw
+CHECKS 1 FAILS 1
+novacom: unexpected EOF from server

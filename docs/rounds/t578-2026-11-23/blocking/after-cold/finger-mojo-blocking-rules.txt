@@ -1,0 +1,13 @@
+WAIT ok 13-launch: load done
+CHECK FAIL 14-wait-line: no line blocked image by ad.doubleclick.net within the bound
+  frame kept: /media/internal/jihad-finger/14-wait-line_.last.raw
+CHECK FAIL 15-wait-line: no line blocked script by static.ads-twitter.com within the bound
+  frame kept: /media/internal/jihad-finger/15-wait-line_.last.raw
+CHECK FAIL 16-wait-line: no line blocked script by google-analytics.com.typed within the bound
+  frame kept: /media/internal/jihad-finger/16-wait-line_.last.raw
+CHECK FAIL 17-wait-line: no line blocked image by path facebook.com/tr within the bound
+  frame kept: /media/internal/jihad-finger/17-wait-line_.last.raw
+WAIT ok 18-rect sel:#r li.ok
+CHECK ok 19-text-has: sel:#r = [loaded http://192.168.1.245:8077/jihad-plain-ok.png — the page's own host (no host rule can refuse it) — expected: loaded or 404, never refusedloaded https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedloaded https://www.google-analytics.com/analytics.js — EasyPrivacy ||google-analytics.com^$script,third-party,xmlhttprequest (typed:] holds [jihad-plain-ok.png]
+CHECKS 5 FAILS 4
+novacom: unexpected EOF from server

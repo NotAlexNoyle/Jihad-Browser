@@ -1,0 +1,47 @@
+# T-578, a diagnosis: flash-video-controls with the daemon's count of the player's frames each second and its long ticks,
+# the last 40 lines of each printed at the clip's end (Mojo: the movie's frames stop some 8 s before the end).
+# Pause, resume and seek on the instrumented player (cavekit-flash.md R8, T-578), the corpus's VP6 clip of 272 rows
+# (87 s, with sound). A press on the movie's bottom band: left pauses (the picture holds still, the sink falls silent),
+# middle resumes (the picture moves, the sound is back), right seeks to 40 s (the stream's time is there at its next
+# report and the picture follows); the clip then plays to its end. The seek is ahead of what has played and far from the
+# clip's end: the checks after it take seconds, and a target near the end reads as a seek that ran to the end (2026-11-17:
+# that reading cost a wrong diagnosis; by hand the seek lands here as in the stock browser, at any moment of the clip).
+# The seek's time: the page stamps the press's own line and the stream's first report of a time at the target (vseekms,
+# 2 s or less; vseekt, that time: the target, the key frame by it, and what played until the report).
+id: controls-diag
+env: JIHAD_PLUGIN_COUNT_MS=1000 JIHAD_TICK_LONG_MS=150 JIHAD_STALL_SAMPLER=800
+section: Flash
+item: A Flash video pauses (the picture still, the sound gone), resumes (the picture moving, the sound back) and seeks ahead (the time at the target, the picture following), then plays to its end
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/harrypotter-vp6.flv%26seek=40
+kit: cavekit-flash.md R8
+wait text vmeta "codec=4" 30
+wait text video "video t=" 10
+wait content m 15
+expect sound heard 10
+flash-tap m 400 300 showAll 60 260
+wait text vctl "vctl pause" 5
+wait still m 6
+sample paused m
+expect sound silent 6
+expect region-near m paused
+flash-tap m 400 300 showAll 200 260
+wait text vctl "vctl resume" 5
+wait differs m paused 5
+expect sound heard 10
+sample before m
+flash-tap m 400 300 showAll 330 260
+wait text vctl "vctl seek 40" 5
+wait differs m before 3
+wait text video "video t=4" 3
+expect number vseekms 0 2000
+expect number vseekt 37 46
+expect number vtime 38 58
+wait text vend "Play.Stop" 70
+expect number vendtime 84.3 87.3
+expect number vreportgap 0 100000
+expect number vreportgapat 0 100
+show-log 'plugin count'
+show-log 'long '
+show-log 'stall'
+expect plugin 3 alive

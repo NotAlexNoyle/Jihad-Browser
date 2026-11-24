@@ -202,6 +202,22 @@ static gboolean gpu_done_cb(GIOChannel* ch, GIOCondition, gpointer) {
   return TRUE;
 }
 
+// The engine's components are told the tick's pace (JihadNotifyPace): quiet is no card at all or the quiet period
+// armed, plugin a tick that had a plugin on a page, work the rest. Said on a change only, after the tick has settled
+// its period.
+static void jihadTellQuiet() {
+  static int told = -1;
+  if (!g_server) return;
+  const int q = jihadQuietTickMs();
+  const bool quiet = !g_server->hasPages() ||
+                     (q > 0 && g_tickArmedMs == q && q != g_tickFastMs && q != jihad::jihadPluginTickPeriodMs());
+  const int pace = quiet ? 1 : (g_server->tickHadPlugin() ? 2 : 0);
+  if (pace == told) return;
+  told = pace;
+  jihad::JihadNotifyPace(pace == 1 ? "quiet" : pace == 2 ? "plugin" : "work");
+}
+
+static gboolean tick_body();
 static void jihadWakeTick() {
   g_quietTicks = 0;
   // Already on a frame-class period (the page tick or the plugin tick): nothing to wake from.
@@ -211,9 +227,16 @@ static void jihadWakeTick() {
   if (g_tickArmedMs == kJihadIdleTickMs)
     printf("[jihad-bs] tick: card connected — %d ms\n", g_tickFastMs);
   arm_tick(g_tickFastMs);
+  jihadTellQuiet();
 }
 
 static gboolean tick_cb(gpointer) {
+  const gboolean keep = tick_body();
+  jihadTellQuiet();
+  return keep;
+}
+
+static gboolean tick_body() {
   g_mainBeatMs.store(hangNowMs());   // the hang watchdog's heartbeat
   if (g_termSignal) {
     if (g_server && g_server->mainLoop()) g_main_loop_quit(g_server->mainLoop());

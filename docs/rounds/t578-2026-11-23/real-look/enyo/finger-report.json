@@ -1,0 +1,120 @@
+{
+ "date": "2026-11-24T00:50:45",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "look-camtasia",
+   "kit": "cavekit-flash.md R8",
+   "item": "a look at https://www.eecis.udel.edu/~bohacek/videoLectures/HowToWatch/HowToWatch_v2.html",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 9-launch: load done",
+    "WAIT ok 10-rect sel:object object",
+    "CHECK ok 13-flash-rate: content 201,248-756,597: 3.0 s, flips 14 (4.7/s), changes 0 (0.0/s), reads 27, distinct 1, spacing median 209 p90 227 max 266 ms (wanted 0..60/s)",
+    "CHECK FAIL 14-tap: the tap on sel:object object reached no clickAt",
+    "CHECK ok 17-flash-rate: content 201,248-756,597: 3.0 s, flips 14 (4.7/s), changes 0 (0.0/s), reads 25, distinct 1, spacing median 208 p90 224 max 232 ms (wanted 0..60/s)",
+    "CHECK FAIL 19-audio: the movie's audio: closed, wanted running",
+    "CHECK ok 20-plugin: plugin-container 30222: alive (state S, cpu ticks 309 to 319)"
+   ],
+   "kept": [
+    "kept/enyo-look-camtasia-before_.jpg",
+    "kept/enyo-look-camtasia-14-tap_.jpg",
+    "kept/enyo-look-camtasia-tapped_.jpg",
+    "kept/enyo-look-camtasia-later_.jpg",
+    "kept/enyo-look-camtasia-19-audio_.jpg"
+   ],
+   "seconds": 98,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +6 s, 7 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (187886/785807455) jihad (start) running, process 340; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "look-getty",
+   "kit": "cavekit-flash.md R8",
+   "item": "a look at https://www.getty.edu/art/exhibitions/friedrich_richter/extra_fr_video.html",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 9-launch: load done",
+    "WAIT ok 10-rect sel:embed",
+    "CHECK ok 13-flash-rate: content 34,202-302,469: 3.0 s, flips 44 (14.7/s), changes 41 (13.7/s), reads 45, distinct 42, spacing median 53 p90 125 max 155 ms (wanted 0..60/s)",
+    "CHECK FAIL 14-tap: the tap on sel:embed reached no clickAt",
+    "CHECK ok 17-flash-rate: content 34,202-302,469: 3.0 s, flips 54 (18.0/s), changes 54 (18.0/s), reads 55, distinct 55, spacing median 52 p90 65 max 126 ms (wanted 0..60/s)",
+    "CHECK ok 19-audio: the movie's audio: open running audible",
+    "CHECK ok 20-plugin: plugin-container 1955: alive (state R, cpu ticks 1711 to 1838)"
+   ],
+   "kept": [
+    "kept/enyo-look-getty-before_.jpg",
+    "kept/enyo-look-getty-14-tap_.jpg",
+    "kept/enyo-look-getty-tapped_.jpg",
+    "kept/enyo-look-getty-later_.jpg"
+   ],
+   "seconds": 106,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +2 s, load done at +7 s, 6 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (187992/313779287) jihad (start) running, process 4401; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "look-jw5",
+   "kit": "cavekit-flash.md R8",
+   "item": "a look at https://manuelzao.ufmg.br/wp-content/uploads/media/jwplayer/readme.html",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 9-launch: load done",
+    "WAIT ok 10-rect sel:embed",
+    "CHECK ok 13-flash-rate: content 22,537-338,783: 3.0 s, flips 15 (5.0/s), changes 0 (0.0/s), reads 20, distinct 1, spacing median 185 p90 220 max 227 ms (wanted 0..60/s)",
+    "CHECK FAIL 14-tap: the tap on sel:embed reached no clickAt",
+    "CHECK ok 17-flash-rate: content 22,537-338,783: 3.0 s, flips 16 (5.3/s), changes 0 (0.0/s), reads 23, distinct 1, spacing median 192 p90 223 max 246 ms (wanted 0..60/s)",
+    "CHECK FAIL 19-audio: the movie's audio: closed, wanted running",
+    "CHECK ok 20-plugin: plugin-container 5801: alive (state S, cpu ticks 510 to 526)"
+   ],
+   "kept": [
+    "kept/enyo-look-jw5-before_.jpg",
+    "kept/enyo-look-jw5-14-tap_.jpg",
+    "kept/enyo-look-jw5-tapped_.jpg",
+    "kept/enyo-look-jw5-later_.jpg",
+    "kept/enyo-look-jw5-19-audio_.jpg"
+   ],
+   "seconds": 93,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +2 s, load done at +7 s, 8 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (188084/847937788) jihad (start) running, process 8471; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "look-mediacollege",
+   "kit": "cavekit-flash.md R8",
+   "item": "a look at https://www.mediacollege.com/adobe/flash/video/tutorial/player.html",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 9-launch: load done",
+    "WAIT ok 10-rect sel:embed",
+    "CHECK ok 13-flash-rate: content 538,223-738,421: 3.0 s, flips 17 (5.7/s), changes 0 (0.0/s), reads 18, distinct 1, spacing median 180 p90 193 max 198 ms (wanted 0..60/s)",
+    "CHECK FAIL 14-tap: the tap on sel:embed reached no clickAt",
+    "CHECK ok 17-flash-rate: content 538,223-738,421: 3.0 s, flips 17 (5.7/s), changes 0 (0.0/s), reads 19, distinct 1, spacing median 182 p90 202 max 217 ms (wanted 0..60/s)",
+    "CHECK ok 19-audio: the movie's audio: open running audible",
+    "CHECK ok 20-plugin: plugin-container 10054: alive (state S, cpu ticks 253 to 264)"
+   ],
+   "kept": [
+    "kept/enyo-look-mediacollege-before_.jpg",
+    "kept/enyo-look-mediacollege-14-tap_.jpg",
+    "kept/enyo-look-mediacollege-tapped_.jpg",
+    "kept/enyo-look-mediacollege-later_.jpg"
+   ],
+   "seconds": 89,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +2 s, load done at +7 s, 8 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (188173/616706067) jihad (start) running, process 12815; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (188173/704257030) jihad (start) running, process 12815\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (188179/388892436) jihad-mochi (start) running, process 9675\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (188184/79325175) jihad-mojo (start) running, process 26616\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE FAIL tmp-dumps: /tmp/fl-restart.png /tmp/readme-enyo-themed.png /tmp/readme-enyo.png /tmp/readme-mochi-themed.png /tmp/readme-mochi.png /tmp/readme-mojo-s0.png /tmp/readme-mojo-s1.png /tmp/readme-mojo-s2.png /tmp/readme-mojo-s3.png /tmp/readme-mojo-s4.png /tmp/readme-mojo-s5.png /tmp/readme-mojo-s6.png /tmp/readme-mojo-s7.png /tmp/readme-mojo-s8.png /tmp/readme-mojo-themed-foot.png /tmp/readme-mojo-themed.png /tmp/readme-mojo.png \nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE FAIL overall: 59% of /tmp used\nnovacom: unexpected EOF from server",
+ "seconds": 404
+}

@@ -1,0 +1,23 @@
+# T-578, a measurement: the content blocker's list update beside a playing Flash video. The clip is the corpus's VP6 of
+# 176 rows (151 s); the blocker's first look at the clock is brought to 50 s after the daemon's start (in a shell whose
+# lists are older than four days it downloads and compiles them then). What is read when the blocker says its update is done: the longest
+# wait between two of the movie's reports (one a second when nothing holds it), the daemon's ticks of 100 ms and more,
+# the blocker's own lines, the player's frames taken each second.
+id: update-diag
+section: Flash
+item: a list update of the content blocker beside a playing Flash video: the movie's longest wait between two reports
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/mrandmrs-vp6.flv
+kit: cavekit-flash.md R8
+env: JIHAD_PLUGIN_COUNT_MS=1000 JIHAD_TICK_LONG_MS=100 JIHAD_STALL_SAMPLER=400
+prefs: jihad.blocking.firstLookSeconds=50
+wait text vmeta "codec=4" 30
+wait text video "video t=" 10
+wait line 'blocker: after the compile' 140
+expect number vreportgap 0 100000
+expect number vreportgapat 0 200
+show-log 'blocker: '
+show-log 'long tick'
+show-log 'stall [0-9]'
+show-log 'plugin count'
+expect plugin 3 alive

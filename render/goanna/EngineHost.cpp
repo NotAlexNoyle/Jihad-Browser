@@ -170,6 +170,14 @@ static const char* jihadUaForHost(const nsACString& hostCStr) {
   return nullptr;
 }
 
+// Public (see EngineHost.h): the daemon's tick went quiet, took up work again, or has a plugin's frames to carry.
+void JihadNotifyPace(const char* pace) {
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  if (!obs) return;
+  NS_ConvertASCIItoUTF16 data(pace);
+  obs->NotifyObservers(nullptr, "jihad-daemon-pace", data.get());
+}
+
 // Public (see EngineHost.h): a card connected or left → "jihad-client-connected" /
 // "jihad-client-disconnected", the client count as the data string.
 void JihadNotifyClients(bool connected, int clients) {

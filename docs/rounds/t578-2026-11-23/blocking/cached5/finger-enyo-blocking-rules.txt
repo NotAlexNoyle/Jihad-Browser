@@ -1,0 +1,8 @@
+WAIT ok 13-launch: load done
+WAIT ok 14-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by ad.doubleclick.net
+WAIT ok 15-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by static.ads-twitter.com
+WAIT ok 16-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by google-analytics.com$typed
+WAIT ok 17-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by path facebook.com/tr?
+WAIT ok 18-rect sel:#own
+CHECK ok 19-text-has: sel:#own = [loaded http://192.168.1.245:8077/jihad-plain-ok.png — the page's own host (no host rule can refuse it) — expected: loaded or 404, never refused] holds [loaded]
+CHECKS 1 FAILS 0

@@ -1,0 +1,27 @@
+report: docs/rounds/t578-2026-11-23/mojo-end/mojo-4/finger-report.md — 1 runs, 1 failed
+WAIT ok 40-text vend = [vend NetStream.Play.Stop t=86.833 after video t=83.8 dropped=91 fps=9.759271307742356 5410 ms before]
+  log: [jihad-bs] long tick: 6910 ms, cpu 3160 ms, pump 6910 ms, paint 0 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 1036 ms, cpu 241 ms, pump 1036 ms, paint 0 ms, the loop's gap before it 13 ms
+  log: [jihad-bs] stall 2: an event ran 6865 ms, 315 samples: libxul.so 44%, libpthread.so.0 16%, libc.so.6 6%, libmemcpy.so 2%, ld-2.23.so 1%, jihad-browserserver 0%, JIT code 25%
+  log: [jihad-bs] blocker installed: heap purged (jemalloc dirty pages returned)
+  log: [jihad-bs] stall 3: an event ran 1031 ms, 12 samples: libxul.so 41%, libc.so.6 41%, libpthread.so.0 16%, 
+  393 docs/rounds/t578-2026-11-23/mojo-end/stall-4.txt
+  393 docs/rounds/t578-2026-11-23/mojo-end/stacks-4.txt
+report: docs/rounds/t578-2026-11-23/mojo-end/mojo-5/finger-report.md — 1 runs, 0 failed
+WAIT ok 40-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.674 dropped=103 fps=24.577572964669738 1048 ms before]
+  58 docs/rounds/t578-2026-11-23/mojo-end/stall-5.txt
+  58 docs/rounds/t578-2026-11-23/mojo-end/stacks-5.txt
+report: docs/rounds/t578-2026-11-23/mojo-end/mojo-6/finger-report.md — 1 runs, 1 failed
+WAIT ok 40-text vend = [vend NetStream.Play.Stop t=86.833 after video t=79.908 dropped=50 fps=25.764895330112722 10066 ms before]
+  log: [jihad-bs] long tick: 5484 ms, cpu 2911 ms, pump 5484 ms, paint 0 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] stall 2: an event ran 5429 ms, 252 samples: libxul.so 40%, libpthread.so.0 17%, libc.so.6 6%, jihad-browserserver 3%, libmemcpy.so 2%, ld-2.23.so 0%, JIT code 28%
+  log: [jihad-bs] blocker installed: heap purged (jemalloc dirty pages returned)
+  log: [jihad-bs] js-console (no source):0:0 blocker: memory after install: resident 176.8 MB, heap-allocated 83.1 MB, JS GC heap 17.0 MB, JS temporary peak 1.3 MB, JS compartments 58+4
+  318 docs/rounds/t578-2026-11-23/mojo-end/stall-6.txt
+  318 docs/rounds/t578-2026-11-23/mojo-end/stacks-6.txt
+report: docs/rounds/t578-2026-11-23/mojo-end/mojo-7/finger-report.md — 1 runs, 0 failed
+WAIT ok 40-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.595 dropped=97 fps=24.464831804281346 1198 ms before]
+  69 docs/rounds/t578-2026-11-23/mojo-end/stall-7.txt
+  69 docs/rounds/t578-2026-11-23/mojo-end/stacks-7.txt
+usb-alert: none
+exit 0

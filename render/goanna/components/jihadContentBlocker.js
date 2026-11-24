@@ -97,7 +97,14 @@ const LISTS = [
   { name: "easylist",    url: "https://easylist.to/easylist/easylist.txt" },
   { name: "easyprivacy", url: "https://easylist.to/easylist/easyprivacy.txt" }
 ];
-const SLICE_LINES = 8000;                   // lines compiled per timer tick
+// The lists' work on the main thread goes a slice at a time, each its own event: a slice of 8000 lines was 200 to 600 ms
+// on the device, and what followed the last one (the cache written, read back, its indexes built, the sheet registered)
+// was one event of 5.5 to 7 s. An update that fell into a playing Flash video stopped the movie for those seconds (its
+// calls into the page wait on this thread; docs/rounds/t578-2026-11-23/, T-578).
+const SLICE_MS = 12;                         // a slice of the compile or of an index's build: this long, then the next event
+const SLICE_QUIET_MS = 250;                  // the same in a daemon with nothing else to do (sliceBudget)
+const SLICE_FIRST_MS = 40;                   // the same for a first start's compile beside a page and no plugin
+const PREF_FIRST_LOOK = "jihad.blocking.firstLookSeconds";   // a test's: the first look at the clock this long after the start
 
 const HOST = "([a-z0-9][a-z0-9.-]*[a-z0-9])";
 const R_HOST      = new RegExp("^\\|\\|" + HOST + "\\^$");
@@ -125,6 +132,17 @@ const TYPE_NAMES = {1: "other", 2: "script", 3: "image", 4: "stylesheet", 5: "ob
                     20: "fetch", 21: "imageset", 22: "web-manifest", 42: "saveas-download"};
 const NEVER_TYPES = {6: true, 42: true};    // the document itself; a download the user asked for
 
+// How long a slice may be. A slice is an event, and the daemon runs the engine's events from its tick: every 16 to 28 ms
+// beside something that is going on (a page loading, a movie, a finger), every 100 ms when nothing is, and then one
+// slice a tick. Slices of SLICE_MS in that quiet daemon made the compile at a first start 46 s (and the cache after it
+// 27 s) where its work is some 6 s (docs/rounds/t578-2026-11-23/). The daemon says its pace ("jihad-daemon-pace",
+// EngineHost.h): quiet, a slice takes SLICE_QUIET_MS; with a plugin's frames to carry, SLICE_MS; at other work
+// SLICE_MS too, but SLICE_FIRST_MS while no lists are installed yet (a first start's compile, which the page beside
+// it is waiting to be blocked by: 15.5 s in slices of 12 ms beside that page's load). (Told by the spacing of the
+// slices themselves it went wrong beside a movie: the lane's ticks end at each of the player's frames, a slice waited
+// 60 ms and more for its turn, and was taken for a quiet daemon's.)
+var gDaemonPace = "work", gFirstCompile = false;
+function sliceBudget() { return gDaemonPace === "quiet" ? SLICE_QUIET_MS : (gFirstCompile && gDaemonPace !== "plugin") ? SLICE_FIRST_MS : SLICE_MS; }
 function log(s) { try { Services.console.logStringMessage("blocker: " + s); } catch (e) {} }
 function boolPref(name, dflt) { try { return Services.prefs.getBoolPref(name); } catch (e) { return dflt; } }
 function intPref(name, dflt)  { try { return Services.prefs.getIntPref(name); } catch (e) { return dflt; } }
@@ -137,8 +155,6 @@ function readFileText(file, max) {
   try { return NetUtil.readInputStreamToString(fis, max ? Math.min(max, fis.available()) : fis.available(), {charset: "UTF-8"}); }
   finally { fis.close(); }
 }
-// Lines in a text, without the array a regex match of every newline would make.
-function countLines(text) { let n = 0; for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) n++; return n; }
 // The list's "! Version:" from its first 2 KB — never the whole file for that (inspector F-4).
 function versionOfFile(file) { try { return versionOf(readFileText(file, 2048)); } catch (e) { return ""; } }
 function versionOf(text) {
@@ -156,6 +172,15 @@ function writeFileText(file, text) {
   conv.writeString(text);
   conv.flush();
   FileUtils.closeSafeFileOutputStream(fos);
+}
+// The same file written off the main thread: the text's bytes are made here; the copy and the safe stream's finish (its
+// flush to the flash, 0.4 to 0.8 s of a wait on the device for each of the cache's files) run on the stream copier's
+// thread, which finishes a safe stream itself (nsStreamUtils.cpp). done(ok, status) on the main thread.
+function writeFileTextAsync(file, text, done) {
+  let conv = Cc["@mozilla.org/intl/scriptableunicodeconverter"].createInstance(Ci.nsIScriptableUnicodeConverter);
+  conv.charset = "UTF-8";
+  let src = conv.convertToInputStream(text);
+  NetUtil.asyncCopy(src, FileUtils.openSafeFileOutputStream(file), (status) => done(Components.isSuccessCode(status), status));
 }
 function versionToSeconds(v) {
   let m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(v || "");
@@ -218,6 +243,33 @@ function validSelector(sel) {
   }
   return depth === 0;
 }
+// A generator run SLICE_MS at a time, each slice its own event. The generator yields where it may be left (every few
+// dozen turns of a long loop); done(value) gets what it returns, failed(error) what it throws. For the loops over the
+// lists' tens of thousands of entries: as plain loops they were events of 0.5 to 1.8 s on the device (the compile's
+// finish 1.8 s, the hosts joined into their file's text 0.6 s; docs/rounds/t578-2026-11-23/).
+function drive(gen, done, failed) {
+  function step() {
+    let until = Date.now() + sliceBudget(), r;
+    try { for (;;) { r = gen.next(); if (r.done) break; if (Date.now() >= until) { setTimeout(step, 0); return; } } }
+    catch (e) { if (failed) failed(e); else log("a sliced loop failed: " + e); return; }
+    done(r.value);
+  }
+  step();
+}
+// The texts the cache's files hold, each made in slices: a set's names joined by newlines (Array.from(set).join("\n")),
+// and kvText()'s lines of [key, value] pairs.
+function* joinedSliced(set) {
+  let parts = [], cur = [];
+  for (let h of set) { cur.push(h); if (cur.length === 1024) { parts.push(cur.join("\n")); cur = []; yield; } }
+  if (cur.length) parts.push(cur.join("\n"));
+  return parts.join("\n");
+}
+function* kvTextSliced(pairs) {
+  let a = [], y = 0;
+  for (let [k, v] of pairs) { a.push(k + "\t" + JSON.stringify(v)); if ((++y & 31) === 0) yield; }
+  return a.join("\n");
+}
+function* pairsOf(o) { for (let k in o) yield [k, o[k]]; }
 function compile(texts, onDone) {
   let hosts = new Set(), tp = new Set(), excHosts = new Set();
   let typed = new Map();            // host → [{types, party}]
@@ -230,44 +282,41 @@ function compile(texts, onDone) {
   let siteExc = [];                 // [domains, selector] — against site groups AND generic rules
   let counts = {rules: 0, host: 0, host3p: 0, hostTyped: 0, path: 0, exc: 0, excTyped: 0, generichide: 0,
                 cosmetic: 0, cosmeticExc: 0, siteCosmetic: 0, siteCosmeticExc: 0, badSelector: 0, skipped: 0};
-  let lists = texts.map(t => t.split("\n")), li = 0, lines = lists[0] || [];
-  let i = 0, started = Date.now();
+  let li = 0, text = texts[0] || "", pos = 0, started = Date.now(), slices = 0, longest = 0;
   function addExc(host, p, o) {
     if (!p && o.types === 0 && o.party === 0 && !o.domains && !o.notDomains) { excHosts.add(host); counts.exc++; return; }
     let a = excRules.get(host); if (!a) { a = []; excRules.set(host, a); }
     a.push({p: p ? p.toLowerCase() : "", types: o.types, party: o.party, domains: o.domains, notDomains: o.notDomains});
     counts.excTyped++;
   }
-  function slice() {
-    let end = Math.min(i + SLICE_LINES, lines.length);
-    for (; i < end; i++) {
-      let line = lines[i].trim();
-      if (!line || line[0] === "!" || line[0] === "[") continue;
+  function one(line) {
+    {
+      if (!line || line[0] === "!" || line[0] === "[") return;
       counts.rules++;
       let m, o;
       if ((m = R_HOST.exec(line)))         { hosts.add(m[1]); counts.host++; }
       else if ((m = R_HOST_OPT.exec(line))) {
         o = parseOptions(m[2], false);
-        if (!o) { counts.skipped++; continue; }
-        if (o.domains) { counts.skipped++; continue; }      // $domain= on a block: not this version
+        if (!o) { counts.skipped++; return; }
+        if (o.domains) { counts.skipped++; return; }      // $domain= on a block: not this version
         if (o.types === 0 && o.party === 1) { tp.add(m[1]); counts.host3p++; }
         else { let a = typed.get(m[1]); if (!a) { a = []; typed.set(m[1], a); } a.push({types: o.types, party: o.party}); counts.hostTyped++; }
       }
       else if ((m = R_PATH.exec(line))) {
         o = parseOptions(m[3], false);
-        if (!o || o.domains || o.types) { counts.skipped++; continue; }
+        if (!o || o.domains || o.types) { counts.skipped++; return; }
         let a = paths.get(m[1]); if (!a) { a = []; paths.set(m[1], a); }
         a.push({p: m[2].toLowerCase(), party: o.party}); counts.path++;
       }
       else if ((m = R_EXC_HOST.exec(line))) {
         o = parseOptions(m[2], true);
-        if (!o) { counts.skipped++; continue; }
-        if (o.generichide) { generichide.push(escapeRe(m[1])); ghHosts.push(m[1]); counts.generichide++; if (!o.document && o.types === 0 && !o.domains) continue; }
+        if (!o) { counts.skipped++; return; }
+        if (o.generichide) { generichide.push(escapeRe(m[1])); ghHosts.push(m[1]); counts.generichide++; if (!o.document && o.types === 0 && !o.domains) return; }
         addExc(m[1], "", o);
       }
       else if ((m = R_EXC_PATH.exec(line))) {
         o = parseOptions(m[3], true);
-        if (!o) { counts.skipped++; continue; }
+        if (!o) { counts.skipped++; return; }
         addExc(m[1], m[2], o);
       }
       else if ((m = R_EXC_PFX.exec(line))) {
@@ -285,31 +334,49 @@ function compile(texts, onDone) {
       else if ((m = R_SITE_EXC.exec(line))) { siteExc.push([m[1], m[2].trim()]); counts.siteCosmeticExc++; }
       else counts.skipped++;
     }
-    if (i < lines.length) { setTimeout(slice, 0); return; }
-    if (++li < lists.length) { lines = lists[li]; i = 0; setTimeout(slice, 0); return; }
-    lists = null; lines = null;
-    setTimeout(finish, 0);
   }
-  function finish() {
+  // the lines are found in the text as they are compiled (no array of every line first), SLICE_MS at a time
+  function slice() {
+    let t0 = Date.now(), until = t0 + sliceBudget(), k = 0;
+    slices++;
+    for (;;) {
+      if (pos >= text.length) {
+        if (++li < texts.length) { text = texts[li] || ""; pos = 0; continue; }
+        texts = null; text = null; longest = Math.max(longest, Date.now() - t0);
+        setTimeout(finish, 0); return;
+      }
+      let nl = text.indexOf("\n", pos); if (nl < 0) nl = text.length;
+      one(text.slice(pos, nl).trim()); pos = nl + 1;
+      if ((++k & 63) === 0 && Date.now() >= until) { longest = Math.max(longest, Date.now() - t0); setTimeout(slice, 0); return; }
+    }
+  }
+  // in slices too (drive): its loops are over every site group and every generic selector
+  function finish() { drive(finishing(), onDone); }
+  function* finishing() {
+    let f0 = Date.now(), y = 0;
     for (let s of cosExc) cos.delete(s);
     for (let h of excHosts) { hosts.delete(h); tp.delete(h); typed.delete(h); paths.delete(h); }
     // site exceptions: against the site groups naming one of their domains, and against the
     // generic rules (the generic selector is then scoped away from those domains, inspector F-2)
     let byDomain = new Map(), genericExcDomains = new Map();   // selector → [domains]
-    for (let [k, set] of siteGroups) for (let d of k.split(",")) { let a = byDomain.get(d); if (!a) { a = []; byDomain.set(d, a); } a.push(set); }
+    for (let [k, set] of siteGroups) {
+      for (let d of k.split(",")) { let a = byDomain.get(d); if (!a) { a = []; byDomain.set(d, a); } a.push(set); }
+      if ((++y & 31) === 0) yield;
+    }
     for (let [doms, sel] of siteExc) {
       for (let d of doms.split(",")) {
         let a = byDomain.get(d); if (a) for (let set of a) set.delete(sel);
         if (cos.has(sel)) { let g = genericExcDomains.get(sel); if (!g) { g = []; genericExcDomains.set(sel, g); } g.push(d); }
       }
+      if ((++y & 31) === 0) yield;
     }
     // the generic sheet: scoped to http(s) and away from the generichide sites; a selector with
     // site exceptions gets its own block that excludes those sites
     let scope = "url-prefix(http://), url-prefix(https://)";
     if (generichide.length) scope = 'regexp("^https?://(?!([^/]*\\\\.)?(' + generichide.join("|") + ')[:/]).*")';
     let out = ["@-moz-document " + scope + " {"], plain = [];
-    for (let sel of cos) if (!genericExcDomains.has(sel)) plain.push(sel);
-    for (let j = 0; j < plain.length; j += 400) out.push(plain.slice(j, j + 400).join(",") + "{display:none!important}");
+    for (let sel of cos) { if (!genericExcDomains.has(sel)) plain.push(sel); if ((++y & 127) === 0) yield; }
+    for (let j = 0; j < plain.length; j += 400) { out.push(plain.slice(j, j + 400).join(",") + "{display:none!important}"); yield; }
     out.push("}");
     // T-522 (2026-10-24): a generic selector a site excepts used to be a @-moz-document group of its
     // own, 268 of them, each with the generic-hide hosts' 2.4 KB regexp again; every group's regexp is
@@ -325,9 +392,10 @@ function compile(texts, onDone) {
       if (!set.size) continue;
       let sels = Array.from(set);
       for (let d of k.split(",")) { (siteByDomain[d] = siteByDomain[d] || []).push(...sels); }
+      if ((++y & 31) === 0) yield;
     }
-    counts.ms = Date.now() - started;
-    onDone({hosts: hosts, tp: tp, excHosts: excHosts, typed: typed, paths: paths, excRules: excRules,
+    counts.ms = Date.now() - started; counts.slices = slices; counts.longestSliceMs = longest; counts.finishMs = Date.now() - f0;
+    return ({hosts: hosts, tp: tp, excHosts: excHosts, typed: typed, paths: paths, excRules: excRules,
             css: css, site: siteByDomain, excSel: excSel, gh: {hosts: ghHosts, prefixes: ghPrefixes}, counts: counts});
   }
   setTimeout(slice, 0);
@@ -397,6 +465,18 @@ function writeIndex(file, set) {
   bos.setOutputStream(fos);
   bos.writeByteArray(new Uint8Array(buf), buf.byteLength);
   fos.QueryInterface(Ci.nsISafeOutputStream).finish();
+}
+// writeIndex() off the main thread, as writeFileTextAsync(): done(ok, status)
+function writeIndexAsync(file, set, done) {
+  let cap = set.mask + 1, buf = new ArrayBuffer(16 + cap * 8);
+  new Uint32Array(buf, 0, 4).set([IDX_MAGIC, set.blob.length, set.size, cap]);
+  new Uint32Array(buf, 16, cap).set(set.hashes);
+  new Int32Array(buf, 16 + cap * 4, cap).set(set.offsets);
+  let src = Cc["@mozilla.org/io/arraybuffer-input-stream;1"].createInstance(Ci.nsIArrayBufferInputStream);
+  src.setData(buf, 0, buf.byteLength);
+  let fos = Cc["@mozilla.org/network/safe-file-output-stream;1"].createInstance(Ci.nsIFileOutputStream);
+  fos.init(file, 0x02 | 0x08 | 0x20, 0o644, 0);
+  NetUtil.asyncCopy(src, fos, (status) => done(Components.isSuccessCode(status), status));
 }
 function readIndex(file, blobLength) {
   if (!file.exists()) return null;
@@ -476,24 +556,67 @@ function cachedKeyed(name) {
 }
 const KV_TABLES = [["paths", "paths.kv"], ["excRules", "excrules.kv"], ["site", "site.kv"]];
 
+// The tables of a HostSet (keyed: of a KeyedBlob) built SLICE_MS at a time, each slice its own event, and handed to
+// done() in the form readIndex() returns: the same slots as the constructors' own loops fill, so the index file written
+// from them is the one a later load reads back. For the compile's end, which a page or a movie may be running beside.
+function buildIndexSliced(blob, keyed, done) {
+  let len = blob.length, n = 0, p = 0, counted = false, mask = 0, hashes = null, offsets = null, size = 0, start = 0;
+  function slice() {
+    try {
+      let until = Date.now() + sliceBudget(), k = 0;
+      if (!counted) {   // the lines first: the tables' size comes from their number
+        for (;;) {
+          let q = blob.indexOf("\n", p); if (q < 0) break;
+          n++; p = q + 1;
+          if ((++k & 255) === 0 && Date.now() >= until) { setTimeout(slice, 0); return; }
+        }
+        if (len && blob[len - 1] !== "\n") n++;
+        let cap = 1; while (cap < n * 2 + 8) cap <<= 1;
+        mask = cap - 1; hashes = new Uint32Array(cap); offsets = new Int32Array(cap).fill(-1); counted = true;
+      }
+      while (start < len) {
+        let nl = blob.indexOf("\n", start); if (nl < 0) nl = len;
+        let end = nl;
+        if (keyed) { let tab = blob.indexOf("\t", start); end = (tab > start && tab < nl) ? tab : -1; }
+        if (end > start) {
+          let h = fnv1a(blob.slice(start, end)), slot = h & mask;
+          while (offsets[slot] !== -1) slot = (slot + 1) & mask;
+          hashes[slot] = h; offsets[slot] = start; size++;
+        }
+        start = nl + 1;
+        if ((++k & 63) === 0 && Date.now() >= until) { setTimeout(slice, 0); return; }
+      }
+    } catch (e) { done(null); return; }   // no tables: the constructor builds them itself, and the run goes on
+    done({mask: mask, size: size, hashes: hashes, offsets: offsets});
+  }
+  slice();
+}
+// Steps run one an event, in order: [name, fn(next, fail)], a step calling next() when it is done (at once, or from a
+// later event of its own: a write that ends on another thread, an index built in slices) or fail(error). A step that
+// throws or fails ends the run: failed(name, error), once. done(report): how long the whole took and each step whose
+// own event held the main thread 60 ms or more, for the log.
+function runSteps(steps, done, failed) {
+  let i = 0, t0 = Date.now(), longOnes = [], dead = false;
+  function fail(name, e) { if (dead) return; dead = true; failed(name, e); }
+  function next() {
+    if (dead) return;
+    if (i >= steps.length) { done("in " + steps.length + " steps over " + (Date.now() - t0) + " ms; the steps of 60 ms and more: " + (longOnes.join(", ") || "none")); return; }
+    let [name, fn] = steps[i++];
+    setTimeout(() => {
+      let s0 = Date.now();
+      try { fn(next, (e) => fail(name, e)); } catch (e) { fail(name, e); }
+      let ms = Date.now() - s0; if (ms >= 60) longOnes.push(name + " " + ms);
+    }, 0);
+  }
+  next();
+}
+
 function mapToObj(m) { let o = {}; for (let [k, v] of m) o[k] = v; return o; }
 function objToMap(o) { let m = new Map(); for (let k in o) m.set(k, o[k]); return m; }
 // The cache: the three host blobs as their own files, read straight into the strings the HostSets
 // keep (a 3 MB JSON of everything cost a 3 MB string, its parse and what the allocator kept of
 // both: +13 MB resident on the device, 2026-10-15), and the small maps, the CSS and the counts in
 // meta.json.
-function writeCache(r, versions) {
-  for (let n of ["hosts.idx", "tp.idx", "exc.idx", "paths.kidx", "excrules.kidx", "site.kidx"]) { try { let f = profileFile(n); if (f.exists()) f.remove(false); } catch (e) {} }
-  writeFileText(profileFile("paths.kv"), kvText(mapToObj(r.paths)));
-  writeFileText(profileFile("excrules.kv"), kvText(mapToObj(r.excRules)));
-  writeFileText(profileFile("site.kv"), kvText(r.site || {}));
-  writeFileText(profileFile("hosts.txt"), Array.from(r.hosts).join("\n"));
-  writeFileText(profileFile("tp.txt"), Array.from(r.tp).join("\n"));
-  writeFileText(profileFile("exc.txt"), Array.from(r.excHosts).join("\n"));
-  writeFileText(profileFile("cosmetic.css"), r.css);
-  writeFileText(profileFile("meta.json"), JSON.stringify({compiler: COMPILER_VERSION, versions: versions,
-    typed: mapToObj(r.typed), kv: true, excSel: r.excSel || {}, gh: r.gh || {hosts: [], prefixes: []}, counts: r.counts}));
-}
 // null when there is no cache for these versions and this compiler
 // The load's phases on the main thread (T-631's split: the first card's connect waited 1.7 s on this), logged once a load
 var gLoadTimes = null;
@@ -554,12 +677,16 @@ function JihadContentBlocker() {
   try { Services.obs.addObserver(this, "jihad-client-connected", false); } catch (e) {}
   try { Services.obs.addObserver(this, "jihad-client-disconnected", false); } catch (e) {}
   try { Services.obs.addObserver(this, "jihad-memory-shed", false); } catch (e) {}
+  try { Services.obs.addObserver(this, "jihad-daemon-pace", false); } catch (e) {}
   this._clients = 0; this._unloadTimer = null; this._loading = false;
   // The browser's identity lives in its own component (jihadUserAgent.js); started here as well
   // as by the daemon, so the two come up together whichever is created first.
   try { Cc["@riverstonerelay.net/jihad/user-agent;1"].getService(Ci.nsISupports); } catch (e) {}
   this._timer = setInterval(() => this._maybeUpdate(false), UPDATE_CHECK_MS);
-  setTimeout(() => this._maybeUpdate(false), (90 + Math.floor(Math.random() * 120)) * 1000);
+  // the first look: 90 to 210 s after the start, or when a test's preference says
+  let first = intPref(PREF_FIRST_LOOK, 0);
+  // (a test's look is not put off by a page that started within 20 s of it)
+  setTimeout(() => { if (first > 0) this._lastDocAt = 0; this._maybeUpdate(false); }, (first > 0 ? first : 90 + Math.floor(Math.random() * 120)) * 1000);
 }
 
 JihadContentBlocker.prototype = {
@@ -571,13 +698,15 @@ JihadContentBlocker.prototype = {
     if (topic === "jihad-client-connected") {
       this._clients = parseInt(data, 10) || (this._clients + 1);
       if (this._unloadTimer) { clearTimeout(this._unloadTimer); this._unloadTimer = null; }
-      if (!this._hosts && !this._loading) { this._loading = true; this._load(); }
+      // (an update under way installs the lists at its end, and its cache is half written until then)
+      if (!this._hosts && !this._loading && !this._updating) { this._loading = true; this._load(); }
       return;
     }
     // cavekit-device-headroom.md R1: the daemon stopped a page or a player for memory. What it held is freed only by a
     // cycle collection, a GC and a cycle collection again (as after the last card, below); 2 s on, once the stopped
     // page's replacement has committed.
     // Twice: at 2 s the replacement had not always committed and the page was still held (2026-11-07: 666 MB, then 85).
+    if (topic === "jihad-daemon-pace") { gDaemonPace = data; return; }
     if (topic === "jihad-memory-shed") { setTimeout(() => this._collect("after a memory shed"), 2000); setTimeout(() => this._collect("after a memory shed, again"), 6000); return; }
     if (topic === "jihad-client-disconnected") {
       this._clients = parseInt(data, 10); if (isNaN(this._clients)) this._clients = Math.max(0, this._clients - 1);
@@ -727,9 +856,6 @@ JihadContentBlocker.prototype = {
     if (pv && pv >= bv) return p;
     return b.exists() ? b : (p.exists() ? p : b);
   },
-  _lineCount: function (name) {
-    try { return countLines(readFileText(this._rawFile(name))); } catch (e) { return 0; }
-  },
   _load: function () {
     try {
       let files = {}, versions = {};
@@ -748,23 +874,74 @@ JihadContentBlocker.prototype = {
         }
       } catch (e) { log("cache unreadable, recompiling: " + e); }
       let texts = [files.easylist ? readFileText(files.easylist) : "", files.easyprivacy ? readFileText(files.easyprivacy) : ""];
-      compile(texts, (r) => this._afterCompile(r, versions, "compiled"));
-    } catch (e) { this._loading = false; log("load failed: " + e); }
+      gFirstCompile = true;   // until _install
+      compile(texts, (r) => this._afterCompile(r, versions, "compiled", null));
+    } catch (e) { this._loading = false; gFirstCompile = false; log("load failed: " + e); }
   },
-  // Written out, then installed from the cache's OWN files, so the sets hold fresh strings and the
-  // raw list text can be collected (SpiderMonkey keeps split() pieces as dependent strings,
-  // inspector F-5).
-  _afterCompile: function (r, versions, how) {
-    try { writeCache(r, versions); } catch (e) { log("cache not written: " + e); }
-    let c = null;
-    try { c = readCache(versions); } catch (e) { log("cache unreadable after writing: " + e); }
-    if (!c) {   // keep working from the compile's own sets, as a last resort
-      c = {hosts: new HostSet(Array.from(r.hosts).join("\n")), tp: new HostSet(Array.from(r.tp).join("\n")), excHosts: new HostSet(Array.from(r.excHosts).join("\n")),
-           typed: r.typed, paths: r.paths, excRules: r.excRules, css: null, site: objToMap(r.site || {}), excSel: r.excSel || {}, gh: r.gh || {hosts: [], prefixes: []}, counts: r.counts};
-    }
-    r = null;
-    this._loading = false;
-    this._install(c, versions, how);
+  // The compile's result made into the cache's form, installed, and the cache written. The sets and
+  // tables are built on the very texts their files get: new strings, so the raw list text can be
+  // collected (SpiderMonkey keeps the pieces of a split text as dependent strings, inspector F-5),
+  // and what a later load reads back from the files. Every loop in slices, a step an event
+  // (runSteps, drive, buildIndexSliced), every file written off this thread and not waited for but
+  // the sheet's, which the install registers by its file: as one event all of this was 5.5 to 7 s
+  // of the main thread on the device. meta.json is taken away first and written last, when every
+  // other file is whole: a run cut short leaves no cache that reads as one, and the next load
+  // compiles again. after(): called once the lists are installed, whichever way.
+  _afterCompile: function (r, versions, how, after) {
+    let self = this, c = {}, steps = [], pending = 0, lost = "", idle = null;
+    let lastResort = (why) => {   // keep working from the compile's own sets
+      log(why);
+      if (!r) { self._loading = false; if (after) after(); return; }   // the install itself failed: nothing more to try
+      let k = {hosts: new HostSet(Array.from(r.hosts).join("\n")), tp: new HostSet(Array.from(r.tp).join("\n")), excHosts: new HostSet(Array.from(r.excHosts).join("\n")),
+               typed: r.typed, paths: r.paths, excRules: r.excRules, css: null, site: objToMap(r.site || {}), excSel: r.excSel || {}, gh: r.gh || {hosts: [], prefixes: []}, counts: r.counts};
+      r = null; self._loading = false; self._install(k, versions, how);
+      if (after) after();
+    };
+    // a file begun and not waited for; the last step waits for them all
+    let settled = (name) => (ok, st) => { if (!ok && !lost) lost = name + " (status " + st + ")"; if (--pending === 0 && idle) { let f = idle; idle = null; f(); } };
+    let begin = (name, start) => { pending++; try { start(settled(name)); } catch (e) { settled(name)(false, e); } };
+    steps.push(["the old cache's meta.json and indexes away", (next) => {
+      for (let n of ["meta.json", "hosts.idx", "tp.idx", "exc.idx", "paths.kidx", "excrules.kidx", "site.kidx"]) { try { let f = profileFile(n); if (f.exists()) f.remove(false); } catch (e) {} }
+      next();
+    }]);
+    steps.push(["cosmetic.css", (next, fail) => writeFileTextAsync(profileFile("cosmetic.css"), r.css, (ok, st) => ok ? next() : fail("not written, status " + st))]);
+    // a table: its text made in slices and its file begun, its index built in slices on that text and its file begun
+    let table = (k, file, keyed, text) => steps.push([file, (next, fail) => drive(text(), (t) => {
+      begin(file, (done) => writeFileTextAsync(profileFile(file), t, done));
+      buildIndexSliced(t, keyed, (idx) => {
+        try {
+          c[k] = keyed ? new KeyedBlob(t, idx) : new HostSet(t, idx);
+          let idxName = file.replace(/\.(txt|kv)$/, keyed ? ".kidx" : ".idx");
+          begin(idxName, (done) => writeIndexAsync(profileFile(idxName), c[k], done));
+        } catch (e) { fail(e); return; }
+        next();
+      });
+    }, fail)]);
+    table("hosts", "hosts.txt", false, () => joinedSliced(r.hosts));
+    table("tp", "tp.txt", false, () => joinedSliced(r.tp));
+    table("excHosts", "exc.txt", false, () => joinedSliced(r.excHosts));
+    table("paths", "paths.kv", true, () => kvTextSliced(r.paths));
+    table("excRules", "excrules.kv", true, () => kvTextSliced(r.excRules));
+    table("site", "site.kv", true, () => kvTextSliced(pairsOf(r.site || {})));
+    let metaText = "";
+    steps.push(["install", (next) => {
+      metaText = JSON.stringify({compiler: COMPILER_VERSION, versions: versions, typed: mapToObj(r.typed), kv: true,
+                                 excSel: r.excSel || {}, gh: r.gh || {hosts: [], prefixes: []}, counts: r.counts});
+      let meta = JSON.parse(metaText);   // as a load reads it
+      c.typed = objToMap(meta.typed || {}); c.css = null; c.excSel = meta.excSel || {}; c.gh = meta.gh || {hosts: [], prefixes: []}; c.counts = meta.counts;
+      r = null; self._loading = false;
+      self._install(c, versions, how);
+      if (after) { let f = after; after = null; f(); }
+      next();
+    }]);
+    steps.push(["the files' ends", (next) => { if (pending === 0) next(); else idle = next; }]);
+    steps.push(["meta.json", (next) => {
+      if (lost) { log("the cache is not whole (" + lost + " not written): no meta.json, the next load compiles again"); next(); return; }
+      writeFileTextAsync(profileFile("meta.json"), metaText, (ok, st) => { if (!ok) log("meta.json not written, status " + st + ": the next load compiles again"); next(); });
+    }]);
+    runSteps(steps,
+      (report) => log("after the compile: installed and the cache written " + report),
+      (name, e) => lastResort("the cache's form not made (" + name + ": " + e + "): the compile's own sets installed"));
   },
   _collectAfterLastCard: function () {
     if (this._clients !== 0) return;
@@ -801,6 +978,7 @@ JihadContentBlocker.prototype = {
     setTimeout(() => { try { Services.obs.notifyObservers(null, "memory-pressure", "heap-minimize"); } catch (e) {} }, 500);
   },
   _install: function (r, versions, how) {
+    gFirstCompile = false;
     this._hosts = r.hosts; this._tp = r.tp; this._excHosts = r.excHosts; this._typed = r.typed; this._paths = r.paths;
     if (how !== "update") this._checkSoon();   // T-487: lists loaded after the timer's early look
     this._excRules = r.excRules; this._site = r.site; this._counts = r.counts;
@@ -813,6 +991,7 @@ JihadContentBlocker.prototype = {
         ", generichide " + c.generichide + ", selectors " + c.cosmetic + " (less " + c.cosmeticExc + "), site selectors " + c.siteCosmetic +
         " (less " + c.siteCosmeticExc + ", per document), bad selectors " + c.badSelector + ", skipped " + c.skipped +
         (c.ms !== undefined ? ", " + c.ms + " ms" : ""));
+    if (c.slices !== undefined) log("the compile: " + c.ms + " ms in " + c.slices + " slices, the longest " + c.longestSliceMs + " ms, its finish " + c.finishMs + " ms");
     // the generic sheet is the cache's cosmetic.css, registered as it is
     this._applySheet();
     // T-522: the generic selectors some site excepts travel with the per-document sheet (_siteSheetFor)
@@ -823,6 +1002,11 @@ JihadContentBlocker.prototype = {
     // 2026-10-15, the stylesheet itself cost nothing). Ask for a collection and a purge once the
     // sets are in place: at start nothing is cached yet, after an update (every 4 days) the
     // engine's caches refill as the user browses.
+    // After an update with a card open the collection waits: it is one event of a second on the device (a full
+    // collection, not a sliced one), and what the card shows stops for it (a playing movie, T-578). The card's own
+    // collections take the compile's garbage as they come, and the last card's leaving collects and trims as ever
+    // (_collectAfterLastCard).
+    if (how === "update" && this._clients > 0) { log("an update beside a card: the full collection waits for the last card to leave"); return; }
     setTimeout(() => {
       try { Services.obs.notifyObservers(null, "memory-pressure", "heap-minimize"); } catch (e) {}
       try { Services.obs.notifyObservers(null, "jihad-blocker-installed", null); } catch (e) {}   // the daemon: malloc_trim
@@ -921,12 +1105,18 @@ JihadContentBlocker.prototype = {
           texts[l.name] = t2; versions[l.name] = versionOf(t2);
         }
         compile([texts.easylist, texts.easyprivacy], (r) => {
-          try {
-            for (let l of newer) { try { writeFileText(profileFile(l.name + ".txt"), got[l.name]); } catch (e) { log("update: " + l.name + " not kept: " + e); } }
-            self._afterCompile(r, versions, "update");
-            if (!self._lastError) setIntPref(PREF_LAST, t);
-          } catch (e) { log("update: " + e); }
-          self._updating = false;
+          // the lists as they came kept in the profile, each written off this thread, then the cache
+          let raws = newer.slice();
+          (function nextRaw() {
+            let l = raws.shift();
+            if (!l) {
+              try { self._afterCompile(r, versions, "update", () => { if (!self._lastError) setIntPref(PREF_LAST, t); self._updating = false; }); }
+              catch (e) { log("update: " + e); self._updating = false; }
+              return;
+            }
+            try { writeFileTextAsync(profileFile(l.name + ".txt"), got[l.name], (ok, st) => { if (!ok) log("update: " + l.name + " not kept, status " + st); nextRaw(); }); }
+            catch (e) { log("update: " + l.name + " not kept: " + e); nextRaw(); }
+          })();
         });
       } catch (e) { log("update: " + e); self._updating = false; }
     }
@@ -939,15 +1129,18 @@ JihadContentBlocker.prototype = {
         xhr.timeout = 120000;
         xhr.channel.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE | Ci.nsIRequest.LOAD_ANONYMOUS | Ci.nsIRequest.INHIBIT_CACHING;
         xhr.onload = () => {
+          let o0 = Date.now();
           let txt = xhr.responseText || "";
           let ok = xhr.status === 200 && /^\[Adblock/.test(txt.slice(0, 20)) && versionOf(txt);
           // a truncated download has far fewer lines than the copy of the same list it would replace
           // (T-487: it was held against both lists' rules together, which EasyPrivacy alone never
           // reaches, so EasyPrivacy was refused as truncated on every update)
-          if (ok) { let n = countLines(txt), cur = self._lineCount(l.name); if (cur && n < cur * 0.5) { ok = false; self._lastError = l.name + ": truncated (" + n + " lines against " + cur + ")"; } }
+          // (by size since T-578: counting the lines of both texts read the kept copy whole, 0.1 to 0.2 s of this thread)
+          if (ok) { let cur = 0; try { cur = self._rawFile(l.name).fileSize; } catch (e) {} if (cur && txt.length < cur * 0.5) { ok = false; self._lastError = l.name + ": truncated (" + txt.length + " characters against " + cur + " bytes)"; } }
           if (ok) got[l.name] = txt;
           else { if (!self._lastError) self._lastError = l.name + ": HTTP " + xhr.status; log("update: " + self._lastError); }
-          if (--pending === 0) done();
+          log("update: " + l.name + " received, " + txt.length + " characters, looked at in " + (Date.now() - o0) + " ms");
+          if (--pending === 0) { let d0 = Date.now(); done(); log("update: the compile begun in " + (Date.now() - d0) + " ms"); }
         };
         xhr.onerror = xhr.ontimeout = () => { self._lastError = l.name + ": no download"; log("update: " + self._lastError); if (--pending === 0) done(); };
         xhr.send(null);

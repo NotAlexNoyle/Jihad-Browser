@@ -1,0 +1,9 @@
+WAIT ok 10-rect m
+WAIT ok 11-content m
+CHECK ok 12-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CHECK ok 13-flash-rate: content 0,83-640,441: 5.0 s, flips 70 (14.0/s), changes 28 (5.6/s), reads 71, distinct 28, spacing median 30 p90 185 max 196 ms (wanted 5..40/s)
+CHECK ok 14-flash-drawn: drawn: region 0,83-640,441: colours 4096 hash 561b5711 rows 358 uniform 0 light none blue none
+WAIT ok 15-still m
+CHECK ok 16-flash-drawn: drawn: region 0,83-640,441: colours 4096 hash 561b5711 rows 358 uniform 0 light none blue none
+CHECK ok 17-plugin: plugin-container 20882: alive (state S, cpu ticks 807 to 815)
+CHECKS 5 FAILS 0

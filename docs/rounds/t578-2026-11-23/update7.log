@@ -1,0 +1,34 @@
+bundle rc 0
+push rc 0
+meta.json away: yes
+report: docs/rounds/t578-2026-11-23/blocking/cold5/finger-report.md — 1 runs, 1 failed
+blocker: the compile: 12916 ms in 76 slices, the longest 268 ms, its finish 2806 ms
+blocker: after the compile: installed and the cache written in 11 steps over 4738 ms; the steps of 60 ms and more: hosts.txt 252, tp.txt 150, paths.kv 264, excrules.kv 234, site.kv 250, install 206
+blocker: update: the compile begun in 46 ms
+blocker: the compile: 8146 ms in 20 slices, the longest 260 ms, its finish 2344 ms
+blocker: after the compile: installed and the cache written in 11 steps over 5826 ms; the steps of 60 ms and more: hosts.txt 260, tp.txt 504, paths.kv 250, excrules.kv 120, site.kv 252, install 328
+report: docs/rounds/t578-2026-11-23/blocking/cached5/finger-report.md — 3 runs, 0 failed
+cold5/finger-mojo-blocking-rules.txt:CHECKS 5 FAILS 4
+cached5/finger-enyo-blocking-rules.txt:CHECKS 1 FAILS 0
+cached5/finger-mochi-blocking-rules.txt:CHECKS 1 FAILS 0
+cached5/finger-mojo-blocking-rules.txt:CHECKS 1 FAILS 0
+report: docs/rounds/t578-2026-11-23/update/mojo-15/finger-report.md — 1 runs, 0 failed
+  log: [jihad-bs] stall 2: an event ran 622 ms, 20 samples: libpthread.so.0 50%, libxul.so 25%, jihad-browserserver 10%, libc.so.6 10%, JIT code 5%
+CHECK ok 17-number: vreportgap = 1552 (wanted 0..100000)
+CHECK ok 18-number: vreportgapat = 99.552 (wanted 0..200)
+blocker: after the compile: installed and the cache written in 11 steps over 11258 ms; the steps of 60 ms and more: exc.txt 76, paths.kv 60, site.kv 100, install 196
+blocker: an update beside a card: the full collection waits for the last card to leave
+blocker: the compile: 19052 ms in 342 slices, the longest 94 ms, its finish 6838 ms
+blocker: update: the compile begun in 82 ms
+121:43 172:26 165:44 126:41 119:33 179:44 155:28 101:42 122:65 157:37 127:26 170:40 111:26 140:43 124:47 203:36 155:42 259:92 251:115 136:46 145:41 111:45 116:37 242:50 108:45 153:11 127:49 139:39 102:44 154:25 125:44 153:41 121:1 658:213 141:42 103:20 207:147 245:49 149:26 117:43 
+report: docs/rounds/t578-2026-11-23/update/mojo-16/finger-report.md — 1 runs, 0 failed
+  log: [jihad-bs] stall 2: an event ran 446 ms, 3 samples: libxul.so 66%, libc.so.6 33%, 
+CHECK ok 17-number: vreportgap = 1422 (wanted 0..100000)
+CHECK ok 18-number: vreportgapat = 101.511 (wanted 0..200)
+blocker: after the compile: installed and the cache written in 11 steps over 11490 ms; the steps of 60 ms and more: the old cache's meta.json and indexes away 60, exc.txt 256, install 320
+blocker: an update beside a card: the full collection waits for the last card to leave
+blocker: the compile: 17388 ms in 334 slices, the longest 124 ms, its finish 5618 ms
+blocker: update: the compile begun in 50 ms
+173:41 125:44 149:40 146:44 116:60 163:38 110:53 103:61 33:11 202:30 315:84 142:116 151:40 148:33 130:34 130:24 145:40 139:61 149:49 117:4 117:95 101:14 311:102 117:50 185:47 106:72 120:33 105:40 238:67 447:220 257:6 212:41 27:9 102:43 113:71 117:52 333:151 193:42 176:27 156:44 
+usb-alert: none
+exit 0

@@ -1,0 +1,11 @@
+WAIT ok 10-rect m
+WAIT ok 11-content m
+CHECK ok 12-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CHECK FAIL 13-flash-rate: content 0,79-640,437: 5.0 s, flips 35 (7.0/s), changes 3 (0.6/s), reads 37, distinct 4, spacing median 179 p90 194 max 230 ms (wanted 5..40/s)
+  frame kept: /media/internal/jihad-finger/13-flash-rate_.last.raw
+CHECK ok 14-flash-drawn: drawn: region 0,79-640,437: colours 4096 hash f0bfd397 rows 358 uniform 0 light none blue none
+WAIT ok 15-still m
+CHECK ok 16-flash-drawn: drawn: region 0,79-640,437: colours 4096 hash f0bfd397 rows 358 uniform 0 light none blue none
+CHECK ok 17-plugin: plugin-container 20730: alive (state R, cpu ticks 808 to 816)
+CHECKS 5 FAILS 1
+novacom: unexpected EOF from server

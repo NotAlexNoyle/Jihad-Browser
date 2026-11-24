@@ -1,0 +1,20 @@
+# T-578, a first look at a real page's Flash video player (how it starts, where its controls are): pictures, no verdict.
+id: look-mediacollege
+section: Flash
+item: a look at https://www.mediacollege.com/adobe/flash/video/tutorial/player.html
+shells: enyo
+page: http://192.168.1.245:8077/jihad-card-events.html
+kit: cavekit-flash.md R8
+needs: internet
+launch https://www.mediacollege.com/adobe/flash/video/tutorial/player.html 60
+wait rect 'sel:embed' 40
+pause 6000
+shoot before
+expect flash-rate 'sel:embed' 3 0 60
+tap 'sel:embed'
+pause 3000
+shoot tapped
+expect flash-rate 'sel:embed' 3 0 60
+shoot later
+expect audio running 4
+expect plugin 3 alive

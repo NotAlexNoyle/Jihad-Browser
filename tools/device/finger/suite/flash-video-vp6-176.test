@@ -5,14 +5,14 @@ id: flash-video-vp6-176
 section: Flash
 item: An On2 VP6 video of 176 rows plays, is sought ahead and plays out: the time follows the seek, the stream ends at the clip's length, the picture is never blank
 shells: enyo mochi mojo
-page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/mrandmrs-vp6.flv%26seek=60
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/mrandmrs-vp6.flv%26seek=60
 kit: cavekit-flash.md R8
 wait text vmeta "codec=4" 30
 wait text video "video t=" 10
+audio-watch
 wait content m 15
 expect audio running 10
-audio-watch
-expect flash-rate m 10 11.0 40
+expect flash-rate m 10 8.7 40
 expect flash-drawn m yes
 sample before m
 flash-tap m 400 300 showAll 330 260

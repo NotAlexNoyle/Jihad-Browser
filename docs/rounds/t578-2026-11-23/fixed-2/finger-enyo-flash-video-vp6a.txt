@@ -1,0 +1,29 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text vmeta = [vmeta codec=5 w=478 h=430 d=14]
+CLOCK 2 s: line 14 wait
+WAIT ok 14-text video = [video t=4.545 dropped=5 fps=15.311004784688995]
+CLOCK 4 s: line 15 audio-watch
+  the audio watched every second from here
+CLOCK 4 s: line 16 expect
+CHECK ok 16-flash-drawn: drawn: region 40,123-440,421: colours 1985 hash 86457ff0 rows 298 uniform 0 light none blue none
+CLOCK 6 s: line 17 expect
+CHECK ok 17-audio: the movie's audio: open running audible
+CLOCK 6 s: line 18 expect
+CHECK FAIL 18-flash-rate: content 40,123-440,421: 10.0 s, flips 108 (10.8/s), changes 90 (9.0/s), reads 116, distinct 80, spacing median 69 p90 183 max 440 ms (wanted 9.8..40/s)
+  frame kept: /media/internal/jihad-finger/18-flash-rate_.last.raw
+CLOCK 18 s: line 19 expect
+CHECK ok 19-flash-drawn: drawn: region 40,123-440,421: colours 1605 hash df749eb5 rows 298 uniform 0 light none blue none
+CLOCK 19 s: line 20 wait
+WAIT ok 20-text vend = [vend NetStream.Play.Stop t=13.975 after video t=13.975 dropped=23 fps=14.910536779324056]
+CLOCK 19 s: line 21 expect
+CHECK ok 21-audio-watched: the audio watched: 13 readings over 12 s, all running, the stream the plugin's
+CLOCK 20 s: line 22 expect
+CHECK ok 22-number: vendtime = 13.975 (wanted 11.5..14.5)
+CLOCK 20 s: line 23 expect
+CHECK ok 23-number: venddropped = 23 (wanted 0..125)
+CLOCK 21 s: line 24 expect
+CHECK ok 24-flash-drawn: drawn: region 40,123-440,421: colours 1644 hash dfd24d6c rows 298 uniform 0 light none blue none
+CLOCK 22 s: line 25 expect
+CHECK ok 25-plugin: plugin-container 27783: alive (state S, cpu ticks 598 to 609)
+CHECKS 9 FAILS 1
+novacom: unexpected EOF from server

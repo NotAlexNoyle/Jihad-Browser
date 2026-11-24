@@ -150,6 +150,10 @@ The hand-run record this list was until 2026-11-05 is `docs/FINGER-TESTS-2026-10
 
 - [ ] TouchPad Go (cavekit-device-build.md R6) — **not run:** owner-accepted without hardware (device-build R6)
 
+## Privacy
+
+- [x] The content blocker refuses a listed host, a typed rule's script and a path rule's request, and loads the page's own image (cavekit-content-blocking.md R1) — `blocking-rules` on enyo pass, mochi pass, mojo pass (2026-11-24); needs internet
+
 ## Eaglercraft
 
 - [x] EaglercraftX 1.8.8's start, Continue and Launch tapped as they come, is stopped by the memory guard before it can hang the GPU: about:stopped, no GPU fault, the card usable after (cavekit-eaglercraft.md R6) — `eagler-guard-188` on enyo pass (2026-11-19)

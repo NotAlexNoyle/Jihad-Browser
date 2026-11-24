@@ -1,0 +1,138 @@
+CLOCK 0 s: line 18 wait
+WAIT ok 18-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]
+CLOCK 2 s: line 19 wait
+WAIT ok 19-text video = [video t=3.134 dropped=4 fps=24.577572964669738]
+CLOCK 3 s: line 20 wait
+WAIT ok 20-content m
+CLOCK 4 s: line 21 expect
+CHECK ok 21-sound: sound at the output sink: peak 2065 rms 370 frames 45056 hz 158 env 870,844,1292,1132,2065,1248, the speaker amp on, the media volume 23
+CLOCK 6 s: line 22 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 373
+CLOCK 10 s: line 23 wait
+WAIT ok 23-text vctl = [vctl pause t=9.926]
+CLOCK 11 s: line 24 wait
+WAIT ok 24-still m
+CLOCK 26 s: line 25 sample
+  sample paused of m: hash 542a715e
+CLOCK 28 s: line 26 expect
+CHECK ok 26-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CLOCK 30 s: line 27 expect
+CHECK ok 27-region-near: the picture against the sample paused: difference 0.0 (2 or less)
+CLOCK 31 s: line 28 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 373
+CLOCK 34 s: line 29 wait
+WAIT ok 29-text vctl = [vctl resume t=9.926]
+CLOCK 35 s: line 30 wait
+WAIT ok 30-differs m
+CLOCK 37 s: line 31 expect
+CHECK ok 31-sound: sound at the output sink: peak 4231 rms 1149 frames 45056 hz 150 env 3034,3734,4231,3581,3456,1656, the speaker amp on, the media volume 23
+CLOCK 39 s: line 32 sample
+  sample before of m: hash d9fb97ba
+CLOCK 41 s: line 33 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 373
+CLOCK 46 s: line 34 wait
+WAIT ok 34-text vctl = [vctl seek 40 t=22.622]
+CLOCK 47 s: line 35 wait
+WAIT ok 35-differs m
+CLOCK 49 s: line 36 wait
+WAIT ok 36-text video = [video t=44.225 dropped=30 fps=24.077046548956663]
+CLOCK 50 s: line 37 expect
+CHECK ok 37-number: vseekms = 136 (wanted 0..2000)
+CLOCK 51 s: line 38 expect
+CHECK ok 38-number: vseekt = 40.333 (wanted 37..46)
+CLOCK 53 s: line 39 expect
+CHECK ok 39-number: vtime = 48.326 (wanted 38..58)
+CLOCK 54 s: line 40 wait
+WAIT ok 40-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.595 dropped=97 fps=24.464831804281346 1198 ms before]
+CLOCK 93 s: line 41 expect
+CHECK ok 41-number: vendtime = 86.595 (wanted 84.3..87.3)
+CLOCK 94 s: line 42 expect
+CHECK ok 42-number: vreportgap = 1706 (wanted 0..100000)
+CLOCK 96 s: line 43 expect
+CHECK ok 43-number: vreportgapat = 81.005 (wanted 0..100)
+CLOCK 97 s: line 44 show-log
+  log: [jihad-bs] plugin count: 180568403 775 699 790 1 0 9
+  log: [jihad-bs] plugin count: 180569412 795 716 808 1 0 9
+  log: [jihad-bs] plugin count: 180570445 820 741 834 1 0 9
+  log: [jihad-bs] plugin count: 180571448 843 763 857 1 0 9
+  log: [jihad-bs] plugin count: 180572461 866 786 881 1 0 10
+  log: [jihad-bs] plugin count: 180573467 868 788 884 1 0 10
+  log: [jihad-bs] plugin count: 180574484 893 810 908 1 0 10
+  log: [jihad-bs] plugin count: 180575491 919 834 933 1 0 10
+  log: [jihad-bs] plugin count: 180576527 942 857 957 1 0 10
+  log: [jihad-bs] plugin count: 180577534 963 874 978 1 0 11
+  log: [jihad-bs] plugin count: 180578660 981 891 996 1 0 11
+  log: [jihad-bs] plugin count: 180579669 994 903 1009 1 0 12
+  log: [jihad-bs] plugin count: 180580737 1019 925 1033 1 0 12
+  log: [jihad-bs] plugin count: 180581770 1041 947 1055 1 0 12
+  log: [jihad-bs] plugin count: 180582800 1057 961 1071 1 0 12
+  log: [jihad-bs] plugin count: 180583922 1077 981 1092 1 0 12
+  log: [jihad-bs] plugin count: 180584948 1103 1003 1116 1 0 13
+  log: [jihad-bs] plugin count: 180585956 1121 1020 1135 1 0 13
+  log: [jihad-bs] plugin count: 180586986 1147 1046 1162 1 0 13
+  log: [jihad-bs] plugin count: 180588000 1167 1066 1184 1 0 13
+  log: [jihad-bs] plugin count: 180589042 1191 1089 1208 1 0 13
+  log: [jihad-bs] plugin count: 180590078 1216 1113 1233 1 0 13
+  log: [jihad-bs] plugin count: 180591080 1232 1128 1250 1 0 13
+  log: [jihad-bs] plugin count: 180592113 1256 1152 1275 1 0 14
+  log: [jihad-bs] plugin count: 180593122 1278 1173 1297 1 0 14
+  log: [jihad-bs] plugin count: 180594154 1301 1196 1322 1 0 15
+  log: [jihad-bs] plugin count: 180595157 1325 1219 1346 1 0 15
+  log: [jihad-bs] plugin count: 180596164 1344 1236 1365 1 0 16
+  log: [jihad-bs] plugin count: 180597192 1368 1260 1390 1 0 16
+  log: [jihad-bs] plugin count: 180598214 1387 1277 1409 1 0 16
+  log: [jihad-bs] plugin count: 180599219 1402 1287 1426 1 0 16
+  log: [jihad-bs] plugin count: 180600264 1414 1299 1442 1 0 16
+  log: [jihad-bs] plugin count: 180601284 1428 1309 1458 1 0 16
+  log: [jihad-bs] plugin count: 180602291 1445 1327 1481 1 0 17
+  log: [jihad-bs] plugin count: 180603321 1466 1347 1503 1 0 17
+  log: [jihad-bs] plugin count: 180604359 1491 1371 1528 1 0 17
+  log: [jihad-bs] plugin count: 180605370 1496 1377 1537 1 0 17
+  log: [jihad-bs] plugin count: 180606440 1501 1379 1546 1 0 19
+  log: [jihad-bs] plugin count: 180607492 1506 1384 1552 1 0 19
+  log: [jihad-bs] plugin count: 180608607 1511 1388 1557 1 0 19
+CLOCK 97 s: line 45 show-log
+  log: [jihad-bs] long tick: 191 ms, cpu 43 ms, pump 19 ms, paint 172 ms, the loop's gap before it 12 ms
+  log: [jihad-bs] long tick: 173 ms, cpu 50 ms, pump 21 ms, paint 152 ms, the loop's gap before it 18 ms
+  log: [jihad-bs] long tick: 171 ms, cpu 24 ms, pump 136 ms, paint 35 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 202 ms, cpu 44 ms, pump 31 ms, paint 171 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long input: kind 0 took 38 ms (cpu 15)
+  log: [jihad-bs] long pump: before the events 0 ms (cpu 0), the events 212 ms (cpu 27), after them 0 ms (cpu 0)
+  log: [jihad-bs] long tick: 258 ms, cpu 32 ms, pump 213 ms, paint 44 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long input: kind 1 took 118 ms (cpu 8)
+  log: [jihad-bs] long pump: before the events 118 ms (cpu 8), the events 63 ms (cpu 8), after them 16 ms (cpu 5)
+  log: [jihad-bs] long tick: 200 ms, cpu 23 ms, pump 199 ms, paint 1 ms, the loop's gap before it 4 ms
+  log: [jihad-bs] long tick: 234 ms, cpu 38 ms, pump 0 ms, paint 234 ms, the loop's gap before it 1 ms
+  log: [jihad-bs] long tick: 247 ms, cpu 44 ms, pump 25 ms, paint 222 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 213 ms, cpu 42 ms, pump 33 ms, paint 180 ms, the loop's gap before it 17 ms
+  log: [jihad-bs] long tick: 211 ms, cpu 41 ms, pump 19 ms, paint 192 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long input: kind 1 took 24 ms (cpu 4)
+  log: [jihad-bs] long tick: 150 ms, cpu 44 ms, pump 40 ms, paint 110 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 169 ms, cpu 41 ms, pump 38 ms, paint 131 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long pump: before the events 0 ms (cpu 0), the events 218 ms (cpu 38), after them 0 ms (cpu 0)
+  log: [jihad-bs] long tick: 292 ms, cpu 48 ms, pump 219 ms, paint 73 ms, the loop's gap before it 5 ms
+  log: [jihad-bs] long pump: before the events 0 ms (cpu 0), the events 252 ms (cpu 23), after them 0 ms (cpu 0)
+  log: [jihad-bs] long tick: 337 ms, cpu 32 ms, pump 253 ms, paint 84 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long lane frame: copy 15 ms (cpu 2), clean 0 ms (cpu 0), publish and message 178 ms (cpu 0), 400x300
+  log: [jihad-bs] long tick: 195 ms, cpu 3 ms, pump 0 ms, paint 195 ms, the loop's gap before it 7 ms
+  log: [jihad-bs] long pump: before the events 0 ms (cpu 0), the events 205 ms (cpu 157), after them 0 ms (cpu 0)
+  log: [jihad-bs] long tick: 207 ms, cpu 159 ms, pump 206 ms, paint 1 ms, the loop's gap before it 1 ms
+  log: [jihad-bs] long tick: 156 ms, cpu 108 ms, pump 147 ms, paint 9 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 193 ms, cpu 43 ms, pump 29 ms, paint 164 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 244 ms, cpu 40 ms, pump 18 ms, paint 226 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 292 ms, cpu 39 ms, pump 31 ms, paint 261 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long pump: before the events 0 ms (cpu 0), the events 166 ms (cpu 36), after them 0 ms (cpu 0)
+  log: [jihad-bs] long tick: 168 ms, cpu 37 ms, pump 167 ms, paint 1 ms, the loop's gap before it 7 ms
+  log: [jihad-bs] long tick: 175 ms, cpu 47 ms, pump 129 ms, paint 45 ms, the loop's gap before it 4 ms
+  log: [jihad-bs] long tick: 189 ms, cpu 23 ms, pump 139 ms, paint 50 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 166 ms, cpu 39 ms, pump 22 ms, paint 144 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 227 ms, cpu 40 ms, pump 26 ms, paint 201 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 152 ms, cpu 47 ms, pump 17 ms, paint 135 ms, the loop's gap before it 17 ms
+  log: [jihad-bs] long tick: 193 ms, cpu 43 ms, pump 6 ms, paint 187 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 199 ms, cpu 42 ms, pump 50 ms, paint 149 ms, the loop's gap before it 20 ms
+  log: [jihad-bs] long tick: 177 ms, cpu 54 ms, pump 79 ms, paint 98 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 177 ms, cpu 41 ms, pump 4 ms, paint 173 ms, the loop's gap before it 16 ms
+CLOCK 98 s: line 46 show-log
+CLOCK 98 s: line 47 expect
+CHECK ok 47-plugin: plugin-container 21311: alive (state S, cpu ticks 2578 to 2589)
+CHECKS 11 FAILS 0

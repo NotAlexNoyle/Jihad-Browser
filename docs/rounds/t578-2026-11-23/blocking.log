@@ -1,0 +1,49 @@
+report: docs/rounds/t578-2026-11-23/blocking/cached/finger-report.md — 3 runs, 3 failed
+  -rwxrwxrwx    1 root     root         16400 Nov 23 20:43 excrules.kidx
+  -rwxrwxrwx    1 root     root        120233 Nov 23 20:43 excrules.kv
+  -rwxrwxrwx    1 root     root       2097168 Nov 23 20:43 hosts.idx
+  -rwxrwxrwx    1 root     root       1789132 Nov 23 20:43 hosts.txt
+  -rwxrwxrwx    1 root     root         23841 Nov 23 20:43 meta.json
+  -rwxrwxrwx    1 root     root        131088 Nov 23 20:43 paths.kidx
+  -rwxrwxrwx    1 root     root        261975 Nov 23 20:43 paths.kv
+  -rwxrwxrwx    1 root     root        131088 Nov 23 20:43 site.kidx
+  -rwxrwxrwx    1 root     root        356459 Nov 23 20:43 site.kv
+  -rwxrwxrwx    1 root     root        131088 Nov 23 20:43 tp.idx
+  -rwxrwxrwx    1 root     root         76450 Nov 23 20:43 tp.txt
+meta.json away: yes
+  blocking-cold:16: a pause is the human's delay before a gesture, never a guard before `show-log`
+report: docs/rounds/t578-2026-11-23/blocking/after-cold/finger-report.md — 1 runs, 1 failed
+after-cold/finger-mojo-blocking-rules.txt:WAIT ok 13-launch: load done
+after-cold/finger-mojo-blocking-rules.txt:CHECK FAIL 14-wait-line: no line blocked image by ad.doubleclick.net within the bound
+after-cold/finger-mojo-blocking-rules.txt:CHECK FAIL 15-wait-line: no line blocked script by static.ads-twitter.com within the bound
+after-cold/finger-mojo-blocking-rules.txt:CHECK FAIL 16-wait-line: no line blocked script by google-analytics.com.typed within the bound
+after-cold/finger-mojo-blocking-rules.txt:CHECK FAIL 17-wait-line: no line blocked image by path facebook.com/tr within the bound
+after-cold/finger-mojo-blocking-rules.txt:WAIT ok 18-rect sel:#r li.ok
+after-cold/finger-mojo-blocking-rules.txt:CHECK ok 19-text-has: sel:#r = [loaded http://192.168.1.245:8077/jihad-plain-ok.png — the page's own host (no host rule can refuse it) — expected: loaded or 404, never refusedloaded https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclic
+after-cold/finger-mojo-blocking-rules.txt:CHECKS 5 FAILS 4
+cached/finger-enyo-blocking-rules.txt:WAIT ok 13-launch: load done
+cached/finger-enyo-blocking-rules.txt:WAIT ok 14-line: [jihad-bs] blocker: blocked image by ad.doubleclick.net
+cached/finger-enyo-blocking-rules.txt:WAIT ok 15-line: [jihad-bs] blocker: blocked script by static.ads-twitter.com
+cached/finger-enyo-blocking-rules.txt:WAIT ok 16-line: [jihad-bs] blocker: blocked script by google-analytics.com$typed
+cached/finger-enyo-blocking-rules.txt:WAIT ok 17-line: [jihad-bs] blocker: blocked image by path facebook.com/tr?
+cached/finger-enyo-blocking-rules.txt:WAIT ok 18-rect sel:#r li.ok
+cached/finger-enyo-blocking-rules.txt:CHECK FAIL 19-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host rul
+cached/finger-enyo-blocking-rules.txt:CHECKS 1 FAILS 1
+cached/finger-mochi-blocking-rules.txt:WAIT ok 13-launch: load done
+cached/finger-mochi-blocking-rules.txt:WAIT ok 14-line: [jihad-bs] blocker: blocked image by ad.doubleclick.net
+cached/finger-mochi-blocking-rules.txt:WAIT ok 15-line: [jihad-bs] blocker: blocked script by static.ads-twitter.com
+cached/finger-mochi-blocking-rules.txt:WAIT ok 16-line: [jihad-bs] blocker: blocked script by google-analytics.com$typed
+cached/finger-mochi-blocking-rules.txt:WAIT ok 17-line: [jihad-bs] blocker: blocked image by path facebook.com/tr?
+cached/finger-mochi-blocking-rules.txt:WAIT ok 18-rect sel:#r li.ok
+cached/finger-mochi-blocking-rules.txt:CHECK FAIL 19-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host ru
+cached/finger-mochi-blocking-rules.txt:CHECKS 1 FAILS 1
+cached/finger-mojo-blocking-rules.txt:WAIT ok 13-launch: load done
+cached/finger-mojo-blocking-rules.txt:WAIT ok 14-line: [jihad-bs] blocker: blocked image by ad.doubleclick.net
+cached/finger-mojo-blocking-rules.txt:WAIT ok 15-line: [jihad-bs] blocker: blocked script by static.ads-twitter.com
+cached/finger-mojo-blocking-rules.txt:WAIT ok 16-line: [jihad-bs] blocker: blocked script by google-analytics.com$typed
+cached/finger-mojo-blocking-rules.txt:WAIT ok 17-line: [jihad-bs] blocker: blocked image by path facebook.com/tr?
+cached/finger-mojo-blocking-rules.txt:WAIT ok 18-rect sel:#r li.ok
+cached/finger-mojo-blocking-rules.txt:CHECK FAIL 19-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host rul
+cached/finger-mojo-blocking-rules.txt:CHECKS 1 FAILS 1
+usb-alert: none
+exit 0

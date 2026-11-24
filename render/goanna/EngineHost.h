@@ -88,6 +88,11 @@ const char* JihadPerDomainUaForUrl(const char* url);
 // blocker holds its lists only while a card is connected — cavekit-content-blocking.md R6).
 // `clients` is the number still connected after this event.
 void JihadNotifyClients(bool connected, int clients);
+// The daemon's pace changed: "jihad-daemon-pace", the data "quiet" (no card, or no page busy and no command for
+// some ticks: the tick at its quiet period), "work" (the page tick) or "plugin" (a plugin on a page: every tick
+// carries a frame of its player's). The engine's events run from the tick, so a component that does long work in
+// slices sizes them by this (the content blocker's compile, T-578).
+void JihadNotifyPace(const char* pace);
 // The heap purged now (jemalloc's dirty pages returned, glibc's arena trimmed), one log line naming why — the
 // memory-pressure watcher's and the last card's purge, and T-556/T-557's purge after a load goes idle.
 void JihadPurgeHeap(const char* why);

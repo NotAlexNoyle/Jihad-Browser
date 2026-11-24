@@ -1,0 +1,46 @@
+bundle rc 0
+push rc 0
+meta.json away: yes
+report: docs/rounds/t578-2026-11-23/blocking/cold2/finger-report.md — 1 runs, 1 failed
+report: docs/rounds/t578-2026-11-23/blocking/cached3/finger-report.md — 3 runs, 3 failed
+cold2/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: compiled: EasyList 202611240435, EasyPrivacy 202611240435 - hosts 87405, third-party 5376, typed 199, path 5712, exceptions 5+1084, generichide 158, selectors 13079 (less 0), site sel
+cold2/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: the compile: 10790 ms in 48 slices, the longest 280 ms, its finish 2332 ms
+cold2/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: after the compile: installed and the cache written in 11 steps over 7244 ms; the steps of 60 ms and more: hosts.txt 254, paths.kv 254, site.kv 256, install 184
+cold2/finger-mojo-blocking-cold.txt:WAIT ok 18-launch: load done
+cold2/finger-mojo-blocking-cold.txt:WAIT ok 23-rect sel:#r li:nth-child(8)
+cold2/finger-mojo-blocking-cold.txt:CHECK FAIL 24-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host rule) — expected: refusedrefused/
+cold2/finger-mojo-blocking-cold.txt:CHECKS 1 FAILS 1
+cached3/finger-enyo-blocking-rules.txt:WAIT ok 18-rect sel:#r li:nth-child(8)
+cached3/finger-enyo-blocking-rules.txt:CHECK FAIL 19-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host rule) — expected: refusedrefus
+cached3/finger-enyo-blocking-rules.txt:CHECKS 1 FAILS 1
+cached3/finger-mochi-blocking-rules.txt:WAIT ok 18-rect sel:#r li:nth-child(8)
+cached3/finger-mochi-blocking-rules.txt:CHECK FAIL 19-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host rule) — expected: refusedrefu
+cached3/finger-mochi-blocking-rules.txt:CHECKS 1 FAILS 1
+cached3/finger-mojo-blocking-rules.txt:WAIT ok 18-rect sel:#r li:nth-child(8)
+cached3/finger-mojo-blocking-rules.txt:CHECK FAIL 19-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host rule) — expected: refusedrefus
+cached3/finger-mojo-blocking-rules.txt:CHECKS 1 FAILS 1
+report: docs/rounds/t578-2026-11-23/update/mojo-11/finger-report.md — 1 runs, 0 failed
+CHECK ok 17-number: vreportgap = 1624 (wanted 0..100000)
+CHECK ok 18-number: vreportgapat = 73.822 (wanted 0..200)
+blocker: update: easylist received, 2057066 characters, looked at in 34 ms
+blocker: update: easyprivacy received, 1521775 characters, looked at in 14 ms
+blocker: update: the compile begun in 8 ms
+blocker: the compile: 11424 ms in 119 slices, the longest 272 ms, its finish 3510 ms
+blocker: an update beside a card: the full collection waits for the last card to leave
+blocker: after the compile: installed and the cache written in 11 steps over 6962 ms; the steps of 60 ms and more: hosts.txt 258, exc.txt 258, paths.kv 254, install 256
+blocker: after the compile: installed and the cache written in 11 steps over 6962 ms; the steps of 60 ms and more: hosts.txt 258, exc.txt 258, paths.kv 254, install 256
+271:190 255:160 261:191 123:81 254:159 252:235 258:172 298:105 117:106 251:225 251:230 278:177 256:187 259:134 305:268 255:175 290:243 177:145 173:26 116:45 259:218 140:37 316:179 263:211 108:83 253:93 192:37 298:234 189:166 399:91 285:31 255:225 227:77 156:39 119:82 255:178 220:170 146:22 264:141 170:31 
+report: docs/rounds/t578-2026-11-23/update/mojo-12/finger-report.md — 1 runs, 0 failed
+CHECK ok 17-number: vreportgap = 2152 (wanted 0..100000)
+CHECK ok 18-number: vreportgapat = 95.66 (wanted 0..200)
+blocker: update: easylist received, 2057066 characters, looked at in 30 ms
+blocker: update: easyprivacy received, 1521775 characters, looked at in 26 ms
+blocker: update: the compile begun in 68 ms
+blocker: the compile: 11816 ms in 78 slices, the longest 296 ms, its finish 4688 ms
+blocker: an update beside a card: the full collection waits for the last card to leave
+blocker: after the compile: installed and the cache written in 11 steps over 7210 ms; the steps of 60 ms and more: hosts.txt 252, tp.txt 272, exc.txt 148, paths.kv 256, excrules.kv 166, site.k
+  log: [jihad-bs] stall 2: an event ran 914 ms, 44 samples: libxul.so 45%, libpthread.so.0 45%, libc.so.6 4%, JIT code 4%
+blocker: after the compile: installed and the cache written in 11 steps over 7210 ms; the steps of 60 ms and more: hosts.txt 252, tp.txt 272, exc.txt 148, paths.kv 256, excrules.kv 166, site.k
+110:86 268:173 271:188 251:199 301:195 307:193 101:22 253:143 305:237 275:189 297:223 254:208 396:84 284:230 356:263 144:62 251:230 271:222 319:150 235:58 253:181 236:189 255:212 304:235 250:191 921:284 253:200 194:173 274:55 130:31 165:6 259:192 441:182 167:98 250:215 259:189 226:89 261:164 141:24 137:34 
+usb-alert: none
+exit 0

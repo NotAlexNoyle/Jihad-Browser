@@ -1,0 +1,51 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]
+CLOCK 2 s: line 16 wait
+WAIT ok 16-text video = [video t=2.69 dropped=3 fps=26.041666666666668]
+CLOCK 3 s: line 17 wait
+WAIT ok 17-content m
+CLOCK 4 s: line 18 expect
+CHECK ok 18-sound: sound at the output sink: peak 1400 rms 285 frames 45056 hz 163 env 591,870,1292,1176,1132,1400, the speaker amp on, the media volume 23
+CLOCK 6 s: line 19 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 378
+CLOCK 9 s: line 20 wait
+WAIT ok 20-text vctl = [vctl pause t=9.377]
+CLOCK 10 s: line 21 wait
+WAIT ok 21-still m
+CLOCK 19 s: line 22 sample
+  sample paused of m: hash 2b8f0bcd
+CLOCK 21 s: line 23 expect
+CHECK ok 23-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CLOCK 22 s: line 24 expect
+CHECK ok 24-region-near: the picture against the sample paused: difference 0.0 (2 or less)
+CLOCK 24 s: line 25 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 378
+CLOCK 27 s: line 26 wait
+WAIT ok 26-text vctl = [vctl resume t=9.377]
+CLOCK 27 s: line 27 wait
+WAIT ok 27-differs m
+CLOCK 29 s: line 28 expect
+CHECK ok 28-sound: sound at the output sink: peak 2283 rms 591 frames 45056 hz 456 env 2060,2020,1956,2089,2283,2087, the speaker amp on, the media volume 23
+CLOCK 30 s: line 29 sample
+  sample before of m: hash c24b1a45
+CLOCK 33 s: line 30 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 378
+CLOCK 37 s: line 31 wait
+WAIT ok 31-text vctl = [vctl seek 40 t=20.297]
+CLOCK 37 s: line 32 wait
+WAIT ok 32-differs m
+CLOCK 39 s: line 33 wait
+WAIT ok 33-text video = [video t=43.676 dropped=21 fps=23.474178403755868]
+CLOCK 40 s: line 34 expect
+CHECK ok 34-number: vseekms = 504 (wanted 0..2000)
+CLOCK 41 s: line 35 expect
+CHECK ok 35-number: vseekt = 40.437 (wanted 37..46)
+CLOCK 42 s: line 36 expect
+CHECK ok 36-number: vtime = 46.837 (wanted 38..58)
+CLOCK 43 s: line 37 wait
+WAIT ok 37-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.491 dropped=82 fps=24.76780185758514 1118 ms before]
+CLOCK 84 s: line 38 expect
+CHECK ok 38-number: vendtime = 86.491 (wanted 84.3..87.3)
+CLOCK 85 s: line 39 expect
+CHECK ok 39-plugin: plugin-container 14824: alive (state S, cpu ticks 2378 to 2389)
+CHECKS 9 FAILS 0

@@ -8,13 +8,13 @@ id: flash-video-spark-360
 section: Flash
 item: A Sorenson Spark video of 360 rows plays to its end in the instrumented player: the stream's time reaches the clip's length, the picture is never blank, the dropped frames are counted
 shells: enyo mochi mojo
-page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-360.flv
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-360.flv
 kit: cavekit-flash.md R8
 wait text vmeta "codec=2" 30
 wait text video "video t=" 10
+audio-watch
 expect flash-drawn m yes
 expect audio running 10
-audio-watch
 expect sound heard 10 60 440
 expect flash-rate m 10 12.8 40
 expect flash-drawn m yes

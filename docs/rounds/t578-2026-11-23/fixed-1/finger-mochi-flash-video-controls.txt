@@ -1,0 +1,53 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]
+CLOCK 2 s: line 16 wait
+WAIT ok 16-text video = [video t=1.933 dropped=2 fps=28.622540250447226]
+CLOCK 3 s: line 17 wait
+WAIT ok 17-content m
+CLOCK 6 s: line 18 expect
+CHECK ok 18-sound: sound at the output sink: peak 2795 rms 703 frames 45056 hz 165 env 1489,2083,2795,2029,2769,1990, the speaker amp on, the media volume 23
+CLOCK 8 s: line 19 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 378
+CLOCK 12 s: line 20 wait
+WAIT ok 20-text vctl = [vctl pause t=10.475]
+CLOCK 12 s: line 21 wait
+WAIT ok 21-still m
+CLOCK 16 s: line 22 sample
+  sample paused of m: hash 92e987db
+CLOCK 18 s: line 23 expect
+CHECK ok 23-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CLOCK 20 s: line 24 expect
+CHECK ok 24-region-near: the picture against the sample paused: difference 0.0 (2 or less)
+CLOCK 21 s: line 25 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 378
+CLOCK 24 s: line 26 wait
+WAIT ok 26-text vctl = [vctl resume t=10.475]
+CLOCK 25 s: line 27 wait
+WAIT ok 27-differs m
+CLOCK 27 s: line 28 expect
+CHECK ok 28-sound: sound at the output sink: peak 4231 rms 1176 frames 45056 hz 135 env 4231,3648,3581,3456,3832,3340, the speaker amp on, the media volume 23
+CLOCK 29 s: line 29 sample
+  sample before of m: hash 6a115fb6
+CLOCK 32 s: line 30 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 378
+CLOCK 36 s: line 31 wait
+WAIT ok 31-text vctl = [vctl seek 40 t=22.987]
+CLOCK 38 s: line 32 wait
+WAIT ok 32-differs m
+CLOCK 40 s: line 33 expect
+CHECK ok 33-number: vseekms = 134 (wanted 0..2000)
+CLOCK 41 s: line 34 expect
+CHECK FAIL 34-number: vseekt = [22.987] (wanted 38..46)
+  frame kept: /media/internal/jihad-finger/34-number_.last.raw
+CLOCK 42 s: line 35 wait
+WAIT ok 35-text video = [video t=48.326 dropped=39 fps=25.806451612903224]
+CLOCK 44 s: line 36 expect
+CHECK ok 36-number: vtime = 49.528 (wanted 38..58)
+CLOCK 45 s: line 37 wait
+WAIT ok 37-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.674 dropped=83 fps=24.922118380062305]
+CLOCK 83 s: line 38 expect
+CHECK ok 38-number: vendtime = 86.674 (wanted 84.3..87.3)
+CLOCK 84 s: line 39 expect
+CHECK ok 39-plugin: plugin-container 1542: alive (state S, cpu ticks 2469 to 2479)
+CHECKS 9 FAILS 1
+novacom: unexpected EOF from server

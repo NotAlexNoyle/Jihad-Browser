@@ -9,11 +9,11 @@ id: flash-video-h264-mp4
 section: Flash
 item: An H.264 (MP4) video of 360 rows plays to its end in the instrumented player: the stream's time reaches the clip's length, the picture is never blank, the dropped frames are counted
 shells: enyo mochi mojo
-page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/bbb-h264-360.mp4
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/bbb-h264-360.mp4
 kit: cavekit-flash.md R8
 wait text vmeta "codec=avc1" 30
 wait text video "video t=" 10
-expect flash-rate m 3 7.5 40
+expect flash-rate m 3 8.7 40
 expect flash-drawn m yes
 expect decoder ok
 wait text vend "Play.Stop" 35

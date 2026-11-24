@@ -1,0 +1,17 @@
+WAIT ok 9-launch: load done
+WAIT ok 10-rect sel:object object
+  pause 6000 ms (the slow human)
+  frame kept: /media/internal/jihad-finger/before_.last.raw
+CHECK ok 13-flash-rate: content 201,248-756,597: 3.0 s, flips 14 (4.7/s), changes 0 (0.0/s), reads 27, distinct 1, spacing median 209 p90 227 max 266 ms (wanted 0..60/s)
+  tap at 481,422: no clickAt
+CHECK FAIL 14-tap: the tap on sel:object object reached no clickAt
+  frame kept: /media/internal/jihad-finger/14-tap_.last.raw
+  pause 3000 ms (the slow human)
+  frame kept: /media/internal/jihad-finger/tapped_.last.raw
+CHECK ok 17-flash-rate: content 201,248-756,597: 3.0 s, flips 14 (4.7/s), changes 0 (0.0/s), reads 25, distinct 1, spacing median 208 p90 224 max 232 ms (wanted 0..60/s)
+  frame kept: /media/internal/jihad-finger/later_.last.raw
+CHECK FAIL 19-audio: the movie's audio: closed, wanted running
+  frame kept: /media/internal/jihad-finger/19-audio_.last.raw
+CHECK ok 20-plugin: plugin-container 30222: alive (state S, cpu ticks 309 to 319)
+CHECKS 5 FAILS 2
+novacom: unexpected EOF from server

@@ -1,0 +1,10 @@
+WAIT ok 13-launch: load done
+WAIT ok 14-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by ad.doubleclick.net
+WAIT ok 15-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by static.ads-twitter.com
+WAIT ok 16-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by google-analytics.com$typed
+WAIT ok 17-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by path facebook.com/tr?
+WAIT ok 18-rect sel:#r li.ok
+CHECK FAIL 19-text-has: sel:#r = [refused/failed https://ad.doubleclick.net/ddm/ad/pixel.gif — EasyList ||ad.doubleclick.net^ (host rule) — expected: refusedrefused/failed https://static.ads-twitter.com/uwt.js — EasyList ||static.ads-twitter.com^ (host rule) — expected: refusedrefused/failed https://www.google-analytics.com/analytics.js — EasyPrivacy ||google-analytics.com^$script,third-party,xmlhttprequest (typed: a scr] lacks [jihad-plain-ok.png]
+  frame kept: /media/internal/jihad-finger/19-text-has_.last.raw
+CHECKS 1 FAILS 1
+novacom: unexpected EOF from server

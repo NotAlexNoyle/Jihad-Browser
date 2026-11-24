@@ -8,12 +8,12 @@ id: flash-video-spark-sheep
 section: Flash
 item: A Sorenson Spark video of 480 rows plays to its end in the instrumented player: the stream's time reaches the clip's length, the picture is never blank, the dropped frames are counted
 shells: enyo mochi mojo
-page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/sheep-spark.flv
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/sheep-spark.flv
 kit: cavekit-flash.md R8
 wait text video "video t=" 10
+audio-watch
 expect flash-drawn m yes
 expect audio running 10
-audio-watch
 expect flash-rate m 5 6.9 40
 expect flash-drawn m yes
 wait text vend "Play.Stop" 33

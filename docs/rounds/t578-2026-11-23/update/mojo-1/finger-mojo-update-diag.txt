@@ -1,0 +1,34 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text vmeta = [vmeta codec=4 w=320 h=176 d=151.125]
+CLOCK 1 s: line 15 wait
+WAIT ok 15-text video = [video t=4.44 dropped=16 fps=23.14814814814815]
+CLOCK 2 s: line 16 wait
+WAIT ok 16-text video = [video t=9.456 dropped=16 fps=24.3531202435312]
+CLOCK 7 s: line 17 expect
+CHECK ok 17-number: vreportgap = 1046 (wanted 0..100000)
+CLOCK 8 s: line 18 expect
+CHECK ok 18-number: vreportgapat = 9.456 (wanted 0..200)
+CLOCK 9 s: line 19 show-log
+CLOCK 9 s: line 20 show-log
+  log: [jihad-bs] long tick: 100 ms, cpu 15 ms, pump 28 ms, paint 72 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 102 ms, cpu 27 ms, pump 101 ms, paint 1 ms, the loop's gap before it 20 ms
+  log: [jihad-bs] long tick: 121 ms, cpu 4 ms, pump 96 ms, paint 24 ms, the loop's gap before it 1 ms
+  log: [jihad-bs] long tick: 108 ms, cpu 18 ms, pump 108 ms, paint 0 ms, the loop's gap before it 5 ms
+  log: [jihad-bs] long tick: 226 ms, cpu 1 ms, pump 0 ms, paint 226 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 166 ms, cpu 32 ms, pump 131 ms, paint 35 ms, the loop's gap before it 0 ms
+  log: [jihad-bs] long tick: 102 ms, cpu 46 ms, pump 5 ms, paint 97 ms, the loop's gap before it 35 ms
+CLOCK 9 s: line 21 show-log
+  log: [jihad-bs] plugin count: 181329295 19 19 29 0 0 7
+  log: [jihad-bs] plugin count: 181330299 41 27 42 0 0 8
+  log: [jihad-bs] plugin count: 181331315 63 40 60 0 0 8
+  log: [jihad-bs] plugin count: 181332359 88 63 84 0 0 8
+  log: [jihad-bs] plugin count: 181333417 112 83 106 0 0 8
+  log: [jihad-bs] plugin count: 181334427 137 108 132 0 0 8
+  log: [jihad-bs] plugin count: 181335457 161 131 156 0 0 8
+  log: [jihad-bs] plugin count: 181336468 173 142 168 0 0 8
+  log: [jihad-bs] plugin count: 181337499 199 168 195 0 0 9
+  log: [jihad-bs] plugin count: 181338501 222 189 218 0 0 9
+  log: [jihad-bs] plugin count: 181339535 246 211 241 0 0 9
+CLOCK 9 s: line 22 expect
+CHECK ok 22-plugin: plugin-container 2716: alive (state S, cpu ticks 352 to 425)
+CHECKS 3 FAILS 0

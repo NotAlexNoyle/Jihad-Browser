@@ -1,0 +1,21 @@
+CHECK FAIL 15-wait-line: no line blocker: compiled: EasyList within the bound
+  frame kept: /media/internal/jihad-finger/15-wait-line_.last.raw
+WAIT ok 16-line: [jihad-bs] js-console (no source):0:0 blocker: after the compile: installed and the cache written in 11 steps over 5460 ms; the steps of 60 ms and more: hosts.txt 256, tp.txt 422, paths.kv 250, excrules.kv 106, site.kv 250, install 222
+  log: [jihad-bs] js-console (no source):0:0 blocker: update: easyprivacy received, 1521775 characters, looked at in 16 ms
+  log: [jihad-bs] js-console (no source):0:0 blocker: update: easylist received, 2057111 characters, looked at in 18 ms
+  log: [jihad-bs] js-console (no source):0:0 blocker: update: the compile begun in 48 ms
+  log: [jihad-bs] js-console (no source):0:0 blocker: update: EasyList 202611240512, EasyPrivacy 202611240508 - hosts 87414, third-party 5376, typed 199, path 5712, exceptions 5+1084, generichide 158, selectors 13079 (less 0), site selec
+  log: [jihad-bs] js-console (no source):0:0 blocker: the compile: 8090 ms in 20 slices, the longest 264 ms, its finish 2094 ms
+  log: [jihad-bs] js-console (no source):0:0 blocker: hiding on (13079 generic selectors), the sheet registered in 128 ms
+  log: [jihad-bs] js-console (no source):0:0 blocker: excepted generic selectors, per document: 271; generic-hide sites 154 and 4 address prefixes
+  log: [jihad-bs] js-console (no source):0:0 blocker: an update beside a card: the full collection waits for the last card to leave
+  log: [jihad-bs] js-console (no source):0:0 blocker: after the compile: installed and the cache written in 11 steps over 5460 ms; the steps of 60 ms and more: hosts.txt 256, tp.txt 422, paths.kv 250, excrules.kv 106, site.kv 250, instal
+WAIT ok 18-launch: load done
+WAIT ok 19-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by ad.doubleclick.net
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by static.ads-twitter.com
+WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 blocker: blocked script by google-analytics.com$typed
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 blocker: blocked image by path facebook.com/tr?
+WAIT ok 23-rect sel:#own
+CHECK ok 24-text-has: sel:#own = [loaded http://192.168.1.245:8077/jihad-plain-ok.png — the page's own host (no host rule can refuse it) — expected: loaded or 404, never refused] holds [loaded]
+CHECKS 2 FAILS 1
+novacom: unexpected EOF from server

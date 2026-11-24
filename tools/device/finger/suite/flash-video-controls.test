@@ -4,11 +4,13 @@
 # report and the picture follows); the clip then plays to its end. The seek is ahead of what has played and far from the
 # clip's end: the checks after it take seconds, and a target near the end reads as a seek that ran to the end (2026-11-17:
 # that reading cost a wrong diagnosis; by hand the seek lands here as in the stock browser, at any moment of the clip).
+# The seek's time: the page stamps the press's own line and the stream's first report of a time at the target (vseekms,
+# 2 s or less; vseekt, that time: the target, the key frame by it, and what played until the report).
 id: flash-video-controls
 section: Flash
 item: A Flash video pauses (the picture still, the sound gone), resumes (the picture moving, the sound back) and seeks ahead (the time at the target, the picture following), then plays to its end
 shells: enyo mochi mojo
-page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/harrypotter-vp6.flv%26seek=40
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/harrypotter-vp6.flv%26seek=40
 kit: cavekit-flash.md R8
 wait text vmeta "codec=4" 30
 wait text video "video t=" 10
@@ -29,6 +31,8 @@ flash-tap m 400 300 showAll 330 260
 wait text vctl "vctl seek 40" 5
 wait differs m before 3
 wait text video "video t=4" 3
+expect number vseekms 0 2000
+expect number vseekt 37 46
 expect number vtime 38 58
 wait text vend "Play.Stop" 70
 expect number vendtime 84.3 87.3

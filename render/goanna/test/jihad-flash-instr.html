@@ -14,7 +14,7 @@
 <div id="holder"></div>
 <div id="report">
   <div id="ready">-</div><div id="down">-</div><div id="up">-</div><div id="move">-</div>
-  <div id="keydown">-</div><div id="keyup">-</div><div id="frames">-</div><div id="video">-</div><div id="vmeta">-</div><div id="vstatus">-</div><div id="vctl">-</div><div id="vend">-</div><div id="vtime">-</div><div id="vdropped">-</div><div id="vfps">-</div><div id="vmaxgap">0</div><div id="vgapat">-</div><div id="vendtime">-</div><div id="venddropped">-</div>
+  <div id="keydown">-</div><div id="keyup">-</div><div id="frames">-</div><div id="video">-</div><div id="vmeta">-</div><div id="vstatus">-</div><div id="vctl">-</div><div id="vend">-</div><div id="vseekms">-</div><div id="vseekt">-</div><div id="vreportgap">0</div><div id="vreportgapat">-</div><div id="vtime">-</div><div id="vdropped">-</div><div id="vfps">-</div><div id="vmaxgap">0</div><div id="vgapat">-</div><div id="vendtime">-</div><div id="venddropped">-</div>
   <div id="vars">-</div><div id="so">-</div><div id="echo">-</div><div id="echoback">-</div><div id="geturl">-</div><div id="fscommand">-</div><div id="data">-</div><div id="kid">-</div><div id="fs">-</div><div id="detect">-</div><div id="text">-</div><div id="clip">-</div><div id="file">-</div>
   <div id="n-down">0</div><div id="n-up">0</div><div id="n-move">0</div><div id="heldms">0</div><div id="keyheldms">-</div><div id="moverate">0</div>
   <div id="count">0</div><div id="all"></div>
@@ -60,8 +60,24 @@
         if (gap > Number(document.getElementById("vmaxgap").textContent)) { document.getElementById("vmaxgap").textContent = String(gap); document.getElementById("vgapat").textContent = window.vEmptyT; }
       }
       if (vm) { document.getElementById("vtime").textContent = vm[1]; document.getElementById("vdropped").textContent = vm[2]; document.getElementById("vfps").textContent = String(Math.round(Number(vm[3]) * 10) / 10); }
+      // a seek on the wall clock: from the line that says the press asked for it to the stream's first report of a
+      // time at the target (ms; the reports come about once a second), and that time. The stream's own Seek.Notify
+      // comes at once and still carries the time before the seek (2026-11-23: 0 and 134 ms, t=17 and 23 of a seek to
+      // 40), so it says nothing of when the time changed (cavekit-flash.md R8: at the target within 2 s).
+      var sk = kind == "vctl" && /^vctl seek ([\d.]+)/.exec(line);
+      if (sk) { window.vSeekAt = now; window.vSeekTo = Number(sk[1]); }
+      if (vm && window.vSeekAt && Number(vm[1]) >= window.vSeekTo - 3) {
+        document.getElementById("vseekms").textContent = String(now - window.vSeekAt); window.vSeekAt = 0;
+        document.getElementById("vseekt").textContent = vm[1];
+      }
+      // the wall clock between the stream's reports: the longest wait for one (ms) and the stream's time before it
+      // (2026-11-23, Mojo: a clip whose last report stood 7 s before its Play.Stop)
+      if (vm) {
+        if (window.vLastAt && now - window.vLastAt > Number(document.getElementById("vreportgap").textContent || 0)) { document.getElementById("vreportgap").textContent = String(now - window.vLastAt); document.getElementById("vreportgapat").textContent = window.vLastT; }
+        window.vLastAt = now; window.vLastT = vm[1];
+      }
       if (line.indexOf("vstatus NetStream.Play.Stop") == 0) { document.getElementById("vendtime").textContent = document.getElementById("vtime").textContent; document.getElementById("venddropped").textContent = document.getElementById("vdropped").textContent; }
-      if (line.indexOf("vstatus NetStream.Play.Stop") == 0) { document.getElementById("vend").textContent = "vend " + line.slice(8) + " after " + document.getElementById("video").textContent; }
+      if (line.indexOf("vstatus NetStream.Play.Stop") == 0) { document.getElementById("vend").textContent = "vend " + line.slice(8) + " after " + document.getElementById("video").textContent + " " + (window.vLastAt ? now - window.vLastAt : -1) + " ms before"; }
       // what a check of input reads: how many of each, how long a press lasted, how fast the moves of one came
       var c = document.getElementById("n-" + kind);
       if (c) { c.textContent = String(Number(c.textContent) + 1); }

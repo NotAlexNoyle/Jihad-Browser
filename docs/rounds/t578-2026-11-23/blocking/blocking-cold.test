@@ -1,0 +1,24 @@
+# T-578, the compile with no cache (the cache's meta.json taken away before the run): the lists compiled in slices at the
+# first card, then blocking-rules.test's checks.
+# The content blocker's rules at work on the test page (cavekit-content-blocking.md R1): a listed host, a typed rule, a
+# path rule and a rule for third parties each refuse their request, by the daemon's own line for each (the page alone
+# cannot tell a refusal from a host that did not answer); the page's own host loads. The page is loaded again by the
+# script: the lists load with the shell's first card, and its first page may have begun before they were in place.
+id: blocking-cold
+section: Privacy
+item: The content blocker refuses a listed host, a typed rule's script and a path rule's request, and loads the page's own image
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-card-events.html
+kit: cavekit-content-blocking.md R1
+needs: internet
+prefs: jihad.blocking.log=true
+wait line 'blocker: compiled: EasyList' 120
+wait line 'blocker: after the compile' 60
+show-log 'blocker: '
+launch http://192.168.1.245:8077/jihad-blocking.html?v=2 40
+wait line 'blocked image by ad.doubleclick.net' 30
+wait line 'blocked script by static.ads-twitter.com' 10
+wait line 'blocked script by google-analytics.com.typed' 10
+wait line 'blocked image by path facebook.com/tr' 10
+wait rect 'sel:#own' 30
+expect text-has 'sel:#own' loaded

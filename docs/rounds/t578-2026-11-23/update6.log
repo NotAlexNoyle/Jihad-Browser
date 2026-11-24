@@ -1,0 +1,53 @@
+bundle rc 0
+push rc 0
+meta.json away: yes
+report: docs/rounds/t578-2026-11-23/blocking/cold3/finger-report.md — 1 runs, 1 failed
+report: docs/rounds/t578-2026-11-23/blocking/cached4/finger-report.md — 3 runs, 0 failed
+cold3/finger-mojo-blocking-cold.txt:CHECK FAIL 15-wait-line: no line blocker: compiled: EasyList within the bound
+cold3/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: update: easyprivacy received, 1521775 characters, looked at in 16 ms
+cold3/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: update: easylist received, 2057111 characters, looked at in 18 ms
+cold3/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: update: the compile begun in 48 ms
+cold3/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: update: EasyList 202611240512, EasyPrivacy 202611240508 - hosts 87414, third-party 5376, typed 199, path 5712, exceptions 5+1084, generichide 158, selectors 13079 (less 0), site selec
+cold3/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: the compile: 8090 ms in 20 slices, the longest 264 ms, its finish 2094 ms
+cold3/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: an update beside a card: the full collection waits for the last card to leave
+cold3/finger-mojo-blocking-cold.txt:  log: [jihad-bs] blocker: after the compile: installed and the cache written in 11 steps over 5460 ms; the steps of 60 ms and more: hosts.txt 256, tp.txt 422, paths.kv 250, excrules.kv 106, site.kv 250, instal
+cold3/finger-mojo-blocking-cold.txt:WAIT ok 18-launch: load done
+cold3/finger-mojo-blocking-cold.txt:WAIT ok 23-rect sel:#own
+cold3/finger-mojo-blocking-cold.txt:CHECK ok 24-text-has: sel:#own = [loaded http://192.168.1.245:8077/jihad-plain-ok.png — the page's own host (no host rule can refuse it) — expected: loaded or 404, never refused] holds [loaded]
+cold3/finger-mojo-blocking-cold.txt:CHECKS 2 FAILS 1
+cached4/finger-enyo-blocking-rules.txt:WAIT ok 18-rect sel:#own
+cached4/finger-enyo-blocking-rules.txt:CHECK ok 19-text-has: sel:#own = [loaded http://192.168.1.245:8077/jihad-plain-ok.png — the page's own host (no host rule can refuse it) — expected: loaded or 404, never refused] holds [loaded]
+cached4/finger-enyo-blocking-rules.txt:CHECKS 1 FAILS 0
+cached4/finger-mochi-blocking-rules.txt:WAIT ok 18-rect sel:#own
+cached4/finger-mochi-blocking-rules.txt:CHECK ok 19-text-has: sel:#own = [loaded http://192.168.1.245:8077/jihad-plain-ok.png — the page's own host (no host rule can refuse it) — expected: loaded or 404, never refused] holds [loaded]
+cached4/finger-mochi-blocking-rules.txt:CHECKS 1 FAILS 0
+cached4/finger-mojo-blocking-rules.txt:WAIT ok 18-rect sel:#own
+cached4/finger-mojo-blocking-rules.txt:CHECK ok 19-text-has: sel:#own = [loaded http://192.168.1.245:8077/jihad-plain-ok.png — the page's own host (no host rule can refuse it) — expected: loaded or 404, never refused] holds [loaded]
+cached4/finger-mojo-blocking-rules.txt:CHECKS 1 FAILS 0
+report: docs/rounds/t578-2026-11-23/update/mojo-13/finger-report.md — 1 runs, 0 failed
+CHECK ok 17-number: vreportgap = 1282 (wanted 0..100000)
+CHECK ok 18-number: vreportgapat = 119.797 (wanted 0..200)
+blocker: update: easylist received, 2057111 characters, looked at in 46 ms
+blocker: update: easyprivacy received, 1521775 characters, looked at in 12 ms
+blocker: update: the compile begun in 72 ms
+blocker: the compile: 20394 ms in 349 slices, the longest 74 ms, its finish 8470 ms
+blocker: an update beside a card: the full collection waits for the last card to leave
+blocker: after the compile: installed and the cache written in 11 steps over 17504 ms; the steps of 60 ms and more: exc.txt 60, install 210
+  log: [jihad-bs] stall 2: an event ran 459 ms, 5 samples: libc.so.6 40%, libpthread.so.0 20%, JIT code 40%
+blocker: after the compile: installed and the cache written in 11 steps over 17504 ms; the steps of 60 ms and more: exc.txt 60, install 210
+  log: [jihad-bs] stall 3: an event ran 970 ms, 1 samples: libxul.so 100%, 
+111:41 144:45 129:41 101:60 117:52 139:70 138:25 158:24 125:42 200:41 112:27 226:48 127:68 130:104 178:45 108:41 242:43 142:36 110:43 100:18 146:25 118:43 232:42 148:48 152:26 139:42 117:78 224:36 466:218 199:56 203:45 112:27 168:44 118:49 136:47 317:10 216:146 138:40 982:38 121:41 
+report: docs/rounds/t578-2026-11-23/update/mojo-14/finger-report.md — 1 runs, 0 failed
+CHECK ok 17-number: vreportgap = 1182 (wanted 0..100000)
+CHECK ok 18-number: vreportgapat = 82.468 (wanted 0..200)
+blocker: update: easylist received, 2057295 characters, looked at in 36 ms
+blocker: update: easyprivacy received, 1521775 characters, looked at in 14 ms
+blocker: update: the compile begun in 66 ms
+blocker: the compile: 18918 ms in 343 slices, the longest 110 ms, its finish 6376 ms
+blocker: an update beside a card: the full collection waits for the last card to leave
+blocker: after the compile: installed and the cache written in 11 steps over 13442 ms; the steps of 60 ms and more: tp.txt 64, install 260
+  log: [jihad-bs] stall 2: an event ran 501 ms, 8 samples: libxul.so 37%, libpthread.so.0 25%, libc.so.6 25%, libmemcpy.so 12%, 
+blocker: after the compile: installed and the cache written in 11 steps over 13442 ms; the steps of 60 ms and more: tp.txt 64, install 260
+139:25 149:45 103:42 110:41 128:24 250:41 105:61 109:25 118:29 110:19 117:46 155:74 167:40 113:46 109:44 109:43 143:27 132:21 175:43 103:57 165:17 100:4 209:49 103:32 107:83 114:39 103:25 137:1 509:234 229:51 335:11 146:41 107:4 173:42 140:38 285:148 162:24 127:42 132:26 196:42 
+usb-alert: none
+exit 0

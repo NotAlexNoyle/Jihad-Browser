@@ -1,0 +1,18 @@
+WAIT ok 10-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]
+WAIT ok 11-text video = [video t=2.873 dropped=4 fps=25.93192868719611]
+WAIT ok 12-content m
+CHECK ok 13-audio: the movie's audio: open running audible
+  the audio watched every second from here
+CHECK ok 15-flash-rate: content 40,114-440,412: 10.0 s, flips 230 (23.0/s), changes 230 (23.0/s), reads 232, distinct 231, spacing median 40 p90 61 max 282 ms (wanted 7.1..40/s)
+CHECK ok 16-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 5612901e rows 298 uniform 0 light none blue 202-288
+  sample before of m: hash b61c1b77
+  flash tap on stage 330,260 (showAll) at 370 373
+WAIT ok 19-text vctl = [vctl seek 40 t=23.849]
+WAIT ok 20-differs m
+WAIT ok 21-text video = [video t=43.311 dropped=4 fps=24.429967426710096]
+CHECK ok 22-number: vtime = 43.311 (wanted 38..58)
+WAIT ok 23-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.674 dropped=68 fps=24.20574886535552]
+CHECK ok 24-audio-watched: the audio watched: 58 readings over 62 s, all running, the stream the plugin's
+CHECK ok 25-number: vendtime = 86.674 (wanted 84.3..87.3)
+CHECK ok 26-plugin: plugin-container 22385: alive (state S, cpu ticks 2527 to 2538)
+CHECKS 7 FAILS 0

@@ -1,0 +1,50 @@
+# Two cards with movies at once in one shell (cavekit-flash.md R10, T-580): a second card of the shell beside the first,
+# each on the instrumented movie playing a clip. One plugin-container serves both. The card in front draws and takes a
+# tap; the cards are changed as a person does (another app closed, the card tapped in the card view: the first card
+# stands behind the second there, its left edge showing). `inject target first` turns the verbs to the first card's
+# page, `inject target last` back to the second's. The clip is 120 s long: the script is done before the first card's
+# ends.
+# The second card's rate is held to 2 a second only: with the first card's movie playing on behind it (a frozen card
+# paints nothing, its movie is not stopped) the player draws the second card's movie 4 to 6 times a second, the first
+# card's 15 to 18 (docs/rounds/t580-2026-11-24/, section "Two cards"): an open rate item, not this script's.
+id: flash-two-cards
+section: Flash
+item: Two cards with movies in one shell: one plugin-container plays both, and each card in front draws and takes a tap
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+kit: cavekit-flash.md R10
+wait rect 'sel:embed' 30
+expect flash-rate m 3 5 100
+card-second http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+wait rect 'sel:embed' 30
+expect plugins 1
+expect flash-rate m 3 2 100
+flash-tap m 400 300 showAll 100 100
+wait text down "down " 2
+shoot second
+card-away com.palm.app.notes
+wait line 'cpu boost release (every card' 8
+card-view
+shoot-screen cardview
+card-pick 186 450
+inject target first
+wait rect 'sel:embed' 10
+wait changed m 5
+expect flash-rate m 3 5 100
+flash-tap m 400 300 showAll 100 100
+wait text down "down " 2
+expect audio running 5
+expect plugins 1
+shoot first
+card-away com.palm.app.notes
+wait line 'cpu boost release (every card' 8
+card-view
+card-pick 384 512
+inject target last
+wait rect 'sel:embed' 10
+wait changed m 5
+expect flash-rate m 3 2 100
+flash-tap m 400 300 showAll 200 150
+wait text down "down " 2
+expect plugins 1
+expect plugin 3 alive

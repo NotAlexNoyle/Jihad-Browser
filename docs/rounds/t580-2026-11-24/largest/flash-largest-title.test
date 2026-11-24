@@ -1,0 +1,58 @@
+# The largest titles of the corpus that the device's Flash 10.3 runs (cavekit-flash.md R10, T-580), each played for a
+# minute and a half with no other card open: Effing Meteors (the largest file, 13 MB) and Bloons TD 5 (the heaviest in
+# memory, the player at some 117 MB). The player and the daemon stay, the kernel kills nothing for memory, and
+# 150 MB of the device's memory is still left (free, cached and free swap) after each. Learn to Fly 3 (22 MB, SWF 28)
+# is larger than both and is a limit: a movie of Flash 21, whose area stays empty in the stock browser too.
+# The taps are the games round's (tools/host/flash-games.json: the start steps, then its points), on the stage's pixels.
+# Effing Meteors' minute ends in a game, at its still title after a game over or on its primer's still page, as the
+# taps fell: what is asked at its end is the player alive (its CPU time moving) and the memory, not a picture.
+id: flash-largest-title
+section: Flash
+item: The largest titles the device's Flash runs (Effing Meteors, Bloons TD 5), played with no other card open: the player and the daemon stay and the device's memory is not exhausted
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/effing-meteors
+kit: cavekit-flash.md R10
+wait rect 'sel:embed' 60
+expect plugin 3 alive
+rss-mark
+pause 6
+stage-tap 'sel:embed' 400 600 80 384
+wait changed 'sel:embed' 10
+pause 6
+stage-tap 'sel:embed' 400 600 200 300
+wait quiet 'no such line xyzzy' 20
+stage-tap 'sel:embed' 400 600 120 180
+wait quiet 'no such line xyzzy' 20
+stage-tap 'sel:embed' 400 600 280 420
+wait quiet 'no such line xyzzy' 20
+expect plugin 3 alive
+expect plugins 1
+expect memory-left 153600
+shoot meteors
+launch http://192.168.1.245:8097/title/bloons-td-5 60
+wait rect 'sel:embed' 60
+expect plugin 3 alive
+pause 8
+stage-tap 'sel:embed' 800 620 648 465
+wait quiet 'no such line xyzzy' 6
+stage-tap 'sel:embed' 800 620 400 310
+wait quiet 'no such line xyzzy' 5
+stage-tap 'sel:embed' 800 620 272 285
+wait quiet 'no such line xyzzy' 6
+stage-tap 'sel:embed' 800 620 400 285
+wait quiet 'no such line xyzzy' 8
+stage-tap 'sel:embed' 800 620 760 508
+wait quiet 'no such line xyzzy' 6
+stage-tap 'sel:embed' 800 620 760 508
+wait quiet 'no such line xyzzy' 20
+stage-tap 'sel:embed' 800 620 400 310
+wait quiet 'no such line xyzzy' 20
+stage-tap 'sel:embed' 800 620 240 248
+wait quiet 'no such line xyzzy' 20
+stage-tap 'sel:embed' 800 620 560 372
+wait changed 'sel:embed' 10
+expect plugin 3 alive
+expect plugins 1
+expect memory-left 153600
+shoot bloons
+expect rss-within 102400

@@ -1449,7 +1449,11 @@ void BrowserPageGoanna::freeze() {
   // so holding an attach keeps them alive and can exhaust the device's scarce shared
   // memory while backgrounded. thaw() re-validates and maybePaint() re-attaches on demand.
   FrameLockGuard frameLock;   // T-515
-  if (!mFrozen) { gJihadPagesFrozen++; mFrozen = true; jihadBoostFollowCards(); }
+  if (!mFrozen) {
+    gJihadPagesFrozen++; mFrozen = true; jihadBoostFollowCards();
+    // one line a change: which of two cards of a shell is frozen is otherwise invisible (T-580, two cards with movies)
+    fprintf(stderr, "[jihad-bs] card frozen: %d of %d pages frozen\n", (int)gJihadPagesFrozen, (int)gJihadPagesLive);
+  }
   if (mLane.on) pluginLaneClose("frozen");   // T-576
   mLane.drain = false;
   zoomBackDrop();   // T-527: its memory too
@@ -1486,7 +1490,10 @@ void BrowserPageGoanna::thaw(int key1, int key2, int size) {
   mLatestSlot = -1; mGrowOwed = false; mSweepLeft = 0; mSweepRow = 0; gpuSlotsReset();
   if (mPage) mPage->ResetGpuDisplayPort();   // T-502 round 110: per document, from its first scroll
   mDamageValid = false; mDamageForceFull = true;
-  if (mFrozen) { gJihadPagesFrozen--; mFrozen = false; jihadBoostFollowCards(); }
+  if (mFrozen) {
+    gJihadPagesFrozen--; mFrozen = false; jihadBoostFollowCards();
+    fprintf(stderr, "[jihad-bs] card thawed: %d of %d pages frozen\n", (int)gJihadPagesFrozen, (int)gJihadPagesLive);
+  }
   if (mPage) mPage->SetActive(true);
   mNeedsPaint = true;
 }
@@ -3825,8 +3832,18 @@ void BrowserPageGoanna::OnDialog(DialogKind kind, const char* text, DialogReply*
     default:                  mSink.msgDialogUserPassword(path.c_str(), text ? text : ""); break;
   }
 
-  awaitDialogReply(path, kindName, &reply->accept, &reply->promptValue, nullptr,
-                   kind == DialogKind::Auth ? &reply->password : nullptr);
+  const bool answered = awaitDialogReply(path, kindName, &reply->accept, &reply->promptValue, nullptr,
+                                         kind == DialogKind::Auth ? &reply->password : nullptr);
+  // T-580: the player's own question about a script that runs away, asked through the page's confirm in these
+  // exact words, with nobody to answer it (the card closed under it, or its minute passed). The default, Cancel,
+  // lets the script run on: the player asks again at once and for ever, the instance's destroy never gets through,
+  // the main thread stands in that call, and no card of this shell gets a plugin until the hang watchdog ends the
+  // daemon (device 2026-11-24: 74 s; docs/rounds/t580-2026-11-24/dialog-look). Nobody to ask means the script is
+  // ended. Matched by the player's words alone, so a page's own confirm keeps Cancel as what no answer means.
+  if (!answered && kind == DialogKind::Confirm && text && strcmp(text, "Kill this Action Script?") == 0) {
+    fprintf(stderr, "[jihad-bs] dialog confirm: the player's runaway script has nobody to ask: it is ended\n");
+    reply->accept = true;
+  }
 }
 
 bool BrowserPageGoanna::popupsOpen() const {

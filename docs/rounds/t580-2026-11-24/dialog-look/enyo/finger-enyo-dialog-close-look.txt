@@ -1,0 +1,15 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-rect m
+CLOCK 0 s: line 10 wait
+WAIT ok 10-still m
+CLOCK 5 s: line 11 stage-tap
+  tap on stage 320,240 at 320 322
+CLOCK 7 s: line 12 expect
+CHECK ok 12-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-1.fifo
+CLOCK 27 s: line 13 card-close
+  the card closed (1 process(es))
+CLOCK 28 s: line 14 card-open
+  card-open: no load done for http://192.168.1.245:8077/jihad-flash-tone.html in 40 s
+CHECK FAIL 14-card-open: no load done in a new card for http://192.168.1.245:8077/jihad-flash-tone.html
+  frame kept: /media/internal/jihad-finger/14-card-open_.last.raw
+CLOCK 87 s: line 15 wait

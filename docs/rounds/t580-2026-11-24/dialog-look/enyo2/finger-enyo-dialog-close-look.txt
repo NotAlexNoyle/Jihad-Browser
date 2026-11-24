@@ -1,0 +1,22 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-rect m
+CLOCK 1 s: line 10 wait
+WAIT ok 10-still m
+CLOCK 6 s: line 11 stage-tap
+  tap on stage 320,240 at 320 322
+CLOCK 8 s: line 12 expect
+CHECK ok 12-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-1.fifo
+CLOCK 28 s: line 13 card-close
+  the card closed (1 process(es))
+CLOCK 29 s: line 14 card-open
+  card-open: a new card (process 1553 )
+WAIT ok 14-card-open: load done
+CLOCK 35 s: line 15 wait
+WAIT ok 15-rect sel:embed
+CLOCK 36 s: line 16 wait
+WAIT ok 16-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 37 s: line 17 expect
+CHECK ok 17-plugin: plugin-container 5409: alive (state R, cpu ticks 2914 to 2960)
+CLOCK 40 s: line 18 expect
+CHECK ok 18-plugins: plugin-containers: 5409:S (at most 1)
+CHECKS 3 FAILS 0

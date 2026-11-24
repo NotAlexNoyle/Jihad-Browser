@@ -1,0 +1,83 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect sel:embed
+CLOCK 2 s: line 11 expect
+CHECK ok 11-plugin: plugin-container 2011: alive (state S, cpu ticks 143 to 190)
+CLOCK 5 s: line 12 expect
+CHECK ok 12-audio: the movie's audio: open running audible
+CLOCK 5 s: line 13 rss-mark
+  the daemon's resident memory marked: 137160 kB (process 1712)
+CLOCK 5 s: line 14 shoot
+  frame kept: /media/internal/jihad-finger/alive_.last.raw
+CLOCK 6 s: line 15 plugin-signal
+  plugin-container sent KILL
+CLOCK 6 s: line 16 expect
+CHECK ok 16-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 6 s: line 17 shoot
+  frame kept: /media/internal/jihad-finger/killed1_.last.raw
+CLOCK 6 s: line 18 probe
+  probe k1: nomatch SyntaxError: ':-moz-handler-crashed' is not a valid selector embed 400x300 plugins flash
+CLOCK 7 s: line 19 chrome
+  chrome reload tapped at 582 52
+CLOCK 8 s: line 20 wait
+WAIT ok 20-rect sel:embed
+CLOCK 11 s: line 21 expect
+CHECK ok 21-plugin: plugin-container 2394: alive (state S, cpu ticks 78 to 128)
+CLOCK 14 s: line 22 expect
+CHECK ok 22-audio: the movie's audio: open running audible
+CLOCK 15 s: line 23 shoot
+  frame kept: /media/internal/jihad-finger/back1_.last.raw
+CLOCK 15 s: line 24 plugin-signal
+  plugin-container sent KILL
+CLOCK 15 s: line 25 expect
+CHECK ok 25-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 15 s: line 26 shoot
+  frame kept: /media/internal/jihad-finger/killed2_.last.raw
+CLOCK 15 s: line 27 chrome
+  chrome reload tapped at 582 52
+CLOCK 16 s: line 28 wait
+WAIT ok 28-rect sel:embed
+CLOCK 18 s: line 29 expect
+CHECK FAIL 29-plugin: plugin-container none: gone, wanted alive (state ?, cpu ticks ? to ?)
+  frame kept: /media/internal/jihad-finger/29-plugin_.last.raw
+CLOCK 18 s: line 30 expect
+CHECK ok 30-audio: the movie's audio: open running audible
+CLOCK 20 s: line 31 plugin-signal
+  plugin-container sent KILL
+CLOCK 20 s: line 32 expect
+CHECK ok 32-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 20 s: line 33 shoot
+  frame kept: /media/internal/jihad-finger/killed3_.last.raw
+CLOCK 20 s: line 34 chrome
+  chrome reload tapped at 582 52
+CLOCK 21 s: line 35 wait
+WAIT ok 35-rect sel:embed
+CLOCK 24 s: line 36 expect
+CHECK ok 36-plugin: plugin-container 2745: alive (state S, cpu ticks 96 to 145)
+CLOCK 28 s: line 37 expect
+CHECK ok 37-audio: the movie's audio: open running audible
+CLOCK 28 s: line 38 shoot
+  frame kept: /media/internal/jihad-finger/back3_.last.raw
+CLOCK 28 s: line 39 expect
+CHECK ok 39-plugins: plugin-containers: 2745:S (at most 1)
+CLOCK 28 s: line 40 expect
+CHECK FAIL 40-rss-within: the daemon's resident memory 158552 kB, 21392 kB over the mark (at most 20480)
+  frame kept: /media/internal/jihad-finger/40-rss-within_.last.raw
+CLOCK 29 s: line 41 show-log
+  log: [jihad-npapi] child binary path=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/plugin-container (dirService=1)
+  log: [jihad-npapi-child]   argv[0]=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/plugin-container
+  log: [jihad-npapi-child]   argv[5]=plugin
+  log: [jihad-npapi-child] InitForChrome plugin=/media/cryptofs/apps/usr/lib/BrowserServerPlugins/libflashplayer.so parentPid=1712
+  log: [jihad-npapi-child]   argv[0]=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/plugin-container
+  log: [jihad-npapi-child]   argv[1]=-jihad-plugin-scan
+  log: [jihad-npapi] plugin scan: /media/cryptofs/apps/usr/lib/BrowserServerPlugins/libflashplayer.so: "Shockwave Flash" , read out of process in 699 ms
+  log: [jihad-npapi-child] DoNP_Initialize plugin returned 0
+  log: [jihad-npapi] GetPlugin rv=0x0 plugin=1
+  log: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+  log: [jihad-bs] plugin lane: not open: the card is moving (damage 0,0 768x942 valid 0)
+  log: [jihad-bs] flash audio: the plugin's stream 91 raised to 100 % as it opened
+  log: [jihad-bs] plugin lane: not open: a whole frame is owed (damage 0,51 400x300 valid 1)
+  log: [jihad-bs] plugin lane: not open: zoomed (damage 0,0 768x942 valid 1)
+  log: [jihad-npapi-child]   show req: setwin=5 hostinval=1 plugininval=53 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+  log: [jihad-npapi-child]   show req: setwin=0 hostinval=1 plugininval=58 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+CHECKS 13 FAILS 2
+novacom: unexpected EOF from server

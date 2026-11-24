@@ -244,6 +244,7 @@ private:
 #ifndef JIHAD_NO_INJECT
   std::string                      mInjectPath;           // "" = channel disabled (default)
   bool                             mInjectFocus = false;  // "target focus": the focused card, not the newest
+  bool                             mInjectFirst = false;  // "target first": the oldest connection (the first of two cards)
   void                           (*mWakeHook)() = nullptr;  // main()'s "leave the idle tick now"
   // T-513 (review): the inject pan's and zoom's threads, stopped and joined at shutdown (the finished
   // ones when the next starts)

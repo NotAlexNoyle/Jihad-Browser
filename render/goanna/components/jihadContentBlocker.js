@@ -144,6 +144,61 @@ const NEVER_TYPES = {6: true, 42: true};    // the document itself; a download t
 var gDaemonPace = "work", gFirstCompile = false;
 function sliceBudget() { return gDaemonPace === "quiet" ? SLICE_QUIET_MS : (gFirstCompile && gDaemonPace !== "plugin") ? SLICE_FIRST_MS : SLICE_MS; }
 function log(s) { try { Services.console.logStringMessage("blocker: " + s); } catch (e) {} }
+
+// The Flash guard (cavekit-flash.md R10: "a crash loop stops itself within its bound"). It lives here because this is
+// the policy the engine already asks before it gives an element to a plugin (shouldProcess below); it has nothing to
+// do with the lists and works with blocking off. The engine starts a new player for every element that asks, so a
+// page that puts its movie back each time the player dies starts player after player. Three stops of the player
+// inside a minute hold Flash for a minute from the third: an element that asks in that minute is refused by type,
+// which the engine shows as :-moz-user-disabled, and flashOff.xml's third box says why. After the minute a reload
+// (or the page's next try) starts the player as before.
+const FLASH_STOPS = 3, FLASH_WINDOW_MS = 60000, FLASH_HOLD_MS = 60000;
+var gFlashStops = [], gFlashHeldUntil = 0;
+function flashStopped() {
+  let now = Date.now();
+  gFlashEverStopped = true;
+  gFlashStops.push(now);
+  while (gFlashStops.length > FLASH_STOPS) gFlashStops.shift();
+  if (gFlashStops.length === FLASH_STOPS && now - gFlashStops[0] <= FLASH_WINDOW_MS) {
+    gFlashHeldUntil = now + FLASH_HOLD_MS;
+    gFlashStops = [];
+    try { dump("[jihad-flash] the player stopped " + FLASH_STOPS + " times in " + Math.round(FLASH_WINDOW_MS / 1000) + " s: no player is started for " + Math.round(FLASH_HOLD_MS / 1000) + " s\n"); } catch (e) {}
+  } else {
+    try { dump("[jihad-flash] the player stopped (" + gFlashStops.length + " of the " + FLASH_STOPS + " that hold it)\n"); } catch (e) {}
+  }
+}
+// A tap on the box that stands in a stopped player's place starts that one movie again, the page not reloaded (the
+// owner, 2026-11-24: "can the flash pane alone be reloaded with a tap"). One player serves every movie of a shell, so
+// every movie shows the box when it stops; each starts again at its own tap (the first of them starts the new
+// player), or all of them at a reload of the page. The listener is on every document's window from its start, in
+// the system group (after the page's own listeners, and whatever they did); until a player has stopped once it
+// returns at its first line. The element is seen through chrome's own view of it: nothing here asks the player.
+var gFlashEverStopped = false;
+function flashBoxTap(ev) {
+  if (!gFlashEverStopped || ev.button !== 0) return;
+  try {
+    let el = ev.target;
+    if (!(el instanceof Ci.nsIObjectLoadingContent)) return;
+    let why = el.pluginFallbackType;
+    // the stopped box, or the held one (the guard's refusal by type; nothing else here refuses that way)
+    if (why !== Ci.nsIObjectLoadingContent.PLUGIN_CRASHED && why !== Ci.nsIObjectLoadingContent.PLUGIN_USER_DISABLED) return;
+    if (gFlashHeldUntil && Date.now() < gFlashHeldUntil) {
+      if (why === Ci.nsIObjectLoadingContent.PLUGIN_USER_DISABLED) return;   // held, and its box says so already
+      dump("[jihad-flash] a tap on a stopped movie's box while Flash is held: the box says so\n");
+    } else {
+      dump("[jihad-flash] a tap on a stopped movie's box: that movie is started again\n");
+    }
+    el.reload(true);
+  } catch (e) { try { dump("[jihad-flash] the tap's restart failed: " + e + "\n"); } catch (x) {} }
+}
+function flashWatchTaps(doc) {
+  try { let w = doc && doc.defaultView; if (w) Services.els.addSystemEventListener(w, "click", flashBoxTap, false); } catch (e) {}
+}
+function flashHeld(mime) {
+  if (!gFlashHeldUntil) return false;
+  if (Date.now() >= gFlashHeldUntil) { gFlashHeldUntil = 0; try { dump("[jihad-flash] the hold is over\n"); } catch (e) {} return false; }
+  return mime === "application/x-shockwave-flash" || mime === "application/futuresplash";
+}
 function boolPref(name, dflt) { try { return Services.prefs.getBoolPref(name); } catch (e) { return dflt; } }
 function intPref(name, dflt)  { try { return Services.prefs.getIntPref(name); } catch (e) { return dflt; } }
 function setIntPref(name, v)  { try { Services.prefs.setIntPref(name, v); Services.prefs.savePrefFile(null); } catch (e) {} }
@@ -678,6 +733,7 @@ function JihadContentBlocker() {
   try { Services.obs.addObserver(this, "jihad-client-disconnected", false); } catch (e) {}
   try { Services.obs.addObserver(this, "jihad-memory-shed", false); } catch (e) {}
   try { Services.obs.addObserver(this, "jihad-daemon-pace", false); } catch (e) {}
+  try { Services.obs.addObserver(this, "plugin-crashed", false); } catch (e) {}
   this._clients = 0; this._unloadTimer = null; this._loading = false;
   // The browser's identity lives in its own component (jihadUserAgent.js); started here as well
   // as by the daemon, so the two come up together whichever is created first.
@@ -707,6 +763,7 @@ JihadContentBlocker.prototype = {
     // page's replacement has committed.
     // Twice: at 2 s the replacement had not always committed and the page was still held (2026-11-07: 666 MB, then 85).
     if (topic === "jihad-daemon-pace") { gDaemonPace = data; return; }
+    if (topic === "plugin-crashed") { flashStopped(); return; }
     if (topic === "jihad-memory-shed") { setTimeout(() => this._collect("after a memory shed"), 2000); setTimeout(() => this._collect("after a memory shed, again"), 6000); return; }
     if (topic === "jihad-client-disconnected") {
       this._clients = parseInt(data, 10); if (isNaN(this._clients)) this._clients = Math.max(0, this._clients - 1);
@@ -722,7 +779,7 @@ JihadContentBlocker.prototype = {
       return;
     }
     if (topic === "document-element-inserted") {
-      this._lastDocAt = Date.now(); this._siteSheetFor(subject);
+      this._lastDocAt = Date.now(); this._siteSheetFor(subject); flashWatchTaps(subject);
       return;
     }
     if (topic === "http-on-modify-request") { this._onRequest(subject); return; }
@@ -744,7 +801,10 @@ JihadContentBlocker.prototype = {
     if (this._trace) { let u = ""; try { u = location.spec; } catch (e) {} log("trace " + (no ? "refused " : "taken ") + (TYPE_NAMES[type] || type) + " " + u.slice(0, u.indexOf("/videoplayback") > 0 ? 600 : 160)); }   // a video's itag and mime come late in its address
     return no ? Ci.nsIContentPolicy.REJECT_REQUEST : Ci.nsIContentPolicy.ACCEPT;
   },
-  shouldProcess: function () { return Ci.nsIContentPolicy.ACCEPT; },
+  // asked once for each element about to be handed to a plugin (and for documents): the Flash guard's refusal
+  shouldProcess: function (type, location, origin, context, mime) {
+    return flashHeld(mime) ? Ci.nsIContentPolicy.REJECT_TYPE : Ci.nsIContentPolicy.ACCEPT;
+  },
 
   // A redirected channel: the policy saw the first address only (inspector F-18).
   _onRequest: function (subject) {

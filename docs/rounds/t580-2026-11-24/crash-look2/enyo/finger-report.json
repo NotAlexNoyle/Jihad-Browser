@@ -1,0 +1,40 @@
+{
+ "date": "2026-11-24T05:36:03",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "look-crash2",
+   "kit": "cavekit-flash.md R10",
+   "item": "a look at a card 5 s and 12 s after its plugin-container is killed",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 11-rect sel:embed",
+    "CHECK ok 12-plugin: plugin-container 6878: alive (state S, cpu ticks 130 to 173)",
+    "CHECK ok 13-audio: the movie's audio: open running audible",
+    "CHECK ok 16-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)",
+    "CHECK ok 17-quiet: no line FATAL SIGNAL for 5 s",
+    "CHECK ok 20-quiet: no line FATAL SIGNAL for 7 s",
+    "CHECK FAIL 22-audio: the movie's audio: closed, wanted running",
+    "WAIT ok 25-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1",
+    "WAIT ok 26-rect sel:embed",
+    "CHECK ok 27-plugin: plugin-container 7580: alive (state S, cpu ticks 99 to 177)"
+   ],
+   "kept": [
+    "kept/enyo-look-crash2-after5_.jpg",
+    "kept/enyo-look-crash2-after12_.jpg",
+    "kept/enyo-look-crash2-22-audio_.jpg",
+    "kept/enyo-look-crash2-back_.jpg"
+   ],
+   "seconds": 88,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-tone.html: connected at +3 s, load done at +9 s, 18 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (08591/227959376) jihad (start) running, process 9495; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (08591/323497005) jihad (start) running, process 9495\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (08597/498124410) jihad-mochi (start) running, process 17752\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (08603/315049003) jihad-mojo (start) running, process 2355\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used",
+ "seconds": 108
+}

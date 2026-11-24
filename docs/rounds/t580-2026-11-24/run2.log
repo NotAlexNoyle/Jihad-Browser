@@ -1,0 +1,66 @@
+report: docs/rounds/t580-2026-11-24/crash-look/enyo/finger-report.md — 1 runs, 1 failed
+CHECK ok 11-plugin: plugin-container 2011: alive (state S, cpu ticks 143 to 190)
+CHECK ok 12-audio: the movie's audio: open running audible
+CLOCK 5 s: line 13 rss-mark
+  plugin-container sent KILL
+CHECK ok 16-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 6 s: line 18 probe
+  probe k1: nomatch SyntaxError: ':-moz-handler-crashed' is not a valid selector embed 400x300 plugins flash
+CHECK ok 21-plugin: plugin-container 2394: alive (state S, cpu ticks 78 to 128)
+CHECK ok 22-audio: the movie's audio: open running audible
+  plugin-container sent KILL
+CHECK ok 25-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CHECK FAIL 29-plugin: plugin-container none: gone, wanted alive (state ?, cpu ticks ? to ?)
+CHECK ok 30-audio: the movie's audio: open running audible
+  plugin-container sent KILL
+CHECK ok 32-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CHECK ok 36-plugin: plugin-container 2745: alive (state S, cpu ticks 96 to 145)
+CHECK ok 37-audio: the movie's audio: open running audible
+CHECK ok 39-plugins: plugin-containers: 2745:S (at most 1)
+CHECK FAIL 40-rss-within: the daemon's resident memory 158552 kB, 21392 kB over the mark (at most 20480)
+  frame kept: /media/internal/jihad-finger/40-rss-within_.last.raw
+CHECKS 13 FAILS 2
+report: docs/rounds/t580-2026-11-24/cycles/finger-report.md — 9 runs, 4 failed
+enyo-game.txt:CLOCK 24 s: line 24 rss-mark
+enyo-game.txt:  the daemon's resident memory marked: 110636 kB (process 7708)
+enyo-game.txt:CHECK FAIL 145-launch: no load done for about:blank
+enyo-game.txt:CHECK ok 215-rss-within: the daemon's resident memory 119972 kB, 9336 kB from the mark (at most 10240)
+enyo-game.txt:CHECKS 45 FAILS 1
+enyo-instr.txt:CHECK FAIL 14-launch: no load done for about:blank
+enyo-instr.txt:CLOCK 58 s: line 24 rss-mark
+enyo-instr.txt:  the daemon's resident memory marked: 137444 kB (process 23294)
+enyo-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 128948 kB, -8496 kB from the mark (at most 10240)
+enyo-instr.txt:CHECKS 45 FAILS 1
+enyo-tone.txt:CLOCK 25 s: line 26 rss-mark
+enyo-tone.txt:  the daemon's resident memory marked: 127064 kB (process 3598)
+enyo-tone.txt:CHECK ok 236-rss-within: the daemon's resident memory 127840 kB, 776 kB from the mark (at most 10240)
+enyo-tone.txt:CHECKS 65 FAILS 0
+mochi-game.txt:CLOCK 26 s: line 24 rss-mark
+mochi-game.txt:  the daemon's resident memory marked: 113320 kB (process 16162)
+mochi-game.txt:CHECK ok 215-rss-within: the daemon's resident memory 113576 kB, 256 kB from the mark (at most 10240)
+mochi-game.txt:CHECKS 44 FAILS 0
+mochi-instr.txt:CLOCK 16 s: line 24 rss-mark
+mochi-instr.txt:  the daemon's resident memory marked: 129704 kB (process 28829)
+mochi-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 133896 kB, 4192 kB from the mark (at most 10240)
+mochi-instr.txt:CHECKS 44 FAILS 0
+mochi-tone.txt:CLOCK 22 s: line 26 rss-mark
+mochi-tone.txt:  the daemon's resident memory marked: 122404 kB (process 6777)
+mochi-tone.txt:CHECK ok 236-rss-within: the daemon's resident memory 125956 kB, 3552 kB from the mark (at most 10240)
+mochi-tone.txt:CHECKS 65 FAILS 0
+mojo-game.txt:CLOCK 41 s: line 24 rss-mark
+mojo-game.txt:  the daemon's resident memory marked: 109116 kB (process 19033)
+mojo-game.txt:CHECK FAIL 165-launch: no load done for about:blank
+mojo-game.txt:CHECK ok 215-rss-within: the daemon's resident memory 116264 kB, 7148 kB from the mark (at most 10240)
+mojo-game.txt:CHECKS 45 FAILS 1
+mojo-instr.txt:CLOCK 27 s: line 24 rss-mark
+mojo-instr.txt:  the daemon's resident memory marked: 132748 kB (process 5894)
+mojo-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 129952 kB, -2796 kB from the mark (at most 10240)
+mojo-instr.txt:CHECKS 44 FAILS 0
+mojo-tone.txt:CLOCK 34 s: line 26 rss-mark
+mojo-tone.txt:  the daemon's resident memory marked: 125728 kB (process 19968)
+mojo-tone.txt:CHECK FAIL 159-launch: no load done for about:blank
+mojo-tone.txt:CHECK FAIL 236-rss-within: the daemon is another process than at the mark
+mojo-tone.txt:  frame kept: /media/internal/jihad-finger/236-rss-within_.last.raw
+mojo-tone.txt:CHECKS 66 FAILS 2
+usb-alert: none
+exit 0

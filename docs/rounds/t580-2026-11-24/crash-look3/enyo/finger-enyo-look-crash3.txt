@@ -1,0 +1,125 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect sel:embed
+CLOCK 0 s: line 11 expect
+CHECK ok 11-plugin: plugin-container 14544: alive (state S, cpu ticks 132 to 179)
+CLOCK 4 s: line 12 expect
+CHECK ok 12-audio: the movie's audio: open running audible
+CLOCK 4 s: line 13 rss-mark
+  the daemon's resident memory marked: 135676 kB (process 14355)
+CLOCK 4 s: line 14 plugin-signal
+  plugin-container sent KILL
+CLOCK 4 s: line 15 expect
+CHECK ok 15-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 4 s: line 16 wait
+CHECK ok 16-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 9 s: line 17 shoot
+  frame kept: /media/internal/jihad-finger/stopped1_.last.raw
+CLOCK 9 s: line 18 expect
+CHECK ok 18-rss-within: the daemon's resident memory 133460 kB, -2216 kB from the mark (at most 1)
+CLOCK 9 s: line 19 chrome
+  chrome reload tapped at 582 52
+CLOCK 10 s: line 20 wait
+WAIT ok 20-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 13 s: line 21 expect
+CHECK ok 21-plugin: plugin-container 14888: alive (state S, cpu ticks 79 to 167)
+CLOCK 18 s: line 22 expect
+CHECK FAIL 22-rss-within: no reading (marked none, now 133184)
+  frame kept: /media/internal/jihad-finger/22-rss-within_.last.raw
+CLOCK 18 s: line 23 plugin-signal
+  plugin-container sent KILL
+CLOCK 19 s: line 24 expect
+CHECK ok 24-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 19 s: line 25 wait
+CHECK ok 25-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 24 s: line 26 expect
+CHECK FAIL 26-rss-within: no reading (marked none, now 131352)
+  frame kept: /media/internal/jihad-finger/26-rss-within_.last.raw
+CLOCK 24 s: line 27 chrome
+  chrome reload tapped at 582 52
+CLOCK 25 s: line 28 wait
+WAIT ok 28-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 27 s: line 29 expect
+CHECK ok 29-plugin: plugin-container 15240: alive (state S, cpu ticks 81 to 168)
+CLOCK 32 s: line 30 expect
+CHECK FAIL 30-rss-within: no reading (marked none, now 138204)
+  frame kept: /media/internal/jihad-finger/30-rss-within_.last.raw
+CLOCK 33 s: line 31 plugin-signal
+  plugin-container sent KILL
+CLOCK 33 s: line 32 expect
+CHECK ok 32-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 33 s: line 33 wait
+CHECK ok 33-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 38 s: line 34 expect
+CHECK FAIL 34-rss-within: no reading (marked none, now 136316)
+  frame kept: /media/internal/jihad-finger/34-rss-within_.last.raw
+CLOCK 38 s: line 35 chrome
+  chrome reload tapped at 582 52
+CLOCK 39 s: line 36 wait
+WAIT ok 36-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 42 s: line 37 expect
+CHECK ok 37-plugin: plugin-container 15540: alive (state S, cpu ticks 92 to 168)
+CLOCK 47 s: line 38 expect
+CHECK FAIL 38-rss-within: no reading (marked none, now 145396)
+  frame kept: /media/internal/jihad-finger/38-rss-within_.last.raw
+CLOCK 47 s: line 39 plugin-signal
+  plugin-container sent KILL
+CLOCK 48 s: line 40 expect
+CHECK ok 40-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 48 s: line 41 wait
+CHECK ok 41-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 53 s: line 42 expect
+CHECK FAIL 42-rss-within: no reading (marked none, now 143536)
+  frame kept: /media/internal/jihad-finger/42-rss-within_.last.raw
+CLOCK 53 s: line 43 chrome
+  chrome reload tapped at 582 52
+CLOCK 54 s: line 44 wait
+WAIT ok 44-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 56 s: line 45 expect
+CHECK ok 45-plugin: plugin-container 15844: alive (state S, cpu ticks 87 to 168)
+CLOCK 62 s: line 46 expect
+CHECK FAIL 46-rss-within: no reading (marked none, now 144020)
+  frame kept: /media/internal/jihad-finger/46-rss-within_.last.raw
+CLOCK 62 s: line 47 plugin-signal
+  plugin-container sent KILL
+CLOCK 62 s: line 48 expect
+CHECK ok 48-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 62 s: line 49 wait
+CHECK ok 49-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 67 s: line 50 expect
+CHECK FAIL 50-rss-within: no reading (marked none, now 142056)
+  frame kept: /media/internal/jihad-finger/50-rss-within_.last.raw
+CLOCK 68 s: line 51 chrome
+  chrome reload tapped at 582 52
+CLOCK 68 s: line 52 wait
+WAIT ok 52-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 71 s: line 53 expect
+CHECK ok 53-plugin: plugin-container 16148: alive (state R, cpu ticks 76 to 160)
+CLOCK 76 s: line 54 expect
+CHECK FAIL 54-rss-within: no reading (marked none, now 144260)
+  frame kept: /media/internal/jihad-finger/54-rss-within_.last.raw
+CLOCK 77 s: line 55 plugin-signal
+  plugin-container sent KILL
+CLOCK 77 s: line 56 expect
+CHECK ok 56-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 77 s: line 57 wait
+CHECK ok 57-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 82 s: line 58 shoot
+  frame kept: /media/internal/jihad-finger/stopped6_.last.raw
+CLOCK 83 s: line 59 expect
+CHECK FAIL 59-rss-within: no reading (marked none, now 142200)
+  frame kept: /media/internal/jihad-finger/59-rss-within_.last.raw
+CLOCK 83 s: line 60 chrome
+  chrome reload tapped at 582 52
+CLOCK 84 s: line 61 wait
+WAIT ok 61-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 86 s: line 62 expect
+CHECK ok 62-plugin: plugin-container 16474: alive (state S, cpu ticks 78 to 164)
+CLOCK 91 s: line 63 expect
+CHECK ok 63-audio: the movie's audio: open running audible
+CLOCK 91 s: line 64 shoot
+  frame kept: /media/internal/jihad-finger/back6_.last.raw
+CLOCK 92 s: line 65 expect
+CHECK FAIL 65-rss-within: no reading (marked none, now 143276)
+  frame kept: /media/internal/jihad-finger/65-rss-within_.last.raw
+CHECKS 33 FAILS 11
+novacom: unexpected EOF from server

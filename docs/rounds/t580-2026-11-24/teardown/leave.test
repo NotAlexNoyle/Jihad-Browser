@@ -1,0 +1,22 @@
+# T-580, R10 "leaving a page with a movie ends plugin-container without an abort": the two ways a player ends by
+# itself, each waited out (the engine keeps a player 30 s after its last movie): the page left for about:blank, and
+# the card closed. What ended each is the kernel's to say (signals-up.sh, read by signals-down.sh after this).
+id: leave
+section: Flash
+item: a player ended by leaving its page, then by closing its card
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-tone.html
+kit: cavekit-flash.md R10
+wait rect 'sel:embed' 40
+expect plugin 3 alive
+expect audio running 10
+launch about:blank
+wait quiet 'FATAL SIGNAL' 36
+expect plugin 1 gone
+chrome back
+wait rect 'sel:embed' 30
+expect plugin 5 alive
+expect audio running 10
+card-close
+wait quiet 'FATAL SIGNAL' 36
+expect plugin 1 gone

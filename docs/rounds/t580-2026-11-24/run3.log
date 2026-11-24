@@ -1,0 +1,53 @@
+push rc 0
+core_pattern: was [], now [|/tmp/corelog.sh %p %s %e]
+the proof: 9596.39 pid=7994 sig=6 exe=sh
+report: docs/rounds/t580-2026-11-24/teardown/others/finger-report.md — 2 runs, 0 failed
+report: docs/rounds/t580-2026-11-24/crash/finger-report.md — 3 runs, 0 failed
+report: docs/rounds/t580-2026-11-24/cycles2/finger-report.md — 9 runs, 3 failed
+signals: 1 line(s)
+9596.39 pid=7994 sig=6 exe=sh
+core_pattern back to []
+teardown/others/mochi-leave.txt:CHECKS 8 FAILS 0
+teardown/others/mojo-leave.txt:CHECKS 8 FAILS 0
+crash/enyo-flash-crash.txt:  the daemon's resident memory marked: 127336 kB (process 21962)
+crash/enyo-flash-crash.txt:CHECK ok 54-rss-within: the daemon's resident memory 151480 kB, 24144 kB from the mark (at most 30720)
+crash/enyo-flash-crash.txt:CHECKS 16 FAILS 0
+crash/mochi-flash-crash.txt:  the daemon's resident memory marked: 139012 kB (process 27851)
+crash/mochi-flash-crash.txt:CHECK ok 54-rss-within: the daemon's resident memory 145440 kB, 6428 kB from the mark (at most 30720)
+crash/mochi-flash-crash.txt:CHECKS 16 FAILS 0
+crash/mojo-flash-crash.txt:  the daemon's resident memory marked: 135220 kB (process 1034)
+crash/mojo-flash-crash.txt:CHECK ok 54-rss-within: the daemon's resident memory 149172 kB, 13952 kB from the mark (at most 30720)
+crash/mojo-flash-crash.txt:CHECKS 16 FAILS 0
+cycles2/enyo-game.txt:  the daemon's resident memory marked: 110048 kB (process 9609)
+cycles2/enyo-game.txt:CHECK FAIL 115-launch: no load done for about:blank
+cycles2/enyo-game.txt:CHECK ok 215-rss-within: the daemon's resident memory 110828 kB, 780 kB from the mark (at most 10240)
+cycles2/enyo-game.txt:CHECKS 45 FAILS 1
+cycles2/enyo-instr.txt:  the daemon's resident memory marked: 133972 kB (process 25147)
+cycles2/enyo-instr.txt:CHECK FAIL 55-launch: no load done for about:blank
+cycles2/enyo-instr.txt:CHECK FAIL 135-launch: no load done for about:blank
+cycles2/enyo-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 131108 kB, -2864 kB from the mark (at most 10240)
+cycles2/enyo-instr.txt:CHECKS 46 FAILS 2
+cycles2/enyo-tone.txt:  the daemon's resident memory marked: 124720 kB (process 7275)
+cycles2/enyo-tone.txt:CHECK ok 236-rss-within: the daemon's resident memory 134096 kB, 9376 kB from the mark (at most 10240)
+cycles2/enyo-tone.txt:CHECKS 65 FAILS 0
+cycles2/mochi-game.txt:  the daemon's resident memory marked: 118308 kB (process 19551)
+cycles2/mochi-game.txt:CHECK ok 215-rss-within: the daemon's resident memory 111704 kB, -6604 kB from the mark (at most 10240)
+cycles2/mochi-game.txt:CHECKS 44 FAILS 0
+cycles2/mochi-instr.txt:  the daemon's resident memory marked: 133788 kB (process 1222)
+cycles2/mochi-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 131628 kB, -2160 kB from the mark (at most 10240)
+cycles2/mochi-instr.txt:CHECKS 44 FAILS 0
+cycles2/mochi-tone.txt:  the daemon's resident memory marked: 122792 kB (process 12525)
+cycles2/mochi-tone.txt:CHECK ok 236-rss-within: the daemon's resident memory 123452 kB, 660 kB from the mark (at most 10240)
+cycles2/mochi-tone.txt:CHECKS 65 FAILS 0
+cycles2/mojo-game.txt:  the daemon's resident memory marked: 108676 kB (process 24074)
+cycles2/mojo-game.txt:CHECK FAIL 65-launch: no load done for about:blank
+cycles2/mojo-game.txt:CHECK ok 215-rss-within: the daemon's resident memory 116460 kB, 7784 kB from the mark (at most 10240)
+cycles2/mojo-game.txt:CHECKS 45 FAILS 1
+cycles2/mojo-instr.txt:  the daemon's resident memory marked: 126356 kB (process 9001)
+cycles2/mojo-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 132704 kB, 6348 kB from the mark (at most 10240)
+cycles2/mojo-instr.txt:CHECKS 44 FAILS 0
+cycles2/mojo-tone.txt:  the daemon's resident memory marked: 124288 kB (process 22723)
+cycles2/mojo-tone.txt:CHECK ok 236-rss-within: the daemon's resident memory 127388 kB, 3100 kB from the mark (at most 10240)
+cycles2/mojo-tone.txt:CHECKS 65 FAILS 0
+usb-alert: none
+exit 0

@@ -1,0 +1,65 @@
+# T-580: the box that stands in a killed player's place (flashOff.xml#stopped, new), and the daemon's memory over six
+# kills with a reload after each (the first look read 21 MB more after three). A look: pictures and readings.
+id: look-crash3
+section: Flash
+item: a look at the stopped-player box and the daemon's memory over six kills
+shells: enyo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-flash-tone.html
+kit: cavekit-flash.md R10
+wait rect 'sel:embed' 40
+expect plugin 3 alive
+expect audio running 10
+rss-mark
+plugin-signal KILL
+expect plugin 2 gone
+wait quiet 'FATAL SIGNAL' 4
+shoot stopped1
+expect rss-within 1
+chrome reload
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect rss-within 1
+plugin-signal KILL
+expect plugin 2 gone
+wait quiet 'FATAL SIGNAL' 4
+expect rss-within 1
+chrome reload
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect rss-within 1
+plugin-signal KILL
+expect plugin 2 gone
+wait quiet 'FATAL SIGNAL' 4
+expect rss-within 1
+chrome reload
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect rss-within 1
+plugin-signal KILL
+expect plugin 2 gone
+wait quiet 'FATAL SIGNAL' 4
+expect rss-within 1
+chrome reload
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect rss-within 1
+plugin-signal KILL
+expect plugin 2 gone
+wait quiet 'FATAL SIGNAL' 4
+expect rss-within 1
+chrome reload
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect rss-within 1
+plugin-signal KILL
+expect plugin 2 gone
+wait quiet 'FATAL SIGNAL' 4
+shoot stopped6
+expect rss-within 1
+chrome reload
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect audio running 10
+shoot back6
+expect rss-within 1

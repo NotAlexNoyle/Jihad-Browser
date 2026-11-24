@@ -1,0 +1,30 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect m
+CLOCK 1 s: line 15 wait
+WAIT ok 15-still m
+CLOCK 6 s: line 16 rss-mark
+  the daemon's resident memory marked: 123792 kB (process 19761)
+CLOCK 6 s: line 17 stage-tap
+  tap on stage 320,240 at 320 313
+CLOCK 9 s: line 18 expect
+CHECK ok 18-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-1.fifo
+CLOCK 29 s: line 19 card-close
+  the card closed (1 process(es))
+CLOCK 30 s: line 20 wait
+CHECK FAIL 20-wait-line: no line runaway script has nobody to ask within the bound
+  frame kept: /media/internal/jihad-finger/20-wait-line_.last.raw
+CLOCK 43 s: line 21 card-open
+  card-open: a new card (process 1606 )
+WAIT ok 21-card-open: load done
+CLOCK 63 s: line 22 wait
+WAIT ok 22-rect sel:embed
+CLOCK 64 s: line 23 expect
+CHECK ok 23-plugin: plugin-container 19910: alive (state S, cpu ticks 5704 to 5750)
+CLOCK 68 s: line 24 expect
+CHECK ok 24-audio: the movie's audio: open running audible
+CLOCK 68 s: line 25 expect
+CHECK ok 25-plugins: plugin-containers: 19910:S (at most 1)
+CLOCK 68 s: line 26 expect
+CHECK ok 26-rss-within: the daemon's resident memory 144100 kB, 20308 kB from the mark (at most 51200)
+CHECKS 6 FAILS 1
+novacom: unexpected EOF from server

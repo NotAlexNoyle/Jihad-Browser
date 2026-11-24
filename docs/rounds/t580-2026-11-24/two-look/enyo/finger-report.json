@@ -1,0 +1,47 @@
+{
+ "date": "2026-11-24T08:20:54",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "two-look",
+   "kit": "cavekit-flash.md R10",
+   "item": "look: two cards with movies in one shell and the card view",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-rect sel:embed",
+    "CHECK ok 11-plugin: plugin-container 644: alive (state S, cpu ticks 137 to 183)",
+    "WAIT ok 12-card-second: load done",
+    "WAIT ok 13-rect sel:embed",
+    "CHECK ok 14-plugins: plugin-containers: 644:S (at most 1)",
+    "CHECK ok 15-plugin: plugin-container 644: alive (state S, cpu ticks 265 to 289)",
+    "CHECK ok 19-quiet: no line no such line xyzzy for 5 s",
+    "CHECK ok 24-quiet: no line no such line xyzzy for 3 s",
+    "WAIT ok 28-rect sel:embed",
+    "CHECK ok 31-plugin: plugin-container 644: alive (state S, cpu ticks 559 to 605)",
+    "CHECK ok 32-audio: the movie's audio: open running audible",
+    "CHECK ok 34-quiet: no line no such line xyzzy for 5 s",
+    "CHECK ok 38-quiet: no line no such line xyzzy for 3 s",
+    "WAIT ok 40-rect sel:embed"
+   ],
+   "kept": [
+    "kept/enyo-two-look-second_.jpg",
+    "kept/enyo-two-look-cardview_.jpg",
+    "kept/enyo-two-look-cardview_-screen.jpg",
+    "kept/enyo-two-look-picked_.jpg",
+    "kept/enyo-two-look-picked_-screen.jpg",
+    "kept/enyo-two-look-cardview2_-screen.jpg",
+    "kept/enyo-two-look-picked2_-screen.jpg"
+   ],
+   "seconds": 126,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-tone.html: connected at +2 s, load done at +8 s, 8 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIH",
+   "restore": "enyo: (18521/13681305) jihad (start) running, process 4097; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (18521/97036712) jihad (start) running, process 4097\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (18524/790654784) jihad-mochi (start) running, process 3365\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (18528/347931525) jihad-mojo (start) running, process 4356\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used",
+ "seconds": 141
+}

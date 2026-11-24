@@ -1,0 +1,33 @@
+{
+ "date": "2026-11-24T09:29:30",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "dialog-close-look",
+   "kit": "cavekit-flash.md R10",
+   "item": "look: the card closed under the player's runaway-script dialog, then a new card on a movie",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 9-rect m",
+    "WAIT ok 10-still m",
+    "CHECK ok 12-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-1.fifo",
+    "WAIT ok 14-card-open: load done",
+    "WAIT ok 15-rect sel:embed",
+    "WAIT ok 16-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1",
+    "CHECK ok 17-plugin: plugin-container 5409: alive (state R, cpu ticks 2914 to 2960)",
+    "CHECK ok 18-plugins: plugin-containers: 5409:S (at most 1)"
+   ],
+   "kept": [],
+   "seconds": 91,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8097/title/website-viewer: connected at +2 s, load done at +7 s, 7 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHA",
+   "restore": "enyo: (22600/471219921) jihad (start) running, process 8048; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (22600/553228809) jihad (start) running, process 8048\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (22605/322156957) jihad-mochi (start) running, process 3165\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (22610/281880363) jihad-mojo (start) running, process 4072\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 109
+}

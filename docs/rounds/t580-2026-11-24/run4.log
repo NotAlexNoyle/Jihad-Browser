@@ -1,0 +1,38 @@
+report: docs/rounds/t580-2026-11-24/two/round/finger-report.md — 3 runs, 2 failed
+report: docs/rounds/t580-2026-11-24/two/shells/finger-report.md — 3 runs, 3 failed
+report: docs/rounds/t580-2026-11-24/largest/round/finger-report.md — 3 runs, 2 failed
+report: docs/rounds/t580-2026-11-24/dialog-look/enyo/finger-report.md — 1 runs, 1 failed
+two/round/enyo-flash-two-cards.txt:CHECKS 9 FAILS 0
+two/round/mochi-flash-two-cards.txt:CHECK FAIL 18-card-second: no second card loaded for http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+two/round/mochi-flash-two-cards.txt:CHECKS 10 FAILS 1
+two/round/mojo-flash-two-cards.txt:CHECK FAIL 18-card-second: no second card loaded for http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+two/round/mojo-flash-two-cards.txt:CHECKS 10 FAILS 1
+two/shells/enyo-flash-two-shells.txt:CHECK FAIL 28-wait-changed: the region m did not change within the bound
+two/shells/enyo-flash-two-shells.txt:CHECK FAIL 30-flash-rate: content 40,119-440,417: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+two/shells/enyo-flash-two-shells.txt:CHECK FAIL 32-wait-text: down never read down  within the bound
+two/shells/enyo-flash-two-shells.txt:CHECKS 9 FAILS 3
+two/shells/mochi-flash-two-shells.txt:CHECK FAIL 28-wait-changed: the region m did not change within the bound
+two/shells/mochi-flash-two-shells.txt:CHECK FAIL 30-flash-rate: content 40,114-440,412: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+two/shells/mochi-flash-two-shells.txt:CHECK FAIL 32-wait-text: down never read down  within the bound
+two/shells/mochi-flash-two-shells.txt:CHECKS 9 FAILS 3
+two/shells/mojo-flash-two-shells.txt:CHECK FAIL 28-wait-changed: the region m did not change within the bound
+two/shells/mojo-flash-two-shells.txt:CHECK FAIL 30-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+two/shells/mojo-flash-two-shells.txt:CHECK FAIL 32-wait-text: down never read down  within the bound
+two/shells/mojo-flash-two-shells.txt:CHECKS 9 FAILS 3
+largest/round/enyo-flash-largest-title.txt:CHECK FAIL 27-wait-changed: the region sel:embed did not change within the bound
+largest/round/enyo-flash-largest-title.txt:CHECK ok 30-memory-left: left 961228 kB (free 257720, cached 225880, free swap 477628), the player's resident memory 54304 kB, the daemon's 121884 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+largest/round/enyo-flash-largest-title.txt:CHECK ok 56-memory-left: left 898064 kB (free 183104, cached 237304, free swap 477656), the player's resident memory 119672 kB, the daemon's 133828 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+largest/round/enyo-flash-largest-title.txt:CHECK ok 58-rss-within: the daemon's resident memory 133828 kB, 12532 kB from the mark (at most 102400)
+largest/round/enyo-flash-largest-title.txt:CHECKS 21 FAILS 1
+largest/round/mochi-flash-largest-title.txt:CHECK ok 30-memory-left: left 964484 kB (free 239584, cached 247188, free swap 477712), the player's resident memory 53776 kB, the daemon's 116548 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+largest/round/mochi-flash-largest-title.txt:CHECK ok 56-memory-left: left 888868 kB (free 156248, cached 254908, free swap 477712), the player's resident memory 120456 kB, the daemon's 130604 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+largest/round/mochi-flash-largest-title.txt:CHECK ok 58-rss-within: the daemon's resident memory 130604 kB, 14348 kB from the mark (at most 102400)
+largest/round/mochi-flash-largest-title.txt:CHECKS 20 FAILS 0
+largest/round/mojo-flash-largest-title.txt:CHECK FAIL 27-wait-changed: the region sel:embed did not change within the bound
+largest/round/mojo-flash-largest-title.txt:CHECK ok 30-memory-left: left 896660 kB (free 163828, cached 255116, free swap 477716), the player's resident memory 52592 kB, the daemon's 175920 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+largest/round/mojo-flash-largest-title.txt:CHECK ok 56-memory-left: left 873780 kB (free 132716, cached 263300, free swap 477764), the player's resident memory 117996 kB, the daemon's 146916 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+largest/round/mojo-flash-largest-title.txt:CHECK ok 58-rss-within: the daemon's resident memory 146916 kB, 26060 kB from the mark (at most 102400)
+largest/round/mojo-flash-largest-title.txt:CHECKS 21 FAILS 1
+dialog-look/enyo/enyo-dialog-close-look.txt:CHECK FAIL 14-card-open: no load done in a new card for http://192.168.1.245:8077/jihad-flash-tone.html
+usb-alert: none
+exit 0

@@ -1,0 +1,70 @@
+# The player killed three times in a row (cavekit-flash.md R10, T-580). After a kill the daemon lives and the movie's
+# place stops being the movie and shows a box with words (flashOff.xml#stopped: not the movie's last frame, not an
+# empty box: it differs from the live movie, holds still and is not uniform).
+# - The first stop: a tap on the box starts that movie again in its place, its sound with it, the page not loaded
+#   again (the title this script gave the document is still there).
+# - The second: a reload of the page brings the movie back.
+# - The third inside a minute is a crash loop by the Flash guard's count (jihadContentBlocker.js): a tap on the box
+#   starts no player and the box says Flash is held, a reload of the page starts none either, and once the minute is
+#   over a tap on the held box starts the movie again.
+# The daemon the same process throughout, its memory within 30 MB of the start's.
+id: flash-crash
+section: Flash
+item: plugin-container killed three times in a row: the daemon lives, the movie's place says Flash stopped, a tap on it starts that movie again without the page loading again, and so does a reload; after the third stop in a minute neither starts a player for a minute, and then a tap does
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-flash-tone.html
+kit: cavekit-flash.md R10
+wait rect 'sel:embed' 40
+expect plugin 3 alive
+expect audio running 10
+rss-mark
+probe title '(function(){document.title="marked by flash-crash";return document.title})()'
+expect probe-has marked
+sample live 'sel:embed'
+plugin-signal KILL
+expect plugin 2 gone
+wait line 'the player stopped (1 of' 10
+wait differs 'sel:embed' live 10
+wait still 'sel:embed' 5
+wait content 'sel:embed' 5
+shoot stopped
+tap 'sel:embed'
+wait line 'that movie is started again' 5
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect audio running 10
+wait changed 'sel:embed' 10
+probe title 'document.title'
+expect probe-has marked
+plugin-signal KILL
+expect plugin 2 gone
+wait line 'the player stopped (2 of' 10
+chrome reload
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect audio running 10
+plugin-signal KILL
+expect plugin 2 gone
+wait line 'no player is started for 60 s' 10
+tap 'sel:embed'
+wait line 'while Flash is held' 5
+wait quiet 'InstantiatePluginInstance' 6
+expect plugins 0
+wait content 'sel:embed' 5
+shoot held
+chrome reload
+wait load 30
+wait rect 'sel:embed' 30
+wait quiet 'InstantiatePluginInstance' 6
+expect plugins 0
+wait content 'sel:embed' 5
+wait quiet 'InstantiatePluginInstance' 46
+tap 'sel:embed'
+wait line 'that movie is started again' 5
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 5 alive
+expect audio running 10
+wait changed 'sel:embed' 10
+expect plugins 1
+expect rss-within 30720

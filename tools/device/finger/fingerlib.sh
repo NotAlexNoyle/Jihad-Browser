@@ -71,8 +71,28 @@ FL_HDR=0
 
 # the kernel's GPU complaints so far (kgsl postmortems, a ring that never idles), for `expect gpu-calm` (T-672)
 fl_kgsl_count() { dmesg | grep -c 'kgsl_postmortem_dump\|spun too long waiting'; }
+# Two shells in one script (cavekit-flash.md R10, the fixture other-shell): `shell other` turns every verb to the
+# other shell's daemon (its log, its inject channel, its card's measures), `shell own` back. The other of each shell
+# is the next in the list, the same rule as suite/fixtures/other-shell.sh.
+fl_other_of() { case $1 in enyo) echo mochi;; mochi) echo mojo;; *) echo enyo;; esac; }
+fl_shell() { # other|own
+  local v
+  case $1 in own) v=$FL_V0;; other) v=$(fl_other_of $FL_V0);; *) echo "  shell: other or own"; return 1;; esac
+  FL_LOG=""; fl_bind $v; FL_HDR=0
+  [ -f "$FL_LOG" ] || { echo "  shell: no daemon log of $v ($FL_LOG): the fixture other-shell starts that daemon"; return 1; }
+  fl_mark; echo "  the verbs now speak to $v"
+}
 fl_init() {
   fl_kgsl_count > /tmp/fl-kgsl0
+  fl_oom_count > /tmp/fl-oom0
+  FL_V0=$1
+  fl_bind $1
+  [ -x /tmp/finger ] || { echo "FATAL: no /tmp/finger (tools/device/finger/README.md)"; exit 2; }
+  [ -x /tmp/fbstream ] || { echo "FATAL: no /tmp/fbstream (tools/device/finger/README.md)"; exit 2; }
+  [ -f "$FL_LOG" ] || { echo "FATAL: no daemon log $FL_LOG (daemon-start.sh $FL_V first)"; exit 2; }
+  fl_mark
+}
+fl_bind() {
   FL_V=$1
   case $FL_V in
     enyo)  FL_ID=net.riverstonerelay.jihad-browser;       FL_JOB=jihad;       FL_TOP0=82; FL_HEADER=0;;
@@ -92,10 +112,6 @@ fl_init() {
   # row count there; the daemon never counts that popup open (popups=0), the shown frame is its oracle
   # (the popup sits lower with the keyboard down and higher with it up: fl_pick measures its rows in the frame)
   case $FL_V in mojo) FL_PICK_CX=383; FL_PICK_CY=531; FL_PICKROW=51; FL_PICK0=0;; *) FL_PICK0=60; FL_PICKROW=44; FL_PICK_CX=0; FL_PICK_CY=0;; esac
-  [ -x /tmp/finger ] || { echo "FATAL: no /tmp/finger (tools/device/finger/README.md)"; exit 2; }
-  [ -x /tmp/fbstream ] || { echo "FATAL: no /tmp/fbstream (tools/device/finger/README.md)"; exit 2; }
-  [ -f "$FL_LOG" ] || { echo "FATAL: no daemon log $FL_LOG (daemon-start.sh $FL_V first)"; exit 2; }
-  fl_mark
 }
 
 # the shell's chrome controls (portrait screen px; measured on the 2026-11-04 screenshots of each shell on a page,
@@ -204,7 +220,15 @@ fl_chrome() {
 
 # --- marks and waits ---------------------------------------------------------------------------------------------
 fl_mark() { FL_B=$(wc -c < $FL_LOG); if [ -f $FL_SYS ]; then FL_SB=$(wc -c < $FL_SYS); else FL_SB=0; fi; }
-fl_since() { E=$(wc -c < $FL_LOG); [ "$E" -gt "$FL_B" ] && tail -c $((E - FL_B)) $FL_LOG; }
+# The daemon's log rotates in place at 2 MB (the old lines to .old, the file cut to nothing): a file shorter than the
+# mark is that, and what came since the mark is the old file's rest and the new file whole. A ten minute script
+# meets one rotation; read as "nothing since the mark" it failed four of nine cycle runs on a load that had come
+# (docs/rounds/t580-2026-11-24/).
+fl_since() {
+  E=$(wc -c < $FL_LOG)
+  if [ "$E" -lt "$FL_B" ]; then [ -f $FL_LOG.old ] && tail -c +$((FL_B + 1)) $FL_LOG.old; cat $FL_LOG
+  elif [ "$E" -gt "$FL_B" ]; then tail -c $((E - FL_B)) $FL_LOG; fi
+}
 # the syslog rotates under a round (messages -> messages.0 and a new file): a file shorter than the mark is read whole
 fl_syssince() { [ -f $FL_SYS ] || return 0; E=$(wc -c < $FL_SYS); if [ "$E" -lt "$FL_SB" ]; then cat $FL_SYS; elif [ "$E" -gt "$FL_SB" ]; then tail -c $((E - FL_SB)) $FL_SYS; fi; }
 # the last line matching PATTERN since the mark, within BOUND seconds (five reads a second); 1 when none came
@@ -836,7 +860,7 @@ fl_wait_differs() { # REGION SAMPLE [BOUND]: the region no longer shows the samp
   while [ $n -gt 0 ]; do cur=$(fl_region "$1" | sed -n 's/.*hash \([0-9a-f]*\).*/\1/p'); [ -n "$cur" ] && [ "$cur" != "$s" ] && return 0; usleep 200000; n=$((n-1)); done
   return 1
 }
-fl_load() { fl_mark; fl_inject "url $1"; fl_wait_load ${2:-40} >/dev/null || { echo "  load: no load done for $1 in ${2:-40} s"; return 1; }; FL_HDR=0; fl_wait_painted 20 >/dev/null; }
+fl_load() { fl_mark; fl_inject "url $1"; fl_wait_load ${2:-40} >/dev/null || { echo "  load: no load done for $1 in ${2:-40} s (the log's mark $FL_B, now $(wc -c < $FL_LOG), kept $(wc -c < $FL_LOG.old 2>/dev/null); the daemon's last lines since the mark:"; fl_since | grep -a 'jihad-bs' | tail -14 | cut -c1-170 | sed 's/^/    /'; echo "  )"; return 1; }; FL_HDR=0; fl_wait_painted 20 >/dev/null; }
 
 # --- the checks (R1) ---------------------------------------------------------------------------------------------
 fl_check() { # ok|FAIL NAME EVIDENCE
@@ -847,6 +871,17 @@ fl_keep() { # the shown frame, whole, for a failed check
   local n
   n=$(echo "$1" | tr -c 'A-Za-z0-9_-' '_' | cut -c1-60)
   /tmp/fbstream $FL_KEEP/$n -Q 0,0,768,1024 -L >/dev/null 2>&1 && echo "  frame kept: $FL_KEEP/$n.last.raw"
+}
+# The screen as the system's own screenshot service writes it (`shoot-screen NAME`): the card view and the system's
+# bar are in it, which the framebuffer read of fl_keep is not always (a card view stood as the app last in front in
+# three frames, 2026-11-24).
+fl_keep_screen() {
+  local n
+  n=$(echo "$1" | tr -c 'A-Za-z0-9_-' '_' | cut -c1-60)
+  rm -f $FL_KEEP/$n.screen.png
+  luna-send -n 1 palm://com.palm.systemmanager/takeScreenShot '{"file":"'"$FL_KEEP/$n.screen.png"'"}' >/dev/null 2>&1
+  local i=0; while [ ! -s $FL_KEEP/$n.screen.png ] && [ $i -lt 10 ]; do usleep 500000; i=$((i+1)); done
+  [ -s $FL_KEEP/$n.screen.png ] && echo "  screen kept: $FL_KEEP/$n.screen.png" || echo "  (no screenshot written for $1)"
 }
 # a region: "X0,Y0,X1,Y1" as given, or an element (sel:/id) as its screen rect now, cut at column 756 (the card's
 # scroll indicator stands in 757..767) — a fixed part is checked where it now is (Mojo's page moves up by its
@@ -1217,6 +1252,37 @@ fl_card_back() {
   for pid in $(fl_app_pids "$(cat /tmp/fl-other-app 2>/dev/null)"); do luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1; done
   rm -f /tmp/fl-other-app; sleep 3; /tmp/finger tap 384 512; fl_mark; fl_cs > /tmp/fl-back-at; echo "  the other app closed and the card tapped in the card view (the log marked)"
 }
+# Two cards at once (cavekit-flash.md R10). A second card of this shell on URL beside the one there. Mochi and Mojo:
+# the shell's new-card button, then the address through the inject channel (a launch with a target takes the page
+# into the card they have). Enyo: a launch with a target, which opens a new card there, as a link from another app
+# does (its new-card button opens a card with the shell's own start page and no page in the daemon until an address
+# is entered; measured 2026-11-24). Its page connected to the daemon, its load done and a frame painted. The inject channel then speaks to the new card (the newest); `inject target focus`
+# turns it to whichever card is in front, `inject target last` back.
+fl_card_second() { # URL [SECS]
+  if [ $FL_V = enyo ]; then
+    fl_mark
+    luna-send -n 1 palm://com.palm.applicationManager/launch '{"id":"'"$FL_ID"'","params":{"target":"'"$1"'"}}' >/dev/null 2>&1
+    fl_wait 'jihad-bs. connect [0-9]' 20 >/dev/null || { echo "  card-second: no new page connected to the daemon in 20 s of the launch"; return 1; }
+    fl_wait_load ${2:-40} >/dev/null || { echo "  card-second: no load done for $1 in ${2:-40} s"; return 1; }
+    FL_HDR=0; fl_wait_painted 20 >/dev/null
+  else
+    fl_chrome_tap newcard >/dev/null || return 1
+    fl_wait 'jihad-bs. connect [0-9]' 20 >/dev/null || { echo "  card-second: no new page connected to the daemon in 20 s of the new-card button's tap"; return 1; }
+    FL_HDR=0; fl_wait_painted 20 >/dev/null
+    fl_load "$1" ${2:-40} || { echo "  card-second: no load done for $1 in ${2:-40} s"; return 1; }
+  fi
+  echo "  card-second: a second card on $1"
+}
+# The card view as a person reaches it here: the other app in front (card-away's) closed, and the system shows the
+# cards. Nothing is tapped: `card-pick X Y` taps the card wanted (screen px; the log marked before the tap).
+fl_card_view() {
+  local pid o n=0 i=0
+  o=$(cat /tmp/fl-other-app 2>/dev/null)
+  while [ -z "$(fl_app_pids "$o")" ] && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done   # an app just launched is not listed at once
+  for pid in $(fl_app_pids "$o"); do luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1; n=$((n+1)); done
+  rm -f /tmp/fl-other-app; sleep 3; echo "  the other app ($o, $n process(es), listed after $i s) closed: the card view"
+}
+fl_card_pick() { fl_mark; /tmp/finger tap $1 $2; fl_cs > /tmp/fl-back-at; echo "  the card at $1,$2 tapped in the card view (the log marked)"; }
 # the plugin's streams on the sound server, by their index: marked, then gone (a reload: the old stream closed, a new
 # one may open)
 fl_audio_streams() { local p; p=$(fl_plugin_pid); [ -n "$p" ] || return 0; pactl list sink-inputs 2>/dev/null | awk -v p="\"$p\"" '/^Sink Input #/ {i=substr($3,2)} /application.process.id = / && $3 == p {print i}'; }
@@ -1246,24 +1312,46 @@ fl_check_plugins() { # NAME MAX: at most MAX plugin-containers of this shell, no
 # of the other two, the "/deviceroot" after it is not).
 fl_daemon_pid() {
   local p
+  local all="" q
   for p in $(pidof ld-2.23.so); do
     case "$(tr '\0' ' ' 2>/dev/null < /proc/$p/cmdline)" in
       *plugin-container*) ;;
-      *jihad-browserserver*"/$FL_ID/deviceroot/hl"*) echo $p; return 0;;
+      *jihad-browserserver*"/$FL_ID/deviceroot/hl"*) all="$all $p";;
     esac
+  done
+  # a child the daemon has forked and not yet exec'ed (its sound scripts, once a second while a movie sounds) carries
+  # the daemon's command line for a moment: the daemon is the one whose parent is not another of them
+  for p in $all; do
+    q=$(sed -n 's/^PPid:[[:space:]]*//p' /proc/$p/status 2>/dev/null)
+    case " $all " in *" $q "*) ;; *) echo $p; return 0;; esac
   done
   initctl status $FL_JOB 2>/dev/null | sed -n 's/.*process \([0-9]*\).*/\1/p'
 }
-fl_rss_kb() { sed -n 's/^VmRSS: *\([0-9]*\) kB/\1/p' /proc/$(fl_daemon_pid)/status 2>/dev/null; }
+# (the kernel writes a tab after the colon: a pattern of spaces alone read nothing, 2026-11-24)
+fl_rss_kb() { sed -n 's/^VmRSS:[[:space:]]*\([0-9]*\) kB/\1/p' /proc/$(fl_daemon_pid)/status 2>/dev/null; }
 fl_rss_mark() { fl_rss_kb > /tmp/fl-rss0; echo "$(fl_daemon_pid)" > /tmp/fl-rss0.pid; echo "  the daemon's resident memory marked: $(cat /tmp/fl-rss0) kB (process $(cat /tmp/fl-rss0.pid))"; }
 fl_check_rss_within() { # NAME KB: the daemon's resident memory now within KB of the mark, the same process
   local a b
   a=$(cat /tmp/fl-rss0 2>/dev/null); b=$(fl_rss_kb)
   if [ -z "$a" ] || [ -z "$b" ]; then fl_check FAIL "$1" "no reading (marked ${a:-none}, now ${b:-none})"
-  elif [ "$(fl_daemon_pid)" != "$(cat /tmp/fl-rss0.pid)" ]; then fl_check FAIL "$1" "the daemon is another process than at the mark"
+  elif [ "$(fl_daemon_pid)" != "$(cat /tmp/fl-rss0.pid)" ]; then fl_check FAIL "$1" "the daemon is another process than at the mark (process $(fl_daemon_pid), marked $(cat /tmp/fl-rss0.pid))"
   elif [ $((b - a)) -le $2 ]; then fl_check ok "$1" "the daemon's resident memory $b kB, $((b - a)) kB from the mark (at most $2)"
   else fl_check FAIL "$1" "the daemon's resident memory $b kB, $((b - a)) kB over the mark (at most $2)"; fi
   rm -f /tmp/fl-rss0 /tmp/fl-rss0.pid
+}
+# The device's memory under a heavy movie (cavekit-flash.md R10): what is left (free, cached and free swap) is at
+# least KB, the kernel has killed nothing for memory since the script began (its log's lines counted at fl_init), and
+# the player and the daemon are both there; their resident memory is printed with it.
+fl_oom_count() { dmesg 2>/dev/null | grep -c 'Out of memory\|Killed process\|lowmemorykiller\|send sigkill to'; }
+fl_check_memory_left() { # NAME KB
+  local free cached swap left k0 k1 p d q
+  free=$(sed -n 's/^MemFree:[^0-9]*\([0-9]*\) kB/\1/p' /proc/meminfo); cached=$(sed -n 's/^Cached:[^0-9]*\([0-9]*\) kB/\1/p' /proc/meminfo)
+  swap=$(sed -n 's/^SwapFree:[^0-9]*\([0-9]*\) kB/\1/p' /proc/meminfo); left=$(( ${free:-0} + ${cached:-0} + ${swap:-0} ))
+  k0=$(cat /tmp/fl-oom0 2>/dev/null); k1=$(fl_oom_count)
+  p=""; for q in $(fl_plugin_pids); do p="$p $(sed -n 's/^VmRSS:[[:space:]]*\([0-9]*\) kB/\1/p' /proc/$q/status 2>/dev/null)"; done
+  d=$(fl_rss_kb)
+  q="left $left kB (free ${free:-?}, cached ${cached:-?}, free swap ${swap:-?}), the player's resident memory${p:- none} kB, the daemon's ${d:-none} kB, the kernel's kills for memory since the script began: $(( ${k1:-0} - ${k0:-0} ))"
+  if [ $left -ge $2 ] && [ "${k1:-0}" -le "${k0:-0}" ] && [ -n "$p" ] && [ -n "$d" ]; then fl_check ok "$1" "$q (at least $2 left)"; else fl_check FAIL "$1" "$q (wanted at least $2 left, no kill, the player and the daemon there)"; fi
 }
 fl_hw_restore() {
   local pid

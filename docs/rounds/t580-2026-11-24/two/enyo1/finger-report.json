@@ -1,0 +1,51 @@
+{
+ "date": "2026-11-24T08:26:12",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-two-cards",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies in one shell: one plugin-container plays both, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 13-rect sel:embed",
+    "CHECK ok 14-flash-rate: content 40,123-440,421: 3.0 s, flips 59 (19.7/s), changes 59 (19.7/s), reads 60, distinct 60, spacing median 46 p90 82 max 191 ms (wanted 5..100/s)",
+    "WAIT ok 15-card-second: load done",
+    "WAIT ok 16-rect sel:embed",
+    "CHECK ok 17-plugins: plugin-containers: 11125:S (at most 1)",
+    "CHECK ok 18-flash-rate: content 40,123-440,421: 3.0 s, flips 40 (13.3/s), changes 39 (13.0/s), reads 42, distinct 40, spacing median 58 p90 117 max 203 ms (wanted 5..100/s)",
+    "WAIT ok 20-text down = [down 101 100]",
+    "WAIT ok 23-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 28-rect sel:embed",
+    "WAIT ok 29-changed m",
+    "CHECK ok 30-flash-rate: content 40,123-440,421: 3.0 s, flips 48 (16.0/s), changes 47 (15.7/s), reads 49, distinct 48, spacing median 54 p90 95 max 137 ms (wanted 5..100/s)",
+    "WAIT ok 32-text down = [down 101 100]",
+    "CHECK ok 33-audio: the movie's audio: open running audible",
+    "CHECK ok 34-plugins: plugin-containers: 11125:R (at most 1)",
+    "WAIT ok 37-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 41-rect sel:embed",
+    "WAIT ok 42-changed m",
+    "CHECK FAIL 43-flash-rate: content 40,123-440,421: 2.0 s, flips 9 (4.5/s), changes 8 (4.0/s), reads 14, distinct 9, spacing median 195 p90 324 max 324 ms (wanted 5..100/s)",
+    "WAIT ok 45-text down = [down 201 150]",
+    "CHECK ok 46-plugins: plugin-containers: 11125:S (at most 1)",
+    "CHECK ok 47-plugin: plugin-container 11125: alive (state S, cpu ticks 2949 to 3077)"
+   ],
+   "kept": [
+    "kept/enyo-flash-two-cards-second_.jpg",
+    "kept/enyo-flash-two-cards-cardview_-screen.jpg",
+    "kept/enyo-flash-two-cards-first_.jpg",
+    "kept/enyo-flash-two-cards-43-flash-rate_.jpg"
+   ],
+   "seconds": 153,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +8 s, 6 content frames at +8",
+   "restore": "enyo: (18865/79021534) jihad (start) running, process 14509; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (18865/253264941) jihad (start) running, process 14509\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (18870/605175903) jihad-mochi (start) running, process 8558\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (18876/731735458) jihad-mojo (start) running, process 9478\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 173
+}

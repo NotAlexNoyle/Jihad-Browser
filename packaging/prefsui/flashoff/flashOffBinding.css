@@ -12,3 +12,26 @@ object:-moz-handler-disabled {
   opacity: 1 !important;
   -moz-binding: url('chrome://jihad-flashoff/content/flashOff.xml#off') !important;
 }
+
+/* A player that stopped (crashed, or killed): flashOff.xml's second box. The toolkit's own sheet binds this state
+   too, with !important and an overlay that stays empty without a browser's chrome to fill it: the state named twice
+   here outweighs it whichever of the two sheets the engine reads last. */
+embed:-moz-handler-crashed:-moz-handler-crashed,
+applet:-moz-handler-crashed:-moz-handler-crashed,
+object:-moz-handler-crashed:-moz-handler-crashed {
+  display: inline-block;
+  overflow: hidden;
+  opacity: 1 !important;
+  visibility: visible !important;
+  -moz-binding: url('chrome://jihad-flashoff/content/flashOff.xml#stopped') !important;
+}
+
+/* A held player: the Flash guard refused the element by type (three stops of the player inside a minute), which the
+   engine marks :-moz-user-disabled; html.css hides such an object's children and shows nothing in their place. */
+embed:-moz-user-disabled,
+object:-moz-user-disabled {
+  display: inline-block;
+  overflow: hidden;
+  opacity: 1 !important;
+  -moz-binding: url('chrome://jihad-flashoff/content/flashOff.xml#held') !important;
+}

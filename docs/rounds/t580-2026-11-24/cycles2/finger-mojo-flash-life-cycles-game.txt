@@ -1,0 +1,437 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 0 s: line 13 expect
+CHECK ok 13-plugin: plugin-container 24286: alive (state S, cpu ticks 135 to 194)
+CLOCK 3 s: line 14 launch
+WAIT ok 14-launch: load done
+CLOCK 5 s: line 15 chrome
+  chrome back tapped at 222 983
+CLOCK 5 s: line 16 wait
+WAIT ok 16-rect m
+CLOCK 6 s: line 17 chrome
+  chrome reload tapped at 740 51
+CLOCK 13 s: line 18 wait
+WAIT ok 18-rect m
+CLOCK 14 s: line 19 card-close
+  the card closed (1 process(es))
+CLOCK 15 s: line 20 card-open
+  card-open: a new card (process 1402 )
+WAIT ok 20-card-open: load done
+CLOCK 20 s: line 21 wait
+WAIT ok 21-rect m
+CLOCK 20 s: line 22 expect
+CHECK ok 22-plugins: plugin-containers: 24286:S (at most 1)
+CLOCK 20 s: line 23 expect
+CHECK ok 23-plugin: plugin-container 24286: alive (state R, cpu ticks 485 to 540)
+CLOCK 24 s: line 24 rss-mark
+  the daemon's resident memory marked: 108676 kB (process 24074)
+CLOCK 24 s: line 25 launch
+WAIT ok 25-launch: load done
+CLOCK 25 s: line 26 chrome
+  chrome back tapped at 222 983
+CLOCK 26 s: line 27 wait
+WAIT ok 27-rect m
+CLOCK 27 s: line 28 chrome
+  chrome reload tapped at 740 51
+CLOCK 33 s: line 29 wait
+WAIT ok 29-rect m
+CLOCK 35 s: line 30 card-close
+  the card closed (1 process(es))
+CLOCK 36 s: line 31 card-open
+  card-open: a new card (process 1403 )
+WAIT ok 31-card-open: load done
+CLOCK 41 s: line 32 wait
+WAIT ok 32-rect m
+CLOCK 41 s: line 33 expect
+CHECK ok 33-plugins: plugin-containers: 24286:R (at most 1)
+CLOCK 41 s: line 34 expect
+CHECK ok 34-plugin: plugin-container 24286: alive (state S, cpu ticks 827 to 877)
+CLOCK 44 s: line 35 launch
+WAIT ok 35-launch: load done
+CLOCK 46 s: line 36 chrome
+  chrome back tapped at 222 983
+CLOCK 46 s: line 37 wait
+WAIT ok 37-rect m
+CLOCK 48 s: line 38 chrome
+  chrome reload tapped at 740 51
+CLOCK 54 s: line 39 wait
+WAIT ok 39-rect m
+CLOCK 55 s: line 40 card-close
+  the card closed (1 process(es))
+CLOCK 56 s: line 41 card-open
+  card-open: a new card (process 1404 )
+WAIT ok 41-card-open: load done
+CLOCK 62 s: line 42 wait
+WAIT ok 42-rect m
+CLOCK 62 s: line 43 expect
+CHECK ok 43-plugins: plugin-containers: 24286:S (at most 1)
+CLOCK 62 s: line 44 expect
+CHECK ok 44-plugin: plugin-container 24286: alive (state S, cpu ticks 1175 to 1233)
+CLOCK 66 s: line 45 launch
+WAIT ok 45-launch: load done
+CLOCK 68 s: line 46 chrome
+  chrome back tapped at 222 983
+CLOCK 68 s: line 47 wait
+WAIT ok 47-rect m
+CLOCK 69 s: line 48 chrome
+  chrome reload tapped at 740 51
+CLOCK 76 s: line 49 wait
+WAIT ok 49-rect m
+CLOCK 77 s: line 50 card-close
+  the card closed (1 process(es))
+CLOCK 78 s: line 51 card-open
+  card-open: a new card (process 1405 )
+WAIT ok 51-card-open: load done
+CLOCK 84 s: line 52 wait
+WAIT ok 52-rect m
+CLOCK 84 s: line 53 expect
+CHECK ok 53-plugins: plugin-containers: 24286:S (at most 1)
+CLOCK 84 s: line 54 expect
+CHECK ok 54-plugin: plugin-container 24286: alive (state S, cpu ticks 1540 to 1596)
+CLOCK 87 s: line 55 launch
+WAIT ok 55-launch: load done
+CLOCK 90 s: line 56 chrome
+  chrome back tapped at 222 983
+CLOCK 90 s: line 57 wait
+WAIT ok 57-rect m
+CLOCK 91 s: line 58 chrome
+  chrome reload tapped at 740 51
+CLOCK 98 s: line 59 wait
+WAIT ok 59-rect m
+CLOCK 101 s: line 60 card-close
+  the card closed (1 process(es))
+CLOCK 102 s: line 61 card-open
+  card-open: a new card (process 1406 )
+WAIT ok 61-card-open: load done
+CLOCK 107 s: line 62 wait
+WAIT ok 62-rect m
+CLOCK 108 s: line 63 expect
+CHECK ok 63-plugins: plugin-containers: 24286:S (at most 1)
+CLOCK 108 s: line 64 expect
+CHECK ok 64-plugin: plugin-container 24286: alive (state S, cpu ticks 1917 to 1974)
+CLOCK 112 s: line 65 launch
+CHECK FAIL 65-launch: no load done for about:blank
+  frame kept: /media/internal/jihad-finger/65-launch_.last.raw
+CLOCK 166 s: line 66 chrome
+  chrome back tapped at 222 983
+CLOCK 166 s: line 67 wait
+WAIT ok 67-rect m
+CLOCK 170 s: line 68 chrome
+  chrome reload tapped at 740 51
+CLOCK 177 s: line 69 wait
+WAIT ok 69-rect m
+CLOCK 180 s: line 70 card-close
+  the card closed (1 process(es))
+CLOCK 181 s: line 71 card-open
+  card-open: a new card (process 1407 )
+WAIT ok 71-card-open: load done
+CLOCK 186 s: line 72 wait
+WAIT ok 72-rect m
+CLOCK 187 s: line 73 expect
+CHECK ok 73-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 187 s: line 74 expect
+CHECK ok 74-plugin: plugin-container 28523: alive (state S, cpu ticks 386 to 441)
+CLOCK 190 s: line 75 launch
+WAIT ok 75-launch: load done
+CLOCK 193 s: line 76 chrome
+  chrome back tapped at 222 983
+CLOCK 193 s: line 77 wait
+WAIT ok 77-rect m
+CLOCK 195 s: line 78 chrome
+  chrome reload tapped at 740 51
+CLOCK 203 s: line 79 wait
+WAIT ok 79-rect m
+CLOCK 204 s: line 80 card-close
+  the card closed (1 process(es))
+CLOCK 205 s: line 81 card-open
+  card-open: a new card (process 1408 )
+WAIT ok 81-card-open: load done
+CLOCK 212 s: line 82 wait
+WAIT ok 82-rect m
+CLOCK 213 s: line 83 expect
+CHECK ok 83-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 213 s: line 84 expect
+CHECK ok 84-plugin: plugin-container 28523: alive (state S, cpu ticks 801 to 861)
+CLOCK 216 s: line 85 launch
+WAIT ok 85-launch: load done
+CLOCK 219 s: line 86 chrome
+  chrome back tapped at 222 983
+CLOCK 219 s: line 87 wait
+WAIT ok 87-rect m
+CLOCK 221 s: line 88 chrome
+  chrome reload tapped at 740 51
+CLOCK 230 s: line 89 wait
+WAIT ok 89-rect m
+CLOCK 232 s: line 90 card-close
+  the card closed (1 process(es))
+CLOCK 233 s: line 91 card-open
+  card-open: a new card (process 1409 )
+WAIT ok 91-card-open: load done
+CLOCK 239 s: line 92 wait
+WAIT ok 92-rect m
+CLOCK 240 s: line 93 expect
+CHECK ok 93-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 240 s: line 94 expect
+CHECK ok 94-plugin: plugin-container 28523: alive (state R, cpu ticks 1277 to 1336)
+CLOCK 243 s: line 95 launch
+WAIT ok 95-launch: load done
+CLOCK 245 s: line 96 chrome
+  chrome back tapped at 222 983
+CLOCK 246 s: line 97 wait
+WAIT ok 97-rect m
+CLOCK 248 s: line 98 chrome
+  chrome reload tapped at 740 51
+CLOCK 258 s: line 99 wait
+WAIT ok 99-rect m
+CLOCK 260 s: line 100 card-close
+  the card closed (1 process(es))
+CLOCK 261 s: line 101 card-open
+  card-open: a new card (process 1410 )
+WAIT ok 101-card-open: load done
+CLOCK 267 s: line 102 wait
+WAIT ok 102-rect m
+CLOCK 268 s: line 103 expect
+CHECK ok 103-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 268 s: line 104 expect
+CHECK ok 104-plugin: plugin-container 28523: alive (state R, cpu ticks 1848 to 1910)
+CLOCK 271 s: line 105 launch
+WAIT ok 105-launch: load done
+CLOCK 274 s: line 106 chrome
+  chrome back tapped at 222 983
+CLOCK 275 s: line 107 wait
+WAIT ok 107-rect m
+CLOCK 277 s: line 108 chrome
+  chrome reload tapped at 740 51
+CLOCK 288 s: line 109 wait
+WAIT ok 109-rect m
+CLOCK 289 s: line 110 card-close
+  the card closed (1 process(es))
+CLOCK 290 s: line 111 card-open
+  card-open: a new card (process 1411 )
+WAIT ok 111-card-open: load done
+CLOCK 296 s: line 112 wait
+WAIT ok 112-rect m
+CLOCK 297 s: line 113 expect
+CHECK ok 113-plugins: plugin-containers: 28523:R (at most 1)
+CLOCK 298 s: line 114 expect
+CHECK ok 114-plugin: plugin-container 28523: alive (state R, cpu ticks 2469 to 2530)
+CLOCK 301 s: line 115 launch
+WAIT ok 115-launch: load done
+CLOCK 304 s: line 116 chrome
+  chrome back tapped at 222 983
+CLOCK 304 s: line 117 wait
+WAIT ok 117-rect m
+CLOCK 306 s: line 118 chrome
+  chrome reload tapped at 740 51
+CLOCK 317 s: line 119 wait
+WAIT ok 119-rect m
+CLOCK 320 s: line 120 card-close
+  the card closed (1 process(es))
+CLOCK 320 s: line 121 card-open
+  card-open: a new card (process 1412 )
+WAIT ok 121-card-open: load done
+CLOCK 328 s: line 122 wait
+WAIT ok 122-rect m
+CLOCK 329 s: line 123 expect
+CHECK ok 123-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 329 s: line 124 expect
+CHECK ok 124-plugin: plugin-container 28523: alive (state S, cpu ticks 3104 to 3164)
+CLOCK 332 s: line 125 launch
+WAIT ok 125-launch: load done
+CLOCK 335 s: line 126 chrome
+  chrome back tapped at 222 983
+CLOCK 336 s: line 127 wait
+WAIT ok 127-rect m
+CLOCK 338 s: line 128 chrome
+  chrome reload tapped at 740 51
+CLOCK 350 s: line 129 wait
+WAIT ok 129-rect m
+CLOCK 353 s: line 130 card-close
+  the card closed (1 process(es))
+CLOCK 354 s: line 131 card-open
+  card-open: a new card (process 1413 )
+WAIT ok 131-card-open: load done
+CLOCK 361 s: line 132 wait
+WAIT ok 132-rect m
+CLOCK 362 s: line 133 expect
+CHECK ok 133-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 363 s: line 134 expect
+CHECK ok 134-plugin: plugin-container 28523: alive (state S, cpu ticks 3835 to 3894)
+CLOCK 366 s: line 135 launch
+WAIT ok 135-launch: load done
+CLOCK 368 s: line 136 chrome
+  chrome back tapped at 222 983
+CLOCK 369 s: line 137 wait
+WAIT ok 137-rect m
+CLOCK 371 s: line 138 chrome
+  chrome reload tapped at 740 51
+CLOCK 383 s: line 139 wait
+WAIT ok 139-rect m
+CLOCK 386 s: line 140 card-close
+  the card closed (1 process(es))
+CLOCK 386 s: line 141 card-open
+  card-open: a new card (process 1414 )
+WAIT ok 141-card-open: load done
+CLOCK 393 s: line 142 wait
+WAIT ok 142-rect m
+CLOCK 395 s: line 143 expect
+CHECK ok 143-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 395 s: line 144 expect
+CHECK ok 144-plugin: plugin-container 28523: alive (state S, cpu ticks 4520 to 4585)
+CLOCK 398 s: line 145 launch
+WAIT ok 145-launch: load done
+CLOCK 401 s: line 146 chrome
+  chrome back tapped at 222 983
+CLOCK 402 s: line 147 wait
+WAIT ok 147-rect m
+CLOCK 404 s: line 148 chrome
+  chrome reload tapped at 740 51
+CLOCK 417 s: line 149 wait
+WAIT ok 149-rect m
+CLOCK 420 s: line 150 card-close
+  the card closed (1 process(es))
+CLOCK 421 s: line 151 card-open
+  card-open: a new card (process 1415 )
+WAIT ok 151-card-open: load done
+CLOCK 427 s: line 152 wait
+WAIT ok 152-rect m
+CLOCK 429 s: line 153 expect
+CHECK ok 153-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 429 s: line 154 expect
+CHECK ok 154-plugin: plugin-container 28523: alive (state S, cpu ticks 5277 to 5340)
+CLOCK 432 s: line 155 launch
+WAIT ok 155-launch: load done
+CLOCK 435 s: line 156 chrome
+  chrome back tapped at 222 983
+CLOCK 436 s: line 157 wait
+WAIT ok 157-rect m
+CLOCK 438 s: line 158 chrome
+  chrome reload tapped at 740 51
+CLOCK 454 s: line 159 wait
+WAIT ok 159-rect m
+CLOCK 457 s: line 160 card-close
+  the card closed (1 process(es))
+CLOCK 458 s: line 161 card-open
+  card-open: a new card (process 1416 )
+WAIT ok 161-card-open: load done
+CLOCK 464 s: line 162 wait
+WAIT ok 162-rect m
+CLOCK 466 s: line 163 expect
+CHECK ok 163-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 466 s: line 164 expect
+CHECK ok 164-plugin: plugin-container 28523: alive (state S, cpu ticks 6248 to 6313)
+CLOCK 469 s: line 165 launch
+WAIT ok 165-launch: load done
+CLOCK 472 s: line 166 chrome
+  chrome back tapped at 222 983
+CLOCK 473 s: line 167 wait
+WAIT ok 167-rect m
+CLOCK 476 s: line 168 chrome
+  chrome reload tapped at 740 51
+CLOCK 492 s: line 169 wait
+WAIT ok 169-rect m
+CLOCK 494 s: line 170 card-close
+  the card closed (1 process(es))
+CLOCK 495 s: line 171 card-open
+  card-open: a new card (process 1417 )
+WAIT ok 171-card-open: load done
+CLOCK 502 s: line 172 wait
+WAIT ok 172-rect m
+CLOCK 504 s: line 173 expect
+CHECK ok 173-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 504 s: line 174 expect
+CHECK ok 174-plugin: plugin-container 28523: alive (state S, cpu ticks 7273 to 7322)
+CLOCK 508 s: line 175 launch
+WAIT ok 175-launch: load done
+CLOCK 511 s: line 176 chrome
+  chrome back tapped at 222 983
+CLOCK 513 s: line 177 wait
+WAIT ok 177-rect m
+CLOCK 515 s: line 178 chrome
+  chrome reload tapped at 740 51
+CLOCK 533 s: line 179 wait
+WAIT ok 179-rect m
+CLOCK 536 s: line 180 card-close
+  the card closed (1 process(es))
+CLOCK 537 s: line 181 card-open
+  card-open: a new card (process 1418 )
+WAIT ok 181-card-open: load done
+CLOCK 545 s: line 182 wait
+WAIT ok 182-rect m
+CLOCK 547 s: line 183 expect
+CHECK ok 183-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 547 s: line 184 expect
+CHECK ok 184-plugin: plugin-container 28523: alive (state S, cpu ticks 8482 to 8531)
+CLOCK 550 s: line 185 launch
+WAIT ok 185-launch: load done
+CLOCK 554 s: line 186 chrome
+  chrome back tapped at 222 983
+CLOCK 556 s: line 187 wait
+WAIT ok 187-rect m
+CLOCK 558 s: line 188 chrome
+  chrome reload tapped at 740 51
+CLOCK 577 s: line 189 wait
+WAIT ok 189-rect m
+CLOCK 579 s: line 190 card-close
+  the card closed (1 process(es))
+CLOCK 580 s: line 191 card-open
+  card-open: a new card (process 1419 )
+WAIT ok 191-card-open: load done
+CLOCK 587 s: line 192 wait
+WAIT ok 192-rect m
+CLOCK 590 s: line 193 expect
+CHECK ok 193-plugins: plugin-containers: 28523:R (at most 1)
+CLOCK 590 s: line 194 expect
+CHECK ok 194-plugin: plugin-container 28523: alive (state R, cpu ticks 9694 to 9750)
+CLOCK 593 s: line 195 launch
+WAIT ok 195-launch: load done
+CLOCK 596 s: line 196 chrome
+  chrome back tapped at 222 983
+CLOCK 597 s: line 197 wait
+WAIT ok 197-rect m
+CLOCK 600 s: line 198 chrome
+  chrome reload tapped at 740 51
+CLOCK 621 s: line 199 wait
+WAIT ok 199-rect m
+CLOCK 624 s: line 200 card-close
+  the card closed (1 process(es))
+CLOCK 625 s: line 201 card-open
+  card-open: a new card (process 1420 )
+WAIT ok 201-card-open: load done
+CLOCK 632 s: line 202 wait
+WAIT ok 202-rect m
+CLOCK 635 s: line 203 expect
+CHECK ok 203-plugins: plugin-containers: 28523:R (at most 1)
+CLOCK 635 s: line 204 expect
+CHECK ok 204-plugin: plugin-container 28523: alive (state S, cpu ticks 11037 to 11090)
+CLOCK 638 s: line 205 launch
+WAIT ok 205-launch: load done
+CLOCK 642 s: line 206 chrome
+  chrome back tapped at 222 983
+CLOCK 643 s: line 207 wait
+WAIT ok 207-rect m
+CLOCK 646 s: line 208 chrome
+  chrome reload tapped at 740 51
+CLOCK 666 s: line 209 wait
+WAIT ok 209-rect m
+CLOCK 669 s: line 210 card-close
+  the card closed (1 process(es))
+CLOCK 670 s: line 211 card-open
+  card-open: a new card (process 1421 )
+WAIT ok 211-card-open: load done
+CLOCK 678 s: line 212 wait
+WAIT ok 212-rect m
+CLOCK 681 s: line 213 expect
+CHECK ok 213-plugins: plugin-containers: 28523:S (at most 1)
+CLOCK 681 s: line 214 expect
+CHECK ok 214-plugin: plugin-container 28523: alive (state S, cpu ticks 12389 to 12439)
+CLOCK 684 s: line 215 expect
+CHECK ok 215-rss-within: the daemon's resident memory 116460 kB, 7784 kB from the mark (at most 10240)
+CLOCK 685 s: line 216 card-close
+  the card closed (1 process(es))
+CLOCK 686 s: line 217 wait
+CHECK ok 217-quiet: no line FATAL SIGNAL for 36 s
+CLOCK 762 s: line 218 expect
+CHECK ok 218-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CHECKS 45 FAILS 1
+novacom: unexpected EOF from server

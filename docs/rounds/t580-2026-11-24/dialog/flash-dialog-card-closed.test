@@ -1,0 +1,28 @@
+# The card closed under the player's own question (cavekit-flash.md R10, T-580). Website Viewer's ActionScript runs
+# away once it is tapped (flash-app-form) and the player asks "Kill this Action Script?" through the card's dialog.
+# With the card closed under it nobody can answer. Cancel as the answer let the script run on: the player asked again
+# at once, the instance's destroy never got through, the daemon's main thread stood in that call and the hang
+# watchdog ended the daemon after 74 s; until then no card of the shell got a plugin (2026-11-24,
+# docs/rounds/t580-2026-11-24/dialog-look; the stock browser's player hangs the same way). Now nobody to ask means
+# the script is ended: the daemon says so, and a new card's movie plays, from the one plugin-container.
+# The line is given 30 s: Enyo's and Mochi's came within a second of the card's closing; Mojo's did not come in 10 s
+# in its one run (2026-11-24, the rest of the script passing), its log lost with the device's battery.
+id: flash-dialog-card-closed
+section: Flash
+item: The card closed under the player's runaway-script question: the script is ended, the daemon stays, and the shell's next card gets its movie
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/website-viewer
+kit: cavekit-flash.md R10
+wait rect m 40
+wait still m 25
+rss-mark
+stage-tap m 640 480 320 240
+expect dialog present 30
+card-close
+wait line 'runaway script has nobody to ask' 30
+card-open http://192.168.1.245:8077/jihad-flash-tone.html
+wait rect 'sel:embed' 30
+expect plugin 3 alive
+expect audio running 10
+expect plugins 1
+expect rss-within 51200

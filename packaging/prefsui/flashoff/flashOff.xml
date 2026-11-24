@@ -20,4 +20,36 @@
     <html:div style="display:none;"><children/></html:div>
   </content>
 </binding>
+<!-- What stands in a movie's place when its player has stopped (cavekit-flash.md R10, 2026-11-24): plugin-container
+     crashed or was killed, and the engine marks every element it served :-moz-handler-crashed. The toolkit's binding
+     has a box for that state whose words only show once the browser's own chrome has filled them in and marked the
+     box visible; this embedding has no such chrome, and the movie's place was an empty grey box. The same plain box
+     as above, saying what a person can do: a tap on it starts this one movie again (the Flash guard in
+     jihadContentBlocker.js hears the tap; nothing in this binding runs), and so does a reload of the page. -->
+<binding id="stopped" inheritstyle="false" chromeOnlyContent="true" bindToUntrustedContent="true">
+  <resources>
+    <stylesheet src="chrome://jihad-flashoff/content/flashOffContent.css"/>
+  </resources>
+  <content>
+    <html:div class="jihad-flash-off">
+      <html:div class="jihad-flash-off-title">Adobe Flash stopped</html:div>
+      <html:div class="jihad-flash-off-how">Tap here to start it again</html:div>
+    </html:div>
+    <html:div style="display:none;"><children/></html:div>
+  </content>
+</binding>
+<!-- A held player (the Flash guard in jihadContentBlocker.js): the player stopped three times inside a minute, and for
+     a minute no new one is started. The engine shows the refusal as :-moz-user-disabled. -->
+<binding id="held" inheritstyle="false" chromeOnlyContent="true" bindToUntrustedContent="true">
+  <resources>
+    <stylesheet src="chrome://jihad-flashoff/content/flashOffContent.css"/>
+  </resources>
+  <content>
+    <html:div class="jihad-flash-off">
+      <html:div class="jihad-flash-off-title">Adobe Flash keeps stopping</html:div>
+      <html:div class="jihad-flash-off-how">It is held for a minute. Tap here after that</html:div>
+    </html:div>
+    <html:div style="display:none;"><children/></html:div>
+  </content>
+</binding>
 </bindings>

@@ -1,0 +1,65 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect sel:embed
+CLOCK 2 s: line 11 expect
+CHECK ok 11-plugin: plugin-container 644: alive (state S, cpu ticks 137 to 183)
+CLOCK 5 s: line 12 card-second
+  card-second: a second card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2
+WAIT ok 12-card-second: load done
+CLOCK 10 s: line 13 wait
+WAIT ok 13-rect sel:embed
+CLOCK 12 s: line 14 expect
+CHECK ok 14-plugins: plugin-containers: 644:S (at most 1)
+CLOCK 12 s: line 15 expect
+CHECK ok 15-plugin: plugin-container 644: alive (state S, cpu ticks 265 to 289)
+CLOCK 15 s: line 16 shoot
+  frame kept: /media/internal/jihad-finger/second_.last.raw
+CLOCK 15 s: line 17 probe
+  probe url2: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2
+CLOCK 17 s: line 18 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 19 s: line 19 wait
+CHECK ok 19-quiet: no line no such line xyzzy for 5 s
+CLOCK 26 s: line 20 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 30 s: line 21 shoot
+  frame kept: /media/internal/jihad-finger/cardview_.last.raw
+CLOCK 30 s: line 22 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 33 s: line 23 card-pick
+  the card at 186,450 tapped in the card view (the log marked)
+CLOCK 34 s: line 24 wait
+CHECK ok 24-quiet: no line no such line xyzzy for 3 s
+CLOCK 39 s: line 25 shoot
+  frame kept: /media/internal/jihad-finger/picked_.last.raw
+CLOCK 39 s: line 26 shoot-screen
+  screen kept: /media/internal/jihad-finger/picked_.screen.png
+CLOCK 41 s: line 27 inject
+  inject target focus
+CLOCK 42 s: line 28 wait
+WAIT ok 28-rect sel:embed
+CLOCK 43 s: line 29 probe
+  probe urlfocus: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2
+CLOCK 45 s: line 30 show-log
+CLOCK 45 s: line 31 expect
+CHECK ok 31-plugin: plugin-container 644: alive (state S, cpu ticks 559 to 605)
+CLOCK 48 s: line 32 expect
+CHECK ok 32-audio: the movie's audio: open running audible
+CLOCK 49 s: line 33 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 51 s: line 34 wait
+CHECK ok 34-quiet: no line no such line xyzzy for 5 s
+CLOCK 58 s: line 35 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 62 s: line 36 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview2_.screen.png
+CLOCK 65 s: line 37 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 66 s: line 38 wait
+CHECK ok 38-quiet: no line no such line xyzzy for 3 s
+CLOCK 71 s: line 39 shoot-screen
+  screen kept: /media/internal/jihad-finger/picked2_.screen.png
+CLOCK 72 s: line 40 wait
+WAIT ok 40-rect sel:embed
+CLOCK 74 s: line 41 probe
+  probe urlfocus2: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2
+CHECKS 9 FAILS 0

@@ -1,0 +1,83 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:embed
+CLOCK 2 s: line 15 expect
+CHECK ok 15-plugin: plugin-container 1273: alive (state S, cpu ticks 146 to 192)
+CLOCK 5 s: line 16 expect
+CHECK ok 16-audio: the movie's audio: open running audible
+CLOCK 5 s: line 17 rss-mark
+  the daemon's resident memory marked: 135220 kB (process 1034)
+CLOCK 5 s: line 18 sample
+  sample live of sel:embed: hash 51a8fba2
+CLOCK 9 s: line 19 plugin-signal
+  plugin-container sent KILL
+CLOCK 9 s: line 20 expect
+CHECK ok 20-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 9 s: line 21 wait
+WAIT ok 21-line: [jihad-flash] the player stopped (1 of the 3 that hold it)
+CLOCK 9 s: line 22 wait
+WAIT ok 22-differs sel:embed
+CLOCK 11 s: line 23 wait
+WAIT ok 23-still sel:embed
+CLOCK 14 s: line 24 wait
+WAIT ok 24-content sel:embed
+CLOCK 16 s: line 25 shoot
+  frame kept: /media/internal/jihad-finger/stopped_.last.raw
+CLOCK 16 s: line 26 chrome
+  chrome reload tapped at 740 51
+CLOCK 22 s: line 27 wait
+WAIT ok 27-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 24 s: line 28 expect
+CHECK ok 28-plugin: plugin-container 2297: alive (state S, cpu ticks 76 to 142)
+CLOCK 30 s: line 29 expect
+CHECK ok 29-audio: the movie's audio: open running audible
+CLOCK 30 s: line 30 plugin-signal
+  plugin-container sent KILL
+CLOCK 30 s: line 31 expect
+CHECK ok 31-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 30 s: line 32 wait
+WAIT ok 32-line: [jihad-flash] the player stopped (2 of the 3 that hold it)
+CLOCK 30 s: line 33 chrome
+  chrome reload tapped at 740 51
+CLOCK 36 s: line 34 wait
+WAIT ok 34-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 38 s: line 35 expect
+CHECK ok 35-plugin: plugin-container 2729: alive (state S, cpu ticks 74 to 159)
+CLOCK 44 s: line 36 expect
+CHECK ok 36-audio: the movie's audio: open running audible
+CLOCK 44 s: line 37 plugin-signal
+  plugin-container sent KILL
+CLOCK 44 s: line 38 expect
+CHECK ok 38-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 44 s: line 39 wait
+WAIT ok 39-line: [jihad-flash] the player stopped 3 times in 60 s: no player is started for 60 s
+CLOCK 44 s: line 40 chrome
+  chrome reload tapped at 740 51
+CLOCK 51 s: line 41 wait
+WAIT ok 41-load
+CLOCK 52 s: line 42 wait
+WAIT ok 42-rect sel:embed
+CLOCK 53 s: line 43 wait
+CHECK ok 43-quiet: no line InstantiatePluginInstance for 6 s
+CLOCK 61 s: line 44 expect
+CHECK ok 44-plugins: plugin-containers: none (at most 0)
+CLOCK 61 s: line 45 wait
+WAIT ok 45-content sel:embed
+CLOCK 62 s: line 46 shoot
+  frame kept: /media/internal/jihad-finger/held_.last.raw
+CLOCK 62 s: line 47 wait
+CHECK ok 47-quiet: no line InstantiatePluginInstance for 56 s
+CLOCK 132 s: line 48 chrome
+  chrome reload tapped at 740 51
+CLOCK 138 s: line 49 wait
+WAIT ok 49-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 141 s: line 50 expect
+CHECK ok 50-plugin: plugin-container 4788: alive (state S, cpu ticks 77 to 163)
+CLOCK 146 s: line 51 expect
+CHECK ok 51-audio: the movie's audio: open running audible
+CLOCK 147 s: line 52 wait
+WAIT ok 52-changed sel:embed
+CLOCK 150 s: line 53 expect
+CHECK ok 53-plugins: plugin-containers: 4788:S (at most 1)
+CLOCK 150 s: line 54 expect
+CHECK ok 54-rss-within: the daemon's resident memory 149172 kB, 13952 kB from the mark (at most 30720)
+CHECKS 16 FAILS 0

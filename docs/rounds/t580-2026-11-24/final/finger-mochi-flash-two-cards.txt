@@ -1,0 +1,72 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-rect sel:embed
+CLOCK 2 s: line 17 expect
+CHECK ok 17-flash-rate: content 40,119-440,417: 3.0 s, flips 67 (22.3/s), changes 67 (22.3/s), reads 68, distinct 68, spacing median 40 p90 58 max 141 ms (wanted 5..100/s)
+CLOCK 6 s: line 18 card-second
+  card-second: a second card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+WAIT ok 18-card-second: load done
+CLOCK 13 s: line 19 wait
+WAIT ok 19-rect sel:embed
+CLOCK 16 s: line 20 expect
+CHECK ok 20-plugins: plugin-containers: 32520:S (at most 1)
+CLOCK 16 s: line 21 expect
+CHECK ok 21-flash-rate: content 40,119-440,417: 3.0 s, flips 49 (16.3/s), changes 48 (16.0/s), reads 50, distinct 49, spacing median 51 p90 101 max 131 ms (wanted 2..100/s)
+CLOCK 21 s: line 22 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 218
+CLOCK 28 s: line 23 wait
+WAIT ok 23-text down = [down 101 100]
+CLOCK 30 s: line 24 shoot
+  frame kept: /media/internal/jihad-finger/second_.last.raw
+CLOCK 30 s: line 25 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 33 s: line 26 wait
+WAIT ok 26-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000
+CLOCK 34 s: line 27 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 38 s: line 28 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 40 s: line 29 card-pick
+  the card at 186,450 tapped in the card view (the log marked)
+CLOCK 41 s: line 30 inject
+  inject target first
+CLOCK 43 s: line 31 wait
+WAIT ok 31-rect sel:embed
+CLOCK 44 s: line 32 wait
+WAIT ok 32-changed m
+CLOCK 48 s: line 33 expect
+CHECK ok 33-flash-rate: content 40,119-440,417: 3.0 s, flips 45 (15.0/s), changes 42 (14.0/s), reads 47, distinct 43, spacing median 52 p90 98 max 207 ms (wanted 5..100/s)
+CLOCK 54 s: line 34 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 218
+CLOCK 60 s: line 35 wait
+WAIT ok 35-text down = [down 101 100]
+CLOCK 62 s: line 36 expect
+CHECK ok 36-audio: the movie's audio: open running audible
+CLOCK 62 s: line 37 expect
+CHECK ok 37-plugins: plugin-containers: 32520:S (at most 1)
+CLOCK 62 s: line 38 shoot
+  frame kept: /media/internal/jihad-finger/first_.last.raw
+CLOCK 63 s: line 39 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 66 s: line 40 wait
+WAIT ok 40-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000
+CLOCK 66 s: line 41 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 70 s: line 42 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 71 s: line 43 inject
+  inject target last
+CLOCK 73 s: line 44 wait
+WAIT ok 44-rect sel:embed
+CLOCK 75 s: line 45 wait
+WAIT ok 45-changed m
+CLOCK 79 s: line 46 expect
+CHECK ok 46-flash-rate: content 40,119-440,417: 3.0 s, flips 16 (5.3/s), changes 14 (4.7/s), reads 22, distinct 15, spacing median 188 p90 274 max 297 ms (wanted 2..100/s)
+CLOCK 84 s: line 47 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 268
+CLOCK 90 s: line 48 wait
+WAIT ok 48-text down = [down 201 150]
+CLOCK 92 s: line 49 expect
+CHECK ok 49-plugins: plugin-containers: 32520:S (at most 1)
+CLOCK 92 s: line 50 expect
+CHECK ok 50-plugin: plugin-container 32520: alive (state R, cpu ticks 2891 to 3003)
+CHECKS 9 FAILS 0

@@ -1,0 +1,27 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect sel:embed
+CLOCK 1 s: line 11 expect
+CHECK ok 11-plugin: plugin-container 9354: alive (state S, cpu ticks 123 to 170)
+CLOCK 4 s: line 12 expect
+CHECK ok 12-audio: the movie's audio: open running audible
+CLOCK 4 s: line 13 launch
+WAIT ok 13-launch: load done
+CLOCK 6 s: line 14 wait
+CHECK ok 14-quiet: no line FATAL SIGNAL for 36 s
+CLOCK 49 s: line 15 expect
+CHECK ok 15-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 49 s: line 16 chrome
+  chrome back tapped at 28 52
+CLOCK 50 s: line 17 wait
+WAIT ok 17-rect sel:embed
+CLOCK 53 s: line 18 expect
+CHECK ok 18-plugin: plugin-container 10623: alive (state S, cpu ticks 91 to 167)
+CLOCK 58 s: line 19 expect
+CHECK ok 19-audio: the movie's audio: open running audible
+CLOCK 58 s: line 20 card-close
+  the card closed (1 process(es))
+CLOCK 59 s: line 21 wait
+CHECK ok 21-quiet: no line FATAL SIGNAL for 36 s
+CLOCK 106 s: line 22 expect
+CHECK ok 22-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CHECKS 8 FAILS 0

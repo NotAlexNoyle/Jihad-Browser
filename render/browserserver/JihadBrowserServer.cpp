@@ -313,8 +313,10 @@ void JihadBrowserServer::clientDisconnected(YapProxy* proxy) {
 //   drag X Y DX DY     -> dragStart/dragProcess/dragEnd (flick scroll path)
 //   size W H           -> setWindowSize (VKB-resize / rotation simulation)
 //   zoom Z X Y         -> setZoomAndScroll
-//   target focus|last  -> this batch and later ones go to the card that last said it has the
-//                         focus (two cards driven in turn), or back to the newest connection
+//   target focus|last|first -> this batch and later ones go to the card that last said it has
+//                         the focus (two cards driven in turn), back to the newest connection, or
+//                         to the oldest one (the first of two cards: a card picked in the card
+//                         view says nothing of focus, T-580)
 //
 // HOW TO TURN IT ON (T-057): set $JIHAD_INJECT in the daemon's environment —
 // in the variant's upstart job, or on an ad-hoc novacom run:
@@ -386,8 +388,9 @@ void JihadBrowserServer::processInjectFile() {
   // T-513 rounds: the newest connection is the card a self-drive round opened, but a second card
   // panned after the first needs the first back: "target focus" follows the card on screen
   for (auto& c : cmds) {
-    if (c.compare(0, 12, "target focus") == 0) { mInjectFocus = true; printf("[jihad-bs] inject: commands go to the focused card\n"); }
-    else if (c.compare(0, 11, "target last") == 0) { mInjectFocus = false; printf("[jihad-bs] inject: commands go to the newest card\n"); }
+    if (c.compare(0, 12, "target focus") == 0) { mInjectFocus = true; mInjectFirst = false; printf("[jihad-bs] inject: commands go to the focused card\n"); }
+    else if (c.compare(0, 11, "target last") == 0) { mInjectFocus = false; mInjectFirst = false; printf("[jihad-bs] inject: commands go to the newest card\n"); }
+    else if (c.compare(0, 12, "target first") == 0) { mInjectFocus = false; mInjectFirst = true; printf("[jihad-bs] inject: commands go to the oldest card\n"); }
     else if (c.compare(0, 8, "pgo-dump") == 0) {
       // T-556: a -fprofile-generate engine writes its profile now, from the main loop (libgcov is not
       // async-signal-safe), and resets it, so one daemon life covers a whole workload and no kill can cut a dump
@@ -399,6 +402,7 @@ void JihadBrowserServer::processInjectFile() {
     }
   }
   jihad::BrowserPageGoanna* p = mInjectFocus ? pageFor(mFocusProxy) : nullptr;
+  if (!p && mInjectFirst && !mConnectOrder.empty()) p = pageFor(mConnectOrder.front());
   if (!p) p = pageFor(mLastProxy);
   if (!p) { printf("[jihad-bs] inject: no page\n"); return; }
   for (auto& c : cmds) {

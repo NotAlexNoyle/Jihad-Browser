@@ -1,0 +1,477 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect sel:embed
+CLOCK 1 s: line 13 expect
+CHECK ok 13-plugin: plugin-container 6978: alive (state R, cpu ticks 152 to 200)
+CLOCK 5 s: line 14 expect
+CHECK ok 14-audio: the movie's audio: open running audible
+CLOCK 5 s: line 15 launch
+WAIT ok 15-launch: load done
+CLOCK 6 s: line 16 chrome
+  chrome back tapped at 28 52
+CLOCK 7 s: line 17 wait
+WAIT ok 17-rect sel:embed
+CLOCK 8 s: line 18 chrome
+  chrome reload tapped at 596 52
+CLOCK 9 s: line 19 wait
+WAIT ok 19-rect sel:embed
+CLOCK 11 s: line 20 card-close
+  the card closed (1 process(es))
+CLOCK 12 s: line 21 card-open
+  card-open: a new card (process 1183 )
+WAIT ok 21-card-open: load done
+CLOCK 17 s: line 22 wait
+WAIT ok 22-rect sel:embed
+CLOCK 18 s: line 23 expect
+CHECK ok 23-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 18 s: line 24 expect
+CHECK ok 24-plugin: plugin-container 6978: alive (state S, cpu ticks 344 to 390)
+CLOCK 21 s: line 25 expect
+CHECK ok 25-audio: the movie's audio: open running audible
+CLOCK 22 s: line 26 rss-mark
+  the daemon's resident memory marked: 122404 kB (process 6777)
+CLOCK 22 s: line 27 launch
+WAIT ok 27-launch: load done
+CLOCK 24 s: line 28 chrome
+  chrome back tapped at 28 52
+CLOCK 24 s: line 29 wait
+WAIT ok 29-rect sel:embed
+CLOCK 25 s: line 30 chrome
+  chrome reload tapped at 596 52
+CLOCK 26 s: line 31 wait
+WAIT ok 31-rect sel:embed
+CLOCK 29 s: line 32 card-close
+  the card closed (1 process(es))
+CLOCK 30 s: line 33 card-open
+  card-open: a new card (process 1184 )
+WAIT ok 33-card-open: load done
+CLOCK 36 s: line 34 wait
+WAIT ok 34-rect sel:embed
+CLOCK 37 s: line 35 expect
+CHECK ok 35-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 37 s: line 36 expect
+CHECK ok 36-plugin: plugin-container 6978: alive (state R, cpu ticks 551 to 598)
+CLOCK 40 s: line 37 expect
+CHECK ok 37-audio: the movie's audio: open running audible
+CLOCK 40 s: line 38 launch
+WAIT ok 38-launch: load done
+CLOCK 42 s: line 39 chrome
+  chrome back tapped at 28 52
+CLOCK 43 s: line 40 wait
+WAIT ok 40-rect sel:embed
+CLOCK 44 s: line 41 chrome
+  chrome reload tapped at 596 52
+CLOCK 45 s: line 42 wait
+WAIT ok 42-rect sel:embed
+CLOCK 47 s: line 43 card-close
+  the card closed (1 process(es))
+CLOCK 48 s: line 44 card-open
+  card-open: a new card (process 1185 )
+WAIT ok 44-card-open: load done
+CLOCK 54 s: line 45 wait
+WAIT ok 45-rect sel:embed
+CLOCK 55 s: line 46 expect
+CHECK ok 46-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 55 s: line 47 expect
+CHECK ok 47-plugin: plugin-container 6978: alive (state S, cpu ticks 753 to 798)
+CLOCK 58 s: line 48 expect
+CHECK ok 48-audio: the movie's audio: open running audible
+CLOCK 58 s: line 49 launch
+WAIT ok 49-launch: load done
+CLOCK 60 s: line 50 chrome
+  chrome back tapped at 28 52
+CLOCK 61 s: line 51 wait
+WAIT ok 51-rect sel:embed
+CLOCK 63 s: line 52 chrome
+  chrome reload tapped at 596 52
+CLOCK 64 s: line 53 wait
+WAIT ok 53-rect sel:embed
+CLOCK 67 s: line 54 card-close
+  the card closed (1 process(es))
+CLOCK 67 s: line 55 card-open
+  card-open: a new card (process 1186 )
+WAIT ok 55-card-open: load done
+CLOCK 73 s: line 56 wait
+WAIT ok 56-rect sel:embed
+CLOCK 74 s: line 57 expect
+CHECK ok 57-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 75 s: line 58 expect
+CHECK ok 58-plugin: plugin-container 6978: alive (state S, cpu ticks 972 to 1020)
+CLOCK 78 s: line 59 expect
+CHECK ok 59-audio: the movie's audio: open running audible
+CLOCK 78 s: line 60 launch
+WAIT ok 60-launch: load done
+CLOCK 80 s: line 61 chrome
+  chrome back tapped at 28 52
+CLOCK 80 s: line 62 wait
+WAIT ok 62-rect sel:embed
+CLOCK 82 s: line 63 chrome
+  chrome reload tapped at 596 52
+CLOCK 83 s: line 64 wait
+WAIT ok 64-rect sel:embed
+CLOCK 85 s: line 65 card-close
+  the card closed (1 process(es))
+CLOCK 85 s: line 66 card-open
+  card-open: a new card (process 1187 )
+WAIT ok 66-card-open: load done
+CLOCK 92 s: line 67 wait
+WAIT ok 67-rect sel:embed
+CLOCK 93 s: line 68 expect
+CHECK ok 68-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 93 s: line 69 expect
+CHECK ok 69-plugin: plugin-container 6978: alive (state S, cpu ticks 1189 to 1237)
+CLOCK 96 s: line 70 expect
+CHECK ok 70-audio: the movie's audio: open running audible
+CLOCK 97 s: line 71 launch
+WAIT ok 71-launch: load done
+CLOCK 99 s: line 72 chrome
+  chrome back tapped at 28 52
+CLOCK 99 s: line 73 wait
+WAIT ok 73-rect sel:embed
+CLOCK 101 s: line 74 chrome
+  chrome reload tapped at 596 52
+CLOCK 102 s: line 75 wait
+WAIT ok 75-rect sel:embed
+CLOCK 104 s: line 76 card-close
+  the card closed (1 process(es))
+CLOCK 105 s: line 77 card-open
+  card-open: a new card (process 1188 )
+WAIT ok 77-card-open: load done
+CLOCK 112 s: line 78 wait
+WAIT ok 78-rect sel:embed
+CLOCK 113 s: line 79 expect
+CHECK ok 79-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 113 s: line 80 expect
+CHECK ok 80-plugin: plugin-container 6978: alive (state S, cpu ticks 1406 to 1455)
+CLOCK 116 s: line 81 expect
+CHECK ok 81-audio: the movie's audio: open running audible
+CLOCK 116 s: line 82 launch
+WAIT ok 82-launch: load done
+CLOCK 119 s: line 83 chrome
+  chrome back tapped at 28 52
+CLOCK 120 s: line 84 wait
+WAIT ok 84-rect sel:embed
+CLOCK 122 s: line 85 chrome
+  chrome reload tapped at 596 52
+CLOCK 123 s: line 86 wait
+WAIT ok 86-rect sel:embed
+CLOCK 126 s: line 87 card-close
+  the card closed (1 process(es))
+CLOCK 127 s: line 88 card-open
+  card-open: a new card (process 1189 )
+WAIT ok 88-card-open: load done
+CLOCK 134 s: line 89 wait
+WAIT ok 89-rect sel:embed
+CLOCK 135 s: line 90 expect
+CHECK ok 90-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 135 s: line 91 expect
+CHECK ok 91-plugin: plugin-container 6978: alive (state S, cpu ticks 1659 to 1707)
+CLOCK 139 s: line 92 expect
+CHECK ok 92-audio: the movie's audio: open running audible
+CLOCK 139 s: line 93 launch
+WAIT ok 93-launch: load done
+CLOCK 142 s: line 94 chrome
+  chrome back tapped at 28 52
+CLOCK 142 s: line 95 wait
+WAIT ok 95-rect sel:embed
+CLOCK 144 s: line 96 chrome
+  chrome reload tapped at 596 52
+CLOCK 145 s: line 97 wait
+WAIT ok 97-rect sel:embed
+CLOCK 148 s: line 98 card-close
+  the card closed (1 process(es))
+CLOCK 148 s: line 99 card-open
+  card-open: a new card (process 1190 )
+WAIT ok 99-card-open: load done
+CLOCK 155 s: line 100 wait
+WAIT ok 100-rect sel:embed
+CLOCK 157 s: line 101 expect
+CHECK ok 101-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 157 s: line 102 expect
+CHECK ok 102-plugin: plugin-container 6978: alive (state S, cpu ticks 1892 to 1941)
+CLOCK 160 s: line 103 expect
+CHECK ok 103-audio: the movie's audio: open running audible
+CLOCK 160 s: line 104 launch
+WAIT ok 104-launch: load done
+CLOCK 163 s: line 105 chrome
+  chrome back tapped at 28 52
+CLOCK 164 s: line 106 wait
+WAIT ok 106-rect sel:embed
+CLOCK 166 s: line 107 chrome
+  chrome reload tapped at 596 52
+CLOCK 168 s: line 108 wait
+WAIT ok 108-rect sel:embed
+CLOCK 170 s: line 109 card-close
+  the card closed (1 process(es))
+CLOCK 171 s: line 110 card-open
+  card-open: a new card (process 1191 )
+WAIT ok 110-card-open: load done
+CLOCK 177 s: line 111 wait
+WAIT ok 111-rect sel:embed
+CLOCK 178 s: line 112 expect
+CHECK ok 112-plugins: plugin-containers: 6978:R (at most 1)
+CLOCK 179 s: line 113 expect
+CHECK ok 113-plugin: plugin-container 6978: alive (state S, cpu ticks 2126 to 2174)
+CLOCK 182 s: line 114 expect
+CHECK ok 114-audio: the movie's audio: open running audible
+CLOCK 182 s: line 115 launch
+WAIT ok 115-launch: load done
+CLOCK 185 s: line 116 chrome
+  chrome back tapped at 28 52
+CLOCK 186 s: line 117 wait
+WAIT ok 117-rect sel:embed
+CLOCK 188 s: line 118 chrome
+  chrome reload tapped at 596 52
+CLOCK 189 s: line 119 wait
+WAIT ok 119-rect sel:embed
+CLOCK 192 s: line 120 card-close
+  the card closed (1 process(es))
+CLOCK 192 s: line 121 card-open
+  card-open: a new card (process 1192 )
+WAIT ok 121-card-open: load done
+CLOCK 199 s: line 122 wait
+WAIT ok 122-rect sel:embed
+CLOCK 201 s: line 123 expect
+CHECK ok 123-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 201 s: line 124 expect
+CHECK ok 124-plugin: plugin-container 6978: alive (state S, cpu ticks 2379 to 2426)
+CLOCK 204 s: line 125 expect
+CHECK ok 125-audio: the movie's audio: open running audible
+CLOCK 204 s: line 126 launch
+WAIT ok 126-launch: load done
+CLOCK 207 s: line 127 chrome
+  chrome back tapped at 28 52
+CLOCK 208 s: line 128 wait
+WAIT ok 128-rect sel:embed
+CLOCK 211 s: line 129 chrome
+  chrome reload tapped at 596 52
+CLOCK 212 s: line 130 wait
+WAIT ok 130-rect sel:embed
+CLOCK 217 s: line 131 card-close
+  the card closed (1 process(es))
+CLOCK 218 s: line 132 card-open
+  card-open: a new card (process 1193 )
+WAIT ok 132-card-open: load done
+CLOCK 225 s: line 133 wait
+WAIT ok 133-rect sel:embed
+CLOCK 226 s: line 134 expect
+CHECK ok 134-plugins: plugin-containers: 6978:R (at most 1)
+CLOCK 227 s: line 135 expect
+CHECK ok 135-plugin: plugin-container 6978: alive (state S, cpu ticks 2658 to 2708)
+CLOCK 230 s: line 136 expect
+CHECK ok 136-audio: the movie's audio: open running audible
+CLOCK 230 s: line 137 launch
+WAIT ok 137-launch: load done
+CLOCK 233 s: line 138 chrome
+  chrome back tapped at 28 52
+CLOCK 234 s: line 139 wait
+WAIT ok 139-rect sel:embed
+CLOCK 236 s: line 140 chrome
+  chrome reload tapped at 596 52
+CLOCK 237 s: line 141 wait
+WAIT ok 141-rect sel:embed
+CLOCK 240 s: line 142 card-close
+  the card closed (1 process(es))
+CLOCK 241 s: line 143 card-open
+  card-open: a new card (process 1194 )
+WAIT ok 143-card-open: load done
+CLOCK 247 s: line 144 wait
+WAIT ok 144-rect sel:embed
+CLOCK 250 s: line 145 expect
+CHECK ok 145-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 250 s: line 146 expect
+CHECK ok 146-plugin: plugin-container 6978: alive (state S, cpu ticks 2913 to 2961)
+CLOCK 253 s: line 147 expect
+CHECK ok 147-audio: the movie's audio: open running audible
+CLOCK 253 s: line 148 launch
+WAIT ok 148-launch: load done
+CLOCK 257 s: line 149 chrome
+  chrome back tapped at 28 52
+CLOCK 258 s: line 150 wait
+WAIT ok 150-rect sel:embed
+CLOCK 260 s: line 151 chrome
+  chrome reload tapped at 596 52
+CLOCK 262 s: line 152 wait
+WAIT ok 152-rect sel:embed
+CLOCK 264 s: line 153 card-close
+  the card closed (1 process(es))
+CLOCK 265 s: line 154 card-open
+  card-open: a new card (process 1195 )
+WAIT ok 154-card-open: load done
+CLOCK 273 s: line 155 wait
+WAIT ok 155-rect sel:embed
+CLOCK 275 s: line 156 expect
+CHECK ok 156-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 275 s: line 157 expect
+CHECK ok 157-plugin: plugin-container 6978: alive (state S, cpu ticks 3156 to 3202)
+CLOCK 278 s: line 158 expect
+CHECK ok 158-audio: the movie's audio: open running audible
+CLOCK 279 s: line 159 launch
+WAIT ok 159-launch: load done
+CLOCK 282 s: line 160 chrome
+  chrome back tapped at 28 52
+CLOCK 284 s: line 161 wait
+WAIT ok 161-rect sel:embed
+CLOCK 286 s: line 162 chrome
+  chrome reload tapped at 596 52
+CLOCK 287 s: line 163 wait
+WAIT ok 163-rect sel:embed
+CLOCK 290 s: line 164 card-close
+  the card closed (1 process(es))
+CLOCK 291 s: line 165 card-open
+  card-open: a new card (process 1196 )
+WAIT ok 165-card-open: load done
+CLOCK 299 s: line 166 wait
+WAIT ok 166-rect sel:embed
+CLOCK 301 s: line 167 expect
+CHECK ok 167-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 302 s: line 168 expect
+CHECK ok 168-plugin: plugin-container 6978: alive (state S, cpu ticks 3423 to 3472)
+CLOCK 305 s: line 169 expect
+CHECK ok 169-audio: the movie's audio: open running audible
+CLOCK 305 s: line 170 launch
+WAIT ok 170-launch: load done
+CLOCK 308 s: line 171 chrome
+  chrome back tapped at 28 52
+CLOCK 310 s: line 172 wait
+WAIT ok 172-rect sel:embed
+CLOCK 312 s: line 173 chrome
+  chrome reload tapped at 596 52
+CLOCK 313 s: line 174 wait
+WAIT ok 174-rect sel:embed
+CLOCK 316 s: line 175 card-close
+  the card closed (1 process(es))
+CLOCK 317 s: line 176 card-open
+  card-open: a new card (process 1197 )
+WAIT ok 176-card-open: load done
+CLOCK 324 s: line 177 wait
+WAIT ok 177-rect sel:embed
+CLOCK 326 s: line 178 expect
+CHECK ok 178-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 326 s: line 179 expect
+CHECK ok 179-plugin: plugin-container 6978: alive (state S, cpu ticks 3692 to 3741)
+CLOCK 329 s: line 180 expect
+CHECK ok 180-audio: the movie's audio: open running audible
+CLOCK 330 s: line 181 launch
+WAIT ok 181-launch: load done
+CLOCK 333 s: line 182 chrome
+  chrome back tapped at 28 52
+CLOCK 335 s: line 183 wait
+WAIT ok 183-rect sel:embed
+CLOCK 337 s: line 184 chrome
+  chrome reload tapped at 596 52
+CLOCK 339 s: line 185 wait
+WAIT ok 185-rect sel:embed
+CLOCK 342 s: line 186 card-close
+  the card closed (1 process(es))
+CLOCK 343 s: line 187 card-open
+  card-open: a new card (process 1198 )
+WAIT ok 187-card-open: load done
+CLOCK 352 s: line 188 wait
+WAIT ok 188-rect sel:embed
+CLOCK 354 s: line 189 expect
+CHECK ok 189-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 354 s: line 190 expect
+CHECK ok 190-plugin: plugin-container 6978: alive (state S, cpu ticks 3989 to 4037)
+CLOCK 357 s: line 191 expect
+CHECK ok 191-audio: the movie's audio: open running audible
+CLOCK 358 s: line 192 launch
+WAIT ok 192-launch: load done
+CLOCK 361 s: line 193 chrome
+  chrome back tapped at 28 52
+CLOCK 363 s: line 194 wait
+WAIT ok 194-rect sel:embed
+CLOCK 366 s: line 195 chrome
+  chrome reload tapped at 596 52
+CLOCK 368 s: line 196 wait
+WAIT ok 196-rect sel:embed
+CLOCK 371 s: line 197 card-close
+  the card closed (1 process(es))
+CLOCK 371 s: line 198 card-open
+  card-open: a new card (process 1199 )
+WAIT ok 198-card-open: load done
+CLOCK 379 s: line 199 wait
+WAIT ok 199-rect sel:embed
+CLOCK 381 s: line 200 expect
+CHECK ok 200-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 382 s: line 201 expect
+CHECK ok 201-plugin: plugin-container 6978: alive (state S, cpu ticks 4276 to 4324)
+CLOCK 385 s: line 202 expect
+CHECK ok 202-audio: the movie's audio: open running audible
+CLOCK 385 s: line 203 launch
+WAIT ok 203-launch: load done
+CLOCK 388 s: line 204 chrome
+  chrome back tapped at 28 52
+CLOCK 390 s: line 205 wait
+WAIT ok 205-rect sel:embed
+CLOCK 393 s: line 206 chrome
+  chrome reload tapped at 596 52
+CLOCK 395 s: line 207 wait
+WAIT ok 207-rect sel:embed
+CLOCK 398 s: line 208 card-close
+  the card closed (1 process(es))
+CLOCK 399 s: line 209 card-open
+  card-open: a new card (process 1200 )
+WAIT ok 209-card-open: load done
+CLOCK 406 s: line 210 wait
+WAIT ok 210-rect sel:embed
+CLOCK 408 s: line 211 expect
+CHECK ok 211-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 408 s: line 212 expect
+CHECK ok 212-plugin: plugin-container 6978: alive (state S, cpu ticks 4567 to 4616)
+CLOCK 411 s: line 213 expect
+CHECK ok 213-audio: the movie's audio: open running audible
+CLOCK 412 s: line 214 launch
+WAIT ok 214-launch: load done
+CLOCK 415 s: line 215 chrome
+  chrome back tapped at 28 52
+CLOCK 417 s: line 216 wait
+WAIT ok 216-rect sel:embed
+CLOCK 421 s: line 217 chrome
+  chrome reload tapped at 596 52
+CLOCK 422 s: line 218 wait
+WAIT ok 218-rect sel:embed
+CLOCK 426 s: line 219 card-close
+  the card closed (1 process(es))
+CLOCK 427 s: line 220 card-open
+  card-open: a new card (process 1201 )
+WAIT ok 220-card-open: load done
+CLOCK 436 s: line 221 wait
+WAIT ok 221-rect sel:embed
+CLOCK 439 s: line 222 expect
+CHECK ok 222-plugins: plugin-containers: 6978:R (at most 1)
+CLOCK 439 s: line 223 expect
+CHECK ok 223-plugin: plugin-container 6978: alive (state S, cpu ticks 4887 to 4934)
+CLOCK 442 s: line 224 expect
+CHECK ok 224-audio: the movie's audio: open running audible
+CLOCK 442 s: line 225 launch
+WAIT ok 225-launch: load done
+CLOCK 446 s: line 226 chrome
+  chrome back tapped at 28 52
+CLOCK 448 s: line 227 wait
+WAIT ok 227-rect sel:embed
+CLOCK 451 s: line 228 chrome
+  chrome reload tapped at 596 52
+CLOCK 453 s: line 229 wait
+WAIT ok 229-rect sel:embed
+CLOCK 457 s: line 230 card-close
+  the card closed (1 process(es))
+CLOCK 458 s: line 231 card-open
+  card-open: a new card (process 1202 )
+WAIT ok 231-card-open: load done
+CLOCK 465 s: line 232 wait
+WAIT ok 232-rect sel:embed
+CLOCK 468 s: line 233 expect
+CHECK ok 233-plugins: plugin-containers: 6978:S (at most 1)
+CLOCK 469 s: line 234 expect
+CHECK ok 234-plugin: plugin-container 6978: alive (state S, cpu ticks 5193 to 5241)
+CLOCK 472 s: line 235 expect
+CHECK ok 235-audio: the movie's audio: open running audible
+CLOCK 472 s: line 236 expect
+CHECK ok 236-rss-within: the daemon's resident memory 125956 kB, 3552 kB from the mark (at most 10240)
+CLOCK 472 s: line 237 card-close
+  the card closed (1 process(es))
+CLOCK 473 s: line 238 wait
+CHECK ok 238-quiet: no line FATAL SIGNAL for 36 s
+CLOCK 553 s: line 239 expect
+CHECK ok 239-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CHECKS 65 FAILS 0

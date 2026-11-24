@@ -1,0 +1,114 @@
+{
+ "date": "2026-11-24T08:45:32",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-two-shells",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 13-rect sel:embed",
+    "CHECK ok 14-flash-rate: content 40,123-440,421: 3.0 s, flips 37 (12.3/s), changes 36 (12.0/s), reads 40, distinct 37, spacing median 70 p90 172 max 285 ms (wanted 5..100/s)",
+    "WAIT ok 16-text down = [down 101 100]",
+    "CHECK ok 17-plugins: plugin-containers: 15880:S (at most 1)",
+    "CHECK ok 19-plugins: plugin-containers: 14610:R (at most 1)",
+    "WAIT ok 22-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 27-rect sel:embed",
+    "CHECK FAIL 28-wait-changed: the region m did not change within the bound",
+    "CHECK FAIL 30-flash-rate: content 40,119-440,417: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)",
+    "CHECK FAIL 32-wait-text: down never read down  within the bound",
+    "CHECK ok 33-audio: the movie's audio: open running audible",
+    "CHECK ok 34-plugins: plugin-containers: 14610:S (at most 1)",
+    "CHECK ok 36-plugins: plugin-containers: 15880:S (at most 1)"
+   ],
+   "kept": [
+    "kept/enyo-flash-two-shells-cardview_-screen.jpg",
+    "kept/enyo-flash-two-shells-28-wait-changed_.jpg",
+    "kept/enyo-flash-two-shells-other_-screen.jpg",
+    "kept/enyo-flash-two-shells-30-flash-rate_.jpg",
+    "kept/enyo-flash-two-shells-32-wait-text_.jpg"
+   ],
+   "seconds": 174,
+   "note": "the other shell (mochi) up: mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +9 s, 5 content frames at +9",
+   "restore": "enyo: (20031/511517604) jihad (start) running, process 20371; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-two-shells",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 13-rect sel:embed",
+    "CHECK ok 14-flash-rate: content 40,119-440,417: 3.0 s, flips 55 (18.3/s), changes 55 (18.3/s), reads 58, distinct 56, spacing median 39 p90 134 max 265 ms (wanted 5..100/s)",
+    "WAIT ok 16-text down = [down 101 100]",
+    "CHECK ok 17-plugins: plugin-containers: 24680:S (at most 1)",
+    "CHECK ok 19-plugins: plugin-containers: 23372:S (at most 1)",
+    "WAIT ok 22-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 27-rect sel:embed",
+    "CHECK FAIL 28-wait-changed: the region m did not change within the bound",
+    "CHECK FAIL 30-flash-rate: content 40,114-440,412: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)",
+    "CHECK FAIL 32-wait-text: down never read down  within the bound",
+    "CHECK ok 33-audio: the movie's audio: open running audible",
+    "CHECK ok 34-plugins: plugin-containers: 23372:S (at most 1)",
+    "CHECK ok 36-plugins: plugin-containers: 24680:S (at most 1)"
+   ],
+   "kept": [
+    "kept/mochi-flash-two-shells-cardview_-screen.jpg",
+    "kept/mochi-flash-two-shells-28-wait-changed_.jpg",
+    "kept/mochi-flash-two-shells-other_-screen.jpg",
+    "kept/mochi-flash-two-shells-30-flash-rate_.jpg",
+    "kept/mochi-flash-two-shells-32-wait-text_.jpg"
+   ],
+   "seconds": 191,
+   "note": "the other shell (mojo) up: mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +9 s, 7 content frames at +",
+   "restore": "mochi: (20217/476302309) jihad-mochi (start) running, process 29474; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-two-shells",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 13-rect sel:embed",
+    "CHECK ok 14-flash-rate: content 40,114-440,412: 3.0 s, flips 62 (20.7/s), changes 62 (20.7/s), reads 63, distinct 63, spacing median 39 p90 66 max 128 ms (wanted 5..100/s)",
+    "WAIT ok 16-text down = [down 101 100]",
+    "CHECK ok 17-plugins: plugin-containers: 1536:S (at most 1)",
+    "CHECK ok 19-plugins: plugin-containers: 32743:S (at most 1)",
+    "WAIT ok 22-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 27-rect sel:embed",
+    "CHECK FAIL 28-wait-changed: the region m did not change within the bound",
+    "CHECK FAIL 30-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)",
+    "CHECK FAIL 32-wait-text: down never read down  within the bound",
+    "CHECK ok 33-audio: the movie's audio: open running audible",
+    "CHECK ok 34-plugins: plugin-containers: 32743:S (at most 1)",
+    "CHECK ok 36-plugins: plugin-containers: 1536:R (at most 1)"
+   ],
+   "kept": [
+    "kept/mojo-flash-two-shells-cardview_-screen.jpg",
+    "kept/mojo-flash-two-shells-28-wait-changed_.jpg",
+    "kept/mojo-flash-two-shells-other_-screen.jpg",
+    "kept/mojo-flash-two-shells-30-flash-rate_.jpg",
+    "kept/mojo-flash-two-shells-32-wait-text_.jpg"
+   ],
+   "seconds": 190,
+   "note": "the other shell (enyo) up: enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +9 s, 6 content frames at +9",
+   "restore": "mojo: (20410/13258865) jihad-mojo (start) running, process 5889; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (20426/888049083) jihad (start) running, process 7715\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (20437/291660488) jihad-mochi (start) running, process 29474\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (20444/648215152) jihad-mojo (start) running, process 5889\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 582
+}

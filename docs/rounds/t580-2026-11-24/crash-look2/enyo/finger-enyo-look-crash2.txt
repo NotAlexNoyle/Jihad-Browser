@@ -1,0 +1,38 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect sel:embed
+CLOCK 1 s: line 12 expect
+CHECK ok 12-plugin: plugin-container 6878: alive (state S, cpu ticks 130 to 173)
+CLOCK 4 s: line 13 expect
+CHECK ok 13-audio: the movie's audio: open running audible
+CLOCK 5 s: line 14 mark
+  the log marked
+CLOCK 5 s: line 15 plugin-signal
+  plugin-container sent KILL
+CLOCK 5 s: line 16 expect
+CHECK ok 16-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 5 s: line 17 wait
+CHECK ok 17-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 11 s: line 18 shoot
+  frame kept: /media/internal/jihad-finger/after5_.last.raw
+CLOCK 11 s: line 19 show-log
+CLOCK 12 s: line 20 wait
+CHECK ok 20-quiet: no line FATAL SIGNAL for 7 s
+CLOCK 20 s: line 21 shoot
+  frame kept: /media/internal/jihad-finger/after12_.last.raw
+CLOCK 20 s: line 22 expect
+CHECK FAIL 22-audio: the movie's audio: closed, wanted running
+  frame kept: /media/internal/jihad-finger/22-audio_.last.raw
+CLOCK 22 s: line 23 probe
+  probe k: embed 400x300 plugins flash typeof undefined
+CLOCK 23 s: line 24 chrome
+  chrome reload tapped at 582 52
+CLOCK 23 s: line 25 wait
+WAIT ok 25-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 25 s: line 26 wait
+WAIT ok 26-rect sel:embed
+CLOCK 26 s: line 27 expect
+CHECK ok 27-plugin: plugin-container 7580: alive (state S, cpu ticks 99 to 177)
+CLOCK 31 s: line 28 shoot
+  frame kept: /media/internal/jihad-finger/back_.last.raw
+CHECKS 7 FAILS 1
+novacom: unexpected EOF from server

@@ -1,0 +1,41 @@
+# T-580, R10 "plugin-container killed three times in a row": a first look, by pictures, at what a card shows when its
+# player is killed, whether the daemon lives and whether a reload brings the movie back. No verdict yet.
+id: look-crash
+section: Flash
+item: a look at a card whose plugin-container is killed, three times, a reload after each
+shells: enyo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-flash-tone.html
+kit: cavekit-flash.md R10
+wait rect 'sel:embed' 40
+expect plugin 3 alive
+expect audio running 10
+rss-mark
+shoot alive
+plugin-signal KILL
+expect plugin 2 gone
+shoot killed1
+probe k1 '(function(){var e=document.querySelector("embed"),r=e.getBoundingClientRect(),s="";try{s=e.matches(":-moz-handler-crashed")?"crashed":"notcrashed"}catch(x){s="nomatch "+x}return s+" embed "+Math.round(r.width)+"x"+Math.round(r.height)+" plugins "+(navigator.plugins["Shockwave Flash"]?"flash":"noflash")})()'
+chrome reload
+wait rect 'sel:embed' 30
+expect plugin 3 alive
+expect audio running 10
+shoot back1
+plugin-signal KILL
+expect plugin 2 gone
+shoot killed2
+chrome reload
+wait rect 'sel:embed' 30
+expect plugin 3 alive
+expect audio running 10
+plugin-signal KILL
+expect plugin 2 gone
+shoot killed3
+chrome reload
+wait rect 'sel:embed' 30
+expect plugin 3 alive
+expect audio running 10
+shoot back3
+expect plugins 1
+expect rss-within 20480
+show-log 'plugin\|crash\|Crash\|FATAL\|abort'

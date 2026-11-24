@@ -1,0 +1,55 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect sel:embed
+CLOCK 2 s: line 14 expect
+CHECK ok 14-flash-rate: content 40,119-440,417: 3.0 s, flips 55 (18.3/s), changes 55 (18.3/s), reads 58, distinct 56, spacing median 39 p90 134 max 265 ms (wanted 5..100/s)
+CLOCK 7 s: line 15 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 218
+CLOCK 10 s: line 16 wait
+WAIT ok 16-text down = [down 101 100]
+CLOCK 12 s: line 17 expect
+CHECK ok 17-plugins: plugin-containers: 24680:S (at most 1)
+CLOCK 12 s: line 18 shell
+  the verbs now speak to mojo
+CLOCK 13 s: line 19 expect
+CHECK ok 19-plugins: plugin-containers: 23372:S (at most 1)
+CLOCK 13 s: line 20 shell
+  the verbs now speak to mochi
+CLOCK 14 s: line 21 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 15 s: line 22 wait
+WAIT ok 22-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000
+CLOCK 16 s: line 23 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 20 s: line 24 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 23 s: line 25 card-pick
+  the card at 60,512 tapped in the card view (the log marked)
+CLOCK 24 s: line 26 shell
+  the verbs now speak to mojo
+CLOCK 25 s: line 27 wait
+WAIT ok 27-rect sel:embed
+CLOCK 25 s: line 28 wait
+CHECK FAIL 28-wait-changed: the region m did not change within the bound
+  frame kept: /media/internal/jihad-finger/28-wait-changed_.last.raw
+CLOCK 76 s: line 29 shoot-screen
+  screen kept: /media/internal/jihad-finger/other_.screen.png
+CLOCK 78 s: line 30 expect
+CHECK FAIL 30-flash-rate: content 40,114-440,412: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/30-flash-rate_.last.raw
+CLOCK 82 s: line 31 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 213
+CLOCK 87 s: line 32 wait
+CHECK FAIL 32-wait-text: down never read down  within the bound
+  frame kept: /media/internal/jihad-finger/32-wait-text_.last.raw
+CLOCK 92 s: line 33 expect
+CHECK ok 33-audio: the movie's audio: open running audible
+CLOCK 93 s: line 34 expect
+CHECK ok 34-plugins: plugin-containers: 23372:S (at most 1)
+CLOCK 93 s: line 35 shell
+  the verbs now speak to mochi
+CLOCK 94 s: line 36 expect
+CHECK ok 36-plugins: plugin-containers: 24680:S (at most 1)
+CHECKS 9 FAILS 3
+/tmp/dev-sh.8414.s.sh: line 1393: syntax error:  + 
+sh: 756: unknown operand
+novacom: unexpected EOF from server

@@ -96,6 +96,37 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT THE STOP OF 2026-11-24 11:40 (T-580 nearly done; THE DEVICE'S BATTERY RAN OUT at 10:50 and it is
+charging: no device work until the owner says it is back).** `docs/rounds/t580-2026-11-24/README.md` is the round,
+whole (sections 1 to 7).
+
+- **Met in the three shells and ticked in `cavekit-flash.md` R10** (Flash 47 met / 1 partial / 26 open): the teardown
+  without an abort; the player killed three times (the box "Adobe Flash stopped. Tap here to start it again", a tap
+  that starts that one movie again in place, three stops in a minute held for a minute); two cards with movies (one
+  shell, two shells) and the largest titles. The card closed under the player's "Kill this Action Script?" no longer
+  stands the daemon's main thread for 74 s (nobody to ask means yes).
+- **LEFT OF T-580, all on the device, in this order once it is charged** (a reboot's clean state; check
+  `novacom -l`, run `tools/device/close-usb-alert.sh` first):
+  1. the three `flash-life-cycles-*` in the three shells (`finger-run.py --shells enyo,mochi,mojo --round DIR --clock
+     --only flash-life-cycles-tone,flash-life-cycles-instr,flash-life-cycles-game`, some 75 min). R10's first
+     criterion is ticked by a clean run. Two things to read in it: a failed `launch about:blank` (about one in fifty,
+     the page loaded: `fl_load` now prints the log's marks and the daemon's last lines under the failure), and the
+     memory (one reading of nineteen was 11.2 MB over the bound of 10; the end values are level, cycle 1's moves);
+  2. Mojo's `flash-crash` (the daemon 56 MB over its start, 192 MB, once: rule out its suite profile fetching the
+     block lists anew, the known item below) and Mojo's `flash-dialog-card-closed` (the line "runaway script has
+     nobody to ask" not within 10 s; the script gives it 30 now; read the daemon's log if it fails);
+  3. Mochi: a tap on the reload button (inside the address field) left the address selected and the keyboard coming
+     up (`crash/kept/mochi-flash-crash-held_.jpg`), and after a tap on the page the field stood empty over the loaded
+     page (`final/kept/mochi-flash-crash-held_.jpg`). Look at it by finger tool and fix it in `app-mochi/`.
+- **Decided to T-579, not fixed:** a frozen card's movie plays on unseen, and with it behind, the second card's
+  movie of the same shell is drawn 4 to 5 times a second (README section 4).
+- **A device round of hours on a host's USB port empties the battery** (five hours, 2026-11-24). Read the battery
+  before a run of more than an hour, and ask the owner for a wall charger for the long ones.
+- New in the finger tools: `card-second`, `card-view`, `card-pick`, `shell other|own` (fixture `other-shell`),
+  `shoot-screen` (the system's screenshot: the card view is in it, the framebuffer read is not), `expect
+  memory-left`; in the daemon's test channel `inject target first`; in the daemon's log `card frozen` / `card thawed`.
+
+
 The start prompt is `.cavekit/handoff-2026-11-21/next-agent-prompt.md` (local, not in git). This section is the state
 it points to; the dated sections below it are the record, newest first.
 

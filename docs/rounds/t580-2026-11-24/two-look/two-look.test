@@ -1,0 +1,41 @@
+# A look, not a check: what a second card of the shell does beside a card with a movie, and how the card view lays
+# the two out (T-580, 2026-11-24).
+id: two-look
+section: Flash
+item: look: two cards with movies in one shell and the card view
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-tone.html
+kit: cavekit-flash.md R10
+prefs: jihad.compat.trace=true
+wait rect 'sel:embed' 40
+expect plugin 3 alive
+card-second http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2
+wait rect 'sel:embed' 40
+expect plugins 1
+expect plugin 3 alive
+shoot second
+probe url2 'location.href'
+card-away com.palm.app.notes
+wait quiet 'no such line xyzzy' 5
+card-view
+shoot cardview
+shoot-screen cardview
+card-pick 186 450
+wait quiet 'no such line xyzzy' 3
+shoot picked
+shoot-screen picked
+inject target focus
+wait rect 'sel:embed' 10
+probe urlfocus 'location.href'
+show-log 'focus\|activ\|freeze\|thaw'
+expect plugin 3 alive
+expect audio running 10
+card-away com.palm.app.notes
+wait quiet 'no such line xyzzy' 5
+card-view
+shoot-screen cardview2
+card-pick 384 512
+wait quiet 'no such line xyzzy' 3
+shoot-screen picked2
+wait rect 'sel:embed' 10
+probe urlfocus2 'location.href'

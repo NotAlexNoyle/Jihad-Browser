@@ -1,0 +1,28 @@
+# T-580: the first look (crash-look/) shot a second after the kill and saw the movie's last frame still standing.
+# Again with time: the picture 5 s and 12 s after the kill, the page scrolled and back (does the frame hold through a
+# repaint), and the daemon's lines from the kill on.
+id: look-crash2
+section: Flash
+item: a look at a card 5 s and 12 s after its plugin-container is killed
+shells: enyo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-flash-tone.html
+kit: cavekit-flash.md R10
+wait rect 'sel:embed' 40
+expect plugin 3 alive
+expect audio running 10
+mark
+plugin-signal KILL
+expect plugin 2 gone
+wait quiet 'FATAL SIGNAL' 5
+shoot after5
+show-log 'npapi\|lugin\|rash\|lane\|audio'
+wait quiet 'FATAL SIGNAL' 7
+shoot after12
+expect audio running 1
+probe k '(function(){var e=document.querySelector("embed"),r=e.getBoundingClientRect();return "embed "+Math.round(r.width)+"x"+Math.round(r.height)+" plugins "+(navigator.plugins["Shockwave Flash"]?"flash":"noflash")+" typeof "+typeof e.Play})()'
+chrome reload
+wait line 'InstantiatePluginInstance rv=0x0' 30
+wait rect 'sel:embed' 30
+expect plugin 5 alive
+shoot back

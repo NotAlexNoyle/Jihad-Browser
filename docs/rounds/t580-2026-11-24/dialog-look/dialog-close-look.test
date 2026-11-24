@@ -1,0 +1,18 @@
+# A look, not a check (T-580, 2026-11-24): the player's "Kill this Action Script?" dialog up, the card closed under it,
+# then a new card on a movie: does a plugin instance come?
+id: dialog-close-look
+section: Flash
+item: look: the card closed under the player's runaway-script dialog, then a new card on a movie
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/website-viewer
+kit: cavekit-flash.md R10
+wait rect m 40
+wait still m 25
+stage-tap m 640 480 320 240
+expect dialog present 30
+card-close
+card-open http://192.168.1.245:8077/jihad-flash-tone.html
+wait rect 'sel:embed' 30
+wait line 'InstantiatePluginInstance rv=0x0' 30
+expect plugin 3 alive
+expect plugins 1

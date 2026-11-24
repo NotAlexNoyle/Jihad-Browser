@@ -20,6 +20,9 @@
 #                   person: REASON      a person's item: no device session, listed as such
 #   launch URL                          a page through the inject channel, its load done and a frame painted
 #   card-open URL [SECS]                a new card of the shell on URL (after card-close), its load done and a frame painted
+#   card-second URL [SECS]              a second card of the shell beside the one there (the inject channel then speaks to it)
+#   card-view | card-pick X Y           the card view (card-away's other app closed) | a tap on a card there (screen px)
+#   shell other|own                     the verbs turned to the other shell's daemon (fixture: other-shell) and back
 #   wait load|painted|zoom|settled [BOUND]      a mark with a bound (a wait that times out is a FAILED check)
 #   wait rect SEL [BOUND] | wait line PATTERN [BOUND] | wait still REGION [BOUND] | wait changed REGION [BOUND] |
 #   wait text SEL TEXT [BOUND]
@@ -49,6 +52,7 @@
 #                                       replaces them on Mojo (its circles stand over the foot of the page, its bar moves the header)
 #   sample NAME REGION                  a region's hash remembered for region-equal / region-changed
 #   shoot NAME                          the shown page kept whatever the verdict (for a picture a kit note cites)
+#   shoot-screen NAME                   the screen by the system's screenshot service, kept (the card view is in it)
 #   item: TEXT / section: NAME          the docs/FINGER-TESTS.md entry this script is (finger-list.py regenerates the list)
 #   fixture: NAME ...                   suite/fixtures/NAME.sh up SHELL before the daemon starts, down SHELL after it stops
 #   tap-off SEL DX DY                   a tap at an offset inside an element (a field in a frame); dwell MS between a check
@@ -76,7 +80,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEVSH = os.path.join(ROOT, "build", "webos-oe", "dev-sh.sh")
 REFS = os.path.join(os.environ.get("JIHAD_FLASH_CACHE", os.path.expanduser("~/.cache/jihad-flash")), "refs")   # a movie's screens (cavekit-flash R2)
 SHELLS = ["enyo", "mochi", "mojo"]
-GESTURES = {"card-close", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart"}
+GESTURES = {"card-close", "card-second", "card-view", "card-pick", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart"}
 UNMARKED = {"kernel-key", "kernel-chord", "chrome", "dismiss", "touch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pinch", "type-keys", "key-hold"}       # no mark of their own: a wait must follow before an expect
 WAITING_EXPECTS = {"clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio"}            # these expects wait with a bound themselves
 CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "card-scroll-min": "fl_check_card_scroll_min", "zoom": "fl_check_zoom",
@@ -85,7 +89,7 @@ CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "c
           "dialog": "fl_check_dialog", "keyboard": "fl_check_keyboard", "content": "fl_check_content",
           "region-equal": "fl_check_region_equal", "region-near": "fl_check_region_near", "region-changed": "fl_check_region_changed", "top": "fl_check_top",
           "flash-at": "fl_check_flash_at", "flash-drawn": "fl_check_flash_drawn", "flash-rate": "fl_check_flash_rate", "flash-rate-report": "fl_check_flash_rate_report", "flash-reacted": "fl_check_flash_reacted",
-          "plugin": "fl_check_plugin", "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
+          "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
 
 def sh_quote(s):
     return "'" + s.replace("'", "'\\''") + "'"
@@ -106,13 +110,13 @@ def split_args(rest):
         else: cur += c
     if cur: out.append(cur)
     return out
-ARITY = {"turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "measure": (1, 1),
+ARITY = {"turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "shoot-screen": (1, 1), "measure": (1, 1),
          "hold-on": (1, 2), "hold-off": (3, 4), "stage-tap": (5, 5), "stage-drag": (7, 8), "touch": (1, 1), "key-hold": (1, 2), "drag": (4, 5), "drag-off": (5, 6), "drag-slow": (4, 4), "drag-jitter": (4, 5), "drag-paused": (4, 6), "flick": (4, 5), "pinch": (4, 5), "hold": (2, 3), "dtap": (2, 4),
-         "key": (1, 1), "launch": (1, 2), "card-open": (1, 2), "pause": (1, 1), "daemon-restart": (1, 1), "stream-start": (0, 9), "stream-stop": (0, 0),
+         "key": (1, 1), "launch": (1, 2), "card-open": (1, 2), "card-second": (1, 2), "shell": (1, 1), "card-view": (0, 0), "card-pick": (2, 2), "pause": (1, 1), "daemon-restart": (1, 1), "stream-start": (0, 9), "stream-stop": (0, 0),
          "header-away": (0, 0), "kernel-key": (1, 1), "kernel-chord": (2, 2), "flash-tap": (6, 6), "flash-control": (2, 2), "plugin-signal": (1, 1), "sig-save": (2, 2), "probe": (2, 2)}
 EXPECT_ARITY = {"above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3), "decoder": (1, 1), "flash-el": (4, 4), "lock": (1, 2), "flash-behind": (3, 3), "flash-rate-report": (2, 2), "flash-at": (2, 3), "flash-drawn": (2, 2), "flash-rate": (4, 4), "flash-reacted": (3, 3), "plugin": (0, 2), "audio": (1, 2), "screen": (3, 4), "scroll": (3, 3), "card-scroll": (2, 2), "card-scroll-min": (1, 1), "zoom": (2, 2), "zoom-min": (1, 1), "zoom-max": (1, 1), "visible": (1, 1), "stream": (2, 2),
                 "hit": (1, 1), "file": (2, 2), "file-lacks": (2, 2), "gpu-calm": (0, 0), "min-height": (2, 2), "element-at": (3, 3), "text": (2, 2), "text-has": (2, 2), "text-lacks": (2, 2), "clipboard": (1, 1),
-                "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
+                "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "memory-left": (1, 1), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
 
 def parse(path):
     t = {"id": os.path.basename(path)[:-5], "shells": SHELLS[:], "page": "about:blank", "prefs": [], "env": [], "kit": "", "person": "", "steps": [], "path": path,
@@ -155,7 +159,7 @@ def lint(tests):
                 # be a gesture, not a check
                 nxt = [v for m2, v, _, _ in t["steps"] if m2 > n]
                 if not a or not a[0].isdigit() or int(a[0]) > 30000: errs.append(f"{t['id']}:{n}: pause takes milliseconds up to 30000")
-                if nxt and nxt[0] not in GESTURES and nxt[0] not in ("stream-stop", "shoot", "sound-watch"): errs.append(f"{t['id']}:{n}: a pause is the human's delay before a gesture, never a guard before `{nxt[0]}`")
+                if nxt and nxt[0] not in GESTURES and nxt[0] not in ("stream-stop", "shoot", "shoot-screen", "sound-watch"): errs.append(f"{t['id']}:{n}: a pause is the human's delay before a gesture, never a guard before `{nxt[0]}`")
             elif verb == "dwell":
                 # a persistence check: what held just before still holds after MS — a check on each side, so it guards nothing
                 steps = t["steps"]; i = [m2 for m2, _, _, _ in steps].index(n)
@@ -171,7 +175,7 @@ def lint(tests):
                     errs.append(f"{t['id']}:{n}: expect needs a check: {', '.join(sorted(CHECKS))}")
                 elif pending and a[0] not in WAITING_EXPECTS:
                     errs.append(f"{t['id']}:{n}: `expect {a[0]}` after `{pending[1]}` (line {pending[0]}) with no wait between: name the mark")
-            elif verb in ("sample", "shoot", "show-log", "measure", "flash-control", "sig-save", "header-away", "volume-mark", "volume-set", "clipboard-set", "sound-watch", "audio-watch", "audio-mark", "rss-mark", "mark", "setpref"):
+            elif verb in ("sample", "shoot", "shoot-screen", "shell", "show-log", "measure", "flash-control", "sig-save", "header-away", "volume-mark", "volume-set", "clipboard-set", "sound-watch", "audio-watch", "audio-mark", "rss-mark", "mark", "setpref"):
                 pass
             else:
                 errs.append(f"{t['id']}:{n}: unknown verb `{verb}`")
@@ -272,6 +276,11 @@ def compile_steps(t, shell=None):
         elif verb == "card-close": out.append("fl_card_close")
         elif verb == "card-away": out.append(f"fl_card_away {q[0]}")
         elif verb == "card-back": out.append("fl_card_back")
+        elif verb == "card-view": out.append("fl_card_view")
+        elif verb == "shell": out.append(f"fl_shell {q[0]} || fl_check FAIL \"{name}\" \"no daemon of the {a[0]} shell to speak to\"")
+        elif verb == "card-pick": out.append(f"fl_card_pick {q[0]} {q[1]}")
+        elif verb == "card-second":
+            out.append(f'fl_card_second {q[0]} {a[1] if len(a) > 1 else 40} && echo "WAIT ok {n}-card-second: load done" || fl_check FAIL "{n}-card-second" "no second card loaded for {m[0]}"')
         elif verb == "audio-mark": out.append("fl_audio_mark")
         elif verb == "rss-mark": out.append("fl_rss_mark")
         elif verb == "mark": out.append("fl_mark; echo '  the log marked'")
@@ -299,6 +308,7 @@ def compile_steps(t, shell=None):
             else: out.append(f"{CHECKS[a[0]]} \"{n}-{a[0]}\" {' '.join(q[1:])}")
         elif verb == "sample": out.append(f"fl_sample {' '.join(q)}")
         elif verb == "shoot": out.append(f"fl_keep {q[0]}")
+        elif verb == "shoot-screen": out.append(f"fl_keep_screen {q[0]}")
         elif verb == "measure": out.append(f"echo \"  measure {m[0]}: $(fl_rect {q[0]} 2>/dev/null || echo none) (x y w h card-x card-y scroll-x scroll-y center-x center-y, document px)\"")
         elif verb == "probe":        # a different text each time (a comment with the line): an unchanged pref fires nothing
             b = base64.b64encode((a[1] + "\n//" + str(n)).encode()).decode()
@@ -327,7 +337,7 @@ def script_bound(t):
     total = 90
     for _n, verb, rest, _sh in t["steps"]:
         a = split_args(rest)
-        own = 30 if verb == "probe" else (int(a[-1]) if verb in ("wait", "expect", "launch", "card-open") and a and a[-1].isdigit() else 0)
+        own = 30 if verb == "probe" else (int(a[-1]) if verb in ("wait", "expect", "launch", "card-open", "card-second") and a and a[-1].isdigit() else 0)
         if verb == "expect" and a and a[0] in ("flash-rate", "flash-rate-report"): own = 0   # their numbers are rates
         total += max(25, own + 10)
     return min(3600, total)
@@ -440,6 +450,18 @@ def main():
                         jpg = os.path.join(round_dir, "kept", f"{shell}-{t['id']}-{os.path.basename(m.group(1)).replace('.last.raw', '')}.jpg")
                         if raw_to_jpg(raw, jpg): rec["kept"].append(os.path.relpath(jpg, round_dir))
                         os.unlink(raw)
+                    m = re.search(r"screen kept: (/media/internal/jihad-finger/\S+)", l)
+                    if m:   # the system's screenshot: 1024x768, on its side for a card in portrait
+                        png = os.path.join(tmp, os.path.basename(m.group(1)))
+                        with open(png, "wb") as fh: subprocess.run(["novacom", "get", "file://" + m.group(1)], stdout=fh)
+                        jpg = os.path.join(round_dir, "kept", f"{shell}-{t['id']}-{os.path.basename(m.group(1)).replace('.screen.png', '')}-screen.jpg")
+                        try:
+                            from PIL import Image
+                            im = Image.open(png).convert("RGB")
+                            if im.size == (1024, 768): im = im.rotate(-90, expand=True)
+                            os.makedirs(os.path.dirname(jpg), exist_ok=True); im.save(jpg, quality=80); rec["kept"].append(os.path.relpath(jpg, round_dir))
+                        except Exception as e: print(f"  (the screenshot {png} could not be converted: {e})")
+                        os.unlink(png)
                 if any(v == "stream-stop" for _, v, _, _ in t["steps"]):   # the stream pulled and read (R6: the numbers in the report)
                     for ext in ("fbs", "fin"):
                         with open(os.path.join(tmp, "stream." + ext), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/jihad-finger/stream." + ext], stdout=fh)

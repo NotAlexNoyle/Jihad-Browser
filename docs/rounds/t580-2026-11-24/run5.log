@@ -1,0 +1,25 @@
+daemon rc 0
+bundle rc 0
+push rc 0
+report: docs/rounds/t580-2026-11-24/dialog-look/enyo2/finger-report.md — 1 runs, 0 failed
+report: docs/rounds/t580-2026-11-24/two/round2/finger-report.md — 3 runs, 1 failed
+report: docs/rounds/t580-2026-11-24/two/shells2/finger-report.md — 3 runs, 0 failed
+report: docs/rounds/t580-2026-11-24/largest/round2/finger-report.md — 2 runs, 1 failed
+dialog-look/enyo2/enyo-dialog-close-look.txt:CHECKS 3 FAILS 0
+two/round2/enyo-flash-two-cards.txt:CHECK FAIL 18-card-second: no second card loaded for http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+two/round2/enyo-flash-two-cards.txt:CHECK FAIL 21-flash-rate: content 40,123-440,421: 3.0 s, flips 5 (1.7/s), changes 0 (0.0/s), reads 18, distinct 1, spacing median 619 p90 651 max 651 ms (wanted 2..100/s)
+two/round2/enyo-flash-two-cards.txt:CHECK FAIL 23-wait-text: down never read down  within the bound
+two/round2/enyo-flash-two-cards.txt:CHECK FAIL 26-wait-line: no line cpu boost release (every card within the bound
+two/round2/enyo-flash-two-cards.txt:CHECK FAIL 45-wait-changed: the region m did not change within the bound
+two/round2/enyo-flash-two-cards.txt:CHECK FAIL 46-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 2..100/s)
+two/round2/enyo-flash-two-cards.txt:CHECKS 13 FAILS 6
+two/round2/mochi-flash-two-cards.txt:CHECKS 9 FAILS 0
+two/round2/mojo-flash-two-cards.txt:CHECKS 9 FAILS 0
+two/shells2/enyo-flash-two-shells.txt:CHECKS 9 FAILS 0
+two/shells2/mochi-flash-two-shells.txt:CHECKS 9 FAILS 0
+two/shells2/mojo-flash-two-shells.txt:CHECKS 9 FAILS 0
+largest/round2/enyo-flash-largest-title.txt:CHECKS 20 FAILS 0
+largest/round2/mojo-flash-largest-title.txt:CHECK FAIL 29-wait-changed: the region sel:embed did not change within the bound
+largest/round2/mojo-flash-largest-title.txt:CHECKS 21 FAILS 1
+usb-alert: none
+exit 0

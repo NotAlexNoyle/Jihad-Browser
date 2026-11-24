@@ -1,0 +1,95 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect sel:embed
+CLOCK 1 s: line 14 expect
+CHECK ok 14-plugin: plugin-container 10967: alive (state R, cpu ticks 802 to 973)
+CLOCK 4 s: line 15 rss-mark
+  the daemon's resident memory marked: 121296 kB (process 10759)
+CLOCK 5 s: line 16 pause
+  pause 6 ms (the slow human)
+CLOCK 5 s: line 17 stage-tap
+  tap on stage 80,384 at 80 466
+CLOCK 7 s: line 18 wait
+WAIT ok 18-changed sel:embed
+CLOCK 10 s: line 19 pause
+  pause 6 ms (the slow human)
+CLOCK 10 s: line 20 stage-tap
+  tap on stage 200,300 at 200 382
+CLOCK 12 s: line 21 wait
+CHECK ok 21-quiet: no line no such line xyzzy for 20 s
+CLOCK 36 s: line 22 stage-tap
+  tap on stage 120,180 at 120 262
+CLOCK 38 s: line 23 wait
+CHECK ok 23-quiet: no line no such line xyzzy for 20 s
+CLOCK 61 s: line 24 stage-tap
+  tap on stage 280,420 at 280 502
+CLOCK 63 s: line 25 wait
+CHECK ok 25-quiet: no line no such line xyzzy for 20 s
+CLOCK 86 s: line 26 stage-tap
+  tap on stage 200,300 at 200 382
+CLOCK 88 s: line 27 wait
+CHECK FAIL 27-wait-changed: the region sel:embed did not change within the bound
+  frame kept: /media/internal/jihad-finger/27-wait-changed_.last.raw
+CLOCK 162 s: line 28 expect
+CHECK ok 28-plugin: plugin-container 10967: alive (state S, cpu ticks 1674 to 1685)
+CLOCK 165 s: line 29 expect
+CHECK ok 29-plugins: plugin-containers: 10967:S (at most 1)
+CLOCK 165 s: line 30 expect
+CHECK ok 30-memory-left: left 961228 kB (free 257720, cached 225880, free swap 477628), the player's resident memory 54304 kB, the daemon's 121884 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+CLOCK 166 s: line 31 shoot
+  frame kept: /media/internal/jihad-finger/meteors_.last.raw
+CLOCK 166 s: line 32 launch
+WAIT ok 32-launch: load done
+CLOCK 179 s: line 33 wait
+WAIT ok 33-rect sel:embed
+CLOCK 180 s: line 34 expect
+CHECK ok 34-plugin: plugin-container 10967: alive (state R, cpu ticks 2167 to 2444)
+CLOCK 184 s: line 35 pause
+  pause 8 ms (the slow human)
+CLOCK 184 s: line 36 stage-tap
+  tap on stage 648,465 at 622 528
+CLOCK 189 s: line 37 wait
+CHECK ok 37-quiet: no line no such line xyzzy for 6 s
+CLOCK 199 s: line 38 stage-tap
+  tap on stage 400,310 at 384 380
+CLOCK 203 s: line 39 wait
+CHECK ok 39-quiet: no line no such line xyzzy for 5 s
+CLOCK 211 s: line 40 stage-tap
+  tap on stage 272,285 at 261 356
+CLOCK 216 s: line 41 wait
+CHECK ok 41-quiet: no line no such line xyzzy for 6 s
+CLOCK 225 s: line 42 stage-tap
+  tap on stage 400,285 at 384 356
+CLOCK 229 s: line 43 wait
+CHECK ok 43-quiet: no line no such line xyzzy for 8 s
+CLOCK 240 s: line 44 stage-tap
+  tap on stage 760,508 at 729 570
+CLOCK 244 s: line 45 wait
+CHECK ok 45-quiet: no line no such line xyzzy for 6 s
+CLOCK 253 s: line 46 stage-tap
+  tap on stage 760,508 at 729 570
+CLOCK 257 s: line 47 wait
+CHECK ok 47-quiet: no line no such line xyzzy for 20 s
+CLOCK 284 s: line 48 stage-tap
+  tap on stage 400,310 at 384 380
+CLOCK 287 s: line 49 wait
+CHECK ok 49-quiet: no line no such line xyzzy for 20 s
+CLOCK 315 s: line 50 stage-tap
+  tap on stage 240,248 at 230 320
+CLOCK 318 s: line 51 wait
+CHECK ok 51-quiet: no line no such line xyzzy for 20 s
+CLOCK 346 s: line 52 stage-tap
+  tap on stage 560,372 at 538 439
+CLOCK 350 s: line 53 wait
+WAIT ok 53-changed sel:embed
+CLOCK 355 s: line 54 expect
+CHECK ok 54-plugin: plugin-container 10967: alive (state R, cpu ticks 17808 to 18075)
+CLOCK 358 s: line 55 expect
+CHECK ok 55-plugins: plugin-containers: 10967:R (at most 1)
+CLOCK 358 s: line 56 expect
+CHECK ok 56-memory-left: left 898064 kB (free 183104, cached 237304, free swap 477656), the player's resident memory 119672 kB, the daemon's 133828 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+CLOCK 359 s: line 57 shoot
+  frame kept: /media/internal/jihad-finger/bloons_.last.raw
+CLOCK 359 s: line 58 expect
+CHECK ok 58-rss-within: the daemon's resident memory 133828 kB, 12532 kB from the mark (at most 102400)
+CHECKS 21 FAILS 1
+novacom: unexpected EOF from server

@@ -42,6 +42,7 @@
 #   fl_flash_point SEL SW SH MODE SX SY   a movie's stage point on the screen (showAll, noBorder, exactFit, noScale); fl_flash_tap
 #                                   taps it; fl_check_flash_at NAME SX SY [TOL] reads the instrumented movie's report (3 px)
 #   fl_check_flash_drawn NAME REGION yes|no   8+ colours in a movie's rectangle; fl_flash_rate REGION S the content rate apart
+#   fl_sound_record MS, fl_sound_record_end   the sink's samples to a file over the gestures between (read on the host)
 #   fl_check_verify_outside NAME SEL   the verify mode's frames since the mark: structurally wrong rows only in SEL's rows
 #                                   from the composite; fl_flash_control REGION S, then fl_check_flash_reacted NAME REGION S yes|no
 #   fl_check_screen NAME REGION REF [TOL]  a screen's signature against a stored reference; fl_screen_sig REGION
@@ -1213,6 +1214,22 @@ fl_check_audio_watched() { # NAME running: every reading since fl_audio_watch ru
   if [ $n -lt 3 ]; then fl_check FAIL "$1" "the audio watched: $n readings, too few"
   elif [ -n "$bad" ]; then fl_check FAIL "$1" "the audio watched: $n readings over $(( (last - first) / 100 )) s, not running: $bad"
   else fl_check ok "$1" "the audio watched: $n readings over $(( (last - first) / 100 )) s, all running, the stream the plugin's"; fi
+}
+# The sink's samples themselves over a title's minute (cavekit-flash.md R14: dropouts and clicks counted, a tap's sound
+# timed): hwinput writes them raw beside the level's line, with the first sample's time in the clock the finger's trace
+# has. On /media/internal (a minute is 10.6 MB; /tmp is a 40 MB tmpfs). The runner pulls the file and the trace.
+fl_sound_record() { # MS
+  mkdir -p $FL_KEEP; rm -f $FL_KEEP/sound.raw $FL_KEEP/sound.fin /tmp/fl-sndrec.out; : > $FL_KEEP/sound.fin
+  /tmp/hwinput record pcm_output.monitor $1 hwinput $FL_KEEP/sound.raw > /tmp/fl-sndrec.out 2>&1 & FL_RP=$!
+  [ -n "${FINGER_TRACE:-}" ] || { export FINGER_TRACE=$FL_KEEP/sound.fin; FL_RT=1; }
+  usleep 900000; echo "  the sink's samples recorded for $1 ms from here"
+}
+fl_sound_record_end() {
+  [ -n "${FL_RP:-}" ] && wait $FL_RP 2>/dev/null
+  [ "${FL_RT:-}" = 1 ] && unset FINGER_TRACE
+  unset FL_RP FL_RT
+  sed 's/^/  recorded: /' /tmp/fl-sndrec.out 2>/dev/null | cut -c1-200
+  grep '^pcm ' /tmp/fl-sndrec.out 2>/dev/null || echo "  recorded: no samples file (the recorder's words above)"
 }
 fl_sound_watch() { # MS
   rm -f /tmp/fl-snd.out; fl_cs > /tmp/fl-snd.t0

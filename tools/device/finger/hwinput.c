@@ -32,6 +32,12 @@
  *                               no ear). hz is the pitch by the left channel's upward zero crossings. Recorded
  *                               through libpulse-simple (dlopen), because the device's parec refuses every stream
  *                               name ("Invalid stream name": its locale conversion fails, 2026-11-16).
+ *     hwinput record SOURCE MS STREAM FILE
+ *                               the samples too, raw s16le stereo at 44100 Hz, into FILE (a minute is 10.6 MB: never
+ *                               /tmp), and a second line "pcm FILE t0 MS bytes N": t0 is the first sample's time in
+ *                               gettimeofday milliseconds, the clock the finger's trace and the frame sampler share
+ *                               (the server hands the samples over in pieces of 23 ms here, so that the first piece's
+ *                               arrival dates the first sample). tools/host/sound-read.py reads the file.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,6 +50,7 @@
 #include <dlfcn.h>
 #include <stdint.h>
 #include <time.h>
+#include <sys/time.h>
 
 /* the level of s16le stereo samples, fed in pieces; the pitch from the left channel's first 4 s, kept: upward
  * crossings between -peak/4 and +peak/4 (a plain zero-crossing count read a 440 Hz Vorbis tone as 511) */
@@ -78,7 +85,8 @@ static void level_print(int rate) {
   printf("\n");
 }
 struct pa_ss { int format; uint32_t rate; uint8_t channels; };
-static int record(const char* source, int ms, const char* stream) {
+struct pa_battr { uint32_t maxlength, tlength, prebuf, minreq, fragsize; };
+static int record(const char* source, int ms, const char* stream, const char* file) {
   alarm(ms / 1000 + 8);   /* a server that does not answer, or a source that yields nothing, blocks for ever: die instead (no line printed) */
   void* h = dlopen("libpulse-simple.so.0", RTLD_NOW); if (!h) { fprintf(stderr, "hwinput: %s\n", dlerror()); return 1; }
   void* (*snew)(const char*, const char*, int, const char*, const char*, const struct pa_ss*, const void*, const void*, int*) = dlsym(h, "pa_simple_new");
@@ -86,12 +94,25 @@ static int record(const char* source, int ms, const char* stream) {
   void (*sfree)(void*) = dlsym(h, "pa_simple_free");
   if (!snew || !sread || !sfree) { fprintf(stderr, "hwinput: libpulse-simple lacks a symbol\n"); return 1; }
   struct pa_ss ss = { 3 /* PA_SAMPLE_S16LE */, 44100, 2 }; int err = 0;
-  void* s = snew(NULL, "hwinput", 2 /* PA_STREAM_RECORD */, source, stream, &ss, NULL, NULL, &err);
+  struct pa_battr ba = { (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 4096 };   /* pieces of 1024 frames */
+  FILE* out = NULL; long long t0 = 0, bytes = 0;
+  if (file) { out = fopen(file, "wb"); if (!out) { perror(file); return 1; } }
+  void* s = snew(NULL, "hwinput", 2 /* PA_STREAM_RECORD */, source, stream, &ss, NULL, file ? &ba : NULL, &err);
   if (!s) { fprintf(stderr, "hwinput: pa_simple_new(%s, %s) failed: %d\n", source, stream, err); return 1; }
   short buf[2048]; long long want = (long long)ms * 44100 / 1000 * 2; int bad = 0;
-  while (lv_n < want) { if (sread(s, buf, sizeof buf, &err) < 0) { fprintf(stderr, "hwinput: pa_simple_read failed: %d\n", err); bad = 1; break; } level_feed(buf, 2048); }
-  alarm(0); sfree(s); if (bad) return 1;
-  level_print(44100); return 0;
+  while (lv_n < want) {
+    if (sread(s, buf, sizeof buf, &err) < 0) { fprintf(stderr, "hwinput: pa_simple_read failed: %d\n", err); bad = 1; break; }
+    if (out) {
+      if (!t0) { struct timeval tv; gettimeofday(&tv, NULL); t0 = (long long)tv.tv_sec * 1000 + tv.tv_usec / 1000 - 1024 * 1000 / 44100; }
+      if (fwrite(buf, 1, sizeof buf, out) != sizeof buf) { fprintf(stderr, "hwinput: %s: the write failed\n", file); bad = 1; break; }
+      bytes += sizeof buf;
+    }
+    level_feed(buf, 2048);
+  }
+  alarm(0); sfree(s); if (out && fclose(out)) bad = 1; if (bad) return 1;
+  level_print(44100);
+  if (file) printf("pcm %s t0 %lld bytes %lld\n", file, t0, bytes);
+  return 0;
 }
 
 static const char* DIR = "/var/run/psc/orientation/sensord/data-";
@@ -123,7 +144,7 @@ int main(int argc, char** argv) {
     while ((k = fread(buf, sizeof(short), 4096, s)) > 0) level_feed(buf, k);
     fclose(s); level_print(44100); return 0;
   }
-  if (argc >= 4 && !strcmp(argv[1], "record")) return record(argv[2], atoi(argv[3]), argc > 4 ? argv[4] : "hwinput");
+  if (argc >= 4 && !strcmp(argv[1], "record")) return record(argv[2], atoi(argv[3]), argc > 4 ? argv[4] : "hwinput", argc > 5 ? argv[5] : NULL);
   if (argc >= 3 && !strcmp(argv[1], "key")) {
     int code = atoi(argv[2]), ms = argc > 3 ? atoi(argv[3]) : 80, fd = open_input("gpio-keys");
     if (fd < 0) { perror("gpio-keys"); return 1; }
@@ -134,7 +155,7 @@ int main(int argc, char** argv) {
   }
   int list = argc == 2 && !strcmp(argv[1], "list");
   if (!list && !(argc == 3 && !strcmp(argv[1], "orientation"))) {
-    fprintf(stderr, "usage: hwinput orientation N | list | key CODE [MS] | level FILE | record SOURCE MS [STREAM]\n"); return 2;
+    fprintf(stderr, "usage: hwinput orientation N | list | key CODE [MS] | level FILE | record SOURCE MS [STREAM [FILE]]\n"); return 2;
   }
   unsigned char msg[9]; memcpy(msg, HASH, 8); msg[8] = list ? 0 : (unsigned char)atoi(argv[2]);
   FILE* f = fopen("/proc/net/unix", "r"); if (!f) { perror("/proc/net/unix"); return 1; }

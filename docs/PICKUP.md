@@ -157,6 +157,21 @@ whole (sections 1 to 7).
     and `?over=1`'s element now lies over the movie wherever the layout put it and counts its taps (`n-over`).
     Expect first-run corrections: the screen rows of a pinch and a double tap, the zooms they give, whether the
     verify mode logs frames beside the plugin lane.
+  - *T-584's instrument for clicks and dropouts, written and tested on the host only* (`cavekit-flash.md` R14):
+    `hwinput record SOURCE MS STREAM FILE` writes the sink's samples (cross-compiles; not yet run on the device),
+    `tools/host/sound-read.py` counts dropouts and clicks and times onsets (`--self`: 17 planted faults and
+    look-alikes read back; three real sound tracks of the corpus read clean; the ten minute tone's own cut-offs
+    are named "edges", not counted), the suite's `sound-record MS` … `sound-record-end` and `expect sound-read
+    dropouts|clicks|seconds-min|peak-min|onsets-min|tap-sound-max`, and the instrument's own script
+    `flash-sound-read` (twenty seconds of the tone movie). Not known until the device says: whether the sound
+    server hands a record stream its samples in the 23 ms pieces asked for (the first sample's time, for a tap's
+    sound against its picture, rests on it), and whether the recorder keeps up for a minute beside a playing movie.
+    What the samples cannot tell: a sound that ends at the very point of its wave where the next begins reads as a
+    dropout. R14's sync bar is still to be written into the kit before its round.
+  - *A lever against the battery, to try first thing* (not tried: it is a write on the device): the frames are read
+    from the framebuffer, never by an eye at the screen, so a round can run with the backlight low. Read the gauge's
+    current (`battery.sh`) at the owner's brightness and with it low, a minute each, before deciding; put the
+    owner's value back at a round's end, and keep it in a file that outlives a restart (`/tmp` does not).
 - **A device round of hours on a host's USB port empties the battery** (five hours, 2026-11-24). Read the battery
   before a run of more than an hour: `build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh` (the A6 gauge,
   `/sys/devices/i2c-3/3-0031`). **The owner, 2026-11-24: "wait until it charges to 100% and stays there for 30

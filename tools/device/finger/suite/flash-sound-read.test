@@ -1,0 +1,22 @@
+# The sink's samples read with no ear (cavekit-flash.md R14, T-584): the instrument's own script. The tone movie
+# (440 Hz, steady) plays; twenty seconds of the output sink's monitor are recorded as samples (hwinput) and read on
+# the host (tools/host/sound-read.py): a dropout is the wave standing still and going on where it stopped, a click one
+# step far out of the wave's own with sound on both sides. A steady tone has neither, and it is there for the whole
+# recording. The titles' minutes (five games, two apps, two videos) are read the same way in their own scripts.
+id: flash-sound-read
+section: Media and sound
+item: Twenty seconds of a Flash tone recorded at the output sink hold no dropout and no click (the samples read on the host), and the tone is there throughout
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-tone.html
+kit: cavekit-flash.md R14
+wait rect 'sel:embed' 30
+expect audio audible 20
+expect sound heard 10 60 440
+sound-record 20000
+wait quiet 'FATAL SIGNAL' 21
+sound-record-end
+expect sound-read seconds-min 19.5
+expect sound-read peak-min 500
+expect sound-read dropouts 0
+expect sound-read clicks 0
+expect plugin 3 alive

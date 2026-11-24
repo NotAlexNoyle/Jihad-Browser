@@ -218,11 +218,19 @@ guard before a check.
 
 `expect verify-outside SEL` (a script with `env: JIHAD_GPU_VERIFY=1`) reads the verify mode's lines since the mark: a frame
 against its whole composite, and no structurally wrong block of rows outside SEL's rows (a playing movie's own rows differ
-between the two, as its picture does); one check after each gesture, for a gesture is the mark. An element partly off the
+between the two, as its picture does); `mark` before the gesture it reads (a drag sets no mark of its own). An element partly off the
 screen (a zoomed movie) is read in the part that is on it. The instrumented Flash page (`jihad-flash-instr.html`) has
 `?tall=N` (lines that differ under the movie, the report at the page's end: a page a pan can be followed on), `?fixed=1` (a
 fixed header with a button, `n-fixed` its taps), `?nomovie=1` (a box where the movie stands: a control round), and `?over=1`'s
 element lies over the movie wherever it stands and counts its taps (`n-over`).
+
+`sound-record MS` … `sound-record-end` keep the output sink's samples over the gestures between (`hwinput record SOURCE MS
+STREAM FILE`: raw s16le stereo under `/media/internal/jihad-finger`, the first sample's time in the finger trace's clock);
+the runner pulls them and `tools/host/sound-read.py` reads them: dropouts (the wave stands still and goes on where it
+stopped) and clicks (one step far out of the wave's own, sound on both sides) are counted, cuts and edges (a sound that
+begins or ends between two samples: the content's own) are named, onsets timed. `expect sound-read dropouts|clicks N` (at
+most), `seconds-min`, `peak-min`, `onsets-min` (at least), `tap-sound-max MS` (every tap's sound within MS). `sound-read.py
+--self` plants each fault and each look-alike (a drum, a fade, beeps, a tone cut off) and reads them back.
 
 What the first rounds taught, not in the source: calibrate on an element whose tap does nothing (a tap on a dialog's button
 raises the dialog and blocks the engine); a dialog logs nothing until it is answered, but its reply pipe stands in the state

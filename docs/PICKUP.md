@@ -126,8 +126,12 @@ whole (sections 1 to 7).
      restart), tap reload and the padlock by the finger tool on a page, look at the frame (no selection, no keyboard,
      the address there after a tap on the page), put the check into `chrome-buttons` and commit; if the field still
      stands empty, that is a second cause.
-- **Decided to T-579, not fixed:** a frozen card's movie plays on unseen, and with it behind, the second card's
-  movie of the same shell is drawn 4 to 5 times a second (README section 4).
+- **Open, not fixed (the rate work's, with T-576's gap):** with a first card's movie playing on behind (a frozen
+  card paints nothing; its movie and its sound go on, which R9 holds to the stock browser's behaviour, so stopping
+  it is not the answer), the second card's movie of the same shell is drawn 4 to 5 times a second. One player, two
+  instances; the plugin lane opens for one live instance only; the player draws the second 4 to 6 times a second
+  with the daemon idle. Where to look: `PluginInstanceChild.cpp`'s frame clock and `sJihadPalmInstance` (one
+  instance for the whole process), per-instance counts of invalidations and draws (README section 4).
 - **A device round of hours on a host's USB port empties the battery** (five hours, 2026-11-24). Read the battery
   before a run of more than an hour, and ask the owner for a wall charger for the long ones.
 - Commits not pushed (pushes are the owner's, Gitea only): 2026-11-23's, `7885c5c7`, `88626504` (T-578), `5c28366b` (T-580's round).

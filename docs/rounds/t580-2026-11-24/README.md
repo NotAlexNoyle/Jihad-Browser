@@ -107,9 +107,10 @@ with the second behind, gets 13 to 16. Alone a card's movie gets 19 to 23. What 
 is not stopped, so one player runs two clips; with two live instances the plugin lane does not open (it takes the one
 live instance's frame), and in that state the player draws the second instance 4 to 6 times a second
 (`palm draw: 12 in 2062ms`) while the daemon's main thread is idle (work 5 to 9 ms a tick). Across two shells, a
-player each, the rates hold. Not fixed here: what a background card's movie should do (play on, as now, or be
-stopped as the stock browser's) is T-579's question, and the answer decides this one. The script holds the second
-card to 2 changes a second and says why.
+player each, the rates hold. Not fixed here. Stopping the movie behind is not the answer: R9 holds a background
+card's sound to the stock browser's, which plays on. What is to be found is why one player draws its second instance
+so seldom (the child's frame clock and its one `sJihadPalmInstance` for the whole process are where to look, with
+counts for each instance). The script holds the second card to 2 changes a second and says why.
 
 ## 5. The largest titles
 

@@ -184,6 +184,20 @@ whole (sections 1 to 7).
     (made 2026-11-24 13:35, id `e3de8d6a…`; it holds 0132 to 0134), NOT on the device**: run7.sh first (it reads
     the build that is there), then `push-engine-update.sh enyo mochi mojo` (a whole push; make the bundle again
     first if anything was built since), then the README's list of scripts to run.
+  - *T-582's host side* (`cavekit-flash.md` R13; none of it run on the device): the 37 games are scripts of the
+    suite, 53 with the keys games' hardware-keyboard minutes (`flash-title-<id>[-hw].test`, written by
+    `tools/host/flash-suite-gen.py` from `flash-games.json`; header `corpus: game ID [hw]`, no steps). The runner
+    hands them to `game-round.py` and `flash/corpus.py` reads the minute into CHECK lines by game-report.py's rules
+    plus R13's own (the rate against the shell's stored rate, `tools/host/flash-baseline.json`, made from
+    `docs/rounds/t576-games-2026-11-23`). `corpus.py --self`: the stored round read through these rules gives pass
+    71, fail 19, limit 21, as game-report.py does, no title differing. `--match 'flash-title-*,flash-app-*,
+    flash-video-*'` is the corpus's one command, `--smoke` the subset (eight scripts, some 12 minutes by their last
+    runs' times, to be timed). **To do on the device:** one game by the runner (`--only flash-title-crimson-room
+    --shells enyo`), then a keys game with its `-hw`; the smoke subset timed; whether the shells' disk caches hold
+    the titles after a round (R13: "the corpus files removed from the device"; `flash-serve.py` sends no
+    `Cache-Control`); then the whole corpus on the three shells, which is hours: the battery first.
+    Not yet scripts: the three cartoons (`badger-2`, `end-of-the-world`, `salad-fingers`) and `bbb-h264-512kb`
+    (title-round.py and video-round.py read them); the apps and the other videos have their own scripts already.
   - *A lever against the battery, to try first thing* (not tried: it is a write on the device): the frames are read
     from the framebuffer, never by an eye at the screen, so a round can run with the backlight low. Read the gauge's
     current (`battery.sh`) at the owner's brightness and with it low, a minute each, before deciding; put the

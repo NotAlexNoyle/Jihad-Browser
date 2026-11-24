@@ -57,6 +57,9 @@
 #   fixture: NAME ...                   suite/fixtures/NAME.sh up SHELL before the daemon starts, down SHELL after it stops
 #   tap-off SEL DX DY                   a tap at an offset inside an element (a field in a frame); dwell MS between a check
 #                                       and the same check: does it still hold?
+#   corpus: game ID [hw]                a corpus title, no steps: its minute by flash/game-round.py on the job's daemon,
+#                                       read into CHECK lines by flash/corpus.py against tools/host/flash-baseline.json
+#   smoke: REASON                       one of the smoke subset (--smoke)
 #   known: T-NNN WORD [; T-NNN WORD]    failures each holding a WORD are those open defects': the verdict reads `known`
 #   dismiss X Y                         a tap that closes a menu (it reaches no page, so no clickAt is awaited)
 #   wait gone SEL | url PART | pref T NAME TEXT | differs REGION SAMPLE   more marks, each with an optional last BOUND
@@ -79,7 +82,7 @@
 #                                       `expect probe-has TEXT`. A page's Content-Security-Policy cannot refuse it.
 #   A gesture with no mark of its own (chrome, hold, dtap, pinch) needs a `wait` before the next `expect`; `sleep`
 #   is not a verb of the form. The lint says so.
-import sys, os, re, subprocess, json, time, datetime, shutil, tempfile, argparse, base64
+import sys, os, re, subprocess, json, time, datetime, shutil, tempfile, argparse, base64, fnmatch, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -89,6 +92,7 @@ SHELLS = ["enyo", "mochi", "mojo"]
 GESTURES = {"card-close", "card-second", "card-view", "card-pick", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart"}
 UNMARKED = {"kernel-key", "kernel-chord", "chrome", "dismiss", "touch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pinch", "type-keys", "key-hold"}       # no mark of their own: a wait must follow before an expect
 WAITING_EXPECTS = {"clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "sound-read", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio"}            # these expects wait with a bound themselves
+_cs = importlib.util.spec_from_file_location("corpus", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flash", "corpus.py")); CORPUS = importlib.util.module_from_spec(_cs); _cs.loader.exec_module(CORPUS)
 CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "card-scroll-min": "fl_check_card_scroll_min", "zoom": "fl_check_zoom",
           "zoom-min": "fl_check_zoom_min", "zoom-max": "fl_check_zoom_max", "visible": "fl_check_visible", "stream": None, "hit": "fl_check_hit", "file": "fl_check_file", "file-lacks": "fl_check_file_lacks", "gpu-calm": "fl_check_gpu_calm", "min-height": "fl_check_min_height",
           "element-at": "fl_check_element_at", "text": "fl_check_text", "text-has": "fl_check_text_has", "text-lacks": "fl_check_text_lacks", "clipboard": "fl_check_clipboard", "url": "fl_check_url", "probe-has": "fl_check_probe_has", "probe-lacks": "fl_check_probe_lacks",
@@ -126,15 +130,15 @@ EXPECT_ARITY = {"above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3)
 
 def parse(path):
     t = {"id": os.path.basename(path)[:-5], "shells": SHELLS[:], "page": "about:blank", "prefs": [], "env": [], "kit": "", "person": "", "steps": [], "path": path,
-         "item": "", "section": "", "stream": "", "stream-mojo": "", "tool": "", "needs": [], "skip": "", "fixture": [], "known": ""}
+         "item": "", "section": "", "stream": "", "stream-mojo": "", "tool": "", "needs": [], "skip": "", "fixture": [], "known": "", "corpus": [], "smoke": ""}
     for n, raw in enumerate(open(path), 1):
         line = raw.strip()
         if not line or line.startswith("#"): continue
-        m = re.match(r"^(id|shells|page|prefs|env|kit|person|item|section|stream|stream-mojo|tool|needs|skip|fixture|known):\s*(.*)$", line)
+        m = re.match(r"^(id|shells|page|prefs|env|kit|person|item|section|stream|stream-mojo|tool|needs|skip|fixture|known|corpus|smoke):\s*(.*)$", line)
         if m:
             k, v = m.group(1), m.group(2).strip()
             if k == "shells": t[k] = v.split()
-            elif k in ("prefs", "needs", "fixture", "env"): t[k] = v.split()   # env: NAME=VALUE for the daemon of this script (a measurement's switch)
+            elif k in ("prefs", "needs", "fixture", "env", "corpus"): t[k] = v.split()   # env: NAME=VALUE for the daemon of this script (a measurement's switch)
             else: t[k] = v
             continue
         # `mojo: wait content 10,90,400,300 5`: a step for ONE shell (a panel that lies elsewhere there)
@@ -192,6 +196,13 @@ def lint(tests):
                 na = len(a) - (1 if verb == "expect" else 0)
                 if na < lo_hi[0] or na > lo_hi[1]:
                     errs.append(f"{t['id']}:{n}: `{verb}{' ' + a[0] if verb == 'expect' else ''}` takes {lo_hi[0]}{'-' + str(lo_hi[1]) if lo_hi[1] != lo_hi[0] else ''} argument(s), got {na} — quote a selector with spaces")
+        if t["corpus"]:
+            # a corpus title (flash/corpus.py): no steps of its own, the game by its id in tools/host/flash-games.json
+            if t["corpus"][0] != "game" or len(t["corpus"]) < 2 or t["corpus"][1] not in CORPUS.GR.G or t["steps"]:
+                errs.append(f"{t['id']}: `corpus: game ID [hw]` names a game of tools/host/flash-games.json and has no steps")
+            elif "hw" in t["corpus"][2:] and "kernel-kbd" not in t["fixture"]:
+                errs.append(f"{t['id']}: a corpus game played from the hardware keyboard needs `fixture: kernel-kbd`")
+            continue
         if not (t["person"] or t["tool"] or t["skip"]) and not any(v == "expect" or (v == "wait") for _, v, _, _ in t["steps"]):
             errs.append(f"{t['id']}: no expect and no wait: nothing is checked")
     return errs
@@ -374,6 +385,8 @@ def raw_to_jpg(raw, jpg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shells", default=",".join(SHELLS)); ap.add_argument("--only", default="")
+    ap.add_argument("--match", default="", help="scripts whose id matches one of these patterns (flash-title-*: the corpus's games)")
+    ap.add_argument("--smoke", action="store_true", help="the scripts with a `smoke:` header only (cavekit-flash.md R13: one of each kind, for any change to a Flash path)")
     ap.add_argument("--suite", default=os.path.join(HERE, "suite")); ap.add_argument("--self", action="store_true", help="the suite's own scripts under suite/self too")
     ap.add_argument("--lint", action="store_true", help="lint the suite and stop"); ap.add_argument("--round", default="")
     ap.add_argument("--clock", action="store_true", help="each step prints the second it began at (a check that falls after the thing it reads: which step ran long)")
@@ -388,6 +401,8 @@ def main():
         paths += sorted(os.path.join(o.suite, "self", f) for f in os.listdir(os.path.join(o.suite, "self")) if f.endswith(".test"))
     tests = [parse(p) for p in paths]
     if o.only: tests = [t for t in tests if t["id"] in o.only.split(",")]
+    if o.match: tests = [t for t in tests if any(fnmatch.fnmatch(t["id"], g) for g in o.match.split(","))]
+    if o.smoke: tests = [t for t in tests if t["smoke"]]
     errs = lint(tests)
     print(f"lint: {len(tests)} scripts, {len(errs)} finding(s)")
     for e in errs: print("  " + e)
@@ -437,6 +452,41 @@ def main():
                 rec["note"] = (rec["note"] + " " + r3.stdout.strip().splitlines()[-1] if r3.stdout.strip() else rec["note"]).strip()
             if device_ready() < 0:
                 rec["verdict"] = "fail"; rec["note"] = "the device did not come back in 300 s"; print(f"[{shell}] {t['id']}: no device"); continue
+            if t["corpus"]:
+                # a corpus title: its minute by game-round.py on the shell's own job daemon, read into CHECK lines by
+                # flash/corpus.py (cavekit-flash.md R13). No hand daemon: the suite's daemon-stop is not needed, the
+                # jobs run throughout, and game-round.py closes the card and the USB alert itself.
+                tid, hw = t["corpus"][1], "hw" in t["corpus"][2:]; label = shell + ("-hw" if hw else "")
+                cdir = os.path.join(round_dir, "corpus"); os.makedirs(cdir, exist_ok=True); cj = os.path.join(cdir, label + ".json")
+                if os.path.exists(cj):      # an earlier run's minute of this game is not this run's
+                    old = json.load(open(cj))
+                    if old.pop(tid, None) is not None: json.dump(old, open(cj, "w"), indent=1)
+                print(f"[{shell}] {t['id']}: the game's minute ({'the hardware keyboard' if hw else 'as flash-games.json plays it'})")
+                env = dict(os.environ)
+                if hw: env["JIHAD_KERNEL_KEYS"] = "1"
+                r4 = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "flash", "game-round.py"), shell, cdir, "--only", tid, "--label", label], env=env, capture_output=True, text=True, errors="replace")
+                open(os.path.join(round_dir, f"finger-{shell}-{t['id']}.txt"), "w").write(r4.stdout + r4.stderr)
+                try: res = json.load(open(cj)).get(tid)
+                except Exception: res = None
+                rec["checks"] = CORPUS.game_checks(tid, res, label, CORPUS.mode_of(tid, hw), CORPUS.baseline().get(tid, {}))
+                rec["verdict"], lim = CORPUS.verdict_of(tid, rec["checks"])
+                if lim: rec["note"] = (rec["note"] + " limit: " + lim).strip()
+                if rec["verdict"] == "fail" and t["known"]:
+                    fails = [l for l in rec["checks"] if l.startswith("CHECK FAIL")]; pairs = [k.strip().partition(" ") for k in t["known"].split(";")]
+                    if all(any(w and w in l for _, _, w in pairs) for l in fails):
+                        rec["verdict"] = "known"; rec["note"] = "the open defect " + ", ".join(k for k, _, w in pairs if any(w and w in l for l in fails)) + ": " + " / ".join(x[:90] for x in fails)
+                # the pictures: kept for a title that did not pass (R13: "pictures are kept for failures"), removed otherwise
+                for shot in ("first", "play"):
+                    jp = os.path.join(cdir, f"{label}-{tid}-{shot}.jpg")
+                    if not os.path.exists(jp): continue
+                    if rec["verdict"] == "pass": os.unlink(jp)
+                    else:
+                        kp = os.path.join(round_dir, "kept", f"{shell}-{t['id']}-{shot}.jpg"); shutil.move(jp, kp); rec["kept"].append(os.path.basename(kp))
+                for fx in t["fixture"]:
+                    subprocess.run([os.path.join(HERE, "suite", "fixtures", fx + ".sh"), "down", shell], capture_output=True, text=True, errors="replace")
+                rec["restore"] = "the job's daemon throughout"; rec["seconds"] = round(time.time() - t0)
+                print(f"[{shell}] {t['id']}: {rec['verdict']} ({len(rec['checks'])} lines, {len(rec['kept'])} kept, {rec['seconds']} s)")
+                continue
             print(f"[{shell}] {t['id']}: the daemon on {t['page']}")
             rc, out = devsh(open(os.path.join(HERE, "daemon-start.sh")).read(), [shell, t["page"]] + ["PREF=" + p for p in t["prefs"]] + t["env"], 150, tmp)
             start_line = [l for l in out.splitlines() if "content frames" in l or "FATAL" in l]

@@ -233,6 +233,18 @@ begins or ends between two samples: the content's own) are named, onsets timed. 
 most), `seconds-min`, `peak-min`, `onsets-min` (at least), `tap-sound-max MS` (every tap's sound within MS). `sound-read.py
 --self` plants each fault and each look-alike (a drum, a fade, beeps, a tone cut off) and reads them back.
 
+**The corpus in the suite (cavekit-flash.md R13, T-582).** A game of the corpus is a script with the header `corpus: game ID
+[hw]` and no steps: `flash-title-<id>.test`, and `-hw` for a keys game's minute from the emulated hardware keyboard
+(`tools/host/flash-suite-gen.py` writes them from `tools/host/flash-games.json`, which alone says how a game is started and
+played; `--check` says whether they are current). The runner hands such a script to `flash/game-round.py` on the shell's own
+job daemon and `flash/corpus.py` reads the minute into CHECK lines, one a rule (first-screen, reacted, rate, spacing,
+baseline, drawn, player, card, faults, orphan): game-report.py's rules, the stock browser's and the software path's minutes
+taken from `tools/host/flash-baseline.json` instead of played again, and the content rate against this shell's own stored
+rate (a fall of more than a tenth fails). `corpus.py --self` reads the baseline's own minutes through these rules and must
+agree with game-report.py title by title. `tools/host/flash-baseline.py --from DIR` stores a round a person has read.
+One command for the corpus: `finger-run.py --match 'flash-title-*,flash-app-*,flash-video-*' --round DIR`; `--smoke` runs the
+scripts with a `smoke:` header (one game, two apps, two videos, the instrumented movie's input and wmodes, the sound).
+
 What the first rounds taught, not in the source: calibrate on an element whose tap does nothing (a tap on a dialog's button
 raises the dialog and blocks the engine); a dialog logs nothing until it is answered, but its reply pipe stands in the state
 directory while it is up; a page back from the back-forward cache sends `titleAndUrl` and no `load done`; a pinch's zoom settles

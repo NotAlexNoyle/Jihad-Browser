@@ -82,12 +82,12 @@ enyo.kind({
 			{kind: "mochi.InputDecorator", name: "addressBox", classes: "jihad-address-box", fit: true, components: [
 				// The padlock: shown on a page that came over TLS; a tap says whose
 				// certificate it was served with (showPageCertificate).
-				{name: "lock", classes: "jihad-inline-btn jihad-lock-btn", showing: false, allowHtml: true, content: "<img class=jihad-nav-img src='" + enyo.JihadInlineIcons.lock + "'>", ontap: "showPageCertificate"},
+				{name: "lock", classes: "jihad-inline-btn jihad-lock-btn", showing: false, allowHtml: true, content: "<img class=jihad-nav-img src='" + enyo.JihadInlineIcons.lock + "'>", ontap: "showPageCertificate", onclick: "notTheFieldsLabel"},
 				{kind: "mochi.Input", name: "address", classes: "jihad-address", placeholder: "Search or type a URL", onchange: "addressEntered", onkeydown: "addressKeydown",
 					// A tap selects the whole address, as Enyo's selectAllOnFocus and Mojo's focusSelectMode
 					// do: the system's Cut/Copy bubble has no Select All (the owner, 2026-10-12).
 					selectOnFocus: true, attributes: {autocapitalize: "off", autocorrect: "off", spellcheck: "false", type: "url"}},
-				{name: "reloadStop", classes: "jihad-inline-btn", allowHtml: true, content: "<img class=jihad-nav-img src='" + enyo.JihadInlineIcons.reload + "'>", ontap: "reloadOrStop"}
+				{name: "reloadStop", classes: "jihad-inline-btn", allowHtml: true, content: "<img class=jihad-nav-img src='" + enyo.JihadInlineIcons.reload + "'>", ontap: "reloadOrStop", onclick: "notTheFieldsLabel"}
 			]},
 			{name: "share",     classes: "jihad-nav-btn", allowHtml: true, content: "<img class=jihad-nav-img src='" + enyo.JihadIcons.share + "'>", ontap: "doShare"},
 			{name: "newtab",    classes: "jihad-nav-btn", allowHtml: true, content: "<img class=jihad-nav-img src='" + enyo.JihadIcons.newtab + "'>", ontap: "doNewCard"},
@@ -997,6 +997,15 @@ enyo.kind({
 	reloadOrStop: function() {
 		if (this._loading) { this.$.view.callBrowserAdapter("stopLoad"); }
 		else { this.$.view.callBrowserAdapter("reloadPage"); }
+	},
+	//* The address box is a <label> (mochi.InputDecorator's tag): a click on anything inside a label goes on to
+	//* the field it holds, so a tap on reload or on the padlock focused the address field, selected the address
+	//* and raised the keyboard (2026-11-24, docs/rounds/t580-2026-11-24/crash/kept/mochi-flash-crash-held_.jpg).
+	//* The buttons inside the box are not the field's label: their click ends with them. The tap itself is
+	//* Enyo's own, made at the finger's lift, and is not this event.
+	notTheFieldsLabel: function(inSender, inEvent) {
+		if (inEvent && inEvent.preventDefault) { inEvent.preventDefault(); }
+		return true;
 	},
 	//* New card (Enyo-parity "new tab"). Enyo 2 has NO `enyo.windows` — that is an
 	//* Enyo 1.0 / webOS-framework API, so the previous `enyo.windows.openWindow`

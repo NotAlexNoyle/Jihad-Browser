@@ -1,0 +1,33 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect m
+CLOCK 0 s: line 12 wait
+WAIT ok 12-still m
+CLOCK 4 s: line 13 expect
+CHECK ok 13-flash-drawn: drawn: region 269,370-499,543: colours 267 hash 9fc5a5c2 rows 173 uniform 66 light 429-519 blue 413-458
+CLOCK 6 s: line 14 expect
+CHECK ok 14-flash-drawn: reported not drawn, as it should be: region 96,140-672,293: colours 1 hash 65667185 rows 153 uniform 153 light none blue none
+CLOCK 8 s: line 15 sample
+  sample overview of m: hash 9857738a
+CLOCK 10 s: line 16 stage-tap
+  tap on stage 336,430 at 323 495
+CLOCK 11 s: line 17 wait
+WAIT ok 17-differs m
+CLOCK 13 s: line 18 wait
+WAIT ok 18-still m
+CLOCK 17 s: line 19 sample
+  sample forward of m: hash b4cd228d
+CLOCK 19 s: line 20 expect
+CHECK ok 20-flash-drawn: drawn: region 96,140-672,293: colours 25 hash 8094542a rows 153 uniform 66 light 217-225 blue none
+CLOCK 22 s: line 21 shoot
+  frame kept: /media/internal/jihad-finger/forward_.last.raw
+CLOCK 22 s: line 22 stage-tap
+  tap on stage 400,400 at 384 466
+CLOCK 23 s: line 23 wait
+WAIT ok 23-differs m
+CLOCK 25 s: line 24 wait
+WAIT ok 24-still m
+CLOCK 29 s: line 25 expect
+CHECK ok 25-flash-drawn: reported not drawn, as it should be: region 96,140-672,293: colours 1 hash 65667185 rows 153 uniform 153 light none blue none
+CLOCK 30 s: line 26 expect
+CHECK ok 26-flash-drawn: drawn: region 269,370-499,543: colours 313 hash d42912eb rows 173 uniform 66 light 429-519 blue 413-458
+CHECKS 5 FAILS 0

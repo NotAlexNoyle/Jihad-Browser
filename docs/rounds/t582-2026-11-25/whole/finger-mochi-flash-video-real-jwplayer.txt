@@ -1,0 +1,23 @@
+CLOCK 0 s: line 12 launch
+WAIT ok 12-launch: load done
+CLOCK 4 s: line 13 wait
+WAIT ok 13-rect sel:embed
+CLOCK 5 s: line 14 wait
+WAIT ok 14-content sel:embed
+CLOCK 6 s: line 15 wait
+WAIT ok 15-still sel:embed
+CLOCK 9 s: line 16 sample
+  sample preview of sel:embed: hash eb7fa679
+CLOCK 11 s: line 17 stage-tap
+  tap on stage 200,150 at 180 650
+CLOCK 13 s: line 18 wait
+WAIT ok 18-differs sel:embed
+CLOCK 14 s: line 19 expect
+CHECK ok 19-flash-rate: content 22,533-338,779: 2.0 s, flips 44 (22.0/s), changes 44 (22.0/s), reads 45, distinct 45, spacing median 43 p90 59 max 68 ms (wanted 5..40/s)
+CLOCK 18 s: line 20 wait
+WAIT ok 20-still sel:embed
+CLOCK 25 s: line 21 expect
+CHECK ok 21-flash-drawn: drawn: region 22,533-338,779: colours 2984 hash 86fcde65 rows 246 uniform 0 light 533-778 blue none
+CLOCK 26 s: line 22 expect
+CHECK ok 22-plugin: plugin-container 30944: alive (state S, cpu ticks 420 to 435)
+CHECKS 3 FAILS 0

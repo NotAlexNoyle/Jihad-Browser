@@ -1,0 +1,29 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect m
+CLOCK 2 s: line 11 wait
+WAIT ok 11-still m@900,450:60,300,260,430
+CLOCK 11 s: line 12 expect
+CHECK ok 12-flash-drawn: reported not drawn, as it should be: region 51,329-222,440: colours 1 hash a2e425f4 rows 111 uniform 111 light 329-439 blue none
+CLOCK 15 s: line 13 sample
+  sample empty of m@900,450:60,300,260,430: hash a2e425f4
+CLOCK 21 s: line 14 sound-watch
+  the sink recorded for 9000 ms from here
+CLOCK 22 s: line 15 stage-tap
+  tap on stage 454,100 at 387 158, 3700 ms after the recording was asked for
+CLOCK 25 s: line 16 pause
+  pause 2500 ms (the slow human)
+CLOCK 27 s: line 17 stage-tap
+  tap on stage 169,352 at 144 373, 9070 ms after the recording was asked for
+CLOCK 30 s: line 18 pause
+  pause 2500 ms (the slow human)
+CLOCK 32 s: line 19 stage-tap
+  tap on stage 454,272 at 387 305, 14420 ms after the recording was asked for
+CLOCK 35 s: line 20 wait
+WAIT ok 20-differs m@900,450:60,300,260,430
+CLOCK 39 s: line 21 expect
+CHECK ok 21-sound-watched: sound at the output sink over the gesture: peak 8526 rms 1197 frames 397312 hz 0 env 622,455,372,185,158,160,92,56,32,28,19,13,12,8,7,8,7,6,7,7,8,875,1687,3290,5910,7020,6262,7249,7608,6851,8526,6652,5605,4701,3355,3595,3589,3961,4441,5512,5198,4984,4901,3821,4728,2338, the speaker amp on, the media volume 23
+CLOCK 40 s: line 22 expect
+CHECK ok 22-flash-drawn: drawn: region 51,329-222,440: colours 70 hash c94d1e19 rows 111 uniform 37 light 366-439 blue none
+CLOCK 43 s: line 23 shoot
+  frame kept: /media/internal/jihad-finger/players_.last.raw
+CHECKS 3 FAILS 0

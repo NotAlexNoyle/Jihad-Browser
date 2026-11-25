@@ -1,0 +1,19 @@
+CLOCK 0 s: line 14 launch
+WAIT ok 14-launch: load done
+CLOCK 7 s: line 15 wait
+WAIT ok 15-rect sel:embed
+CLOCK 8 s: line 16 wait
+WAIT ok 16-content sel:embed
+CLOCK 10 s: line 17 expect
+CHECK ok 17-audio: the movie's audio: open running audible
+CLOCK 11 s: line 18 expect
+CHECK ok 18-sound: sound at the output sink: peak 24125 rms 4943 frames 45056 hz 291 env 0,314,8719,20692,24125,20068, the speaker amp on, the media volume 23
+CLOCK 15 s: line 19 expect
+CHECK ok 19-flash-rate: content 34,202-302,469: 5.0 s, flips 86 (17.2/s), changes 83 (16.6/s), reads 89, distinct 84, spacing median 49 p90 73 max 205 ms (wanted 5..40/s)
+CLOCK 25 s: line 20 expect
+CHECK ok 20-flash-drawn: drawn: region 34,202-302,469: colours 4096 hash 83fb0a91 rows 267 uniform 33 light 202-468 blue 435-435
+CLOCK 27 s: line 21 expect
+CHECK ok 21-flash-rate: content 34,202-302,469: 5.0 s, flips 96 (19.2/s), changes 93 (18.6/s), reads 97, distinct 94, spacing median 48 p90 78 max 92 ms (wanted 5..40/s)
+CLOCK 34 s: line 22 expect
+CHECK ok 22-plugin: plugin-container 27854: alive (state S, cpu ticks 1097 to 1224)
+CHECKS 6 FAILS 0

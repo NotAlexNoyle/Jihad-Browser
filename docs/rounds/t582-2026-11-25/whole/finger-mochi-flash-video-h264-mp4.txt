@@ -1,0 +1,21 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text vmeta = [vmeta codec=avc1 w=640 h=360 d=10]
+CLOCK 1 s: line 15 wait
+WAIT ok 15-text video = [video t=0.633 dropped=2 fps=0]
+CLOCK 1 s: line 16 expect
+CHECK ok 16-flash-rate: content 40,119-440,417: 3.0 s, flips 121 (40.3/s), changes 74 (24.7/s), reads 122, distinct 75, spacing median 19 p90 42 max 125 ms (wanted 8.7..40/s)
+CLOCK 6 s: line 17 expect
+CHECK ok 17-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash 6207f230 rows 298 uniform 0 light none blue none
+CLOCK 8 s: line 18 expect
+CHECK ok 18-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CLOCK 8 s: line 19 wait
+WAIT ok 19-text vend = [vend NetStream.Play.Stop t=10 after video t=9.933 dropped=12 fps=64.93506493506493 124 ms before]
+CLOCK 11 s: line 20 expect
+CHECK ok 20-number: vendtime = 9.933 (wanted 7.5..10.5)
+CLOCK 11 s: line 21 expect
+CHECK ok 21-number: venddropped = 12 (wanted 0..180)
+CLOCK 12 s: line 22 expect
+CHECK ok 22-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash a2abfc80 rows 298 uniform 0 light none blue none
+CLOCK 13 s: line 23 expect
+CHECK ok 23-plugin: plugin-container 16454: alive (state S, cpu ticks 801 to 808)
+CHECKS 7 FAILS 0

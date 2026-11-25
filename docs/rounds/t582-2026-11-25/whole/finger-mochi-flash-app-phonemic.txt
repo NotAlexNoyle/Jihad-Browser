@@ -1,0 +1,33 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect m
+CLOCK 0 s: line 12 wait
+WAIT ok 12-still m
+CLOCK 4 s: line 13 expect
+CHECK ok 13-flash-drawn: drawn: region 0,79-654,648: colours 3877 hash 6f903e29 rows 569 uniform 0 light 112-630 blue none
+CLOCK 5 s: line 14 sound-watch
+  the sink recorded for 3000 ms from here
+CLOCK 6 s: line 15 expect
+CHECK ok 15-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+CLOCK 8 s: line 16 sound-watch
+  the sink recorded for 7000 ms from here
+CLOCK 9 s: line 17 stage-tap
+  tap on stage 78,100 at 78 178, 2720 ms after the recording was asked for
+CLOCK 11 s: line 18 expect
+CHECK ok 18-sound-watched: sound at the output sink over the gesture: peak 7524 rms 213 frames 309248 hz 860 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,7524,3677,824,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, the speaker amp on, the media volume 23
+CLOCK 16 s: line 19 sound-watch
+  the sink recorded for 7000 ms from here
+CLOCK 17 s: line 20 stage-tap
+  tap on stage 78,495 at 78 573, 2550 ms after the recording was asked for
+CLOCK 19 s: line 21 expect
+CHECK ok 21-sound-watched: sound at the output sink over the gesture: peak 6688 rms 119 frames 309248 hz 2064 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,343,6688,18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, the speaker amp on, the media volume 23
+CLOCK 24 s: line 22 sound-watch
+  the sink recorded for 7000 ms from here
+CLOCK 25 s: line 23 stage-tap
+  tap on stage 330,100 at 330 178, 2430 ms after the recording was asked for
+CLOCK 26 s: line 24 expect
+CHECK ok 24-sound-watched: sound at the output sink over the gesture: peak 1666 rms 132 frames 309248 hz 267 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1666,1651,838,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, the speaker amp on, the media volume 23
+CLOCK 31 s: line 25 sound-watch
+  the sink recorded for 3000 ms from here
+CLOCK 32 s: line 26 expect
+CHECK ok 26-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+CHECKS 6 FAILS 0

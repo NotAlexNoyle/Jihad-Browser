@@ -1,0 +1,29 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text vmeta = [vmeta codec=2 w=426 h=240 d=20.025]
+CLOCK 0 s: line 16 wait
+WAIT ok 16-text video = [video t=0.025 dropped=0 fps=0]
+CLOCK 1 s: line 17 expect
+CHECK ok 17-flash-drawn: drawn: region 40,114-440,412: colours 4004 hash 03060258 rows 298 uniform 0 light none blue 189-208
+CLOCK 1 s: line 18 wait
+WAIT ok 18-text vstatus = [vstatus NetStream.Buffer.Empty t=4.023]
+CLOCK 8 s: line 19 expect
+CHECK ok 19-plugin: plugin-container 31836: alive (state S, cpu ticks 218 to 234)
+CLOCK 11 s: line 20 wait
+WAIT ok 20-text vstatus = [vstatus NetStream.Buffer.Full t=4.023]
+CLOCK 25 s: line 21 sample
+  sample dry of m: hash f8ddfe62
+CLOCK 27 s: line 22 wait
+WAIT ok 22-differs m
+CLOCK 28 s: line 23 wait
+WAIT ok 23-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=6 fps=23.054755043227665 452 ms before]
+CLOCK 45 s: line 24 expect
+CHECK ok 24-number: vmaxgap = 16664 (wanted 8000..30000)
+CLOCK 46 s: line 25 expect
+CHECK ok 25-number: vgapat = 4.023 (wanted 3..16)
+CLOCK 47 s: line 26 expect
+CHECK ok 26-number: vendtime = 20.01 (wanted 17.5..20.5)
+CLOCK 47 s: line 27 expect
+CHECK ok 27-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 53017963 rows 298 uniform 0 light none blue none
+CLOCK 48 s: line 28 expect
+CHECK ok 28-plugin: plugin-container 31836: alive (state S, cpu ticks 734 to 745)
+CHECKS 7 FAILS 0

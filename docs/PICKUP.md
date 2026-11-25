@@ -135,12 +135,27 @@ written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25
      through the runner (the fixture up once); **the smoke subset, 8 of 8 on Enyo in 710 s** (`--smoke`: under the
      15 minutes R13 asks); **the corpus is no longer kept on the device**: the shells' disk caches held 43 to 46 MB of
      titles each (removed, 190 entries), and `flash-serve.py` sends `Cache-Control: no-store` now (three scripts
-     run after it left no title in the cache). **Running since 03:55, some 12 hours: the whole corpus in the three
-     shells** (`whole.sh`: `--match 'flash-title-*,flash-app-*,flash-video-*'`, its log `whole.log`, the report
-     under `whole/`). When it has ended: read the failures' frames (`whole/kept`), compare each shell's rates with
-     the stored baseline's (G-009: a tenth is less than some games' own spread; the stored rate should become the
-     middle of this round's and the stored one's, by `flash-baseline.py`, once a person has read the round), tick
-     R13's criteria that hold. Not yet scripts: the three cartoons and `bbb-h264-512kb`.
+     run after it left no title in the cache). **The whole corpus in the three shells from one command: DONE,
+     03:52 to 18:34** (`whole.sh`: `--match 'flash-title-*,flash-app-*,flash-video-*'`, its log `whole.log`, the
+     runner's text `whole.out`, the report under `whole/`): 249 runs in 14 h 41 min unattended, the device as it
+     began (every DEVICE line ok), the battery 100 to 98 %; **203 pass, 26 limit, 13 known (T-576), 7 fail**; the 90
+     app and video runs all pass. The seven, frames read: one window of twelve short on "reacted" with the rate as
+     ever (`achievement-unlocked` Enyo and Mojo, `paper-airplane` Mochi and Mojo, `super-mario-flash` Mochi);
+     `fancy-pants-1` on Mochi sat on its start screen for the minute (the system keyboard's keys never reached
+     it; its `-hw` minute passed); **`learn-to-fly-3` on Mojo: the card is gone after the movie opens
+     `http://bit.ly/L2FMobile`** (not new: the stored round of 2026-11-23 has the same lost card, then counted
+     under the title's limit; a Mojo defect of its own, not looked into yet). `rerun.sh` plays the seven twice more
+     (`rerun1/`, `rerun2/`, log `rerun.log`; started 18:36, about 70 minutes). Against the stored round of
+     2026-11-23: pass for pass the same count, content rates +9 % summed and +4 % at the median title, the large
+     rises the same in the three shells (`bloons-td-5` 5.6 to 8.6, `gemcraft` 12.4 to 20, `paper-airplane` 5.2 to
+     9.4). **G-009 measured:** the shells do not differ (each shell's rate over the middle of the three: 1.00,
+     1.00, 1.01), one title's minutes differ by 5 % at the median and by more than a tenth for one title in five,
+     so a single stored minute as the bar fails pairs of good minutes; `flash-baseline.py` now stores the MIDDLE of
+     a title's good minutes (`mid`, `mid-hw`, with the lowest) — **written, tried on a scratch file, NOT yet the
+     stored baseline and `corpus.py` does not read it yet** (both wait for the rerun's end: no runner file changes
+     under a run). `tools/host/flash-table.py ROUND [--also ROUND]` writes R12's table (`docs/FLASH-TITLES.md`,
+     not written yet). Not yet scripts: the three cartoons and `bbb-h264-512kb` (to be
+     `flash-video-cartoon-*` and `flash-video-bbb-512kb`, so that the one command's globs take them).
   3. **T-583**, then **T-584** (R14): its instrument works on the device (`flash-sound-read` in the three shells:
      ten seconds of the tone, no dropout, click or cut; `tools/host/sound-read.py`, `hwinput record … FILE`,
      `sound-record` … `expect sound-read`). To do: the titles' minutes (five games, two apps, two videos), the

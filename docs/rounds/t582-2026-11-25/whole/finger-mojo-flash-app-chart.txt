@@ -1,0 +1,17 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 1 s: line 13 wait
+WAIT ok 13-text last = [ready]
+CLOCK 2 s: line 14 expect
+CHECK ok 14-flash-drawn: drawn: region 0,74-500,447: colours 107 hash 88958c2d rows 373 uniform 27 light 74-446 blue 131-418
+CLOCK 3 s: line 15 stage-tap
+  tap on stage 255,300 at 255 373
+CLOCK 5 s: line 16 wait
+WAIT ok 16-text last = [click 2 Mar series 0]
+CLOCK 6 s: line 17 stage-tap
+  tap on stage 431,300 at 431 373
+CLOCK 9 s: line 18 wait
+WAIT ok 18-text last = [click 4 May series 0]
+CLOCK 10 s: line 19 shoot
+  frame kept: /media/internal/jihad-finger/chart_.last.raw
+CHECKS 1 FAILS 0

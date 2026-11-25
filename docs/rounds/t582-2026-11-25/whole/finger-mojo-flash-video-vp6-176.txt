@@ -1,0 +1,35 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-text vmeta = [vmeta codec=4 w=320 h=176 d=151.125]
+CLOCK 1 s: line 11 wait
+WAIT ok 11-text video = [video t=3.343 dropped=23 fps=25.6]
+CLOCK 1 s: line 12 audio-watch
+  the audio watched every second from here
+CLOCK 1 s: line 13 wait
+WAIT ok 13-content m
+CLOCK 3 s: line 14 expect
+CHECK ok 14-audio: the movie's audio: open running audible
+CLOCK 3 s: line 15 expect
+CHECK ok 15-flash-rate: content 40,114-440,412: 10.0 s, flips 230 (23.0/s), changes 230 (23.0/s), reads 231, distinct 231, spacing median 39 p90 61 max 165 ms (wanted 8.7..40/s)
+CLOCK 14 s: line 16 expect
+CHECK ok 16-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 42af4a5d rows 298 uniform 0 light none blue none
+CLOCK 15 s: line 17 sample
+  sample before of m: hash 2a9ab5c8
+CLOCK 17 s: line 18 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 373
+CLOCK 20 s: line 19 wait
+WAIT ok 19-text vctl = [vctl seek 60 t=20.976]
+CLOCK 21 s: line 20 wait
+WAIT ok 20-differs m
+CLOCK 22 s: line 21 wait
+WAIT ok 21-text video = [video t=64.731 dropped=23 fps=25.437201907790143]
+CLOCK 23 s: line 22 expect
+CHECK ok 22-number: vtime = 65.75 (wanted 58..78)
+CLOCK 23 s: line 23 wait
+WAIT ok 23-text vend = [vend NetStream.Play.Stop t=151.125 after video t=150.935 dropped=74 fps=25.477707006369428 562 ms before]
+CLOCK 110 s: line 24 expect
+CHECK ok 24-audio-watched: the audio watched: 98 readings over 105 s, all running, the stream the plugin's
+CLOCK 111 s: line 25 expect
+CHECK ok 25-number: vendtime = 150.935 (wanted 148.6..151.6)
+CLOCK 112 s: line 26 expect
+CHECK ok 26-plugin: plugin-container 24212: alive (state S, cpu ticks 2770 to 2781)
+CHECKS 7 FAILS 0

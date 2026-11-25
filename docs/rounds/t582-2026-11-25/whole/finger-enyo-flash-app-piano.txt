@@ -1,0 +1,23 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-rect m
+CLOCK 1 s: line 10 wait
+WAIT ok 10-still m
+CLOCK 4 s: line 11 stage-tap
+  tap on stage 362,120 at 362 202
+CLOCK 5 s: line 12 wait
+WAIT ok 12-still m
+CLOCK 9 s: line 13 expect
+CHECK ok 13-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CLOCK 10 s: line 14 stage-tap
+  tap on stage 177,270 at 177 352
+CLOCK 12 s: line 15 expect
+CHECK ok 15-sound: sound at the output sink: peak 19426 rms 1976 frames 45056 hz 559 env 0,0,19426,13851,7372,4118, the speaker amp on, the media volume 23
+CLOCK 14 s: line 16 shoot
+  frame kept: /media/internal/jihad-finger/key_.last.raw
+CLOCK 14 s: line 17 expect
+CHECK ok 17-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CLOCK 17 s: line 18 stage-tap
+  tap on stage 322,270 at 322 352
+CLOCK 19 s: line 19 expect
+CHECK ok 19-sound: sound at the output sink: peak 12626 rms 1725 frames 45056 hz 506 env 0,0,12626,10804,4885,2453, the speaker amp on, the media volume 23
+CHECKS 4 FAILS 0

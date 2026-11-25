@@ -198,6 +198,13 @@ whole (sections 1 to 7).
     `Cache-Control`); then the whole corpus on the three shells, which is hours: the battery first.
     Not yet scripts: the three cartoons (`badger-2`, `end-of-the-world`, `salad-fingers`) and `bbb-h264-512kb`
     (title-round.py and video-round.py read them); the apps and the other videos have their own scripts already.
+  - *The second pass of the review* (the same README, "The second pass"): nineteen findings on the day's own work
+    before its first run; fixed in the tools and scripts but for three. **Open for the device:** G-009 (a tenth
+    against one stored minute is less than some games' own spread: store the middle of several minutes once a corpus
+    run exists), G-014 (a hidden movie shown during the hold stays empty after it), and a product question out of
+    G-001: a touch on page content lying over a movie goes to the page's element, but engages the movie's gesture
+    lock on the way (the card knows the movie's rectangle, not what covers it); whether a drag begun on a fixed
+    header over a movie pans the page is R11's last criterion and `flash-page-stack` does not read it yet.
   - *A lever against the battery, to try first thing* (not tried: it is a write on the device): the frames are read
     from the framebuffer, never by an eye at the screen, so a round can run with the backlight low. Read the gauge's
     current (`battery.sh`) at the owner's brightness and with it low, a minute each, before deciding; put the

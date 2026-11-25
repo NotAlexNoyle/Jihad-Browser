@@ -73,7 +73,7 @@
 #   expect stream stale|uniform|still|lag-max|error-max VALUE   checked on the host from the stream tool's reading
 #   sound-record MS … sound-record-end   the output sink's samples over the gestures between (hwinput, raw, with the first
 #                                       sample's time); the runner pulls them and reads them with tools/host/sound-read.py
-#   expect sound-read dropouts|clicks N   at most N in the recording; seconds-min S, peak-min P, onsets-min N at least;
+#   expect sound-read dropouts|clicks|cuts N   at most N in the recording (cuts: on a steady sound only); seconds-min S, peak-min P, onsets-min N at least;
 #                                       tap-sound-max MS: every tap of the recording is followed by a sound within MS
 #   expect verify-outside SEL            the verify mode's lines since the mark (env: JIHAD_GPU_VERIFY=1): no structurally
 #                                       wrong rows outside SEL's rows (a playing movie's own rows differ, as its picture does)
@@ -181,6 +181,8 @@ def lint(tests):
                 pending = None     # it waits for the page's answer
                 if "jihad.compat.trace=true" not in t["prefs"]: errs.append(f"{t['id']}:{n}: a probe needs `prefs: jihad.compat.trace=true` in the header")
             elif verb == "expect":
+                if a and a[0] == "sound-read" and [v for _, v, _, _ in t["steps"]].count("sound-record-end") != 1:
+                    errs.append(f"{t['id']}:{n}: `expect sound-read` reads the one recording of the script: one `sound-record` … `sound-record-end` before it")
                 if not a or a[0] not in CHECKS:
                     errs.append(f"{t['id']}:{n}: expect needs a check: {', '.join(sorted(CHECKS))}")
                 elif pending and a[0] not in WAITING_EXPECTS:
@@ -403,6 +405,11 @@ def main():
     if o.only: tests = [t for t in tests if t["id"] in o.only.split(",")]
     if o.match: tests = [t for t in tests if any(fnmatch.fnmatch(t["id"], g) for g in o.match.split(","))]
     if o.smoke: tests = [t for t in tests if t["smoke"]]
+    # A shell's corpus titles first: each plays on the shell's own job daemon, which every other script's end restarts
+    # (the blocker's list load and its first look fall into a minute held to a long-running daemon's). The titles
+    # played from the hardware keyboard stand together: its fixture restarts the window server going up and coming
+    # down, twice a script was 96 restarts for the corpus (the review of 2026-11-24b, G-010, G-019).
+    tests.sort(key=lambda t: (0 if t["corpus"] and "hw" not in t["corpus"][2:] else 1 if t["corpus"] else 2))
     errs = lint(tests)
     print(f"lint: {len(tests)} scripts, {len(errs)} finding(s)")
     for e in errs: print("  " + e)
@@ -432,6 +439,15 @@ def main():
     subprocess.run(["novacom", "put", "file:///tmp/fl-daemon-start.sh"], stdin=open(os.path.join(HERE, "daemon-start.sh"), "rb"))   # fl_daemon_restart
     report = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "shells": shells, "tests": [], "end_check": ""}
     t_start = time.time()
+    fx_held = set()
+    def fixtures_down(t, shell):
+        # a corpus title's fixture stays up for the next corpus title of this shell that needs it too
+        todo = [x for x in tests if shell in x["shells"]]; i = todo.index(t); nxt = todo[i + 1] if i + 1 < len(todo) else None
+        for fx in t["fixture"]:
+            if t["corpus"] and nxt is not None and nxt["corpus"] and fx in nxt["fixture"] and not (nxt["person"] or nxt["tool"] or nxt["skip"]):
+                fx_held.add(fx); continue
+            fx_held.discard(fx)
+            subprocess.run([os.path.join(HERE, "suite", "fixtures", fx + ".sh"), "down", shell], capture_output=True, text=True, errors="replace")
     for shell in shells:
         for t in tests:
             if shell not in t["shells"]: continue
@@ -448,6 +464,7 @@ def main():
                 rec["verdict"] = "not run"; rec["note"] = "needs " + ", ".join(lacking) + " (run with --with " + ",".join(t["needs"]) + ")"; print(f"[{shell}] {t['id']}: not run — {rec['note']}"); continue
             t0 = time.time()
             for fx in t["fixture"]:
+                if fx in fx_held: continue     # left up by the corpus title before this one
                 r3 = subprocess.run([os.path.join(HERE, "suite", "fixtures", fx + ".sh"), "up", shell], capture_output=True, text=True, errors="replace")
                 rec["note"] = (rec["note"] + " " + r3.stdout.strip().splitlines()[-1] if r3.stdout.strip() else rec["note"]).strip()
             if device_ready() < 0:
@@ -481,9 +498,8 @@ def main():
                     if not os.path.exists(jp): continue
                     if rec["verdict"] == "pass": os.unlink(jp)
                     else:
-                        kp = os.path.join(round_dir, "kept", f"{shell}-{t['id']}-{shot}.jpg"); shutil.move(jp, kp); rec["kept"].append(os.path.basename(kp))
-                for fx in t["fixture"]:
-                    subprocess.run([os.path.join(HERE, "suite", "fixtures", fx + ".sh"), "down", shell], capture_output=True, text=True, errors="replace")
+                        kp = os.path.join(round_dir, "kept", f"{shell}-{t['id']}-{shot}.jpg"); shutil.move(jp, kp); rec["kept"].append("kept/" + os.path.basename(kp))
+                fixtures_down(t, shell)
                 rec["restore"] = "the job's daemon throughout"; rec["seconds"] = round(time.time() - t0)
                 print(f"[{shell}] {t['id']}: {rec['verdict']} ({len(rec['checks'])} lines, {len(rec['kept'])} kept, {rec['seconds']} s)")
                 continue
@@ -557,7 +573,7 @@ def main():
                         # the taps: the trace's scans whose phase is 1 (a finger put down), in the recording's clock
                         # (with the frame sampler on over the same gestures the trace is the stream's)
                         fin = os.path.join(tmp, "sound.fin")
-                        if os.path.getsize(fin) == 0 and os.path.exists(os.path.join(tmp, "stream.fin")): fin = os.path.join(tmp, "stream.fin")
+                        if os.path.getsize(fin) == 0 and any(v == "stream-stop" for _, v, _, _ in t["steps"]) and os.path.exists(os.path.join(tmp, "stream.fin")): fin = os.path.join(tmp, "stream.fin")
                         taps = [l.split()[0] for l in open(fin, errors="replace") if len(l.split()) == 5 and l.split()[4] == "1"]
                         js = os.path.join(round_dir, f"sound-{shell}-{t['id']}.json")
                         r2 = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", "host", "sound-read.py"), os.path.join(tmp, "sound.raw"), "--t0", m0.group(1), "--json", js] + (["--taps", ",".join(taps[:200])] if taps else []), capture_output=True, text=True, errors="replace")
@@ -570,7 +586,7 @@ def main():
                             if v2 != "expect" or not a2 or a2[0] != "sound-read" or len(a2) < 3: continue
                             key, want = a2[1], float(a2[2])
                             if sj is None: rec["checks"].append(f"CHECK FAIL {n2}-sound-{key}: the recording was not read ({r2.stderr.strip()[-160:]})"); continue
-                            if key in ("dropouts", "clicks"):
+                            if key in ("dropouts", "clicks", "cuts"):
                                 got = len(sj[key]); ok = got <= want
                                 rec["checks"].append(f"CHECK {'ok' if ok else 'FAIL'} {n2}-sound-{key}: {key} {got} in {sj['seconds']} s (at most {int(want)})")
                             elif key == "seconds-min":
@@ -582,7 +598,7 @@ def main():
                             elif key == "tap-sound-max":   # every tap's sound begins within VALUE ms of the finger
                                 ok = bool(waits) and not silent and max(waits) <= want
                                 rec["checks"].append(f"CHECK {'ok' if ok else 'FAIL'} {n2}-sound-{key}: {len(waits)} taps with a sound after them, the latest {max(waits) if waits else '-'} ms after its tap, {silent} with none (at most {int(want)} ms)")
-                            else: rec["checks"].append(f"CHECK FAIL {n2}-sound-{key}: sound-read takes dropouts, clicks, seconds-min, peak-min, onsets-min or tap-sound-max")
+                            else: rec["checks"].append(f"CHECK FAIL {n2}-sound-{key}: sound-read takes dropouts, clicks, cuts, seconds-min, peak-min, onsets-min or tap-sound-max")
                     else: rec["checks"].append("CHECK FAIL sound-record: no recording pulled (the recorder's line: %s)" % (m0.group(0) if m0 else "none"))
                 fails = [l for l in rec["checks"] if l.startswith("CHECK FAIL") or l.startswith("CALIBRATION FAIL")]
                 ended = any(l.startswith("CHECKS ") for l in out.splitlines())
@@ -607,8 +623,7 @@ def main():
                         if m3 and not os.path.exists(os.path.join(REFS, m3.group(1) + ".sig")):
                             os.makedirs(REFS, exist_ok=True); open(os.path.join(REFS, m3.group(1) + ".sig"), "w").write(m3.group(2) + "\n"); print(f"  reference stored: {m3.group(1)}")
             rc, out = devsh(open(os.path.join(HERE, "daemon-stop.sh")).read(), [shell], 120, tmp)
-            for fx in t["fixture"]:
-                subprocess.run([os.path.join(HERE, "suite", "fixtures", fx + ".sh"), "down", shell], capture_output=True, text=True, errors="replace")
+            fixtures_down(t, shell)
             rec["restore"] = next((l for l in reversed(out.strip().splitlines()) if "daemons running" in l), out.strip().splitlines()[-1] if out.strip() else "(no answer)")
             rec["seconds"] = round(time.time() - t0)
             print(f"[{shell}] {t['id']}: {rec['verdict']} ({len(rec['checks'])} lines, {len(rec['kept'])} kept, {rec['seconds']} s) — {rec['restore']}")

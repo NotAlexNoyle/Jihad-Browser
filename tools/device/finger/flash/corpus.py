@@ -53,6 +53,9 @@ def game_checks(id_, r, label, mode, base):
         mine = base.get(label)
         if mine and mine.get("content"):
             check(r["content"] >= 0.9 * mine["content"], "baseline", "content %.1f/s against this shell's stored %.1f (a fall of more than a tenth fails)" % (r["content"], mine["content"]))
+            # the spacing has a stored number too, and `known:` covers the spacing's own rule for a game that fails it
+            # already: its p90 doubled is new, whatever the game (the review of 2026-11-24b, G-013)
+            if mine.get("p90"): check(r["p90"] <= 2 * mine["p90"] + 20, "baseline-p90", "shown frames' p90 %d ms against this shell's stored %d (more than twice it fails)" % (r["p90"], mine["p90"]))
         else: L.append("NOTE baseline: no stored rate for %s" % label)
     else:
         L.append("NOTE rate: %.1f/s, p90 %d ms on the system keyboard (shown; judged on the hardware keyboard's minute)" % (r["content"], r["p90"]))
@@ -65,11 +68,19 @@ def game_checks(id_, r, label, mode, base):
     return L
 
 
+# A limit is what the title cannot do in this player (it does not draw, it does not take the input, it is slow in the
+# stock browser too). A minute that was not read, a player or a card that went, a fault, an orphan are never a
+# title's limit: game-report.py calls any failure of a limit game a limit, and a lost device or a new crash in one of
+# the seven read as that (the review of 2026-11-24b, G-011).
+NOT_A_LIMIT = ("CHECK FAIL minute:", "CHECK FAIL player:", "CHECK FAIL card:", "CHECK FAIL faults:", "CHECK FAIL orphan:")
+
+
 def verdict_of(id_, lines):
     fails = [l for l in lines if l.startswith("CHECK FAIL")]
     if not fails: return "pass", ""
     lim = GR.G.get(id_, {}).get("limit")
-    return ("limit", str(lim)[:200]) if lim else ("fail", "")
+    if lim and not any(l.startswith(NOT_A_LIMIT) for l in fails): return "limit", str(lim)[:200]
+    return "fail", ""
 
 
 def self_test():
@@ -90,6 +101,8 @@ def self_test():
                 lines = game_checks(id_, r, sh, "full", base)
             got, _ = verdict_of(id_, lines)
             tally[got] = tally.get(got, 0) + 1
+            # the one place the two differ by design: a limit game whose player, card or daemon failed
+            if want == "limit" and got == "fail" and any(l.startswith(NOT_A_LIMIT) for l in lines): continue
             if got != want:
                 bad += 1; print("DIFFERS %s %s: these rules %s, game-report.py %s (%s) | %s" % (id_, sh, got, want, "; ".join(why), " / ".join(l for l in lines if "FAIL" in l)))
     print(", ".join("%s %d" % kv for kv in sorted(tally.items())) + "; %d differ from game-report.py" % bad)

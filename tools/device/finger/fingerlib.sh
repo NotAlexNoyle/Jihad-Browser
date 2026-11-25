@@ -238,8 +238,11 @@ fl_mark() { FL_B=$(wc -c < $FL_LOG); FL_BO=$(ls -l $FL_LOG.old 2>/dev/null); if 
 fl_since() {
   local O
   E=$(wc -c < $FL_LOG)
-  if [ "$E" -lt "$FL_B" ] || [ "$(ls -l $FL_LOG.old 2>/dev/null)" != "${FL_BO:-}" ]; then
-    if [ -f $FL_LOG.old ]; then O=$(wc -c < $FL_LOG.old); [ "$O" -gt "$FL_B" ] && tail -c $((O - FL_B)) $FL_LOG.old; fi
+  O=0; [ -f $FL_LOG.old ] && O=$(wc -c < $FL_LOG.old)
+  # (the daemon copies the log to .old and then cuts it: while the copy is being made the listing has changed and the
+  # log is still whole, so a changed listing counts only once the log is the smaller of the two)
+  if [ "$E" -lt "$FL_B" ] || { [ "$(ls -l $FL_LOG.old 2>/dev/null)" != "${FL_BO:-}" ] && [ "$E" -lt "$O" ]; }; then
+    [ "$O" -gt "$FL_B" ] && tail -c $((O - FL_B)) $FL_LOG.old
     cat $FL_LOG
   elif [ "$E" -gt "$FL_B" ]; then tail -c $((E - FL_B)) $FL_LOG; fi
 }

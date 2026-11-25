@@ -5,6 +5,11 @@
 # in it) lies across the movie: the header's box is the header's colour where the movie passes under it, a tap on
 # its button is the page's (counted by the page, not by the movie), and a tap on the movie's part below the header
 # still lands on the stage point named.
+# The taps on what lies over the movie are raw (`touch`, `dismiss`): the card knows the movie's rectangle and not what
+# stands over it, so it sends a touch there as the movie's own pen events and reports no click of its own; the engine's
+# hit test gives it to the element on top. The page's counters are the reading (the review of 2026-11-24b, G-001). The
+# header's button is tapped where it stands with the card at 150 (its centre 25 px under the page's top, x 260): a
+# `tap` would first bring it mid-screen, and the header would no longer lie over the movie (G-002).
 id: flash-page-stack
 section: Flash
 item: An element over an opaque and over a transparent movie shows and takes its tap; a fixed header lies over the movie scrolled under it and its button takes its tap; the movie below still takes its own
@@ -17,17 +22,20 @@ tap toggle
 wait painted 5
 wait still m 5
 expect flash-behind m ff0000 yes
-tap over
-expect number n-over 1 1
+touch over
+wait text n-over 1 4
 expect number n-down 0 0
 tap toggle
 wait painted 5
 expect flash-behind m ff0000 no
 card-to 150
 expect flash-behind fixed 003366 yes
-tap fixedbtn
-expect number n-fixed 1 1
+enyo: dismiss 260 107
+mochi: dismiss 260 103
+mojo: dismiss 260 53
+wait text n-fixed 1 4
 expect number n-down 0 0
+expect card-scroll 150 10
 flash-tap m 400 300 showAll 200 250
 expect flash-at 200 250 3
 expect number n-down 1 1
@@ -38,17 +46,20 @@ tap toggle
 wait painted 5
 wait still m 5
 expect flash-behind m ff0000 yes
-tap over
-expect number n-over 1 1
+touch over
+wait text n-over 1 4
 expect number n-down 0 0
 tap toggle
 wait painted 5
 expect flash-behind m ff0000 no
 card-to 150
 expect flash-behind fixed 003366 yes
-tap fixedbtn
-expect number n-fixed 1 1
+enyo: dismiss 260 107
+mochi: dismiss 260 103
+mojo: dismiss 260 53
+wait text n-fixed 1 4
 expect number n-down 0 0
+expect card-scroll 150 10
 flash-tap m 400 300 showAll 200 250
 expect flash-at 200 250 3
 expect number n-down 1 1

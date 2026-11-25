@@ -23,6 +23,9 @@
 #            cannot tell the two apart. A title that reads dropouts at an even beat is heard in its file first.)
 #   edge     a click's step with sound on one side of it only: a sound that begins or ends between two samples (a tone
 #            cut off, as the ten minute clip's is every five seconds). The content's own. Named, never counted.
+# What it does not find, measured (the review of 2026-11-24b, G-007): a join in bright content (a 3 kHz tone: the wave's
+# own steps are as large as a join's), about half the joins in music; and a gap whose samples were lost, not late, is
+# a cut, not a dropout: on a steady sound `cuts` is counted too (expect sound-read cuts 0), on a title it cannot be.
 #   onset    the level rising out of silence (below 1 % of the recording's peak for 50 ms, then above 5 %): the times, in
 #            the device's clock when --t0 gives the first sample's millisecond, for a sound against the frame that shows
 #            its event. --taps prints the first onset after each tap.
@@ -72,6 +75,11 @@ def gaps(ch, rate):
         abrupt_in = before2 > loud and before2 > 0.25 * before50
         abrupt_out = after2 > loud and after2 > 0.25 * after50
         if not (abrupt_in and abrupt_out): continue
+        # a wave's own flat top: held away from zero at the height of everything around it (a square wave, a sine
+        # clipped at full scale). Every half wave of those stands still for milliseconds with sound on both sides,
+        # and each read as a dropout or a cut (the review of 2026-11-24b, G-006: 1176 in six seconds of a 100 Hz
+        # square). What this gives up: a gap that holds its last value, cut within a tenth of the wave's crest.
+        if abs(int(ch[s])) > 2 and abs(int(ch[s])) >= 0.9 * float(np.max(np.abs(ch[max(0, s - w50): e + w50]))): continue
         # goes on where it stopped: the first sample after the gap is the one the wave before it was about to make (the
         # last sample that moved, plus its step), within the size of the wave's own steps there. A gap held at zero
         # has its last moving sample one before the run; a gap held at the last value has it at the run's start.
@@ -87,20 +95,23 @@ def clicks(ch, rate, skip):
     # one step far larger than the steps around it, the wave smooth on both sides; `skip`: sample ranges of gaps, whose
     # edges are theirs
     d = np.abs(np.diff(ch)).astype(np.float64); n = len(d); out = []
-    if n < 400: return out
+    if n < 2000: return out
     peak = float(np.max(np.abs(ch))) or 1.0
     floor = max(0.03 * 32768, 0.05 * peak)
     # the largest step near each sample but its own (40 before, 40 after, the two next to it left out): an attack
     # keeps stepping, a click stands alone
     from numpy.lib.stride_tricks import sliding_window_view as swv
-    m = swv(d, 39).max(axis=1)                      # m[j] = max d[j .. j+38]
-    near = np.zeros(n); i0, i1 = 41, n - 41
-    near[i0:i1] = np.maximum(m[i0 - 40: i1 - 40], m[i0 + 2: i1 + 2])   # d[i-40 .. i-2] and d[i+2 .. i+40]
+    # 10 ms each side: a square wave's edges come every half wave, each a step as large as the last, and a wave of
+    # 50 Hz or more has its next edge inside that (G-006: 1055 clicks in six seconds of a 440 Hz square)
+    W = int(rate * 0.010)
+    m = swv(d, W - 1).max(axis=1)                   # m[j] = max d[j .. j+W-2]
+    near = np.zeros(n); i0, i1 = W + 1, n - W - 1
+    near[i0:i1] = np.maximum(m[i0 - W: i1 - W], m[i0 + 2: i1 + 2])   # d[i-W .. i-2] and d[i+2 .. i+W]
     cand = np.flatnonzero((d > floor) & (d > 3.0 * near))
     last = -10000
     for i in cand:
         if i - last < int(rate * 0.005): continue          # one click, however its ringing reads
-        if i < 160 or i > n - 160: continue
+        if i < W + 2 or i > n - W - 2: continue          # the recording's first and last 10 ms have no neighbours to read
         if any(a - 4 <= i <= b + 4 for a, b in skip): continue
         before = float(np.median(d[i - 130: i - 2])); after = float(np.median(d[i + 3: i + 131]))
         if d[i] > 16.0 * max(before, after, 1.0):
@@ -138,6 +149,8 @@ def read(a, rate=RATE):
     res = {"frames": int(len(a)), "seconds": round(len(a) / rate, 3), "peak": int(np.max(np.abs(a))) if len(a) else 0,
            "dropouts": [], "cuts": [], "clicks": [], "edges": [], "onsets": []}
     if len(a) < rate // 10: return res
+    # too quiet to read: at a peak of a few dozen the samples move in steps of one, and every step stands still
+    if res["peak"] < 200: res["quiet"] = True; return res
     seen = []
     for c in (0, 1):
         ch = a[:, c]
@@ -161,6 +174,7 @@ def ms(n, rate, t0): return round(n * 1000.0 / rate + (t0 or 0))
 
 
 def report(res, rate, t0, taps):
+    if res.get("quiet"): return ["sound: %.1f s, peak %d: too quiet to read (a peak under 200 of 32768)" % (res["seconds"], res["peak"])]
     L = ["sound: %.1f s, peak %d: dropouts %d, clicks %d; named, not counted: cuts %d, edges %d; onsets %d" %
          (res["seconds"], res["peak"], len(res["dropouts"]), len(res["clicks"]), len(res["cuts"]), len(res["edges"]), len(res["onsets"]))]
     for x in res["dropouts"][:20]: L.append("  dropout at %d ms, %.1f ms long" % (ms(x["at"], rate, t0), x["len"] * 1000.0 / rate))
@@ -216,7 +230,10 @@ def self_test():
         r = read(_stereo(x)); ok = len(r["dropouts"]) == 1 and abs(r["dropouts"][0]["at"] - at) <= 2 and abs(r["dropouts"][0]["len"] - n) <= 2 and not r["clicks"]
         check("a dropout of 23 ms in " + name, ok, brief(r) + (" at %d for %d (planted %d for %d)" % (r["dropouts"][0]["at"], r["dropouts"][0]["len"], at, n) if r["dropouts"] else ""))
         # the last value held, as a sound card that repeats its buffer's end does
-        x = np.concatenate((base[:at], np.full(n, base[at - 1], np.int32), base[at:]))
+        # (cut at mid-height: a gap held within a tenth of the wave's crest is taken for a flat top, as the header says)
+        peak0 = int(np.max(np.abs(base))); at2 = at
+        while not (0.2 * peak0 < abs(int(base[at2 - 1])) < 0.5 * peak0): at2 += 1
+        x = np.concatenate((base[:at2], np.full(n, base[at2 - 1], np.int32), base[at2:]))
         r = read(_stereo(x)); check("a dropout holding the last value in " + name, len(r["dropouts"]) == 1 and not r["clicks"], brief(r))
     # 3. two dropouts and a click in a minute of music: each where planted, nothing else
     long = _music(60.0, seed=5); a1, a2, ck = int(11.2 * RATE) + 7, int(40.05 * RATE) + 3, int(25.5 * RATE)
@@ -243,6 +260,16 @@ def self_test():
     r = read(_stereo(x)); check("a tone that starts again from its start after 0.2 s is a cut, not a dropout", not r["dropouts"] and len(r["cuts"]) == 2, brief(r))
     x = np.concatenate((_tone(1.0, 440.0, phase=np.pi / 2), np.zeros(RATE // 2, np.int32)))   # cut at its crest
     r = read(_stereo(x)); check("a tone cut off mid-wave is an edge, not a click", not r["clicks"] and len(r["edges"]) == 1, brief(r) + " edges %d" % len(r["edges"]))
+    # 5b. waves with flat tops and steps of their own: a square wave (a chiptune's voice, the repository's own PCM test
+    #     movie), a sine clipped at full scale, a hum too quiet to read
+    t = np.arange(6 * RATE) / RATE
+    for hz in (100, 440):
+        sq = np.where(np.sin(2 * np.pi * hz * t) >= 0, 8000, -8000).astype(np.int32)
+        r = read(_stereo(sq)); check("a %d Hz square wave is neither dropouts nor clicks" % hz, not r["dropouts"] and not r["clicks"] and not r["cuts"], brief(r))
+    cl = np.clip(60000 * np.sin(2 * np.pi * 100 * t), -32767, 32767).astype(np.int32)
+    r = read(_stereo(cl)); check("a sine clipped at full scale", not r["dropouts"] and not r["clicks"] and not r["cuts"], brief(r))
+    hum = (30 * np.sin(2 * np.pi * 30 * t)).astype(np.int32)
+    r = read(_stereo(hum)); check("a hum at a peak of 30 is too quiet to read", r.get("quiet") is True and not r["dropouts"], brief(r))
     # 6. silence, and a recording too short to read
     r = read(_stereo(np.zeros(RATE * 2, np.int32))); check("silence", not r["dropouts"] and not r["clicks"] and not r["onsets"], brief(r))
     r = read(_stereo(np.zeros(100, np.int32))); check("a tenth of a second or less reads nothing", r["frames"] == 100 and not r["onsets"])

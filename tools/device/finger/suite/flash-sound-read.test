@@ -1,22 +1,29 @@
 # The sink's samples read with no ear (cavekit-flash.md R14, T-584): the instrument's own script. The tone movie
-# (440 Hz, steady) plays; twenty seconds of the output sink's monitor are recorded as samples (hwinput) and read on
-# the host (tools/host/sound-read.py): a dropout is the wave standing still and going on where it stopped, a click one
-# step far out of the wave's own with sound on both sides. A steady tone has neither, and it is there for the whole
-# recording. The titles' minutes (five games, two apps, two videos) are read the same way in their own scripts.
+# plays a 440 Hz tone of thirty seconds and starts it again two seconds after its end; the page is loaded afresh so
+# that the ten seconds recorded lie inside one playing of it (a recording across the tone's end read the restart as
+# a dropout, and one ending inside the pause passed with the tone not there: the review of 2026-11-24b, G-005).
+# The output sink's monitor is recorded as samples (hwinput) and read on the host (tools/host/sound-read.py): a
+# dropout is the wave standing still and going on where it stopped, a click one step far out of the wave's own with
+# sound on both sides, a cut a gap after which the wave does not go on where it stopped (on a steady tone that is
+# lost sound, so it is counted here). The tone has none of the three and no second beginning, and it is loud enough
+# to read. The titles' minutes (five games, two apps, two videos) are read the same way in their own scripts.
 id: flash-sound-read
 section: Media and sound
-item: Twenty seconds of a Flash tone recorded at the output sink hold no dropout and no click (the samples read on the host), and the tone is there throughout
+item: Ten seconds of a Flash tone recorded at the output sink hold no dropout, no click and no cut (the samples read on the host), and the tone is there throughout
 shells: enyo mochi mojo
 page: http://192.168.1.245:8077/jihad-flash-tone.html
 kit: cavekit-flash.md R14
 wait rect 'sel:embed' 30
 expect audio audible 20
-expect sound heard 10 60 440
-sound-record 20000
-wait quiet 'FATAL SIGNAL' 21
+launch http://192.168.1.245:8077/jihad-flash-tone.html
+wait rect 'sel:embed' 30
+expect audio audible 15
+sound-record 10000
+wait quiet 'FATAL SIGNAL' 11
 sound-record-end
-expect sound-read seconds-min 19.5
+expect sound-read seconds-min 9.5
 expect sound-read peak-min 500
 expect sound-read dropouts 0
 expect sound-read clicks 0
+expect sound-read cuts 0
 expect plugin 3 alive

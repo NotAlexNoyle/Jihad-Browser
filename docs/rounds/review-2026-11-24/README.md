@@ -50,3 +50,38 @@ push, not `--daemon-only`), then in the three shells: `flash-crash` (the hold by
 still starts the movie), `flash-crash-loop`, `flash-two-shells`, `flash-largest-title` (frames: is Effing Meteors
 in play now), `flash-input-tap` and `flash-input-lock` (0133: a tap on a movie as before), and a movie inside a
 link by hand of the finger tool if one of the corpus pages has it. Then F-009 with and without the rule.
+
+# The second pass, the same evening (ck:inspector on Fable, read only)
+
+On what was written that day without the device, before its first run there: the first pass's fixes (`a1d590e3`),
+the sound reader (`4c63d8e9`), the corpus in the suite (`52f43b27`) and T-581's six scripts. Nineteen findings,
+each read (or run on the host) before anything changed. The agent ran the host tools itself; its table of what the
+sound reader made of square waves and clipped sines is the reason for G-006's fix.
+
+| # | sev | finding | checked | done |
+|---|---|---|---|---|
+| G-001 | P1 | `tap over` could not pass: the card knows the movie's rectangle, not what stands over it, sends a touch there as the movie's pen events and reports no click of its own (`BrowserAdapter.cpp`); the engine's hit test still gives it to the element on top | holds | `touch over` and the page's own counter. **A product question stays, for the device:** a touch on page content over a movie engages the movie's gesture lock; does a drag begun on a fixed header over a movie pan the page? R11's last criterion |
+| G-002 | P1 | `tap fixedbtn` first brings its target mid-screen (`fl_bring`: the card back to 0), so the header was read where it does not lie over the movie | holds | the button tapped where it stands with the card at 150 (a raw tap, a line a shell), the card's scroll checked after it |
+| G-003 | P2 | flash-page-verify's last rate was read wherever the flick left the movie | holds | `card-to 300` before it |
+| G-004 | P2 | the pan script and its control asked for no stale and no uniform band with T-567 open on every moved page | holds (pan-long-flick's stored reports: 16 to 46 and 1 to 6) | both known for T-567; the two STREAM lines are read side by side until the control has given a bound |
+| G-005 | P2 | flash-sound-read recorded across the end of its thirty second tone: the restart reads as a dropout, a recording ending in the pause passes with no tone | holds (run by the agent) | the page loaded afresh, ten seconds, cuts counted too |
+| G-006 | P2 | the sound reader counted a square wave's edges as clicks and every flat top (a square, a clipped sine) as a dropout or a cut | holds (1055 and 1176 in six seconds) | a still run held at the wave's own height is its flat top; a step with a step as large within 10 ms is the wave's; a peak under 200 is too quiet to read. In `--self` |
+| G-007 | P2 | it misses joins in bright content and names a gap of lost samples a cut, which nothing counted | holds | `expect sound-read cuts N` for a steady sound; the misses are in the tool's header, measured |
+| G-008 | P2 | the recorder asked for pieces of 23 ms, which the monitor's sink may take as its own latency: the instrument could cause what it counts | plausible; the device's sound server says | off unless `HWINPUT_FRAG=1`; the sink's latency is to be read with and without before a tap's sound is timed |
+| G-009 | P2 | the tenth allowed against the stored rate is less than some games' own spread between minutes (Age of War 15.4 to 17.6 in an afternoon) | holds in the stored numbers | **open**: the kit's bound is a tenth; the stored rate should be the middle of several minutes, which only the device gives. The first corpus run will say how many titles it touches |
+| G-010 | P2 | every hardware-keyboard title put its fixture up and down: two restarts of the window server a script, 96 for the corpus | holds | the titles run a shell's corpus first, the hardware-keyboard ones together with the fixture left up between them |
+| G-011 | P2 | any failure of a limit game read `limit`, a minute not read at all included | holds (run) | a missing minute, a lost player or card, a fault and an orphan are never a limit. The stored round read this way: pass 71, fail 23, limit 17 (four limits were process failures) |
+| G-012 | P3 | a corpus title's kept pictures were recorded without their folder | holds | `kept/…` |
+| G-013 | P3 | `known:` for T-576 covers a spacing that doubled | holds | a rule against the stored spacing (more than twice it fails), not among the known words |
+| G-014 | P3 | engine 0134: a hidden movie shown during the hold stays empty after it, with no box and no tap to start it | holds | **held**: a reload or the page's own script starts it. A box for it is the held state's box, to be drawn when the device can show it |
+| G-015 | P3 | `fl_since` took the old log's copy in the making for a finished rotation | plausible | a changed listing counts only once the log is the smaller file |
+| G-016 | P3 | `shell other` is satisfied by the job's daemon | holds; a worse message, not a false pass | left |
+| G-017 | P3 | flash-page-pan's pinch back was on the movie at a zoom of 1.5 or more | holds | the card at 700 for it |
+| G-018 | P3 | `expect sound-read` without a recording checked nothing; an empty trace fell back to another script's | holds | the lint asks for the one recording; the fallback only with a stream of the script's own |
+| G-019 | P3 | in a mixed run a title played on a job daemon restarted seconds before | plausible | a shell's corpus titles run first |
+
+**Found nothing in:** the guard's timer and its pref (held by the module, cancelled by a second hold, gone with the
+process), the daemon's clicks being trusted (`WidgetMouseEvent(true, …)`: the tap that restarts a movie survives
+`isTrusted`), engine 0133 and 0134's callers, `flash-crash` and `flash-crash-loop` line by line against what the code
+prints, the joined runs, `fl_check_verify_outside`, the kill count, `fl_shell`'s eval, `hwinput.c`'s structures and
+deadline, the corpus branch's bookkeeping, flash-page-zoom and flash-page-rotate.

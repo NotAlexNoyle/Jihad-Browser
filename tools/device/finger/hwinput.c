@@ -36,8 +36,8 @@
  *                               the samples too, raw s16le stereo at 44100 Hz, into FILE (a minute is 10.6 MB: never
  *                               /tmp), and a second line "pcm FILE t0 MS bytes N": t0 is the first sample's time in
  *                               gettimeofday milliseconds, the clock the finger's trace and the frame sampler share
- *                               (the server hands the samples over in pieces of 23 ms here, so that the first piece's
- *                               arrival dates the first sample). tools/host/sound-read.py reads the file.
+ *                               (as exact as the pieces the server hands over are short: with HWINPUT_FRAG=1 pieces
+ *                               of 23 ms are asked for, see record()). tools/host/sound-read.py reads the file.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -97,7 +97,12 @@ static int record(const char* source, int ms, const char* stream, const char* fi
   struct pa_battr ba = { (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 4096 };   /* pieces of 1024 frames */
   FILE* out = NULL; long long t0 = 0, bytes = 0;
   if (file) { out = fopen(file, "wb"); if (!out) { perror(file); return 1; } }
-  void* s = snew(NULL, "hwinput", 2 /* PA_STREAM_RECORD */, source, stream, &ss, NULL, file ? &ba : NULL, &err);
+  /* The pieces of 23 ms only when asked for ($HWINPUT_FRAG=1): a record stream's wish for short pieces is taken by the
+   * sink the monitor belongs to, and a sink at a short latency may run dry under the very movie being read (the review
+   * of 2026-11-24b, G-008). Counting dropouts and clicks needs no time of day; a tap's sound against its picture does,
+   * and is to be tried only after the sink's latency has been read with and without it (pactl list sinks). */
+  int frag = file && getenv("HWINPUT_FRAG") && atoi(getenv("HWINPUT_FRAG")) != 0;
+  void* s = snew(NULL, "hwinput", 2 /* PA_STREAM_RECORD */, source, stream, &ss, NULL, frag ? &ba : NULL, &err);
   if (!s) { fprintf(stderr, "hwinput: pa_simple_new(%s, %s) failed: %d\n", source, stream, err); return 1; }
   short buf[2048]; long long want = (long long)ms * 44100 / 1000 * 2; int bad = 0;
   while (lv_n < want) {

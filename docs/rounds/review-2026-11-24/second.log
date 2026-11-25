@@ -1,0 +1,64 @@
+usb-alert: none
+battery (before): battery: 100 % 4138 mV 4 mA (out), full 6377 mAh, up 712 min 
+report: docs/rounds/review-2026-11-24/pan2/finger-report.md — 2 runs, 0 failed
+enyo-flash-page-pan-control.txt:CHECKS 8 FAILS 0
+enyo-flash-page-pan.txt:CHECKS 11 FAILS 0
+enyo flash-page-pan-control STREAM fs-enyo-flash-page-pan-control.fbs: 484 samples (14.9/s asked 15, read median 2.24 ms max 113.5 ms, mmap stride 8, re-read 23, torn 0), 398 flips, cpu 6.8% of a core, polls 663/s | shown frames while moving: 382 gaps, median 36.0 ms, p90 50 ms, max 298 ms | shown scroll: 580 rows over the stream (32 samples with the shift
+enyo flash-page-pan-control CHECK FAIL 44-stream-stale: stale 28 (want at most 0)
+enyo flash-page-pan-control CHECK FAIL 45-stream-uniform: uniform 170 (want at most 0)
+enyo flash-page-pan STREAM fs-enyo-flash-page-pan.fbs: 665 samples (14.8/s asked 15, read median 2.51 ms max 171.37 ms, mmap stride 8, re-read 50, torn 3), 806 flips, cpu 7.2% of a core, polls 500/s | shown frames while moving: 797 gaps, median 41 ms, p90 81 ms, max 257 ms | shown scroll: 583 rows over the stream (42 samples with the shift unknown)
+enyo flash-page-pan CHECK FAIL 53-stream-stale: stale 50 (want at most 0)
+enyo flash-page-pan CHECK FAIL 54-stream-uniform: uniform 135 (want at most 0)
+report: docs/rounds/review-2026-11-24/mojo-loop/finger-report.md — 1 runs, 1 failed
+25
+CHECK FAIL 51-rss-within: the daemon's resident memory 165396 kB, 37468 kB over the mark (at most 30720)
+CHECKS 17 FAILS 1
+report: docs/rounds/review-2026-11-24/two2/finger-report.md — 1 runs, 0 failed
+131
+battery (after the three): battery: 100 % 4138 mV 4 mA (out), full 6377 mAh, up 721 min 
+report: docs/rounds/review-2026-11-24/others/finger-report.md — 14 runs, 1 failed
+mochi-flash-page-pan-control.txt:CHECKS 8 FAILS 0
+mochi-flash-page-pan.txt:CHECK FAIL 51-zoom: zoom 1.1207 (want 1.0 within 0.05)
+mochi-flash-page-pan.txt:CHECKS 11 FAILS 1
+mochi-flash-page-rotate.txt:CHECKS 20 FAILS 0
+mochi-flash-page-stack.txt:CHECKS 19 FAILS 0
+mochi-flash-page-verify.txt:CHECKS 8 FAILS 0
+mochi-flash-page-zoom.txt:CHECKS 18 FAILS 0
+mochi-flash-sound-read.txt:CHECKS 4 FAILS 0
+mojo-flash-page-pan-control.txt:CHECKS 8 FAILS 0
+mojo-flash-page-pan.txt:CHECKS 11 FAILS 0
+mojo-flash-page-rotate.txt:CHECKS 20 FAILS 0
+mojo-flash-page-stack.txt:CHECKS 19 FAILS 0
+mojo-flash-page-verify.txt:CHECKS 8 FAILS 0
+mojo-flash-page-zoom.txt:CHECKS 18 FAILS 0
+mojo-flash-sound-read.txt:CHECKS 4 FAILS 0
+mochi flash-page-pan-control STREAM fs-mochi-flash-page-pan-control.fbs: 620 samples (14.8/s asked 15, read median 2.21 ms max 67.57 ms, mmap stride 8, re-read 19, torn 1), 381 flips, cpu 6.4% of a core, polls 703/s | shown frames while moving: 364 gaps, median 37.0 ms, p90 54 ms, max 232 ms | shown scroll: 307 rows over the stream (57 samples with the shif
+mochi flash-page-pan-control CHECK FAIL 44-stream-stale: stale 20 (want at most 0)
+mochi flash-page-pan-control CHECK FAIL 45-stream-uniform: uniform 82 (want at most 0)
+mochi flash-page-pan STREAM fs-mochi-flash-page-pan.fbs: 668 samples (14.8/s asked 15, read median 2.5 ms max 118.66 ms, mmap stride 8, re-read 52, torn 2), 810 flips, cpu 7.1% of a core, polls 512/s | shown frames while moving: 804 gaps, median 42.0 ms, p90 74 ms, max 263 ms | shown scroll: 1001 rows over the stream (37 samples with the shift unkno
+mochi flash-page-pan CHECK FAIL 53-stream-stale: stale 11 (want at most 0)
+mochi flash-page-pan CHECK FAIL 54-stream-uniform: uniform 54 (want at most 0)
+mochi flash-sound-read SOUND sound: 10.0 s, peak 31144: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 0
+mochi flash-sound-read CHECK ok 24-sound-seconds-min: 10.008 s recorded, peak 31144 (at least 9.5)
+mochi flash-sound-read CHECK ok 25-sound-peak-min: peak 31144 (at least 500)
+mochi flash-sound-read CHECK ok 26-sound-dropouts: dropouts 0 in 10.008 s (at most 0)
+mochi flash-sound-read CHECK ok 27-sound-clicks: clicks 0 in 10.008 s (at most 0)
+mochi flash-sound-read CHECK ok 28-sound-cuts: cuts 0 in 10.008 s (at most 0)
+mojo flash-page-pan-control STREAM fs-mojo-flash-page-pan-control.fbs: 674 samples (15.0/s asked 15, read median 2.22 ms max 36.09 ms, mmap stride 8, re-read 10, torn 0), 291 flips, cpu 6.4% of a core, polls 767/s | shown frames while moving: 279 gaps, median 35 ms, p90 47 ms, max 227 ms | shown scroll: 837 rows over the stream (27 samples with the shift u
+mojo flash-page-pan-control CHECK FAIL 44-stream-stale: stale 19 (want at most 0)
+mojo flash-page-pan-control CHECK FAIL 45-stream-uniform: uniform 53 (want at most 0)
+mojo flash-page-pan STREAM fs-mojo-flash-page-pan.fbs: 672 samples (14.9/s asked 15, read median 2.47 ms max 98.92 ms, mmap stride 8, re-read 37, torn 2), 793 flips, cpu 7.0% of a core, polls 547/s | shown frames while moving: 787 gaps, median 42 ms, p90 81 ms, max 275 ms | shown scroll: 1050 rows over the stream (25 samples with the shift unknown)
+mojo flash-page-pan CHECK FAIL 53-stream-stale: stale 2 (want at most 0)
+mojo flash-page-pan CHECK FAIL 54-stream-uniform: uniform 10 (want at most 0)
+mojo flash-sound-read SOUND sound: 10.0 s, peak 31144: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 0
+mojo flash-sound-read CHECK ok 24-sound-seconds-min: 10.008 s recorded, peak 31144 (at least 9.5)
+mojo flash-sound-read CHECK ok 25-sound-peak-min: peak 31144 (at least 500)
+mojo flash-sound-read CHECK ok 26-sound-dropouts: dropouts 0 in 10.008 s (at most 0)
+mojo flash-sound-read CHECK ok 27-sound-clicks: clicks 0 in 10.008 s (at most 0)
+mojo flash-sound-read CHECK ok 28-sound-cuts: cuts 0 in 10.008 s (at most 0)
+report: docs/rounds/review-2026-11-24/largest2/finger-report.md — 2 runs, 0 failed
+enyo-flash-largest-title.txt:CHECKS 21 FAILS 0
+mojo-flash-largest-title.txt:CHECKS 21 FAILS 0
+battery (after): battery: 100 % 4138 mV 4 mA (out), full 6392 mAh, up 767 min 
+usb-alert: none
+exit 0

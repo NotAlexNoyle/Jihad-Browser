@@ -96,6 +96,42 @@ moment the first movie's clip ends. So the engine loses nothing: the player itse
 frames while the first runs, from some event on. Not the lane, not the frame clock, not `sJihadPalmInstance`.
 `second.sh` keeps the daemon's whole log of the script to place that event (the tap, the stream, the sound).
 
+## The other shells, and what the logs said (`second.sh`, 23:32 to 00:11)
+
+| | Enyo | Mochi | Mojo |
+|---|---|---|---|
+| `flash-page-zoom` | 18 of 18 (`first/`) | 18 of 18 | 18 of 18 |
+| `flash-page-rotate` | 20 of 20 | 20 of 20 | 20 of 20 |
+| `flash-page-verify` | 8 of 8 | 8 of 8 | 8 of 8 |
+| `flash-page-stack` | 19 of 19 | 19 of 19 | 19 of 19 |
+| `flash-page-pan` / its control (`pan2/`, `others/`) | 11 of 11 / 8 of 8 | 10 of 11 (the zoom back at 1.12 after two pinches: a third now) / 8 of 8 | 11 of 11 / 8 of 8 |
+| `flash-sound-read` | pass | pass | pass (each: 10.0 s, peak 31144, no dropout, click or cut) |
+| `flash-largest-title` again (`largest2/`) | 21 of 21 | (20 of 20 in `guard/`) | 21 of 21 |
+
+The stream's bands, the movie's round against its control (stale / uniform; T-567 is open on every moved page, so
+both read bands): Enyo 14 / 95 against 38 / 110 and, run again, 50 / 135 against 28 / 170; Mochi 11 / 54 against
+20 / 82; Mojo 2 / 10 against 19 / 53. The movie's round reads fewer uniform bands in all four pairs and fewer stale
+ones in three; one run's stale count is above its control's, inside the spread the control itself shows between
+two runs (28 and 38). Nothing here says a movie adds a band.
+
+**Mojo's memory is the blocker's update** (`mojo-loop-daemon.txt`): in the run that read 37 MB over its mark the
+daemon fetched newer lists (`update: easylist received`), compiled them beside the card and said "an update beside
+a card: the full collection waits for the last card to leave", which is T-578's design (a collection would stop
+the movie). Mojo's suite profile is behind on its lists in most runs; Enyo's and Mochi's are not. `flash-crash`
+and `flash-crash-loop` put the blocker's first look off for their run now (`jihad.blocking.firstLookSeconds`): the
+memory they bound is the player's coming and going.
+
+**The second card's movie: the cause** (`two2-log.txt`, the daemon's lines of the script in their order). The
+hidden second movie invalidates itself 42 to 47 times in two seconds until the first card's movie is tapped. The
+tap arrives as `palm event 0x100 at 4,0` and `0x100 at 3,0`, then the pen's down and up: Palm's system event,
+lose-focus (4) and gain-focus (3). From the next report on the second movie invalidates itself 0 times. Palm's
+focus events are the page's (a movie has the focus while its card has); in this engine a DOM blur and focus of the
+plugin's element become them too, and the focus manager has one focused window in the process, so a tap on a movie
+in one card blurs the movie tapped last in another. Flash gives a movie without the focus no frames of its own.
+When the second card came in front nothing gave the focus back: the daemon's fallback drew it 4 to 5 times a
+second until a tap did. **Fixed (engine 0135, the daemon's `thaw()`):** a card come in front tells its page's
+movies they have the focus. `third.sh` runs `flash-two-cards` with the second card held to 5 a second.
+
 # The second pass, the same evening (ck:inspector on Fable, read only)
 
 On what was written that day without the device, before its first run there: the first pass's fixes (`a1d590e3`),

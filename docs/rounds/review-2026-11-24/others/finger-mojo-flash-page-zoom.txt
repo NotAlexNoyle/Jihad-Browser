@@ -1,0 +1,60 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 14 expect
+CHECK ok 14-flash-rate: content 40,114-340,337: 3.0 s, flips 59 (19.7/s), changes 59 (19.7/s), reads 62, distinct 60, spacing median 40 p90 58 max 478 ms (wanted 5..100/s)
+CLOCK 6 s: line 15 expect
+CHECK ok 15-flash-behind: the colour ff0000 in 181 of 192 cells (wanted yes)
+CLOCK 10 s: line 16 expect
+CHECK ok 16-flash-behind: the colour 00ffff in 192 of 192 cells (wanted yes)
+CLOCK 14 s: line 17 flash-tap
+  flash tap on stage 30,30 (showAll) at 63 136
+CLOCK 18 s: line 18 expect
+CHECK ok 18-flash-at: the movie reported down 32,30.65 for stage 30,30 (within 3)
+CLOCK 19 s: line 19 flash-tap
+  flash tap on stage 370,270 (showAll) at 318 316
+CLOCK 24 s: line 20 expect
+CHECK ok 20-flash-at: the movie reported down 371.95,270.6 for stage 370,270 (within 3)
+CLOCK 26 s: line 21 pinch
+  pinch 384 700 150 400
+CLOCK 28 s: line 22 wait
+WAIT ok 22-zoom
+CLOCK 30 s: line 23 expect
+CHECK ok 23-zoom: zoom 1.9435 (want 1.92 within 0.3)
+CLOCK 30 s: line 24 card-to
+CLOCK 36 s: line 25 expect
+CHECK ok 25-flash-rate: content 78,107-661,542: 3.0 s, flips 49 (16.3/s), changes 44 (14.7/s), reads 53, distinct 45, spacing median 46 p90 91 max 260 ms (wanted 5..100/s)
+CLOCK 41 s: line 26 expect
+CHECK ok 26-flash-behind: the colour ff0000 in 192 of 192 cells (wanted yes)
+CLOCK 47 s: line 27 expect
+CHECK ok 27-flash-behind: the colour 00ffff in 186 of 192 cells (wanted yes)
+CLOCK 53 s: line 28 flash-tap
+  flash tap on stage 30,30 (showAll) at 122 150
+CLOCK 59 s: line 29 expect
+CHECK ok 29-flash-at: the movie reported down 30.65,29.35 for stage 30,30 (within 3)
+CLOCK 61 s: line 30 flash-tap
+  flash tap on stage 370,270 (showAll) at 617 499
+CLOCK 68 s: line 31 expect
+CHECK ok 31-flash-at: the movie reported down 369.25,269.3 for stage 370,270 (within 3)
+CLOCK 70 s: line 32 launch
+WAIT ok 32-launch: load done
+CLOCK 74 s: line 33 wait
+WAIT ok 33-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 76 s: line 34 expect
+CHECK ok 34-zoom-max: zoom 0.7837 (at most 0.9)
+CLOCK 77 s: line 35 expect
+CHECK ok 35-flash-rate: content 31,105-266,280: 3.0 s, flips 47 (15.7/s), changes 46 (15.3/s), reads 48, distinct 47, spacing median 47 p90 110 max 136 ms (wanted 5..100/s)
+CLOCK 83 s: line 36 expect
+CHECK ok 36-flash-behind: the colour ff0000 in 138 of 192 cells (wanted yes)
+CLOCK 89 s: line 37 expect
+CHECK ok 37-flash-behind: the colour 00ffff in 192 of 192 cells (wanted yes)
+CLOCK 96 s: line 38 flash-tap
+  flash tap on stage 30,30 (showAll) at 49 122
+CLOCK 103 s: line 39 expect
+CHECK ok 39-flash-at: the movie reported down 30.65,29.35 for stage 30,30 (within 3)
+CLOCK 104 s: line 40 flash-tap
+  flash tap on stage 370,270 (showAll) at 248 263
+CLOCK 112 s: line 41 expect
+CHECK ok 41-flash-at: the movie reported down 369.25,269.3 for stage 370,270 (within 3)
+CLOCK 114 s: line 42 expect
+CHECK ok 42-plugin: plugin-container 11611: alive (state S, cpu ticks 2577 to 2653)
+CHECKS 18 FAILS 0

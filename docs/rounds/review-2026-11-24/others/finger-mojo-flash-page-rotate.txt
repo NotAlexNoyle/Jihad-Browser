@@ -1,0 +1,87 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 2 s: line 16 expect
+CHECK ok 16-flash-rate: content 40,114-340,337: 3.0 s, flips 61 (20.3/s), changes 60 (20.0/s), reads 62, distinct 61, spacing median 39 p90 94 max 166 ms (wanted 5..100/s)
+CLOCK 6 s: line 17 expect
+CHECK ok 17-flash-behind: the colour ff0000 in 192 of 192 cells (wanted yes)
+CLOCK 9 s: line 18 expect
+CHECK ok 18-flash-behind: the colour 00ffff in 192 of 192 cells (wanted yes)
+CLOCK 13 s: line 19 flash-tap
+  flash tap on stage 30,30 (showAll) at 63 136
+CLOCK 17 s: line 20 expect
+CHECK ok 20-flash-at: the movie reported down 32,30.65 for stage 30,30 (within 3)
+CLOCK 18 s: line 21 flash-tap
+  flash tap on stage 370,270 (showAll) at 318 316
+CLOCK 23 s: line 22 expect
+CHECK ok 22-flash-at: the movie reported down 371.95,270.6 for stage 370,270 (within 3)
+CLOCK 24 s: line 23 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 25 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] emitGeometry contentSize=1024x1139 win=1024x740 mZoom=1.3333
+CLOCK 26 s: line 25 wait
+WAIT ok 25-settled: the card's scroll 0 0
+CLOCK 30 s: line 26 probe
+  probe box-left: box 40,40 300x225 win 1024
+CLOCK 32 s: line 27 expect
+CHECK ok 27-probe-has: the probe's answer holds [300x225 win 1024]
+CLOCK 32 s: line 28 expect
+CHECK ok 28-plugin: plugin-container 27922: alive (state S, cpu ticks 823 to 883)
+CLOCK 35 s: line 29 shoot
+  frame kept: /media/internal/jihad-finger/landscape-left_.last.raw
+CLOCK 35 s: line 30 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 37 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] emitGeometry contentSize=768x1175 win=768x996 mZoom=0.7500
+CLOCK 38 s: line 32 wait
+WAIT ok 32-settled: the card's scroll 0 0
+CLOCK 43 s: line 33 expect
+CHECK ok 33-flash-rate: content 40,114-340,337: 3.0 s, flips 61 (20.3/s), changes 61 (20.3/s), reads 63, distinct 62, spacing median 40 p90 65 max 346 ms (wanted 5..100/s)
+CLOCK 48 s: line 34 expect
+CHECK ok 34-flash-behind: the colour ff0000 in 146 of 192 cells (wanted yes)
+CLOCK 52 s: line 35 expect
+CHECK ok 35-flash-behind: the colour 00ffff in 192 of 192 cells (wanted yes)
+CLOCK 57 s: line 36 flash-tap
+  flash tap on stage 30,30 (showAll) at 63 136
+CLOCK 62 s: line 37 expect
+CHECK ok 37-flash-at: the movie reported down 32,30.65 for stage 30,30 (within 3)
+CLOCK 63 s: line 38 flash-tap
+  flash tap on stage 370,270 (showAll) at 318 316
+CLOCK 68 s: line 39 expect
+CHECK ok 39-flash-at: the movie reported down 371.95,270.6 for stage 370,270 (within 3)
+CLOCK 70 s: line 40 turn
+  the device turned right (orientation 6 to sensord's subscribers)
+CLOCK 71 s: line 41 wait
+WAIT ok 41-line: [jihad-bs] emitGeometry contentSize=1024x1157 win=1024x740 mZoom=1.0000
+CLOCK 72 s: line 42 wait
+WAIT ok 42-settled: the card's scroll 0 0
+CLOCK 78 s: line 43 probe
+  probe box-right: box 40,40 300x225 win 1024
+CLOCK 79 s: line 44 expect
+CHECK ok 44-probe-has: the probe's answer holds [300x225 win 1024]
+CLOCK 79 s: line 45 expect
+CHECK ok 45-plugin: plugin-container 27922: alive (state S, cpu ticks 1793 to 1852)
+CLOCK 82 s: line 46 shoot
+  frame kept: /media/internal/jihad-finger/landscape-right_.last.raw
+CLOCK 83 s: line 47 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 84 s: line 48 wait
+WAIT ok 48-line: [jihad-bs] emitGeometry contentSize=768x1175 win=768x996 mZoom=0.7500
+CLOCK 86 s: line 49 wait
+WAIT ok 49-settled: the card's scroll 0 0
+CLOCK 91 s: line 50 expect
+CHECK ok 50-flash-rate: content 40,114-340,337: 3.0 s, flips 67 (22.3/s), changes 66 (22.0/s), reads 67, distinct 67, spacing median 40 p90 70 max 201 ms (wanted 5..100/s)
+CLOCK 97 s: line 51 expect
+CHECK ok 51-flash-behind: the colour ff0000 in 189 of 192 cells (wanted yes)
+CLOCK 103 s: line 52 expect
+CHECK ok 52-flash-behind: the colour 00ffff in 192 of 192 cells (wanted yes)
+CLOCK 108 s: line 53 flash-tap
+  flash tap on stage 30,30 (showAll) at 63 136
+CLOCK 115 s: line 54 expect
+CHECK ok 54-flash-at: the movie reported down 32,30.65 for stage 30,30 (within 3)
+CLOCK 117 s: line 55 flash-tap
+  flash tap on stage 370,270 (showAll) at 318 316
+CLOCK 122 s: line 56 expect
+CHECK ok 56-flash-at: the movie reported down 371.95,270.6 for stage 370,270 (within 3)
+CLOCK 124 s: line 57 expect
+CHECK ok 57-plugin: plugin-container 27922: alive (state S, cpu ticks 2608 to 2621)
+CHECKS 20 FAILS 0

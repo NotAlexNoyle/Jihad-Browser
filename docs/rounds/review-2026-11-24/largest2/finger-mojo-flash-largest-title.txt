@@ -1,0 +1,89 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect sel:embed
+CLOCK 2 s: line 16 expect
+CHECK ok 16-plugin: plugin-container 30834: alive (state S, cpu ticks 925 to 1085)
+CLOCK 5 s: line 17 rss-mark
+  the daemon's resident memory marked: 120888 kB (process 30623)
+CLOCK 5 s: line 18 pause
+  pause 6000 ms (the slow human)
+CLOCK 11 s: line 19 stage-tap
+  tap on stage 80,384 at 80 457
+CLOCK 14 s: line 20 wait
+CHECK ok 20-quiet: no line no such line xyzzy for 6 s
+CLOCK 22 s: line 21 pause
+  pause 6000 ms (the slow human)
+CLOCK 28 s: line 22 stage-tap
+  tap on stage 200,300 at 200 373
+CLOCK 30 s: line 23 wait
+CHECK ok 23-quiet: no line no such line xyzzy for 20 s
+CLOCK 55 s: line 24 stage-tap
+  tap on stage 120,180 at 120 253
+CLOCK 58 s: line 25 wait
+CHECK ok 25-quiet: no line no such line xyzzy for 20 s
+CLOCK 84 s: line 26 stage-tap
+  tap on stage 280,420 at 280 493
+CLOCK 89 s: line 27 wait
+CHECK ok 27-quiet: no line no such line xyzzy for 20 s
+CLOCK 114 s: line 28 expect
+CHECK ok 28-plugin: plugin-container 30834: alive (state R, cpu ticks 8562 to 8799)
+CLOCK 117 s: line 29 expect
+CHECK ok 29-plugins: plugin-containers: 30834:R (at most 1)
+CLOCK 117 s: line 30 expect
+CHECK ok 30-memory-left: left 902140 kB (free 126608, cached 274200, free swap 501332), the player's resident memory 62720 kB, the daemon's 173764 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+CLOCK 118 s: line 31 shoot
+  frame kept: /media/internal/jihad-finger/meteors_.last.raw
+CLOCK 118 s: line 32 launch
+WAIT ok 32-launch: load done
+CLOCK 132 s: line 33 wait
+WAIT ok 33-rect sel:embed
+CLOCK 133 s: line 34 expect
+CHECK ok 34-plugin: plugin-container 30834: alive (state R, cpu ticks 9694 to 9969)
+CLOCK 136 s: line 35 pause
+  pause 8000 ms (the slow human)
+CLOCK 144 s: line 36 stage-tap
+  tap on stage 648,465 at 622 519
+CLOCK 151 s: line 37 wait
+CHECK ok 37-quiet: no line no such line xyzzy for 6 s
+CLOCK 161 s: line 38 stage-tap
+  tap on stage 400,310 at 384 371
+CLOCK 167 s: line 39 wait
+CHECK ok 39-quiet: no line no such line xyzzy for 5 s
+CLOCK 176 s: line 40 stage-tap
+  tap on stage 272,285 at 261 347
+CLOCK 181 s: line 41 wait
+CHECK ok 41-quiet: no line no such line xyzzy for 6 s
+CLOCK 190 s: line 42 stage-tap
+  tap on stage 400,285 at 384 347
+CLOCK 196 s: line 43 wait
+CHECK ok 43-quiet: no line no such line xyzzy for 8 s
+CLOCK 208 s: line 44 stage-tap
+  tap on stage 760,508 at 729 561
+CLOCK 213 s: line 45 wait
+CHECK ok 45-quiet: no line no such line xyzzy for 6 s
+CLOCK 222 s: line 46 stage-tap
+  tap on stage 760,508 at 729 561
+CLOCK 227 s: line 47 wait
+CHECK ok 47-quiet: no line no such line xyzzy for 20 s
+CLOCK 255 s: line 48 stage-tap
+  tap on stage 400,310 at 384 371
+CLOCK 259 s: line 49 wait
+CHECK ok 49-quiet: no line no such line xyzzy for 20 s
+CLOCK 287 s: line 50 stage-tap
+  tap on stage 240,248 at 230 311
+CLOCK 292 s: line 51 wait
+CHECK ok 51-quiet: no line no such line xyzzy for 20 s
+CLOCK 321 s: line 52 stage-tap
+  tap on stage 560,372 at 538 430
+CLOCK 325 s: line 53 wait
+WAIT ok 53-changed sel:embed
+CLOCK 331 s: line 54 expect
+CHECK ok 54-plugin: plugin-container 30834: alive (state R, cpu ticks 27056 to 27320)
+CLOCK 334 s: line 55 expect
+CHECK ok 55-plugins: plugin-containers: 30834:R (at most 1)
+CLOCK 334 s: line 56 expect
+CHECK ok 56-memory-left: left 866352 kB (free 83352, cached 281668, free swap 501332), the player's resident memory 121500 kB, the daemon's 155300 kB, the kernel's kills for memory since the script began: 0 (at least 153600 left)
+CLOCK 335 s: line 57 shoot
+  frame kept: /media/internal/jihad-finger/bloons_.last.raw
+CLOCK 335 s: line 58 expect
+CHECK ok 58-rss-within: the daemon's resident memory 155300 kB, 34412 kB from the mark (at most 102400)
+CHECKS 21 FAILS 0

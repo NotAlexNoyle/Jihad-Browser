@@ -245,6 +245,12 @@ agree with game-report.py title by title. `tools/host/flash-baseline.py --from D
 One command for the corpus: `finger-run.py --match 'flash-title-*,flash-app-*,flash-video-*' --round DIR`; `--smoke` runs the
 scripts with a `smoke:` header (one game, two apps, two videos, the instrumented movie's input and wmodes, the sound).
 
+**The turned card.** The finger and the frame reader speak the panel's upright pixels however the device is held. After `turn
+left|right` the library turns a point of the page area into them (`fl_phys`, `FL_ORIENT`): taps on elements, `flash-tap`'s
+stage points and the regions of the frame checks land where the turned card shows them (`flash-page-rotate`: taps within 3
+stage pixels in both landscapes, the three shells). The chrome table, the keyboard's keys, the calibration and the scroll
+indicator's column are still the upright card's.
+
 What the first rounds taught, not in the source: calibrate on an element whose tap does nothing (a tap on a dialog's button
 raises the dialog and blocks the engine); a dialog logs nothing until it is answered, but its reply pipe stands in the state
 directory while it is up; a page back from the back-forward cache sends `titleAndUrl` and no `load done`; a pinch's zoom settles

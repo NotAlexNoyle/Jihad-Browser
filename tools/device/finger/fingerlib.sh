@@ -360,16 +360,49 @@ fl_last_hit() { fl_since | grep -a 'clickAt x=' | tail -1 | sed -n 's/.*clickAt 
 fl_hdr() { [ "$FL_HDR" = 1 ] && echo $FL_HEADER || echo 0; }
 # the card's scroll comes in page units (the daemon's debugCardScroll divides by the zoom), so it is scaled with the page:
 # x*z - kx put a zoomed column 490 px right of where it stood (T-643's first run, 2026-11-12); at zoom 1 the two agree
+# THE TURNED CARD (cavekit-flash.md R11, T-581). The finger and the frame reader speak the panel's upright pixels
+# whichever way the device is held. Turned, the card's window is 1024 wide and its page area begins the same number
+# of rows under the screen's top edge as upright (the status bar and the shell's bar), but that top edge is the
+# panel's left side (turned left) or its right side (turned right). With u, v a point's place in the page area
+# (u along the page's width, v down from the page area's top), read off the two landscape frames of
+# docs/rounds/review-2026-11-24/first/kept (the movie at 40,40 stood at panel x 122, y 983 down to 683, turned
+# left; at x 646 down to 421, y 40 to 340, turned right):
+#   up     x = u              y = top + v
+#   left   x = top + v        y = 1023 - u
+#   right  x = 768 - top - v  y = u
+# FL_ORIENT is set by fl_turn. What knows only the upright card stays upright's: the chrome table, the keyboard, the
+# scroll indicator's column, the calibration.
+fl_phys() { # u v -> the panel's x y
+  case ${FL_ORIENT:-up} in
+    left)  echo "$((FL_TOP + $2)) $((1023 - $1))";;
+    right) echo "$((768 - FL_TOP - $2)) $1";;
+    *)     echo "$1 $((FL_TOP + $2))";;
+  esac
+}
+fl_to_uv() { # docX docY cardX cardY -> u v
+  awk -v x=$1 -v y=$2 -v kx=$3 -v ky=$4 -v z=$(fl_zoom) -v h=$(fl_hdr) \
+    'function fl(a,  b) { b = int(a); return b > a ? b - 1 : b }
+     BEGIN { printf "%d %d\n", fl((x - kx) * z + 0.5), fl((y - ky) * z - h + 0.5) }'
+}
 fl_to_screen() { # docX docY cardX cardY
-  awk -v x=$1 -v y=$2 -v kx=$3 -v ky=$4 -v z=$(fl_zoom) -v top=$FL_TOP -v h=$(fl_hdr) \
-    'BEGIN { printf "%d %d\n", (x - kx) * z + 0.5, top + (y - ky) * z - h + 0.5 }'
+  fl_phys $(fl_to_uv "$@")
 }
 fl_screen() { set -- $(fl_rect "$1") || return 1; fl_to_screen $9 ${10} $5 $6; }
 # "X0 Y0 X1 Y1": the element's screen rect
 fl_screen_rect() {
   local a b
   set -- $(fl_rect "$1") || return 1
-  a=$(fl_to_screen $1 $2 $5 $6); b=$(fl_to_screen $(($1 + $3)) $(($2 + $4)) $5 $6); echo "$a $b"
+  a=$(fl_to_screen $1 $2 $5 $6); b=$(fl_to_screen $(($1 + $3)) $(($2 + $4)) $5 $6)
+  # turned, the element's two corners are no longer its top left and bottom right on the panel
+  set -- $a $b
+  [ $1 -gt $3 ] && set -- $3 $2 $1 $4; [ $2 -gt $4 ] && set -- $1 $4 $3 $2
+  echo "$1 $2 $3 $4"
+}
+# "u0 v0 u1 v1": the element's rect in the page area (fl_phys turns a point of it into the panel's)
+fl_uv_rect() {
+  local a b
+  set -- $(fl_rect "$1") || return 1
+  a=$(fl_to_uv $1 $2 $5 $6); b=$(fl_to_uv $(($1 + $3)) $(($2 + $4)) $5 $6); echo "$a $b"
 }
 # the page's top on the screen, measured: a tap on the element's centre aimed with the table's constant, the clickAt
 # read back; prints "measured aimedY clickY" — nothing (1) when the tap reached no clickAt
@@ -573,15 +606,17 @@ fl_wait_log() { # PATTERN [BOUND]: a line anywhere in this daemon's log (what ca
 # a stage point on the screen: the element's screen rect, the stage's size and how the movie scales it
 fl_flash_point() { # SEL SW SH MODE SX SY
   local r
-  r=$(fl_screen_rect "$1") || return 1
+  # in the page area (u, v), where the stage's axes are the page's whichever way the device is held; then the panel's
+  r=$(fl_uv_rect "$1") || return 1
   set -- "$2" "$3" "$4" "$5" "$6" $r $(fl_zoom)
-  awk -v sw=$1 -v sh=$2 -v m=$3 -v sx=$4 -v sy=$5 -v x0=$6 -v y0=$7 -v x1=$8 -v y1=$9 -v z=${10} 'BEGIN {
+  fl_phys $(awk -v sw=$1 -v sh=$2 -v m=$3 -v sx=$4 -v sy=$5 -v x0=$6 -v y0=$7 -v x1=$8 -v y1=$9 -v z=${10} 'BEGIN {
     w = x1 - x0; h = y1 - y0; ax = w / sw; ay = h / sh
     if (m == "exactFit") { kx = ax; ky = ay }
     else if (m == "noScale") { kx = z; ky = z }
     else if (m == "noBorder") { kx = ky = (ax > ay ? ax : ay) }
     else { kx = ky = (ax < ay ? ax : ay) }
-    printf "%d %d\n", x0 + (w - sw * kx) / 2 + sx * kx + 0.5, y0 + (h - sh * ky) / 2 + sy * ky + 0.5 }'
+    printf "%d %d\n", fl(x0 + (w - sw * kx) / 2 + sx * kx + 0.5), fl(y0 + (h - sh * ky) / 2 + sy * ky + 0.5) }
+    function fl(a,  b) { b = int(a); return b > a ? b - 1 : b }')
 }
 # a tap on a stage point; the report's count changed is its mark (a movie's tap has no clickAt when the lock holds it)
 # a real title has no report to wait on: the raw tap and drag at a stage point (showAll), the caller's wait the mark
@@ -958,7 +993,9 @@ fl_region_of() { # X0,Y0,X1,Y1 on the screen | SEL (the element's box) | SEL@SW,
     *@*:*) sel=${1%%@*}; st=${1#*@}; rc=${st#*:}; st=${st%%:*}
       a=$(fl_flash_point "$sel" ${st%,*} ${st#*,} showAll $(echo $rc | cut -d, -f1) $(echo $rc | cut -d, -f2)) || return 1
       b=$(fl_flash_point "$sel" ${st%,*} ${st#*,} showAll $(echo $rc | cut -d, -f3) $(echo $rc | cut -d, -f4)) || return 1
-      echo "${a% *},${a#* },${b% *},${b#* }";;
+      set -- ${a% *} ${a#* } ${b% *} ${b#* }
+      [ $1 -gt $3 ] && set -- $3 $2 $1 $4; [ $2 -gt $4 ] && set -- $1 $4 $3 $2   # turned: the two corners in the panel's order
+      echo "$1,$2,$3,$4";;
     *) set -- $(fl_screen_rect "$1") || return 1; x1=$3; [ $x1 -gt 756 ] && x1=756
       [ $1 -lt 0 ] && set -- 0 $2 $3 $4; [ $2 -lt 0 ] && set -- $1 0 $3 $4; [ $4 -gt 1023 ] && set -- $1 $2 $3 1023   # partly off the screen: the part on it
       echo "$1,$(($2 + 1)),$x1,$(($4 - 1))";;
@@ -1141,6 +1178,7 @@ fl_turn() { # up|down|left|right
   case $1 in up) v=4;; down) v=3;; left) v=5;; right) v=6;; *) echo "  fl_turn: $1?"; return 1;; esac
   fl_mark; /tmp/hwinput orientation $v >/dev/null || return 1
   if [ $1 = up ]; then rm -f /tmp/fl-turned; else : > /tmp/fl-turned; fi
+  FL_ORIENT=$1
   echo "  the device turned $1 (orientation $v to sensord's subscribers)"
 }
 # the volume rocker: a key event written to the kernel's gpio-keys device, which hidd reads and publishes

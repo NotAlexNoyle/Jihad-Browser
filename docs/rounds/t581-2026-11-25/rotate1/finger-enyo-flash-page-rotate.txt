@@ -1,0 +1,117 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 17 expect
+CHECK ok 17-flash-rate: content 40,123-340,346: 3.0 s, flips 69 (23.0/s), changes 69 (23.0/s), reads 70, distinct 70, spacing median 39 p90 62 max 200 ms (wanted 5..100/s)
+CLOCK 5 s: line 18 expect
+CHECK ok 18-flash-behind: the colour ff0000 in 153 of 192 cells (wanted yes)
+CLOCK 8 s: line 19 expect
+CHECK ok 19-flash-behind: the colour 00ffff in 151 of 192 cells (wanted yes)
+CLOCK 11 s: line 20 flash-tap
+  flash tap on stage 30,30 (showAll) at 63 145
+CLOCK 14 s: line 21 expect
+CHECK ok 21-flash-at: the movie reported down 32,30.65 for stage 30,30 (within 3)
+CLOCK 15 s: line 22 flash-tap
+  flash tap on stage 370,270 (showAll) at 318 325
+CLOCK 18 s: line 23 expect
+CHECK ok 23-flash-at: the movie reported down 371.95,270.6 for stage 370,270 (within 3)
+CLOCK 19 s: line 24 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 20 s: line 25 wait
+WAIT ok 25-line: [jihad-bs] emitGeometry contentSize=1024x1139 win=1024x686 mZoom=1.3333
+CLOCK 21 s: line 26 wait
+WAIT ok 26-settled: the card's scroll 0 0
+CLOCK 25 s: line 27 probe
+  probe box-left: box 40,40 300x225 win 1024
+CLOCK 26 s: line 28 expect
+CHECK ok 28-probe-has: the probe's answer holds [300x225 win 1024]
+CLOCK 26 s: line 29 expect
+CHECK ok 29-flash-rate: content 122,684-347,982: 3.0 s, flips 72 (24.0/s), changes 72 (24.0/s), reads 73, distinct 73, spacing median 40 p90 55 max 102 ms (wanted 5..100/s)
+CLOCK 31 s: line 30 expect
+CHECK ok 30-flash-behind: the colour ff0000 in 180 of 192 cells (wanted yes)
+CLOCK 34 s: line 31 expect
+CHECK ok 31-flash-behind: the colour 00ffff in 192 of 192 cells (wanted yes)
+CLOCK 38 s: line 32 flash-tap
+  flash tap on stage 30,30 (showAll) at 145 960
+CLOCK 42 s: line 33 expect
+CHECK ok 33-flash-at: the movie reported down 32,32 for stage 30,30 (within 3)
+CLOCK 43 s: line 34 flash-tap
+  flash tap on stage 370,270 (showAll) at 325 705
+CLOCK 47 s: line 35 expect
+CHECK ok 35-flash-at: the movie reported down 371.95,271.95 for stage 370,270 (within 3)
+CLOCK 48 s: line 36 expect
+CHECK ok 36-plugin: plugin-container 4086: alive (state S, cpu ticks 1140 to 1204)
+CLOCK 51 s: line 37 shoot
+  frame kept: /media/internal/jihad-finger/landscape-left_.last.raw
+CLOCK 51 s: line 38 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 52 s: line 39 wait
+WAIT ok 39-line: [jihad-bs] emitGeometry contentSize=768x1175 win=768x686 mZoom=0.7500
+CLOCK 53 s: line 40 wait
+WAIT ok 40-settled: the card's scroll 0 0
+CLOCK 57 s: line 41 expect
+CHECK ok 41-flash-rate: content 40,123-340,346: 3.0 s, flips 58 (19.3/s), changes 58 (19.3/s), reads 61, distinct 59, spacing median 39 p90 71 max 314 ms (wanted 5..100/s)
+CLOCK 62 s: line 42 expect
+CHECK ok 42-flash-behind: the colour ff0000 in 192 of 192 cells (wanted yes)
+CLOCK 66 s: line 43 expect
+CHECK ok 43-flash-behind: the colour 00ffff in 143 of 192 cells (wanted yes)
+CLOCK 71 s: line 44 flash-tap
+  flash tap on stage 30,30 (showAll) at 63 145
+CLOCK 76 s: line 45 expect
+CHECK ok 45-flash-at: the movie reported down 32,30.65 for stage 30,30 (within 3)
+CLOCK 77 s: line 46 flash-tap
+  flash tap on stage 370,270 (showAll) at 318 325
+CLOCK 82 s: line 47 expect
+CHECK ok 47-flash-at: the movie reported down 371.95,270.6 for stage 370,270 (within 3)
+CLOCK 84 s: line 48 turn
+  the device turned right (orientation 6 to sensord's subscribers)
+CLOCK 85 s: line 49 wait
+WAIT ok 49-line: [jihad-bs] emitGeometry contentSize=1024x1156 win=1024x686 mZoom=1.3333
+CLOCK 86 s: line 50 wait
+WAIT ok 50-settled: the card's scroll 0 0
+CLOCK 90 s: line 51 probe
+  probe box-right: box 40,40 300x225 win 1024
+CLOCK 92 s: line 52 expect
+CHECK ok 52-probe-has: the probe's answer holds [300x225 win 1024]
+CLOCK 92 s: line 53 expect
+CHECK ok 53-flash-rate: content 421,41-646,339: 3.0 s, flips 69 (23.0/s), changes 69 (23.0/s), reads 70, distinct 70, spacing median 40 p90 61 max 167 ms (wanted 5..100/s)
+CLOCK 97 s: line 54 expect
+CHECK ok 54-flash-behind: the colour ff0000 in 192 of 192 cells (wanted yes)
+CLOCK 102 s: line 55 expect
+CHECK ok 55-flash-behind: the colour 00ffff in 140 of 192 cells (wanted yes)
+CLOCK 107 s: line 56 flash-tap
+  flash tap on stage 30,30 (showAll) at 623 63
+CLOCK 113 s: line 57 expect
+CHECK ok 57-flash-at: the movie reported down 30.65,29.35 for stage 30,30 (within 3)
+CLOCK 114 s: line 58 flash-tap
+  flash tap on stage 370,270 (showAll) at 443 318
+CLOCK 120 s: line 59 expect
+CHECK ok 59-flash-at: the movie reported down 370.6,269.3 for stage 370,270 (within 3)
+CLOCK 121 s: line 60 expect
+CHECK ok 60-plugin: plugin-container 4086: alive (state S, cpu ticks 2601 to 2612)
+CLOCK 124 s: line 61 shoot
+  frame kept: /media/internal/jihad-finger/landscape-right_.last.raw
+CLOCK 124 s: line 62 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 125 s: line 63 wait
+WAIT ok 63-line: [jihad-bs] emitGeometry contentSize=768x1175 win=768x686 mZoom=0.7500
+CLOCK 126 s: line 64 wait
+WAIT ok 64-settled: the card's scroll 0 0
+CLOCK 131 s: line 65 expect
+CHECK FAIL 65-flash-rate: content 40,123-340,346: 3.0 s, flips 17 (5.7/s), changes 4 (1.3/s), reads 22, distinct 2, spacing median 179 p90 243 max 245 ms (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/65-flash-rate_.last.raw
+CLOCK 136 s: line 66 expect
+CHECK ok 66-flash-behind: the colour ff0000 in 192 of 192 cells (wanted yes)
+CLOCK 141 s: line 67 expect
+CHECK ok 67-flash-behind: the colour 00ffff in 192 of 192 cells (wanted yes)
+CLOCK 146 s: line 68 flash-tap
+  flash tap on stage 30,30 (showAll) at 63 145
+CLOCK 151 s: line 69 expect
+CHECK ok 69-flash-at: the movie reported down 32,30.65 for stage 30,30 (within 3)
+CLOCK 153 s: line 70 flash-tap
+  flash tap on stage 370,270 (showAll) at 318 325
+CLOCK 158 s: line 71 expect
+CHECK ok 71-flash-at: the movie reported down 371.95,270.6 for stage 370,270 (within 3)
+CLOCK 159 s: line 72 expect
+CHECK ok 72-plugin: plugin-container 4086: alive (state S, cpu ticks 2748 to 2759)
+CHECKS 30 FAILS 1
+novacom: unexpected EOF from server

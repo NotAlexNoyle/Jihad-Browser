@@ -1,0 +1,198 @@
+CLOCK 0 s: line 21 wait
+WAIT ok 21-rect sel:embed
+CLOCK 1 s: line 22 expect
+CHECK ok 22-plugin: plugin-container 31874: alive (state S, cpu ticks 122 to 171)
+CLOCK 4 s: line 23 expect
+CHECK FAIL 23-rss-within: no reading (marked none, now 139008)
+  frame kept: /media/internal/jihad-finger/23-rss-within_.last.raw
+CLOCK 5 s: line 24 expect
+CHECK ok 24-audio: the movie's audio: open running audible
+CLOCK 5 s: line 25 expect
+CHECK FAIL 25-rss-within: no reading (marked none, now 138368)
+  frame kept: /media/internal/jihad-finger/25-rss-within_.last.raw
+CLOCK 6 s: line 26 rss-mark
+  the daemon's resident memory marked: 137804 kB (process 31681)
+CLOCK 6 s: line 27 probe
+  probe title: marked by flash-crash
+CLOCK 7 s: line 28 expect
+CHECK ok 28-probe-has: the probe's answer holds [marked]
+CLOCK 7 s: line 29 sample
+  sample live of sel:embed: hash dab460cb
+CLOCK 9 s: line 30 plugin-signal
+  plugin-container sent KILL
+CLOCK 10 s: line 31 expect
+CHECK ok 31-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 10 s: line 32 expect
+CHECK ok 32-rss-within: the daemon's resident memory 135844 kB, -1960 kB from the mark (at most 999999)
+CLOCK 10 s: line 33 wait
+WAIT ok 33-line: [jihad-flash] the player stopped (1 of the 3 that hold it)
+CLOCK 10 s: line 34 expect
+CHECK FAIL 34-rss-within: no reading (marked none, now 136452)
+  frame kept: /media/internal/jihad-finger/34-rss-within_.last.raw
+CLOCK 10 s: line 35 wait
+WAIT ok 35-differs sel:embed
+CLOCK 11 s: line 36 wait
+WAIT ok 36-still sel:embed
+CLOCK 13 s: line 37 wait
+WAIT ok 37-content sel:embed
+CLOCK 14 s: line 38 shoot
+  frame kept: /media/internal/jihad-finger/stopped_.last.raw
+CLOCK 14 s: line 39 tap
+  tap at 157,231 -> clickAt 201 201
+CLOCK 17 s: line 40 expect
+CHECK FAIL 40-rss-within: no reading (marked none, now 137980)
+  frame kept: /media/internal/jihad-finger/40-rss-within_.last.raw
+CLOCK 17 s: line 41 wait
+WAIT ok 41-line: [jihad-flash] a tap on a stopped movie's box: that movie is started again
+CLOCK 17 s: line 42 expect
+CHECK FAIL 42-rss-within: no reading (marked none, now 137980)
+  frame kept: /media/internal/jihad-finger/42-rss-within_.last.raw
+CLOCK 18 s: line 43 wait
+WAIT ok 43-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 18 s: line 44 expect
+CHECK FAIL 44-rss-within: no reading (marked none, now 140076)
+  frame kept: /media/internal/jihad-finger/44-rss-within_.last.raw
+CLOCK 19 s: line 45 expect
+CHECK ok 45-plugin: plugin-container 32713: alive (state S, cpu ticks 108 to 189)
+CLOCK 24 s: line 46 expect
+CHECK FAIL 46-rss-within: no reading (marked none, now 140100)
+  frame kept: /media/internal/jihad-finger/46-rss-within_.last.raw
+CLOCK 25 s: line 47 expect
+CHECK ok 47-audio: the movie's audio: open running audible
+CLOCK 25 s: line 48 expect
+CHECK FAIL 48-rss-within: no reading (marked none, now 140100)
+  frame kept: /media/internal/jihad-finger/48-rss-within_.last.raw
+CLOCK 26 s: line 49 wait
+WAIT ok 49-changed sel:embed
+CLOCK 28 s: line 50 probe
+  probe title: marked by flash-crash
+CLOCK 29 s: line 51 expect
+CHECK ok 51-probe-has: the probe's answer holds [marked]
+CLOCK 29 s: line 52 plugin-signal
+  plugin-container sent KILL
+CLOCK 30 s: line 53 expect
+CHECK ok 53-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 30 s: line 54 expect
+CHECK FAIL 54-rss-within: no reading (marked none, now 138336)
+  frame kept: /media/internal/jihad-finger/54-rss-within_.last.raw
+CLOCK 30 s: line 55 wait
+WAIT ok 55-line: [jihad-flash] the player stopped (2 of the 3 that hold it)
+CLOCK 30 s: line 56 expect
+CHECK FAIL 56-rss-within: no reading (marked none, now 138336)
+  frame kept: /media/internal/jihad-finger/56-rss-within_.last.raw
+CLOCK 30 s: line 57 chrome
+  chrome reload tapped at 740 51
+CLOCK 35 s: line 58 wait
+WAIT ok 58-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 38 s: line 59 expect
+CHECK FAIL 59-rss-within: no reading (marked none, now 141020)
+  frame kept: /media/internal/jihad-finger/59-rss-within_.last.raw
+CLOCK 38 s: line 60 expect
+CHECK ok 60-plugin: plugin-container 946: alive (state S, cpu ticks 98 to 153)
+CLOCK 44 s: line 61 expect
+CHECK FAIL 61-rss-within: no reading (marked none, now 138016)
+  frame kept: /media/internal/jihad-finger/61-rss-within_.last.raw
+CLOCK 44 s: line 62 expect
+CHECK ok 62-audio: the movie's audio: open running audible
+CLOCK 44 s: line 63 expect
+CHECK FAIL 63-rss-within: no reading (marked none, now 137832)
+  frame kept: /media/internal/jihad-finger/63-rss-within_.last.raw
+CLOCK 45 s: line 64 plugin-signal
+  plugin-container sent KILL
+CLOCK 45 s: line 65 expect
+CHECK ok 65-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 45 s: line 66 expect
+CHECK FAIL 66-rss-within: no reading (marked none, now 136992)
+  frame kept: /media/internal/jihad-finger/66-rss-within_.last.raw
+CLOCK 45 s: line 67 wait
+WAIT ok 67-line: [jihad-flash] the player stopped 3 times in 60 s: no player is started for 60 s
+CLOCK 46 s: line 68 expect
+CHECK FAIL 68-rss-within: no reading (marked none, now 136992)
+  frame kept: /media/internal/jihad-finger/68-rss-within_.last.raw
+CLOCK 46 s: line 69 tap
+  tap at 200,274 -> clickAt 201 201
+CLOCK 48 s: line 70 expect
+CHECK FAIL 70-rss-within: no reading (marked none, now 137036)
+  frame kept: /media/internal/jihad-finger/70-rss-within_.last.raw
+CLOCK 48 s: line 71 wait
+WAIT ok 71-line: [jihad-flash] a tap on a stopped movie's box while Flash is held: the box says so
+CLOCK 49 s: line 72 expect
+CHECK FAIL 72-rss-within: no reading (marked none, now 137036)
+  frame kept: /media/internal/jihad-finger/72-rss-within_.last.raw
+CLOCK 49 s: line 73 wait
+CHECK ok 73-quiet: no line InstantiatePluginInstance for 6 s
+CLOCK 55 s: line 74 expect
+CHECK FAIL 74-rss-within: no reading (marked none, now 137052)
+  frame kept: /media/internal/jihad-finger/74-rss-within_.last.raw
+CLOCK 56 s: line 75 expect
+CHECK ok 75-plugins: plugin-containers: none (at most 0)
+CLOCK 56 s: line 76 expect
+CHECK FAIL 76-rss-within: no reading (marked none, now 137052)
+  frame kept: /media/internal/jihad-finger/76-rss-within_.last.raw
+CLOCK 56 s: line 77 wait
+WAIT ok 77-content sel:embed
+CLOCK 57 s: line 78 shoot
+  frame kept: /media/internal/jihad-finger/held_.last.raw
+CLOCK 57 s: line 79 chrome
+  chrome reload tapped at 740 51
+CLOCK 62 s: line 80 wait
+WAIT ok 80-load
+CLOCK 63 s: line 81 expect
+CHECK FAIL 81-rss-within: no reading (marked none, now 148340)
+  frame kept: /media/internal/jihad-finger/81-rss-within_.last.raw
+CLOCK 63 s: line 82 wait
+WAIT ok 82-rect sel:embed
+CLOCK 64 s: line 83 wait
+CHECK ok 83-quiet: no line InstantiatePluginInstance for 6 s
+CLOCK 70 s: line 84 expect
+CHECK FAIL 84-rss-within: no reading (marked none, now 148352)
+  frame kept: /media/internal/jihad-finger/84-rss-within_.last.raw
+CLOCK 71 s: line 85 expect
+CHECK ok 85-plugins: plugin-containers: none (at most 0)
+CLOCK 71 s: line 86 expect
+CHECK FAIL 86-rss-within: no reading (marked none, now 148352)
+  frame kept: /media/internal/jihad-finger/86-rss-within_.last.raw
+CLOCK 71 s: line 87 wait
+WAIT ok 87-content sel:embed
+CLOCK 72 s: line 88 wait
+CHECK ok 88-quiet: no line InstantiatePluginInstance for 46 s
+CLOCK 118 s: line 89 expect
+CHECK FAIL 89-rss-within: no reading (marked none, now 148084)
+  frame kept: /media/internal/jihad-finger/89-rss-within_.last.raw
+CLOCK 118 s: line 90 tap
+  tap at 157,231 -> clickAt 201 201
+CLOCK 122 s: line 91 expect
+CHECK FAIL 91-rss-within: no reading (marked none, now 148096)
+  frame kept: /media/internal/jihad-finger/91-rss-within_.last.raw
+CLOCK 122 s: line 92 wait
+WAIT ok 92-line: [jihad-flash] a tap on a stopped movie's box: that movie is started again
+CLOCK 122 s: line 93 expect
+CHECK FAIL 93-rss-within: no reading (marked none, now 148132)
+  frame kept: /media/internal/jihad-finger/93-rss-within_.last.raw
+CLOCK 123 s: line 94 wait
+WAIT ok 94-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 123 s: line 95 expect
+CHECK FAIL 95-rss-within: no reading (marked none, now 150200)
+  frame kept: /media/internal/jihad-finger/95-rss-within_.last.raw
+CLOCK 124 s: line 96 expect
+CHECK ok 96-plugin: plugin-container 3394: alive (state S, cpu ticks 111 to 193)
+CLOCK 129 s: line 97 expect
+CHECK FAIL 97-rss-within: no reading (marked none, now 150240)
+  frame kept: /media/internal/jihad-finger/97-rss-within_.last.raw
+CLOCK 130 s: line 98 expect
+CHECK ok 98-audio: the movie's audio: open running audible
+CLOCK 130 s: line 99 expect
+CHECK FAIL 99-rss-within: no reading (marked none, now 150240)
+  frame kept: /media/internal/jihad-finger/99-rss-within_.last.raw
+CLOCK 131 s: line 100 wait
+WAIT ok 100-changed sel:embed
+CLOCK 135 s: line 101 expect
+CHECK ok 101-plugins: plugin-containers: 3394:R (at most 1)
+CLOCK 135 s: line 102 expect
+CHECK FAIL 102-rss-within: no reading (marked none, now 150244)
+  frame kept: /media/internal/jihad-finger/102-rss-within_.last.raw
+CLOCK 135 s: line 103 expect
+CHECK FAIL 103-rss-within: no reading (marked none, now 150084)
+  frame kept: /media/internal/jihad-finger/103-rss-within_.last.raw
+CHECKS 50 FAILS 30
+novacom: unexpected EOF from server

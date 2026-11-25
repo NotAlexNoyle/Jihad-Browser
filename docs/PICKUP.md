@@ -96,128 +96,93 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT THE STOP OF 2026-11-24 11:40 (T-580 nearly done; THE DEVICE'S BATTERY RAN OUT at 10:50 and it is
-charging: no device work until the owner says it is back).** `docs/rounds/t580-2026-11-24/README.md` is the round,
-whole (sections 1 to 7).
+**STATE AT 2026-11-25 03:00 (the device charged by 19:08 and was worked through the night; T-580 and T-579 are
+done, T-581 is four of five, T-582 and T-584 have their host side and their first runs).** Flash: 55 met / 1
+partial / 19 open. The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
+`docs/rounds/review-2026-11-24/README.md` (two review passes, their fixes on the device, the first runs of what was
+written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25/`.
 
-- **Met in the three shells and ticked in `cavekit-flash.md` R10** (Flash 47 met / 1 partial / 26 open): the teardown
-  without an abort; the player killed three times (the box "Adobe Flash stopped. Tap here to start it again", a tap
-  that starts that one movie again in place, three stops in a minute held for a minute); two cards with movies (one
-  shell, two shells) and the largest titles. The card closed under the player's "Kill this Action Script?" no longer
-  stands the daemon's main thread for 74 s (nobody to ask means yes).
-- **LEFT OF T-580, all on the device, in this order once it is charged** (a reboot's clean state; check
-  `novacom -l`, run `tools/device/close-usb-alert.sh` first). Items 1 and 2 are one command, written and not yet run:
-  `docs/rounds/t580-2026-11-24/run7.sh` (some 1.5 h; it reads the battery before, between and after with the new
-  `tools/device/battery.sh`, itself not yet tried on the device):
-  1. the three `flash-life-cycles-*` in the three shells (`finger-run.py --shells enyo,mochi,mojo --round DIR --clock
-     --only flash-life-cycles-tone,flash-life-cycles-instr,flash-life-cycles-game`, some 75 min). R10's first
-     criterion is ticked by a clean run. Two things to read in it: a failed `launch about:blank` (about one in fifty,
-     the page loaded: `fl_load` now prints the log's marks and the daemon's last lines under the failure), and the
-     memory (one reading of nineteen was 11.2 MB over the bound of 10; the end values are level, cycle 1's moves);
-  2. Mojo's `flash-crash` (the daemon 56 MB over its start, 192 MB, once: rule out its suite profile fetching the
-     block lists anew, the known item below) and Mojo's `flash-dialog-card-closed` (the line "runaway script has
-     nobody to ask" not within 10 s; the script gives it 30 now; read the daemon's log if it fails);
-  3. Mochi: a tap on the reload button (inside the address field) left the address selected and the keyboard coming
-     up (`crash/kept/mochi-flash-crash-held_.jpg`), and after a tap on the page the field stood empty over the loaded
-     page (`final/kept/mochi-flash-crash-held_.jpg`). The cause of the first, read from the source: the address box
-     is a `<label>` (`mochi.InputDecorator`), and a click inside a label goes on to its field. **A fix stands in the
-     working tree, NOT on the device and NOT committed** (`app-mochi/source/JihadBrowser.js`: `notTheFieldsLabel` on
-     the reload button's and the padlock's click). Push the card's JS (`push-card-js.sh`, the system manager's safe
-     restart), tap reload and the padlock by the finger tool on a page, look at the frame (no selection, no keyboard,
-     the address there after a tap on the page), put the check into `chrome-buttons` and commit; if the field still
-     stands empty, that is a second cause.
-- **Open, not fixed (the rate work's, with T-576's gap):** with a first card's movie playing on behind (a frozen
-  card paints nothing; its movie and its sound go on, which R9 holds to the stock browser's behaviour, so stopping
-  it is not the answer), the second card's movie of the same shell is drawn 4 to 5 times a second. One player, two
-  instances; the plugin lane opens for one live instance only; the player draws the second 4 to 6 times a second
-  with the daemon idle. Where to look: `PluginInstanceChild.cpp`'s frame clock and `sJihadPalmInstance` (one
-  instance for the whole process), per-instance counts of invalidations and draws (README section 4).
-- **Done on the host while it charged (2026-11-24, nothing of it has run on the device):**
-  - *The second card's rate, read further from the kept log.* In the slow state the process's two-second report
-    says the movies invalidate themselves some 25 times a second in all and the host asks 13 times, yet 6 draws are
-    made; in the fast state 44 and 19. The daemon's pull is a fallback (it asks after 150 ms of plugin silence: 4 to
-    6 a second), so the second card's movie is drawn by the pull alone: its own invalidations lead to no draw, or
-    are few. The totals cannot say which. **Engine patch 0132 (`24b7403194`, built, in the bundle of 13:35, NOT on
-    the device):** while more than one instance lives, a line each in the two-second report
-    (`instance 1 of 2 ...: invalidated by itself N, by the host N; drawn N, hidden N, owed N, refused N; in flight
-    N`, with its window and clip). After run7.sh and the push below: run
-    `flash-two-cards` on Enyo, fetch the daemon's log, read the lines of the slow state (the second card in front
-    after the cards were changed twice). Also to read then: the two sound streams of the one player (a clip's
-    picture follows its sound's clock; a stream held or starved would slow that movie alone).
-  - *T-581's scripts, written and lint-clean, not yet run* (`cavekit-flash.md` R11): `flash-page-pan` and its
-    control `flash-page-pan-control` (the same page with a box for the movie; the control's stream reading sets the
-    bar, the scripts hold 0 until a round has read it), `flash-page-zoom` (zooms 1, about 2, fit: the clip's red
-    and cyan bars at the stage's lower corners, taps near two corners), `flash-page-rotate` (both landscapes by the
-    page's own probe and the player alive, full checks upright; **a tap and a picture check in landscape need the
-    library's geometry turned, to be measured on the device**), `flash-page-verify` (env `JIHAD_GPU_VERIFY=1`; the
-    new `expect verify-outside SEL`: structurally wrong blocks only in the movie's rows), `flash-page-stack` (an
-    element over an opaque and a transparent movie, a fixed header over the scrolled movie, each taking its tap).
-    The instrumented page took `?tall=N` (lines under the movie; the report moves to the page's end),
-    `?fixed=1` (a fixed header with a button), `?nomovie=1` (a box for the movie), lines in `?layout=low`'s room,
-    and `?over=1`'s element now lies over the movie wherever the layout put it and counts its taps (`n-over`).
-    Expect first-run corrections: the screen rows of a pinch and a double tap, the zooms they give, whether the
-    verify mode logs frames beside the plugin lane.
-  - *T-584's instrument for clicks and dropouts, written and tested on the host only* (`cavekit-flash.md` R14):
-    `hwinput record SOURCE MS STREAM FILE` writes the sink's samples (cross-compiles; not yet run on the device),
-    `tools/host/sound-read.py` counts dropouts and clicks and times onsets (`--self`: 17 planted faults and
-    look-alikes read back; three real sound tracks of the corpus read clean; the ten minute tone's own cut-offs
-    are named "edges", not counted), the suite's `sound-record MS` … `sound-record-end` and `expect sound-read
-    dropouts|clicks|seconds-min|peak-min|onsets-min|tap-sound-max`, and the instrument's own script
-    `flash-sound-read` (twenty seconds of the tone movie). Not known until the device says: whether the sound
-    server hands a record stream its samples in the 23 ms pieces asked for (the first sample's time, for a tap's
-    sound against its picture, rests on it), and whether the recorder keeps up for a minute beside a playing movie.
-    What the samples cannot tell: a sound that ends at the very point of its wave where the next begins reads as a
-    dropout. R14's sync bar is still to be written into the kit before its round.
-  - *The review of the code of 2026-11-23 and 2026-11-24* (`docs/rounds/review-2026-11-24/README.md`, ck:inspector
-    on Fable, read only): twelve findings, each read true in the code, eleven fixed on the host and one held for a
-    picture (F-009). The ones that change what is on the device: the Flash guard's hold is a state a timer ends,
-    compares the type in lower case, takes a finger's tap only, and is read by the engine where an instance is
-    started (engine 0134: a hidden movie shown inside the hold started a player); the pen's click begins not
-    handled (engine 0133: a movie inside a link did not follow it at the first tap); the runaway script's question
-    with no pipe; the verify mode names every run of structurally wrong blocks. In the tools: `expect
-    verify-outside` no longer passes rows the line did not name, `expect memory-left` counts the kernel's kills by
-    the last line seen, `fl_since` sees a rotation by the old file's listing, `shell own` keeps what was measured,
-    and **`flash-largest-title` and `flash-two-shells` paused 6 ms where 6 s were meant** (Effing Meteors was read
-    on its Primer page, not in play): both to be run again, R10's reading of the largest titles stands on a movie
-    drawing, not yet on one played. A criterion added to R10 (a page that puts its movie back by script) with its
-    script `flash-crash-loop`, not yet run. **The engine and the daemon of these fixes are built and in the bundle
-    (made 2026-11-24 13:35, id `e3de8d6a…`; it holds 0132 to 0134), NOT on the device**: run7.sh first (it reads
-    the build that is there), then `push-engine-update.sh enyo mochi mojo` (a whole push; make the bundle again
-    first if anything was built since), then the README's list of scripts to run.
-  - *T-582's host side* (`cavekit-flash.md` R13; none of it run on the device): the 37 games are scripts of the
-    suite, 53 with the keys games' hardware-keyboard minutes (`flash-title-<id>[-hw].test`, written by
-    `tools/host/flash-suite-gen.py` from `flash-games.json`; header `corpus: game ID [hw]`, no steps). The runner
-    hands them to `game-round.py` and `flash/corpus.py` reads the minute into CHECK lines by game-report.py's rules
-    plus R13's own (the rate against the shell's stored rate, `tools/host/flash-baseline.json`, made from
-    `docs/rounds/t576-games-2026-11-23`). `corpus.py --self`: the stored round read through these rules gives pass
-    71, fail 19, limit 21, as game-report.py does, no title differing. `--match 'flash-title-*,flash-app-*,
-    flash-video-*'` is the corpus's one command, `--smoke` the subset (eight scripts, some 12 minutes by their last
-    runs' times, to be timed). **To do on the device:** one game by the runner (`--only flash-title-crimson-room
-    --shells enyo`), then a keys game with its `-hw`; the smoke subset timed; whether the shells' disk caches hold
-    the titles after a round (R13: "the corpus files removed from the device"; `flash-serve.py` sends no
-    `Cache-Control`); then the whole corpus on the three shells, which is hours: the battery first.
-    Not yet scripts: the three cartoons (`badger-2`, `end-of-the-world`, `salad-fingers`) and `bbb-h264-512kb`
-    (title-round.py and video-round.py read them); the apps and the other videos have their own scripts already.
-  - *The second pass of the review* (the same README, "The second pass"): nineteen findings on the day's own work
-    before its first run; fixed in the tools and scripts but for three. **Open for the device:** G-009 (a tenth
-    against one stored minute is less than some games' own spread: store the middle of several minutes once a corpus
-    run exists), G-014 (a hidden movie shown during the hold stays empty after it), and a product question out of
-    G-001: a touch on page content lying over a movie goes to the page's element, but engages the movie's gesture
-    lock on the way (the card knows the movie's rectangle, not what covers it); whether a drag begun on a fixed
-    header over a movie pans the page is R11's last criterion and `flash-page-stack` does not read it yet.
-  - *A lever against the battery, to try first thing* (not tried: it is a write on the device): the frames are read
-    from the framebuffer, never by an eye at the screen, so a round can run with the backlight low. Read the gauge's
-    current (`battery.sh`) at the owner's brightness and with it low, a minute each, before deciding; put the
-    owner's value back at a round's end, and keep it in a file that outlives a restart (`/tmp` does not).
-- **A device round of hours on a host's USB port empties the battery** (five hours, 2026-11-24). Read the battery
-  before a run of more than an hour: `build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh` (the A6 gauge,
-  `/sys/devices/i2c-3/3-0031`). **The owner, 2026-11-24: "wait until it charges to 100% and stays there for 30
-  minutes"** before the device is worked again. It came back at 11:26 with 2 %, taking in 0.7 A: some nine hours.
-  Nothing is to run on it before that (a reading of the battery once an hour is all).
-- Commits not pushed (pushes are the owner's, Gitea only): 2026-11-23's, `7885c5c7`, `88626504` (T-578), `5c28366b` (T-580's round).
-- New in the finger tools: `card-second`, `card-view`, `card-pick`, `shell other|own` (fixture `other-shell`),
-  `shoot-screen` (the system's screenshot: the card view is in it, the framebuffer read is not), `expect
-  memory-left`; in the daemon's test channel `inject target first`; in the daemon's log `card frozen` / `card thawed`.
+- **On the device now:** the bundle made 2026-11-25 00:14 pushed whole to the three shells (engine through 0135
+  at `14366c4cc1`, the daemon, the guard); Mochi's card JS with the reload button's fix (`push-card-js.sh mochi`:
+  the files under its app folder, the `.ipk`s NOT rebuilt). **Not on the device:** the blocker's log line fix of
+  `fcea5264` (a component: in the next bundle). Upright, the three jobs running, the USB alert closed, the battery
+  at 100 %.
+- **Met since the last handoff, each in the three shells** (`cavekit-flash.md`): R10's twenty cycles (nine runs,
+  every check) and its new criterion, a crash loop the page drives itself (`flash-crash-loop`); R10's two cards,
+  the open rate item closed (below); R11's pan with its control, the zooms, the verify mode, the stacking order;
+  R9's game sound (`flash-game-sound`, Winterbells in play) and its ten minute music player
+  (`flash-app-music-10min`).
+- **The second card's movie at 4 to 5 a second: found and fixed (engine 0135).** By each plugin instance's own
+  counts (engine 0132: a line an instance in the child's two-second report while more than one lives) and the
+  daemon's log: a tap on one card's movie sends the other card's movie Palm's lose-focus, because an element's
+  blur becomes that event here and the process has one focused window; Flash gives a movie without the focus no
+  frames of its own; nothing gave the focus back with the card. `thaw()` tells the card's movies they have it:
+  11 to 14 a second. **Worth knowing beyond two cards:** a movie whose element is blurred inside ONE page (a tap
+  on a text field beside it) gets the same lose-focus and is drawn by the daemon's fallback alone, 4 to 6 times a
+  second, until it is tapped. Not looked at: whether the stock browser does the same, and whether any of T-576's
+  slow titles sit in that state.
+- **LEFT, in the owner's order:**
+  1. **T-581** (IN PROGRESS): R11's rotation is open for a tap in landscape. `flash-page-rotate` passes (both
+     landscapes by the page's probe, full checks upright). The finger library's geometry is the upright card's
+     (`fl_to_screen`); the landscape frame needs each shell's page top and the turn of the coordinates measured on
+     the device (`finger` has `FINGER_FRAME=raw`, the panel's own landscape frame, for one of the two turns). Also
+     not read: whether a drag begun on page content lying over a movie pans the page (the card knows the movie's
+     rectangle, not what covers it, and sends such a touch as the movie's pen events; a tap reaches the element on
+     top by the engine's hit test).
+  2. **T-582** (the corpus in the suite; its host side is built): the 37 games are `flash-title-<id>[-hw].test`
+     (53 scripts, generated by `tools/host/flash-suite-gen.py`; header `corpus: game ID [hw]`), run by
+     `game-round.py` under the runner and read by `flash/corpus.py` against `tools/host/flash-baseline.json`.
+     One game ran on the device through the runner and passed (`flash-title-crimson-room`, Enyo, 215 s). To do: a
+     keys game with its `-hw` script (the fixture stays up between hardware-keyboard titles); `--smoke` timed
+     (eight scripts, under 15 minutes wanted); the whole corpus in the three shells, some hours
+     (`--match 'flash-title-*,flash-app-*,flash-video-*'`); the stored rate as the middle of several minutes (a
+     tenth is less than some games' spread: the review's G-009); whether the shells' disk caches hold the titles
+     after a round (R13: "the corpus files removed from the device"; `flash-serve.py` sends no `Cache-Control`);
+     scripts for the three cartoons and `bbb-h264-512kb`.
+  3. **T-583**, then **T-584** (R14): its instrument works on the device (`flash-sound-read` in the three shells:
+     ten seconds of the tone, no dropout, click or cut; `tools/host/sound-read.py`, `hwinput record … FILE`,
+     `sound-record` … `expect sound-read`). To do: the titles' minutes (five games, two apps, two videos), the
+     sync bar written into the kit before its round, and the sink's latency read with and without
+     `HWINPUT_FRAG=1` before a tap's sound is timed against its picture (G-008).
+  4. **T-699** (new): Mojo's daemon stood 43 to 66 MB over its mark at the end of `flash-crash` in four runs of
+     ten (once in `flash-crash-loop` too); Enyo's and Mochi's never. One of the four was an update of the
+     blocker's lists inside the run (by design the full collection then waits for the last card to go); the look
+     is put off in the two scripts now, and one run was over the mark all the same. Three runs with the memory
+     read after every step (`docs/rounds/review-2026-11-24/mojo-look*`) rose 11 to 18 MB, ten of them at the
+     reload inside the hold: the large rise did not come again. A failing run's whole daemon log is what is
+     missing.
+  5. Then the list below from item 3 (Eaglercraft T-666..T-671, T-655, T-605/T-606, T-594/T-611, Enyo's launch
+     error, T-679's limit, the three kits of 2026-11-23).
+- **Reviews:** two passes on 2026-11-24 (`docs/rounds/review-2026-11-24/`), 12 and 19 findings, all but four fixed
+  and the fixes run. Open from them: G-009 (above), G-014 (a hidden movie shown inside the guard's hold stays
+  empty after it, with no box to tap), F-009 (the stopped box forces its visibility), G-016. Not yet reviewed:
+  engine 0135 and `thaw()`'s call, the Mochi label fix, `fl_wait_quiet` and `fl_daemon_pid` as they are now.
+- **Traps of this night, none of them in the source until now:**
+  - **`tail -c N` takes the file's last N bytes as it is when tail opens it.** Anything done between reading the
+    log's size and the tail slides the window past what stands just after the mark (an inject's answer): a
+    rotation check put there made the first script miss every third answer. `fl_since` reads the size last.
+  - **A finger library changed without the device gets one short script before a long run** (`run7.sh` does it and
+    stopped itself after ten minutes instead of ninety).
+  - **`pause N` is milliseconds.** `pause 6` was 6 ms; the largest title was read on its intro page for a day.
+  - **`wait quiet` kept no clock** (600 s took 930): it does now, and reads only what is new.
+  - **The blocker's "the compile: N ms" line was also printed at a load from the cache** (the cache's own
+    numbers): read as a compile at every start. Gone for that case.
+  - **`pgrep -f NAME` in a command line that holds NAME finds itself**: "still running" for a run that had ended.
+    `ps -eo pid,etime,args | grep '[f]inger-run.py'`.
+  - A forked child of the daemon carries its command line for a moment: `fl_daemon_pid` takes the candidate
+    started first.
+- **The battery** held 100 % through eight hours of rounds this night on the same USB port that emptied it in
+  five hours the morning before (2 % at 11:26). What differed is not known (it began full this time; it had not
+  been read before the morning's rounds). `tools/device/battery.sh` reads it; the round scripts print it between
+  their parts. **The owner, 2026-11-24, after it died: "wait until it charges to 100% and stays there for 30
+  minutes"** before the device is worked again.
+- Commits not pushed (pushes are the owner's, Gitea only): everything after `726cd1b0` (`git log --oneline
+  726cd1b0..HEAD`). The engine branch is at `14366c4cc1`; the gitlink bump stays the owner's.
+- New in the finger tools since 2026-11-23: `card-second`, `card-view`, `card-pick`, `shell other|own`,
+  `shoot-screen`, `expect memory-left`, `expect verify-outside`, `sound-record MS` … `sound-record-end`, `expect
+  sound-read …`, the header `corpus: game ID [hw]`, `smoke:`, the runner's `--match` and `--smoke`; in the daemon's
+  test channel `inject target first`; in its log `card frozen` / `card thawed` / `card thawed: N of its movies
+  told they have the focus`; pref `jihad.blocking.firstLookSeconds` puts the blocker's look off for a script.
 
 
 The start prompt is `.cavekit/handoff-2026-11-21/next-agent-prompt.md` (local, not in git). This section is the state
@@ -227,9 +192,9 @@ it points to; the dated sections below it are the record, newest first.
 `1d986388` of 2026-11-22 and 2026-11-23's `20376f76`, `075d5ce6`, `9ef48b26`, `e33a7278`, `35b2b681`, `369760aa`, `867b5053`,
 `f50bd79e`, 2026-11-24's `7885c5c7` and the commit after it) are the owner's to push (Gitea only:
 `bash .cavekit/handoff-2026-11-08/push.sh`; the `github` remote is a mirror with no push URL). **Engine:**
-`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `3576c8a57e`, patch queue 0001-0134 (0134: no plugin instance is started while the Flash guard holds; 0133: the pen's click begins not handled; 0132: each plugin instance's own counts in the child's report; the three built and not yet on the device; 0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
+`third_party/uxp` on branch `jihad/uxp-RB_20261027` at `14366c4cc1`, patch queue 0001-0135 (0135: a page's movies told they have the focus; 0134: no plugin instance is started while the Flash guard holds; 0133: the pen's click begins not handled; 0132: each plugin instance's own counts in the child's report; all on the device since 2026-11-25; 0130: the lane's copy with NEON; 0131: the pen's click without a wait; 0128: a press on a plugin
 does not begin a selection drag; 0129: nor a drag gesture of the page's), and `build/engine/patch-queue.sh --check`
-reproduces it exactly. The gitlink bump (`fac2b0f814` → `3576c8a57e`) is in the working tree, uncommitted: it is the
+reproduces it exactly. The gitlink bump (`fac2b0f814` → `14366c4cc1`) is in the working tree, uncommitted: it is the
 owner's. Never commit it.
 
 **Everything is committed (2026-11-24)** but the gitlink, which is the owner's. **T-578 is DONE (2026-11-24, R8's six

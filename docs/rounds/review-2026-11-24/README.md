@@ -171,6 +171,14 @@ round against its control: Enyo 8 / 33 against 27 / 83, Mochi 15 / 25 against 11
   update of the lists in the run), the others not. `../t579-2026-11-25/run2.sh` reads the daemon's memory after
   every step of the script, three times.
 
+## Mojo's memory read after every step (`../t579-2026-11-25/run2.sh`, `mojo-look1` to `3`)
+
+`flash-crash` with the daemon's resident memory read after each step, three runs (their "no reading" lines are
+the look script's own: readings placed before its mark): 131.5 to 149.2 MB, 138.4 to 150.1, 134.0 to 146.5. Some
+3 MB at the tap that starts the movie again, 4 at the reload, 10 at the reload inside the hold, flat between. None
+of the three rose as the four failing runs did (43 to 66 MB). Of ten runs of the script in Mojo four were over the
+mark, one of them with the blocker's update in its log; a failing run's whole log is still to be had. T-699.
+
 # The second pass, the same evening (ck:inspector on Fable, read only)
 
 On what was written that day without the device, before its first run there: the first pass's fixes (`a1d590e3`),

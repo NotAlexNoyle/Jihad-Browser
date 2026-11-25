@@ -1,0 +1,78 @@
+{
+ "date": "2026-11-25T02:21:12",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-app-music-10min",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash music player plays for ten minutes: its stream open and running at every reading, a second apart, the plugin the same process throughout, the daemon never down",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-rect m",
+    "WAIT ok 13-still m",
+    "CHECK ok 15-audio: the movie's audio: open running audible",
+    "CHECK ok 17-quiet: no line FATAL SIGNAL for 600 s",
+    "CHECK ok 18-audio-watched: the audio watched: 547 readings over 597 s, all running, the stream the plugin's",
+    "CHECK ok 19-plugin: plugin-container 14760: alive (state S, cpu ticks 8026 to 8063)",
+    "CHECK ok 20-sound: sound at the output sink: peak 3896 rms 2750 frames 45056 hz 440 env 3895,3896,3894,3894,3895,3892, the speaker amp on, the media volume 23"
+   ],
+   "kept": [],
+   "seconds": 664,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8097/title/mp3-player-multi?mp3=/asset/tone-630s.mp3: connected at +3 s, load done at +9 s, 22 content frames at +9 s; the GPU path, frames off the main thread (the e",
+   "restore": "enyo: (54531/370922181) jihad (start) running, process 7617; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-app-music-10min",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash music player plays for ten minutes: its stream open and running at every reading, a second apart, the plugin the same process throughout, the daemon never down",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-rect m",
+    "WAIT ok 13-still m",
+    "CHECK ok 15-audio: the movie's audio: open running audible",
+    "CHECK ok 17-quiet: no line FATAL SIGNAL for 600 s",
+    "CHECK ok 18-audio-watched: the audio watched: 547 readings over 598 s, all running, the stream the plugin's",
+    "CHECK ok 19-plugin: plugin-container 8982: alive (state S, cpu ticks 7965 to 8002)",
+    "CHECK ok 20-sound: sound at the output sink: peak 3897 rms 2750 frames 45056 hz 440 env 3895,3895,3894,3894,3897,3897, the speaker amp on, the media volume 23"
+   ],
+   "kept": [],
+   "seconds": 668,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8097/title/mp3-player-multi?mp3=/asset/tone-630s.mp3: connected at +2 s, load done at +9 s, 20 content frames at +9 s; the GPU path, frames off the main thread (the ",
+   "restore": "mochi: (55199/614310644) jihad-mochi (start) running, process 1840; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-app-music-10min",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash music player plays for ten minutes: its stream open and running at every reading, a second apart, the plugin the same process throughout, the daemon never down",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-rect m",
+    "WAIT ok 13-still m",
+    "CHECK ok 15-audio: the movie's audio: open running audible",
+    "CHECK ok 17-quiet: no line FATAL SIGNAL for 600 s",
+    "CHECK ok 18-audio-watched: the audio watched: 546 readings over 598 s, all running, the stream the plugin's",
+    "CHECK ok 19-plugin: plugin-container 3333: alive (state S, cpu ticks 8012 to 8050)",
+    "CHECK ok 20-sound: sound at the output sink: peak 3897 rms 2750 frames 45056 hz 440 env 3897,3894,3895,3896,3895,3892, the speaker amp on, the media volume 23"
+   ],
+   "kept": [],
+   "seconds": 662,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8097/title/mp3-player-multi?mp3=/asset/tone-630s.mp3: connected at +1 s, load done at +7 s, 3 content frames at +7 s; the GPU path, frames off the main thread (the ex",
+   "restore": "mojo: (55861/456118960) jihad-mojo (start) running, process 28496; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (55861/536946959) jihad (start) running, process 7617\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (55866/675817181) jihad-mochi (start) running, process 1840\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (55871/88981920) jihad-mojo (start) running, process 28496\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 2012
+}

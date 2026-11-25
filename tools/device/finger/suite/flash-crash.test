@@ -8,11 +8,14 @@
 #   starts no player and the box says Flash is held, a reload of the page starts none either, and once the minute is
 #   over a tap on the held box starts the movie again.
 # The daemon the same process throughout, its memory within 30 MB of the start's.
+# (The blocker's first look for newer lists is put off for the script: an update beside a card leaves the daemon
+# some 40 MB larger until the last card goes, by design, and Mojo's suite profile fetched one in three runs of four:
+# the memory rule here read that, not the player. docs/rounds/review-2026-11-24.)
 id: flash-crash
 section: Flash
 item: plugin-container killed three times in a row: the daemon lives, the movie's place says Flash stopped, a tap on it starts that movie again without the page loading again, and so does a reload; after the third stop in a minute neither starts a player for a minute, and then a tap does
 shells: enyo mochi mojo
-prefs: jihad.compat.trace=true
+prefs: jihad.compat.trace=true jihad.blocking.firstLookSeconds=86400
 page: http://192.168.1.245:8077/jihad-flash-tone.html
 kit: cavekit-flash.md R10
 wait rect 'sel:embed' 40

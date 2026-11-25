@@ -5,11 +5,14 @@
 # as a page may. After the third stop inside the minute the guard holds: the page tries three times more and no
 # player is started by any of the three ways (the engine's own gate says so in the log: it is asked where an
 # instance is started, policy or none), none lives, and the daemon is the same process.
+# (The blocker's first look for newer lists is put off for the script: an update beside a card leaves the daemon
+# some 40 MB larger until the last card goes, by design, and Mojo's suite profile fetched one in three runs of four:
+# the memory rule here read that, not the player. docs/rounds/review-2026-11-24.)
 id: flash-crash-loop
 section: Flash
 item: A page that puts its movie back by script after each stop (its own click, a new element with the type in mixed case, a hidden spare shown): after the third stop in a minute no player is started by any of them for the hold
 shells: enyo mochi mojo
-prefs: jihad.compat.trace=true
+prefs: jihad.compat.trace=true jihad.blocking.firstLookSeconds=86400
 page: http://192.168.1.245:8077/jihad-flash-loop.html
 kit: cavekit-flash.md R10
 wait rect m 40

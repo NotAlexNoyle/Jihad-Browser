@@ -1495,6 +1495,12 @@ void BrowserPageGoanna::thaw(int key1, int key2, int size) {
     fprintf(stderr, "[jihad-bs] card thawed: %d of %d pages frozen\n", (int)gJihadPagesFrozen, (int)gJihadPagesLive);
   }
   if (mPage) mPage->SetActive(true);
+  // T-580: a movie of this card that lost the focus to a tap on another card's movie gets it back with its card (the
+  // player gives a movie without the focus no frames of its own: 4 to 5 a second by the pull alone, 2026-11-24)
+  if (mPage) {
+    const int told = mPage->PluginPageFocus(true);
+    if (told > 0) fprintf(stderr, "[jihad-bs] card thawed: %d of its movies told they have the focus\n", told);
+  }
   mNeedsPaint = true;
 }
 

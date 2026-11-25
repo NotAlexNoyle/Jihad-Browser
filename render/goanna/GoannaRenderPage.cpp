@@ -2963,6 +2963,14 @@ int GoannaRenderPage::RequestPluginFrame() {
   return jihad_plugin_request_frame();
 }
 
+// The page's movies told they have the focus (or lost it): how many were told. See the engine's
+// jihad_plugin_palm_page_focus for why a card come in front must say so.
+int GoannaRenderPage::PluginPageFocus(bool gain) {
+  if (!jihad_plugin_palm_page_focus || !mChrome || !mChrome->mBrowser) return 0;
+  nsCOMPtr<nsIDocShell> ds = GetDocShell(mChrome->mBrowser);
+  return ds ? jihad_plugin_palm_page_focus(ds, gain ? 1 : 0) : 0;
+}
+
 void GoannaRenderPage::AdoptContentLoad() {
   if (!mChrome) return;
   // OnStateChange already reset the per-load state (mDone/failure/progress) at this nav's STATE_START,

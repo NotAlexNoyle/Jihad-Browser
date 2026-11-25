@@ -284,6 +284,7 @@ public:
   // the plugin's draw clock IS the daemon's publish clock instead of a second free-running one.
   // Returns the number of instances asked; 0 if the engine does not support the pull.
   int RequestPluginFrame();
+  int PluginPageFocus(bool gain);   // the page's movies told they have (lost) the focus; how many
 
   // --- input synthesis (YAP: clickAt/keyDown/keyUp/mouseEvent) ---
   // Synthesize DOM events at content coordinates via nsIDOMWindowUtils.

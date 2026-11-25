@@ -174,6 +174,9 @@ extern "C" {
   // the frozen YAP spotlight commands stay no-ops.
   int jihad_plugin_palm_spotlight(int aOn, int aLeft, int aTop, int aRight,
                                   int aBottom) __attribute__((weak));
+  // OPTIONAL (engine 0135): the page's movies told they have the focus (a card come in front). Fallback: none, and
+  // a movie that lost the focus to another card's is drawn by the pull alone until it is tapped.
+  int jihad_plugin_palm_page_focus(nsIDocShell* aDocShell, int aGain) __attribute__((weak));
   // OPTIONAL: plugin frames received (PluginInstanceParent::RecvShow). Fallback: the dirty flag.
   uint32_t jihad_plugin_frame_seq(void) __attribute__((weak));
   // OPTIONAL: ask every live plugin for one frame. Fallback: the child's own repaint timer.
@@ -220,6 +223,7 @@ inline void ReportEngineExports() {
     {"jihad_offscreen_popup_count", jihad_offscreen_popup_count != nullptr},
     {"jihad_offscreen_popup_rollup", jihad_offscreen_popup_rollup != nullptr},
     {"jihad_plugin_palm_spotlight", jihad_plugin_palm_spotlight != nullptr},
+    {"jihad_plugin_palm_page_focus", jihad_plugin_palm_page_focus != nullptr},
     {"jihad_plugin_frame_seq", jihad_plugin_frame_seq != nullptr},
     {"jihad_plugin_request_frame", jihad_plugin_request_frame != nullptr},
     {"jihad_pulse_active_streams", jihad_pulse_active_streams != nullptr},

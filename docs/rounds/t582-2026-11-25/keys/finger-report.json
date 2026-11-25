@@ -1,0 +1,57 @@
+{
+ "date": "2026-11-25T03:19:13",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-title-bloxorz",
+   "kit": "cavekit-flash.md R6",
+   "item": "bloxorz (arrows, 36 fps authored), a minute played by keys on the system keyboard: it reacts in every window, its player, its card and the daemon live",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 1.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "NOTE rate: 14.6/s, p90 157 ms on the system keyboard (shown; judged on the hardware keyboard's minute)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 261,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-title-bloxorz-hw",
+   "kit": "cavekit-flash.md R6",
+   "item": "bloxorz (arrows, 36 fps authored), a minute played by the hardware keyboard: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under this shell's stored rate, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 6.8 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 22.0/s; the bar 12.1 (nine tenths of the lower of 36 authored and the software path's 13.4)",
+    "CHECK ok spacing: shown frames' p90 72 ms (at most 56, twice the authored period, or within a tenth of the software path's 134)",
+    "CHECK ok baseline: content 22.0/s against this shell's stored 19.0 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 72 ms against this shell's stored 91 (more than twice it fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 360,
+   "note": "kernel keyboard: up",
+   "restore": "the job's daemon throughout"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (57969/650379738) jihad (start) running, process 24661\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (57974/501994550) jihad-mochi (start) running, process 32231\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (57979/158073809) jihad-mojo (start) running, process 7413\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 1% of /tmp used",
+ "seconds": 638
+}

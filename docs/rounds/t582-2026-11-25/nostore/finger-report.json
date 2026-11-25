@@ -1,0 +1,84 @@
+{
+ "date": "2026-11-25T03:45:34",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-title-crimson-room",
+   "kit": "cavekit-flash.md R6",
+   "item": "crimson-room (click, 24 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under this shell's stored rate, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 6.4/s; the bar 5.4 (nine tenths of the lower of 24 authored and the stock's 6.0)",
+    "CHECK ok spacing: shown frames' p90 69 ms (at most 83, twice the authored period, or within a tenth of the stock's 72)",
+    "CHECK ok baseline: content 6.4/s against this shell's stored 6.4 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 69 ms against this shell's stored 67 (more than twice it fails)",
+    "CHECK ok drawn: 152 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 220,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-app-clock",
+   "kit": "cavekit-flash.md R7",
+   "item": "A Flash app does its task, the clock: its hands move on by themselves, twice in a row, with no input",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-rect m",
+    "CHECK ok 11-flash-drawn: drawn: region 0,83-300,381: colours 1358 hash 18d402cf rows 298 uniform 41 light 215-216 blue 101-364",
+    "WAIT ok 13-differs m",
+    "WAIT ok 15-differs m",
+    "CHECK ok 16-region-changed: region 0,83-300,381: colours 1354 hash 1666b155 rows 298 uniform 41 light 215-216 blue 101-364 against the sample's hash 372660d0"
+   ],
+   "kept": [],
+   "seconds": 55,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8097/title/flash-clock: connected at +2 s, load done at +8 s, 12 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_",
+   "restore": "enyo: (59205/65345423) jihad (start) running, process 5235; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-video-h264-240",
+   "kit": "cavekit-flash.md R8",
+   "item": "An H.264 video of 240 rows plays to its end in the instrumented player: the stream's time reaches the clip's length, the picture is never blank, the dropped frames are counted",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 16-text vmeta = [vmeta codec=7 w=426 h=240 d=20.025]",
+    "WAIT ok 17-text video = [video t=3.788 dropped=13 fps=54.54545454545455]",
+    "CHECK ok 19-flash-rate: content 40,123-440,421: 6.0 s, flips 133 (22.2/s), changes 103 (17.2/s), reads 135, distinct 101, spacing median 35 p90 88 max 209 ms (wanted 11.8..40/s)",
+    "CHECK ok 20-decoder: the kernel's video decoder: no arena fault in the last two minutes",
+    "CHECK ok 21-flash-drawn: drawn: region 40,123-440,421: colours 4096 hash e9a7a8b8 rows 298 uniform 0 light none blue 372-391",
+    "CHECK ok 22-audio: the movie's audio: open running audible",
+    "CHECK ok 23-sound: sound at the output sink: peak 3899 rms 2750 frames 45056 hz 440 env 3895,3894,3896,3899,3897,3891, the speaker amp on, the media volume 23, the pitch wanted 440 Hz",
+    "CHECK ok 24-flash-drawn: drawn: region 40,123-440,421: colours 4096 hash adafdba2 rows 298 uniform 0 light none blue none",
+    "WAIT ok 25-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=64 fps=20.080321285140563 62 ms before]",
+    "CHECK ok 26-audio-watched: the audio watched: 13 readings over 13 s, all running, the stream the plugin's",
+    "CHECK ok 27-number: vendtime = 20.01 (wanted 17.5..20.5)",
+    "CHECK ok 28-number: venddropped = 64 (wanted 0..288)",
+    "CHECK ok 29-flash-drawn: drawn: region 40,123-440,421: colours 4096 hash 042cbf30 rows 298 uniform 0 light none blue none",
+    "CHECK ok 30-plugin: plugin-container 6656: alive (state S, cpu ticks 1540 to 1551)"
+   ],
+   "kept": [],
+   "seconds": 75,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-240.flv: connected at +2 s, load done at +8 s, 6 content frames at +8 s",
+   "restore": "enyo: (59280/546579631) jihad (start) running, process 9032; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (59280/657750001) jihad (start) running, process 9032\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (59286/415502148) jihad-mochi (start) running, process 27802\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (59291/345501850) jihad-mojo (start) running, process 28653\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 370
+}

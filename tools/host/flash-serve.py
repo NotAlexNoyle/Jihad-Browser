@@ -98,6 +98,10 @@ class H(http.server.SimpleHTTPRequestHandler):
         # a movie asking for a file the cache does not hold (its next scene, its level data) is a limit of the corpus: logged
         if str(code)[:1] in "45": sys.stderr.write("MISS %s %s\n" % (code, self.path)); sys.stderr.flush()
     def end_headers(self):
+        # no-store: a title is never written into a shell's disk cache (cavekit-flash.md R1: the corpus is not
+        # redistributed; R13: "the corpus files removed from the device"). Until 2026-11-25 nothing said so and the
+        # shells' cache2 held the titles of every round.
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*"); super().end_headers()
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)

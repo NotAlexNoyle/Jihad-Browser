@@ -1390,11 +1390,17 @@ fl_daemon_pid() {
     esac
   done
   # a child the daemon has forked and not yet exec'ed (its sound scripts, once a second while a movie sounds) carries
-  # the daemon's command line for a moment: the daemon is the one whose parent is not another of them
+  # the daemon's command line for a moment: the daemon is the one that was started first (the 22nd field of its stat
+  # file). "The one whose parent is not another of them" stood here before, and a child whose own parent had gone
+  # already (init's child for that moment) was taken for the daemon: a memory check of twenty cycles said "the
+  # daemon is another process" of a daemon that had not moved (2026-11-24, docs/rounds/t580-2026-11-24/final-cycles2).
+  local best="" t0="" t
   for p in $all; do
-    q=$(sed -n 's/^PPid:[[:space:]]*//p' /proc/$p/status 2>/dev/null)
-    case " $all " in *" $q "*) ;; *) echo $p; return 0;; esac
+    t=$(sed 's/.*) //' /proc/$p/stat 2>/dev/null | cut -d' ' -f20)
+    [ -n "$t" ] || continue
+    if [ -z "$t0" ] || [ "$t" -lt "$t0" ]; then t0=$t; best=$p; fi
   done
+  [ -n "$best" ] && { echo $best; return 0; }
   initctl status $FL_JOB 2>/dev/null | sed -n 's/.*process \([0-9]*\).*/\1/p'
 }
 # (the kernel writes a tab after the colon: a pattern of spaces alone read nothing, 2026-11-24)

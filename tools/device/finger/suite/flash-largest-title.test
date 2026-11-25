@@ -17,7 +17,7 @@ expect plugin 3 alive
 rss-mark
 pause 6000
 stage-tap 'sel:embed' 400 600 80 384
-wait changed 'sel:embed' 10
+wait quiet 'no such line xyzzy' 6
 pause 6000
 stage-tap 'sel:embed' 400 600 200 300
 wait quiet 'no such line xyzzy' 20

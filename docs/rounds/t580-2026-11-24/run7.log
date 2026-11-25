@@ -1,0 +1,34 @@
+usb-alert: none
+battery (before): battery: 100 % 4148 mV 4 mA (out), full 6355 mAh, up 509 min 
+report: docs/rounds/t580-2026-11-24/final-lib/finger-report.md — 1 runs, 0 failed
+CHECKS 9 FAILS 0
+report: docs/rounds/t580-2026-11-24/final-mojo/finger-report.md — 2 runs, 1 failed
+mojo-flash-crash.txt:CHECK FAIL 70-rss-within: the daemon's resident memory 183880 kB, 43264 kB over the mark (at most 30720)
+mojo-flash-crash.txt:  frame kept: /media/internal/jihad-finger/70-rss-within_.last.raw
+mojo-flash-crash.txt:CHECKS 20 FAILS 1
+mojo-flash-dialog-card-closed.txt:CHECK ok 28-rss-within: the daemon's resident memory 139768 kB, 1032 kB from the mark (at most 51200)
+mojo-flash-dialog-card-closed.txt:CHECKS 5 FAILS 0
+battery (after Mojo's two): battery: 100 % 4148 mV 4 mA (out), full 6362 mAh, up 518 min 
+report: docs/rounds/t580-2026-11-24/final-cycles2/finger-report.md — 9 runs, 1 failed
+enyo-flash-life-cycles-game.txt:CHECK ok 215-rss-within: the daemon's resident memory 121128 kB, 5812 kB from the mark (at most 10240)
+enyo-flash-life-cycles-game.txt:CHECKS 44 FAILS 0
+enyo-flash-life-cycles-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 127028 kB, -7576 kB from the mark (at most 10240)
+enyo-flash-life-cycles-instr.txt:CHECKS 44 FAILS 0
+enyo-flash-life-cycles-tone.txt:CHECK ok 236-rss-within: the daemon's resident memory 124168 kB, -172 kB from the mark (at most 10240)
+enyo-flash-life-cycles-tone.txt:CHECKS 65 FAILS 0
+mochi-flash-life-cycles-game.txt:CHECK ok 215-rss-within: the daemon's resident memory 125576 kB, 1420 kB from the mark (at most 10240)
+mochi-flash-life-cycles-game.txt:CHECKS 44 FAILS 0
+mochi-flash-life-cycles-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 131052 kB, -2656 kB from the mark (at most 10240)
+mochi-flash-life-cycles-instr.txt:CHECKS 44 FAILS 0
+mochi-flash-life-cycles-tone.txt:CHECK ok 236-rss-within: the daemon's resident memory 125116 kB, -1428 kB from the mark (at most 10240)
+mochi-flash-life-cycles-tone.txt:CHECKS 65 FAILS 0
+mojo-flash-life-cycles-game.txt:CHECK FAIL 215-rss-within: the daemon is another process than at the mark (process 29541, marked 30631)
+mojo-flash-life-cycles-game.txt:  frame kept: /media/internal/jihad-finger/215-rss-within_.last.raw
+mojo-flash-life-cycles-game.txt:CHECKS 44 FAILS 1
+mojo-flash-life-cycles-instr.txt:CHECK ok 215-rss-within: the daemon's resident memory 128880 kB, -28948 kB from the mark (at most 10240)
+mojo-flash-life-cycles-instr.txt:CHECKS 44 FAILS 0
+mojo-flash-life-cycles-tone.txt:CHECK ok 236-rss-within: the daemon's resident memory 125800 kB, -1728 kB from the mark (at most 10240)
+mojo-flash-life-cycles-tone.txt:CHECKS 65 FAILS 0
+battery (after): battery: 100 % 4143 mV 4 mA (out), full 6385 mAh, up 608 min 
+usb-alert: none
+exit 0

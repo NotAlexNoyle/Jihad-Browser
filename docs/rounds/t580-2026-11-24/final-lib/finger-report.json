@@ -1,0 +1,37 @@
+{
+ "date": "2026-11-24T19:53:10",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-input-tap",
+   "kit": "cavekit-flash.md R5",
+   "item": "A tap on a movie gives one press and one release at the stage point, never a doubled click",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 8-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]",
+    "CHECK ok 10-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)",
+    "CHECK ok 11-number: n-down = 1 (wanted 1..1)",
+    "CHECK ok 12-number: n-up = 1 (wanted 1..1)",
+    "CHECK ok 15-flash-at: the movie reported down 101,60 for stage 100,60 (within 3)",
+    "CHECK ok 16-number: n-down = 2 (wanted 2..2)",
+    "CHECK ok 17-number: n-up = 2 (wanted 2..2)",
+    "WAIT ok 18-launch: load done",
+    "WAIT ok 19-text ready = [ready avm1 ver=WEB 10,3,185,65 stage=400x300]",
+    "CHECK ok 21-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)",
+    "CHECK ok 22-number: n-down = 1 (wanted 1..1)",
+    "CHECK ok 23-number: n-up = 1 (wanted 1..1)"
+   ],
+   "kept": [],
+   "seconds": 71,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2: connected at +2 s, load done at +8 s, 9 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (t",
+   "restore": "enyo: (30657/514034509) jihad (start) running, process 981; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (30657/595392138) jihad (start) running, process 981\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE FAIL job-mochi: (30662/924151839) jihad-mochi (stop) waiting\nDEVICE FAIL daemons-mochi: 0 daemons\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: \nDEVICE FAIL job-mojo: (30717/636694644) jihad-mojo (stop) waiting\nDEVICE FAIL daemons-mojo: 0 daemons\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: \nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE FAIL overall: 1% of /tmp used\nnovacom: unexpected EOF from server",
+ "seconds": 139
+}

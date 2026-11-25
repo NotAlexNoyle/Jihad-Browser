@@ -1,0 +1,28 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-rect m
+CLOCK 1 s: line 17 wait
+WAIT ok 17-still m
+CLOCK 5 s: line 18 rss-mark
+  the daemon's resident memory marked: 138736 kB (process 11843)
+CLOCK 5 s: line 19 stage-tap
+  tap on stage 320,240 at 320 313
+CLOCK 7 s: line 20 expect
+CHECK ok 20-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-1.fifo
+CLOCK 29 s: line 21 card-close
+  the card closed (1 process(es))
+CLOCK 29 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] dialog confirm: the player's runaway script has nobody to ask: it is ended
+CLOCK 59 s: line 23 card-open
+  card-open: a new card (process 1013 )
+WAIT ok 23-card-open: load done
+CLOCK 65 s: line 24 wait
+WAIT ok 24-rect sel:embed
+CLOCK 66 s: line 25 expect
+CHECK ok 25-plugin: plugin-container 12000: alive (state S, cpu ticks 5548 to 5592)
+CLOCK 69 s: line 26 expect
+CHECK ok 26-audio: the movie's audio: open running audible
+CLOCK 70 s: line 27 expect
+CHECK ok 27-plugins: plugin-containers: 12000:S (at most 1)
+CLOCK 70 s: line 28 expect
+CHECK ok 28-rss-within: the daemon's resident memory 139768 kB, 1032 kB from the mark (at most 51200)
+CHECKS 5 FAILS 0

@@ -178,3 +178,42 @@ on a host's USB port do not hold it). Enyo's game cycles had finished: every plu
 120.8 MB, 11.2 MB over cycle 1's, the first of nineteen readings over the bound of 10 (the end values of the four
 Enyo game runs: 120.0, 110.8, 120.2, 120.8 MB; what moves is cycle 1's reading). The three cycle scripts are owed
 once more in the three shells.
+
+## 8. The evening: the cycles met, and what the day's tools cost first
+
+The device was charged by 19:08 and held at 100 % until 19:39 (the owner's wait). `run7.sh` (its log `run7.log`;
+`run7-first.log` is the attempt before it, below), then `run8.sh` for the one script whose reading was lost.
+
+**Twenty cycles, the three titles, the three shells: every check passes** (`final-cycles2/`, and Mojo's game again
+in `final-cycles3/`):
+
+| | Enyo | Mochi | Mojo |
+|---|---|---|---|
+| `flash-life-cycles-tone` | 65 of 65, the daemon -0.2 MB from cycle 1 | 65 of 65, -1.4 MB | 65 of 65, -1.7 MB |
+| `flash-life-cycles-instr` | 44 of 44, -7.6 MB | 44 of 44, -2.7 MB | 44 of 44, -28.9 MB |
+| `flash-life-cycles-game` | 44 of 44, +5.8 MB | 44 of 44, +1.4 MB | 44 of 44, +7.9 MB (`final-cycles3`) |
+
+No wedged player, never a second plugin-container, no orphan 35 s after the last card, the daemon the same process,
+its memory within 10 MB of cycle 1's in the nine. No `launch about:blank` failed this time (three had, of some
+hundred and fifty, in the morning's runs: not seen again, not explained; `fl_load` prints the daemon's last lines
+under such a failure now). Mojo's game in `final-cycles2` read 43 of 44: its one failure was the memory check itself,
+"the daemon is another process than at the mark", of a daemon that had not moved (every later check of the run
+passed on it). `fl_daemon_pid` took a forked child for the daemon: the daemon forks its sound scripts once a second
+while a movie sounds, a child carries the daemon's command line until it becomes the script, and one whose own
+parent had already gone had no parent among the candidates, which was the rule. The candidate started first is the
+daemon now. Run again alone on the same build: 44 of 44. **R10's first criterion is met.**
+
+**Mojo's two readings:** `flash-dialog-card-closed` 5 of 5, the line "the player's runaway script has nobody to ask"
+within a second of the card's closing (`final-mojo/`). `flash-crash` 19 of 20 again: the daemon 183.9 MB at the end,
+43 MB over its mark (56 in the morning; Enyo's and Mochi's 9). Twice now, in Mojo alone: not chance. The mark is
+taken 4 s after the daemon's start. Its own run with the daemon's log kept whole is in the review's `verify.sh`.
+
+**What the day's own changes to the tools cost.** The finger library was changed on the host while the device
+charged (two reviews' fixes). `run7.sh` therefore ran one short script first and was to stop if it failed, and it
+did (`run7-first.log`, `final-lib-first/`): `flash-input-tap` missed every third answer of the daemon and ran ten
+minutes into a syntax error. The log's rotation was looked for between reading the log's size and `tail -c`, which
+takes the file's last bytes as it is when it opens it; under a playing movie the log grows some 18 KB a second, so
+the window had slid past the answer that stands just after the mark. The size is read last now, nothing between it
+and the tail. Ten minutes instead of the hour and a half the long run would have spent reading nothing: a library
+changed without the device gets a short script before a long one.
+

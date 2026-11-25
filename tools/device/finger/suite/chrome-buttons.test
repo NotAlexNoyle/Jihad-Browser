@@ -7,6 +7,10 @@ kit: cavekit-device-build.md R4
 calibrate 'sel:#content p'
 chrome reload
 wait load 30
+# a tap on reload is not a tap on the address field it stands in (Mochi's field is a label around its buttons: the
+# tap went on to the field, the address stood selected and the keyboard came up; T-580's round, 2026-11-24)
+expect keyboard down
+shoot after-reload
 chrome home
 wait url duckduckgo 40
 chrome back

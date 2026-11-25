@@ -132,6 +132,29 @@ When the second card came in front nothing gave the focus back: the daemon's fal
 second until a tap did. **Fixed (engine 0135, the daemon's `thaw()`):** a card come in front tells its page's
 movies they have the focus. `third.sh` runs `flash-two-cards` with the second card held to 5 a second.
 
+## The focus given back with the card (`third.sh`, 00:16 to 00:59; engine 0135 pushed whole)
+
+`flash-two-cards` with the second card held to 5 a second, 9 of 9 in the three shells (`focus/`). Changes a second
+(the first card alone / the second at its first showing / the first in front again / **the second in front
+again**): Enyo 19.3 / 8.7 / 15.0 / **14.3**, Mochi 18.0 / 13.0 / 14.0 / **11.0**, Mojo 18.7 / 13.3 / 14.3 / **14.0**
+(it was 5.3, 4.7 and 5.0 in the morning). The daemon's log (`focus-enyo-log.txt`): the tap's lose-focus and
+gain-focus as before, and at each card's coming in front "card thawed: 1 of its movies told they have the focus"
+with the player's `0x100 at 3,0` after it.
+
+A card behind is as it was: `flash-sound-background` 6 of 6 and `flash-two-shells` 9 of 9 in the three shells,
+`flash-background-card` 3 of 3 in Enyo and Mojo. **Mochi's `flash-background-card` failed at its first rate**,
+before any card was changed: `behind/kept/mochi-flash-background-card-15-flash-rate_.jpg` shows the instrumented
+movie running (`frames 120`) on its blue stage and `video t=0 dropped=0 fps=0`: the clip had not begun. Run again
+twice in `fourth.sh`.
+
+Mojo's crash scripts with the blocker's first look put off: `flash-crash-loop` 17 of 17, **`flash-crash` 19 of
+20, the daemon 66 MB over its mark again**. So the update is not all of it (the look was put off and the memory
+rose all the same); `fourth.sh` keeps that run's log.
+
+The pan scripts with a third pinch: 11 of 11 and 8 of 8 in the three shells (`pan3/`). The bands, the movie's
+round against its control: Enyo 8 / 33 against 27 / 83, Mochi 15 / 25 against 11 / 37, Mojo 17 / 84 against
+12 / 55. With the four pairs before: medians of 14 stale and 54 uniform with the movie, 20 and 82 without.
+
 # The second pass, the same evening (ck:inspector on Fable, read only)
 
 On what was written that day without the device, before its first run there: the first pass's fixes (`a1d590e3`),

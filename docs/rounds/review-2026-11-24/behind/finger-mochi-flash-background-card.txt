@@ -1,0 +1,29 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:embed
+CLOCK 1 s: line 15 expect
+CHECK FAIL 15-flash-rate: content 40,119-440,417: 3.0 s, flips 15 (5.0/s), changes 0 (0.0/s), reads 19, distinct 1, spacing median 184 p90 239 max 272 ms (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/15-flash-rate_.last.raw
+CLOCK 5 s: line 16 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 6 s: line 17 wait
+WAIT ok 17-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000
+CLOCK 7 s: line 18 mark
+  the log marked
+CLOCK 7 s: line 19 wait
+CHECK ok 19-quiet: no line painted shmid for 4 s
+CLOCK 12 s: line 20 card-back
+  the other app closed and the card tapped in the card view (the log marked)
+CLOCK 17 s: line 21 wait
+CHECK FAIL 21-wait-changed: the region m did not change within the bound
+  frame kept: /media/internal/jihad-finger/21-wait-changed_.last.raw
+CLOCK 29 s: line 22 expect
+CHECK FAIL 22-flash-rate: content 40,119-440,417: 2.0 s, flips 13 (6.5/s), changes 0 (0.0/s), reads 15, distinct 1, spacing median 174 p90 190 max 244 ms (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/22-flash-rate_.last.raw
+CLOCK 32 s: line 23 wait
+WAIT ok 23-line: [jihad-npapi] cpu boost acquire (a card in front again): up_threshold 95->40 sampling_rate 200000->50000
+CLOCK 32 s: line 24 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 218
+CLOCK 35 s: line 25 wait
+WAIT ok 25-text down = [down 101 100]
+CHECKS 4 FAILS 3
+novacom: unexpected EOF from server

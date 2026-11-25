@@ -1,0 +1,19 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect sel:embed
+CLOCK 1 s: line 13 expect
+CHECK ok 13-audio: the movie's audio: open running audible
+CLOCK 1 s: line 14 expect
+CHECK ok 14-sound: sound at the output sink: peak 31139 rms 21985 frames 45056 hz 440 env 31134,31135,31139,31130,31134,31126, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+CLOCK 3 s: line 15 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 4 s: line 16 expect
+CHECK ok 16-audio: the movie's audio: open running audible
+CLOCK 4 s: line 17 expect
+CHECK ok 17-sound: sound at the output sink: peak 31137 rms 21987 frames 45056 hz 440 env 31137,31134,31136,31133,31133,31125, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+CLOCK 6 s: line 18 card-back
+  the other app closed and the card tapped in the card view (the log marked)
+CLOCK 10 s: line 19 expect
+CHECK ok 19-audio: the movie's audio: open running audible
+CLOCK 11 s: line 20 expect
+CHECK ok 20-sound: sound at the output sink: peak 31137 rms 21987 frames 45056 hz 440 env 31137,31134,31136,31133,31132,31124, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+CHECKS 6 FAILS 0

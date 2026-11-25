@@ -1,0 +1,262 @@
+{
+ "date": "2026-11-25T00:22:14",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-background-card",
+   "kit": "cavekit-flash.md R10",
+   "item": "A movie's card behind another app publishes no frames and gives back the CPU boost within 5 s; back in front the movie draws and takes a tap within 2 s",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 14-rect sel:embed",
+    "CHECK ok 15-flash-rate: content 40,123-440,421: 3.0 s, flips 46 (15.3/s), changes 45 (15.0/s), reads 51, distinct 46, spacing median 39 p90 78 max 163 ms (wanted 5..100/s)",
+    "WAIT ok 17-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "CHECK ok 19-quiet: no line painted shmid for 4 s",
+    "WAIT ok 21-changed m",
+    "CHECK ok 22-flash-rate: content 40,123-440,421: 2.0 s, flips 46 (23.0/s), changes 46 (23.0/s), reads 47, distinct 47, spacing median 39 p90 53 max 192 ms (wanted 5..100/s)",
+    "WAIT ok 23-line: [jihad-npapi] cpu boost acquire (a card in front again): up_threshold 95->40 sampling_rate 200000->50000",
+    "WAIT ok 25-text down = [down 101 100]"
+   ],
+   "kept": [],
+   "seconds": 83,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +3 s, load done at +10 s, 12 content frames at ",
+   "restore": "enyo: (46814/248443971) jihad (start) running, process 1280; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-sound-background",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash movie's sound with the card behind another app goes on as the stock browser's stream does (open and running) and is heard, and it is there when the card comes back",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-rect sel:embed",
+    "CHECK ok 13-audio: the movie's audio: open running audible",
+    "CHECK ok 14-sound: sound at the output sink: peak 31139 rms 21985 frames 45056 hz 440 env 31134,31135,31139,31130,31134,31126, the speaker amp on, the media volume 23, the pitch wanted 440 Hz",
+    "CHECK ok 16-audio: the movie's audio: open running audible",
+    "CHECK ok 17-sound: sound at the output sink: peak 31137 rms 21987 frames 45056 hz 440 env 31137,31134,31136,31133,31133,31125, the speaker amp on, the media volume 23, the pitch wanted 440 Hz",
+    "CHECK ok 19-audio: the movie's audio: open running audible",
+    "CHECK ok 20-sound: sound at the output sink: peak 31137 rms 21987 frames 45056 hz 440 env 31137,31134,31136,31133,31132,31124, the speaker amp on, the media volume 23, the pitch wanted 440 Hz"
+   ],
+   "kept": [],
+   "seconds": 65,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-tone.html: connected at +2 s, load done at +9 s, 20 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (46878/799159959) jihad (start) running, process 4807; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-two-shells",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 14-rect sel:embed",
+    "CHECK ok 15-flash-rate: content 40,123-440,421: 3.0 s, flips 69 (23.0/s), changes 68 (22.7/s), reads 70, distinct 68, spacing median 41 p90 58 max 159 ms (wanted 5..100/s)",
+    "WAIT ok 17-text down = [down 101 100]",
+    "CHECK ok 18-plugins: plugin-containers: 7605:S (at most 1)",
+    "CHECK ok 20-plugins: plugin-containers: 6190:S (at most 1)",
+    "WAIT ok 23-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 30-rect sel:embed",
+    "WAIT ok 31-changed m",
+    "CHECK ok 33-flash-rate: content 40,119-440,417: 3.0 s, flips 40 (13.3/s), changes 40 (13.3/s), reads 43, distinct 41, spacing median 44 p90 164 max 269 ms (wanted 5..100/s)",
+    "WAIT ok 35-text down = [down 101 100]",
+    "CHECK ok 36-audio: the movie's audio: open running audible",
+    "CHECK ok 37-plugins: plugin-containers: 6190:S (at most 1)",
+    "WAIT ok 39-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 45-rect sel:embed",
+    "WAIT ok 46-changed m",
+    "CHECK ok 47-flash-rate: content 40,123-440,421: 3.0 s, flips 64 (21.3/s), changes 64 (21.3/s), reads 66, distinct 65, spacing median 39 p90 66 max 232 ms (wanted 5..100/s)",
+    "WAIT ok 49-text down = [down 201 150]",
+    "CHECK ok 50-plugins: plugin-containers: 7605:S (at most 1)",
+    "CHECK ok 52-plugins: plugin-containers: 6190:S (at most 1)"
+   ],
+   "kept": [
+    "kept/enyo-flash-two-shells-cardview_-screen.jpg",
+    "kept/enyo-flash-two-shells-other_-screen.jpg"
+   ],
+   "seconds": 169,
+   "note": "the other shell (mochi) up: mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +10 s, 5 content frames at +",
+   "restore": "enyo: (47031/722775189) jihad (start) running, process 11091; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-background-card",
+   "kit": "cavekit-flash.md R10",
+   "item": "A movie's card behind another app publishes no frames and gives back the CPU boost within 5 s; back in front the movie draws and takes a tap within 2 s",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 14-rect sel:embed",
+    "CHECK FAIL 15-flash-rate: content 40,119-440,417: 3.0 s, flips 15 (5.0/s), changes 0 (0.0/s), reads 19, distinct 1, spacing median 184 p90 239 max 272 ms (wanted 5..100/s)",
+    "WAIT ok 17-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "CHECK ok 19-quiet: no line painted shmid for 4 s",
+    "CHECK FAIL 21-wait-changed: the region m did not change within the bound",
+    "CHECK FAIL 22-flash-rate: content 40,119-440,417: 2.0 s, flips 13 (6.5/s), changes 0 (0.0/s), reads 15, distinct 1, spacing median 174 p90 190 max 244 ms (wanted 5..100/s)",
+    "WAIT ok 23-line: [jihad-npapi] cpu boost acquire (a card in front again): up_threshold 95->40 sampling_rate 200000->50000",
+    "WAIT ok 25-text down = [down 101 100]"
+   ],
+   "kept": [
+    "kept/mochi-flash-background-card-15-flash-rate_.jpg",
+    "kept/mochi-flash-background-card-21-wait-changed_.jpg",
+    "kept/mochi-flash-background-card-22-flash-rate_.jpg"
+   ],
+   "seconds": 83,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +1 s, load done at +8 s, 13 content frames at ",
+   "restore": "mochi: (47131/561358872) jihad-mochi (start) running, process 17012; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-sound-background",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash movie's sound with the card behind another app goes on as the stock browser's stream does (open and running) and is heard, and it is there when the card comes back",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-rect sel:embed",
+    "CHECK ok 13-audio: the movie's audio: open running audible",
+    "CHECK ok 14-sound: sound at the output sink: peak 31139 rms 21983 frames 45056 hz 440 env 31138,31134,31135,31139,31130,31128, the speaker amp on, the media volume 23, the pitch wanted 440 Hz",
+    "CHECK ok 16-audio: the movie's audio: open running audible",
+    "CHECK ok 17-sound: sound at the output sink: peak 31136 rms 21986 frames 45056 hz 440 env 31136,31133,31133,31136,31134,31136, the speaker amp on, the media volume 23, the pitch wanted 440 Hz",
+    "CHECK ok 19-audio: the movie's audio: open running audible",
+    "CHECK ok 20-sound: sound at the output sink: peak 31138 rms 21984 frames 45056 hz 440 env 31137,31138,31131,31137,31132,31121, the speaker amp on, the media volume 23, the pitch wanted 440 Hz"
+   ],
+   "kept": [],
+   "seconds": 63,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-tone.html: connected at +2 s, load done at +8 s, 4 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mochi: (47194/563624491) jihad-mochi (start) running, process 20176; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-two-shells",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 14-rect sel:embed",
+    "CHECK ok 15-flash-rate: content 40,119-440,417: 3.0 s, flips 66 (22.0/s), changes 66 (22.0/s), reads 67, distinct 67, spacing median 39 p90 82 max 167 ms (wanted 5..100/s)",
+    "WAIT ok 17-text down = [down 101 100]",
+    "CHECK ok 18-plugins: plugin-containers: 22793:S (at most 1)",
+    "CHECK ok 20-plugins: plugin-containers: 21380:S (at most 1)",
+    "WAIT ok 23-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 30-rect sel:embed",
+    "WAIT ok 31-changed m",
+    "CHECK ok 33-flash-rate: content 40,114-440,412: 3.0 s, flips 58 (19.3/s), changes 58 (19.3/s), reads 60, distinct 58, spacing median 34 p90 110 max 221 ms (wanted 5..100/s)",
+    "WAIT ok 35-text down = [down 101 100]",
+    "CHECK ok 36-audio: the movie's audio: open running audible",
+    "CHECK ok 37-plugins: plugin-containers: 21380:S (at most 1)",
+    "WAIT ok 39-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 45-rect sel:embed",
+    "WAIT ok 46-changed m",
+    "CHECK ok 47-flash-rate: content 40,119-440,417: 3.0 s, flips 57 (19.0/s), changes 56 (18.7/s), reads 60, distinct 57, spacing median 40 p90 81 max 300 ms (wanted 5..100/s)",
+    "WAIT ok 49-text down = [down 201 150]",
+    "CHECK ok 50-plugins: plugin-containers: 22793:S (at most 1)",
+    "CHECK ok 52-plugins: plugin-containers: 21380:S (at most 1)"
+   ],
+   "kept": [
+    "kept/mochi-flash-two-shells-cardview_-screen.jpg",
+    "kept/mochi-flash-two-shells-other_-screen.jpg"
+   ],
+   "seconds": 173,
+   "note": "the other shell (mojo) up: mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +9 s, 4 content frames at +",
+   "restore": "mochi: (47349/686544312) jihad-mochi (start) running, process 26313; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-background-card",
+   "kit": "cavekit-flash.md R10",
+   "item": "A movie's card behind another app publishes no frames and gives back the CPU boost within 5 s; back in front the movie draws and takes a tap within 2 s",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 14-rect sel:embed",
+    "CHECK ok 15-flash-rate: content 40,114-440,412: 3.0 s, flips 66 (22.0/s), changes 66 (22.0/s), reads 68, distinct 67, spacing median 41 p90 64 max 249 ms (wanted 5..100/s)",
+    "WAIT ok 17-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "CHECK ok 19-quiet: no line painted shmid for 4 s",
+    "WAIT ok 21-changed m",
+    "CHECK ok 22-flash-rate: content 40,114-440,412: 2.0 s, flips 47 (23.5/s), changes 47 (23.5/s), reads 48, distinct 48, spacing median 38 p90 59 max 166 ms (wanted 5..100/s)",
+    "WAIT ok 23-line: [jihad-npapi] cpu boost acquire (a card in front again): up_threshold 95->40 sampling_rate 200000->50000",
+    "WAIT ok 25-text down = [down 101 100]"
+   ],
+   "kept": [],
+   "seconds": 87,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +3 s, load done at +10 s, 6 content frames at +",
+   "restore": "mojo: (47454/474235996) jihad-mojo (start) running, process 32055; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-sound-background",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash movie's sound with the card behind another app goes on as the stock browser's stream does (open and running) and is heard, and it is there when the card comes back",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-rect sel:embed",
+    "CHECK ok 13-audio: the movie's audio: open running audible",
+    "CHECK ok 14-sound: sound at the output sink: peak 31139 rms 21984 frames 45056 hz 440 env 31134,31135,31139,31130,31134,31125, the speaker amp on, the media volume 23, the pitch wanted 440 Hz",
+    "CHECK ok 16-audio: the movie's audio: open running audible",
+    "CHECK ok 17-sound: sound at the output sink: peak 31136 rms 21986 frames 45056 hz 440 env 31136,31133,31133,31136,31134,31136, the speaker amp on, the media volume 23, the pitch wanted 440 Hz",
+    "CHECK ok 19-audio: the movie's audio: open running audible",
+    "CHECK ok 20-sound: sound at the output sink: peak 31138 rms 21985 frames 45056 hz 440 env 31136,31134,31137,31138,31131,31130, the speaker amp on, the media volume 23, the pitch wanted 440 Hz"
+   ],
+   "kept": [],
+   "seconds": 63,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-flash-tone.html: connected at +1 s, load done at +7 s, 9 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIH",
+   "restore": "mojo: (47517/622688132) jihad-mojo (start) running, process 3136; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-two-shells",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 14-rect sel:embed",
+    "CHECK ok 15-flash-rate: content 40,114-440,412: 3.0 s, flips 65 (21.7/s), changes 65 (21.7/s), reads 67, distinct 66, spacing median 40 p90 64 max 209 ms (wanted 5..100/s)",
+    "WAIT ok 17-text down = [down 101 100]",
+    "CHECK ok 18-plugins: plugin-containers: 5790:S (at most 1)",
+    "CHECK ok 20-plugins: plugin-containers: 4414:S (at most 1)",
+    "WAIT ok 23-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 30-rect sel:embed",
+    "WAIT ok 31-changed m",
+    "CHECK ok 33-flash-rate: content 40,123-440,421: 3.0 s, flips 64 (21.3/s), changes 64 (21.3/s), reads 66, distinct 65, spacing median 39 p90 60 max 207 ms (wanted 5..100/s)",
+    "WAIT ok 35-text down = [down 101 100]",
+    "CHECK ok 36-audio: the movie's audio: open running audible",
+    "CHECK ok 37-plugins: plugin-containers: 4414:S (at most 1)",
+    "WAIT ok 39-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 45-rect sel:embed",
+    "WAIT ok 46-changed m",
+    "CHECK ok 47-flash-rate: content 40,114-440,412: 3.0 s, flips 61 (20.3/s), changes 61 (20.3/s), reads 63, distinct 62, spacing median 39 p90 93 max 156 ms (wanted 5..100/s)",
+    "WAIT ok 49-text down = [down 201 150]",
+    "CHECK ok 50-plugins: plugin-containers: 5790:S (at most 1)",
+    "CHECK ok 52-plugins: plugin-containers: 4414:S (at most 1)"
+   ],
+   "kept": [
+    "kept/mojo-flash-two-shells-cardview_-screen.jpg",
+    "kept/mojo-flash-two-shells-other_-screen.jpg"
+   ],
+   "seconds": 182,
+   "note": "the other shell (enyo) up: enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +9 s, 6 content frames at +9",
+   "restore": "mojo: (47684/502068099) jihad-mojo (start) running, process 9891; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (47699/378648689) jihad (start) running, process 11666\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (47710/952901280) jihad-mochi (start) running, process 26313\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (47719/134516537) jihad-mojo (start) running, process 9891\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used",
+ "seconds": 1005
+}

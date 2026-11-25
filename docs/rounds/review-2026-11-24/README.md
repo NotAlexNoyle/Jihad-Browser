@@ -155,6 +155,22 @@ The pan scripts with a third pinch: 11 of 11 and 8 of 8 in the three shells (`pa
 round against its control: Enyo 8 / 33 against 27 / 83, Mochi 15 / 25 against 11 / 37, Mojo 17 / 84 against
 12 / 55. With the four pairs before: medians of 14 stale and 54 uniform with the movie, 20 and 82 without.
 
+## Mochi's reload button, Mochi's clip, Mojo's memory once more (`fourth.sh`, 01:03 to 02:07)
+
+- **Mochi's reload button** (T-580's round: a tap on it left the address selected and the keyboard coming up, and
+  the field empty after a tap on the page). The card's JS with the label's fix pushed (`push-card-js.sh mochi`, its
+  stamp seen in the device's log), `chrome-buttons` with the keyboard checked after the reload's tap: 1 of 1 in the
+  three shells, and `buttons/kept/mochi-chrome-buttons-after-reload_.jpg`: the address there, not selected, no
+  keyboard. Committed (`3b25abee`). The old card's JS was not put back to see the check fail on it.
+- **Mochi's clip that did not start**: `flash-background-card` twice more, 3 of 3 each. Once in three runs, not
+  seen again; nothing kept of the failing run but its frame.
+- **Mojo's `flash-crash`**: 20 of 20 this time. Its log read "the compile: 13450 ms in 300 slices" at the daemon's
+  start, which I took for a compile at every start of Mojo's daemon, and Mojo's own job daemon logged the same
+  line; it is the blocker echoing the numbers of the compile that made its cache, at a load from the cache (the
+  line is gone for that case now). So: four runs of seven over the mark by 43 to 66 MB, one of them explained (an
+  update of the lists in the run), the others not. `../t579-2026-11-25/run2.sh` reads the daemon's memory after
+  every step of the script, three times.
+
 # The second pass, the same evening (ck:inspector on Fable, read only)
 
 On what was written that day without the device, before its first run there: the first pass's fixes (`a1d590e3`),

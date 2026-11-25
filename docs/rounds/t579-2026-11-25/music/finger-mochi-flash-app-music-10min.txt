@@ -1,0 +1,21 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 1 s: line 13 wait
+WAIT ok 13-still m
+CLOCK 5 s: line 14 stage-tap
+  tap on stage 37,10 at 37 88
+CLOCK 7 s: line 15 expect
+CHECK ok 15-audio: the movie's audio: open running audible
+CLOCK 9 s: line 16 audio-watch
+  the audio watched every second from here
+CLOCK 9 s: line 17 wait
+CHECK ok 17-quiet: no line FATAL SIGNAL for 600 s
+CLOCK 940 s: line 18 expect
+CHECK ok 18-audio-watched: the audio watched: 600 readings over 654 s, all running, the stream the plugin's
+CLOCK 942 s: line 19 expect
+CHECK ok 19-plugin: plugin-container 3922: alive (state S, cpu ticks 11252 to 11282)
+CLOCK 945 s: line 20 expect
+CHECK FAIL 20-sound: sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0, the speaker amp on, the media volume unread; wanted heard
+  frame kept: /media/internal/jihad-finger/20-sound_.last.raw
+CHECKS 5 FAILS 1
+novacom: unexpected EOF from server

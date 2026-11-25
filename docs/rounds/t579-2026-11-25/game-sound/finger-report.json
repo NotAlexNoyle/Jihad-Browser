@@ -1,0 +1,72 @@
+{
+ "date": "2026-11-25T02:03:00",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-game-sound",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash game's sound is audible: Winterbells tapped into, its stream above 0 % and the speaker amp on",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-rect sel:embed",
+    "CHECK ok 17-audio: the movie's audio: open running audible",
+    "CHECK ok 18-sound: sound at the output sink: peak 17343 rms 4115 frames 45056 hz 155 env 9216,15420,17343,14731,15122,6258, the speaker amp on, the media volume 23"
+   ],
+   "kept": [
+    "kept/enyo-flash-game-sound-game_.jpg"
+   ],
+   "seconds": 83,
+   "note": "",
+   "start": "enyo card on http://www.ferryhalim.com/orisinal/g3/bells.htm: connected at +2 s, load done at +10 s, 11 content frames at +10 s; the GPU path, frames off the main thread (the express lane) (the job's ",
+   "restore": "enyo: (52859/621672431) jihad (start) running, process 12355; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-game-sound",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash game's sound is audible: Winterbells tapped into, its stream above 0 % and the speaker amp on",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-rect sel:embed",
+    "CHECK ok 17-audio: the movie's audio: open running audible",
+    "CHECK ok 18-sound: sound at the output sink: peak 15808 rms 3161 frames 45056 hz 337 env 7430,15122,9312,15808,10273,6792, the speaker amp on, the media volume 23"
+   ],
+   "kept": [
+    "kept/mochi-flash-game-sound-game_.jpg"
+   ],
+   "seconds": 79,
+   "note": "",
+   "start": "mochi card on http://www.ferryhalim.com/orisinal/g3/bells.htm: connected at +1 s, load done at +10 s, 12 content frames at +10 s; the GPU path, frames off the main thread (the express lane) (the job's",
+   "restore": "mochi: (52938/418392859) jihad-mochi (start) running, process 15742; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-game-sound",
+   "kit": "cavekit-flash.md R9",
+   "item": "A Flash game's sound is audible: Winterbells tapped into, its stream above 0 % and the speaker amp on",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-rect sel:embed",
+    "CHECK ok 17-audio: the movie's audio: open running audible",
+    "CHECK ok 18-sound: sound at the output sink: peak 15751 rms 3057 frames 45056 hz 141 env 7430,15122,2148,15751,10000,6495, the speaker amp on, the media volume 23"
+   ],
+   "kept": [
+    "kept/mojo-flash-game-sound-game_.jpg"
+   ],
+   "seconds": 73,
+   "note": "",
+   "start": "mojo card on http://www.ferryhalim.com/orisinal/g3/bells.htm: connected at +1 s, load done at +9 s, 14 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mojo: (53010/965685882) jihad-mojo (start) running, process 18952; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (53011/106357142) jihad (start) running, process 12355\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (53017/431860104) jihad-mochi (start) running, process 15742\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (53023/378261732) jihad-mojo (start) running, process 18952\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 255
+}

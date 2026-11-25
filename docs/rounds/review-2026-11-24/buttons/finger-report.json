@@ -1,0 +1,87 @@
+{
+ "date": "2026-11-25T01:08:43",
+ "shells": [
+  "mochi",
+  "enyo",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "chrome-buttons",
+   "kit": "cavekit-device-build.md R4",
+   "item": "The card's chrome by finger: reload (the page loads again), home (the home page loads), back (the long page is back), forward (the home page again), new card (a second card opens on the start page)",
+   "section": "Chrome, menus and dialogs",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 178 landed on document y 100)",
+    "WAIT ok 9-load",
+    "CHECK ok 12-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 15-url: https://lite.duckduckgo.com/lite/",
+    "WAIT ok 17-url: http://192.168.1.245:8077/jihad-long-static.html",
+    "WAIT ok 19-url: https://lite.duckduckgo.com/lite/",
+    "WAIT ok 22-differs 0,100,756,700"
+   ],
+   "kept": [
+    "kept/mochi-chrome-buttons-after-reload_.jpg",
+    "kept/mochi-chrome-buttons-new-card_.jpg"
+   ],
+   "seconds": 65,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-long-static.html: connected at +2 s, load done at +7 s, 5 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (49584/36383435) jihad-mochi (start) running, process 22933; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "chrome-buttons",
+   "kit": "cavekit-device-build.md R4",
+   "item": "The card's chrome by finger: reload (the page loads again), home (the home page loads), back (the long page is back), forward (the home page again), new card (a second card opens on the start page)",
+   "section": "Chrome, menus and dialogs",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 182 landed on document y 100)",
+    "WAIT ok 9-load",
+    "CHECK ok 12-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)",
+    "WAIT ok 15-url: https://lite.duckduckgo.com/lite/",
+    "WAIT ok 17-url: http://192.168.1.245:8077/jihad-long-static.html",
+    "WAIT ok 19-url: https://lite.duckduckgo.com/lite/",
+    "WAIT ok 22-differs 0,100,756,700"
+   ],
+   "kept": [
+    "kept/enyo-chrome-buttons-after-reload_.jpg",
+    "kept/enyo-chrome-buttons-new-card_.jpg"
+   ],
+   "seconds": 65,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-long-static.html: connected at +2 s, load done at +7 s, 8 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (49649/211225200) jihad (start) running, process 26434; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "chrome-buttons",
+   "kit": "cavekit-device-build.md R4",
+   "item": "The card's chrome by finger: reload (the page loads again), home (the home page loads), back (the long page is back), forward (the home page again), new card (a second card opens on the start page)",
+   "section": "Chrome, menus and dialogs",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 173 landed on document y 100)",
+    "WAIT ok 9-load",
+    "CHECK ok 12-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)",
+    "WAIT ok 15-url: https://lite.duckduckgo.com/lite/",
+    "WAIT ok 17-url: http://192.168.1.245:8077/jihad-long-static.html",
+    "WAIT ok 19-url: https://lite.duckduckgo.com/lite/",
+    "WAIT ok 22-differs 0,100,756,700"
+   ],
+   "kept": [
+    "kept/mojo-chrome-buttons-after-reload_.jpg",
+    "kept/mojo-chrome-buttons-new-card_.jpg"
+   ],
+   "seconds": 78,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-long-static.html: connected at +3 s, load done at +7 s, 3 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mojo: (49726/697322963) jihad-mojo (start) running, process 30464; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (49726/834390370) jihad (start) running, process 26434\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (49733/615288443) jihad-mochi (start) running, process 22933\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (49739/227807109) jihad-mojo (start) running, process 30464\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 229
+}

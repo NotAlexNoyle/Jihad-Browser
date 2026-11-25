@@ -1,0 +1,31 @@
+CLOCK 0 s: line 7 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 178 landed on document y 100)
+CLOCK 3 s: line 8 chrome
+  chrome reload tapped at 596 52
+CLOCK 4 s: line 9 wait
+WAIT ok 9-load
+CLOCK 5 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 6 s: line 13 shoot
+  frame kept: /media/internal/jihad-finger/after-reload_.last.raw
+CLOCK 6 s: line 14 chrome
+  chrome home tapped at 120 52
+CLOCK 7 s: line 15 wait
+WAIT ok 15-url: https://lite.duckduckgo.com/lite/
+CLOCK 10 s: line 16 chrome
+  chrome back tapped at 28 52
+CLOCK 10 s: line 17 wait
+WAIT ok 17-url: http://192.168.1.245:8077/jihad-long-static.html
+CLOCK 11 s: line 18 chrome
+  chrome forward tapped at 74 52
+CLOCK 12 s: line 19 wait
+WAIT ok 19-url: https://lite.duckduckgo.com/lite/
+CLOCK 13 s: line 20 sample
+  sample page of 0,100,756,700: hash 33548c7c
+CLOCK 13 s: line 21 chrome
+  chrome newcard tapped at 692 52
+CLOCK 14 s: line 22 wait
+WAIT ok 22-differs 0,100,756,700
+CLOCK 17 s: line 23 shoot
+  frame kept: /media/internal/jihad-finger/new-card_.last.raw
+CHECKS 1 FAILS 0

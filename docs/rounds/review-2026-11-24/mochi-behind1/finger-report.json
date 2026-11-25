@@ -1,0 +1,33 @@
+{
+ "date": "2026-11-25T01:04:08",
+ "shells": [
+  "mochi"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "flash-background-card",
+   "kit": "cavekit-flash.md R10",
+   "item": "A movie's card behind another app publishes no frames and gives back the CPU boost within 5 s; back in front the movie draws and takes a tap within 2 s",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 14-rect sel:embed",
+    "CHECK ok 15-flash-rate: content 40,119-440,417: 3.0 s, flips 62 (20.7/s), changes 61 (20.3/s), reads 63, distinct 62, spacing median 39 p90 95 max 199 ms (wanted 5..100/s)",
+    "WAIT ok 17-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "CHECK ok 19-quiet: no line painted shmid for 4 s",
+    "WAIT ok 21-changed m",
+    "CHECK ok 22-flash-rate: content 40,119-440,417: 2.0 s, flips 43 (21.5/s), changes 43 (21.5/s), reads 45, distinct 44, spacing median 39 p90 62 max 298 ms (wanted 5..100/s)",
+    "WAIT ok 23-line: papi] cpu boost acquire (a card in front again): up_threshold 95->40 sampling_rate 200000->50000",
+    "WAIT ok 25-text down = [down 101 100]"
+   ],
+   "kept": [],
+   "seconds": 76,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +1 s, load done at +7 s, 6 content frames at +",
+   "restore": "mochi: (49320/12787190) jihad-mochi (start) running, process 10262; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (49320/90131634) jihad (start) running, process 6720\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (49324/125002003) jihad-mochi (start) running, process 10262\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (49327/883833559) jihad-mojo (start) running, process 4738\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 91
+}

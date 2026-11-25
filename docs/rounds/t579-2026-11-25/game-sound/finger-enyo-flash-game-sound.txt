@@ -1,0 +1,19 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect sel:embed
+CLOCK 1 s: line 12 dismiss
+  a tap to dismiss at 384,295
+CLOCK 2 s: line 13 pause
+  pause 4000 ms (the slow human)
+CLOCK 6 s: line 14 dismiss
+  a tap to dismiss at 384,295
+CLOCK 7 s: line 15 pause
+  pause 4000 ms (the slow human)
+CLOCK 11 s: line 16 dismiss
+  a tap to dismiss at 384,295
+CLOCK 13 s: line 17 expect
+CHECK ok 17-audio: the movie's audio: open running audible
+CLOCK 13 s: line 18 expect
+CHECK ok 18-sound: sound at the output sink: peak 17343 rms 4115 frames 45056 hz 155 env 9216,15420,17343,14731,15122,6258, the speaker amp on, the media volume 23
+CLOCK 15 s: line 19 shoot
+  frame kept: /media/internal/jihad-finger/game_.last.raw
+CHECKS 2 FAILS 0

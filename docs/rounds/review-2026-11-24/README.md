@@ -43,13 +43,58 @@ line carries typed text or an address, nothing new goes on the Luna bus, the YAP
 type and to a click), the uncommitted change in `app-mochi/source/JihadBrowser.js`, `4c63d8e9` (the sound reader,
 written while the agent read).
 
-## To run on the device, after T-580's last run and a push of this build
+## The fixes on the device (the evening, `verify.sh`; its output in `../t580-2026-11-24/run8.log`)
 
-`make-device-bundle.sh`, `push-engine-update.sh enyo mochi mojo` (the engine and the component changed, so a whole
-push, not `--daemon-only`), then in the three shells: `flash-crash` (the hold by its timer, the tap by a finger
-still starts the movie), `flash-crash-loop`, `flash-two-shells`, `flash-largest-title` (frames: is Effing Meteors
-in play now), `flash-input-tap` and `flash-input-lock` (0133: a tap on a movie as before), and a movie inside a
-link by hand of the finger tool if one of the corpus pages has it. Then F-009 with and without the rule.
+The bundle of the day (engine 0132 to 0134, the daemon, the guard) pushed whole to the three shells, md5-verified,
+after T-580's last run had read the build before it.
+
+| | Enyo | Mochi | Mojo |
+|---|---|---|---|
+| `flash-crash` (the hold by its timer; a finger's tap still starts the movie: `isTrusted`) | 20 of 20 | 20 of 20 | 20 of 20 |
+| `flash-crash-loop` (R10's new criterion) | 17 of 17 | 17 of 17 | 16 of 17: the memory (below) |
+| `flash-input-tap`, `flash-input-lock` (0133) | 9 of 9, 10 of 10 | 9 of 9, 10 of 10 | 9 of 9, 10 of 10 |
+| `flash-two-shells` (its pauses real) | 9 of 9 | 9 of 9 | 9 of 9 |
+| `flash-largest-title` (its pauses real) | 20 of 21 | 20 of 20 | 20 of 21 |
+
+- **The crash loop a page drives itself is bounded** in the three shells: twice the page's `tryAll` starts a player
+  again, after the third stop none of its three ways starts one (the engine's line "the Flash guard holds, no
+  player is started" for the hidden spare shown), no plugin-container for the hold, and after "the hold is over"
+  the page's next try starts one. `guard/kept/*-flash-crash-loop-held_.jpg`: the held box where the movie stood,
+  two spares that had played showing "Adobe Flash stopped", and nothing where the three spares shown inside the
+  hold stand (G-014 of the second pass: they stay empty).
+- **The largest title is in play at its memory reading now** (`guard/kept/*-largest-title-meteors_.jpg`: Effing
+  Meteors' planet under its meteors, not the "Primer" page of the morning's runs): every memory and player check
+  passes in the three shells. The one failure in Enyo and Mojo is the script's: it waited for the Primer page,
+  which stands still, to change after a tap. That wait is a pause now.
+- **Mojo's memory over the mark, three times now** (43 and 56 MB in `flash-crash`, 73 MB in `flash-crash-loop`,
+  and once within 30): the mark is taken 4 s after the daemon's start, and Mojo's log of its one clean run shows the
+  blocker compiling its lists for 8.9 s after that start, then "update: no download". What the runs over the bound
+  did in that time is not kept; `second.sh` runs the loop again with the log. Enyo's and Mochi's daemons load
+  their lists from the cache. The memory rule of these two scripts reads the blocker's work, not the player's,
+  wherever it falls after the mark.
+
+## First runs of what was written without the device (Enyo, `first/`)
+
+| script | first run | |
+|---|---|---|
+| `flash-two-cards` with 0132 | 9 of 9 | the lines of each instance: below |
+| `flash-page-zoom` | 18 of 18 | the bars at the stage's corners and both taps within 3 px at 1, 1.9 and the fit zoom |
+| `flash-page-rotate` | 20 of 20 | `first/kept/*-landscape-left_.jpg`, `-right_.jpg`: the movie laid out and playing in both |
+| `flash-page-verify` | 8 of 8 | 107 frames verified over the gestures, none with a structurally wrong row |
+| `flash-page-stack` | 19 of 19 | the element over the movie and the header's button take their taps, the movie none |
+| `flash-page-pan-control`, `flash-page-pan` | fail | the scripts': a second double tap on another line of the block zoomed to that line's fit, not out. Out by two pinches now. The stream: the control 38 stale and 110 uniform bands, the movie's round 14 and 95 |
+| `flash-sound-read` | pass | 10.0 s recorded, peak 31144, dropouts 0, clicks 0, cuts 0: the recorder and the reader work on the device |
+| `flash-title-crimson-room` (the corpus by the runner) | pass | 12 of 12 windows, 6.4/s against its stored 6.4, every rule's line in the report; 215 s |
+
+**The second card's movie, by each instance's own counts** (`first-two-instances.txt`). With both cards' movies
+playing, each invalidates itself some 20 to 23 times a second, the one in front is drawn, the one behind is not
+(its window's clip is empty: "hidden"). In the slow state the movie in front **invalidates itself 0 times** and is
+drawn only when the daemon's fallback asks (5 a second), while the hidden first movie goes on at 22 a second. It
+had stopped invalidating itself while still behind, some four seconds before the cards were changed, at about the
+time the first card's movie was tapped; and it starts again by itself (18, 39, 46 in two-second counts) at the
+moment the first movie's clip ends. So the engine loses nothing: the player itself gives the second movie no
+frames while the first runs, from some event on. Not the lane, not the frame clock, not `sJihadPalmInstance`.
+`second.sh` keeps the daemon's whole log of the script to place that event (the tap, the stream, the sound).
 
 # The second pass, the same evening (ck:inspector on Fable, read only)
 

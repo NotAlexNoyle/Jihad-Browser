@@ -1,0 +1,47 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 0 s: line 8 drag
+CLOCK 4 s: line 9 wait
+WAIT ok 9-settled: the card's scroll 0 97
+CLOCK 5 s: line 10 expect
+CHECK ok 10-card-scroll-min: the card's scroll y 97 (at least 30)
+CLOCK 5 s: line 11 expect
+CHECK ok 11-number: n-move = 0 (wanted 0..0)
+CLOCK 6 s: line 12 card-to
+CLOCK 8 s: line 13 wait
+WAIT ok 13-settled: the card's scroll 0 0
+CLOCK 10 s: line 14 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 268
+CLOCK 12 s: line 15 expect
+CHECK ok 15-number: n-down = 1 (wanted 1..1)
+CLOCK 12 s: line 16 expect
+CHECK ok 16-number: n-up = 1 (wanted 1..1)
+CLOCK 13 s: line 17 expect
+CHECK ok 17-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 13 s: line 18 pause
+  pause 800 ms (the slow human)
+CLOCK 14 s: line 19 drag
+CLOCK 17 s: line 20 wait
+WAIT ok 20-settled: the card's scroll 0 0
+CLOCK 20 s: line 21 expect
+CHECK ok 21-card-scroll: the card's scroll y 0 (want 0 within 10); the engine's 0
+CLOCK 20 s: line 22 expect
+CHECK ok 22-number: n-move = 9 (wanted 5..400)
+CLOCK 20 s: line 23 dtap
+  double tap 240 272
+CLOCK 21 s: line 24 expect
+CHECK ok 24-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 21 s: line 25 pause
+  pause 2500 ms (the slow human)
+CLOCK 24 s: line 26 tap-at
+  tap at 650,500 -> clickAt 651 422
+CLOCK 25 s: line 27 expect
+CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 25 s: line 28 pause
+  pause 800 ms (the slow human)
+CLOCK 26 s: line 29 drag
+CLOCK 29 s: line 30 wait
+WAIT ok 30-settled: the card's scroll 0 98
+CLOCK 31 s: line 31 expect
+CHECK ok 31-card-scroll-min: the card's scroll y 98 (at least 30)
+CHECKS 10 FAILS 0

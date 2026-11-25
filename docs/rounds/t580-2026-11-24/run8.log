@@ -1,0 +1,56 @@
+report: docs/rounds/t580-2026-11-24/final-cycles3/finger-report.md — 1 runs, 0 failed
+  the daemon's resident memory marked: 108556 kB (process 13377)
+CHECK ok 215-rss-within: the daemon's resident memory 116456 kB, 7900 kB from the mark (at most 10240)
+CHECKS 44 FAILS 0
+== the review's verify.sh
+usb-alert: none
+battery (before): battery: 100 % 4143 mV 4 mA (out), full 6392 mAh, up 625 min 
+push exit 0
+[engine-update] [mojo] jihad-mojo RUNNING
+usb-alert: none
+[engine-update] DONE
+usb-alert: none
+report: docs/rounds/review-2026-11-24/guard/finger-report.md — 18 runs, 3 failed
+enyo-flash-crash-loop.txt:CHECKS 17 FAILS 0
+enyo-flash-crash.txt:CHECKS 20 FAILS 0
+enyo-flash-input-lock.txt:CHECKS 10 FAILS 0
+enyo-flash-input-tap.txt:CHECKS 9 FAILS 0
+enyo-flash-largest-title.txt:CHECK FAIL 20-wait-changed: the region sel:embed did not change within the bound
+enyo-flash-largest-title.txt:CHECKS 21 FAILS 1
+enyo-flash-two-shells.txt:CHECKS 9 FAILS 0
+mochi-flash-crash-loop.txt:CHECKS 17 FAILS 0
+mochi-flash-crash.txt:CHECKS 20 FAILS 0
+mochi-flash-input-lock.txt:CHECKS 10 FAILS 0
+mochi-flash-input-tap.txt:CHECKS 9 FAILS 0
+mochi-flash-largest-title.txt:CHECKS 20 FAILS 0
+mochi-flash-two-shells.txt:CHECKS 9 FAILS 0
+mojo-flash-crash-loop.txt:CHECK FAIL 51-rss-within: the daemon's resident memory 202536 kB, 72812 kB over the mark (at most 30720)
+mojo-flash-crash-loop.txt:CHECKS 17 FAILS 1
+mojo-flash-crash.txt:CHECKS 20 FAILS 0
+mojo-flash-input-lock.txt:CHECKS 10 FAILS 0
+mojo-flash-input-tap.txt:CHECKS 9 FAILS 0
+mojo-flash-largest-title.txt:CHECK FAIL 20-wait-changed: the region sel:embed did not change within the bound
+mojo-flash-largest-title.txt:CHECKS 21 FAILS 1
+mojo-flash-two-shells.txt:CHECKS 9 FAILS 0
+report: docs/rounds/review-2026-11-24/mojo-crash/finger-report.md — 1 runs, 0 failed
+25
+CHECKS 20 FAILS 0
+battery (after the guard's round): battery: 100 % 4138 mV 4 mA (out), full 6377 mAh, up 685 min 
+report: docs/rounds/review-2026-11-24/first/finger-report.md — 1 runs, 0 failed
+147
+report: docs/rounds/review-2026-11-24/first/finger-report.md — 9 runs, 2 failed
+enyo-flash-page-pan-control.txt:CHECK FAIL 39-zoom: zoom 1.8963 (want 1.0 within 0.05)
+enyo-flash-page-pan-control.txt:CHECKS 8 FAILS 1
+enyo-flash-page-pan.txt:CHECK FAIL 46-wait-zoom: no zoom mark within the bound
+enyo-flash-page-pan.txt:CHECK FAIL 47-zoom: zoom 1.8286 (want 1.0 within 0.05)
+enyo-flash-page-pan.txt:CHECK FAIL 52-flash-rate: content 73,485-756,1022: 3.0 s, flips 16 (5.3/s), changes 0 (0.0/s), reads 20, distinct 1, spacing median 192 p90 216 max 218 ms (wanted 5..100/s)
+enyo-flash-page-pan.txt:CHECKS 12 FAILS 3
+enyo-flash-page-rotate.txt:CHECKS 20 FAILS 0
+enyo-flash-page-stack.txt:CHECKS 19 FAILS 0
+enyo-flash-page-verify.txt:CHECKS 8 FAILS 0
+enyo-flash-page-zoom.txt:CHECKS 18 FAILS 0
+enyo-flash-sound-read.txt:CHECKS 4 FAILS 0
+enyo-flash-two-cards.txt:CHECKS 9 FAILS 0
+battery (after): battery: 100 % 4138 mV 4 mA (out), full 6385 mAh, up 709 min 
+usb-alert: none
+exit 0

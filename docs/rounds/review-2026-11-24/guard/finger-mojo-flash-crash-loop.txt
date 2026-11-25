@@ -1,0 +1,77 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect m
+CLOCK 1 s: line 16 expect
+CHECK ok 16-plugin: plugin-container 17598: alive (state S, cpu ticks 115 to 164)
+CLOCK 4 s: line 17 rss-mark
+  the daemon's resident memory marked: 129724 kB (process 17413)
+CLOCK 4 s: line 18 plugin-signal
+  plugin-container sent KILL
+CLOCK 4 s: line 19 expect
+CHECK ok 19-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 4 s: line 20 wait
+WAIT ok 20-line: [jihad-flash] the player stopped (1 of the 3 that hold it)
+CLOCK 4 s: line 21 probe
+  probe try1: tried 1
+CLOCK 7 s: line 22 expect
+CHECK ok 22-probe-has: the probe's answer holds [tried 1]
+CLOCK 7 s: line 23 wait
+WAIT ok 23-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 7 s: line 24 expect
+CHECK ok 24-plugin: plugin-container 17835: alive (state S, cpu ticks 108 to 200)
+CLOCK 12 s: line 25 plugin-signal
+  plugin-container sent KILL
+CLOCK 12 s: line 26 expect
+CHECK ok 26-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 12 s: line 27 wait
+WAIT ok 27-line: [jihad-flash] the player stopped (2 of the 3 that hold it)
+CLOCK 13 s: line 28 probe
+  probe try2: tried 2
+CLOCK 15 s: line 29 expect
+CHECK ok 29-probe-has: the probe's answer holds [tried 2]
+CLOCK 15 s: line 30 wait
+WAIT ok 30-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 15 s: line 31 expect
+CHECK ok 31-plugin: plugin-container 18024: alive (state R, cpu ticks 97 to 193)
+CLOCK 20 s: line 32 plugin-signal
+  plugin-container sent KILL
+CLOCK 21 s: line 33 expect
+CHECK ok 33-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 21 s: line 34 wait
+WAIT ok 34-line: [jihad-flash] the player stopped 3 times in 60 s: no player is started for 60 s
+CLOCK 21 s: line 35 probe
+  probe try3: tried 3
+CLOCK 22 s: line 36 expect
+CHECK ok 36-probe-has: the probe's answer holds [tried 3]
+CLOCK 22 s: line 37 wait
+WAIT ok 37-line: [jihad-npapi] InstantiatePluginInstance: the Flash guard holds, no player is started
+CLOCK 22 s: line 38 probe
+  probe try4: tried 4
+CLOCK 23 s: line 39 expect
+CHECK ok 39-probe-has: the probe's answer holds [tried 4]
+CLOCK 23 s: line 40 probe
+  probe try5: tried 5
+CLOCK 24 s: line 41 expect
+CHECK ok 41-probe-has: the probe's answer holds [tried 5]
+CLOCK 24 s: line 42 wait
+CHECK ok 42-quiet: no line InstantiatePluginInstance rv=0x0 for 8 s
+CLOCK 34 s: line 43 expect
+CHECK ok 43-plugins: plugin-containers: none (at most 0)
+CLOCK 34 s: line 44 expect
+CHECK ok 44-text-has: tries = [tries 5 spares shown 5] holds [tries 5 spares shown 5]
+CLOCK 34 s: line 45 shoot
+  frame kept: /media/internal/jihad-finger/held_.last.raw
+CLOCK 35 s: line 46 wait
+WAIT ok 46-line: [jihad-flash] the hold is over
+CLOCK 81 s: line 47 probe
+  probe try6: tried 6
+CLOCK 84 s: line 48 expect
+CHECK ok 48-probe-has: the probe's answer holds [tried 6]
+CLOCK 84 s: line 49 wait
+WAIT ok 49-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 84 s: line 50 expect
+CHECK ok 50-plugin: plugin-container 20114: alive (state S, cpu ticks 104 to 188)
+CLOCK 89 s: line 51 expect
+CHECK FAIL 51-rss-within: the daemon's resident memory 202536 kB, 72812 kB over the mark (at most 30720)
+  frame kept: /media/internal/jihad-finger/51-rss-within_.last.raw
+CHECKS 17 FAILS 1
+novacom: unexpected EOF from server

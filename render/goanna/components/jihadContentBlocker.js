@@ -1069,7 +1069,9 @@ JihadContentBlocker.prototype = {
         ", generichide " + c.generichide + ", selectors " + c.cosmetic + " (less " + c.cosmeticExc + "), site selectors " + c.siteCosmetic +
         " (less " + c.siteCosmeticExc + ", per document), bad selectors " + c.badSelector + ", skipped " + c.skipped +
         (c.ms !== undefined ? ", " + c.ms + " ms" : ""));
-    if (c.slices !== undefined) log("the compile: " + c.ms + " ms in " + c.slices + " slices, the longest " + c.longestSliceMs + " ms, its finish " + c.finishMs + " ms");
+    // (not for a load from the cache: its counts carry the numbers of the compile that made it, and the line read as a
+    // compile at every start of a daemon whose cache an update had written; Mojo's memory was chased down that way, 2026-11-25)
+    if (c.slices !== undefined && how !== "cache") log("the compile: " + c.ms + " ms in " + c.slices + " slices, the longest " + c.longestSliceMs + " ms, its finish " + c.finishMs + " ms");
     // the generic sheet is the cache's cosmetic.css, registered as it is
     this._applySheet();
     // T-522: the generic selectors some site excepts travel with the per-document sheet (_siteSheetFor)

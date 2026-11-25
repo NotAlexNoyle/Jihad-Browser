@@ -268,10 +268,23 @@ fl_wait() {
 }
 # the absence of a line for SECS (a check on what must not happen: a video starting by itself): 0 when PATTERN never
 # came since the mark within SECS, 1 (the line printed) when it did
+# BY THE CLOCK, and each look at what came since the look before. It counted its looks, a second's sleep after
+# each, and every look read everything since the mark again: a wait of 600 s beside a playing movie read megabytes a
+# look and took 930 s (2026-11-25: the ten minute music player's track of 630 s was over before the check after the
+# wait), and the reading itself was work beside the thing measured. The mark is as it was when the wait ends.
 fl_wait_quiet() {
-  local n m
-  n=${2:-10}
-  while [ $n -gt 0 ]; do m=$(fl_since | grep -a "$1" | tail -1); [ -n "$m" ] && { echo "$m"; return 1; }; sleep 1; n=$((n-1)); done
+  local m b0 bo0 t0 now
+  b0=$FL_B; bo0=${FL_BO:-}; t0=$(cut -d. -f1 /proc/uptime)
+  while :; do
+    fl_since > /tmp/fl-quiet.new          # in this shell: E is the size it read to
+    m=$(grep -a "$1" /tmp/fl-quiet.new | tail -1)
+    [ -n "$m" ] && { echo "$m"; FL_B=$b0; FL_BO=$bo0; rm -f /tmp/fl-quiet.new; return 1; }
+    FL_B=$E; FL_BO=$(ls -l $FL_LOG.old 2>/dev/null)
+    now=$(cut -d. -f1 /proc/uptime)
+    [ $((now - t0)) -ge ${2:-10} ] && break
+    sleep 1
+  done
+  FL_B=$b0; FL_BO=$bo0; rm -f /tmp/fl-quiet.new
   return 0
 }
 fl_inject() { umask 077; echo "$1" > $FL_INJ; }

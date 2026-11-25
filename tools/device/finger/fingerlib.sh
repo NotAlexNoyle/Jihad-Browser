@@ -236,13 +236,20 @@ fl_mark() { FL_B=$(wc -c < $FL_LOG); FL_BO=$(ls -l $FL_LOG.old 2>/dev/null); if 
 # its read, which the verify mode's lines reach). The old file's rest is counted from its END: this busybox's
 # `tail -c +N` skips some 8 KB whatever N is (found 2026-11-14 in game-round.py).
 fl_since() {
-  local O
+  local L O
+  # THE LOG'S SIZE IS READ LAST, WITH NOTHING BETWEEN IT AND THE TAIL. `tail -c N` takes the file's last N bytes as it
+  # is when tail opens it, and under a playing movie the log grows by some 18 KB a second: whatever is done between the
+  # size's reading and the tail moves the window forward and drops the bytes just after the mark, where an inject's
+  # answer stands. The rotation's look stood there at first (a listing, and the old file's 2 MB counted): every third
+  # answer was missed and the first script on the device ran ten minutes into a syntax error (2026-11-24, run7's
+  # own check). So the old file is listed first, and counted only when its listing changed.
+  O=0; L=$(ls -l $FL_LOG.old 2>/dev/null)
+  [ "$L" != "${FL_BO:-}" ] && [ -f $FL_LOG.old ] && O=$(wc -c < $FL_LOG.old)
   E=$(wc -c < $FL_LOG)
-  O=0; [ -f $FL_LOG.old ] && O=$(wc -c < $FL_LOG.old)
   # (the daemon copies the log to .old and then cuts it: while the copy is being made the listing has changed and the
   # log is still whole, so a changed listing counts only once the log is the smaller of the two)
-  if [ "$E" -lt "$FL_B" ] || { [ "$(ls -l $FL_LOG.old 2>/dev/null)" != "${FL_BO:-}" ] && [ "$E" -lt "$O" ]; }; then
-    [ "$O" -gt "$FL_B" ] && tail -c $((O - FL_B)) $FL_LOG.old
+  if [ "$E" -lt "$FL_B" ] || [ "$E" -lt "$O" ]; then
+    [ -f $FL_LOG.old ] && { O=$(wc -c < $FL_LOG.old); [ "$O" -gt "$FL_B" ] && tail -c $((O - FL_B)) $FL_LOG.old; }
     cat $FL_LOG
   elif [ "$E" -gt "$FL_B" ]; then tail -c $((E - FL_B)) $FL_LOG; fi
 }

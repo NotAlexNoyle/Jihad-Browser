@@ -119,3 +119,14 @@ Pieces 7 to 10 (Enyo's other hardware-keyboard minutes, its apps and videos; 04:
 - The 16 hardware-keyboard minutes are the morning's but for achievement-unlocked (above) and sas-zombie-assault:
   17.6 a second against 22.2 (its system-keyboard minute 12.2 against 19.2): slower in both of its minutes on a game
   begun new, reacted 12 of 12 in both.
+
+Pieces 11 and 12 (Mochi's first sixteen games; 05:56):
+
+- achievement-unlocked and gemcraft: reacted 11 of 12 on Mochi as on Enyo (gemcraft 20.2 a second): the same plays,
+  the same windows short on a game begun new, in two shells.
+- effing-meteors fails its baseline: 12.4 a second against the stored middle of 13.8 (Enyo's minute of this round
+  12.8, the morning's three 13.8 to 14.0). A tenth slower on a game begun new, in both shells: the stored middle is
+  of minutes played over a save, and is remade from this round.
+- age-of-war: its shown frames' p90 87 ms (Enyo 83, the morning 79): known, where the morning passed.
+- fancy-pants-1 passes (16.4; the morning's Mochi minute sat on the start screen).
+- The battery: 66 % at 04:44, 58 % at 05:56: 6.7 points an hour in these two pieces.

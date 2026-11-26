@@ -100,3 +100,13 @@ Pieces 3 and 4 (Enyo, to papas-burgeria and red-ball-4; 02:10):
 - paper-airplane: 7.8 a second, reacted 11 of 12: its slower kind of minute, and a window short, with no saved data
   too. So its two kinds of minute are the play's, not the save's.
 - The battery: 89 % at 00:21, 79 % at 02:09: 5.6 points an hour.
+
+Pieces 5 and 6 (Enyo's last five games, the first eight hardware-keyboard minutes; 03:10): Enyo's 37 games are 24
+pass, 7 limit, 3 known, 4 fail (the morning: 1 fail; gemcraft and paper-airplane were known and are now a window
+short too, papas-burgeria passed over a saved game).
+
+- achievement-unlocked on the hardware keyboard: reacted 11 of 12 as well (the morning's passed): the play, not the
+  keyboard.
+- sas-zombie-assault: 12.2 a second where the morning's three shells had 15.2, 19.2 and 21.4; reacted 12 of 12. A
+  game of random enemies; to be read against Mochi's and Mojo's minutes of this round.
+- The battery: 73 % at 03:09, 5.7 points an hour since 00:21.

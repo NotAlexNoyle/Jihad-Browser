@@ -96,8 +96,8 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-25 23:50 (T-579 to T-582 are done; T-583 is in progress, its whole round RUNNING ON THE BATTERY
-in pieces since 23:45 by the owner's rule: on down to 40 %, a pause there, on again at 90 %; T-584 has its host side
+**STATE AT 2026-11-26 11:30 (T-579 to T-582 are done; T-583 is in progress, its whole round RUNNING
+in pieces since 2026-11-25 23:45, on again since 11:28 after the host's restart of 09:35, the charger at 1400 mA and the pause unlikely, by the owner's rule: on down to 40 %, a pause there, on again at 90 %; T-584 has its host side
 and its first runs).** Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
 `docs/rounds/review-2026-11-24/README.md` (two review passes, their fixes on the device, the first runs of what was
 written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25/`.
@@ -172,6 +172,14 @@ written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25
        **2026-11-26 07:24: the owner replugged the cable and the device charges again** (`currentlimit` `current1400ma`,
        848 mA in at idle): a restart while plugged leaves the charger at 500 mA, a replug once the device is up gets
        1400 mA. After any restart, ask for a replug and read the current. The pause below is then unlikely.
+       **2026-11-26 09:35: the HOST restarted under piece 19** (18 pieces were done: Enyo whole, Mochi to its
+       first video). The runner, novacomd and the two servers went with it; the device stayed up and charged to
+       100 % at 1400 mA (a restart of the host is a replug to the device). Started again at 11:28 and the round
+       went on at piece 19: `cd / && pkexec /opt/nova/bin/novacomd` (in the background: it does not leave the
+       terminal; the owner types the password at the desktop's prompt), `tools/host/flash-serve.py` on 8097, the
+       test pages on 8077 (their lines under "The host" below), then `battery-round.sh` again, detached
+       (`setsid nohup bash docs/rounds/t583-2026-11-25/battery-round.sh >> docs/rounds/t583-2026-11-25/whole.log
+       2>&1 < /dev/null &`). **After any restart of the host, those three first.** Expected end: about 17:00.
        When it has ended (ALL 30 pieces done): read every title's verdict and rate against the round of the
        morning (`docs/rounds/t582-2026-11-25/whole/corpus`), the failures' frames (`whole/kept`); where a play
        broke on a game begun new, write it again from pictures; then `flash-baseline.py --from

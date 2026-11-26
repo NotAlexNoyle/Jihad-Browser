@@ -130,3 +130,13 @@ Pieces 11 and 12 (Mochi's first sixteen games; 05:56):
 - age-of-war: its shown frames' p90 87 ms (Enyo 83, the morning 79): known, where the morning passed.
 - fancy-pants-1 passes (16.4; the morning's Mochi minute sat on the start screen).
 - The battery: 66 % at 04:44, 58 % at 05:56: 6.7 points an hour in these two pieces.
+
+Pieces 13 and 14 (Mochi's games to red-ball-4; 07:07): Mochi's first 32 games are 18 pass, 5 limit, 3 known, 6 fail.
+
+- papas-burgeria: the same on Mochi (2.4 a second, 0 of 12): the name screen.
+- paper-airplane: 10.6 a second, reacted 11 of 12 (Enyo's minute 7.8): both kinds of minute in one round with no
+  save.
+- raft-wars: 13.2 a second against the stored middle (the morning's 14.2; Enyo's minute of this round 15.4): under
+  the baseline by a tenth of a point; known for its rate in the morning.
+- learn-to-fly-3: 3.2 a second, reacted 12 of 12.
+- The battery: 58 % at 05:56, 51 % at 07:07.

@@ -69,7 +69,9 @@ def game_checks(id_, r, label, mode, base):
         L.append("NOTE rate: %.1f/s, p90 %d ms on the system keyboard (shown; judged on the hardware keyboard's minute)" % (r["content"], r["p90"]))
     check(r.get("colours", 99) >= 8, "drawn", "%d colours in the movie's rectangle at the end (8 or more)" % r.get("colours", 0))
     check(bool(r["same_player"]), "player", "plugin-container the same process throughout" if r["same_player"] else "plugin-container changed or gone")
-    check(bool(r.get("card", True)), "card", "the card open at the end" if r.get("card", True) else "the card closed")
+    # a card that left the game (a movie's link taken in the same card: on Mojo a new window is a scene pushed on it) is
+    # closed by the round itself, which ends the minute there: said as that, not as a card that went by itself
+    check(bool(r.get("card", True)), "card", "the card open at the end" if r.get("card", True) else ("the card left the game for another page and the round closed it" if r.get("away") else "the card closed"))
     check(r["faults"] <= 0 and r["faults"] != -1, "faults", "%d faults in the daemon's log" % r["faults"])
     check(not r.get("orphan"), "orphan", "no player outlived its card" if not r.get("orphan") else "the player outlived its card")
     if r.get("away"): L.append("NOTE away: the card left the game for %s" % r["away"][:120])

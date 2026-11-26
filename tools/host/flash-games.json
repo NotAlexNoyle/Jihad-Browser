@@ -1138,12 +1138,22 @@
    [
     0.49,
     0.62,
+    8
+   ],
+   [
+    0.92,
+    0.96,
+    3
+   ],
+   [
+    0.92,
+    0.96,
     6
    ],
    [
     0.92,
     0.96,
-    5
+    2
    ],
    [
     0.92,
@@ -1151,42 +1161,64 @@
     5
    ],
    [
-    0.92,
-    0.96,
+    0.226,
+    0.491,
+    4
+   ],
+   [
+    0.36,
+    0.346,
+    4
+   ],
+   [
+    0.104,
+    0.593,
     5
    ],
    [
     0.92,
     0.96,
-    5
+    2
    ],
    [
     0.92,
     0.96,
-    5
-   ],
-   [
-    0.18,
-    0.38,
     6
+   ],
+   [
+    0.91,
+    0.933,
+    3
+   ],
+   [
+    0.067,
+    0.467,
+    3
+   ],
+   [
+    0.817,
+    0.47,
+    3
+   ],
+   [
+    0.72,
+    0.946,
+    3
    ]
   ],
   "input": "tap",
   "points": [
    [
-    0.5,
-    0.5
+    0.8125,
+    0.122
    ],
    [
-    0.5,
-    0.8
-   ],
-   [
-    0.8,
-    0.8
+    0.55,
+    0.62
    ]
   ],
-  "limit": "SWF 28 (Flash 21): the movie area stays empty on the device's Flash 10.3, the same in the stock browser (2026-11-13)"
+  "note": "2026-11-25: the title draws and plays here (until then recorded as a movie that stays empty, its taps blind: they met the menu's 'now on mobile' link). The start, read from pictures (docs/rounds/t583-2026-11-25): START GAME; SKIP on each of two splashes (a tap on a splash's logo opens its sponsor's page); the intro's SKIP twice (the first tap only lights it); NEW GAME; STORY; the first slot (empty: the round removes a title's saved data before its minute, or the slot would ask to overwrite); the story film's SKIP twice; the hangar's OK; the launcher's row; COIL (the ten coins it starts with); BACK. The minute: READY, and a tap in the results' panel, in turn: a flight of some twenty seconds from the coil, its results, the hangar's new day with whatever it has unlocked, READY again (five days in a minute).",
+  "limit": "played, at 3 to 4 pictures a second where it is authored at 60 (SWF 28, written for Flash 21): the device's Flash 10.3 computes it no faster. In its minute on Enyo the player's main thread held 80 % of its core and gave the core up of itself twice a second (taken from it 275 times a second: it never waits), the daemon 9 %, LunaSysMgr 8 %, the other core idle; the same rate in the three shells (2.6 to 4.4). The stock browser draws nothing of it (2026-11-25, docs/rounds/t583-2026-11-25)"
  },
  "motherload": {
   "start": [

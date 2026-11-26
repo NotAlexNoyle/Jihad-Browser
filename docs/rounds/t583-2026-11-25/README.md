@@ -1,0 +1,73 @@
+# T-583: no title failing, and the limits honest (cavekit-flash.md R12), from 2026-11-25
+
+What the whole-corpus round of 2026-11-25 (`docs/rounds/t582-2026-11-25/`) left to this task, and what was done.
+Times are the host's (US Eastern).
+
+## 1. learn-to-fly-3 was not a limit
+
+Its record since 2026-11-13: "SWF 28 (Flash 21): the movie area stays empty on the device's Flash 10.3, the same in
+the stock browser". In this browser the title draws, and plays. The play it had was written for an empty movie: taps
+at the bottom right corner, which once the menu is up are the menu's "now on mobile" link.
+
+The screens, each from a picture (`probes/`, a scratch suite of `stage-tap` and `shoot`, thirteen runs on Enyo):
+
+| step | stage point (720x540) | what it meets |
+|---|---|---|
+| START GAME | 353,335 | the developer's splash, with SKIP |
+| SKIP | 662,518 | a second splash (a sponsor's), with SKIP; a tap on either splash's logo opens its site in a new card |
+| SKIP | 662,518 | the intro film, with SKIP |
+| SKIP twice, 2 s apart | 662,518 | the first tap only lights the button; the second skips: the menu (24 pictures a second) |
+| NEW GAME | 163,265 | SELECT GAME MODE |
+| STORY | 259,187 | SELECT GAME SLOT, six, empty |
+| the first slot | 75,320 | the story's film, with SKIP |
+| SKIP twice | 662,518 | the hangar: "buy a launcher to get started and hit READY" |
+| OK | 655,504 | the hangar |
+| the launcher's row | 48,252 | its shop |
+| COIL | 588,254 | bought with the ten coins a new game has; its detail panel |
+| BACK | 519,511 | the hangar, the coil mounted |
+| READY | 585,66 | the launch: a flight of some twenty seconds, the landing, the day's results counted up |
+
+The minute after that start: READY and a tap in the results' panel, in turn. On Enyo the first such minute reacted in
+12 of 12 windows and went through five of the game's days (`probes/11-first-minute-steps-and-windows.jpg`), at 3.0
+changed pictures a second (p90 599 ms): the game is authored at 60.
+
+**The second minute met "OVERWRITE?"** where the first met an empty slot (`probes/12-second-minute-overwrite.jpg`):
+the game had saved. See 2.
+
+With the saved data removed before a game (2), the play as it now stands in `flash-games.json`, a minute in each
+shell and one more on Enyo (`l2f/`, `l2f-again/`, `l2f.log`):
+
+| shell | reacted | content rate | p90 |
+|---|---|---|---|
+| Enyo | 12 of 12 | 2.8 | 754 ms |
+| Mochi | 12 of 12 | 2.6 | 552 ms |
+| Mojo | 12 of 12 | 2.8 | 595 ms |
+| Enyo again | 12 of 12 | 4.4 | 467 ms |
+
+**Its verdict is a limit, of another kind than the one recorded: it plays, slowly, and the player is the bound.**
+In Enyo's minute (`l2f/enyo-learn-to-fly-3-threads.txt`) the player's main thread took 74 to 90 hundredths of its
+core in every window; in the third window's reading 80.9 % with 2 switches a second of its own and 275 forced: a
+thread that never waits. The daemon took 8.8 %, LunaSysMgr 8.1 %, and the second core was all but idle. A game
+written for Flash 21 at 60 a second is computed at 3 to 4 by the device's Flash 10.3; the stock browser draws none
+of it. The limit's text in `flash-games.json` says this now.
+
+## 2. A game's saved data stayed on the device and decided the next minute
+
+The player keeps a title's shared objects under `/var/palm/data/.macromedia/Flash_Player/#SharedObjects/<random>/<host>/`
+(the stock browser's sites are there too). On 2026-11-25 the corpus host's folder held the data of 22 titles (saves,
+best distances, preferences: paper-airplane, gemcraft, bloons-td-5, fancy-pants-1, red-ball-4 and others). So a
+title's minute began from whatever its earlier minutes had left: not the same game twice, and not "the device as it
+began". `game-round.py` now removes the corpus host's folder before a game (after the shell's stale players are
+stopped, before the page is opened); nothing else in that directory is touched.
+
+What this puts in doubt, to be read from the next whole round: the rates that rose between the rounds of 2026-11-23
+and 2026-11-25 in the three shells alike (bloons-td-5, gemcraft, paper-airplane), paper-airplane's two kinds of
+minute, and any play written from pictures taken with a save present.
+
+## 3. A Mojo scene is not a lost card
+
+A movie's link to a new window is a new card on Enyo and Mochi and a new scene on the same card on Mojo
+(`handleCreatePage` pushes it; the back gesture pops it when the scene has no history). The round reads Mojo's as the
+card having left the game and closes it: "the card closed" in the report was the round's own close. With
+learn-to-fly-3's play no longer tapping a link, no title of the corpus opens one on Mojo; the report's line now says
+whose close it was.

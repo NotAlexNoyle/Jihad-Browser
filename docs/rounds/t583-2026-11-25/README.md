@@ -151,3 +151,12 @@ The minute being played at the replug (super-mario-flash on Mochi, begun 07:20:4
 second, reacted 11 of 12); it is kept in `whole-15-replug.json` and was run again (`whole-15b.out`, marked rerun in
 the report). sas-zombie-assault on Mochi: 16.2 a second (Enyo's 12.2, the morning's 15.2 to 21.4): its minutes
 spread, a new game or not.
+
+Piece 16 (Mochi's first eight hardware-keyboard minutes; 08:13), the first played on the charger: **the battery rose
+under play, 52 % at 07:35 to 60 % at 08:12** (891 and 786 mA in between the pieces). The pause will not come.
+
+- super-mario-flash on Mochi, run again after the replug: 13.2 a second, reacted 12 of 12, pass (the minute under
+  the replug 11 of 12, as the morning's): its window short comes and goes, as written on 2026-11-25.
+- alien-hominid on Mochi's hardware keyboard fails its spacing by 2 ms (p90 85 ms, at most 83). To be read against
+  Mojo's: the only new failure not of a play or of the old baseline, and the first piece played while the battery
+  took 0.8 A.

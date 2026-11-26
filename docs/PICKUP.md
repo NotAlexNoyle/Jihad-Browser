@@ -169,6 +169,9 @@ written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25
        tell the owner at once: on this port the device does not charge even idle (140 mA out); getting to 90 %
        needs their charger (novacom is gone meanwhile; the script waits and goes on when the device answers at
        90 %) or their word on the limit.** 93 % at 23:45; expect the pause after some six hours.
+       **2026-11-26 07:24: the owner replugged the cable and the device charges again** (`currentlimit` `current1400ma`,
+       848 mA in at idle): a restart while plugged leaves the charger at 500 mA, a replug once the device is up gets
+       1400 mA. After any restart, ask for a replug and read the current. The pause below is then unlikely.
        When it has ended (ALL 30 pieces done): read every title's verdict and rate against the round of the
        morning (`docs/rounds/t582-2026-11-25/whole/corpus`), the failures' frames (`whole/kept`); where a play
        broke on a game begun new, write it again from pictures; then `flash-baseline.py --from

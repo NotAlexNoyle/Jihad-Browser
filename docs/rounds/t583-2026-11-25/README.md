@@ -140,3 +140,14 @@ Pieces 13 and 14 (Mochi's games to red-ball-4; 07:07): Mochi's first 32 games ar
   the baseline by a tenth of a point; known for its rate in the morning.
 - learn-to-fly-3: 3.2 a second, reacted 12 of 12.
 - The battery: 58 % at 05:56, 51 % at 07:07.
+
+Piece 15 (Mochi's last five games; 07:30) and **the charger**: at about 07:24 the owner replugged the USB cable.
+The kernel's log: "charger unplugged!", `max8903b_current_setup: ... 1400(7)`, "charger plugged in!";
+`/sys/power/charger/currentlimit` reads `current1400ma` where it read `current500ma` since the restart, and the
+gauge at the hold after the piece 848 mA **in** at 51 % (143 mA out before the piece). So: a device restarted while
+plugged stays at 500 mA; a replug once it is up gets 1400 mA. Nothing was written to the charger by this work.
+
+The minute being played at the replug (super-mario-flash on Mochi, begun 07:20:41) came out as its morning's (13.4 a
+second, reacted 11 of 12); it is kept in `whole-15-replug.json` and was run again (`whole-15b.out`, marked rerun in
+the report). sas-zombie-assault on Mochi: 16.2 a second (Enyo's 12.2, the morning's 15.2 to 21.4): its minutes
+spread, a new game or not.

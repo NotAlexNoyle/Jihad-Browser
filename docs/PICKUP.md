@@ -96,9 +96,9 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-25 23:40 (T-579 to T-582 are done; T-583 is in progress; ITS WHOLE ROUND IS NOT RUNNING: the
-device drains on the host's port since its restart, the owner asked, no answer yet; T-584 has its host side and its
-first runs).** Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
+**STATE AT 2026-11-25 23:50 (T-579 to T-582 are done; T-583 is in progress, its whole round RUNNING ON THE BATTERY
+in pieces since 23:45 by the owner's rule: on down to 40 %, a pause there, on again at 90 %; T-584 has its host side
+and its first runs).** Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
 `docs/rounds/review-2026-11-24/README.md` (two review passes, their fixes on the device, the first runs of what was
 written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25/`.
 
@@ -150,28 +150,30 @@ written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25
        `game-round.py` removes that folder before a game. In doubt until the next round is read: the rates that
        rose between the last two rounds in the three shells alike, paper-airplane's two kinds of minute, any play
        written from pictures taken with a save present.
-     - **NOT RUNNING: the whole corpus again, three shells** (`docs/rounds/t583-2026-11-25/whole.sh`: a short
-       script a shell first, `first/`, then the one command, about 15 hours; log `whole.log`, the runner's text
-       `whole.out`, the report under `whole/`). It was started at 22:05 and stopped inside its first minute, the
-       device tidied. **Why: the battery.** I restarted the device at 22:02 (37 hours up under novacom); since
-       then its charger (`/sys/power/charger`: `chargerstatus` progress, `currentlimit` current500ma; the kernel:
-       "USB host Adaptor(500mA)") gives less than the device uses: 330 to 390 mA out of the battery at idle with
-       the display at its 71 %, 150 mA out with the display at 5 % (`luna-send
+     - **RUNNING since 23:45 on the battery: the whole corpus again, three shells, in 30 pieces**
+       (`docs/rounds/t583-2026-11-25/battery-round.sh`, log `whole.log`, each piece's runner text `whole-K.out`,
+       one merged report under `whole/`; `battery-round.sh --plan` says which pieces are done; `touch
+       docs/rounds/t583-2026-11-25/whole.hold` stops it before its next piece, and it goes on where it stopped
+       when run again). **Why in pieces: the battery.** I restarted the device at 22:02 (37 hours up under
+       novacom); since then its charger (`/sys/power/charger`: `chargerstatus` progress, `currentlimit`
+       current500ma; the kernel: "USB host Adaptor(500mA)") gives less than the device uses: 330 to 390 mA out
+       of the battery at idle with the display at its 71 %, 140 mA out at 5 % (`luna-send
        palm://com.palm.display/control/setProperty '{"maximumBrightness":5}'`, LEFT AT 5: put back to 71 when
-       the power is settled). Before the restart the same port held it at 100 % for thirty hours of rounds (4 mA
-       out) and on 2026-11-24 put 700 mA into the battery while it ran: some 900 mA drawn, so the limit was not
-       500 mA then; what set it higher is not known (the logs of that boot are gone). 98 % at 22:05, 93 % at
-       23:35. **The owner was asked at 22:20** (raise the limit by writing `currentlimit`, their own fix of the
-       power, short rounds on the battery, or no device work) and answered with a question (the battery's level);
-       no decision yet. Until there is one: nothing runs on the device; never write `currentlimit` without it.
-       When the power is settled: brightness back to 71, `bash docs/rounds/t583-2026-11-25/whole.sh >
-       docs/rounds/t583-2026-11-25/whole.log 2>&1` in the background (the three jobs are running; the battery is
-       never read while a finger-run.py runs). The runner's output is buffered: progress is the files under
-       `whole/` and `whole/corpus/<shell>.json`. When it has ended: read every title's verdict and rate against
-       the round of the morning (`docs/rounds/t582-2026-11-25/whole/corpus`), the failures' frames
-       (`whole/kept`); where a play broke on a game begun new, write it again from pictures; then
-       `flash-baseline.py --from docs/rounds/t583-2026-11-25/whole/corpus` (the old rounds' minutes were played
-       over saves: not `--also`) and `flash-table.py docs/rounds/t583-2026-11-25/whole`.
+       the power is settled; `setState off` does not turn the display off while connected). Before the restart
+       the same port held it at 100 % through thirty hours of rounds and on 2026-11-24 put 700 mA into the
+       battery while it ran: the limit was not 500 mA then, and what set it higher is not known. **The owner,
+       asked, 2026-11-25 23:40: "Keep going until it drops down to 40% then pause"** and on again when it is
+       back up to 90 (my reading of a voice-typed second sentence). They did NOT choose raising `currentlimit`:
+       never write it without their word. The script reads the battery between two pieces (never under a finger
+       run), writes PAUSED at 40 % or under and reads every ten minutes until 90 %, then RESUMED. **At a pause,
+       tell the owner at once: on this port the device does not charge even idle (140 mA out); getting to 90 %
+       needs their charger (novacom is gone meanwhile; the script waits and goes on when the device answers at
+       90 %) or their word on the limit.** 93 % at 23:45; expect the pause after some six hours.
+       When it has ended (ALL 30 pieces done): read every title's verdict and rate against the round of the
+       morning (`docs/rounds/t582-2026-11-25/whole/corpus`), the failures' frames (`whole/kept`); where a play
+       broke on a game begun new, write it again from pictures; then `flash-baseline.py --from
+       docs/rounds/t583-2026-11-25/whole/corpus` (the old rounds' minutes were played over saves: not `--also`)
+       and `flash-table.py docs/rounds/t583-2026-11-25/whole`.
      - Open: **one window of twelve short on "reacted", now and then** (achievement-unlocked, super-mario-flash,
        paper-airplane; 4 of 12 minutes): to be read again in this round before the plays are changed.
        fancy-pants-1 on Mochi sat on its start screen for one minute of three. `flash-video-h264-240`'s audio

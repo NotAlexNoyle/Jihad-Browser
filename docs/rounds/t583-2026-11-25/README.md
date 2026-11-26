@@ -88,3 +88,15 @@ Read so far (Enyo, pieces 1 and 2, every game begun with no saved data), against
   seconds 15 to 20 ends, in most minutes, where the control stands.
 - gemcraft: reacted 11 of 12, its tenth window 50 of 113 where the morning had 98 of 116: the first title whose play
   may go otherwise on a game begun new. Its frames are kept (`whole/kept`).
+
+Pieces 3 and 4 (Enyo, to papas-burgeria and red-ball-4; 02:10):
+
+- **papas-burgeria: its play does not start a new game.** 2.4 pictures a second, reacted 0 of 12, where the morning
+  (a saved game on the device) had 22.6 and 12 of 12. The minute's picture (`whole/kept/enyo-flash-title-papas-burgeria-play.jpg`):
+  the name screen, "abc" typed, BACK and CONTINUE under it. The start's last tap is at 0.5, 0.95 of the movie, between
+  the two buttons; CONTINUE is at 0.58, 0.9. To do after the round: that tap, and whatever a new game shows next
+  (probe with pictures).
+- learn-to-fly-3: 3.0 a second, reacted 11 of 12 with its new play (the morning's old play: 1.4, 7 of 12): the limit.
+- paper-airplane: 7.8 a second, reacted 11 of 12: its slower kind of minute, and a window short, with no saved data
+  too. So its two kinds of minute are the play's, not the save's.
+- The battery: 89 % at 00:21, 79 % at 02:09: 5.6 points an hour.

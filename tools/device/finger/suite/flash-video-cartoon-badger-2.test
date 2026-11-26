@@ -1,0 +1,21 @@
+# A vector cartoon of the corpus that plays by itself (cavekit-flash.md R1's cartoons, R13: each title a script):
+# Badger Badger Badger, SWF 5, 25 frames a second authored, a loop with its music. The picture is read twice, ten
+# seconds apart (drawn and moving both times), the movie's audio stream and the sound at the sink between them.
+# The rate's floor is three quarters of the lowest reading of the three shells on 2026-11-25 (17.7 to 19.8 a
+# second, docs/rounds/t582-2026-11-25/cartoons).
+id: flash-video-cartoon-badger-2
+section: Flash
+item: A vector cartoon plays by itself (Badger Badger Badger, 25 frames a second authored): drawn and moving at two moments, its music heard, the plugin alive
+shells: enyo mochi mojo
+smoke: a vector cartoon (cavekit-flash.md R13)
+page: http://192.168.1.245:8097/title/badger-2
+kit: cavekit-flash.md R8
+wait rect m 40
+wait content m 30
+expect flash-rate m 6 13 40
+expect audio running 10
+expect sound heard 10
+wait quiet zzzz-nothing 10
+expect flash-rate m 6 13 40
+expect flash-drawn m yes
+expect plugin 3 alive

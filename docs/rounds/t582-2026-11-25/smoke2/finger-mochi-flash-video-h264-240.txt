@@ -1,0 +1,33 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-text vmeta = [vmeta codec=7 w=426 h=240 d=20.025]
+CLOCK 1 s: line 17 wait
+WAIT ok 17-text video = [video t=0 dropped=0 fps=0]
+CLOCK 2 s: line 18 audio-watch
+  the audio watched every second from here
+CLOCK 2 s: line 19 expect
+CHECK ok 19-flash-rate: content 40,119-440,417: 6.0 s, flips 154 (25.7/s), changes 106 (17.7/s), reads 157, distinct 106, spacing median 25 p90 75 max 263 ms (wanted 11.8..40/s)
+CLOCK 9 s: line 20 expect
+CHECK ok 20-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CLOCK 10 s: line 21 expect
+CHECK ok 21-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash 67af66e2 rows 298 uniform 0 light none blue none
+CLOCK 11 s: line 22 expect
+CHECK ok 22-audio: the movie's audio: open running audible
+CLOCK 11 s: line 23 expect
+CHECK ok 23-sound: sound at the output sink: peak 3902 rms 2750 frames 45056 hz 440 env 3895,3902,3894,3898,3897,3892, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+CLOCK 18 s: line 24 expect
+CHECK ok 24-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash ac9b9fb6 rows 298 uniform 0 light none blue none
+CLOCK 20 s: line 25 wait
+WAIT ok 25-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=6 fps=21.306818181818183 362 ms before]
+CLOCK 31 s: line 26 expect
+CHECK FAIL 26-audio-watched: the audio watched: 25 readings over 27 s, not running: stopped at +0 s
+  frame kept: /media/internal/jihad-finger/26-audio-watched_.last.raw
+CLOCK 33 s: line 27 expect
+CHECK ok 27-number: vendtime = 20.01 (wanted 17.5..20.5)
+CLOCK 34 s: line 28 expect
+CHECK ok 28-number: venddropped = 6 (wanted 0..288)
+CLOCK 35 s: line 29 expect
+CHECK ok 29-flash-drawn: drawn: region 40,119-440,417: colours 4096 hash 3bd6cd8a rows 298 uniform 0 light none blue none
+CLOCK 36 s: line 30 expect
+CHECK ok 30-plugin: plugin-container 6345: alive (state S, cpu ticks 1625 to 1636)
+CHECKS 11 FAILS 1
+novacom: unexpected EOF from server

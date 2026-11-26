@@ -1,0 +1,27 @@
+# A vector cartoon of the corpus behind its own START (cavekit-flash.md R1's cartoons, R13: each title a script):
+# The End of the World, SWF 6, 780x440 and 2301 frames at 25 a second authored, 3.8 MB compressed. It waits on its
+# title frame, still and silent, until START (stage 717,415) is tapped: the title frame is read first (drawn, no
+# sound), then the film (drawn and moving at two moments, its audio stream running, the speech heard).
+# The first moment's floor is three quarters of the lowest reading of the three shells on 2026-11-25 (23.5 to 23.7
+# a second); the second moment, fifteen seconds in, is a scene that hardly moves under its speech (4.0 to 7.5
+# changed pictures a second in the three shells, the daemon's own pulls of a movie that asks for none): its floor
+# says only that the film is still going (docs/rounds/t582-2026-11-25/cartoons).
+id: flash-video-cartoon-end-of-the-world
+section: Flash
+item: A vector cartoon starts at a tap on its own START (The End of the World, 25 frames a second authored): still and silent before it, then drawn and moving at two moments with its sound heard, the plugin alive
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/end-of-the-world
+kit: cavekit-flash.md R8
+wait rect m 40
+wait content m 40
+expect flash-drawn m yes
+expect sound silent 6
+stage-tap m 780 440 717 415
+wait quiet zzzz-nothing 3
+expect flash-rate m 6 17 40
+expect audio running 10
+expect sound heard 20
+wait quiet zzzz-nothing 10
+expect flash-rate m 6 3 40
+expect flash-drawn m yes
+expect plugin 3 alive

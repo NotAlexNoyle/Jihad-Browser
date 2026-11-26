@@ -8,7 +8,7 @@
 # rule, so that the report says which rule a title failed and not only that it did. The rules are game-report.py's
 # (cavekit-flash.md R6 and R3), with the stock browser's minute and the software path's taken from the stored baseline
 # (tools/host/flash-baseline.json) instead of being played again, and one rule more, R13's: the content rate against
-# this shell's own stored rate, a fall of more than 10 % a failed check.
+# the stored middle of the title's minutes, a fall of more than 10 % a failed check.
 #   full   (a game played by taps, drags or holds) every rule
 #   react  (a keys game on the system keyboard) the reaction and the process rules; its rate is shown, not judged: the
 #          keyboard drawn over the card costs the player's core (the owner, 2026-11-19)
@@ -50,13 +50,21 @@ def game_checks(id_, r, label, mode, base):
             check(r["content"] >= bar, "rate", "content %.1f/s; the bar %.1f (nine tenths of the lower of %g authored and %s)" % (r["content"], bar, fps, ("the %s's %.1f" % (kind, b["content"])) if b else "nothing measured"))
         p90_ok = r["p90"] <= 2 * 1000.0 / fps or bool(b and b.get("p90") and r["p90"] <= 1.1 * b["p90"])
         check(p90_ok, "spacing", "shown frames' p90 %d ms (at most %d, twice the authored period%s)" % (r["p90"], round(2 * 1000.0 / fps), (", or within a tenth of the %s's %d" % (kind, b["p90"])) if b and b.get("p90") else ""))
-        mine = base.get(label)
-        if mine and mine.get("content"):
-            check(r["content"] >= 0.9 * mine["content"], "baseline", "content %.1f/s against this shell's stored %.1f (a fall of more than a tenth fails)" % (r["content"], mine["content"]))
+        # What a run is held to is the middle of the title's stored minutes (the three shells', which do not differ by
+        # shell, and any rerun's), not this shell's one minute: one title's good minutes differ by more than a tenth
+        # for one title in five (flash-baseline.py; the review of 2026-11-24b, G-009). Where the stored minutes
+        # themselves lie more than a tenth under their middle, the lowest of them is the bar: a title's own spread is
+        # not a fall.
+        mid = base.get("mid-hw" if label.endswith("-hw") else "mid") or base.get(label)
+        if mid and mid.get("content"):
+            wide = mid.get("low", mid["content"]) < 0.9 * mid["content"]; bar = 0.9 * (mid["low"] if wide else mid["content"])
+            check(r["content"] >= bar, "baseline", "content %.1f/s against the stored %s %.1f%s (a fall of more than a tenth fails)" % (r["content"], "lowest of %d minutes," % mid["n"] if wide else ("middle of %d minutes," % mid["n"] if mid.get("n") else "minute's"), mid["low"] if wide else mid["content"], (", their middle %.1f" % mid["content"]) if wide else ""))
             # the spacing has a stored number too, and `known:` covers the spacing's own rule for a game that fails it
             # already: its p90 doubled is new, whatever the game (the review of 2026-11-24b, G-013)
-            if mine.get("p90"): check(r["p90"] <= 2 * mine["p90"] + 20, "baseline-p90", "shown frames' p90 %d ms against this shell's stored %d (more than twice it fails)" % (r["p90"], mine["p90"]))
-        else: L.append("NOTE baseline: no stored rate for %s" % label)
+            if mid.get("p90"):
+                top = max(2 * mid["p90"] + 20, mid.get("p90_high", 0))
+                check(r["p90"] <= top, "baseline-p90", "shown frames' p90 %d ms against the stored middle %d (over %d fails: twice it, or the highest stored)" % (r["p90"], mid["p90"], top))
+        else: L.append("NOTE baseline: no stored rate for %s" % ("the hardware keyboard's minutes" if label.endswith("-hw") else "the title"))
     else:
         L.append("NOTE rate: %.1f/s, p90 %d ms on the system keyboard (shown; judged on the hardware keyboard's minute)" % (r["content"], r["p90"]))
     check(r.get("colours", 99) >= 8, "drawn", "%d colours in the movie's rectangle at the end (8 or more)" % r.get("colours", 0))
@@ -93,8 +101,8 @@ def self_test():
             want, why = GR.verdict(id_, r, st, sf, rh if GR.uses_keys(id_) else None)
             if r is None: continue
             if GR.uses_keys(id_):
-                # the two scripts together are the report's one verdict; the stored baseline is this very minute, so its
-                # own rule cannot fail here
+                # the two scripts together are the report's one verdict; a stored good minute cannot fail the stored
+                # middle's rule (the lowest of them is the bar where they spread)
                 lines = game_checks(id_, r, sh, "react", base) + (game_checks(id_, rh, sh + "-hw", "rate", base) if rh else ["CHECK FAIL minute: the hardware-keyboard minute not run"])
                 if not GR.usable(sf): lines.append("CHECK FAIL rate: the software path's minute is not usable as a bar")
             else:

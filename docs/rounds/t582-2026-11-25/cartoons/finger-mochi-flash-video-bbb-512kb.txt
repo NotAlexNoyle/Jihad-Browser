@@ -1,0 +1,19 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect m
+CLOCK 1 s: line 14 wait
+WAIT ok 14-content m
+CLOCK 6 s: line 15 expect
+CHECK ok 15-flash-rate: content 0,79-426,317: 6.0 s, flips 179 (29.8/s), changes 127 (21.2/s), reads 180, distinct 128, spacing median 29 p90 54 max 99 ms (wanted 6..40/s)
+CLOCK 15 s: line 16 expect
+CHECK ok 16-audio: the movie's audio: open running audible
+CLOCK 15 s: line 17 expect
+CHECK ok 17-sound: sound at the output sink: peak 5092 rms 1296 frames 45056 hz 191 env 5092,3991,3813,3651,4366,2747, the speaker amp on, the media volume 23
+CLOCK 17 s: line 18 wait
+CHECK ok 18-quiet: no line zzzz-nothing for 14 s
+CLOCK 33 s: line 19 expect
+CHECK ok 19-flash-rate: content 0,79-426,317: 6.0 s, flips 188 (31.3/s), changes 141 (23.5/s), reads 189, distinct 142, spacing median 28 p90 52 max 109 ms (wanted 6..40/s)
+CLOCK 40 s: line 20 expect
+CHECK ok 20-flash-drawn: drawn: region 0,79-426,317: colours 4096 hash 0ab934cd rows 238 uniform 0 light none blue none
+CLOCK 42 s: line 21 expect
+CHECK ok 21-plugin: plugin-container 14258: alive (state S, cpu ticks 3516 to 3681)
+CHECKS 7 FAILS 0

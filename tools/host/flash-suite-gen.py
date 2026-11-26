@@ -8,7 +8,7 @@
 # the rules are flash/corpus.py's. Written from the manifests, so a game added there gets its script here:
 #   flash-suite-gen.py [--check]     writes the scripts (or says which differ and exits 1)
 # `known:` is given to a game the stored baseline already fails on its rate or its spacing in some shell: that is
-# T-576's open tenth (the owner, 2026-11-23: "move on, keep it open"), and a fall against the shell's own stored rate
+# T-576's open tenth (the owner, 2026-11-23: "move on, keep it open"), and a fall against the stored middle of the title's minutes
 # still fails such a game (the baseline rule is not among the known words). One game a smoke title: the first, by
 # name, that is played without keys and passes in the three shells.
 # Run with python3 -I.
@@ -52,7 +52,7 @@ def scripts():
                   "item: %s (%s, %g fps authored), a minute played by %s%s: %s" % (id_, t.get("kind", "game"), fps, "the hardware keyboard" if hw else how,
                         "" if not keys or hw else " on the system keyboard",
                         "it reacts in every window, its player, its card and the daemon live" if mode == "react" else
-                        "it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under this shell's stored rate, drawn at the end, its player, its card and the daemon alive"),
+                        "it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive"),
                   "shells: enyo mochi mojo", "corpus: game " + id_ + (" hw" if hw else "")]
             if hw: L.append("fixture: kernel-kbd")
             if mode != "react" and fails_known(id_, base, mode, [s + ("-hw" if hw else "") for s in ("enyo", "mochi", "mojo")]):

@@ -1,0 +1,191 @@
+{
+ "date": "2026-11-25T18:53:28",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-title-achievement-unlocked",
+   "kit": "cavekit-flash.md R6",
+   "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by keys on the system keyboard: it reacts in every window, its player, its card and the daemon live",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "NOTE rate: 12.4/s, p90 136 ms on the system keyboard (shown; judged on the hardware keyboard's minute)",
+    "CHECK ok drawn: 778 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 256,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-fancy-pants-1",
+   "kit": "cavekit-flash.md R6",
+   "item": "fancy-pants-1 (arrows, 60 fps authored), a minute played by keys on the system keyboard: it reacts in every window, its player, its card and the daemon live",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "NOTE rate: 17.2/s, p90 99 ms on the system keyboard (shown; judged on the hardware keyboard's minute)",
+    "CHECK ok drawn: 1046 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 259,
+   "note": "",
+   "restore": "the job's daemon throughout",
+   "rerun": "2026-11-25T18:40:56"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-paper-airplane",
+   "kit": "cavekit-flash.md R6",
+   "item": "paper-airplane (hold, 31 fps authored), a minute played by drags and its own sequence: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under this shell's stored rate, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.3 off its reference (under 8)",
+    "CHECK FAIL reacted: pictures the control never showed in 11 of 12 windows under input",
+    "CHECK ok rate: content 11.2/s; the bar 5.9 (nine tenths of the lower of 31 authored and the stock's 6.6)",
+    "CHECK ok spacing: shown frames' p90 114 ms (at most 65, twice the authored period, or within a tenth of the stock's 116)",
+    "CHECK ok baseline: content 11.2/s against this shell's stored 7.0 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 114 ms against this shell's stored 172 (more than twice it fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mochi-flash-title-paper-airplane-first.jpg",
+    "kept/mochi-flash-title-paper-airplane-play.jpg"
+   ],
+   "seconds": 236,
+   "note": "",
+   "restore": "the job's daemon throughout",
+   "rerun": "2026-11-25T18:40:56"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-super-mario-flash",
+   "kit": "cavekit-flash.md R6",
+   "item": "super-mario-flash (arrows, 26 fps authored), a minute played by keys on the system keyboard: it reacts in every window, its player, its card and the daemon live",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 3.1 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "NOTE rate: 13.2/s, p90 126 ms on the system keyboard (shown; judged on the hardware keyboard's minute)",
+    "CHECK ok drawn: 1489 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 240,
+   "note": "",
+   "restore": "the job's daemon throughout",
+   "rerun": "2026-11-25T18:40:56"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-achievement-unlocked",
+   "kit": "cavekit-flash.md R6",
+   "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by keys on the system keyboard: it reacts in every window, its player, its card and the daemon live",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "NOTE rate: 14.2/s, p90 118 ms on the system keyboard (shown; judged on the hardware keyboard's minute)",
+    "CHECK ok drawn: 864 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 272,
+   "note": "",
+   "restore": "the job's daemon throughout",
+   "rerun": "2026-11-25T18:53:28"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-learn-to-fly-3",
+   "kit": "cavekit-flash.md R6",
+   "item": "learn-to-fly-3 (arrows, 60 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under this shell's stored rate, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 3.4 off its reference (under 8)",
+    "CHECK FAIL reacted: pictures the control never showed in 0 of 1 windows under input",
+    "CHECK FAIL rate: content 0.0/s; the bar 54.0 (nine tenths of the lower of 60 authored and nothing measured)",
+    "CHECK FAIL spacing: shown frames' p90 974 ms (at most 33, twice the authored period)",
+    "NOTE baseline: no stored rate for mojo",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK FAIL card: the card closed",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card",
+    "NOTE away: the card left the game for http://bit.ly/L2FMobile"
+   ],
+   "kept": [
+    "kept/mojo-flash-title-learn-to-fly-3-first.jpg",
+    "kept/mojo-flash-title-learn-to-fly-3-play.jpg"
+   ],
+   "seconds": 177,
+   "note": "",
+   "restore": "the job's daemon throughout",
+   "rerun": "2026-11-25T18:53:28"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-paper-airplane",
+   "kit": "cavekit-flash.md R6",
+   "item": "paper-airplane (hold, 31 fps authored), a minute played by drags and its own sequence: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under this shell's stored rate, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 6.2/s; the bar 5.9 (nine tenths of the lower of 31 authored and the stock's 6.6)",
+    "CHECK FAIL spacing: shown frames' p90 176 ms (at most 65, twice the authored period, or within a tenth of the stock's 116)",
+    "CHECK FAIL baseline: content 6.2/s against this shell's stored 10.2 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 176 ms against this shell's stored 145 (more than twice it fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mojo-flash-title-paper-airplane-first.jpg",
+    "kept/mojo-flash-title-paper-airplane-play.jpg"
+   ],
+   "seconds": 230,
+   "note": "",
+   "restore": "the job's daemon throughout",
+   "rerun": "2026-11-25T18:53:28"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (114082/376846497) jihad (start) running, process 7588\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (114086/931075680) jihad-mochi (start) running, process 8060\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (114091/555682199) jihad-mojo (start) running, process 6005\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used",
+ "seconds": 1719,
+ "first_date": "2026-11-25T18:36:22"
+}

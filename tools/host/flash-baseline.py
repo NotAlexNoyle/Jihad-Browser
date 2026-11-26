@@ -24,16 +24,16 @@
 # Against a single stored minute the 10 % rule failed 11 of that round's pairs of minutes; against the middle, one
 # title's (a game of random enemies). So "mid" (a game played by touch or on the system keyboard) and "mid-hw" (on the
 # hardware keyboard) hold the median content rate and p90 of the good minutes, with the lowest rate and the highest p90
-# among them; a minute is not good when it took the input in under half its windows while another did, or lost its
-# card or its player. Where a title's own good minutes spread more than a tenth below their middle, corpus.py holds a
-# run to the lowest of them instead: the title's own spread is not a fall.
+# among them; a minute is not good when it took the input in under half its windows while another did, lost its card or
+# its player, had a fault, or lies far from the others (middle()). Where a title's own good minutes spread more than a
+# tenth below their middle, corpus.py holds a run to the lowest of them instead: the title's own spread is not a fall.
 # Run with python3 -I.
 import argparse, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PATH = os.path.join(ROOT, "tools", "host", "flash-baseline.json")
 LABELS = ("stock", "soft", "enyo", "mochi", "mojo", "enyo-hw", "mochi-hw", "mojo-hw")
-KEYS = ("ref", "windows", "reacted", "content", "p90", "colours", "same_player", "faults", "card")
+KEYS = ("ref", "windows", "reacted", "content", "p90", "colours", "same_player", "faults", "card", "orphan", "away")
 
 
 def load():
@@ -41,18 +41,35 @@ def load():
 
 
 def good(r, rs):
-    """A minute that can stand for the title's rate: the card and the player kept, and the input taken in half the
-    windows or more unless no minute of the title did (a limit title is its own bar)."""
-    if not r.get("card", True) or not r.get("same_player", True) or not r.get("content") and any(x.get("content") for x in rs): return False
+    """A minute that can stand for the title's rate: the card and the player kept, no fault and no player left
+    behind, and the input taken in half the windows or more unless no sound minute of the title did (a limit title is
+    its own bar)."""
+    sound = lambda x: x.get("card", True) and x.get("same_player", True) and not x.get("faults") and not x.get("orphan")
+    if not sound(r) or (not r.get("content") and any(x.get("content") for x in rs if sound(x))): return False
     took = lambda x: x.get("windows", 0) > 0 and 2 * x.get("reacted", 0) >= x["windows"]
-    return took(r) or not any(took(x) for x in rs)
+    return took(r) or not any(took(x) for x in rs if sound(x))
 
 
 def middle(rs):
-    rs = [r for r in rs if good(r, rs)]
+    """The median rate and p90 of the title's good minutes. A minute far from the others is not one of them (the
+    review of 2026-11-25, finding 1): a rate under three quarters of the others' middle, or a p90 over twice theirs
+    and 20 ms, is another kind of minute (a game that ended up elsewhere), and as the lowest of the pool it would have
+    been the bar: paper-airplane's 5.0 beside 9.6 made a halved rate a pass. So the lowest stored rate is never under
+    three quarters of the middle, and the bar never under two thirds of it."""
+    med = lambda v: v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2.0
+    rs = [r for r in rs if good(r, rs)]; out = 0
+    while len(rs) > 1:
+        c = med(sorted(r.get("content", 0) for r in rs)); p = med(sorted(r.get("p90", 0) for r in rs))
+        far = [r for r in rs if r.get("content", 0) < 0.75 * c or r.get("p90", 0) > 2 * p + 20]
+        if not far: break
+        # the farthest one goes, and the middle is taken again: two minutes that disagree leave the faster one
+        worst = min(far, key=lambda r: (r.get("content", 0) / c if c else 1.0) - (r.get("p90", 0) / (2.0 * p + 20) if p else 0))
+        rs = [r for r in rs if r is not worst]; out += 1
     if not rs: return None
-    c = sorted(r.get("content", 0) for r in rs); p = sorted(r.get("p90", 0) for r in rs); med = lambda v: v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2.0
-    return {"content": round(med(c), 2), "p90": int(round(med(p))), "low": c[0], "p90_high": p[-1], "n": len(rs)}
+    c = sorted(r.get("content", 0) for r in rs); p = sorted(r.get("p90", 0) for r in rs)
+    m = {"content": round(med(c), 2), "p90": int(round(med(p))), "low": c[0], "p90_high": p[-1], "n": len(rs)}
+    if out: m["left_out"] = out
+    return m
 
 
 def main():
@@ -90,7 +107,7 @@ def main():
         if o.show not in ("*", id_): continue
         g = b["games"][id_]
         print(id_ + ": " + "; ".join("%s %.1f/s p90 %d %d/%d" % (l, r.get("content", 0), r.get("p90", 0), r.get("reacted", 0), r.get("windows", 0)) for l, r in sorted(g.items()) if not l.startswith("mid"))
-              + "".join(" | %s %.1f/s (lowest %.1f) p90 %d (highest %d) of %d" % (l, g[l]["content"], g[l]["low"], g[l]["p90"], g[l]["p90_high"], g[l]["n"]) for l in ("mid", "mid-hw") if l in g))
+              + "".join(" | %s %.1f/s (lowest %.1f) p90 %d (highest %d) of %d%s" % (l, g[l]["content"], g[l]["low"], g[l]["p90"], g[l]["p90_high"], g[l]["n"], (", %d left out" % g[l]["left_out"]) if g[l].get("left_out") else "") for l in ("mid", "mid-hw") if l in g))
     return 0
 
 

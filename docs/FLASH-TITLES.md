@@ -16,13 +16,16 @@ the emulated hardware keyboard (`hw`: its rate is the one judged). The rules are
 | mochi | 72 | 9 | 4 | 2 |
 | mojo | 73 | 8 | 4 | 2 |
 
+A verdict is the round's own, as its report holds it, and a limit's evidence the text the round recorded with it.
+A script run in more than one of the rounds is counted and shown by its last run; 4 of them changed verdict between runs, named in their rows.
+
 ## Games (37)
 
 The window rates are the lowest and the highest five-second window of the title's judged minutes in the three shells.
 
 | title | kind | authored /s | Enyo | Mochi | Mojo | window rates /s | evidence |
 |---|---|---|---|---|---|---|---|
-| achievement-unlocked | arrows | 30 | **fail** 13.8 kbd, 17.4 (p90 88) hw | **pass** 14.0 kbd, 15.8 (p90 93) hw | **pass** 14.2 kbd, 16.6 (p90 86) hw | 12.6 to 19.8 | enyo: reacted (pictures the control never showed in 11 of 12 windows under input) |
+| achievement-unlocked | arrows | 30 | **fail** 13.8 kbd, 17.4 (p90 88) hw | **pass** 14.0 kbd, 15.8 (p90 93) hw | **pass** 14.2 kbd, 16.6 (p90 86) hw | 12.6 to 19.8 | enyo: reacted (pictures the control never showed in 11 of 12 windows under input)<br>enyo: fail, pass, fail over 3 runs (the last is shown)<br>mojo: fail, pass, pass over 3 runs (the last is shown) |
 | age-of-war | heavy | 40 | **pass** 17.2 (p90 79) | **pass** 16.0 (p90 85) | **known** 15.0 (p90 77) | 12.8 to 27.8 | mojo: known T-576: rate (content 15.0/s; the bar 15.7 (nine tenths of the lower of 40 authored) |
 | alien-hominid | keys | 24 | **pass** 19.8 kbd, 19.4 (p90 84) hw | **pass** 19.8 kbd, 19.8 (p90 83) hw | **pass** 20.0 kbd, 20.4 (p90 79) hw | 4.8 to 22.4 |  |
 | bejeweled-2 | click | 32 | **limit** 0.0 (p90 190) | **limit** 0.0 (p90 190) | **limit** 0.0 (p90 187) | 0.0 to 1.2 | limit: its menu buttons take no tap on webOS Flash: CLASSIC tapped once and twice, the menu stays, the same in the stock browser (2026-11-13, docs/rounds/t576-games-2026-11-13) |
@@ -31,9 +34,9 @@ The window rates are the lowest and the highest five-second window of the title'
 | bubble-tanks-2 | heavy | 55 | **pass** 29.0 kbd, 34.4 (p90 44) hw | **pass** 27.8 kbd, 35.2 (p90 44) hw | **pass** 31.2 kbd, 33.2 (p90 44) hw | 25.6 to 37.8 |  |
 | crimson-room | click | 24 | **pass** 6.4 (p90 65) | **pass** 6.4 (p90 69) | **pass** 6.4 (p90 57) | 0.8 to 6.8 |  |
 | desktop-tower-defense | click | 32 | **known** 23.6 (p90 67) | **known** 22.4 (p90 73) | **pass** 24.0 (p90 58) | 3.8 to 28.0 | enyo: known T-576: spacing (shown frames' p90 67 ms (at most 62, twice the authored period, or wit)<br>mochi: known T-576: spacing (shown frames' p90 73 ms (at most 62, twice the authored period, or wit) |
-| duck-life-4 | click | 49 | **limit** 0.0 (p90 1007) | **limit** 0.0 (p90 1000) | **limit** 0.0 (p90 953) | 0.0 to 0.4 | limit: after its 'How fast is your computer?' screen the device's Flash 10.3 player computes for longer than a browser lets a plugin hold it: the stock browser's BrowserServer ran at ~90 % of a core for over 40 s after SLOW and was then restarted, the page loading afresh (2026-11-14, docs/rounds/t576-games-2026-11-14b/stock-duck-life-4-after-slow.jpg); here the plugin hang timeout (45 s) ends the player and the card lives |
+| duck-life-4 | click | 49 | **limit** 0.0 (p90 1007) | **limit** 0.0 (p90 1000) | **limit** 0.0 (p90 953) | 0.0 to 0.4 | limit: after its 'How fast is your computer?' screen the device's Flash 10.3 player computes for longer than a browser lets a plugin hold it: the stock browser's BrowserServer ran at ~90 % of a core for over |
 | effing-meteors | hold | 30 | **pass** 13.8 (p90 96) | **pass** 14.0 (p90 97) | **pass** 12.6 (p90 92) | 9.6 to 15.4 |  |
-| fancy-pants-1 | arrows | 60 | **pass** 16.0 kbd, 20.8 (p90 62) hw | **pass** 17.4 kbd, 21.2 (p90 63) hw | **pass** 16.6 kbd, 21.2 (p90 62) hw | 20.0 to 22.0 |  |
+| fancy-pants-1 | arrows | 60 | **pass** 16.0 kbd, 20.8 (p90 62) hw | **pass** 17.4 kbd, 21.2 (p90 63) hw | **pass** 16.6 kbd, 21.2 (p90 62) hw | 20.0 to 22.0 | mochi: fail, pass, pass over 3 runs (the last is shown) |
 | fantastic-contraption | aim | 30 | **pass** 21.0 (p90 63) | **pass** 20.0 (p90 70) | **pass** 21.6 (p90 59) | 14.0 to 23.0 |  |
 | fireboy-watergirl | keys | 30 | **pass** 14.8 kbd, 20.2 (p90 66) hw | **pass** 15.8 kbd, 20.4 (p90 63) hw | **pass** 16.0 kbd, 19.6 (p90 67) hw | 17.2 to 21.4 |  |
 | flight-of-the-hamsters | hold | 19 | **pass** 16.6 (p90 82) | **pass** 17.2 (p90 80) | **pass** 16.8 (p90 80) | 6.2 to 18.0 |  |
@@ -43,7 +46,7 @@ The window rates are the lowest and the highest five-second window of the title'
 | hobo-2 | heavy | 25 | **pass** 8.4 kbd, 10.2 (p90 135) hw | **pass** 8.4 kbd, 10.0 (p90 134) hw | **pass** 8.8 kbd, 10.0 (p90 138) hw | 2.4 to 22.2 |  |
 | impossible-quiz | click | 24 | **pass** 3.2 (p90 187) | **pass** 3.4 (p90 185) | **pass** 3.6 (p90 184) | 2.8 to 6.8 |  |
 | indestructo-copter | hold | 25 | **pass** 15.2 (p90 96) | **pass** 15.4 (p90 93) | **pass** 14.0 (p90 90) | 8.8 to 19.8 |  |
-| learn-to-fly-3 | arrows | 60 | **limit** 1.4 (p90 601) | **limit** 0.8 (p90 2011) | **fail** 0.0 (p90 1061) | 0.0 to 8.6 | limit: played, at 3 to 4 pictures a second where it is authored at 60 (SWF 28, written for Flash 21): the device's Flash 10.3 computes it no faster. In its minute on Enyo the player's main thread held 80 % of its core and gave the core up of itself twice a second (taken from it 275 times a second: it never waits), the daemon 9 %, LunaSysMgr 8 %, the other core idle; the same rate in the three shells (2.6 to 4.4). The stock browser draws nothing of it (2026-11-25, docs/rounds/t583-2026-11-25)<br>mojo: reacted (pictures the control never showed in 0 of 1 windows under input); rate (content 0.0/s; the bar 54.0 (nine tenths of the lower of 60 authored a); spacing (shown frames' p90 1061 ms (at most 33, twice the authored period)) and 1 more |
+| learn-to-fly-3 | arrows | 60 | **limit** 1.4 (p90 601) | **limit** 0.8 (p90 2011) | **fail** 0.0 (p90 1061) | 0.0 to 8.6 | limit: SWF 28 (Flash 21): the movie area stays empty on the device's Flash 10.3, the same in the stock browser (2026-11-13)<br>mojo: reacted (pictures the control never showed in 0 of 1 windows under input); rate (content 0.0/s; the bar 54.0 (nine tenths of the lower of 60 authored a); spacing (shown frames' p90 1061 ms (at most 33, twice the authored period)) and 1 more |
 | motherload | arrows | 42 | **pass** 16.0 kbd, 25.4 (p90 58) hw | **pass** 15.4 kbd, 25.0 (p90 61) hw | **pass** 16.2 kbd, 25.6 (p90 56) hw | 10.2 to 31.8 |  |
 | papas-burgeria | click | 30 | **pass** 22.6 (p90 66) | **pass** 23.6 (p90 64) | **pass** 23.8 (p90 62) | 16.4 to 25.4 |  |
 | paper-airplane | hold | 31 | **known** 9.4 (p90 157) | **fail** 5.0 (p90 177) | **fail** 9.6 (p90 146) | 3.4 to 14.8 | enyo: known T-576: spacing (shown frames' p90 157 ms (at most 65, twice the authored period, or wi)<br>mochi: reacted (pictures the control never showed in 11 of 12 windows under input); rate (content 5.0/s; the bar 5.9 (nine tenths of the lower of 31 authored an); spacing (shown frames' p90 177 ms (at most 65, twice the authored period, or wi) and 1 more<br>mojo: reacted (pictures the control never showed in 11 of 12 windows under input); spacing (shown frames' p90 146 ms (at most 65, twice the authored period, or wi) |
@@ -55,9 +58,9 @@ The window rates are the lowest and the highest five-second window of the title'
 | red-ball-4-v3 | heavy | 30 | **pass** 12.0 kbd, 17.4 (p90 80) hw | **pass** 12.0 kbd, 16.6 (p90 80) hw | **pass** 12.4 kbd, 16.4 (p90 80) hw | 13.0 to 19.2 |  |
 | robot-unicorn-attack | keys | 34 | **pass** 11.0 kbd, 13.6 (p90 105) hw | **pass** 11.4 kbd, 14.4 (p90 94) hw | **pass** 11.4 kbd, 13.2 (p90 106) hw | 11.8 to 20.6 |  |
 | run-3 | heavy | 60 | **limit** 0.0 kbd, 0.0 (p90 197) hw | **limit** 0.0 kbd, 0.0 (p90 200) hw | **limit** 0.0 kbd, 0.0 (p90 197) hw | 0.0 to 0.0 | limit: never draws (black): SWF 17 (Flash 11.4) on the device's Flash 10.3, the same in the stock browser (2026-11-13) |
-| samorost-intro | click | 25 | **limit** 18.2 (p90 83) | **limit** 18.6 (p90 79) | **limit** 19.2 (p90 77) | 0.0 to 22.8 | limit: the archive's item is the intro alone, 47 s (1177 frames at 25 fps); at its end it asks for its first scene, lyzar1.swf, which the item does not hold (flash-serve.py logs the miss), and the movie stays black |
+| samorost-intro | click | 25 | **limit** 18.2 (p90 83) | **limit** 18.6 (p90 79) | **limit** 19.2 (p90 77) | 0.0 to 22.8 | limit: the archive's item is the intro alone, 47 s (1177 frames at 25 fps); at its end it asks for its first scene, lyzar1.swf, which the item does not hold (flash-serve.py logs the miss), and the movie stay |
 | sas-zombie-assault | keys | 40 | **pass** 19.2 kbd, 22.2 (p90 62) hw | **pass** 15.2 kbd, 19.4 (p90 62) hw | **pass** 21.4 kbd, 23.6 (p90 64) hw | 4.2 to 26.4 |  |
-| super-mario-flash | arrows | 26 | **pass** 13.4 kbd, 15.4 (p90 119) hw | **fail** 12.8 kbd, 15.2 (p90 119) hw | **pass** 13.0 kbd, 15.4 (p90 120) hw | 13.0 to 16.2 | mochi: reacted (pictures the control never showed in 11 of 12 windows under input) |
+| super-mario-flash | arrows | 26 | **pass** 13.4 kbd, 15.4 (p90 119) hw | **fail** 12.8 kbd, 15.2 (p90 119) hw | **pass** 13.0 kbd, 15.4 (p90 120) hw | 13.0 to 16.2 | mochi: reacted (pictures the control never showed in 11 of 12 windows under input)<br>mochi: fail, pass, fail over 3 runs (the last is shown) |
 | wonderputt | aim | 30 | **pass** 19.0 (p90 73) | **pass** 19.2 (p90 76) | **pass** 18.6 (p90 75) | 16.0 to 19.8 |  |
 
 ## The controls: titles newer than the player (5)
@@ -68,7 +71,7 @@ own check of the movie's rectangle at its end; the verdict and the rate are in t
 | title | SWF | Enyo | Mochi | Mojo | frames |
 |---|---|---|---|---|---|
 | effing-meteors | 14 | drawn (2091 colours), the player and the daemon through it | drawn (3616 colours), the player and the daemon through it | drawn (2384 colours), the player and the daemon through it | none kept |
-| learn-to-fly-3 | 28 | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | `docs/rounds/t582-2026-11-25/whole/kept/enyo-flash-title-learn-to-fly-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/whole/kept/mochi-flash-title-learn-to-fly-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/rerun2/kept/mojo-flash-title-learn-to-fly-3-play.jpg` |
+| learn-to-fly-3 | 28 | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | not read (the card had left the game for http://bit.ly/L2FMobile), the player and the daemon through it | `docs/rounds/t582-2026-11-25/whole/kept/enyo-flash-title-learn-to-fly-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/whole/kept/mochi-flash-title-learn-to-fly-3-play.jpg` |
 | papas-burgeria | 14 | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | none kept |
 | red-ball-4-v3 | 15 | drawn (3133 colours), the player and the daemon through it | drawn (3454 colours), the player and the daemon through it | drawn (3943 colours), the player and the daemon through it | none kept |
 | run-3 | 17 | NOT drawn (1 colours), the player and the daemon through it | NOT drawn (2 colours), the player and the daemon through it | NOT drawn (2 colours), the player and the daemon through it | `docs/rounds/t582-2026-11-25/whole/kept/enyo-flash-title-run-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/whole/kept/mochi-flash-title-run-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/whole/kept/mojo-flash-title-run-3-play.jpg` |

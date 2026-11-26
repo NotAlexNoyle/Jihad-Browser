@@ -24,15 +24,26 @@ SHELLS = ("enyo", "mochi", "mojo"); WORST = ("fail", "known", "limit", "pass")
 
 
 def read_rounds(dirs):
-    """{(shell, script id): test} and {label: {game: minute}}, a later round replacing an earlier one's same run."""
-    tests, minutes, dates = {}, {}, []
+    """{(shell, script id): its LAST run}, {(shell, script id): [(round, verdict) of every run]}, {round: {label: {game:
+    minute}}} and the rounds' dates. A later round's run of a script replaces an earlier one's in the cell, never in
+    the history: a script whose runs disagree says so in its row (the review of 2026-11-25, finding 4). A run's
+    minute is its own round's, so that a cell never shows one round's verdict beside another's rate."""
+    tests, hist, mins, dates = {}, {}, {}, []
     for d in dirs:
-        r = json.load(open(os.path.join(d, "finger-report.json"))); dates.append((os.path.relpath(d, ROOT), r.get("first_date") or r["date"]))
-        for t in r["tests"]: tests[(t["shell"], t["id"])] = t
-        c = os.path.join(d, "corpus")
-        for f in sorted(os.listdir(c)) if os.path.isdir(c) else []:
-            if f.endswith(".json"): minutes.setdefault(f[:-5], {}).update(json.load(open(os.path.join(c, f))))
-    return tests, minutes, dates
+        r = json.load(open(os.path.join(d, "finger-report.json"))); name = os.path.relpath(d, ROOT); dates.append((name, r.get("first_date") or r["date"]))
+        c = os.path.join(d, "corpus"); mins[name] = {f[:-5]: json.load(open(os.path.join(c, f))) for f in sorted(os.listdir(c)) if f.endswith(".json")} if os.path.isdir(c) else {}
+        for t in r["tests"]:
+            t = dict(t, _round=name); tests[(t["shell"], t["id"])] = t; hist.setdefault((t["shell"], t["id"]), []).append((name, t["verdict"]))
+    return tests, hist, mins, dates
+
+
+def minute_of(mins, t, label, id_):
+    return mins.get(t["_round"], {}).get(label, {}).get(id_) if t else None
+
+
+def runs_note(hist, sh, sid):
+    h = hist.get((sh, sid), [])
+    return "%s: %s over %d runs (the last is shown)" % (sh, ", ".join(v for _, v in h), len(h)) if len({v for _, v in h}) > 1 else ""
 
 
 def fails(t, n=3):
@@ -52,22 +63,29 @@ def known_of(script):
     return ", ".join(sorted(set(ids), key=ids.index))
 
 
-def game_rows(tests, minutes):
+def game_rows(tests, hist, mins):
     rows = []
     for id_ in sorted(k for k in GR.G if k != "_"):
-        t = GR.M[id_]; keys = GR.uses_keys(id_); cells = []; ev = []; wins = []
+        t = GR.M[id_]; keys = GR.uses_keys(id_); cells = []; ev = []; wins = []; lims = []
         for sh in SHELLS:
             a, b = tests.get((sh, "flash-title-" + id_)), tests.get((sh, "flash-title-%s-hw" % id_)) if keys else None
-            m, mh = minutes.get(sh, {}).get(id_), minutes.get(sh + "-hw", {}).get(id_)
-            if not a: cells.append("not run"); continue
-            vs = [x["verdict"] for x in (a, b) if x]; v = min(vs, key=WORST.index)
-            if keys: cells.append("**%s** %s kbd, %s hw" % (v, ("%.1f" % m["content"]) if m else "-", ("%.1f (p90 %d)" % (mh["content"], mh["p90"])) if mh else "-"))
-            else: cells.append("**%s** %s" % (v, ("%.1f (p90 %d)" % (m["content"], m["p90"])) if m else "-"))
+            m, mh = minute_of(mins, a, sh, id_), minute_of(mins, b, sh + "-hw", id_)
+            if not a and not b: cells.append("not run"); continue
+            rate = lambda x, p: (("%.1f (p90 %d)" if p else "%.1f") % ((x["content"], x["p90"]) if p else (x["content"],))) if x else "-"
+            if keys and not (a and b):
+                # one of a keys game's two scripts did not run: its verdict is not a verdict of the game
+                cells.append("**half run** %s" % ("%s kbd (%s), the hardware keyboard's minute not run" % (rate(m, 0), a["verdict"]) if a else "%s hw (%s), the system keyboard's minute not run" % (rate(mh, 1), b["verdict"])))
+            elif keys: cells.append("**%s** %s kbd, %s hw" % (min((a["verdict"], b["verdict"]), key=lambda v: WORST.index(v) if v in WORST else 0), rate(m, 0), rate(mh, 1)))
+            else: cells.append("**%s** %s" % (a["verdict"], rate(m, 1)))
             for x in (a, b):
-                if x and x["verdict"] in ("fail", "known"): ev.append("%s%s: %s%s" % (sh, " hw" if x is b else "", ("known %s: " % known_of(x["id"])) if x["verdict"] == "known" else "", fails(x)))
+                if not x: continue
+                if x["verdict"] in ("fail", "known"): ev.append("%s%s: %s%s" % (sh, " hw" if x is b else "", ("known %s: " % known_of(x["id"])) if x["verdict"] == "known" else "", fails(x)))
+                # a limit's evidence is what the round itself recorded with the verdict, not what the games file says today
+                if x["verdict"] == "limit" and " limit: " in " " + x.get("note", ""): lims.append((" " + x["note"]).split(" limit: ", 1)[1].strip())
+                n = runs_note(hist, sh, x["id"])
+                if n: ev.append(n + (" (hw)" if x is b else ""))
             wins += [w for r in (mh if keys else m,) if r for w in r.get("rates", [])]
-        lim = GR.G.get(id_, {}).get("limit")
-        if lim and any("**limit**" in c for c in cells): ev.insert(0, "limit: " + str(lim))
+        for l in dict.fromkeys(lims): ev.insert(0, "limit: " + l)
         # the same evidence in two shells is said once
         seen = {}
         for e in ev:
@@ -78,9 +96,11 @@ def game_rows(tests, minutes):
     return rows
 
 
-def control_rows(tests, minutes, dirs):
+def control_rows(tests, mins, dirs):
     """R12's controls: the titles of a SWF version newer than the player's (12), drawn or not by the minute's own check
-    (the colours in the movie's rectangle at its end, 8 or more), the player and the daemon through it, a frame kept."""
+    (the colours in the movie's rectangle at its end, 8 or more), the player and the daemon through it, a frame kept.
+    A minute whose card had left the game reads the wallpaper there, not the movie (the review of 2026-11-25, finding
+    3): it is said as not read."""
     rows = []
     for id_ in sorted(k for k in GR.G if k != "_"):
         try: v = int(GR.M[id_].get("swf_version") or 0)
@@ -88,19 +108,18 @@ def control_rows(tests, minutes, dirs):
         if v <= 12: continue
         cells = []; frames = []
         for sh in SHELLS:
-            m = minutes.get(sh, {}).get(id_); t = tests.get((sh, "flash-title-" + id_))
+            t = tests.get((sh, "flash-title-" + id_)); m = minute_of(mins, t, sh, id_)
             if not m: cells.append("not run"); continue
             ok = m.get("same_player") and not m.get("faults") and not m.get("orphan")
+            if not m.get("card", True): cells.append("not read (the card had left the game%s), %s" % ((" for " + m["away"][:60]) if m.get("away") else "", "the player and the daemon through it" if ok else "**the player or the daemon failed**")); continue
             cells.append("%s (%d colours), %s" % ("drawn" if m.get("colours", 0) >= 8 else "NOT drawn", m.get("colours", 0), "the player and the daemon through it" if ok else "**the player or the daemon failed**"))
-            for k in (t or {}).get("kept", []):
-                if k.endswith("-play.jpg"):
-                    d = next((d for d in reversed(dirs) if os.path.exists(os.path.join(d, k))), None)
-                    if d: frames.append("`%s`" % os.path.relpath(os.path.join(d, k), ROOT))
+            for k in t.get("kept", []):
+                if k.endswith("-play.jpg") and os.path.exists(os.path.join(ROOT, t["_round"], k)): frames.append("`%s`" % os.path.join(t["_round"], k))
         rows.append("| %s | %d | %s | %s |" % (id_, v, " | ".join(cells), "<br>".join(frames) or "none kept"))
     return rows
 
 
-def script_rows(tests, prefix, titles):
+def script_rows(tests, hist, prefix, titles):
     """The scripts named prefix*, each beside the manifest title its page plays (the id in the script's page line)."""
     rows = []; named = set(); ids = sorted({i for _, i in tests if i.startswith(prefix)})
     for sid in ids:
@@ -115,16 +134,19 @@ def script_rows(tests, prefix, titles):
             rate = [float(m.group(1)) for l in t["checks"] for m in [re.search(r"flash-rate:.*changes \d+ \(([\d.]+)/s\)", l)] if m]
             cells.append("**%s**%s" % (t["verdict"], (" %.1f" % min(rate)) if rate else ""))
             if t["verdict"] in ("fail", "known"): ev.append("%s: %s%s" % (sh, ("known %s: " % known_of(sid)) if t["verdict"] == "known" else "", fails(t)))
+            n = runs_note(hist, sh, sid)
+            if n: ev.append(n)
         item = next((tests[(sh, sid)]["item"] for sh in SHELLS if (sh, sid) in tests), "")
         rows.append("| %s | %s | %s | %s | %s |" % (sid, title or "-", " | ".join(cells), re.sub(r"\s+", " ", item)[:150].replace("|", "/"), "<br>".join(ev).replace("|", "/")))
     return rows, named
 
 
 def build(dirs):
-    dirs = [os.path.abspath(d) for d in dirs]; tests, minutes, dates = read_rounds(dirs)
+    dirs = [os.path.abspath(d) for d in dirs]; tests, hist, mins, dates = read_rounds(dirs)
     T = {t["id"]: t for t in json.load(open(os.path.join(ROOT, "tools", "host", "flash-corpus.json")))["titles"]}
     apps = {i for i, t in T.items() if t.get("class") == "app"}; vids = {i for i, t in T.items() if t.get("class") == "video"}
-    c = control_rows(tests, minutes, dirs); g = game_rows(tests, minutes); a, an = script_rows(tests, "flash-app-", apps); v, vn = script_rows(tests, "flash-video-", vids)
+    c = control_rows(tests, mins, dirs); g = game_rows(tests, hist, mins); a, an = script_rows(tests, hist, "flash-app-", apps); v, vn = script_rows(tests, hist, "flash-video-", vids)
+    moved = sorted("%s %s" % k for k, h in hist.items() if len({x for _, x in h}) > 1)
     count = {}
     for (sh, i), t in tests.items():
         if i.startswith(("flash-title-", "flash-app-", "flash-video-")): count[(sh, t["verdict"])] = count.get((sh, t["verdict"]), 0) + 1
@@ -139,6 +161,8 @@ def build(dirs):
          "**known**: an open defect, named; **fail**: neither.", "",
          "| shell | pass | limit | known | fail |", "|---|---|---|---|---|"]
     L += ["| %s | %d | %d | %d | %d |" % (sh, count.get((sh, "pass"), 0), count.get((sh, "limit"), 0), count.get((sh, "known"), 0), count.get((sh, "fail"), 0)) for sh in SHELLS]
+    L += ["", "A verdict is the round's own, as its report holds it, and a limit's evidence the text the round recorded with it.",
+          "A script run in more than one of the rounds is counted and shown by its last run" + (("; %d of them changed verdict between runs, named in their rows." % len(moved)) if moved else "; none changed verdict between runs.")]
     L += ["", "## Games (%d)" % len(g), "", "The window rates are the lowest and the highest five-second window of the title's judged minutes in the three shells.", "",
           "| title | kind | authored /s | Enyo | Mochi | Mojo | window rates /s | evidence |", "|---|---|---|---|---|---|---|---|"] + g
     L += ["", "## The controls: titles newer than the player (%d)" % len(c), "",

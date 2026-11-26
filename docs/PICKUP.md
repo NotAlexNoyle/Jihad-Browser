@@ -96,8 +96,8 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-25 20:45 (T-579 to T-582 are done; T-583 is next, T-584 has its host side and its first
-runs).** Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
+**STATE AT 2026-11-25 22:10 (T-579 to T-582 are done; T-583 is in progress with a whole round running since
+22:06, T-584 has its host side and its first runs).** Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
 `docs/rounds/review-2026-11-24/README.md` (two review passes, their fixes on the device, the first runs of what was
 written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25/`.
 
@@ -138,26 +138,32 @@ written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25
      single stored minute failed good minutes: the review's G-009, closed). `tools/host/flash-table.py` writes
      `docs/FLASH-TITLES.md` from the rounds it names (`--check` alone checks it; run it alone after a `known:`
      header or a limit's text changes, with `--also ROUND` after a new round).
-  3. **T-583, NEXT** (R12: the table is there; "no title's verdict a fail" is not). What the round left, in the
-     order to do it:
-     - **learn-to-fly-3's limit is stale**: its record says the movie stays empty; here it draws and animates
-       (menu 14.8 pictures a second, intro 21.6 on Enyo; the stock browser shows nothing). Its play in
-       `flash-games.json` taps where SKIP was and hits the menu's "now on mobile" link. To write: START GAME
-       (stage 353,335 of 720x540), the splash's SKIP (662,518), NEW GAME (169,267), the intro's SKIP, then the
-       game's own screens, looked at one by one with a scratch suite (`--suite DIR`, `stage-tap`, `shoot`; the
-       menu's timing varies with the 17 MB load: a tap on the splash's logo or a late SKIP opens a sponsor's
-       page in a new card). Then its verdict from a real minute, the limit's text removed, the baseline's entry.
-     - **A Mojo scene is not a lost card**: a movie's link to a new window is a new card on Enyo and Mochi (the
-       round closes it and goes on) and a new SCENE on the same card on Mojo (`handleCreatePage` pushes it);
-       `game-round.py` reads that as the card having left, closes everything and reports "the card closed".
-       It should go back (the back gesture) and go on.
-     - **One window of twelve short on "reacted", now and then**: achievement-unlocked, super-mario-flash,
-       paper-airplane (4 of 12 minutes of the three in the round and its two reruns). The play ends up for a
-       window where the no-input control stood; the plays are what to change (the owner, 2026-11-22).
-       paper-airplane's minutes are also of two kinds (9 to 11 a second, and 5 to 6).
-     - fancy-pants-1 on Mochi sat on its start screen for one minute of three (the system keyboard's keys never
-       reached the game); not seen again. `flash-video-h264-240`'s audio watch read past the clip's end once when
-       two steps stalled ten seconds (a watch should stop at the clip's end).
+  3. **T-583, IN PROGRESS** (R12: the table is there; "no title's verdict a fail" is not;
+     `docs/rounds/t583-2026-11-25/README.md`).
+     - DONE: **learn-to-fly-3 plays** (it was recorded as a movie that stays empty; its blind taps met a sponsor's
+       link). Its play is read from its screens (thirteen probes with a scratch suite: `--suite DIR`, `stage-tap`,
+       `shoot`); 12 of 12 windows in the three shells; 2.6 to 4.4 pictures a second against 60 authored, the
+       player's main thread holding 80 % of its core and never waiting: a limit, with that evidence in its text.
+     - DONE: **a game's saved data decided its next minute.** The player's shared objects for the corpus host
+       (`/var/palm/data/.macromedia/Flash_Player/#SharedObjects/*/192.168.1.245`) held 22 titles' saves;
+       `game-round.py` removes that folder before a game. In doubt until the next round is read: the rates that
+       rose between the last two rounds in the three shells alike, paper-airplane's two kinds of minute, any play
+       written from pictures taken with a save present.
+     - **RUNNING since 22:06, about 15 hours: the whole corpus again, three shells**
+       (`docs/rounds/t583-2026-11-25/whole.sh`, log `whole.log`, the runner's text `whole.out`, the report under
+       `whole/`; the device was restarted at 22:02 first, 37 hours up; a short script a shell goes before the
+       long run, `first/`). The runner's output is buffered: progress is the files under `whole/` and
+       `whole/corpus/<shell>.json`. While it runs: the device and the runner's files are not touched. When it has
+       ended: read every title's verdict and rate against the round of the morning
+       (`docs/rounds/t582-2026-11-25/whole/corpus`), the failures' frames (`whole/kept`); where a play broke on a
+       game begun new, write it again from pictures; then `flash-baseline.py --from
+       docs/rounds/t583-2026-11-25/whole/corpus` (the old rounds' minutes were played over saves: not `--also`)
+       and `flash-table.py docs/rounds/t583-2026-11-25/whole`.
+     - Open: **one window of twelve short on "reacted", now and then** (achievement-unlocked, super-mario-flash,
+       paper-airplane; 4 of 12 minutes): to be read again in this round before the plays are changed.
+       fancy-pants-1 on Mochi sat on its start screen for one minute of three. `flash-video-h264-240`'s audio
+       watch read past the clip's end once when two steps stalled (a watch should stop at the clip's end).
+       A Mojo scene (a movie's new window) is closed by the round as a card that left; no title opens one now.
      - Then R12's other criteria: the controls (titles newer than the player) recorded as drawn or not with their
        frames; every criterion the kit's preamble moved here closed in its own kit citing a script id.
   4. **T-584** (R14): its instrument works on the device (`flash-sound-read` in the three shells:

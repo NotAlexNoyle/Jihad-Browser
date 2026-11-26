@@ -110,3 +110,12 @@ short too, papas-burgeria passed over a saved game).
 - sas-zombie-assault: 12.2 a second where the morning's three shells had 15.2, 19.2 and 21.4; reacted 12 of 12. A
   game of random enemies; to be read against Mochi's and Mojo's minutes of this round.
 - The battery: 73 % at 03:09, 5.7 points an hour since 00:21.
+
+Pieces 7 to 10 (Enyo's other hardware-keyboard minutes, its apps and videos; 04:45): **Enyo whole: 87 runs, 70 pass,
+9 limit, 3 known, 5 fail**, in 4 h 58 min of play and 27 points of the battery (93 % to 66 %).
+
+- The 34 app and video scripts all pass, the four new ones among them (an app/video piece of twelve: 26 minutes, 2
+  points).
+- The 16 hardware-keyboard minutes are the morning's but for achievement-unlocked (above) and sas-zombie-assault:
+  17.6 a second against 22.2 (its system-keyboard minute 12.2 against 19.2): slower in both of its minutes on a game
+  begun new, reacted 12 of 12 in both.

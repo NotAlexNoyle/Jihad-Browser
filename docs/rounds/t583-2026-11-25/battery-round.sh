@@ -3,7 +3,7 @@
 # down to 40% then pause", and on again when it is back up to 90). Since the device's restart its charger gives
 # 500 mA and the device uses more, so a round of fifteen hours cannot be one runner call: it is cut into pieces of
 # some eight scripts (about half an hour), the battery read between two pieces, where no finger run is in
-# progress. At 40 % or under the round PAUSES (a line in the log says so) and reads the battery every ten minutes
+# progress. At 45 % or under (LOW, below) the round PAUSES (a line in the log says so) and reads the battery every ten minutes
 # until it is at 90 % or over, then goes on with the next piece. A piece done is written to whole.done: the script
 # started again goes on where it stopped. The pieces are merged into one round (whole/), one report.
 #   battery-round.sh            run, or go on
@@ -14,7 +14,9 @@ cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t583-2026-11-25
 FR="python3 -I -B tools/device/finger/finger-run.py"
-LOW=40; HIGH=90
+# LOW is 45, not the owner's floor of 40: the battery is read between pieces, and a piece (half an hour, some 3 % of
+# the battery at this draw) started just over the line must end over the floor too
+LOW=45; HIGH=90
 # the pieces: a shell's games (a keys game's hardware-keyboard minutes apart, so that the fixture is up for a whole
 # piece), then its apps and videos
 python3 -I -B - > $D/whole.plan <<'EOF'

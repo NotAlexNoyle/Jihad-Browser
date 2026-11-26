@@ -72,8 +72,8 @@ def game_checks(id_, r, label, mode, base):
             # the spacing has a stored number too, and `known:` covers the spacing's own rule for a game that fails it
             # already: its p90 doubled is new, whatever the game (the review of 2026-11-24b, G-013)
             if mid.get("p90"):
-                top = max(2 * mid["p90"] + 20, mid.get("p90_high", 0))
-                check(r["p90"] <= top, "baseline-p90", "shown frames' p90 %d ms against the stored middle %d (over %d fails: twice it, or the highest stored)" % (r["p90"], mid["p90"], top))
+                top = 2 * mid["p90"] + 20
+                check(r["p90"] <= top, "baseline-p90", "shown frames' p90 %d ms against the stored middle %d (over twice it and 20 ms, %d, fails)" % (r["p90"], mid["p90"], top))
         else: L.append("NOTE baseline: no stored rate for %s" % ("the hardware keyboard's minutes" if label.endswith("-hw") else "the title"))
     else:
         L.append("NOTE rate: %.1f/s, p90 %d ms on the system keyboard (shown; judged on the hardware keyboard's minute)" % (r["content"], r["p90"]))
@@ -113,12 +113,14 @@ def self_test():
             want, why = GR.verdict(id_, r, st, sf, rh if GR.uses_keys(id_) else None)
             if r is None: continue
             if GR.uses_keys(id_):
-                # the two scripts together are the report's one verdict; a stored good minute cannot fail the stored
-                # middle's rule (the lowest of them is the bar where they spread)
+                # the two scripts together are the report's one verdict
                 lines = game_checks(id_, r, sh, "react", base) + (game_checks(id_, rh, sh + "-hw", "rate", base) if rh else ["CHECK FAIL minute: the hardware-keyboard minute not run"])
                 if not GR.usable(sf): lines.append("CHECK FAIL rate: the software path's minute is not usable as a bar")
             else:
                 lines = game_checks(id_, r, sh, "full", base)
+            # the baseline's rule is not game-report.py's, and a stored minute may fail it (flash-baseline.py leaves a
+            # minute far from the title's others out of the middle): left out of this comparison of the SHARED rules
+            lines = [l for l in lines if not l.startswith(("CHECK FAIL baseline:", "CHECK FAIL baseline-p90:"))]
             got, _ = verdict_of(id_, lines)
             tally[got] = tally.get(got, 0) + 1
             # the one place the two differ by design: a limit game whose player, card or daemon failed

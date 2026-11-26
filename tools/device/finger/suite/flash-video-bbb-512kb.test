@@ -2,6 +2,8 @@
 # 43 MB and ten minutes, streamed by Flowplayer as the page embeds it (it starts by itself). The first half minute is
 # read: the picture drawn and moving at two moments twenty seconds apart, the audio stream running and heard, the
 # plugin alive; the clip's ten minutes are the music player's kind of test (flash-app-music-10min), not this one's.
+# The sound is waited for before the first rate is read: the player draws its first picture and then buffers (the
+# race flash-video-real-getty documents), and a rate read there is the buffering's.
 # The rate's floor is three quarters of the lowest reading of the three shells on 2026-11-25 (20.2 to 23.7 a
 # second, docs/rounds/t582-2026-11-25/cartoons).
 id: flash-video-bbb-512kb
@@ -12,9 +14,9 @@ page: http://192.168.1.245:8097/title/bbb-h264-512kb
 kit: cavekit-flash.md R8
 wait rect m 40
 wait content m 40
-expect flash-rate m 6 15 40
-expect audio running 10
+expect audio running 20
 expect sound heard 20
+expect flash-rate m 6 15 40
 wait quiet zzzz-nothing 14
 expect flash-rate m 6 15 40
 expect flash-drawn m yes

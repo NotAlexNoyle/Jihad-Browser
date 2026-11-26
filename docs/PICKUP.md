@@ -165,7 +165,7 @@ written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25
        asked, 2026-11-25 23:40: "Keep going until it drops down to 40% then pause"** and on again when it is
        back up to 90 (my reading of a voice-typed second sentence). They did NOT choose raising `currentlimit`:
        never write it without their word. The script reads the battery between two pieces (never under a finger
-       run), writes PAUSED at 40 % or under and reads every ten minutes until 90 %, then RESUMED. **At a pause,
+       run), writes PAUSED at 45 % or under (the owner's floor is 40 %; a piece costs some 3 points) and reads every ten minutes until 90 %, then RESUMED. **At a pause,
        tell the owner at once: on this port the device does not charge even idle (140 mA out); getting to 90 %
        needs their charger (novacom is gone meanwhile; the script waits and goes on when the device answers at
        90 %) or their word on the limit.** 93 % at 23:45; expect the pause after some six hours.

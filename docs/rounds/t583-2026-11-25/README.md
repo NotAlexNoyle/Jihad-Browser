@@ -71,3 +71,20 @@ A movie's link to a new window is a new card on Enyo and Mochi and a new scene o
 card having left the game and closes it: "the card closed" in the report was the round's own close. With
 learn-to-fly-3's play no longer tapping a link, no title of the corpus opens one on Mojo; the report's line now says
 whose close it was.
+
+## 4. The confirming round, on the battery (notes while it runs)
+
+`battery-round.sh`: the whole corpus in 30 pieces, the battery read between two pieces (the owner's rule: never
+under 40 %; the script pauses at 45 % and goes on at 90 %). A piece of eight games takes 35 to 37 minutes and 3
+points of the battery.
+
+Read so far (Enyo, pieces 1 and 2, every game begun with no saved data), against the round of the morning
+(`docs/rounds/t582-2026-11-25/whole/corpus`):
+
+- The rates are the morning's to a few tenths in every title (bloons-td-5 8.8 against 8.6, gemcraft 21.4 against
+  20.6, bubble-tanks-2 29.2 against 29.0): the saved data did not make the rise since 2026-11-23 for these.
+- achievement-unlocked: reacted 11 of 12, and it is **the fourth window each time** (31 of 75 pictures new against
+  the control now, 33 of 75 in the morning; the passing rerun had 60 of 64 there). Not chance: what the play does in
+  seconds 15 to 20 ends, in most minutes, where the control stands.
+- gemcraft: reacted 11 of 12, its tenth window 50 of 113 where the morning had 98 of 116: the first title whose play
+  may go otherwise on a game begun new. Its frames are kept (`whole/kept`).

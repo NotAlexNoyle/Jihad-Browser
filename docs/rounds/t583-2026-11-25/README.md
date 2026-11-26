@@ -160,3 +160,19 @@ under play, 52 % at 07:35 to 60 % at 08:12** (891 and 786 mA in between the piec
 - alien-hominid on Mochi's hardware keyboard fails its spacing by 2 ms (p90 85 ms, at most 83). To be read against
   Mojo's: the only new failure not of a play or of the old baseline, and the first piece played while the battery
   took 0.8 A.
+
+Pieces 17 and 18 (Mochi's other eight hardware-keyboard minutes, its eleven apps and the first video; 09:15): no
+new failure. **Mochi so far: 65 runs, 46 pass, 9 limit, 3 known, 7 fail.**
+
+- The 16 hardware-keyboard minutes on Mochi are Enyo's but for alien-hominid's spacing (above): sas-zombie-assault
+  and super-mario-flash pass on it.
+- The twelve of piece 18 all pass, the ten minute music player among them (662 s).
+- The battery: 60 % at 08:12, 68 % at 08:48, 75 % at 09:15, 0.8 to 0.95 A in between the pieces.
+
+**The host restarted at 09:35, under piece 19** (eleven of its twelve videos played, `flash-video-real-getty` not
+begun; the runner, novacomd and the two servers on 8097 and 8077 went with it; the device stayed up and charged to
+100 %, its charger still at 1400 mA: a restart of the host is a replug to the device, the kernel's "charger
+unplugged!" and "plugged in!" 158 s apart). At 11:28 novacomd (`pkexec /opt/nova/bin/novacomd`, the owner's
+password at the desktop's prompt) and the servers were started again and `battery-round.sh` went on at piece 19:
+a piece with no report line is played whole again, so its eleven minutes of before the restart are not in the
+report. Nothing on the device was touched between.

@@ -78,6 +78,28 @@ def game_rows(tests, minutes):
     return rows
 
 
+def control_rows(tests, minutes, dirs):
+    """R12's controls: the titles of a SWF version newer than the player's (12), drawn or not by the minute's own check
+    (the colours in the movie's rectangle at its end, 8 or more), the player and the daemon through it, a frame kept."""
+    rows = []
+    for id_ in sorted(k for k in GR.G if k != "_"):
+        try: v = int(GR.M[id_].get("swf_version") or 0)
+        except ValueError: v = 0
+        if v <= 12: continue
+        cells = []; frames = []
+        for sh in SHELLS:
+            m = minutes.get(sh, {}).get(id_); t = tests.get((sh, "flash-title-" + id_))
+            if not m: cells.append("not run"); continue
+            ok = m.get("same_player") and not m.get("faults") and not m.get("orphan")
+            cells.append("%s (%d colours), %s" % ("drawn" if m.get("colours", 0) >= 8 else "NOT drawn", m.get("colours", 0), "the player and the daemon through it" if ok else "**the player or the daemon failed**"))
+            for k in (t or {}).get("kept", []):
+                if k.endswith("-play.jpg"):
+                    d = next((d for d in reversed(dirs) if os.path.exists(os.path.join(d, k))), None)
+                    if d: frames.append("`%s`" % os.path.relpath(os.path.join(d, k), ROOT))
+        rows.append("| %s | %d | %s | %s |" % (id_, v, " | ".join(cells), "<br>".join(frames) or "none kept"))
+    return rows
+
+
 def script_rows(tests, prefix, titles):
     """The scripts named prefix*, each beside the manifest title its page plays (the id in the script's page line)."""
     rows = []; named = set(); ids = sorted({i for _, i in tests if i.startswith(prefix)})
@@ -99,10 +121,10 @@ def script_rows(tests, prefix, titles):
 
 
 def build(dirs):
-    tests, minutes, dates = read_rounds(dirs)
+    dirs = [os.path.abspath(d) for d in dirs]; tests, minutes, dates = read_rounds(dirs)
     T = {t["id"]: t for t in json.load(open(os.path.join(ROOT, "tools", "host", "flash-corpus.json")))["titles"]}
     apps = {i for i, t in T.items() if t.get("class") == "app"}; vids = {i for i, t in T.items() if t.get("class") == "video"}
-    g = game_rows(tests, minutes); a, an = script_rows(tests, "flash-app-", apps); v, vn = script_rows(tests, "flash-video-", vids)
+    c = control_rows(tests, minutes, dirs); g = game_rows(tests, minutes); a, an = script_rows(tests, "flash-app-", apps); v, vn = script_rows(tests, "flash-video-", vids)
     count = {}
     for (sh, i), t in tests.items():
         if i.startswith(("flash-title-", "flash-app-", "flash-video-")): count[(sh, t["verdict"])] = count.get((sh, t["verdict"]), 0) + 1
@@ -119,6 +141,10 @@ def build(dirs):
     L += ["| %s | %d | %d | %d | %d |" % (sh, count.get((sh, "pass"), 0), count.get((sh, "limit"), 0), count.get((sh, "known"), 0), count.get((sh, "fail"), 0)) for sh in SHELLS]
     L += ["", "## Games (%d)" % len(g), "", "The window rates are the lowest and the highest five-second window of the title's judged minutes in the three shells.", "",
           "| title | kind | authored /s | Enyo | Mochi | Mojo | window rates /s | evidence |", "|---|---|---|---|---|---|---|---|"] + g
+    L += ["", "## The controls: titles newer than the player (%d)" % len(c), "",
+          "The device's player is Flash 10.3, SWF 12 at most by Adobe's table. What it makes of a later SWF, by the minute's",
+          "own check of the movie's rectangle at its end; the verdict and the rate are in the table above.", "",
+          "| title | SWF | Enyo | Mochi | Mojo | frames |", "|---|---|---|---|---|---|"] + c
     L += ["", "## Apps (%d scripts)" % len(a), "", "| script | title | Enyo | Mochi | Mojo | what the script holds it to | evidence |", "|---|---|---|---|---|---|---|"] + a
     L += ["", "## Videos (%d scripts)" % len(v), "", "The rate beside a verdict is the lowest content rate the script read while the clip played.", "",
           "| script | title | Enyo | Mochi | Mojo | what the script holds it to | evidence |", "|---|---|---|---|---|---|---|"] + v

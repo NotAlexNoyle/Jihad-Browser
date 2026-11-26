@@ -492,11 +492,13 @@ def main():
                     fails = [l for l in rec["checks"] if l.startswith("CHECK FAIL")]; pairs = [k.strip().partition(" ") for k in t["known"].split(";")]
                     if all(any(w and w in l for _, _, w in pairs) for l in fails):
                         rec["verdict"] = "known"; rec["note"] = "the open defect " + ", ".join(k for k, _, w in pairs if any(w and w in l for l in fails)) + ": " + " / ".join(x[:90] for x in fails)
-                # the pictures: kept for a title that did not pass (R13: "pictures are kept for failures"), removed otherwise
+                # the pictures: kept for a title that did not pass (R13: "pictures are kept for failures") and for a
+                # control, a title newer than the player (R12: "recorded as drawn or not drawn, with its frame kept"),
+                # removed otherwise
                 for shot in ("first", "play"):
                     jp = os.path.join(cdir, f"{label}-{tid}-{shot}.jpg")
                     if not os.path.exists(jp): continue
-                    if rec["verdict"] == "pass": os.unlink(jp)
+                    if rec["verdict"] == "pass" and not CORPUS.is_control(tid): os.unlink(jp)
                     else:
                         kp = os.path.join(round_dir, "kept", f"{shell}-{t['id']}-{shot}.jpg"); shutil.move(jp, kp); rec["kept"].append("kept/" + os.path.basename(kp))
                 fixtures_down(t, shell)

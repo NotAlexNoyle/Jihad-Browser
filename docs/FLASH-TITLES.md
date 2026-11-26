@@ -43,7 +43,7 @@ The window rates are the lowest and the highest five-second window of the title'
 | hobo-2 | heavy | 25 | **pass** 8.4 kbd, 10.2 (p90 135) hw | **pass** 8.4 kbd, 10.0 (p90 134) hw | **pass** 8.8 kbd, 10.0 (p90 138) hw | 2.4 to 22.2 |  |
 | impossible-quiz | click | 24 | **pass** 3.2 (p90 187) | **pass** 3.4 (p90 185) | **pass** 3.6 (p90 184) | 2.8 to 6.8 |  |
 | indestructo-copter | hold | 25 | **pass** 15.2 (p90 96) | **pass** 15.4 (p90 93) | **pass** 14.0 (p90 90) | 8.8 to 19.8 |  |
-| learn-to-fly-3 | arrows | 60 | **limit** 1.4 (p90 601) | **limit** 0.8 (p90 2011) | **fail** 0.0 (p90 1061) | 0.0 to 8.6 | limit: SWF 28 (Flash 21): the movie area stays empty on the device's Flash 10.3, the same in the stock browser (2026-11-13)<br>mojo: reacted (pictures the control never showed in 0 of 1 windows under input); rate (content 0.0/s; the bar 54.0 (nine tenths of the lower of 60 authored a); spacing (shown frames' p90 1061 ms (at most 33, twice the authored period)) and 1 more |
+| learn-to-fly-3 | arrows | 60 | **limit** 1.4 (p90 601) | **limit** 0.8 (p90 2011) | **fail** 0.0 (p90 1061) | 0.0 to 8.6 | limit: played, at 3 to 4 pictures a second where it is authored at 60 (SWF 28, written for Flash 21): the device's Flash 10.3 computes it no faster. In its minute on Enyo the player's main thread held 80 % of its core and gave the core up of itself twice a second (taken from it 275 times a second: it never waits), the daemon 9 %, LunaSysMgr 8 %, the other core idle; the same rate in the three shells (2.6 to 4.4). The stock browser draws nothing of it (2026-11-25, docs/rounds/t583-2026-11-25)<br>mojo: reacted (pictures the control never showed in 0 of 1 windows under input); rate (content 0.0/s; the bar 54.0 (nine tenths of the lower of 60 authored a); spacing (shown frames' p90 1061 ms (at most 33, twice the authored period)) and 1 more |
 | motherload | arrows | 42 | **pass** 16.0 kbd, 25.4 (p90 58) hw | **pass** 15.4 kbd, 25.0 (p90 61) hw | **pass** 16.2 kbd, 25.6 (p90 56) hw | 10.2 to 31.8 |  |
 | papas-burgeria | click | 30 | **pass** 22.6 (p90 66) | **pass** 23.6 (p90 64) | **pass** 23.8 (p90 62) | 16.4 to 25.4 |  |
 | paper-airplane | hold | 31 | **known** 9.4 (p90 157) | **fail** 5.0 (p90 177) | **fail** 9.6 (p90 146) | 3.4 to 14.8 | enyo: known T-576: spacing (shown frames' p90 157 ms (at most 65, twice the authored period, or wi)<br>mochi: reacted (pictures the control never showed in 11 of 12 windows under input); rate (content 5.0/s; the bar 5.9 (nine tenths of the lower of 31 authored an); spacing (shown frames' p90 177 ms (at most 65, twice the authored period, or wi) and 1 more<br>mojo: reacted (pictures the control never showed in 11 of 12 windows under input); spacing (shown frames' p90 146 ms (at most 65, twice the authored period, or wi) |
@@ -59,6 +59,19 @@ The window rates are the lowest and the highest five-second window of the title'
 | sas-zombie-assault | keys | 40 | **pass** 19.2 kbd, 22.2 (p90 62) hw | **pass** 15.2 kbd, 19.4 (p90 62) hw | **pass** 21.4 kbd, 23.6 (p90 64) hw | 4.2 to 26.4 |  |
 | super-mario-flash | arrows | 26 | **pass** 13.4 kbd, 15.4 (p90 119) hw | **fail** 12.8 kbd, 15.2 (p90 119) hw | **pass** 13.0 kbd, 15.4 (p90 120) hw | 13.0 to 16.2 | mochi: reacted (pictures the control never showed in 11 of 12 windows under input) |
 | wonderputt | aim | 30 | **pass** 19.0 (p90 73) | **pass** 19.2 (p90 76) | **pass** 18.6 (p90 75) | 16.0 to 19.8 |  |
+
+## The controls: titles newer than the player (5)
+
+The device's player is Flash 10.3, SWF 12 at most by Adobe's table. What it makes of a later SWF, by the minute's
+own check of the movie's rectangle at its end; the verdict and the rate are in the table above.
+
+| title | SWF | Enyo | Mochi | Mojo | frames |
+|---|---|---|---|---|---|
+| effing-meteors | 14 | drawn (2091 colours), the player and the daemon through it | drawn (3616 colours), the player and the daemon through it | drawn (2384 colours), the player and the daemon through it | none kept |
+| learn-to-fly-3 | 28 | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | `docs/rounds/t582-2026-11-25/whole/kept/enyo-flash-title-learn-to-fly-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/whole/kept/mochi-flash-title-learn-to-fly-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/rerun2/kept/mojo-flash-title-learn-to-fly-3-play.jpg` |
+| papas-burgeria | 14 | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | drawn (4096 colours), the player and the daemon through it | none kept |
+| red-ball-4-v3 | 15 | drawn (3133 colours), the player and the daemon through it | drawn (3454 colours), the player and the daemon through it | drawn (3943 colours), the player and the daemon through it | none kept |
+| run-3 | 17 | NOT drawn (1 colours), the player and the daemon through it | NOT drawn (2 colours), the player and the daemon through it | NOT drawn (2 colours), the player and the daemon through it | `docs/rounds/t582-2026-11-25/whole/kept/enyo-flash-title-run-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/whole/kept/mochi-flash-title-run-3-play.jpg`<br>`docs/rounds/t582-2026-11-25/whole/kept/mojo-flash-title-run-3-play.jpg` |
 
 ## Apps (11 scripts)
 

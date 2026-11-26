@@ -29,6 +29,16 @@ def baseline():
     return json.load(open(BASELINE))["games"] if os.path.exists(BASELINE) else {}
 
 
+# The device's player is Flash 10.3: SWF 12 at most by Adobe's table. A title of a later SWF version is a control of
+# R12 ("each title newer than the player is recorded as drawn or not drawn, with its frame kept").
+PLAYER_SWF = 12
+
+
+def is_control(id_):
+    try: return int(GR.M[id_].get("swf_version") or 0) > PLAYER_SWF
+    except ValueError: return False
+
+
 def mode_of(id_, hw):
     return ("rate" if hw else "react") if GR.uses_keys(id_) else "full"
 

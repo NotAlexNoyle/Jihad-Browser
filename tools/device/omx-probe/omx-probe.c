@@ -40,6 +40,7 @@ static OMX_BUFFERHEADERTYPE* inFree[MAXBUF]; static int nInFree;      // input b
 static OMX_BUFFERHEADERTYPE* outDone[MAXBUF]; static int nOutDone;    // output buffers filled
 static int cmdDone[8];             // OMX_CommandStateSet completions by state, port disable/enable counts
 static int portChanged, sawEos, errors, pictures;
+static int disabling;              // the output port is being disabled for its reconfiguration: its buffers are freed, not queued
 static OMX_U32 outPort = 1, inPort = 0;
 
 static double now_ms(void) { struct timeval tv; gettimeofday(&tv, NULL); return tv.tv_sec * 1e3 + tv.tv_usec / 1e3; }
@@ -54,7 +55,7 @@ static OMX_ERRORTYPE onEvent(OMX_HANDLETYPE h, OMX_PTR app, OMX_EVENTTYPE e, OMX
   if (e == OMX_EventCmdComplete && d1 == OMX_CommandStateSet && d2 < 8) cmdDone[d2]++;
   else if (e == OMX_EventCmdComplete && d1 == OMX_CommandPortDisable) cmdDone[6]++;
   else if (e == OMX_EventCmdComplete && d1 == OMX_CommandPortEnable) cmdDone[7]++;
-  else if (e == OMX_EventPortSettingsChanged) { portChanged = 1; printf("event: port settings changed (port %lu, %lx)\n", (unsigned long)d1, (unsigned long)d2); }
+  else if (e == OMX_EventPortSettingsChanged) { if (d1 == outPort) portChanged = 1; printf("event: port settings changed (port %lu, %lx)\n", (unsigned long)d1, (unsigned long)d2); }
   else if (e == OMX_EventBufferFlag && (d2 & OMX_BUFFERFLAG_EOS)) sawEos = 1;
   else if (e == OMX_EventError) { errors++; printf("event: error 0x%lx (%lu)\n", (unsigned long)d1, (unsigned long)d2); }
   pthread_cond_broadcast(&cv);
@@ -98,7 +99,45 @@ static int nextNal(const uint8_t* d, size_t n, size_t* pos, size_t* start, size_
   return 1;
 }
 
+// The decoder's output port changed (its real size, its buffer count and size, read from the stream's headers): the
+// port disabled, its buffers freed as the component gives them back, its new definition read, the port enabled with
+// buffers of the new size, and those given to the decoder (OpenMAX IL 1.1.2, 3.4.4.1). Returns the new count, or -1.
+static int reconfigure(OMX_HANDLETYPE h, OMX_BUFFERHEADERTYPE** ob, int nob) {
+  pthread_mutex_lock(&mu); disabling = 1; const int enabledBefore = cmdDone[7], disabledBefore = cmdDone[6]; pthread_mutex_unlock(&mu);
+  OMX_SendCommand(h, OMX_CommandPortDisable, outPort, NULL);
+  // every output buffer is freed: those the probe holds now and those the component gives back while the port goes
+  int freed = 0; const double until = now_ms() + 5000;
+  int held[MAXBUF]; memset(held, 0, sizeof held);
+  while (freed < nob && now_ms() < until) {
+    pthread_mutex_lock(&mu);
+    while (nOutDone) { OMX_BUFFERHEADERTYPE* o = outDone[--nOutDone];
+      for (int i = 0; i < nob; i++) if (ob[i] == o && !held[i]) { held[i] = 1; pthread_mutex_unlock(&mu); OMX_FreeBuffer(h, outPort, o); freed++; pthread_mutex_lock(&mu); } }
+    struct timespec ts; struct timeval tv; gettimeofday(&tv, NULL); ts.tv_sec = tv.tv_sec; ts.tv_nsec = tv.tv_usec * 1000 + 200000000L;
+    if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
+    if (freed < nob) pthread_cond_timedwait(&cv, &mu, &ts);
+    pthread_mutex_unlock(&mu);
+  }
+  // a buffer the component never gave back is freed all the same (the port must reach Disabled)
+  for (int i = 0; i < nob; i++) if (!held[i]) { OMX_FreeBuffer(h, outPort, ob[i]); }
+  if (!waitFor(&cmdDone[6], disabledBefore + 1, 5000)) { printf("FAIL the output port did not disable (%d of %d buffers given back)\n", freed, nob); return -1; }
+  OMX_PARAM_PORTDEFINITIONTYPE out; INIT(out); out.nPortIndex = outPort;
+  OMX_GetParameter(h, OMX_IndexParamPortDefinition, &out);
+  printf("output port reconfigured: %lux%lu stride %ld slice %lu, %lu buffers of %lu B, colour format 0x%x (%d given back of %d)\n",
+         (unsigned long)out.format.video.nFrameWidth, (unsigned long)out.format.video.nFrameHeight, (long)out.format.video.nStride,
+         (unsigned long)out.format.video.nSliceHeight, (unsigned long)out.nBufferCountActual, (unsigned long)out.nBufferSize,
+         (unsigned)out.format.video.eColorFormat, freed, nob);
+  const int n = (int)out.nBufferCountActual;
+  if (n > MAXBUF) { printf("FAIL too many output buffers after the change\n"); return -1; }
+  OMX_SendCommand(h, OMX_CommandPortEnable, outPort, NULL);
+  for (int i = 0; i < n; i++) if (OMX_AllocateBuffer(h, &ob[i], outPort, NULL, out.nBufferSize) != OMX_ErrorNone) { printf("FAIL AllocateBuffer out %d after the change\n", i); return -1; }
+  if (!waitFor(&cmdDone[7], enabledBefore + 1, 5000)) { printf("FAIL the output port did not enable\n"); return -1; }
+  pthread_mutex_lock(&mu); disabling = 0; portChanged = 0; nOutDone = 0; pthread_mutex_unlock(&mu);
+  for (int i = 0; i < n; i++) OMX_FillThisBuffer(h, ob[i]);
+  return n;
+}
+
 int main(int argc, char** argv) {
+  setvbuf(stdout, NULL, _IOLBF, 0);   // every line reaches a file at once (2026-11-11's runs were killed with nothing written)
   int list = 0, a = 1;
   if (argc > 1 && !strcmp(argv[1], "--list")) { list = 1; a = 2; }
   if (argc - a < (list ? 1 : 5)) { fprintf(stderr, "usage: omx-probe [--list] CORE.so COMPONENT WIDTH HEIGHT FILE.h264\n"); return 2; }
@@ -169,11 +208,20 @@ int main(int argc, char** argv) {
       if (type == 1 || type == 5) { vcl = 1; break; }
     }
     // a free input buffer
+    // (an output port change is followed first: the decoder holds its input until its pictures have somewhere to go)
+    if (portChanged) { int k = reconfigure(h, ob, nob); if (k < 0) break; nob = k; }
     pthread_mutex_lock(&mu);
-    while (nInFree == 0 && !errors) pthread_cond_wait(&cv, &mu);
+    const double waitUntil = now_ms() + 5000;
+    while (nInFree == 0 && !errors && !portChanged && now_ms() < waitUntil) {
+      struct timespec ts; struct timeval tv; gettimeofday(&tv, NULL); ts.tv_sec = tv.tv_sec; ts.tv_nsec = tv.tv_usec * 1000 + 200000000L;
+      if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
+      pthread_cond_timedwait(&cv, &mu, &ts);
+      while (nOutDone) { OMX_BUFFERHEADERTYPE* o = outDone[--nOutDone]; pthread_mutex_unlock(&mu); o->nFilledLen = 0; o->nFlags = 0; OMX_FillThisBuffer(h, o); pthread_mutex_lock(&mu); }
+    }
+    if (portChanged && nInFree == 0) { pthread_mutex_unlock(&mu); pos = auStart != (size_t)-1 ? auStart : pos; continue; }
     OMX_BUFFERHEADERTYPE* b = nInFree ? inFree[--nInFree] : NULL;
     pthread_mutex_unlock(&mu);
-    if (!b) break;
+    if (!b) { printf("STALL no input buffer back in 5 s: fed %d, pictures %d, errors %d\n", fed, pictures, errors); break; }
     b->nOffset = 0; b->nFlags = 0; b->nTimeStamp = (OMX_TICKS)fed * 33333;
     if (!configSent && cfgLen) {
       memcpy(b->pBuffer, cfg, cfgLen); b->nFilledLen = cfgLen; b->nFlags = OMX_BUFFERFLAG_CODECCONFIG | OMX_BUFFERFLAG_ENDOFFRAME;
@@ -188,13 +236,14 @@ int main(int argc, char** argv) {
     // give the filled pictures back to the decoder; a port change is reported, not followed (the probe's clip is
     // the size given, as YouTube's formats are)
     pthread_mutex_lock(&mu);
-    while (nOutDone) { OMX_BUFFERHEADERTYPE* o = outDone[--nOutDone]; pthread_mutex_unlock(&mu); o->nFilledLen = 0; o->nFlags = 0; OMX_FillThisBuffer(h, o); pthread_mutex_lock(&mu); }
+    if (!disabling) while (nOutDone) { OMX_BUFFERHEADERTYPE* o = outDone[--nOutDone]; pthread_mutex_unlock(&mu); o->nFilledLen = 0; o->nFlags = 0; OMX_FillThisBuffer(h, o); pthread_mutex_lock(&mu); }
     pthread_mutex_unlock(&mu);
-    if (portChanged && fed > 5 && pictures == 0) { printf("FAIL the output port changed and no picture came: the probe would need its reconfiguration\n"); break; }
+    if (fed && fed % 100 == 0) printf("fed %d, pictures %d\n", fed, pictures);
   }
   // drain: until EOS comes out or 5 s pass
   const double tEnd = now_ms() + 5000;
   while (!sawEos && now_ms() < tEnd) {
+    if (portChanged) { int k = reconfigure(h, ob, nob); if (k < 0) break; nob = k; }
     pthread_mutex_lock(&mu);
     while (nOutDone) { OMX_BUFFERHEADERTYPE* o = outDone[--nOutDone]; pthread_mutex_unlock(&mu); o->nFilledLen = 0; o->nFlags = 0; OMX_FillThisBuffer(h, o); pthread_mutex_lock(&mu); }
     struct timespec ts = { 0, 0 }; struct timeval tv; gettimeofday(&tv, NULL); ts.tv_sec = tv.tv_sec + 1; ts.tv_nsec = tv.tv_usec * 1000;

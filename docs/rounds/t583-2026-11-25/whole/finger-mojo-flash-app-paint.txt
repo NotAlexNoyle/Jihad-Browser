@@ -1,0 +1,29 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect m
+CLOCK 0 s: line 11 wait
+WAIT ok 11-still m
+CLOCK 4 s: line 12 stage-tap
+  tap on stage 232,287 at 232 360
+CLOCK 5 s: line 13 wait
+WAIT ok 13-still m
+CLOCK 10 s: line 14 shoot
+  frame kept: /media/internal/jihad-finger/poster_.last.raw
+CLOCK 10 s: line 15 sample
+  sample sky of m@480,320:150,40,270,90: hash 42ffb962
+CLOCK 14 s: line 16 sample
+  sample ground of m@480,320:95,205,200,238: hash ab012dda
+CLOCK 18 s: line 17 stage-tap
+  tap on stage 159,288 at 159 361
+CLOCK 20 s: line 18 pause
+  pause 1200 ms (the slow human)
+CLOCK 21 s: line 19 stage-tap
+  tap on stage 234,70 at 234 143
+CLOCK 22 s: line 20 wait
+WAIT ok 20-differs m@480,320:150,40,270,90
+CLOCK 25 s: line 21 expect
+CHECK ok 21-region-changed: region 150,113-270,163: colours 80 hash 2b889bad rows 50 uniform 8 light 113-162 blue 118-149 against the sample's hash 42ffb962
+CLOCK 27 s: line 22 expect
+CHECK ok 22-region-equal: region 95,278-200,311: colours 5 hash ab012dda rows 33 uniform 21 light 278-310 blue none = the sample's hash
+CLOCK 29 s: line 23 shoot
+  frame kept: /media/internal/jihad-finger/painted_.last.raw
+CHECKS 2 FAILS 0

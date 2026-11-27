@@ -1,0 +1,15 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect m
+CLOCK 1 s: line 11 expect
+CHECK ok 11-flash-drawn: drawn: region 0,74-300,372: colours 1338 hash 9e6506d1 rows 298 uniform 38 light 206-207 blue 92-355
+CLOCK 2 s: line 12 sample
+  sample a of m: hash c759193b
+CLOCK 4 s: line 13 wait
+WAIT ok 13-differs m
+CLOCK 4 s: line 14 sample
+  sample b of m: hash 5f223854
+CLOCK 6 s: line 15 wait
+WAIT ok 15-differs m
+CLOCK 7 s: line 16 expect
+CHECK ok 16-region-changed: region 0,74-300,372: colours 1342 hash 364c2e9c rows 298 uniform 38 light 206-207 blue 92-355 against the sample's hash 5f223854
+CHECKS 2 FAILS 0

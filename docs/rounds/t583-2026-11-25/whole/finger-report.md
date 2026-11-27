@@ -1,8 +1,8 @@
-# Finger suite report — 2026-11-26T13:12:43
+# Finger suite report — 2026-11-27T10:06:30
 
 First run 2026-11-25T23:41:40; runs marked (rerun) were run again by `--merge`, and the device-check below is the last run's.
 
-Shells: enyo, mochi, mojo. Scripts: 8. 42570 s.
+Shells: enyo, mochi, mojo. Scripts: 10. 53938 s.
 
 | shell | test | verdict | checks | evidence | kit |
 |---|---|---|---|---|---|
@@ -204,11 +204,74 @@ Shells: enyo, mochi, mojo. Scripts: 8. 42570 s.
 | mojo | flash-title-learn-to-fly-3 (rerun) | **limit** | 9 ok, 2 failed | limit: played, at 3 to 4 pictures a second where it is authored at 60 (SWF 28, written for Flash 21): the device's Flash 10.3 computes it no faster. In its minute on Enyo the player's main thread held 80 % o; frames: kept/mojo-flash-title-learn-to-fly-3-first.jpg, kept/mojo-flash-title-learn-to-fly-3-play.jpg | cavekit-flash.md R6 |
 | mojo | flash-title-motherload (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | mojo | flash-title-papas-burgeria (rerun) | **fail** | 6 ok, 5 failed | CHECK FAIL reacted: pictures the control never showed in 0 of 12 windows under input / CHECK FAIL rate: content 2.4/s; the bar 14.2 (nine tenths of the lower of 30 authored and the software path's 15.8) / CHECK FAIL spacing: shown frames' p90 178 ms (at most 67, twice the authored period, or within ; frames: kept/mojo-flash-title-papas-burgeria-first.jpg, kept/mojo-flash-title-papas-burgeria-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-paper-airplane (rerun) | **fail** | 9 ok, 2 failed | CHECK FAIL reacted: pictures the control never showed in 11 of 12 windows under input / CHECK FAIL spacing: shown frames' p90 135 ms (at most 65, twice the authored period, or within a tenth of the stock's 116); frames: kept/mojo-flash-title-paper-airplane-first.jpg, kept/mojo-flash-title-paper-airplane-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-plants-vs-zombies (rerun) | **limit** | 7 ok, 4 failed | limit: never draws (white) on the device's Flash 10.3, the same in the stock browser (2026-11-13; SWF 12); frames: kept/mojo-flash-title-plants-vs-zombies-first.jpg, kept/mojo-flash-title-plants-vs-zombies-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-qb-typing (rerun) | **limit** | 5 ok, 2 failed | limit: never draws (white) on the device's Flash 10.3, the same in the stock browser (2026-11-13; SWF 10); frames: kept/mojo-flash-title-qb-typing-first.jpg, kept/mojo-flash-title-qb-typing-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-qwop (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-raft-wars (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-ragdoll-cannon-2 (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-red-ball-4-v3 (rerun) | **fail** | 6 ok, 1 failed | CHECK FAIL reacted: pictures the control never showed in 11 of 12 windows under input; frames: kept/mojo-flash-title-red-ball-4-v3-first.jpg, kept/mojo-flash-title-red-ball-4-v3-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-robot-unicorn-attack (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-run-3 (rerun) | **limit** | 5 ok, 2 failed | limit: never draws (black): SWF 17 (Flash 11.4) on the device's Flash 10.3, the same in the stock browser (2026-11-13); frames: kept/mojo-flash-title-run-3-first.jpg, kept/mojo-flash-title-run-3-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-samorost-intro (rerun) | **limit** | 8 ok, 3 failed | limit: the archive's item is the intro alone, 47 s (1177 frames at 25 fps); at its end it asks for its first scene, lyzar1.swf, which the item does not hold (flash-serve.py logs the miss), and the movie stay; frames: kept/mojo-flash-title-samorost-intro-first.jpg, kept/mojo-flash-title-samorost-intro-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-sas-zombie-assault (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-super-mario-flash (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-wonderputt (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-achievement-unlocked-hw (rerun) | **pass** | 11 ok, 0 failed | kernel keyboard: up | cavekit-flash.md R6 |
+| mojo | flash-title-alien-hominid-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-bloxorz-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-bubble-tanks-2-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-fancy-pants-1-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-fireboy-watergirl-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-happy-wheels-demo-hw (rerun) | **fail** | 10 ok, 1 failed | CHECK FAIL first-screen: the first screen 12.4 off its reference (under 8); frames: kept/mojo-flash-title-happy-wheels-demo-hw-first.jpg, kept/mojo-flash-title-happy-wheels-demo-hw-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-hobo-2-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-motherload-hw (rerun) | **pass** | 11 ok, 0 failed | kernel keyboard: up | cavekit-flash.md R6 |
+| mojo | flash-title-qb-typing-hw (rerun) | **limit** | 5 ok, 3 failed | limit: never draws (white) on the device's Flash 10.3, the same in the stock browser (2026-11-13; SWF 10); frames: kept/mojo-flash-title-qb-typing-hw-first.jpg, kept/mojo-flash-title-qb-typing-hw-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-qwop-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-red-ball-4-v3-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card; frames: kept/mojo-flash-title-red-ball-4-v3-hw-first.jpg, kept/mojo-flash-title-red-ball-4-v3-hw-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-robot-unicorn-attack-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-run-3-hw (rerun) | **limit** | 5 ok, 3 failed | limit: never draws (black): SWF 17 (Flash 11.4) on the device's Flash 10.3, the same in the stock browser (2026-11-13); frames: kept/mojo-flash-title-run-3-hw-first.jpg, kept/mojo-flash-title-run-3-hw-play.jpg | cavekit-flash.md R6 |
+| mojo | flash-title-sas-zombie-assault-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-title-super-mario-flash-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
+| mojo | flash-app-calculator (rerun) | **pass** | 9 ok, 0 failed | CHECK ok 33-region-equal: region 165,172-397,228: colours 131 hash 175995c6 rows 56 uniform 0 light none blue 174-227 = the sample's hash; frames: kept/mojo-flash-app-calculator-keyed-15_.jpg, kept/mojo-flash-app-calculator-sum_.jpg | cavekit-flash.md R7 |
+| mojo | flash-app-chart (rerun) | **pass** | 5 ok, 0 failed | WAIT ok 18-text last = [click 4 May series 0]; frames: kept/mojo-flash-app-chart-chart_.jpg | cavekit-flash.md R7 |
+| mojo | flash-app-clock (rerun) | **pass** | 5 ok, 0 failed | CHECK ok 16-region-changed: region 0,74-300,372: colours 1342 hash 364c2e9c rows 298 uniform 38 light 206-207 blue 92-355 against the sample's hash 5f223854 | cavekit-flash.md R7 |
+| mojo | flash-app-drums (rerun) | **pass** | 6 ok, 0 failed | CHECK ok 22-flash-drawn: drawn: region 51,329-222,440: colours 72 hash 244f02bb rows 111 uniform 37 light 366-439 blue none; frames: kept/mojo-flash-app-drums-players_.jpg | cavekit-flash.md R7 |
+| mojo | flash-app-form (rerun) | **pass** | 8 ok, 0 failed | CHECK ok 21-url: load done uri=http://192.168.1.245:8097/title/website-viewer; frames: kept/mojo-flash-app-form-asked_.jpg | cavekit-flash.md R7 |
+| mojo | flash-app-mp3 (rerun) | **pass** | 5 ok, 0 failed | CHECK ok 19-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | cavekit-flash.md R7 |
+| mojo | flash-app-music-10min (rerun) | **pass** | 7 ok, 0 failed | CHECK ok 20-sound: sound at the output sink: peak 3896 rms 2750 frames 45056 hz 440 env 3895,3896,3894,3895,3895,3892, the speaker amp on, the media volume 23 | cavekit-flash.md R9 |
+| mojo | flash-app-paint (rerun) | **pass** | 6 ok, 0 failed | CHECK ok 22-region-equal: region 95,278-200,311: colours 5 hash ab012dda rows 33 uniform 21 light 278-310 blue none = the sample's hash; frames: kept/mojo-flash-app-paint-poster_.jpg, kept/mojo-flash-app-paint-painted_.jpg | cavekit-flash.md R7 |
+| mojo | flash-app-phonemic (rerun) | **pass** | 8 ok, 0 failed | CHECK ok 26-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | cavekit-flash.md R7 |
+| mojo | flash-app-piano (rerun) | **pass** | 7 ok, 0 failed | CHECK ok 19-sound: sound at the output sink: peak 12626 rms 1716 frames 45056 hz 512 env 0,0,79,12626,4885,2727, the speaker amp on, the media volume 23; frames: kept/mojo-flash-app-piano-key_.jpg | cavekit-flash.md R7 |
+| mojo | flash-app-postcards (rerun) | **pass** | 11 ok, 0 failed | CHECK ok 26-flash-drawn: drawn: region 269,361-499,534: colours 301 hash 4e792a08 rows 173 uniform 67 light 450-510 blue 404-509; frames: kept/mojo-flash-app-postcards-forward_.jpg | cavekit-flash.md R7 |
+| mojo | flash-video-bbb-512kb (rerun) | **pass** | 9 ok, 0 failed | CHECK ok 23-plugin: plugin-container 16008: alive (state S, cpu ticks 3490 to 3654) | cavekit-flash.md R8 |
+| mojo | flash-video-cartoon-badger-2 (rerun) | **pass** | 9 ok, 0 failed | CHECK ok 21-plugin: plugin-container 21499: alive (state R, cpu ticks 2878 to 3118) | cavekit-flash.md R8 |
+| mojo | flash-video-cartoon-end-of-the-world (rerun) | **pass** | 13 ok, 0 failed | CHECK ok 31-plugin: plugin-container 25036: alive (state S, cpu ticks 1060 to 1141) | cavekit-flash.md R8 |
+| mojo | flash-video-cartoon-salad-fingers (rerun) | **pass** | 12 ok, 0 failed | CHECK ok 25-plugin: plugin-container 29526: alive (state S, cpu ticks 738 to 802) | cavekit-flash.md R8 |
+| mojo | flash-video-controls (rerun) | **pass** | 20 ok, 0 failed | CHECK ok 39-plugin: plugin-container 1426: alive (state S, cpu ticks 2517 to 2527) | cavekit-flash.md R8 |
+| mojo | flash-video-flowplayer (rerun) | **pass** | 9 ok, 0 failed | CHECK ok 24-plugin: plugin-container 6723: alive (state S, cpu ticks 796 to 809) | cavekit-flash.md R8 |
+| mojo | flash-video-h264-240 (rerun) | **pass** | 14 ok, 0 failed | CHECK ok 30-plugin: plugin-container 10456: alive (state S, cpu ticks 1520 to 1531) | cavekit-flash.md R8 |
+| mojo | flash-video-h264-360 (rerun) | **pass** | 14 ok, 0 failed | CHECK ok 29-plugin: plugin-container 14098: alive (state S, cpu ticks 1363 to 1374) | cavekit-flash.md R8 |
+| mojo | flash-video-h264-480 (rerun) | **pass** | 14 ok, 0 failed | CHECK ok 29-plugin: plugin-container 17685: alive (state S, cpu ticks 1465 to 1476) | cavekit-flash.md R8 |
+| mojo | flash-video-h264-mp4 (rerun) | **pass** | 10 ok, 0 failed | CHECK ok 23-plugin: plugin-container 21316: alive (state S, cpu ticks 804 to 812) | cavekit-flash.md R8 |
+| mojo | flash-video-mediaelement (rerun) | **pass** | 9 ok, 0 failed | CHECK ok 21-plugin: plugin-container 24561: alive (state S, cpu ticks 1042 to 1050) | cavekit-flash.md R8 |
+| mojo | flash-video-real-camtasia (rerun) | **pass** | 10 ok, 0 failed | CHECK ok 25-plugin: plugin-container 28241: alive (state R, cpu ticks 1070 to 1381) | cavekit-flash.md R8 |
+| mojo | flash-video-real-getty (rerun) | **pass** | 9 ok, 0 failed | CHECK ok 22-plugin: plugin-container 32049: alive (state S, cpu ticks 1061 to 1189) | cavekit-flash.md R8 |
+| mojo | flash-video-real-jwplayer (rerun) | **pass** | 9 ok, 0 failed | CHECK ok 22-plugin: plugin-container 5445: alive (state S, cpu ticks 431 to 447) | cavekit-flash.md R8 |
+| mojo | flash-video-slow (rerun) | **pass** | 13 ok, 0 failed | CHECK ok 28-plugin: plugin-container 9421: alive (state S, cpu ticks 718 to 728) | cavekit-flash.md R8 |
+| mojo | flash-video-spark-240 (rerun) | **pass** | 13 ok, 0 failed | CHECK ok 28-plugin: plugin-container 13798: alive (state S, cpu ticks 574 to 585) | cavekit-flash.md R8 |
+| mojo | flash-video-spark-360 (rerun) | **pass** | 13 ok, 0 failed | CHECK ok 28-plugin: plugin-container 17604: alive (state S, cpu ticks 672 to 683) | cavekit-flash.md R8 |
+| mojo | flash-video-spark-480 (rerun) | **pass** | 13 ok, 0 failed | CHECK ok 28-plugin: plugin-container 21202: alive (state S, cpu ticks 841 to 853) | cavekit-flash.md R8 |
+| mojo | flash-video-spark-sheep (rerun) | **pass** | 11 ok, 0 failed | CHECK ok 26-plugin: plugin-container 25009: alive (state S, cpu ticks 343 to 353) | cavekit-flash.md R8 |
+| mojo | flash-video-spark-small (rerun) | **pass** | 11 ok, 0 failed | CHECK ok 24-plugin: plugin-container 28552: alive (state S, cpu ticks 471 to 481) | cavekit-flash.md R8 |
+| mojo | flash-video-vp6-176 (rerun) | **pass** | 14 ok, 0 failed | CHECK ok 26-plugin: plugin-container 348: alive (state S, cpu ticks 2934 to 2944) | cavekit-flash.md R8 |
+| mojo | flash-video-vp6-272 (rerun) | **pass** | 14 ok, 0 failed | CHECK ok 26-plugin: plugin-container 6521: alive (state S, cpu ticks 2644 to 2654) | cavekit-flash.md R8 |
+| mojo | flash-video-vp6a (rerun) | **pass** | 12 ok, 0 failed | CHECK ok 28-plugin: plugin-container 11516: alive (state S, cpu ticks 593 to 603) | cavekit-flash.md R8 |
 
 ## The device at the end
 
 ```
-DEVICE ok job-enyo: (56862/807255802) jihad (start) running, process 21826
+DEVICE ok job-enyo: (130766/806829930) jihad (start) running, process 21826
 DEVICE ok daemons-enyo: one daemon
 DEVICE ok hand-daemon-enyo: none
 DEVICE ok hooks-enyo: none
@@ -218,7 +281,7 @@ DEVICE ok history-enyo: browser.sessionhistory.max_entries the default
 DEVICE ok cards-enyo: none
 DEVICE ok audio-lib-enyo: the device's own
 DEVICE ok look-enyo: {"returnValue":true,"theme":null}
-DEVICE ok job-mochi: (56866/592644988) jihad-mochi (start) running, process 19103
+DEVICE ok job-mochi: (130772/237191411) jihad-mochi (start) running, process 19103
 DEVICE ok daemons-mochi: one daemon
 DEVICE ok hand-daemon-mochi: none
 DEVICE ok hooks-mochi: none
@@ -228,7 +291,7 @@ DEVICE ok history-mochi: browser.sessionhistory.max_entries the default
 DEVICE ok cards-mochi: none
 DEVICE ok audio-lib-mochi: the device's own
 DEVICE ok look-mochi: {"returnValue":true,"theme":null}
-DEVICE ok job-mojo: (56871/89623060) jihad-mojo (start) running, process 4118
+DEVICE ok job-mojo: (130776/333582373) jihad-mojo (start) running, process 13720
 DEVICE ok daemons-mojo: one daemon
 DEVICE ok hand-daemon-mojo: none
 DEVICE ok hooks-mojo: none
@@ -2916,4 +2979,875 @@ DEVICE ok overall: 2% of /tmp used
     CHECK ok card: the card open at the end
     CHECK ok faults: 0 faults in the daemon's log
     CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-paper-airplane — fail
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK FAIL reacted: pictures the control never showed in 11 of 12 windows under input
+    CHECK ok rate: content 10.8/s; the bar 5.9 (nine tenths of the lower of 31 authored and the stock's 6.6)
+    CHECK FAIL spacing: shown frames' p90 135 ms (at most 65, twice the authored period, or within a tenth of the stock's 116)
+    CHECK ok baseline: content 10.8/s against the stored middle of 5 minutes, 10.2 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 135 ms against the stored middle 157 (over twice it and 20 ms, 334, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-plants-vs-zombies — limit
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK FAIL reacted: pictures the control never showed in 0 of 12 windows under input
+    CHECK FAIL rate: content 1.6/s; the bar 21.6 (nine tenths of the lower of 24 authored and nothing measured)
+    CHECK FAIL spacing: shown frames' p90 190 ms (at most 83, twice the authored period)
+    CHECK ok baseline: content 1.6/s against the stored middle of 3 minutes, 1.6 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 190 ms against the stored middle 190 (over twice it and 20 ms, 400, fails)
+    CHECK FAIL drawn: 7 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-qb-typing — limit
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK FAIL reacted: pictures the control never showed in 0 of 12 windows under input
+    NOTE rate: 0.0/s, p90 201 ms on the system keyboard (shown; judged on the hardware keyboard's minute)
+    CHECK FAIL drawn: 2 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-qwop — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    NOTE rate: 18.8/s, p90 76 ms on the system keyboard (shown; judged on the hardware keyboard's minute)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-raft-wars — pass
+
+    CHECK ok first-screen: the first screen 0.2 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 16.4/s; the bar 14.8 (nine tenths of the lower of 35 authored and the stock's 16.4)
+    CHECK ok spacing: shown frames' p90 63 ms (at most 57, twice the authored period, or within a tenth of the stock's 58)
+    CHECK ok baseline: content 16.4/s against the stored middle of 3 minutes, 15.4 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 63 ms against the stored middle 65 (over twice it and 20 ms, 150, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-ragdoll-cannon-2 — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 9.0/s; the bar 2.7 (nine tenths of the lower of 30 authored and the software path's 3.0)
+    CHECK ok spacing: shown frames' p90 89 ms (at most 67, twice the authored period, or within a tenth of the software path's 95)
+    CHECK ok baseline: content 9.0/s against the stored middle of 3 minutes, 9.4 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 89 ms against the stored middle 89 (over twice it and 20 ms, 198, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-red-ball-4-v3 — fail
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK FAIL reacted: pictures the control never showed in 11 of 12 windows under input
+    NOTE rate: 12.0/s, p90 123 ms on the system keyboard (shown; judged on the hardware keyboard's minute)
+    CHECK ok drawn: 1040 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-robot-unicorn-attack — pass
+
+    CHECK ok first-screen: the first screen 0.1 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    NOTE rate: 11.4/s, p90 112 ms on the system keyboard (shown; judged on the hardware keyboard's minute)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-run-3 — limit
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK FAIL reacted: pictures the control never showed in 0 of 12 windows under input
+    NOTE rate: 0.0/s, p90 220 ms on the system keyboard (shown; judged on the hardware keyboard's minute)
+    CHECK FAIL drawn: 2 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-samorost-intro — limit
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK FAIL reacted: pictures the control never showed in 3 of 12 windows under input
+    CHECK FAIL rate: content 19.2/s; the bar 22.5 (nine tenths of the lower of 25 authored and nothing measured)
+    CHECK ok spacing: shown frames' p90 65 ms (at most 80, twice the authored period)
+    CHECK ok baseline: content 19.2/s against the stored middle of 3 minutes, 18.6 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 65 ms against the stored middle 79 (over twice it and 20 ms, 178, fails)
+    CHECK FAIL drawn: 1 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-sas-zombie-assault — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    NOTE rate: 18.4/s, p90 64 ms on the system keyboard (shown; judged on the hardware keyboard's minute)
+    CHECK ok drawn: 359 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-super-mario-flash — pass
+
+    CHECK ok first-screen: the first screen 1.2 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    NOTE rate: 13.2/s, p90 125 ms on the system keyboard (shown; judged on the hardware keyboard's minute)
+    CHECK ok drawn: 1506 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-wonderputt — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 18.8/s; the bar 6.3 (nine tenths of the lower of 30 authored and the software path's 7.0)
+    CHECK ok spacing: shown frames' p90 69 ms (at most 67, twice the authored period, or within a tenth of the software path's 289)
+    CHECK ok baseline: content 18.8/s against the stored middle of 3 minutes, 19.0 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 69 ms against the stored middle 75 (over twice it and 20 ms, 170, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-achievement-unlocked-hw — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 16.0/s; the bar 12.6 (nine tenths of the lower of 30 authored and the software path's 14.0)
+    CHECK ok spacing: shown frames' p90 91 ms (at most 67, twice the authored period, or within a tenth of the software path's 104)
+    CHECK ok baseline: content 16.0/s against the stored middle of 3 minutes, 16.6 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 91 ms against the stored middle 88 (over twice it and 20 ms, 196, fails)
+    CHECK ok drawn: 821 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-alien-hominid-hw — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 19.8/s; the bar 17.3 (nine tenths of the lower of 24 authored and the software path's 19.2)
+    CHECK ok spacing: shown frames' p90 84 ms (at most 83, twice the authored period, or within a tenth of the software path's 77)
+    CHECK ok baseline: content 19.8/s against the stored middle of 3 minutes, 19.8 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 84 ms against the stored middle 83 (over twice it and 20 ms, 186, fails)
+    CHECK ok drawn: 1071 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-bloxorz-hw — pass
+
+    CHECK ok first-screen: the first screen 4.6 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 23.0/s; the bar 12.1 (nine tenths of the lower of 36 authored and the software path's 13.4)
+    CHECK ok spacing: shown frames' p90 63 ms (at most 56, twice the authored period, or within a tenth of the software path's 134)
+    CHECK ok baseline: content 23.0/s against the stored middle of 3 minutes, 22.0 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 63 ms against the stored middle 76 (over twice it and 20 ms, 172, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-bubble-tanks-2-hw — pass
+
+    CHECK ok first-screen: the first screen 0.3 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 34.4/s; the bar 16.6 (nine tenths of the lower of 55 authored and the software path's 18.4)
+    CHECK ok spacing: shown frames' p90 44 ms (at most 36, twice the authored period, or within a tenth of the software path's 79)
+    CHECK ok baseline: content 34.4/s against the stored middle of 3 minutes, 34.4 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 44 ms against the stored middle 44 (over twice it and 20 ms, 108, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-fancy-pants-1-hw — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 21.4/s; the bar 13.7 (nine tenths of the lower of 60 authored and the software path's 15.2)
+    CHECK ok spacing: shown frames' p90 63 ms (at most 33, twice the authored period, or within a tenth of the software path's 99)
+    CHECK ok baseline: content 21.4/s against the stored middle of 3 minutes, 21.2 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 63 ms against the stored middle 62 (over twice it and 20 ms, 144, fails)
+    CHECK ok drawn: 959 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-fireboy-watergirl-hw — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 20.4/s; the bar 13.3 (nine tenths of the lower of 30 authored and the software path's 14.8)
+    CHECK ok spacing: shown frames' p90 65 ms (at most 67, twice the authored period, or within a tenth of the software path's 97)
+    CHECK ok baseline: content 20.4/s against the stored middle of 3 minutes, 20.2 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 65 ms against the stored middle 66 (over twice it and 20 ms, 152, fails)
+    CHECK ok drawn: 1027 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-happy-wheels-demo-hw — fail
+
+    CHECK FAIL first-screen: the first screen 12.4 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 21.0/s; the bar 13.0 (nine tenths of the lower of 30 authored and the software path's 14.4)
+    CHECK ok spacing: shown frames' p90 71 ms (at most 67, twice the authored period, or within a tenth of the software path's 102)
+    CHECK ok baseline: content 21.0/s against the stored middle of 3 minutes, 18.8 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 71 ms against the stored middle 73 (over twice it and 20 ms, 166, fails)
+    CHECK ok drawn: 725 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-hobo-2-hw — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 10.0/s; the bar 7.7 (nine tenths of the lower of 25 authored and the software path's 8.6)
+    CHECK ok spacing: shown frames' p90 136 ms (at most 80, twice the authored period, or within a tenth of the software path's 157)
+    CHECK ok baseline: content 10.0/s against the stored middle of 3 minutes, 10.0 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 136 ms against the stored middle 135 (over twice it and 20 ms, 290, fails)
+    CHECK ok drawn: 437 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-motherload-hw — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 24.6/s; the bar 13.0 (nine tenths of the lower of 42 authored and the software path's 14.4)
+    CHECK ok spacing: shown frames' p90 62 ms (at most 48, twice the authored period, or within a tenth of the software path's 96)
+    CHECK ok baseline: content 24.6/s against the stored middle of 3 minutes, 25.4 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 62 ms against the stored middle 58 (over twice it and 20 ms, 136, fails)
+    CHECK ok drawn: 2377 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-qb-typing-hw — limit
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK FAIL reacted: pictures the control never showed in 0 of 12 windows under input
+    NOTE rate: 0.0/s; no bar (a keys game, and the software path's minute is not in the baseline)
+    CHECK FAIL spacing: shown frames' p90 190 ms (at most 33, twice the authored period)
+    NOTE baseline: no stored rate for the hardware keyboard's minutes
+    CHECK FAIL drawn: 2 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-qwop-hw — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 21.8/s; the bar 14.8 (nine tenths of the lower of 30 authored and the software path's 16.4)
+    CHECK ok spacing: shown frames' p90 69 ms (at most 67, twice the authored period, or within a tenth of the software path's 92)
+    CHECK ok baseline: content 21.8/s against the stored middle of 3 minutes, 21.8 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 69 ms against the stored middle 70 (over twice it and 20 ms, 160, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-red-ball-4-v3-hw — pass
+
+    CHECK ok first-screen: the first screen 0.1 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 17.2/s; the bar 12.1 (nine tenths of the lower of 30 authored and the software path's 13.4)
+    CHECK ok spacing: shown frames' p90 79 ms (at most 67, twice the authored period, or within a tenth of the software path's 114)
+    CHECK ok baseline: content 17.2/s against the stored middle of 3 minutes, 16.6 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 79 ms against the stored middle 80 (over twice it and 20 ms, 180, fails)
+    CHECK ok drawn: 3386 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-robot-unicorn-attack-hw — pass
+
+    CHECK ok first-screen: the first screen 0.1 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 13.4/s; the bar 10.3 (nine tenths of the lower of 34 authored and the software path's 11.4)
+    CHECK ok spacing: shown frames' p90 101 ms (at most 59, twice the authored period, or within a tenth of the software path's 131)
+    CHECK ok baseline: content 13.4/s against the stored middle of 3 minutes, 13.6 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 101 ms against the stored middle 105 (over twice it and 20 ms, 230, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-run-3-hw — limit
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK FAIL reacted: pictures the control never showed in 0 of 12 windows under input
+    NOTE rate: 0.0/s; no bar (a keys game, and the software path's minute is not in the baseline)
+    CHECK FAIL spacing: shown frames' p90 197 ms (at most 33, twice the authored period)
+    NOTE baseline: no stored rate for the hardware keyboard's minutes
+    CHECK FAIL drawn: 1 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-sas-zombie-assault-hw — pass
+
+    CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 20.4/s; the bar 11.5 (nine tenths of the lower of 40 authored and the software path's 12.8)
+    CHECK ok spacing: shown frames' p90 57 ms (at most 50, twice the authored period, or within a tenth of the software path's 112)
+    CHECK ok baseline: content 20.4/s against the stored lowest of 3 minutes, 19.4, their middle 22.2 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 57 ms against the stored middle 62 (over twice it and 20 ms, 144, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-title-super-mario-flash-hw — pass
+
+    CHECK ok first-screen: the first screen 1.6 off its reference (under 8)
+    CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
+    CHECK ok rate: content 15.2/s; the bar 12.8 (nine tenths of the lower of 26 authored and the software path's 14.2)
+    CHECK ok spacing: shown frames' p90 120 ms (at most 77, twice the authored period, or within a tenth of the software path's 119)
+    CHECK ok baseline: content 15.2/s against the stored middle of 3 minutes, 15.4 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 120 ms against the stored middle 119 (over twice it and 20 ms, 258, fails)
+    CHECK ok drawn: 1406 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok player: plugin-container the same process throughout
+    CHECK ok card: the card open at the end
+    CHECK ok faults: 0 faults in the daemon's log
+    CHECK ok orphan: no player outlived its card
+
+### mojo / flash-app-calculator — pass
+
+    mojo card on http://192.168.1.245:8097/title/cyberchase-calculator: connected at +2 s, load done at +8 s, 4 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job
+    WAIT ok 10-rect m
+    WAIT ok 11-still m@550,550:165,99,397,155
+    WAIT ok 13-still m@550,550:165,99,397,155
+    WAIT ok 18-still m@550,550:165,99,397,155
+    CHECK ok 20-region-changed: region 165,172-397,228: colours 131 hash 175995c6 rows 56 uniform 0 light none blue 174-227 against the sample's hash 44702382
+    WAIT ok 23-still m@550,550:165,99,397,155
+    CHECK ok 24-region-equal: region 165,172-397,228: colours 131 hash 44702382 rows 56 uniform 0 light none blue 174-227 = the sample's hash
+    WAIT ok 32-still m@550,550:165,99,397,155
+    CHECK ok 33-region-equal: region 165,172-397,228: colours 131 hash 175995c6 rows 56 uniform 0 light none blue 174-227 = the sample's hash
+
+### mojo / flash-app-chart — pass
+
+    mojo card on http://192.168.1.245:8097/title/yui-charts: connected at +1 s, load done at +7 s, 3 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GP
+    WAIT ok 12-rect m
+    WAIT ok 13-text last = [ready]
+    CHECK ok 14-flash-drawn: drawn: region 0,74-500,447: colours 107 hash 88958c2d rows 373 uniform 27 light 74-446 blue 131-418
+    WAIT ok 16-text last = [click 2 Mar series 0]
+    WAIT ok 18-text last = [click 4 May series 0]
+
+### mojo / flash-app-clock — pass
+
+    mojo card on http://192.168.1.245:8097/title/flash-clock: connected at +1 s, load done at +7 s, 5 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_G
+    WAIT ok 10-rect m
+    CHECK ok 11-flash-drawn: drawn: region 0,74-300,372: colours 1338 hash 9e6506d1 rows 298 uniform 38 light 206-207 blue 92-355
+    WAIT ok 13-differs m
+    WAIT ok 15-differs m
+    CHECK ok 16-region-changed: region 0,74-300,372: colours 1342 hash 364c2e9c rows 298 uniform 38 light 206-207 blue 92-355 against the sample's hash 5f223854
+
+### mojo / flash-app-drums — pass
+
+    mojo card on http://192.168.1.245:8097/title/drum-machine: connected at +1 s, load done at +7 s, 42 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD
+    WAIT ok 10-rect m
+    WAIT ok 11-still m@900,450:60,300,260,430
+    CHECK ok 12-flash-drawn: reported not drawn, as it should be: region 51,329-222,440: colours 1 hash a2e425f4 rows 111 uniform 111 light 329-439 blue none
+    WAIT ok 20-differs m@900,450:60,300,260,430
+    CHECK ok 21-sound-watched: sound at the output sink over the gesture: peak 7869 rms 1279 frames 397312 hz 949 env 7352,7124,3324,4639,4700,7869,5940,6071,7307,6182,5598,5963,7296,4921,3870,3856,1995,3312,3436,2841,2657,2410,3042,4129,4945,3864,3745,2990,3627,2523,1815,1694,1505,1171,837,570,372,181,185,160,92,69,53,28,20,17, the speaker amp on, the media volume 23
+    CHECK ok 22-flash-drawn: drawn: region 51,329-222,440: colours 72 hash 244f02bb rows 111 uniform 37 light 366-439 blue none
+
+### mojo / flash-app-form — pass
+
+    mojo card on http://192.168.1.245:8097/title/website-viewer: connected at +1 s, load done at +7 s, 9 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHA
+    WAIT ok 11-rect m
+    WAIT ok 12-still m
+    CHECK ok 13-flash-drawn: drawn: region 0,74-640,552: colours 4096 hash e07ca3aa rows 478 uniform 0 light none blue none
+    CHECK ok 15-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-1.fifo
+    CHECK ok 18-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+    WAIT ok 19-still m
+    CHECK ok 20-flash-drawn: drawn: region 0,74-640,552: colours 4096 hash edc73612 rows 478 uniform 0 light none blue none
+    CHECK ok 21-url: load done uri=http://192.168.1.245:8097/title/website-viewer
+
+### mojo / flash-app-mp3 — pass
+
+    mojo card on http://192.168.1.245:8097/title/mp3-player-multi: connected at +1 s, load done at +7 s, 20 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's J
+    WAIT ok 9-rect m
+    WAIT ok 10-still m
+    CHECK ok 12-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+    CHECK ok 15-sound-watched: sound at the output sink over the gesture: peak 1820 rms 197 frames 353280 hz 329 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,289,502,509,265,1131,1757,1746,1761,1203,1257,919,1023,1537,1011,1155,750,820,959,1820,1196,1694,343,151,1127,504, the speaker amp on, the media volume 23
+    CHECK ok 19-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+
+### mojo / flash-app-music-10min — pass
+
+    mojo card on http://192.168.1.245:8097/title/mp3-player-multi?mp3=/asset/tone-630s.mp3: connected at +1 s, load done at +6 s, 6 content frames at +6 s; the GPU path, frames off the main thread (the ex
+    WAIT ok 12-rect m
+    WAIT ok 13-still m
+    CHECK ok 15-audio: the movie's audio: open running audible
+    CHECK ok 17-quiet: no line FATAL SIGNAL for 600 s
+    CHECK ok 18-audio-watched: the audio watched: 550 readings over 598 s, all running, the stream the plugin's
+    CHECK ok 19-plugin: plugin-container 4087: alive (state S, cpu ticks 8060 to 8099)
+    CHECK ok 20-sound: sound at the output sink: peak 3896 rms 2750 frames 45056 hz 440 env 3895,3896,3894,3895,3895,3892, the speaker amp on, the media volume 23
+
+### mojo / flash-app-paint — pass
+
+    mojo card on http://192.168.1.245:8097/title/poster-paint-party: connected at +1 s, load done at +7 s, 7 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's 
+    WAIT ok 10-rect m
+    WAIT ok 11-still m
+    WAIT ok 13-still m
+    WAIT ok 20-differs m@480,320:150,40,270,90
+    CHECK ok 21-region-changed: region 150,113-270,163: colours 80 hash 2b889bad rows 50 uniform 8 light 113-162 blue 118-149 against the sample's hash 42ffb962
+    CHECK ok 22-region-equal: region 95,278-200,311: colours 5 hash ab012dda rows 33 uniform 21 light 278-310 blue none = the sample's hash
+
+### mojo / flash-app-phonemic — pass
+
+    mojo card on http://192.168.1.245:8097/title/phonemic-chart: connected at +1 s, load done at +8 s, 14 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIH
+    WAIT ok 11-rect m
+    WAIT ok 12-still m
+    CHECK ok 13-flash-drawn: drawn: region 0,74-654,643: colours 3877 hash 6f903e29 rows 569 uniform 0 light 107-625 blue none
+    CHECK ok 15-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+    CHECK ok 18-sound-watched: sound at the output sink over the gesture: peak 7524 rms 213 frames 309248 hz 860 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,7524,2834,824,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, the speaker amp on, the media volume 23
+    CHECK ok 21-sound-watched: sound at the output sink over the gesture: peak 6688 rms 119 frames 309248 hz 2064 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,640,6688,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, the speaker amp on, the media volume 23
+    CHECK ok 24-sound-watched: sound at the output sink over the gesture: peak 1666 rms 132 frames 309248 hz 267 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1666,1651,623,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, the speaker amp on, the media volume 23
+    CHECK ok 26-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+
+### mojo / flash-app-piano — pass
+
+    mojo card on http://192.168.1.245:8097/title/virtual-piano: connected at +1 s, load done at +7 s, 8 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD
+    WAIT ok 9-rect m
+    WAIT ok 10-still m
+    WAIT ok 12-still m
+    CHECK ok 13-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECK ok 15-sound: sound at the output sink: peak 19426 rms 1984 frames 45056 hz 547 env 0,0,19426,12371,7372,3902, the speaker amp on, the media volume 23
+    CHECK ok 17-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECK ok 19-sound: sound at the output sink: peak 12626 rms 1716 frames 45056 hz 512 env 0,0,79,12626,4885,2727, the speaker amp on, the media volume 23
+
+### mojo / flash-app-postcards — pass
+
+    mojo card on http://192.168.1.245:8097/title/postcard-viewer: connected at +1 s, load done at +7 s, 4 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIH
+    WAIT ok 11-rect m
+    WAIT ok 12-still m
+    CHECK ok 13-flash-drawn: drawn: region 269,361-499,534: colours 256 hash 867ef417 rows 173 uniform 67 light 450-510 blue 404-509
+    CHECK ok 14-flash-drawn: reported not drawn, as it should be: region 96,131-672,284: colours 1 hash 65667185 rows 153 uniform 153 light none blue none
+    WAIT ok 17-differs m
+    WAIT ok 18-still m
+    CHECK ok 20-flash-drawn: drawn: region 96,131-672,284: colours 39 hash c7c1eefe rows 153 uniform 47 light 208-216 blue none
+    WAIT ok 23-differs m
+    WAIT ok 24-still m
+    CHECK ok 25-flash-drawn: reported not drawn, as it should be: region 96,131-672,284: colours 1 hash 65667185 rows 153 uniform 153 light none blue none
+    CHECK ok 26-flash-drawn: drawn: region 269,361-499,534: colours 301 hash 4e792a08 rows 173 uniform 67 light 450-510 blue 404-509
+
+### mojo / flash-video-bbb-512kb — pass
+
+    mojo card on http://192.168.1.245:8097/title/bbb-h264-512kb: connected at +1 s, load done at +7 s, 7 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHA
+    WAIT ok 15-rect m
+    WAIT ok 16-content m
+    CHECK ok 17-audio: the movie's audio: open running audible
+    CHECK ok 18-sound: sound at the output sink: peak 520 rms 87 frames 45056 hz 1337 env 282,326,301,310,520,467, the speaker amp on, the media volume 23
+    CHECK ok 19-flash-rate: content 0,74-426,312: 6.0 s, flips 202 (33.7/s), changes 130 (21.7/s), reads 203, distinct 131, spacing median 25 p90 43 max 202 ms (wanted 15..40/s)
+    CHECK ok 20-quiet: no line zzzz-nothing for 14 s
+    CHECK ok 21-flash-rate: content 0,74-426,312: 6.0 s, flips 145 (24.2/s), changes 145 (24.2/s), reads 146, distinct 146, spacing median 42 p90 52 max 64 ms (wanted 15..40/s)
+    CHECK ok 22-flash-drawn: drawn: region 0,74-426,312: colours 4096 hash 6d4b061f rows 238 uniform 0 light none blue none
+    CHECK ok 23-plugin: plugin-container 16008: alive (state S, cpu ticks 3490 to 3654)
+
+### mojo / flash-video-cartoon-badger-2 — pass
+
+    mojo card on http://192.168.1.245:8097/title/badger-2: connected at +1 s, load done at +7 s, 16 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU
+    WAIT ok 13-rect m
+    WAIT ok 14-content m
+    CHECK ok 15-flash-rate: content 0,74-550,472: 6.0 s, flips 119 (19.8/s), changes 119 (19.8/s), reads 120, distinct 120, spacing median 47 p90 79 max 122 ms (wanted 13..40/s)
+    CHECK ok 16-audio: the movie's audio: open running audible
+    CHECK ok 17-sound: sound at the output sink: peak 32768 rms 12865 frames 45056 hz 67 env 32768,32767,32075,32768,32768,32768, the speaker amp on, the media volume 23
+    CHECK ok 18-quiet: no line zzzz-nothing for 10 s
+    CHECK ok 19-flash-rate: content 0,74-550,472: 6.0 s, flips 118 (19.7/s), changes 118 (19.7/s), reads 119, distinct 119, spacing median 46 p90 78 max 112 ms (wanted 13..40/s)
+    CHECK ok 20-flash-drawn: drawn: region 0,74-550,472: colours 4096 hash 397b9e64 rows 398 uniform 0 light none blue none
+    CHECK ok 21-plugin: plugin-container 21499: alive (state R, cpu ticks 2878 to 3118)
+
+### mojo / flash-video-cartoon-end-of-the-world — pass
+
+    mojo card on http://192.168.1.245:8097/title/end-of-the-world: connected at +1 s, load done at +8 s, 22 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's J
+    WAIT ok 18-rect m
+    WAIT ok 19-content m
+    WAIT ok 20-still m
+    CHECK ok 21-flash-drawn: drawn: region 0,74-756,505: colours 169 hash f596d437 rows 431 uniform 0 light 74-504 blue none
+    CHECK ok 22-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECK ok 24-quiet: no line zzzz-nothing for 3 s
+    CHECK ok 25-flash-rate: content 0,74-756,505: 6.0 s, flips 130 (21.7/s), changes 130 (21.7/s), reads 132, distinct 131, spacing median 42 p90 52 max 287 ms (wanted 17..40/s)
+    CHECK ok 26-audio: the movie's audio: open running audible
+    CHECK ok 27-sound: sound at the output sink: peak 23408 rms 3723 frames 45056 hz 222 env 16257,8620,14000,7511,23408,4162, the speaker amp on, the media volume 23
+    CHECK ok 28-quiet: no line zzzz-nothing for 10 s
+    CHECK ok 29-flash-rate: content 0,74-756,505: 6.0 s, flips 62 (10.3/s), changes 40 (6.7/s), reads 65, distinct 23, spacing median 57 p90 191 max 241 ms (wanted 1..40/s)
+    CHECK ok 30-flash-drawn: drawn: region 0,74-756,505: colours 229 hash 36d4ecd8 rows 431 uniform 87 light none blue 74-403
+    CHECK ok 31-plugin: plugin-container 25036: alive (state S, cpu ticks 1060 to 1141)
+
+### mojo / flash-video-cartoon-salad-fingers — pass
+
+    mojo card on http://192.168.1.245:8097/title/salad-fingers: connected at +1 s, load done at +7 s, 18 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHA
+    WAIT ok 13-rect m
+    WAIT ok 14-content m
+    CHECK ok 15-flash-drawn: drawn: region 0,74-550,472: colours 107 hash cefc30fc rows 398 uniform 19 light 74-471 blue none
+    CHECK ok 16-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECK ok 18-quiet: no line zzzz-nothing for 3 s
+    CHECK ok 19-flash-rate: content 0,74-550,472: 6.0 s, flips 82 (13.7/s), changes 82 (13.7/s), reads 83, distinct 64, spacing median 73 p90 80 max 156 ms (wanted 9..40/s)
+    CHECK ok 20-audio: the movie's audio: open running audible
+    CHECK ok 21-sound: sound at the output sink: peak 17548 rms 2428 frames 45056 hz 365 env 2229,17548,8659,13502,5501,2285, the speaker amp on, the media volume 23
+    CHECK ok 22-quiet: no line zzzz-nothing for 10 s
+    CHECK ok 23-flash-rate: content 0,74-550,472: 6.0 s, flips 81 (13.5/s), changes 79 (13.2/s), reads 82, distinct 53, spacing median 73 p90 79 max 145 ms (wanted 9..40/s)
+    CHECK ok 24-flash-drawn: drawn: region 0,74-550,472: colours 330 hash ae5e1f3d rows 398 uniform 0 light none blue none
+    CHECK ok 25-plugin: plugin-container 29526: alive (state S, cpu ticks 738 to 802)
+
+### mojo / flash-video-controls — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/harrypotter-vp6.flv%26seek=40: connected at +2 s, load done at +8 s, 9 content f
+    WAIT ok 15-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]
+    WAIT ok 16-text video = [video t=4.806 dropped=24 fps=25.31645569620253]
+    WAIT ok 17-content m
+    CHECK ok 18-sound: sound at the output sink: peak 3872 rms 924 frames 45056 hz 305 env 2122,2858,3350,3872,3499,2980, the speaker amp on, the media volume 23
+    WAIT ok 20-text vctl = [vctl pause t=11.493]
+    WAIT ok 21-still m
+    CHECK ok 23-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECK ok 24-region-near: the picture against the sample paused: difference 0.0 (2 or less)
+    WAIT ok 26-text vctl = [vctl resume t=11.493]
+    WAIT ok 27-differs m
+    CHECK ok 28-sound: sound at the output sink: peak 6476 rms 1600 frames 45056 hz 92 env 6027,6341,5438,6476,4404,3251, the speaker amp on, the media volume 23
+    WAIT ok 31-text vctl = [vctl seek 40 t=23.823]
+    WAIT ok 32-differs m
+    WAIT ok 33-text video = [video t=45.27 dropped=61 fps=23.65930599369085]
+    CHECK ok 34-number: vseekms = 114 (wanted 0..2000)
+    CHECK ok 35-number: vseekt = 40.25 (wanted 37..46)
+    CHECK ok 36-number: vtime = 48.222 (wanted 38..58)
+    WAIT ok 37-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.791 dropped=104 fps=19.559902200489 28 ms before]
+    CHECK ok 38-number: vendtime = 86.791 (wanted 84.3..87.3)
+    CHECK ok 39-plugin: plugin-container 1426: alive (state S, cpu ticks 2517 to 2527)
+
+### mojo / flash-video-flowplayer — pass
+
+    mojo card on http://192.168.1.245:8097/title/i004-vp6a: connected at +1 s, load done at +7 s, 6 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU
+    WAIT ok 16-rect m
+    WAIT ok 17-content m
+    CHECK ok 18-flash-rate: content 0,74-478,502: 3.0 s, flips 46 (15.3/s), changes 46 (15.3/s), reads 47, distinct 47, spacing median 67 p90 74 max 93 ms (wanted 5..40/s)
+    CHECK ok 19-audio: the movie's audio: open running audible
+    CHECK ok 20-flash-rate: content 0,74-478,502: 2.0 s, flips 30 (15.0/s), changes 30 (15.0/s), reads 31, distinct 31, spacing median 66 p90 79 max 116 ms (wanted 5..40/s)
+    CHECK ok 21-flash-drawn: drawn: region 0,74-478,502: colours 2576 hash 752608f8 rows 428 uniform 100 light 74-501 blue none
+    WAIT ok 22-still m
+    CHECK ok 23-flash-drawn: drawn: region 0,74-478,502: colours 4096 hash 6b8e994c rows 428 uniform 103 light 74-474 blue none
+    CHECK ok 24-plugin: plugin-container 6723: alive (state S, cpu ticks 796 to 809)
+
+### mojo / flash-video-h264-240 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-240.flv: connected at +1 s, load done at +7 s, 10 content frames at +7 
+    WAIT ok 16-text vmeta = [vmeta codec=7 w=426 h=240 d=20.025]
+    WAIT ok 17-text video = [video t=3.344 dropped=3 fps=53.763440860215056]
+    CHECK ok 19-flash-rate: content 40,114-440,412: 6.0 s, flips 146 (24.3/s), changes 109 (18.2/s), reads 147, distinct 110, spacing median 28 p90 83 max 183 ms (wanted 11.8..40/s)
+    CHECK ok 20-decoder: the kernel's video decoder: no arena fault in the last two minutes
+    CHECK ok 21-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 8e4bdd38 rows 298 uniform 0 light none blue 336-355
+    CHECK ok 22-audio: the movie's audio: open running audible
+    CHECK ok 23-sound: sound at the output sink: peak 3895 rms 2750 frames 45056 hz 440 env 3894,3895,3895,3895,3895,3894, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+    CHECK ok 24-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash c404abdb rows 298 uniform 0 light none blue none
+    WAIT ok 25-text vend = [vend NetStream.Play.Stop t=20.01 after video t=19.592 dropped=53 fps=54.151624548736464 1214 ms before]
+    CHECK ok 26-audio-watched: the audio watched: 12 readings over 12 s, all running, the stream the plugin's
+    CHECK ok 27-number: vendtime = 19.592 (wanted 17.5..20.5)
+    CHECK ok 28-number: venddropped = 53 (wanted 0..288)
+    CHECK ok 29-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash bd1f2483 rows 298 uniform 0 light none blue none
+    CHECK ok 30-plugin: plugin-container 10456: alive (state S, cpu ticks 1520 to 1531)
+
+### mojo / flash-video-h264-360 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-360.flv: connected at +1 s, load done at +7 s, 8 content frames at +7 s
+    WAIT ok 15-text vmeta = [vmeta codec=7 w=640 h=360 d=20.025]
+    WAIT ok 16-text video = [video t=4.441 dropped=5 fps=53.191489361702125]
+    CHECK ok 18-flash-rate: content 40,114-440,412: 6.0 s, flips 162 (27.0/s), changes 118 (19.7/s), reads 164, distinct 115, spacing median 26 p90 75 max 240 ms (wanted 13.4..40/s)
+    CHECK ok 19-decoder: the kernel's video decoder: no arena fault in the last two minutes
+    CHECK ok 20-flash-drawn: drawn: region 40,114-440,412: colours 3600 hash ecc45b38 rows 298 uniform 0 light none blue 114-411
+    CHECK ok 21-audio: the movie's audio: open running audible
+    CHECK ok 22-sound: sound at the output sink: peak 3899 rms 2750 frames 45056 hz 440 env 3895,3896,3896,3899,3894,3894, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+    CHECK ok 23-flash-drawn: drawn: region 40,114-440,412: colours 3441 hash 267efe8b rows 298 uniform 0 light none blue 114-411
+    WAIT ok 24-text vend = [vend NetStream.Play.Stop t=20.01 after video t=19.853 dropped=46 fps=59.7609561752988 1048 ms before]
+    CHECK ok 25-audio-watched: the audio watched: 14 readings over 14 s, all running, the stream the plugin's
+    CHECK ok 26-number: vendtime = 19.853 (wanted 17.5..20.5)
+    CHECK ok 27-number: venddropped = 46 (wanted 0..288)
+    CHECK ok 28-flash-drawn: drawn: region 40,114-440,412: colours 3829 hash 18d9735c rows 298 uniform 0 light none blue 114-411
+    CHECK ok 29-plugin: plugin-container 14098: alive (state S, cpu ticks 1363 to 1374)
+
+### mojo / flash-video-h264-480 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-480.flv: connected at +1 s, load done at +7 s, 8 content frames at +7 s
+    WAIT ok 15-text vmeta = [vmeta codec=7 w=854 h=480 d=20.025]
+    WAIT ok 16-text video = [video t=3.422 dropped=3 fps=47.16981132075472]
+    CHECK ok 18-flash-rate: content 40,114-440,412: 6.0 s, flips 139 (23.2/s), changes 109 (18.2/s), reads 143, distinct 108, spacing median 30 p90 90 max 218 ms (wanted 9.3..40/s)
+    CHECK ok 19-decoder: the kernel's video decoder: no arena fault in the last two minutes
+    CHECK ok 20-flash-drawn: drawn: region 40,114-440,412: colours 3098 hash f0e78b83 rows 298 uniform 0 light none blue 114-411
+    CHECK ok 21-audio: the movie's audio: open running audible
+    CHECK ok 22-sound: sound at the output sink: peak 3899 rms 2750 frames 45056 hz 440 env 3894,3896,3899,3894,3895,3892, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+    CHECK ok 23-flash-drawn: drawn: region 40,114-440,412: colours 3477 hash fe3111f3 rows 298 uniform 0 light none blue 114-411
+    WAIT ok 24-text vend = [vend NetStream.Play.Stop t=19.983 after video t=19.67 dropped=58 fps=45.59270516717325 960 ms before]
+    CHECK ok 25-audio-watched: the audio watched: 14 readings over 14 s, all running, the stream the plugin's
+    CHECK ok 26-number: vendtime = 19.67 (wanted 17.5..20.5)
+    CHECK ok 27-number: venddropped = 58 (wanted 0..288)
+    CHECK ok 28-flash-drawn: drawn: region 40,114-440,412: colours 3445 hash 1c83b14b rows 298 uniform 0 light none blue 114-411
+    CHECK ok 29-plugin: plugin-container 17685: alive (state S, cpu ticks 1465 to 1476)
+
+### mojo / flash-video-h264-mp4 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/bbb-h264-360.mp4: connected at +1 s, load done at +7 s, 5 content frames at +7 s
+    WAIT ok 14-text vmeta = [vmeta codec=avc1 w=640 h=360 d=10]
+    WAIT ok 15-text video = [video t=3.267 dropped=13 fps=68.18181818181819]
+    CHECK ok 16-flash-rate: content 40,114-440,412: 3.0 s, flips 125 (41.7/s), changes 69 (23.0/s), reads 126, distinct 69, spacing median 20 p90 35 max 111 ms (wanted 8.7..40/s)
+    CHECK ok 17-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash a2abfc80 rows 298 uniform 0 light none blue none
+    CHECK ok 18-decoder: the kernel's video decoder: no arena fault in the last two minutes
+    WAIT ok 19-text vend = [vend NetStream.Play.Stop t=10 after video t=9.267 dropped=13 fps=57.69230769230769 832 ms before]
+    CHECK ok 20-number: vendtime = 9.267 (wanted 7.5..10.5)
+    CHECK ok 21-number: venddropped = 13 (wanted 0..180)
+    CHECK ok 22-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash a2abfc80 rows 298 uniform 0 light none blue none
+    CHECK ok 23-plugin: plugin-container 21316: alive (state S, cpu ticks 804 to 812)
+
+### mojo / flash-video-mediaelement — pass
+
+    mojo card on http://192.168.1.245:8097/title/bbb-h264-360: connected at +1 s, load done at +7 s, 8 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_
+    WAIT ok 13-launch: load done
+    WAIT ok 14-rect m
+    WAIT ok 15-content m
+    CHECK ok 16-flash-rate: content 0,74-640,432: 3.0 s, flips 107 (35.7/s), changes 61 (20.3/s), reads 108, distinct 62, spacing median 23 p90 46 max 103 ms (wanted 5..40/s)
+    CHECK ok 17-flash-drawn: drawn: region 0,74-640,432: colours 4096 hash a30a8c59 rows 358 uniform 0 light none blue none
+    CHECK ok 18-decoder: the kernel's video decoder: no arena fault in the last two minutes
+    WAIT ok 19-still m
+    CHECK ok 20-flash-drawn: drawn: region 0,74-640,432: colours 4096 hash a30a8c59 rows 358 uniform 0 light none blue none
+    CHECK ok 21-plugin: plugin-container 24561: alive (state S, cpu ticks 1042 to 1050)
+
+### mojo / flash-video-real-camtasia — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +6 s, 3 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JI
+    WAIT ok 14-launch: load done
+    WAIT ok 15-rect sel:object object
+    WAIT ok 16-content sel:object object
+    WAIT ok 17-still sel:object object
+    WAIT ok 20-differs sel:object object
+    CHECK ok 21-decoder: the kernel's video decoder: no arena fault in the last two minutes
+    CHECK ok 22-audio: the movie's audio: open running audible
+    CHECK ok 23-sound: sound at the output sink: peak 2524 rms 371 frames 45056 hz 454 env 113,86,1375,2524,2396,1606, the speaker amp on, the media volume 23
+    CHECK ok 24-flash-drawn: drawn: region 201,239-756,588: colours 1429 hash 80163cb8 rows 349 uniform 0 light 239-581 blue none
+    CHECK ok 25-plugin: plugin-container 28241: alive (state R, cpu ticks 1070 to 1381)
+
+### mojo / flash-video-real-getty — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +5 s, 3 content frames at +5 s; the GPU path, frames off the main thread (the express lane) (the job's JI
+    WAIT ok 14-launch: load done
+    WAIT ok 15-rect sel:embed
+    WAIT ok 16-content sel:embed
+    CHECK ok 17-audio: the movie's audio: open running audible
+    CHECK ok 18-sound: sound at the output sink: peak 24125 rms 6658 frames 45056 hz 258 env 11156,22182,24125,22936,21982,4307, the speaker amp on, the media volume 23
+    CHECK ok 19-flash-rate: content 34,193-302,460: 5.0 s, flips 88 (17.6/s), changes 82 (16.4/s), reads 89, distinct 83, spacing median 50 p90 77 max 152 ms (wanted 5..40/s)
+    CHECK ok 20-flash-drawn: drawn: region 34,193-302,460: colours 4096 hash 1cfc9692 rows 267 uniform 33 light 193-459 blue 426-426
+    CHECK ok 21-flash-rate: content 34,193-302,460: 5.0 s, flips 95 (19.0/s), changes 91 (18.2/s), reads 97, distinct 92, spacing median 47 p90 71 max 215 ms (wanted 5..40/s)
+    CHECK ok 22-plugin: plugin-container 32049: alive (state S, cpu ticks 1061 to 1189)
+
+### mojo / flash-video-real-jwplayer — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +5 s, 5 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JI
+    WAIT ok 12-launch: load done
+    WAIT ok 13-rect sel:embed
+    WAIT ok 14-content sel:embed
+    WAIT ok 15-still sel:embed
+    WAIT ok 18-differs sel:embed
+    CHECK ok 19-flash-rate: content 22,524-335,769: 2.0 s, flips 38 (19.0/s), changes 38 (19.0/s), reads 39, distinct 39, spacing median 47 p90 78 max 114 ms (wanted 5..40/s)
+    WAIT ok 20-still sel:embed
+    CHECK ok 21-flash-drawn: drawn: region 22,524-335,769: colours 2941 hash de76e154 rows 245 uniform 0 light 524-768 blue none
+    CHECK ok 22-plugin: plugin-container 5445: alive (state S, cpu ticks 431 to 447)
+
+### mojo / flash-video-slow — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/slow/40000/500000/10/video/gen-spark-240.flv: connected at +1 s, load done at +7 s, 8 
+    WAIT ok 15-text vmeta = [vmeta codec=2 w=426 h=240 d=20.025]
+    WAIT ok 16-text video = [video t=0.025 dropped=0 fps=0]
+    CHECK ok 17-flash-drawn: drawn: region 40,114-440,412: colours 3906 hash 28d6e5f7 rows 298 uniform 0 light none blue 189-208
+    WAIT ok 18-text vstatus = [vstatus NetStream.Buffer.Empty t=3.892]
+    CHECK ok 19-plugin: plugin-container 9421: alive (state S, cpu ticks 204 to 221)
+    WAIT ok 20-text vstatus = [vstatus NetStream.Buffer.Full t=3.892]
+    WAIT ok 22-differs m
+    WAIT ok 23-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=7 fps=24.539877300613497 930 ms before]
+    CHECK ok 24-number: vmaxgap = 16660 (wanted 8000..30000)
+    CHECK ok 25-number: vgapat = 3.892 (wanted 3..16)
+    CHECK ok 26-number: vendtime = 20.01 (wanted 17.5..20.5)
+    CHECK ok 27-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 53017963 rows 298 uniform 0 light none blue none
+    CHECK ok 28-plugin: plugin-container 9421: alive (state S, cpu ticks 718 to 728)
+
+### mojo / flash-video-spark-240 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240.flv: connected at +1 s, load done at +7 s, 6 content frames at +7 
+    WAIT ok 15-text vmeta = [vmeta codec=2 w=426 h=240 d=20.025]
+    WAIT ok 16-text video = [video t=2.691 dropped=0 fps=24.922118380062305]
+    CHECK ok 18-flash-rate: content 40,114-440,412: 6.0 s, flips 133 (22.2/s), changes 133 (22.2/s), reads 136, distinct 134, spacing median 41 p90 57 max 215 ms (wanted 12.5..40/s)
+    CHECK ok 19-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash ebfef946 rows 298 uniform 0 light none blue 144-163
+    CHECK ok 20-audio: the movie's audio: open running audible
+    CHECK ok 21-sound: sound at the output sink: peak 3895 rms 2750 frames 45056 hz 440 env 3895,3895,3895,3894,3895,3892, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+    CHECK ok 22-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 250ff991 rows 298 uniform 0 light none blue 196-215
+    WAIT ok 23-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=43 fps=24.72952086553323 386 ms before]
+    CHECK ok 24-audio-watched: the audio watched: 15 readings over 15 s, all running, the stream the plugin's
+    CHECK ok 25-number: vendtime = 20.01 (wanted 17.5..20.5)
+    CHECK ok 26-number: venddropped = 43 (wanted 0..288)
+    CHECK ok 27-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 53017963 rows 298 uniform 0 light none blue none
+    CHECK ok 28-plugin: plugin-container 13798: alive (state S, cpu ticks 574 to 585)
+
+### mojo / flash-video-spark-360 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-360.flv: connected at +2 s, load done at +7 s, 3 content frames at +7 
+    WAIT ok 15-text vmeta = [vmeta codec=2 w=640 h=360 d=20.025]
+    WAIT ok 16-text video = [video t=3.605 dropped=24 fps=24.096385542168676]
+    CHECK ok 18-flash-rate: content 40,114-440,412: 6.0 s, flips 128 (21.3/s), changes 128 (21.3/s), reads 131, distinct 128, spacing median 39 p90 64 max 308 ms (wanted 12.8..40/s)
+    CHECK ok 19-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 8d81088a rows 298 uniform 0 light none blue 272-284
+    CHECK ok 20-audio: the movie's audio: open running audible
+    CHECK ok 21-sound: sound at the output sink: peak 3899 rms 2750 frames 45056 hz 440 env 3899,3894,3895,3894,3895,3892, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+    CHECK ok 22-flash-drawn: drawn: region 40,114-440,412: colours 3952 hash 47f9809d rows 298 uniform 0 light none blue none
+    WAIT ok 23-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=73 fps=25.356576862123614 566 ms before]
+    CHECK ok 24-audio-watched: the audio watched: 14 readings over 14 s, all running, the stream the plugin's
+    CHECK ok 25-number: vendtime = 20.01 (wanted 17.5..20.5)
+    CHECK ok 26-number: venddropped = 73 (wanted 0..288)
+    CHECK ok 27-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 70587089 rows 298 uniform 0 light none blue none
+    CHECK ok 28-plugin: plugin-container 17604: alive (state S, cpu ticks 672 to 683)
+
+### mojo / flash-video-spark-480 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-480.flv: connected at +2 s, load done at +7 s, 6 content frames at +7 
+    WAIT ok 15-text vmeta = [vmeta codec=2 w=854 h=480 d=20.025]
+    WAIT ok 16-text video = [video t=2.873 dropped=1 fps=24.8062015503876]
+    CHECK ok 18-flash-rate: content 40,114-440,412: 6.0 s, flips 141 (23.5/s), changes 141 (23.5/s), reads 142, distinct 142, spacing median 40 p90 57 max 177 ms (wanted 11.7..40/s)
+    CHECK ok 19-flash-drawn: drawn: region 40,114-440,412: colours 3786 hash d3007a28 rows 298 uniform 0 light none blue 327-336
+    CHECK ok 20-audio: the movie's audio: open running audible
+    CHECK ok 21-sound: sound at the output sink: peak 3897 rms 2750 frames 45056 hz 440 env 3896,3896,3897,3894,3894,3893, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+    CHECK ok 22-flash-drawn: drawn: region 40,114-440,412: colours 3799 hash ec77e1ed rows 298 uniform 0 light none blue none
+    WAIT ok 23-text vend = [vend NetStream.Play.Stop t=20.01 after video t=20.01 dropped=53 fps=23.696682464454977 146 ms before]
+    CHECK ok 24-audio-watched: the audio watched: 16 readings over 16 s, all running, the stream the plugin's
+    CHECK ok 25-number: vendtime = 20.01 (wanted 17.5..20.5)
+    CHECK ok 26-number: venddropped = 53 (wanted 0..288)
+    CHECK ok 27-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash b3689f88 rows 298 uniform 0 light none blue none
+    CHECK ok 28-plugin: plugin-container 21202: alive (state S, cpu ticks 841 to 853)
+
+### mojo / flash-video-spark-sheep — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/sheep-spark.flv: connected at +1 s, load done at +7 s, 11 content frames at +7 s
+    WAIT ok 15-text video = [video t=2.586 dropped=17 fps=19.893899204244033]
+    CHECK ok 17-flash-rate: content 40,114-440,412: 4.0 s, flips 66 (16.5/s), changes 62 (15.5/s), reads 67, distinct 63, spacing median 50 p90 123 max 186 ms (wanted 6.9..40/s)
+    CHECK ok 18-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 70252f20 rows 298 uniform 0 light 114-139 blue none
+    CHECK ok 19-audio: the movie's audio: open running audible
+    CHECK ok 20-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 7f2a41df rows 298 uniform 0 light 114-139 blue none
+    WAIT ok 21-text vend = [vend NetStream.Play.Stop t=8.725 after video t=8.15 dropped=88 fps=17.448200654307524 1128 ms before]
+    CHECK ok 22-audio-watched: the audio watched: 8 readings over 7 s, all running, the stream the plugin's
+    CHECK ok 23-number: vendtime = 8.15 (wanted 6.3..9.3)
+    CHECK ok 24-number: venddropped = 88 (wanted 0..154)
+    CHECK ok 25-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 70252f20 rows 298 uniform 0 light 114-139 blue none
+    CHECK ok 26-plugin: plugin-container 25009: alive (state S, cpu ticks 343 to 353)
+
+### mojo / flash-video-spark-small — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/zelda-spark.flv: connected at +1 s, load done at +7 s, 14 content frames at +7 s
+    WAIT ok 13-text video = [video t=2.6 dropped=2 fps=13.168724279835391]
+    CHECK ok 15-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash b01a26d6 rows 298 uniform 0 light 114-130 blue none
+    CHECK ok 16-audio: the movie's audio: open running audible
+    CHECK ok 17-flash-rate: content 40,114-440,412: 10.0 s, flips 120 (12.0/s), changes 120 (12.0/s), reads 125, distinct 121, spacing median 81 p90 119 max 284 ms (wanted 7.8..40/s)
+    CHECK ok 18-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash 8d63cc61 rows 298 uniform 0 light 131-230 blue none
+    WAIT ok 19-text vend = [vend NetStream.Play.Stop t=29.75 after video t=29.628 dropped=16 fps=12.307692307692308 380 ms before]
+    CHECK ok 20-audio-watched: the audio watched: 24 readings over 24 s, all running, the stream the plugin's
+    CHECK ok 21-number: vendtime = 29.628 (wanted 27.2..30.2)
+    CHECK ok 22-number: venddropped = 16 (wanted 0..212)
+    CHECK ok 23-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash b83d2678 rows 298 uniform 0 light 236-411 blue none
+    CHECK ok 24-plugin: plugin-container 28552: alive (state S, cpu ticks 471 to 481)
+
+### mojo / flash-video-vp6-176 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/mrandmrs-vp6.flv%26seek=60: connected at +1 s, load done at +7 s, 8 content fram
+    WAIT ok 10-text vmeta = [vmeta codec=4 w=320 h=176 d=151.125]
+    WAIT ok 11-text video = [video t=5.459 dropped=14 fps=23.880597014925375]
+    WAIT ok 13-content m
+    CHECK ok 14-audio: the movie's audio: open running audible
+    CHECK ok 15-flash-rate: content 40,114-440,412: 10.0 s, flips 232 (23.2/s), changes 232 (23.2/s), reads 233, distinct 233, spacing median 39 p90 59 max 141 ms (wanted 8.7..40/s)
+    CHECK ok 16-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash d8d6cc3b rows 298 uniform 0 light none blue none
+    WAIT ok 19-text vctl = [vctl seek 60 t=28.969]
+    WAIT ok 20-differs m
+    WAIT ok 21-text video = [video t=68.075 dropped=17 fps=23.88535031847134]
+    CHECK ok 22-number: vtime = 69.093 (wanted 58..78)
+    WAIT ok 23-text vend = [vend NetStream.Play.Stop t=151.125 after video t=150.831 dropped=67 fps=24.427480916030536 1064 ms before]
+    CHECK ok 24-audio-watched: the audio watched: 103 readings over 112 s, all running, the stream the plugin's
+    CHECK ok 25-number: vendtime = 150.831 (wanted 148.6..151.6)
+    CHECK ok 26-plugin: plugin-container 348: alive (state S, cpu ticks 2934 to 2944)
+
+### mojo / flash-video-vp6-272 — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/harrypotter-vp6.flv%26seek=40: connected at +1 s, load done at +7 s, 8 content f
+    WAIT ok 10-text vmeta = [vmeta codec=4 w=480 h=272 d=86.833]
+    WAIT ok 11-text video = [video t=5.564 dropped=20 fps=23.952095808383234]
+    WAIT ok 13-content m
+    CHECK ok 14-audio: the movie's audio: open running audible
+    CHECK ok 15-flash-rate: content 40,114-440,412: 10.0 s, flips 222 (22.2/s), changes 221 (22.1/s), reads 226, distinct 222, spacing median 39 p90 65 max 302 ms (wanted 7.3..40/s)
+    CHECK ok 16-flash-drawn: drawn: region 40,114-440,412: colours 4096 hash b8e215cb rows 298 uniform 0 light none blue 345-371
+    WAIT ok 19-text vctl = [vctl seek 40 t=29.44]
+    WAIT ok 20-differs m
+    WAIT ok 21-text video = [video t=45.531 dropped=28 fps=24.193548387096776]
+    CHECK ok 22-number: vtime = 47.49 (wanted 38..58)
+    WAIT ok 23-text vend = [vend NetStream.Play.Stop t=86.833 after video t=86.413 dropped=84 fps=25.078369905956112 1510 ms before]
+    CHECK ok 24-audio-watched: the audio watched: 63 readings over 68 s, all running, the stream the plugin's
+    CHECK ok 25-number: vendtime = 86.413 (wanted 84.3..87.3)
+    CHECK ok 26-plugin: plugin-container 6521: alive (state S, cpu ticks 2644 to 2654)
+
+### mojo / flash-video-vp6a — pass
+
+    mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/i004-vp6a.flv: connected at +2 s, load done at +8 s, 12 content frames at +8 s; 
+    WAIT ok 16-text vmeta = [vmeta codec=5 w=478 h=430 d=14]
+    WAIT ok 17-text video = [video t=4.545 dropped=0 fps=14.925373134328359]
+    CHECK ok 19-flash-rate: content 40,114-440,412: 5.0 s, flips 71 (14.2/s), changes 67 (13.4/s), reads 75, distinct 67, spacing median 54 p90 143 max 259 ms (wanted 9.8..40/s)
+    CHECK ok 20-flash-drawn: drawn: region 40,114-440,412: colours 1625 hash 231b5cb0 rows 298 uniform 0 light none blue none
+    CHECK ok 21-audio: the movie's audio: open running audible
+    CHECK ok 22-flash-drawn: drawn: region 40,114-440,412: colours 1605 hash df749eb5 rows 298 uniform 0 light none blue none
+    WAIT ok 23-text vend = [vend NetStream.Play.Stop t=13.975 after video t=13.818 dropped=14 fps=15.36983669548511 954 ms before]
+    CHECK ok 24-audio-watched: the audio watched: 10 readings over 9 s, all running, the stream the plugin's
+    CHECK ok 25-number: vendtime = 13.818 (wanted 11.5..14.5)
+    CHECK ok 26-number: venddropped = 14 (wanted 0..125)
+    CHECK ok 27-flash-drawn: drawn: region 40,114-440,412: colours 1605 hash df749eb5 rows 298 uniform 0 light none blue none
+    CHECK ok 28-plugin: plugin-container 11516: alive (state S, cpu ticks 593 to 603)
 

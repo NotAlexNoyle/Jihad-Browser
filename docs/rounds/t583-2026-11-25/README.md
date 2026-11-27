@@ -204,3 +204,42 @@ Pieces 21 to 23 (Mojo's first 24 games; 13:50): 17 pass, 3 limit, 1 known, 3 fai
 runner had begun at 13:50 and left nothing). Nothing ran for seventeen hours; the device stayed up, its charger at
 1400 mA, the battery at 100 %, the three jobs running and no card or player left over. On 2026-11-27 at 07:12 the
 servers and novacomd were started again as before and the round went on at piece 24.
+
+Pieces 24 to 30 (Mojo's other 13 games, its 16 hardware-keyboard minutes, its 34 apps and videos; 2026-11-27 07:12
+to 10:22, the battery at 100 % throughout): **Mojo whole: 87 runs, 71 pass, 9 limit, 1 known, 6 fail.**
+
+- paper-airplane: 10.8 a second, reacted 11 of 12 on Mojo: a window short in the three shells of this round.
+- red-ball-4: reacted 11 of 12 on Mojo (12.0 a second; Enyo and Mochi 12 of 12 at 11.6 and 11.4). Its picture
+  (`whole/kept/mojo-flash-title-red-ball-4-v3-play.jpg`) is the game in play: a window short that comes and goes.
+- happy-wheels-demo on the hardware keyboard fails its FIRST SCREEN alone (12.4 off its reference, under 8 wanted;
+  21.0 a second and 12 of 12 after it). The picture is the title with its figure at another moment of its motion:
+  the reference is one frame of a title that moves. To be read against the title's other five first screens before
+  the bound or the reference is touched.
+- raft-wars passes on Mojo (16.4 a second, p90 63 ms; Enyo 15.4 known, Mochi 13.2 fail): one game, three verdicts.
+- sas-zombie-assault: 18.4 a second on Mojo (Enyo 12.2, Mochi 16.2): its minutes spread by half, as before.
+- alien-hominid on the hardware keyboard passes on Mojo at p90 84 ms where Mochi's 85 failed: the bound is a tenth
+  over the software path's 77, and both stand on it.
+- The 34 app and video scripts all pass on Mojo. `flash-video-cartoon-end-of-the-world`'s second reading there: 6.7
+  changed pictures a second (Enyo 3.3, Mochi 2.5): by the clock it met the scene a moment earlier or later.
+
+## 5. The round whole (2026-11-25 23:45 to 2026-11-27 10:22, two power outages of the host inside it)
+
+**261 runs: 208 pass, 27 limit, 7 known (T-576), 19 fail.** The morning's round over saved games
+(`docs/rounds/t582-2026-11-25`): 249 runs, 203 pass, 26 limit, 13 known, 7 fail. Every line of the device check ok
+after each of the 30 pieces; no daemon fault, no player lost, no card lost in any run.
+
+| what fails | where | what it is |
+|---|---|---|
+| papas-burgeria, 0 of 12 | the three shells | the play: on a game begun new the name screen's CONTINUE is not where the last start tap falls |
+| gemcraft, 11 of 12 | the three shells | the play: on a game begun new the minute leaves the battle for the map (its end picture) |
+| achievement-unlocked, 11 of 12 | Enyo twice, Mochi; Mojo passes | the play: its fourth window ends where the control stands, most minutes |
+| paper-airplane, 11 of 12 | the three shells | the play: a window short, and two kinds of minute (7.8 and 10.6 to 10.8 a second), with no saved data |
+| red-ball-4, 11 of 12 | Mojo | a window short, once |
+| effing-meteors, raft-wars, indestructo-copter: the baseline | Mochi, Mochi, Mojo | the stored middle is of minutes played over saves; a game begun new runs a tenth under it in every shell. Remade from this round |
+| alien-hominid on the hardware keyboard, p90 85 ms for 84 | Mochi | on the bound |
+| happy-wheels-demo on the hardware keyboard, the first screen | Mojo | a title that moves against one reference frame |
+| the end-of-the-world cartoon's second reading | Mochi | a still scene; the floor is 1 now |
+
+None is the player's, the daemon's or a shell's fault found: the plays and the bounds are what this round sends
+back. What follows it is in `plays/` (`p1.sh`: the four plays with pictures, indestructo-copter on Mojo twice more,
+the cartoon by its new floor).

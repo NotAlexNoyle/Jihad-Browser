@@ -62,6 +62,7 @@
 #include "imgITools.h"                // T-688: the frame shown in PNG for the clipboard
 #include "nsITransferable.h"
 #include "nsIClipboard.h"
+#include "nsIStringStream.h"
 #include "nsICommandManager.h"
 #include "nsIDOMHTMLElement.h"
 #include "nsIDOMHTMLDocument.h"
@@ -5158,6 +5159,10 @@ bool GoannaRenderPage::SaveImageAt(int x, int y, const std::string& dir, std::fu
 // The card puts the same address on the system's clipboard as text; the card's Paste of exactly that text into a rich
 // editor is the picture's paste (InsertText), anything else the text's.
 static std::string gJihadHeldImageSrc;
+// ... and the picture itself, PNG, held here and not on the engine's clipboard: it is put there only for the moment of
+// that paste and taken off after it, so no other paste of the engine's (a hardware keyboard's Ctrl+V) ever brings back
+// a picture older than the clipboard's text
+static std::string gJihadHeldImagePng;
 static const int64_t kJihadCopyImageMaxBytes = 16 * 1024 * 1024;   // the frame decoded, held a second time
 
 bool GoannaRenderPage::CopyImageAt(int x, int y, std::string* src, std::string* why) {
@@ -5180,13 +5185,13 @@ bool GoannaRenderPage::CopyImageAt(int x, int y, std::string* src, std::string* 
   if (!tools || NS_FAILED(tools->EncodeImage(img, NS_LITERAL_CSTRING("image/png"), EmptyString(), getter_AddRefs(png))) || !png) {
     *why = "the image could not be drawn"; return false;
   }
-  nsCOMPtr<nsITransferable> t = do_CreateInstance("@mozilla.org/widget/transferable;1");
   nsCOMPtr<nsIClipboard> cb = do_GetService("@mozilla.org/widget/clipboard;1");
-  if (!t || !cb) { *why = "no clipboard"; return false; }
-  t->Init(nullptr);
-  t->AddDataFlavor("image/png");
-  t->SetTransferData("image/png", png, sizeof(nsIInputStream*));
-  if (NS_FAILED(cb->SetData(t, nullptr, nsIClipboard::kGlobalClipboard))) { *why = "the clipboard refused it"; return false; }
+  if (!cb) { *why = "no clipboard"; return false; }
+  std::string bytes;
+  char buf[16384]; uint32_t got = 0;
+  while (NS_SUCCEEDED(png->Read(buf, sizeof buf, &got)) && got > 0) bytes.append(buf, got);
+  if (bytes.empty()) { *why = "the image could not be drawn"; return false; }
+  gJihadHeldImagePng.swap(bytes);
   nsAutoCString spec; uri->GetSpec(spec);
   gJihadHeldImageSrc = spec.get();
   *src = spec.get();
@@ -5223,8 +5228,17 @@ static bool jihadPasteHeldImage(nsIWebBrowser* wb, const char* text) {
   nsCOMPtr<nsIDocShell> ds; if (ir) ir->GetInterface(NS_GET_IID(nsIDocShell), getter_AddRefs(ds));
   nsCOMPtr<nsIInterfaceRequestor> dsr = do_QueryInterface(ds);
   nsCOMPtr<nsICommandManager> cm; if (dsr) dsr->GetInterface(NS_GET_IID(nsICommandManager), getter_AddRefs(cm));
-  if (!cm) return false;
+  nsCOMPtr<nsIClipboard> cb = do_GetService("@mozilla.org/widget/clipboard;1");
+  nsCOMPtr<nsITransferable> t = do_CreateInstance("@mozilla.org/widget/transferable;1");
+  nsCOMPtr<nsIStringInputStream> st = do_CreateInstance("@mozilla.org/io/string-input-stream;1");
+  if (!cm || !cb || !t || !st || gJihadHeldImagePng.empty()) return false;
+  st->SetData(gJihadHeldImagePng.data(), (int32_t)gJihadHeldImagePng.size());
+  t->Init(nullptr);
+  t->AddDataFlavor("image/png");
+  t->SetTransferData("image/png", st, sizeof(nsIInputStream*));
+  if (NS_FAILED(cb->SetData(t, nullptr, nsIClipboard::kGlobalClipboard))) return false;
   nsresult rv = cm->DoCommand("cmd_paste", nullptr, fw);
+  cb->EmptyClipboard(nsIClipboard::kGlobalClipboard);
   fprintf(stderr, "[jihad-bs] paste: the copied picture into a rich editor (%s)\n", NS_SUCCEEDED(rv) ? "pasted" : "failed");
   return NS_SUCCEEDED(rv);
 }

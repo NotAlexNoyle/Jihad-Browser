@@ -110,6 +110,36 @@
 	-webkit-background-size: 22px 22px; background-size: 22px 22px;
 	padding-left: 40px;
 }
+/* T-684 (cavekit-login-autofill.md R1): the key, while a login of this card's page is offered for saving: the field's
+   background too, alone at the left edge or after the padlock (a tap there opens the offer's sheet: handleAddressTap) */
+.jihad-address.jihad-keyed {
+	background-image: url(../images/login-key.png);
+	background-repeat: no-repeat;
+	background-position: 8px center;
+	-webkit-background-size: 22px 22px; background-size: 22px 22px;
+	padding-left: 40px;
+}
+.jihad-address.jihad-secure.jihad-keyed {
+	background-image: url(../images/secure-lock.png), url(../images/login-key.png);
+	background-repeat: no-repeat, no-repeat;
+	background-position: 8px center, 42px center;
+	-webkit-background-size: 22px 22px, 22px 22px; background-size: 22px 22px, 22px 22px;
+	padding-left: 72px;
+}
+/* the offer's sheet under the address bar: no scrim, the page under it works; absolute, never fixed, over the page's
+   layer (a fixed element over the plugin's layer starves a Mojo card: PICKUP's traps) */
+.jihad-login-sheet {
+	position: absolute; top: 64px; left: 8px;
+	z-index: 45;
+	min-width: 280px; max-width: 420px;
+	padding: 14px 16px 8px 16px;
+	-webkit-box-sizing: border-box; box-sizing: border-box;
+	background: #2b2b2b; color: #f0f0f0;
+	border-radius: 8px;
+	-webkit-box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+.jihad-login-sheet-title { font-weight: bold; font-size: 18px; margin-bottom: 4px; }
+.jihad-login-sheet-site { font-size: 16px; margin-bottom: 8px; word-break: break-all; }
 
 .jihad-address * {
 	-webkit-box-sizing: border-box; box-sizing: border-box;

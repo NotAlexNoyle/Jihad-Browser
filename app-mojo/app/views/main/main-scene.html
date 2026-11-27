@@ -53,6 +53,16 @@
 			class="jihad-error-retry" style="display: none;"></div>
 	</div>
 
+	<!-- T-684 (cavekit-login-autofill.md R1): the offer to save a login, under the address bar by its key; no scrim
+	     behind it, so the page under it works (main-assistant.js loginOfferWord) -->
+	<div id="jihad-login-sheet" class="jihad-login-sheet" style="display: none;">
+		<div id="jihad-login-sheet-title" class="jihad-login-sheet-title"></div>
+		<div id="jihad-login-sheet-site" class="jihad-login-sheet-site"></div>
+		<div x-mojo-element="Button" id="jihad-login-save"></div>
+		<div x-mojo-element="Button" id="jihad-login-never"></div>
+		<div x-mojo-element="Button" id="jihad-login-later"></div>
+	</div>
+
 	<!-- T-602: the screen lock while a video plays (main-assistant.js setupScreenLock) -->
 	<div id="jihad-lock-shield" class="jihad-lock-shield" style="display: none;">
 		<div id="jihad-lock-notice" class="jihad-lock-notice" style="display: none;"></div>

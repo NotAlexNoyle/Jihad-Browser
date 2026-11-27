@@ -295,6 +295,11 @@ MainAssistant.prototype.setupCommandMenu = function () {
 	this.controller.setupWidget("jihad-find-prev", {type: Mojo.Widget.defaultButton}, {label: "Prev"});
 	this.controller.setupWidget("jihad-find-next", {type: Mojo.Widget.defaultButton}, {label: "Next"});
 	this.controller.setupWidget("jihad-find-done", {type: Mojo.Widget.defaultButton}, {label: "Done"});
+	// T-684: the offer's three answers, Mojo's own buttons (Save the affirmative one)
+	this.loginSaveModel = {label: $L("Save"), buttonClass: "affirmative"};
+	this.controller.setupWidget("jihad-login-save", {type: Mojo.Widget.defaultButton}, this.loginSaveModel);
+	this.controller.setupWidget("jihad-login-never", {type: Mojo.Widget.defaultButton}, {label: $L("Never for this site")});
+	this.controller.setupWidget("jihad-login-later", {type: Mojo.Widget.defaultButton}, {label: $L("Not now")});
 };
 
 //* Find on page (cavekit-find-on-page.md, T-677). Show the find bar and put the cursor in it; the last word is offered
@@ -555,6 +560,15 @@ MainAssistant.prototype.listen = function () {
 		Mojo.Event.listen(view, events[i][0], events[i][1]);
 	}
 	Mojo.Event.listen(this.controller.get(this.ADDRESS_ID), Mojo.Event.tap, this.handleAddressTap, true);
+	// T-684: the offer's answers, and a finger put down on the page closes its sheet (the page takes the touch as well)
+	this.loginSheetSave = this.answerLoginOffer.bind(this, 0);
+	this.loginSheetNever = this.answerLoginOffer.bind(this, 1);
+	this.loginSheetLater = this.answerLoginOffer.bind(this, 2);
+	Mojo.Event.listen(this.controller.get("jihad-login-save"), Mojo.Event.tap, this.loginSheetSave);
+	Mojo.Event.listen(this.controller.get("jihad-login-never"), Mojo.Event.tap, this.loginSheetNever);
+	Mojo.Event.listen(this.controller.get("jihad-login-later"), Mojo.Event.tap, this.loginSheetLater);
+	this.loginSheetPageDown = this.hideLoginSheet.bind(this);
+	this.controller.get(this.WEB_VIEW_ID).addEventListener("mousedown", this.loginSheetPageDown, true);
 	Mojo.Event.listen(this.controller.get(this.ADDRESS_ID), Mojo.Event.propertyChange,
 		this.handleAddressSubmit);
 	Mojo.Event.listen(this.controller.get(this.RETRY_ID), Mojo.Event.tap, this.handleRetry);
@@ -588,6 +602,7 @@ MainAssistant.prototype.cardActivated = function (on) {
 //* scene returns {url} for the entry the user tapped.
 MainAssistant.prototype.activate = function (result) {
 	this.cardInFront = true;
+	this.openLoginSheetOnce();   // T-684: an offer told while the card was behind
 	this.subscribeMediaKeys();
 	this.setupScreenLock();
 	if (this.mediaOn || this.videoOn) { this.setScreenHold(true); }
@@ -605,6 +620,7 @@ MainAssistant.prototype.activate = function (result) {
 
 MainAssistant.prototype.deactivate = function () {
 	this.cardInFront = false;
+	this.hideLoginSheet();
 	this.setScreenHold(false);
 	this.dropScreenLock();
 };
@@ -1261,12 +1277,19 @@ MainAssistant.prototype.updateLock = function () {
 //* which answers this variant's own card only; pageFocused first, because the question goes
 //* over Luna and cannot say which card is asking.
 MainAssistant.prototype.handleAddressTap = function (event) {
-	var field = this.controller.get(this.ADDRESS_ID), down = event && event.down, rect;
-	if (!this.secure || !field || !down || down.pageX === undefined) {
+	var field = this.controller.get(this.ADDRESS_ID), down = event && event.down, rect, x;
+	if ((!this.secure && !this.loginOffer) || !field || !down || down.pageX === undefined) {
 		return;
 	}
 	rect = field.getBoundingClientRect();
-	if (down.pageX - rect.left > 40) {
+	x = down.pageX - rect.left;
+	// T-684: the key stands after the padlock (40 px further) or alone at the left edge
+	if (this.loginOffer && x >= (this.secure ? 40 : 0) && x <= (this.secure ? 72 : 40)) {
+		event.stop();
+		this.openLoginSheet();
+		return;
+	}
+	if (!this.secure || x > 40) {
 		return;
 	}
 	event.stop();
@@ -1641,6 +1664,12 @@ MainAssistant.prototype.verifyEngineRouting = function () {
 };
 
 MainAssistant.prototype.cleanup = function () {
+	if (this.loginSheetSave) {   // T-684
+		Mojo.Event.stopListening(this.controller.get("jihad-login-save"), Mojo.Event.tap, this.loginSheetSave);
+		Mojo.Event.stopListening(this.controller.get("jihad-login-never"), Mojo.Event.tap, this.loginSheetNever);
+		Mojo.Event.stopListening(this.controller.get("jihad-login-later"), Mojo.Event.tap, this.loginSheetLater);
+		this.controller.get(this.WEB_VIEW_ID).removeEventListener("mousedown", this.loginSheetPageDown, true);
+	}
 	if (this.handleStageActivate) {
 		Mojo.Event.stopListening(this.controller.stageController.document, Mojo.Event.stageActivate, this.handleStageActivate);
 		Mojo.Event.stopListening(this.controller.stageController.document, Mojo.Event.stageDeactivate, this.handleStageDeactivate);
@@ -2032,6 +2061,60 @@ MainAssistant.prototype.hookDownloads = function () {
 	if (typeof widget.downloadError !== "function") {
 		widget.downloadError = function (url, message) { self.handleDownloadError(url, message); };
 	}
+	// T-684: the adapter's actionData(dataType, data) (YAP msgActionData): the daemon's word on this card's offer to save
+	// a login (components/jihadLogins.js, LoginOffer: the wire)
+	if (typeof widget.actionData !== "function") {
+		widget.actionData = function (type, data) {
+			if (type === "jihad-login-offer" && (data === "save" || data === "update" || data === "none")) { self.loginOfferWord(data); }
+		};
+	}
+};
+
+// --- the offer to save a login (T-684, cavekit-login-autofill.md R1) -----------------------------------------------
+//* "save" or "update": an offer stands: the key shows beside the padlock (the field's background, as the padlock) and
+//* the sheet opens by itself once, with the card in front (else when it comes there); the same word again (said again
+//* at pageFocused) is the same offer. "none": the key and the sheet go.
+MainAssistant.prototype.loginOfferWord = function (word) {
+	var field = this.controller.get(this.ADDRESS_ID);
+	if (word === "none") {
+		this.loginOffer = ""; this.loginSheetShown = false;
+		if (field) { field.removeClassName("jihad-keyed"); }
+		this.hideLoginSheet();
+		return;
+	}
+	if (word === this.loginOffer) { return; }
+	this.loginOffer = word; this.loginSheetShown = false;
+	if (field) { field.addClassName("jihad-keyed"); }
+	this.openLoginSheetOnce();
+};
+
+MainAssistant.prototype.openLoginSheetOnce = function () {
+	if (!this.loginOffer || this.loginSheetShown || this.cardInFront === false) { return; }
+	this.loginSheetShown = true;
+	this.openLoginSheet();
+};
+
+MainAssistant.prototype.openLoginSheet = function () {
+	var update = this.loginOffer === "update", sheet = this.controller.get("jihad-login-sheet");
+	// the site the sheet names is the card's own address (the daemon holds an offer only while the card is on its site)
+	var m = /^[a-z][a-z0-9+.-]*:\/\/([^\/?#:]+)/i.exec(this.url || "");
+	this.controller.get("jihad-login-sheet-title").update(update ? $L("Update the saved password?") : $L("Save this login?"));
+	this.controller.get("jihad-login-sheet-site").update(m ? m[1].escapeHTML() : "");
+	this.loginSaveModel.label = update ? $L("Update") : $L("Save");
+	this.controller.modelChanged(this.loginSaveModel);
+	if (sheet) { sheet.style.display = "block"; }
+};
+
+MainAssistant.prototype.hideLoginSheet = function () {
+	var sheet = this.controller.get("jihad-login-sheet");
+	if (sheet && sheet.style.display !== "none") { sheet.style.display = "none"; }
+};
+
+//* 0 Save, 1 Never for this site, 2 Not now (the daemon's popupMenuSelect routing). Save and Never are answered by the
+//* daemon's "none": the key goes then, not before, so a save that fails keeps it.
+MainAssistant.prototype.answerLoginOffer = function (index) {
+	this.hideLoginSheet();
+	if (this.loginOffer) { this.callBrowserAdapter("selectPopupMenuItem", ["jihad-login-offer", index]); }
 };
 
 MainAssistant.prototype.refreshDownloads = function () {

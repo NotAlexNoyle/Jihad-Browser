@@ -61,6 +61,6 @@ its pref (f16d0751), the adapter (99c17dd4), the thaw (915b3cca), the battery ro
 | J-016 | P3 | a pen down thawed its card directly, the card in front before stayed thawed | fixed: through the manager (adapter built, not yet pushed) |
 | J-017 | P3 | a piece with a device lost in its last script or a game cut short counted done | fixed |
 | J-018 | P3 | fl_init's turn-up slept 2 s | fixed: waits for the upright window |
-| J-019 | P3 | turned, fl_bring returns 0 for an element out of view | open (no script taps an element turned) |
+| J-019 | P3 | turned, fl_bring returns 0 for an element out of view | fixed (2026-11-27 evening): turned, an element whose centre is outside the turned card's view is said and refused; run by the next turned script |
 | J-020 | P3 | the bar sampled with no settle; Mojo's redraw at a movie's tap unexplained | fixed (settle); the redraw open, row T-701 |
 | J-021 | P3 | gemcraft's 8-step cycle spans two windows; paper-airplane's flight length unmeasured | open: the plays stand as run in rerun-a (their baseline is made from them); to be made window-sized when next changed |

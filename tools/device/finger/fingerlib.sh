@@ -462,8 +462,18 @@ fl_bring() {
   local p want lim mid
   set -- $(fl_rect "$1") || return 1
   # turned, the panel's y is the page's horizontal axis: this test and its scroll are the upright card's (H-006).
-  # A turned script's element must be in view already; the tap itself follows the turn (fl_phys).
-  [ "${FL_ORIENT:-up}" = up ] || return 0
+  # A turned script's element must be in view already; the tap itself follows the turn (fl_phys). One that is not
+  # is said and refused, not tapped off the card (J-019): its centre in the card's own view, the turned card's size.
+  if [ "${FL_ORIENT:-up}" != up ]; then
+    set -- $(fl_to_uv $9 ${10} $5 $6) ${FL_ORIENT}
+    case $3 in down) want="768 $((1024 - FL_TOP))";; *) want="1024 $((768 - FL_TOP))";; esac
+    set -- $1 $2 $want
+    if [ $1 -lt 0 ] || [ $2 -lt 0 ] || [ $1 -ge $3 ] || [ $2 -ge $4 ]; then
+      echo "  (turned: the element's centre $1,$2 is outside the card's view ${3}x$4; a turned script's element must be in view)"
+      return 1
+    fi
+    return 0
+  fi
   p=$(fl_to_screen $9 ${10} $5 $6); set -- $p $6
   if [ "$(fl_kb)" = 1 ]; then lim=600; mid=350; else lim=880; mid=500; fi   # the keyboard's reach: Mojo's took a tap at 673
   if [ $2 -lt 120 ] || [ $2 -gt $lim ]; then

@@ -183,6 +183,12 @@ fetched and verified by a tool, and kept out of the repository (it is public and
 ## R14: Accuracy without a person
 **Description:** the owner, 2026-11-16: no owner-driven tests (cavekit-finger-testing.md R7). The owner's comparison on
 real titles (this requirement until then, T-584) is withdrawn; game feel, sync and dropouts are instruments' readings.
+**The sync bar (written 2026-11-27, before the round):** a sound's onset at the sink comes no more than 90 ms before
+and no more than 185 ms after the frame that shows its event. Those are ITU-R BT.1359-1's limits of acceptability for
+sound against vision (a difference is detectable from 45 ms early and 125 ms late; both pairs are recorded for each
+title). Where the stock browser's own reading of a title lies outside the bar, ours within 40 ms of the stock's is that
+title's limit, with both numbers. The sink's own latency (read with and without `HWINPUT_FRAG=1`, the review's G-008) is
+taken off a reading before it is judged.
 **Acceptance Criteria:**
 - [ ] Audio-to-picture sync on at least 2 videos and 2 games is measured (the sound's onset at the sink against the frame that shows its event) and within a bar written here before the round
 - [ ] Clicks and dropouts are counted from the samples at the sink over a title's minute, with none on at least 5 games, 2 apps and 2 videos

@@ -96,9 +96,17 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-26 11:30 (T-579 to T-582 are done; T-583 is in progress, its whole round RUNNING
-in pieces since 2026-11-25 23:45, on again since 11:28 after the host's restart of 09:35, the charger at 1400 mA and the pause unlikely, by the owner's rule: on down to 40 %, a pause there, on again at 90 %; T-584 has its host side
-and its first runs).** Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
+**STATE AT 2026-11-27 07:30 (T-579 to T-582 are done; T-583 is in progress, its whole round RUNNING
+in pieces since 2026-11-25 23:45: 23 of 30 pieces done when the HOST crashed a second time (2026-11-26 14:01 its
+restart, under piece 24; nothing ran for seventeen hours), on again since 2026-11-27 07:12 at piece 24, expected end
+about 10:30; the charger at 1400 mA, the battery at 100 %. Queued behind it, started by itself when the round has
+ended whole: `docs/rounds/t583-2026-11-25/plays/p1.sh` (log `plays/p1.log`: papas-burgeria and gemcraft with a picture
+after every action, achievement-unlocked and paper-airplane with one after every window, indestructo-copter on Mojo
+twice, Mochi's end-of-the-world cartoon by its new floor). T-584 has its host side, its first runs, and its sync bar
+written in the kit (R14, 2026-11-27).** **The host's two restarts were crashes** (`last -x`: every session "crash",
+no shutdown logged; the system log's last line before the second is a novacom command of the round at 13:50:52, the
+restart eleven minutes later): the cause is not known, it is the owner's machine to look at, and any long round can
+be cut by a third. A round built on a done-list goes on; check `who -b` against a handoff's "running" first. Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
 `docs/rounds/review-2026-11-24/README.md` (two review passes, their fixes on the device, the first runs of what was
 written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25/`.
 

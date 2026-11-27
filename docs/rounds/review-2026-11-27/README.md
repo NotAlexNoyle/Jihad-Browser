@@ -23,7 +23,7 @@ Fifteen findings: no P0, no P1, seven P2, eight P3. The tools were not changed w
 | H-012 | P3 | `BrowserPageGoanna.cpp:1498`, engine 0136 | with 0136 nothing sends lose-focus any more, so the thaw's gain-focus has no known reason left and costs H-001 at every thaw: `flash-two-cards` with the call off, on 0136, says whether it can go | answered 2026-11-27: the call is gone from `thaw()` (`flash-two-cards` holds its rate without it on engine 0136, `docs/rounds/t700-2026-11-27`) |
 | H-013 | P3 | `jihadContentBlocker.js:1071` | the load from the cache still prints the old compile's milliseconds on its main line || fixed (in the next bundle) |
 | H-014 | P3 | `battery-round.sh:44` | one empty battery reading stops the round; in the pause it waits for ever | fixed 2026-11-27 after the round (not yet run: the next round by this script) |
-| H-015 | P3 | `game-round.py:116` | the saved data removed is the corpus host's for every port and shell; a late flush of the stock browser's player could put a save back (a note beside the line) | open |
+| H-015 | P3 | `game-round.py:116` | the saved data removed is the corpus host's for every port and shell; a late flush of the stock browser's player could put a save back (a note beside the line) | fixed: the note beside the line (2026-11-27 evening) |
 
 Read and nothing found: the width of the path the saved data's removal deletes (a constant host, one `*` at the
 random level, quoted, an unmatched pattern stays literal); a movie in a card behind given the focus; a destroyed

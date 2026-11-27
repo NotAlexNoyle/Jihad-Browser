@@ -113,7 +113,10 @@ usleep 300000; for p in $(pgrep -f plugin-container); do echo "OTHERPLAYER $p"; 
 # a game's saved data (the player's shared objects for the corpus host) from an earlier minute decides this one's screens
 # (2026-11-25: learn-to-fly-3's second minute met "OVERWRITE?" where its first met an empty slot; 22 titles had left such
 # data on the device): removed before the game, so that every minute plays a game begun new and the round leaves none
-# of it behind. Only the corpus host's folder: the stock browser keeps its own sites' data in the same place.
+# of it behind. Only the corpus host's folder: the stock browser keeps its own sites' data in the same place. It is the
+# corpus host's for every port and shell (the player keys its folder by host alone), so a stock browser's player that
+# writes its shared objects late, at its own exit after this removal, could put a save back for the next game: the
+# stock rounds end with stock-bench.sh's "down", which stops that player before any shell of ours plays (H-015).
 for so in /var/palm/data/.macromedia/Flash_Player/#SharedObjects/*/{HOST.split(":")[0]}; do [ -d "$so" ] && rm -rf "$so" && echo "SAVES removed"; done
 luna-send -n 1 palm://com.palm.applicationManager/launch '{{"id":"{app}","params":{{"target":"http://{HOST}/title/{t['id']}{QUERY}"}}}}' >/dev/null
 sleep {load}

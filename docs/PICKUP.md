@@ -105,8 +105,7 @@ after every action, achievement-unlocked and paper-airplane with one after every
 twice, Mochi's end-of-the-world cartoon by its new floor). T-584 has its host side, its first runs, and its sync bar
 written in the kit (R14, 2026-11-27).** **The host's two restarts were crashes** (`last -x`: every session "crash",
 no shutdown logged; the system log's last line before the second is a novacom command of the round at 13:50:52, the
-restart eleven minutes later): the cause is not known, it is the owner's machine to look at, and any long round can
-be cut by a third. A round built on a done-list goes on; check `who -b` against a handoff's "running" first. Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
+restart eleven minutes later): **power outages** (the owner, 2026-11-27), nothing of the host's or the round's. A round built on a done-list goes on; check `who -b` against a handoff's "running" first. Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
 `docs/rounds/review-2026-11-24/README.md` (two review passes, their fixes on the device, the first runs of what was
 written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25/`.
 

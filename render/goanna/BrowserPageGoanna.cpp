@@ -1497,7 +1497,11 @@ void BrowserPageGoanna::thaw(int key1, int key2, int size) {
   if (mPage) mPage->SetActive(true);
   // T-580: a movie of this card that lost the focus to a tap on another card's movie gets it back with its card (the
   // player gives a movie without the focus no frames of its own: 4 to 5 a second by the pull alone, 2026-11-24)
-  if (mPage) {
+  // JIHAD_THAW_FOCUS=0 leaves the call out, for one measurement (the review 2026-11-27, H-012): since engine 0136 an
+  // element's blur no longer tells a movie it lost the focus, so nothing is known to take it away, and this call is a
+  // waiting one on the plugin child under the frame lock (H-001). flash-two-cards with it off says whether it can go.
+  static const bool sThawFocus = !(getenv("JIHAD_THAW_FOCUS") && getenv("JIHAD_THAW_FOCUS")[0] == '0');
+  if (mPage && sThawFocus) {
     const int told = mPage->PluginPageFocus(true);
     if (told > 0) fprintf(stderr, "[jihad-bs] card thawed: %d of its movies told they have the focus\n", told);
   }

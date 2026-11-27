@@ -112,6 +112,10 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "image/jpeg"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         if u.path.startswith("/title/"):
             tid = u.path[7:]
+            # a file a movie asks for beside its page (its relative URLs resolve against /title/): a corpus asset of that
+            # name, where the manifest holds one (plants-vs-zombies' runtime library, T-704)
+            if tid not in M and "." in tid and re.match(r"^[A-Za-z0-9._-]+$", tid) and os.path.isfile(os.path.join(CACHE, "asset", tid)):
+                self.path = "/asset/" + tid; return super().do_GET()
             if tid not in M: self.send_error(404); return
             b = page(tid, urllib.parse.parse_qs(u.query), self.headers.get("Host", "192.168.1.245:8097"))
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return

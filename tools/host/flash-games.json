@@ -1526,7 +1526,7 @@
    "d",
    "f"
   ],
-  "limit": "never draws (white) on the device's Flash 10.3, the same in the stock browser (2026-11-13; SWF 10)"
+  "limit": "never draws (white), the same in the stock browser: its author locked it to his site. Its first frame (MainTimeline frame1, offset 6) compares loaderInfo.url with 'http://void.heteml.jp/' and, anywhere else, sets itself invisible, at alpha 0, scale 0, at -2000,-2000. That site no longer answers (2026-11-27), so no copy runs anywhere; a browser could pass the lock only by giving the movie an address it was not loaded from, which no fix of the browser should do (T-704, 2026-11-27)"
  },
  "qwop": {
   "start": [

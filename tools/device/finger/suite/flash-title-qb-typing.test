@@ -3,7 +3,7 @@
 # twelve windows of five seconds each read against a control before it; the rules are flash/corpus.py's
 # (a keys game on the system keyboard: it must react in every window and keep its player, card and daemon;
 # its rate is shown here and judged on the hardware keyboard's minute, flash-title-qb-typing-hw).
-# A limit where it fails: never draws (white) on the device's Flash 10.3, the same in the stock browser (2026-11-13; SWF 10)
+# A limit where it fails: never draws (white), the same in the stock browser: its author locked it to his site. Its first frame (MainTimeline frame1, offset 6) compares loaderInfo.url with 'http://void.heteml.jp/' and, anywhere else, sets itself invisible, at alpha 0, scale 0, at -2000,-2000. That site no longer answers (202
 id: flash-title-qb-typing
 section: Flash corpus
 item: qb-typing (keys, 60 fps authored), a minute played by keys on the system keyboard: it reacts in every window, its player, its card and the daemon live

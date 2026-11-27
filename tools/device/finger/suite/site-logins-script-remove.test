@@ -1,0 +1,20 @@
+# R3: the address stays and the script takes the password field out of the document: offered after the watch.
+id: site-logins-script-remove
+section: Privacy and site data
+item: A password sent by a page's script that then takes the password field out of the document (the address unchanged) is offered
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=remove
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text state "ready remove" 30
+tap user
+expect keyboard up 8
+type-keys removetester
+tap pass
+type-keys r3move77
+tap go
+wait text state "removed" 6
+wait line 'login offer: the card is told "save"' 12
+inject popupsel jihad-login-offer 2
+wait line 'logins: the card.s offer: not now' 6

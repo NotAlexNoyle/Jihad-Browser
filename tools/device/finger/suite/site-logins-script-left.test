@@ -1,0 +1,19 @@
+# R3: a password typed and the page left by the address bar, nothing pressed on the page after it: nothing offered.
+id: site-logins-script-left
+section: Privacy and site data
+item: A page left by the address bar with a password typed and nothing pressed on the page offers nothing
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=nav
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text state "ready nav" 30
+tap user
+expect keyboard up 8
+type-keys lefttester
+tap pass
+type-keys l3ftpass
+wait text fill "user=lefttester pass=set" 6
+launch http://192.168.1.245:8077/jihad-login-ok.html?page=2
+wait text sent "page 2" 15
+wait quiet 'login offer: the card is told "save"' 8

@@ -1,0 +1,30 @@
+# A login a page's script sends (cavekit-login-autofill.md R3, T-685/T-686): typed by keys, sent by a tap on a button
+# that submits no form, and the page goes to another page of the site; the offer comes when that page has loaded, and
+# Save keeps it (answered through the daemon's inject channel, as the card's sheet would): the site's form is then filled.
+id: site-logins-script-nav
+section: Privacy and site data
+item: A password typed and sent by a page's script (no form submitted) that then goes to another page of the site is offered when that page has loaded; saved, the site's login form is filled with it
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=nav
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text state "ready nav" 30
+tap user
+expect keyboard up 8
+type-keys scripttester
+tap pass
+type-keys s3cret88
+tap go
+wait text sent "sent scripttester" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2
+wait text state "user=scripttester pass=s3cret88" 10
+launch about:logins
+wait text logins "scripttester" 10
+tap 'sel:.login-row[data-user="scripttester"] .login-remove'
+tap 'sel:.login-row[data-user="scripttester"] .login-remove'
+wait text logins "No logins are saved" 6

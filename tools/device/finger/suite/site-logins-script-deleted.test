@@ -1,0 +1,20 @@
+# R3: a password typed and then deleted before the tap offers nothing; the page still goes on.
+id: site-logins-script-deleted
+section: Privacy and site data
+item: A password typed and then deleted before the page's script sends offers nothing
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=nav
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text state "ready nav" 30
+tap user
+expect keyboard up 8
+type-keys deletetester
+tap pass
+type-keys d3lete99
+type-keys <<<<<<<<
+wait text fill "user=deletetester pass=(empty)" 6
+tap go
+wait text sent "sent deletetester" 15
+wait quiet 'login offer: the card is told "save"' 8

@@ -1,0 +1,19 @@
+# R3's refused password, the field there again: the script takes the fields away and puts them back a second later.
+id: site-logins-script-again
+section: Privacy and site data
+item: A password whose field a page's script takes away and puts back (there again) is a refused login: nothing is offered
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=again
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text state "ready again" 30
+tap user
+expect keyboard up 8
+type-keys againtester
+tap pass
+type-keys ag4inpass
+tap go
+wait text state "Wrong password" 6
+wait line 'logins: a password field there again: a refused login, nothing offered' 10
+wait quiet 'login offer: the card is told "save"' 4

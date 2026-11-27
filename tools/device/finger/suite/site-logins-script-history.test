@@ -1,0 +1,23 @@
+# R3: the page does not load anew; its script changes the address (pushState) and takes the login's fields away. The
+# offer comes all the same (the five seconds' watch), and Not now leaves it standing; nothing is saved.
+id: site-logins-script-history
+section: Privacy and site data
+item: A password sent by a page's script that then changes the address by the history API and takes its fields away is offered; Not now saves nothing
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=history
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text state "ready history" 30
+tap user
+expect keyboard up 8
+type-keys historytester
+tap pass
+type-keys h1story55
+tap go
+wait text state "signed in historytester" 6
+wait line 'login offer: the card is told "save"' 12
+inject popupsel jihad-login-offer 2
+wait line 'logins: the card.s offer: not now' 6
+launch about:logins
+wait text logins "No logins are saved" 10

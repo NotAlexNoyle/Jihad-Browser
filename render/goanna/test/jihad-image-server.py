@@ -12,6 +12,7 @@
 #                cookie in its own answer, so its gated image loads with it
 #   /log         every request so far (path, whether the gate's cookie came, the answer), as text
 #   /clear       empties the log
+#   /empty       204, no page: the login kit's submission that brings no page (jihad-login-script.html?mode=nopage, T-686)
 # Images:
 #   /img/plain.png           a 64x48 PNG
 #   /img/gated.png           200 with the cookie jihadgate=1, else 403: saved from what the engine already loaded,
@@ -118,6 +119,8 @@ class H(BaseHTTPRequestHandler):
         if p == "/clear":
             with LOCK: LOG.clear()
             self.send_response(204); self.end_headers(); return
+        if p == "/empty":
+            self.send_response(204); self.end_headers(); record("/empty 204"); return
         if p == "/":
             host = (self.headers.get("Host") or "192.168.1.245").split(":")[0]
             return self.answer(200, "text/html; charset=utf-8", (PAGE % {"host": host}).encode(), [("Set-Cookie", "jihadgate=1; Path=/img")])

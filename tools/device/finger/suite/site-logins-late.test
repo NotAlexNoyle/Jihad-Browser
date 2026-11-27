@@ -1,0 +1,28 @@
+# R2: a login form a page's script adds after the load (a sign-in sheet opened by a button) is filled like one there
+# from the start (jihad-login-script.html?mode=late).
+id: site-logins-late
+section: Privacy and site data
+item: A login form a page's script adds after the load is filled with the site's saved login
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+kit: cavekit-login-autofill.md R2
+fixture: site-data-clean
+wait rect user 30
+probe savelateuser '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("lateuser","l4tepass")'
+tap go
+wait text sent "sent lateuser" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=late
+wait text state "ready late" 20
+tap open
+wait text state "form added" 6
+wait text fill "user=lateuser pass=set" 8
+launch about:logins
+wait text logins "lateuser" 10
+tap 'sel:.login-row[data-user="lateuser"] .login-remove'
+tap 'sel:.login-row[data-user="lateuser"] .login-remove'
+wait text logins "No logins are saved" 6

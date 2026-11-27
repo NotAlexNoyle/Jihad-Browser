@@ -1,0 +1,35 @@
+# R2: a form with a password field and no username field: a tap in the password field lists the site's usernames and
+# a pick fills the password (jihad-login-script.html?mode=pwonly).
+id: site-logins-pwonly
+section: Privacy and site data
+item: On a form with a password field only, a tap in it lists the site's saved usernames and a pick fills the password
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+kit: cavekit-login-autofill.md R2
+fixture: site-data-clean
+wait rect user 30
+probe savepwuser '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("pwuser","pw0nlypass")'
+tap go
+wait text sent "sent pwuser" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=pwonly
+wait text state "ready pwonly" 20
+probe empty '(function(){var p=document.getElementById("pass");p.value="";return "emptied"})()'
+wait text fill "user=(none) pass=(empty)" 6
+tap pass
+expect keyboard up 8
+wait line 'form data offered: 1 under a field, 1 of them saved logins' 10
+shoot offered
+pause 500
+tap-off pass 200 73
+wait line 'form data offered: a saved login taken' 6
+wait text fill "user=(none) pass=set" 6
+launch about:logins
+wait text logins "pwuser" 10
+tap 'sel:.login-row[data-user="pwuser"] .login-remove'
+tap 'sel:.login-row[data-user="pwuser"] .login-remove'
+wait text logins "No logins are saved" 6

@@ -1,0 +1,20 @@
+# R3's refused password: the script answers "Wrong password" and empties the field, which stays. Five seconds after
+# the tap the field is still there: nothing is offered.
+id: site-logins-script-refused
+section: Privacy and site data
+item: A password a page's script refuses (the password field still there five seconds after the tap) is not offered
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=refuse
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text state "ready refuse" 30
+tap user
+expect keyboard up 8
+type-keys refusetester
+tap pass
+type-keys wr0ngpass
+tap go
+wait text state "Wrong password" 6
+wait line 'logins: a password still in its field' 10
+wait quiet 'login offer: the card is told "save"' 4

@@ -59,7 +59,10 @@ while read sh ids <&3; do
   # a piece counts as done when the runner wrote its report line; a runner that died (the device lost) is run again
   # ... nor one inside which the device was lost (H-002: the runner waits 300 s a script, records each a fail and still
   # writes its report line; its scripts were not played)
-  if grep -q 'the device did not come back\|: no device' $D/whole-$k.out; then echo "$(date '+%F %T') STOPPED: the device was lost inside piece $k (not counted as done; its runs are in the report as fails until it is played again)"; exit 3; fi
+  # (and one that dropped and came back inside it, a session that did not reach its end, a game's minute cut short:
+  # the review 2026-11-27, J-017)
+  lost=$(for i in $(echo "$ids" | tr ',' ' '); do echo $D/whole/finger-$sh-$i.txt; done | xargs grep -l 'incomplete (the device lost' 2>/dev/null | head -1)
+  if grep -q 'the device did not come back\|: no device\|came back after\|did not reach its end' $D/whole-$k.out || [ -n "$lost" ]; then echo "$(date '+%F %T') STOPPED: the device was lost inside piece $k (not counted as done; its runs are in the report as fails until it is played again)"; exit 3; fi
   case "$L" in report:*) echo $k >> $D/whole.done;; *) echo "$(date '+%F %T') STOPPED: piece $k gave no report"; exit 3;; esac
 done 3< $D/whole.plan
 echo "$(date '+%F %T') ALL $N pieces done: $(battery)"

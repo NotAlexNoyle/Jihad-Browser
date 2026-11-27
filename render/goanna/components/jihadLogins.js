@@ -231,9 +231,11 @@ var Offer = {
     // laid out by innerWidth and innerHeight alone could stand where no one sees it. The daemon answers in the
     // document's px; the top window's scroll takes it to client px. No answer (a daemon without the question): the
     // engine's view, as before.
+    // The card's view alone, not cut by innerWidth and innerHeight (the review 2026-11-27, J-012): zoomed on the
+    // software path the card shows a part of the document the engine's own viewport (its scroll unmoved) may not hold
+    // at all, and the list, fixed to that viewport, is drawn there at the same document place all the same.
     let v = this.cardView(top);
-    if (v) b = { x0: Math.max(b.x0, v.x - top.scrollX), y0: Math.max(b.y0, v.y - top.scrollY),
-                 x1: Math.min(b.x1, v.x + v.w - top.scrollX), y1: Math.min(b.y1, v.y + v.h - top.scrollY) };
+    if (v) b = { x0: v.x - top.scrollX, y0: v.y - top.scrollY, x1: v.x + v.w - top.scrollX, y1: v.y + v.h - top.scrollY };
     let foreign = false;
     try { foreign = !f.ownerDocument.nodePrincipal.equals(tdoc.nodePrincipal); } catch (e) { foreign = true; }
     if (foreign) b = { x0: Math.max(b.x0, cx0), y0: Math.max(b.y0, cy0), x1: Math.min(b.x1, cx1), y1: Math.min(b.y1, cy1) };
@@ -272,6 +274,9 @@ var Offer = {
     let topId = p ? outerId(p.top) : "", z = this.zoom.get(topId) || 1;
     let H = Math.round(Math.min(110, Math.max(22, 44 / z))), font = Math.round(Math.min(42, Math.max(9, 17 / z)));
     let pad = Math.round(H / 4), RM = H, n = 0, under = true, W = 0, left = 0, total = 0, topPx = 0;
+    // no list where it would not stand whole beside its field: a bound with no room for two rows, or a field outside
+    // what may be seen (J-012: a bound turned inside out laid rows by one edge)
+    if (p && (p.b.y1 - p.b.y0 < 2 * H + 8 || p.y + p.h <= p.b.y0 || p.y >= p.b.y1 || p.x + p.w <= p.b.x0 || p.x >= p.b.x1)) p = null;
     if (p && p.b.x1 - p.b.x0 - 8 >= 2 * H) {
       // as wide as the field (a finger's width at least), inside where it may stand; under the field, or over it where
       // more rows have room there: never on the field, and no row outside the view
@@ -873,6 +878,9 @@ JihadLogins.prototype = {
     same.sort((a, b) => (b.formSubmitURL === action) - (a.formSubmitURL === action));
     // sent exactly as it is saved: nothing to offer, and its use is noted, on the never-save list too (a site put
     // there keeps the logins it had, and they are filled)
+    // with the offer off, the order of before T-680: a site on the never-save list is left alone first, its saved login's
+    // use not noted (the review 2026-11-27, J-014)
+    if (!boolPref(PREF_OFFER, false) && !Services.logins.getLoginSavingEnabled(hostname)) { log("never-save list: " + hostname); return; }
     if (same.length && same[0].password === password) { noteUsed(same[0]); log("a saved login sent as saved on " + hostname + ": its use noted"); return; }
     if (!Services.logins.getLoginSavingEnabled(hostname)) { log("never-save list: " + hostname); return; }
     // the offer off (below): asked as before, R4's rule with the offer

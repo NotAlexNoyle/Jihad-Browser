@@ -3127,6 +3127,13 @@ bool BrowserPageGoanna::VisibleDocRect(double* x, double* y, double* w, double* 
   if (!mPage || mPage->Width() <= 0 || mPage->Height() <= 0) return false;
   const double z = (mZoom >= 0.05 && mZoom <= 20.0) ? mZoom : 1.0;
   *x = mAdapterScrollX / z; *y = mAdapterScrollY / z; *w = mPage->Width() / z; *h = mPage->Height() / z;
+  // zoomed on the software path the render's own pan is what is shown: scrollTo clamps it to the content, so the
+  // adapter's raw scroll can stand past the page's edge (the review 2026-11-27, J-013)
+  double px = 0.0, py = 0.0;
+  mPage->GetRenderPan(&px, &py);
+  if ((z < 0.99 || z > 1.01) && (px != 0.0 || py != 0.0)) { *x = px; *y = py; }
+  if (*x < 0.0) *x = 0.0;
+  if (*y < 0.0) *y = 0.0;
   return true;
 }
 
@@ -3212,6 +3219,9 @@ void BrowserPageGoanna::loginOfferAnswer(int idx) {
   const bool known = idx >= 0 && idx <= 2, stands = mLoginOffer != "none";
   fprintf(stderr, "[jihad-bs] login offer: the card answered %s%s\n", known ? kWords[idx] : "with no answer of the three",
           stands ? "" : " (no offer stands: dropped)");
+  // an answer to an offer this page does not hold (the daemon restarted under a card that kept its key): the card is
+  // told "none" so its key goes (the review 2026-11-27, J-015)
+  if (known && !stands && mLoginOfferSay.size() < 8) { mLoginOfferSay.push_back("none"); return; }
   if (!known || !stands || !mPage) return;
   mPage->NotifyChrome("jihad-login-offer-answer", kWords[idx]);
 }

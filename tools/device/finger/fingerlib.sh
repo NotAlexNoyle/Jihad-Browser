@@ -99,7 +99,8 @@ fl_init() {
   [ -f "$FL_LOG" ] || { echo "FATAL: no daemon log $FL_LOG (daemon-start.sh $FL_V first)"; exit 2; }
   # a script ended while the device was turned (the runner's ceiling between `turn left` and `turn up`) leaves the
   # device turned and this script upright in its geometry: its calibration tap would miss and stop the round (H-010)
-  if [ -f /tmp/fl-turned ] && [ -x /tmp/hwinput ]; then fl_turn up; sleep 2; fi
+  # ... and waits for the card's upright window, as the turned scripts do (the review 2026-11-27, J-018)
+  if [ -f /tmp/fl-turned ] && [ -x /tmp/hwinput ]; then fl_turn up; fl_wait 'emitGeometry.* win=768x' 12 >/dev/null || sleep 2; fi
   fl_mark
 }
 fl_bind() {

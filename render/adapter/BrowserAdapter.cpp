@@ -1718,8 +1718,10 @@ bool BrowserAdapter::handlePenDown(NpPalmPenEvent *event)
     // A frozen card touched is thawed, with the daemon told (the review 2026-11-27, H-007). isis cleared its own
     // flag here and sent nothing: the daemon's page stayed frozen, and js_cardActivated(true), which thaws only a
     // card that counts itself frozen, then sent no thaw either.
+    // ... through the manager, as every other thaw goes, so the card that was in front before is frozen (the review
+    // 2026-11-27, J-016: thawed directly, two pages stood thawed in the daemon)
     if (mFrozen)
-        thaw();
+        BrowserAdapterManager::instance()->adapterActivated(this, true);
     else
         init();
 

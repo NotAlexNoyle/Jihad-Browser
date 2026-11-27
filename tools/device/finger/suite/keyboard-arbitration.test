@@ -12,6 +12,7 @@ fixture: kernel-kbd
 wait text ready stage= 30
 flash-tap m 400 300 showAll 200 150
 expect number n-down 1 1
+wait settled 4
 sample bar 150,30,620,78
 pause 800
 kernel-key 30

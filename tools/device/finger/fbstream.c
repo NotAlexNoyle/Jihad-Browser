@@ -51,6 +51,8 @@
  *            The composite rate is the flips, the content rate the changes. The distinct pictures (16 x 12 cells, as -S) go to
  *            OUT; with -B FILE the line ends " new K of N": how many reads hold a picture none of FILE's comes near (some cell off by
  *            more than 8 from each), a control run's list (the reacted check: an exact hash moves with a tap, by a shade)
+ *            -T FILE: every read as "us flipped luma hash" (gettimeofday microseconds; luma the region's mean, 0..255):
+ *            tools/host/av-sync.py's pictures (T-584)
  *     The summary on stdout at the end: samples, rate, the read's cost, flips, polls, this process's CPU.
  *
  *   OUT (little-endian): a header, then records of (u32 type, u32 bytes, payload):
@@ -139,7 +141,7 @@ int main(int argc, char** argv) {
   if (argc < 2) { fprintf(stderr, "usage: see the header of fbstream.c\n"); return 2; }
   const char* out = argv[1]; const char* dev = "/dev/fb1"; const char* trace = NULL;
   double seconds = 12; int hz = 15, stride = 8, use_pread = 0, poll_us = 1000, raw_every = 0, last_raw = 0, uni_event = 0;
-  int col_lo = 0, col_hi = 768; const char* region = NULL; const char* content = NULL; const char* baseline = NULL;
+  int col_lo = 0, col_hi = 768; const char* region = NULL; const char* content = NULL; const char* baseline = NULL; const char* timeline = NULL;
   int want_grid = 0; const char* grid_ref = NULL; int cells_w = 16, cells_h = 12;
   for (int i = 2; i < argc; i++) {
     const char* a = argv[i]; const char* v = (i + 1 < argc) ? argv[i + 1] : "";
@@ -151,7 +153,7 @@ int main(int argc, char** argv) {
     else if (!strcmp(a, "-U")) { uni_event = atoi(v); i++; }
     else if (!strcmp(a, "-c")) { col_lo = atoi(v); const char* h = strchr(v, '-'); col_hi = h ? atoi(h + 1) : 768; i++; }
     else if (!strcmp(a, "-Q")) { region = v; i++; }
-    else if (!strcmp(a, "-C")) { content = v; i++; } else if (!strcmp(a, "-B")) { baseline = v; i++; }
+    else if (!strcmp(a, "-C")) { content = v; i++; } else if (!strcmp(a, "-B")) { baseline = v; i++; } else if (!strcmp(a, "-T")) { timeline = v; i++; }
     else if (!strcmp(a, "-G")) { if (sscanf(v, "%dx%d", &cells_w, &cells_h) != 2 || cells_w < 1 || cells_h < 1 || cells_w > 64 || cells_h > 48) { fprintf(stderr, "fbstream: -G wants WxH, 64x48 at most\n"); return 2; } i++; }
     else if (!strcmp(a, "-S")) want_grid = 1; else if (!strcmp(a, "-M")) { grid_ref = v; want_grid = 1; i++; }
     else { fprintf(stderr, "fbstream: unknown option %s\n", a); return 2; }
@@ -260,6 +262,10 @@ int main(int argc, char** argv) {
       FILE* bf = fopen(baseline, "r");
       if (bf) { static char hx[GBMAX * 2 + 8]; while (nb < MAXG && fgets(hx, sizeof hx, bf)) { if (strlen(hx) < GB * 2) continue; for (int k = 0; k < GB; k++) { char h2[3] = { hx[k * 2], hx[k * 2 + 1], 0 }; base[nb][k] = (unsigned char)strtol(h2, NULL, 16); } nb++; } fclose(bf); }
     }
+    /* -T FILE: every read as a line "microseconds flipped luma hash" (T-584: a picture's time against a sound's, and a
+       tap's first changed picture): gettimeofday, the clock the finger's trace and the sink's recorder share; luma the
+       region's mean of (r+g+b)/3 over the pixels read, 0..255 */
+    FILE* tlf = timeline ? fopen(timeline, "w") : NULL; if (timeline && !tlf) die(timeline);
     struct timeval t0, t; gettimeofday(&t0, NULL); double last_read = -1; unsigned flips = 0, changes = 0, reads = 0, fresh = 0; uint32_t prev = 0; int have = 0;
     enum { MAXF = 8192 }; static float gaps[MAXF]; int ngap = 0; double last_flip = -1, first_new = -1;
     struct fb_var_screeninfo cur = vi; unsigned last_off = vi.yoffset;
@@ -286,6 +292,10 @@ int main(int argc, char** argv) {
           }
         }
         reads++; last_read = now;
+        if (tlf) {
+          uint64_t lsum = 0, ln = 0; for (int k = 0; k < GW * GH; k++) { lsum += sum[k][0] + sum[k][1] + sum[k][2]; ln += sum[k][3]; }
+          fprintf(tlf, "%lld %d %u %08x\n", (long long)t.tv_sec * 1000000 + t.tv_usec, flipped, (unsigned)(ln ? lsum / (3 * ln) : 0), h);
+        }
         if (have && h != prev) changes++;
         prev = h; have = 1;
         int seen = 0; for (int k = 0; k < nd; k++) if (dist[k] == h) { seen = 1; break; }
@@ -305,6 +315,7 @@ int main(int argc, char** argv) {
       }
       usleep(poll_us);
     }
+    if (tlf) fclose(tlf);
     FILE* of = fopen(out, "w"); if (of) { for (int k = 0; k < ng; k++) { for (int c = 0; c < GB; c++) fprintf(of, "%02x", grids[k][c]); fprintf(of, "\n"); } fclose(of); }
     printf("content %d,%d-%d,%d: %.1f s, flips %u (%.1f/s), changes %u (%.1f/s), reads %u, distinct %d", x0, y0, x1, y1, seconds, flips, flips / seconds, changes, changes / seconds, reads, nd);
     if (ngap > 0) {   /* the shown frames' spacing */

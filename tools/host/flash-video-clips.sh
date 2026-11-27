@@ -33,3 +33,33 @@ echo "gen-spark-240-120s.flv flv1 426x240 $n frames $(stat -c %s "$OUT/gen-spark
 A="${JIHAD_FLASH_CACHE:-$HOME/.cache/jihad-flash}/asset"; mkdir -p "$A"
 ff -f lavfi -i "sine=frequency=440:duration=630,volume='if(lt(mod(t,5),4.8),1,0)':eval=frame" -c:a libmp3lame -ar 44100 -b:a 96k "$A/tone-630s.mp3"
 echo "tone-630s.mp3 $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$A/tone-630s.mp3") s"
+# R14's sync clips (suite/flash-sync-video-*, T-584): 30 s of black with a white frame pair every 2 s from 1 s on and a
+# 1 kHz beep of 80 ms beginning at the same instant, sample-exact (aevalsrc: the volume filter's per-frame switch put
+# the beeps up to 23 ms late). Each is decoded again and its own offset (the beep's first loud sample against the first
+# white frame's time, as ffmpeg plays the file, the MP3 encoder's delay included as a player meets it) must be under
+# 2 ms: what a round reads is then the browser's.
+SV="color=c=black:s=426x240:r=24:d=30,drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='between(mod(t,2),1,1.07)'"
+SA="aevalsrc='0.8*sin(2*PI*1000*t)*between(mod(t\,2)\,1\,1.08)':s=44100:d=30"
+ff -f lavfi -i "$SV" -f lavfi -i "$SA" -c:v flv -b:v 300k -g 24 -c:a libmp3lame -ar 44100 -b:a 64k -flvflags add_keyframe_index "$OUT/gen-sync-spark.flv"
+ff -f lavfi -i "$SV" -f lavfi -i "$SA" -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -b:v 300k -g 24 -c:a libmp3lame -ar 44100 -b:a 64k -flvflags add_keyframe_index "$OUT/gen-sync-h264.flv"
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+for c in spark h264; do
+  f="$OUT/gen-sync-$c.flv"
+  ffmpeg -v error -i "$f" -map 0:a -ac 1 -f s16le -ar 44100 - > "$T/a.pcm"
+  ffmpeg -v error -i "$f" -map 0:v -vf "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=$T/y.txt" -f null -
+  python3 -I - "$T/a.pcm" "$T/y.txt" "gen-sync-$c.flv" <<'PY'
+import re, sys
+import numpy as np
+a = np.abs(np.fromfile(sys.argv[1], dtype="<i2").astype(np.int32)); on = []; quiet = True
+for i in range(0, len(a) - 441, 11):
+    if quiet and a[i:i + 11].max() > 3000: on.append(i / 44100.0); quiet = False
+    elif not quiet and a[i:i + 441].max() < 300: quiet = True
+txt = open(sys.argv[2]).read(); fl = []; prev = 0.0
+for t, y in zip(re.findall(r"pts_time:([0-9.]+)", txt), re.findall(r"YAVG=([0-9.]+)", txt)):
+    if float(y) > 128 and prev <= 128: fl.append(float(t))
+    prev = float(y)
+off = [(x - y) * 1000 for x, y in zip(on, fl)]
+if len(on) != 15 or len(fl) != 15 or max(abs(o) for o in off) > 2: print("FAIL %s: %d beeps, %d flashes, offsets %s" % (sys.argv[3], len(on), len(fl), off)); sys.exit(1)
+print("%s: 15 beeps on 15 white frames, its own offset %.1f to %.1f ms" % (sys.argv[3], min(off), max(off)))
+PY
+done

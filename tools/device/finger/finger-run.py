@@ -73,6 +73,12 @@
 #   expect stream stale|uniform|still|lag-max|error-max VALUE   checked on the host from the stream tool's reading
 #   sound-record MS … sound-record-end   the output sink's samples over the gestures between (hwinput, raw, with the first
 #                                       sample's time); the runner pulls them and reads them with tools/host/sound-read.py
+#   sound-record MS REGION …            and the region's pictures over the same time (fbstream -C -T), for av-sync
+#   expect av-sync events-min N | early-max MS | late-max MS | picture-wait-max MS
+#                                       a sound against the picture of its event (tools/host/av-sync.py: a white flash's
+#                                       light, or with taps in the recording each tap's first changed picture); the offset
+#                                       is the sound heard (the sink's latency added) less the picture shown; R14's bar is
+#                                       early-max 45, late-max 125
 #   expect sound-read dropouts|clicks|cuts N   at most N in the recording (cuts: on a steady sound only); seconds-min S, peak-min P, onsets-min N at least;
 #                                       tap-sound-max MS: every tap of the recording is followed by a sound within MS
 #   expect verify-outside SEL            the verify mode's lines since the mark (env: JIHAD_GPU_VERIFY=1): no structurally
@@ -91,7 +97,7 @@ REFS = os.path.join(os.environ.get("JIHAD_FLASH_CACHE", os.path.expanduser("~/.c
 SHELLS = ["enyo", "mochi", "mojo"]
 GESTURES = {"card-close", "card-second", "card-view", "card-pick", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart"}
 UNMARKED = {"kernel-key", "kernel-chord", "chrome", "dismiss", "touch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pinch", "type-keys", "key-hold"}       # no mark of their own: a wait must follow before an expect
-WAITING_EXPECTS = {"clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "sound-read", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio"}            # these expects wait with a bound themselves
+WAITING_EXPECTS = {"clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "sound-read", "av-sync", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio"}            # these expects wait with a bound themselves
 _cs = importlib.util.spec_from_file_location("corpus", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flash", "corpus.py")); CORPUS = importlib.util.module_from_spec(_cs); _cs.loader.exec_module(CORPUS)
 CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "card-scroll-min": "fl_check_card_scroll_min", "zoom": "fl_check_zoom",
           "zoom-min": "fl_check_zoom_min", "zoom-max": "fl_check_zoom_max", "visible": "fl_check_visible", "stream": None, "hit": "fl_check_hit", "file": "fl_check_file", "file-lacks": "fl_check_file_lacks", "gpu-calm": "fl_check_gpu_calm", "min-height": "fl_check_min_height",
@@ -99,7 +105,7 @@ CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "c
           "dialog": "fl_check_dialog", "keyboard": "fl_check_keyboard", "content": "fl_check_content",
           "region-equal": "fl_check_region_equal", "region-near": "fl_check_region_near", "region-changed": "fl_check_region_changed", "top": "fl_check_top",
           "flash-at": "fl_check_flash_at", "flash-drawn": "fl_check_flash_drawn", "flash-rate": "fl_check_flash_rate", "flash-rate-report": "fl_check_flash_rate_report", "flash-reacted": "fl_check_flash_reacted",
-          "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "verify-outside": "fl_check_verify_outside", "sound-read": None, "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
+          "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "verify-outside": "fl_check_verify_outside", "sound-read": None, "av-sync": None, "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
 
 def sh_quote(s):
     return "'" + s.replace("'", "'\\''") + "'"
@@ -120,13 +126,13 @@ def split_args(rest):
         else: cur += c
     if cur: out.append(cur)
     return out
-ARITY = {"turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "sound-record": (1, 1), "sound-record-end": (0, 0), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "shoot-screen": (1, 1), "measure": (1, 1),
+ARITY = {"turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "sound-record": (1, 2), "sound-record-end": (0, 0), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "shoot-screen": (1, 1), "measure": (1, 1),
          "hold-on": (1, 2), "hold-off": (3, 4), "stage-tap": (5, 5), "stage-drag": (7, 8), "touch": (1, 1), "key-hold": (1, 2), "drag": (4, 5), "drag-off": (5, 6), "drag-slow": (4, 4), "drag-jitter": (4, 5), "drag-paused": (4, 6), "flick": (4, 5), "pinch": (4, 5), "hold": (2, 3), "dtap": (2, 4),
          "key": (1, 1), "launch": (1, 2), "card-open": (1, 2), "card-second": (1, 2), "shell": (1, 1), "card-view": (0, 0), "card-pick": (2, 2), "pause": (1, 1), "daemon-restart": (1, 1), "stream-start": (0, 9), "stream-stop": (0, 0),
          "header-away": (0, 0), "kernel-key": (1, 1), "kernel-chord": (2, 2), "flash-tap": (6, 6), "flash-control": (2, 2), "plugin-signal": (1, 1), "sig-save": (2, 2), "probe": (2, 2)}
 EXPECT_ARITY = {"above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3), "decoder": (1, 1), "flash-el": (4, 4), "lock": (1, 2), "flash-behind": (3, 3), "flash-rate-report": (2, 2), "flash-at": (2, 3), "flash-drawn": (2, 2), "flash-rate": (4, 4), "flash-reacted": (3, 3), "plugin": (0, 2), "audio": (1, 2), "screen": (3, 4), "scroll": (3, 3), "card-scroll": (2, 2), "card-scroll-min": (1, 1), "zoom": (2, 2), "zoom-min": (1, 1), "zoom-max": (1, 1), "visible": (1, 1), "stream": (2, 2),
                 "hit": (1, 1), "file": (2, 2), "file-lacks": (2, 2), "gpu-calm": (0, 0), "min-height": (2, 2), "element-at": (3, 3), "text": (2, 2), "text-has": (2, 2), "text-lacks": (2, 2), "clipboard": (1, 1),
-                "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "memory-left": (1, 1), "verify-outside": (1, 1), "sound-read": (2, 2), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
+                "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "memory-left": (1, 1), "verify-outside": (1, 1), "sound-read": (2, 2), "av-sync": (2, 2), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
 
 def parse(path):
     t = {"id": os.path.basename(path)[:-5], "shells": SHELLS[:], "page": "about:blank", "prefs": [], "env": [], "kit": "", "person": "", "steps": [], "path": path,
@@ -181,6 +187,8 @@ def lint(tests):
                 pending = None     # it waits for the page's answer
                 if "jihad.compat.trace=true" not in t["prefs"]: errs.append(f"{t['id']}:{n}: a probe needs `prefs: jihad.compat.trace=true` in the header")
             elif verb == "expect":
+                if a and a[0] == "av-sync" and not any(v == "sound-record" and len(split_args(r)) == 2 for _, v, r, _ in t["steps"]):
+                    errs.append(f"{t['id']}:{n}: `expect av-sync` reads the pictures of a `sound-record MS REGION`: give the recording a region")
                 if a and a[0] == "sound-read" and [v for _, v, _, _ in t["steps"]].count("sound-record-end") != 1:
                     errs.append(f"{t['id']}:{n}: `expect sound-read` reads the one recording of the script: one `sound-record` … `sound-record-end` before it")
                 if not a or a[0] not in CHECKS:
@@ -291,7 +299,7 @@ def compile_steps(t, shell=None):
         elif verb == "volume-key": out.append(f"fl_volume_key {' '.join(q)} || fl_check FAIL \"{name}\" \"the volume key {a[0]} was not sent\"")
         elif verb == "volume-mark": out.append("fl_volume_mark")
         elif verb == "sound-watch": out.append(f"fl_sound_watch {q[0] if q else 3000}")
-        elif verb == "sound-record": out.append(f"fl_sound_record {q[0]}")
+        elif verb == "sound-record": out.append(f"fl_sound_record {' '.join(q)}")
         elif verb == "sound-record-end": out.append("fl_sound_record_end")
         elif verb == "audio-watch": out.append("fl_audio_watch")
         elif verb == "card-close": out.append("fl_card_close")
@@ -323,6 +331,7 @@ def compile_steps(t, shell=None):
         elif verb == "expect":
             if a[0] == "stream": out.append(f"echo \"  (the stream's {a[1]} checked on the host)\"")
             elif a[0] == "sound-read": out.append(f"echo \"  (the recording's {a[1]} checked on the host)\"")
+            elif a[0] == "av-sync": out.append(f"echo \"  (the sound against its picture, {a[1]}, checked on the host)\"")
             elif a[0] == "screen":      # expect screen REGION REF same|other [TOL]: the reference by id, from the corpus's cache
                 ref = os.path.join(REFS, a[2] + ".sig")
                 if os.path.exists(ref): out.append(f"fl_check_screen \"{n}-screen\" {q[1]} {open(ref).read().strip()} {' '.join(q[3:])}")
@@ -568,8 +577,12 @@ def main():
                             else: rec["checks"].append(f"CHECK FAIL {n2}-stream-{key}: {key} {m2.group(1)} (want at most {want})")
                     else: rec["checks"].append("STREAM none pulled")
                 if any(v == "sound-record-end" for _, v, _, _ in t["steps"]):   # the sink's recording pulled and read (cavekit-flash.md R14)
-                    for ext in ("raw", "fin"):
+                    for ext in ("raw", "fin", "raw.t"):
                         with open(os.path.join(tmp, "sound." + ext), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/jihad-finger/sound." + ext], stdout=fh)
+                    want_sync = any(v == "expect" and split_args(r) and split_args(r)[0] == "av-sync" for _, v, r, _ in t["steps"])
+                    if want_sync:
+                        for f in ("pic.tl", "sink.lat"):
+                            with open(os.path.join(tmp, f), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/jihad-finger/" + f], stdout=fh)
                     m0 = re.search(r"pcm \S+ t0 (\d+) bytes (\d+)", out)
                     if m0 and os.path.getsize(os.path.join(tmp, "sound.raw")) == int(m0.group(2)) > 0:
                         # the taps: the trace's scans whose phase is 1 (a finger put down), in the recording's clock
@@ -601,6 +614,33 @@ def main():
                                 ok = bool(waits) and not silent and max(waits) <= want
                                 rec["checks"].append(f"CHECK {'ok' if ok else 'FAIL'} {n2}-sound-{key}: {len(waits)} taps with a sound after them, the latest {max(waits) if waits else '-'} ms after its tap, {silent} with none (at most {int(want)} ms)")
                             else: rec["checks"].append(f"CHECK FAIL {n2}-sound-{key}: sound-read takes dropouts, clicks, cuts, seconds-min, peak-min, onsets-min or tap-sound-max")
+                        if want_sync:   # a sound against the picture of its event (cavekit-flash.md R14, T-584)
+                            ok_files = all(os.path.exists(os.path.join(tmp, f)) and os.path.getsize(os.path.join(tmp, f)) > 0 for f in ("sound.raw.t", "pic.tl"))
+                            aj = os.path.join(round_dir, f"avsync-{shell}-{t['id']}.json"); aj_res = None
+                            if ok_files:
+                                r3 = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", "host", "av-sync.py"), "--sound", os.path.join(tmp, "sound.raw"), "--pic", os.path.join(tmp, "pic.tl"),
+                                                     "--sink-lat", os.path.join(tmp, "sink.lat"), "--json", aj] + (["--taps", ",".join(taps[:200])] if taps else []), capture_output=True, text=True)
+                                rec["checks"].append("AVSYNC " + " | ".join(l.strip() for l in r3.stdout.splitlines()[:8])[:900])
+                                try: aj_res = json.load(open(aj))
+                                except Exception: aj_res = None
+                            for n2, v2, rest2, _sh in t["steps"]:
+                                a2 = split_args(rest2)
+                                if v2 != "expect" or not a2 or a2[0] != "av-sync" or len(a2) < 3: continue
+                                key, want = a2[1], float(a2[2])
+                                if aj_res is None: rec["checks"].append(f"CHECK FAIL {n2}-av-sync-{key}: no pictures or no read times pulled (sound-record needs a REGION)"); continue
+                                offs = [e["offset"] for e in aj_res["events"] if e.get("offset") is not None]
+                                if key == "events-min":
+                                    rec["checks"].append(f"CHECK {'ok' if len(offs) >= want else 'FAIL'} {n2}-av-sync-{key}: {len(offs)} of {len(aj_res['events'])} events with a sound and a picture (at least {int(want)})")
+                                elif key == "early-max":   # the sound no more than WANT ms before its picture
+                                    worst = min(offs) if offs else None
+                                    rec["checks"].append(f"CHECK {'ok' if offs and -worst <= want else 'FAIL'} {n2}-av-sync-{key}: the earliest sound {worst} ms against its picture, the median {aj_res.get('offset_median')} (at most {int(want)} early)")
+                                elif key == "late-max":
+                                    worst = max(offs) if offs else None
+                                    rec["checks"].append(f"CHECK {'ok' if offs and worst <= want else 'FAIL'} {n2}-av-sync-{key}: the latest sound {worst} ms after its picture, the median {aj_res.get('offset_median')} (at most {int(want)} late)")
+                                elif key == "picture-wait-max":
+                                    w = aj_res.get("picture_wait_max")
+                                    rec["checks"].append(f"CHECK {'ok' if w is not None and w <= want else 'FAIL'} {n2}-av-sync-{key}: a tap's first changed picture {aj_res.get('picture_wait_median')} ms after it at the median, {w} at most (at most {int(want)})")
+                                else: rec["checks"].append(f"CHECK FAIL {n2}-av-sync-{key}: av-sync takes events-min, early-max, late-max or picture-wait-max")
                     else: rec["checks"].append("CHECK FAIL sound-record: no recording pulled (the recorder's line: %s)" % (m0.group(0) if m0 else "none"))
                 fails = [l for l in rec["checks"] if l.startswith("CHECK FAIL") or l.startswith("CALIBRATION FAIL")]
                 ended = any(l.startswith("CHECKS ") for l in out.splitlines())

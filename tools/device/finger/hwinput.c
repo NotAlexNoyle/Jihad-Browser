@@ -38,6 +38,8 @@
  *                               gettimeofday milliseconds, the clock the finger's trace and the frame sampler share
  *                               (as exact as the pieces the server hands over are short: with HWINPUT_FRAG=1 pieces
  *                               of 23 ms are asked for, see record()). tools/host/sound-read.py reads the file.
+ *                               FILE.t: each read's bytes so far and gettimeofday microseconds, from which
+ *                               tools/host/av-sync.py takes the first sample's time with no piece size asked for.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,8 +97,14 @@ static int record(const char* source, int ms, const char* stream, const char* fi
   if (!snew || !sread || !sfree) { fprintf(stderr, "hwinput: libpulse-simple lacks a symbol\n"); return 1; }
   struct pa_ss ss = { 3 /* PA_SAMPLE_S16LE */, 44100, 2 }; int err = 0;
   struct pa_battr ba = { (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 4096 };   /* pieces of 1024 frames */
-  FILE* out = NULL; long long t0 = 0, bytes = 0;
+  FILE* out = NULL; FILE* tl = NULL; long long t0 = 0, bytes = 0;
   if (file) { out = fopen(file, "wb"); if (!out) { perror(file); return 1; } }
+  /* FILE.t: every read's "bytes-so-far microseconds" (T-584). The first read's time minus one piece (t0 below) is as
+   * exact as the server's pieces are short, and a record stream's pieces default to seconds; the host takes instead
+   * the lowest of (a read's time - the samples so far): a read returns no sooner than its last sample was mixed, so
+   * every such difference is the first sample's time or later, and the read that comes as a piece is completed
+   * gives it within the server's own wake-up. No piece size is asked for: the sink keeps the latency it has. */
+  if (file) { char tp[512]; snprintf(tp, sizeof tp, "%s.t", file); tl = fopen(tp, "w"); if (!tl) { perror(tp); fclose(out); return 1; } }
   /* The pieces of 23 ms only when asked for ($HWINPUT_FRAG=1): a record stream's wish for short pieces is taken by the
    * sink the monitor belongs to, and a sink at a short latency may run dry under the very movie being read (the review
    * of 2026-11-24b, G-008). Counting dropouts and clicks needs no time of day; a tap's sound against its picture does,
@@ -105,16 +113,21 @@ static int record(const char* source, int ms, const char* stream, const char* fi
   void* s = snew(NULL, "hwinput", 2 /* PA_STREAM_RECORD */, source, stream, &ss, NULL, frag ? &ba : NULL, &err);
   if (!s) { fprintf(stderr, "hwinput: pa_simple_new(%s, %s) failed: %d\n", source, stream, err); return 1; }
   short buf[2048]; long long want = (long long)ms * 44100 / 1000 * 2; int bad = 0;
+  /* $HWINPUT_STOP: a file whose appearance ends the recording early, whole (game-round.py --sound: a minute's length
+   * is known only when it has been played) */
+  const char* stopf = getenv("HWINPUT_STOP");
   while (lv_n < want) {
+    if (stopf && access(stopf, F_OK) == 0) break;
     if (sread(s, buf, sizeof buf, &err) < 0) { fprintf(stderr, "hwinput: pa_simple_read failed: %d\n", err); bad = 1; break; }
     if (out) {
       if (!t0) { struct timeval tv; gettimeofday(&tv, NULL); t0 = (long long)tv.tv_sec * 1000 + tv.tv_usec / 1000 - 1024 * 1000 / 44100; }
       if (fwrite(buf, 1, sizeof buf, out) != sizeof buf) { fprintf(stderr, "hwinput: %s: the write failed\n", file); bad = 1; break; }
       bytes += sizeof buf;
+      if (tl) { struct timeval tv; gettimeofday(&tv, NULL); fprintf(tl, "%lld %lld\n", bytes, (long long)tv.tv_sec * 1000000 + tv.tv_usec); }
     }
     level_feed(buf, 2048);
   }
-  alarm(0); sfree(s); if (out && fclose(out)) bad = 1; if (bad) return 1;
+  alarm(0); sfree(s); if (out && fclose(out)) bad = 1; if (tl && fclose(tl)) bad = 1; if (bad) return 1;
   level_print(44100);
   if (file) printf("pcm %s t0 %lld bytes %lld\n", file, t0, bytes);
   return 0;

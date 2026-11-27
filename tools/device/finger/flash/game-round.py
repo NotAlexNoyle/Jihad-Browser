@@ -218,13 +218,24 @@ elif [ -f $D/last-load ] && [ "$(sed -n 2p $D/last-load)" != "$LL0" ] && ! sed -
     s.append("""SB=$(wc -c < $D/daemon.log 2>/dev/null); SG=$(wc -c < $D/daemon-gpu.log 2>/dev/null); ST=$(cut -d' ' -f1 /proc/uptime)
 spanlog() { since $D/daemon.log "${SB:-0}" $D/daemon.log.old; since $D/daemon-gpu.log "${SG:-0}"; }
 """)
+    if SOUND:
+        # --sound (cavekit-flash.md R14, T-584): the sink's samples over the whole minute, every finger action traced, and
+        # each window's pictures with their times (fbstream -T): dropouts and clicks counted, and each tap's first changed
+        # picture and first sound timed (tools/host/sound-read.py, tools/host/av-sync.py). On /media/internal: a minute
+        # with its controls is some 20 MB. The recording is stopped by a file when the minute is over.
+        s.append(f"""SD=/media/internal/jihad-finger; mkdir -p $SD; rm -f $SD/game-sound.raw $SD/game-sound.raw.t $SD/game.fin $SD/game-pic.tl $SD/pic-w*.tl $SD/sink.lat $SD/game-sound.stop
+pactl list sinks 2>/dev/null | grep -i 'state:\\|latency' | sed 's/^/before /' > $SD/sink.lat
+HWINPUT_STOP=$SD/game-sound.stop /tmp/hwinput record pcm_output.monitor {n * 15000 + 30000} hwinput $SD/game-sound.raw > /tmp/fl-gsnd.out 2>&1 & SRP=$!
+export FINGER_TRACE=$SD/game.fin; : > $SD/game.fin; usleep 500000
+""")
+    TLW = (lambda w_i: f" -T /media/internal/jihad-finger/pic-w{w_i}.tl") if SOUND else (lambda w_i: "")
     for w_i in range(n):
         s.append(f"""if [ -z "$AWAY" ]; then
 EC=$(cut -d' ' -f1 /proc/uptime)
 {"sleep %d" % win if NOFB else f"/tmp/fbstream /tmp/fl-ctl -C {R}{GO} -s {win} -P 2000 > /tmp/fl-ctl.out 2>&1"}
 EW=$(cut -d' ' -f1 /proc/uptime)
 {"FP=${PID:-$(grep -l libflashplayer /proc/[0-9]*/maps 2>/dev/null | head -1 | cut -d/ -f3)}; echo PCPU%d a $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat)" % w_i if THREADS else ""}
-{"sleep %d &" % win if NOFB else f"{FBNICE}/tmp/fbstream /tmp/fl-win -C {R}{GO} -s {win} -P 4000 -B /tmp/fl-ctl > /tmp/fl-win.out 2>&1 &"}
+{"sleep %d &" % win if NOFB else f"{FBNICE}/tmp/fbstream /tmp/fl-win -C {R}{GO} -s {win} -P 4000 -B /tmp/fl-ctl{TLW(w_i)} > /tmp/fl-win.out 2>&1 &"}
 FB=$!; {"/tmp/cputop 4 22 > /tmp/fl-tt.out 2>&1 & " + STACK + " > /tmp/fl-pc.out 2>&1 & (for k in 1 2 3 4; do echo FREQ $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq) $(cat /sys/devices/system/cpu/online); sleep 1; done > /tmp/fl-fq.out) &" if THREADS and w_i in (2, 4) else ""}
 {block(w_i)}
 wait $FB; echo "EDGE {w_i} $EC $EW $(cut -d' ' -f1 /proc/uptime)"; {"echo PCPU%d b $(cut -d' ' -f1 /proc/uptime) $(cut -d' ' -f14-19 /proc/$FP/task/$FP/stat) $(awk '/^cpu /{print $5, $2+$3+$4+$5+$6+$7+$8}' /proc/stat); " % w_i if THREADS else ""}{"wait; sed 's/^/TT%d /' /tmp/fl-tt.out; head -1500 /tmp/fl-pc.out | sed 's/^/PC%d /'; sed 's/^/PC%d /' /tmp/fl-fq.out; " % (w_i, w_i, w_i) if THREADS and w_i in (2, 4) else ""}{"shot w%d; " % w_i if winshots else ""}echo "RSSW $(grep VmRSS /proc/$PID/status 2>/dev/null | tr -s ' ' | cut -d' ' -f2)"; echo "WIN $(sed -n 's/.* new \\([0-9]*\\) of \\([0-9]*\\).*/\\1 \\2/p' /tmp/fl-win.out) $(sed -n 's/.*changes [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.* p90 \\([0-9]*\\) .*/\\1/p' /tmp/fl-win.out) $(sed -n 's/.*flips [0-9]* (\\([0-9.]*\\)\\/s).*/\\1/p' /tmp/fl-win.out)"
@@ -239,6 +250,11 @@ wait $FB; echo "EDGE {w_i} $EC $EW $(cut -d' ' -f1 /proc/uptime)"; {"echo PCPU%d
             # and at the end every mapping with no file behind it, with its permissions: a region reserved and not committed
             # (---p) apart from one in use (rw-p), which the resident sizes above cannot tell
             if w_i == n - 1: s.append("""awk '$6=="" || $6 ~ /^\\[/ {print "SMAPM", $1, $2, $6}' /proc/$PID/maps 2>/dev/null\n""")
+    if SOUND:
+        s.append(""": > $SD/game-sound.stop; wait $SRP; unset FINGER_TRACE; cat $SD/pic-w*.tl > $SD/game-pic.tl 2>/dev/null; rm -f $SD/pic-w*.tl $SD/game-sound.stop
+pactl list sinks 2>/dev/null | grep -i 'state:\\|latency' | sed 's/^/after /' >> $SD/sink.lat
+echo "GSOUND $(tr '\\n' ' ' < /tmp/fl-gsnd.out)"
+""")
     s.append("""echo "SPAN $ST $(cut -d' ' -f1 /proc/uptime) draws $(spanlog | grep -a 'palm draw:' | sed 's/.*palm draw: \\([0-9]*\\) in \\([0-9]*\\)ms.*/\\1 \\2/' | awk '{d += $1; t += $2} END {print d + 0, t + 0}') taken $(spanlog | grep -a 'RecvShow:' | sed 's/.*RecvShow: \\([0-9]*\\) in.*/\\1/' | awk '{f += $1} END {print f + 0}') lane $(spanlog | grep -a 'plugin lane closed after' | sed 's/.*closed after \\([0-9]*\\) frames.*/\\1/' | awk '{f += $1} END {print f + 0}') shuts $(spanlog | grep -a -c 'plugin lane closed after')"
 """)
     # the daemon's own count of the player's frames (JIHAD_PLUGIN_COUNT_MS in its environment), for the host to lay
@@ -269,6 +285,7 @@ i=0; while [ $i -lt 35 ] && [ -n "$(myplayers)" ]; do sleep 1; i=$((i+1)); done;
 
 
 SMAPS = False
+SOUND = False
 FBNICE = ""
 # the player's thread sampled: its program counter alone (pcsample.c), or with JIHAD_STACK=1 its stack too (stacksample.c: the thread is stopped for each sample)
 # (JIHAD_NO_PC=1: no sampler at all; at 1 kHz it is a waker of its own and counts in the preemptions cputop reads)
@@ -278,6 +295,35 @@ STACK = "true" if os.environ.get("JIHAD_NO_PC") else "/tmp/stacksample $FP 4 200
 NOFB = bool(os.environ.get("JIHAD_FB_OFF"))    # an experiment: the minute played with no frame reading at all (the player's own count in the log is the reading)
 QUERY = os.environ.get("JIHAD_GAME_QUERY", "")     # "?quality=low": the title page's own switches, for an experiment
 THREADS = False
+
+def read_sound(d, name, id_, tmp, out):
+    """--sound: the minute's recording pulled and read (dropouts, clicks, onsets), and each tap's first changed picture and
+    first sound (av-sync's tap pairs). The files leave the device."""
+    SD = "/media/internal/jihad-finger/"; got = {}
+    for f in ("game-sound.raw", "game-sound.raw.t", "game.fin", "game-pic.tl", "sink.lat"):
+        with open(os.path.join(tmp, f), "wb") as fh: subprocess.run(["novacom", "get", "file://" + SD + f], stdout=fh)
+        got[f] = os.path.getsize(os.path.join(tmp, f))
+    subprocess.run(["novacom", "run", "file://bin/rm", "--", "-f"] + [SD + f for f in got], stdin=subprocess.DEVNULL, capture_output=True)
+    m0 = re.search(r"pcm \S+ t0 (\d+) bytes (\d+)", out)
+    if not m0 or got["game-sound.raw"] != int(m0.group(2)) or not got["game-sound.raw"]: return {"sound": {"error": "no recording pulled: %s" % ((re.search(r"^GSOUND (.*)", out, re.M) or [None, "no line"])[1][:200])}}
+    hj, sj, aj = os.path.join(d, f"{name}-{id_}-sound.json"), None, None
+    taps = [l.split()[0] for l in open(os.path.join(tmp, "game.fin"), errors="replace") if len(l.split()) == 5 and l.split()[4] == "1"]
+    subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", "host", "sound-read.py"), os.path.join(tmp, "game-sound.raw"), "--t0", m0.group(1), "--json", hj], capture_output=True)
+    try: sj = json.load(open(hj))
+    except Exception: pass
+    res = {"sound": {"error": "the recording was not read"}} if sj is None else {"sound": {"seconds": sj["seconds"], "peak": sj["peak"], "dropouts": len(sj["dropouts"]), "clicks": len(sj["clicks"]), "cuts": len(sj["cuts"]), "onsets": len(sj["onsets"])}}
+    if got["game-pic.tl"] and got["game-sound.raw.t"] and taps:
+        ap_ = os.path.join(d, f"{name}-{id_}-avsync.json")
+        subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", "host", "av-sync.py"), "--sound", os.path.join(tmp, "game-sound.raw"), "--pic", os.path.join(tmp, "game-pic.tl"),
+                        "--sink-lat", os.path.join(tmp, "sink.lat"), "--taps", ",".join(taps[:400]), "--json", ap_], capture_output=True)
+        try: aj = json.load(open(ap_))
+        except Exception: pass
+    if aj: res["sync"] = {k: aj.get(k) for k in ("paired", "offset_median", "offset_min", "offset_max", "picture_wait_median", "picture_wait_max", "sink_latency")} | {"taps": len(aj["events"])}
+    for f in ("game-sound.raw",): os.remove(os.path.join(tmp, f))
+    s_ = res["sound"]; y = res.get("sync") or {}
+    print("%-24s sound %s s, dropouts %s, clicks %s, onsets %s; taps %s, a picture after %s ms (median), sound paired %s, offset %s ms" % (id_, s_.get("seconds"), s_.get("dropouts"), s_.get("clicks"), s_.get("onsets"), y.get("taps"), y.get("picture_wait_median"), y.get("paired"), y.get("offset_median")), flush=True)
+    return res
+
 
 def counts(out):
     """The daemon's count of the player's frames (its "plugin count" lines, JIHAD_PLUGIN_COUNT_MS in its environment)
@@ -327,11 +373,19 @@ def main():
     # Red Ball 4 sat at 71-75 MB for twelve minutes and went to 150 MB with its next level; QWOP grows with every round
     # and not at all while no round ends)
     ap.add_argument("--soak", action="store_true")
+    # --sound (cavekit-flash.md R14, T-584): the sink's samples over the minute, read for dropouts and clicks, and each tap's
+    # first changed picture against its first sound (DIR/<label>-<id>-sound.json, -avsync.json; the result's "sound", "sync")
+    ap.add_argument("--sound", action="store_true")
     ap.add_argument("--label", default=""); o = ap.parse_args(); name = o.label or o.shell
     global ACTSHOTS; ACTSHOTS = o.actshots
     global SMAPS; SMAPS = o.smaps
     global FBNICE; FBNICE = "nice -n %s " % os.environ["JIHAD_FB_NICE"] if os.environ.get("JIHAD_FB_NICE") else ""
     global THREADS; THREADS = o.threads
+    global SOUND; SOUND = o.sound
+    if SOUND:   # the recorder, built from its source as the suite's runner builds it
+        tc = os.path.join(ROOT, "build", "webos-oe", "toolchain", "out-toolchain", "x-tools", "arm-webos-linux-gnueabi", "bin", "arm-webos-linux-gnueabi-gcc"); hw = os.path.join(tempfile.mkdtemp(), "hwinput")
+        if subprocess.run([tc, "-O2", "-march=armv7-a", "-mfloat-abi=softfp", "-std=gnu99", "-o", hw, os.path.join(F, "hwinput.c"), "-ldl"]).returncode != 0: sys.exit("hwinput did not build")
+        subprocess.run(["novacom", "put", "file:///tmp/hwinput"], stdin=open(hw, "rb")); subprocess.run(["novacom", "run", "file://bin/chmod", "--", "+x", "/tmp/hwinput"], stdin=subprocess.DEVNULL)
     if THREADS:      # cputop.c and pcsample.c, built here: every thread's CPU over the window, and where the player's main thread is
         tc = os.path.join(ROOT, "build", "webos-oe", "toolchain", "out-toolchain", "x-tools", "arm-webos-linux-gnueabi", "bin", "arm-webos-linux-gnueabi-gcc"); td = tempfile.mkdtemp()
         for tool in ("cputop", "pcsample", "stacksample", "pin"):
@@ -406,6 +460,7 @@ def main():
             r["soak"] = {"minutes": round(len(wins) * 10 / 60, 1), "rate_1": r1, "rate_end": rn, "rss_1": rw[5], "rss_end": rw[-1], "rss_max": max(rw), "rss_w": rw,
                          "ok": bool(r1) and abs(rn - r1) <= 0.1 * r1 and abs(rw[-1] - rw[5]) <= 0.1 * rw[5]}
             print("%-24s soak %.1f min: rate %.1f -> %.1f, rss %d -> %d kB (max %d): %s" % (id_, r["soak"]["minutes"], r1, rn, rw[5], rw[-1], max(rw), "ok" if r["soak"]["ok"] else "OUTSIDE 10 %"), flush=True)
+        if SOUND: r.update(read_sound(o.dir, name, id_, tmp, out))
         results[id_] = r; json.dump(results, open(out_path, "w"), indent=1)
         print("%-24s ref %5.1f reacted %2d/%2d changed %2d content %5.1f p90 %4d player %-5s rss %6d faults %2d (%d s) ev %d/%d%s%s" % (id_, r["ref"], r["reacted"], r["windows"], r["changed"], r["content"], r["p90"], r["same_player"], r["rss"], r["faults"], r["secs"], r["events"][1], r["events"][0], " STALE" if r["stale"] else "", " ORPHAN" if r["orphan"] else "") + (" OTHER-SHELL-PLAYER" if r["other_player"] else ""), flush=True)
 

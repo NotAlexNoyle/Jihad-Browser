@@ -32,6 +32,7 @@ const Services = {
     notifyObservers: (s, t, d) => { if (t === "jihad-login-offer") told.push(d + "@" + s.id); (observers[t] || []).forEach(o => o.observe(s, t, d)); }
   },
   els: { addSystemEventListener() {}, removeSystemEventListener() {} },
+  wm: { getOuterWindowWithId: id => winById[id] || null },
   logins: {
     getLoginSavingEnabled: h => !store.disabled.has(h),
     setLoginSavingEnabled: (h, on) => { store.calls.push("saving " + h + " " + on); if (on) store.disabled.delete(h); else store.disabled.add(h); },
@@ -62,13 +63,14 @@ const comp = vm.runInContext("new JihadLogins()", ctx);
 const LO = vm.runInContext("LoginOffer", ctx);
 
 // the page's side
-let wseq = 100;
+let wseq = 100; const winById = {};
 function mkWin(top) {
   const w = { id: ++wseq, listeners: {}, private: false, dead: false,
     addEventListener(t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); },
     fire(t, ev) { const l = this.listeners[t] || []; this.listeners[t] = []; l.forEach(fn => fn(ev || {})); },
     QueryInterface() { return this; }, getInterface() { return { outerWindowID: this.id }; } };
-  w.top = top || w;
+  w.top = top || w; w.frames = [];
+  winById[w.id] = w;
   return w;
 }
 function mkDoc(win, url, formSpec, nullPrincipal) {
@@ -77,7 +79,7 @@ function mkDoc(win, url, formSpec, nullPrincipal) {
     nodePrincipal: { isSystemPrincipal: false, isNullPrincipal: !web, isCodebasePrincipal: web, originNoSuffix: web ? u.origin : "" } };
   if (formSpec) {
     const form = { ownerDocument: doc, action: new URL(formSpec.action || url, url).href, getAttribute: () => null };
-    const inp = (type, name, value) => ({ localName: "input", type, name, id: "", value: value || "", disabled: false, form, ownerDocument: doc, getAttribute: () => null, events: 0, dispatchEvent() { this.events++; return true; } });
+    const inp = (type, name, value) => ({ localName: "input", type, name, id: "", value: value || "", disabled: false, form, ownerDocument: doc, getAttribute: () => null, events: 0, isConnected: true, dispatchEvent() { this.events++; return true; } });
     form.user = formSpec.noUser ? null : inp("text", formSpec.user || "user", formSpec.u);
     form.pw = inp("password", formSpec.pw || "pass", formSpec.p);
     form.elements = [form.user, form.pw].filter(Boolean);
@@ -259,6 +261,60 @@ reset("several logins"); { const w = mkWin(); w.Event = function () {};
   eq("a private context lists none", Offer.loginsFor(d5.forms[0].user, true), null);
   eq("no username or password in the log", logs.concat(allLogs).some(l => /pw-(old|new|mid|dup)|"(old|new|mid)"/.test(String(l))), false);
 }
+// T-685 (cavekit-login-autofill.md R3): a login a script sends, no form submitted
+const A3 = "http://192.168.1.245:8077";
+function scripted(name, then) {
+  reset(name); const w = mkWin();
+  const d = mkDoc(w, A3 + "/spa.html", {});
+  const fm = d.forms[0]; fm.user.value = "bob"; fm.pw.value = "s3cret-r3";
+  typed(fm.pw);
+  return then(w, d, fm);
+}
+scripted("R3: a new page of the site", (w, d, fm) => {
+  tap(w); clock.advance(1200);
+  const d2 = mkDoc(w, A3 + "/home.html", null); w.fire("load");
+  eq("offered when the page that follows has loaded", told, ["save@" + w.id]);
+  answer(w, "save");
+  eq("  Save stores it, username and all", store.logins.map(l => [l.username, l.password, l.formSubmitURL]), [["bob", "s3cret-r3", A3]]);
+});
+scripted("R3: the password field there again", (w, d, fm) => {
+  tap(w); clock.advance(1200);
+  const d2 = mkDoc(w, A3 + "/spa.html?again", null); d2.querySelectorAll = sel => /password/.test(sel) ? [{ name: "pass", id: "", type: "password" }] : [];
+  w.fire("load");
+  eq("a refused login: nothing offered", told, []);
+});
+scripted("R3: the address changed, no new page", (w, d, fm) => {
+  tap(w); clock.advance(1000);
+  d.documentURI = A3 + "/spa.html#signed-in"; fm.pw.isConnected = false;
+  clock.advance(5000);
+  eq("offered at the watch's end", told, ["save@" + w.id]);
+});
+scripted("R3: nothing moved", (w, d, fm) => {
+  tap(w); clock.advance(6000);
+  eq("the field still there at five seconds: nothing", told, []);
+});
+scripted("R3: no press on the page", (w, d, fm) => {
+  const d2 = mkDoc(w, A3 + "/home.html", null); w.fire("load"); clock.advance(6000);
+  eq("a page left with nothing pressed: nothing", told, []);
+});
+scripted("R3: a form submitted too", (w, d, fm) => {
+  tap(w); submit(d); clock.advance(500);
+  const d2 = mkDoc(w, A3 + "/home.html", null); w.fire("load"); clock.advance(6000);
+  eq("offered once, as R1's", told, ["save@" + w.id]);
+});
+scripted("R3: the field emptied first", (w, d, fm) => {
+  fm.pw.value = ""; tap(w); const d2 = mkDoc(w, A3 + "/home.html", null); w.fire("load");
+  eq("a password typed and deleted: nothing", told, []);
+});
+scripted("R3: another site", (w, d, fm) => {
+  tap(w); const d2 = mkDoc(w, "http://example.org/", null); w.fire("load"); clock.advance(6000);
+  eq("the card went to another site: nothing", told, []);
+});
+reset("R3: the offer off"); { const w = mkWin(); const d = mkDoc(w, A3 + "/spa.html", {}); d.forms[0].pw.value = "x"; typed(d.forms[0].pw);
+  prefs = {}; tap(w); const d2 = mkDoc(w, A3 + "/home.html", null); w.fire("load"); clock.advance(6000);
+  eq("jihad.logins.offer off: no watch", told, []);
+}
+eq("no R3 username or password in any log line", allLogs.concat(logs).some(l => /bob|s3cret-r3/.test(String(l))), false);
 console.log(checks + " checks, " + allLogs.concat(logs).filter(l => /^logins:/.test(l)).length + " log lines");
 console.log(fails ? fails + " FAILED" : "all passed");
 // nothing typed in any log line of the whole run (the last group's logs; each group's are checked below by rerun)

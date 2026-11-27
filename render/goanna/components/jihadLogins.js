@@ -394,6 +394,7 @@ var Offer = {
         if (ff.user) put(ff.user, l.username);
         put(ff.pw, l.password);
         gPersonPassword.add(f.ownerDocument);
+        gLastPw.set(f.ownerDocument, ff.pw);
         noteUsed(l);
         q.data = "2";
         log("form data offered: a saved login taken");
@@ -431,11 +432,11 @@ var Offer = {
       // every press and tap of a finger on a page passes here, list or no list: LoginOffer keeps when (personSent)
       try {
         let q = subject.QueryInterface(Ci.nsISupportsString), m = /^(?:probe|tap) (\d+) /.exec(q.data);
-        if (m) LoginOffer.acted.set(m[1], Date.now());
+        if (m) { LoginOffer.acted.set(m[1], Date.now()); ScriptLogins.onAct(m[1]); }
         this.tap(q);
       } catch (e) {}
     } else if (topic === "jihad-formfill-close") {
-      if (data === "enter") { let id = outerId(subject); if (id) LoginOffer.acted.set(id, Date.now()); }
+      if (data === "enter") { let id = outerId(subject); if (id) { LoginOffer.acted.set(id, Date.now()); ScriptLogins.onAct(id); } }
       // also with no list up: a search not yet answered must not raise one after Enter or the keyboard's going
       if (!this.cur || this.cur.topId === outerId(subject)) this.close(false, data);
     } else if (topic === "jihad-render-zoom") {
@@ -522,8 +523,12 @@ const PERSON_SENT_MS = 2000;
 // document's entry goes with it.
 const gPersonPassword = new WeakSet();
 function notePersonTyped(e) {
-  try { if (e && e.localName === "input" && (e.type === "password" || gWasPassword.has(e))) gPersonPassword.add(e.ownerDocument); } catch (x) {}
+  try { if (e && e.localName === "input" && (e.type === "password" || gWasPassword.has(e))) { gPersonPassword.add(e.ownerDocument); gLastPw.set(e.ownerDocument, e); } } catch (x) {}
 }
+// R3 (T-685): the password field of a document a person typed in last, or this component filled; and when a form of a
+// document was last submitted (that login is R1's, never R3's as well)
+const gLastPw = new WeakMap();
+const gSubmitted = new WeakMap();
 
 // The site an origin belongs to: its registrable domain (a login at accounts.example.com and the page it lands on at
 // www.example.com are one site), or its host where there is none (an address in numbers, a one-word host). "" for
@@ -567,14 +572,17 @@ var LoginOffer = {
 
   // A login just submitted (_onSubmit): l = { hostname, action, username, password, usernameField, passwordField,
   // update }. It replaces what the card had, told or not.
-  hold: function (form, f, l) {
-    let win = form.ownerDocument.defaultView, top = win.top, id = outerId(top);
+  hold: function (form, f, l, opts) {
+    // `opts` (R3, ScriptLogins): the top window and the window when the sending document has gone, and the marks of a
+    // login no form carried (its password field's name, for the refused rule on a page with no form)
+    let win = (opts && opts.win) || form.ownerDocument.defaultView, top = (opts && opts.top) || win.top, id = outerId(top);
     if (!id) return;
     let site = siteOf(l.hostname);
     if (!site || siteOf(loginOrigin(top.document)) !== site) { log("a login in a frame of another site than its page's: not offered"); return; }
     this.drop(id, "a newer login");
     let o = { id: id, top: Cu.getWeakReference(top), win: outerId(win), site: site, kind: l.update ? "update" : "save", login: l,
-              form: formSign(form, f), told: false, seen: false, waited: false, page: null, timer: 0 };
+              form: formSign(form, f), told: false, seen: false, waited: false, page: null, timer: 0,
+              scripted: !!(opts && opts.scripted), pwName: opts && opts.pwName || "" };
     this.byTop.set(id, o);
     o.timer = setTimeout(() => this.late(o), OFFER_PAGE_MS);
     log("a login held for the card's offer on " + l.hostname + " (" + o.kind + ")");
@@ -619,7 +627,9 @@ var LoginOffer = {
 
   formAgain: function (o, doc) {
     try {
-      return Array.prototype.some.call(doc.forms, form => { let f = fieldsOf(form); return !!f && formSign(form, f) === o.form; });
+      if (Array.prototype.some.call(doc.forms, form => { let f = fieldsOf(form); return !!f && formSign(form, f) === o.form; })) return true;
+      // a login no form carried (R3): its password field there again, by its name, form or none
+      return o.scripted && passwordThere(doc, o.pwName);
     } catch (e) { return false; }
   },
 
@@ -833,6 +843,7 @@ JihadLogins.prototype = {
   },
 
   _onSubmit: function (form, win, actionURI) {
+    try { gSubmitted.set(form.ownerDocument, Date.now()); ScriptLogins.formSent(form.ownerDocument); } catch (e) {}
     if (!boolPref("signon.rememberSignons", true)) return;
     let f = fieldsOf(form);
     if (!f || !f.pw.value) { log("no login in the form (" + (f ? "an empty password" : "no password field") + ")"); return; }
@@ -913,6 +924,7 @@ JihadLogins.prototype = {
     // not (an error page or about:blank in the card's top window is the site left), and a top document that Back or
     // Forward brings back whole, which begins nothing
     try {
+      ScriptLogins.onDocument(doc);   // first: a login a script sent becomes the offer this document then judges
       LoginOffer.onDocument(doc, false);
       if (win === win.top) win.addEventListener("pageshow", ev => { if (ev.persisted) { try { LoginOffer.onDocument(doc, true); } catch (e) {} } }, false);
     } catch (e) { log("offer: " + (e && e.name)); }
@@ -939,6 +951,130 @@ JihadLogins.prototype = {
     for (let i = 0; forms && i < forms.length; i++) fillForm(doc, forms[i]);
   }
 };
+
+// A LOGIN SENT WITHOUT A FORM'S SUBMISSION (cavekit-login-autofill.md R3, T-685; with jihad.logins.offer on). Many
+// sites send the login from a script. A person's press or Enter on a page whose document holds a password a person
+// typed (or this component filled) starts a watch of five seconds, the values read at that moment: the username is
+// the text-like field before the password field, in its form or in the document. Then:
+//   the card's top window shows a new document of the same site within the five seconds: the login is held as a
+//     submission's is, and that document judges it (the password field there again by its name: refused);
+//   the document stays but its address changes (the history API) or its password field leaves it: at the five
+//     seconds, with no password field of that name there again, the login is offered at once;
+//   the password field still there and the address the same at five seconds, or the field emptied: nothing.
+// A form submitted in that document within the watch makes it R1's, and the watch ends. Nothing is held for a page left
+// with nothing pressed on it (the address bar, the back gesture, a bookmark: the card's, not the page's).
+const SCRIPT_LOGIN_MS = 5000;
+var ScriptLogins = {
+  pending: new Map(),   // by the top outer window's id
+
+  onAct: function (id) {
+    if (!boolPref(PREF_OFFER, false) || !boolPref("signon.rememberSignons", true)) return;
+    let top = null;
+    try { top = Services.wm.getOuterWindowWithId(Number(id)); } catch (e) {}
+    if (!top || !top.document) return;
+    let docs = [];
+    collectDocs(top, docs, 0);
+    for (let doc of docs) {
+      let pw = gLastPw.get(doc);
+      if (!pw || !pw.isConnected || !pw.value || !gPersonPassword.has(doc) || !loginOrigin(doc)) continue;
+      let t = gSubmitted.get(doc);
+      if (t && Date.now() - t < PERSON_SENT_MS) return;
+      this.start(id, top, doc, pw, userBefore(pw));
+      return;
+    }
+  },
+
+  start: function (id, top, doc, pw, user) {
+    this.stop(id);
+    let p = { id: id, top: Cu.getWeakReference(top), doc: Cu.getWeakReference(doc), pw: Cu.getWeakReference(pw), url: String(doc.documentURI),
+              at: Date.now(), hostname: loginOrigin(doc), password: String(pw.value), username: user ? String(user.value) : "",
+              usernameField: user ? String(user.name || user.id || "") : "", passwordField: String(pw.name || pw.id || ""), timer: 0 };
+    this.pending.set(id, p);
+    p.timer = setInterval(() => this.look(p), 250);
+  },
+
+  stop: function (id) {
+    let p = this.pending.get(id);
+    if (!p) return;
+    clearInterval(p.timer);
+    this.pending.delete(id);
+  },
+
+  formSent: function (doc) {
+    for (let p of Array.from(this.pending.values())) if (p.doc.get() === doc) this.stop(p.id);
+  },
+
+  // the card's top window shows a new document: within the watch and on the same site, the login is held, and this
+  // document judges it (LoginOffer.onDocument, called next, waits for its load)
+  onDocument: function (doc) {
+    let win = doc.defaultView, top = null;
+    try { top = win.top; } catch (e) {}
+    if (!top || win !== top) return;
+    let p = this.pending.get(outerId(top));
+    if (!p || p.doc.get() === doc) return;
+    this.stop(p.id);
+    if (Date.now() - p.at > SCRIPT_LOGIN_MS || siteOf(loginOrigin(doc)) !== siteOf(p.hostname)) return;
+    this.hold(p, top, false);
+  },
+
+  look: function (p) {
+    if (this.pending.get(p.id) !== p) return;
+    let doc = p.doc.get(), pw = p.pw.get();
+    if (!doc || !doc.defaultView) { this.stop(p.id); return; }   // gone: a new document of the top window says what
+    if (Date.now() - p.at < SCRIPT_LOGIN_MS) return;
+    this.stop(p.id);
+    let moved = String(doc.documentURI) !== p.url || !pw || !pw.isConnected;
+    if (!moved) { log("a password still in its field " + SCRIPT_LOGIN_MS / 1000 + " s after the press: nothing offered"); return; }
+    if (passwordThere(doc, p.passwordField)) { log("a password field there again: a refused login, nothing offered"); return; }
+    let top = p.top.get();
+    if (top) this.hold(p, top, true);
+  },
+
+  // the checks of a submission's (_onSubmit), then the offer: held for the page to judge, or (no page came) at once
+  hold: function (p, top, now) {
+    let host = p.hostname;
+    if (!host || isPrivate(top) || locked()) return;
+    let action = host, saved = [];
+    try { saved = Services.logins.findLogins({}, host, "", null); } catch (e) { return; }
+    let same = saved.filter(l => (l.formSubmitURL === action || !l.formSubmitURL) && l.username === p.username);
+    if (same.length && same[0].password === p.password) { noteUsed(same[0]); log("a saved login sent by a script as saved on " + host + ": its use noted"); return; }
+    if (!Services.logins.getLoginSavingEnabled(host)) { log("never-save list: " + host); return; }
+    let form = { action: p.url }, f = { user: { name: p.usernameField }, pw: { name: p.passwordField } };
+    LoginOffer.hold(form, f, { hostname: host, action: action, username: p.username, password: p.password, usernameField: p.usernameField,
+                               passwordField: p.passwordField, update: same.length > 0 }, { top: top, win: top, scripted: true, pwName: p.passwordField });
+    p.password = ""; p.username = "";
+    let o = LoginOffer.byTop.get(p.id);
+    if (now && o) {
+      if (o.timer) { clearTimeout(o.timer); o.timer = 0; }
+      o.seen = true;
+      LoginOffer.stand(o, "sent by a script, no page came");
+    }
+  }
+};
+
+function collectDocs(win, out, depth) {
+  try { if (win.document) out.push(win.document); } catch (e) { return; }
+  if (depth >= 2) return;
+  try { for (let i = 0; i < win.frames.length; i++) collectDocs(win.frames[i], out, depth + 1); } catch (e) {}
+}
+
+// the text-like field before a password field, in its form or in its document, with something in it
+function userBefore(pw) {
+  let list = [];
+  try { list = Array.prototype.slice.call(pw.form ? pw.form.elements : pw.ownerDocument.querySelectorAll("input")); } catch (e) { return null; }
+  for (let k = list.indexOf(pw) - 1; k >= 0; k--) {
+    let e = list[k];
+    if (e && e.localName === "input" && USER_TYPES.indexOf(e.type) >= 0 && e.type !== "hidden" && !e.disabled && e.value) return e;
+  }
+  return null;
+}
+
+// a password field in the document by that name (any password field when the name is empty)
+function passwordThere(doc, name) {
+  try {
+    return Array.prototype.some.call(doc.querySelectorAll("input[type=password]"), e => !name || (e.name || e.id || "") === name);
+  } catch (e) { return false; }
+}
 
 // A login form filled with the site's saved login (cavekit-site-data.md R1); with several saved, the one used last
 // (cavekit-login-autofill.md R2, T-681: the last one filled into a form that was then sent, picked from the list, or
@@ -968,6 +1104,7 @@ function fillForm(doc, form) {
   if (f.user && !f.user.value && l.username) put(f.user, l.username);
   put(f.pw, l.password);
   gPersonPassword.add(doc);   // a password filled in here is a person's as a typed one is (LoginOffer, R4)
+  gLastPw.set(doc, f.pw);
   log("filled for " + hostname + (fit.length > 1 ? " (the one used last of " + fit.length + ")" : ""));
 }
 

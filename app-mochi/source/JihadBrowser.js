@@ -56,7 +56,7 @@ enyo.JihadIconsDark = {
 
 // Dark reload/stop for INSIDE the light URL bar (the white nav icons would be
 // invisible there).
-enyo.JihadInlineIcons = { lock: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAADbElEQVR42u2aO2sUURTHf/OIjRoTkohiEwSNL0Q/RRqRQGo7sRNrtTIWNjaCWFiJfgBtBMXCRhBFrCIIoiJIQBKjJhKT7M6MxZ6Lh2FM5nXv7MIcGHaZnXvv+Z/X/Z87C6200kqT4jW4VuJi0cABqFA+49Rvvlo/GTQPegIgSgHaI99/A52UoWMbQD1L4Iyie4EZYBo4DkzI/Z/Ae+AZ8BD4oowQ93NO+/IZAleBbwJ2q+sXcBPY7ShtKoPbD7xQADrAOrAp3olT98xz78TLfQnSl9DcB8yLwptAN4cHuwroAnAsZbC+2GoCYAh4qcBF6vs9YBY4ARwFzgC3gRV5JhKvJsAnYEQZrXEx4XQ5A9xr4NQWYw8CTxRI48m7/RKqxsLjwHLKE2+BnaroBOIVs/+Fap7HKlzNHFP9EKpGyQuqoMTAhsqloRzjJ4AlGWu8eCP1TKPh+UiUWxfl7hdQzjwzJ2M35PNNA3QyMzwD4IPKvwQ4q2haHiN5wGmVi2Z/HKsKso74HlaKGEAfRck8rMRQtK/AquiUyLzj/QAwrSyKknkFImFEFaXawtK3nJtFx9Sujy2AiaMxuStY3R2Jl7q2G+9tM08jAAPZmDsZv3XVxr2dmJ4xax5DGsKybVRYIbS7isWkrTwCjIoRohxzxaoSaxkTbtpJ9ZlWG16j0CxwBZhU5NjIak7v8Z+OH7UXLgC3hJ9ab4hNdZzJ0QbVfV20TcA91RrNK94YZygTl7yy5ulImC/J5m+NvplJR4EfSgHbntNrHCm6vZXdB8vmQVJhvys11q/ozSISqTCPHK3prJlMJHfX6Z2JOuvUXQCMxfp3pEs/DFyrGOrYLjLLOYuMYTTPM+Z7kHomT5GZclVkihLop8Kadsg1JOcw1kh2nWQ7j9dPiqdM996Vewx6iOozz3Oqik4LnYtyzFEpRF0ANM+sCWcF+Jw6fxnYHNSypoy0gaMXoC4B+jka3IEGWJWqDQRA54e4oUNQw8ArKRqTrgzs8tw/AA659qBfIZfK8tLY5ZphyZDzG8j5UuuGJRZZAb5LTsUyR2Ixf43H/9D7U4NV/mr6uPMNHDrN2T50SofZJXpvhKItDo2qnsVEwCJwnX/vLryiIVA2dBJgF3DAskEXhfs6l2AQ1vJqKAK22YlzetdKK620klv+ApEHo1gvv6f2AAAAAElFTkSuQmCC", reload: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAADxElEQVR4nO2ay0tVQRzHP9PLpKxVEZkakQaRpUUaQpBB0GMRFEGL2kQQIf0JUYlEraJWUcuWtewdIWb0pNIWQWGBi6S6YtENobJ+LeZcmnvuufe8Zm7d8gsDc65n5vf9nJk5Zx4qEeFf1pQ/bcC1JgH/dimlFpf6e0UDKqXqgdul7qlYQA+uF1hS6r6KBIwKBzDNkYEqoAPoBJqBZcACYDaggCzwDhgCngL9wB0R+R4xxD4iwAEgItYSsAY4B3wCJGYaA84DrRHiHDXLlrzXEthq4EYCqGLpGtBiAzBVF1VKVQMngC5gapHbhoAXwDAwjh4W87y0AqgLKLMZ2KSUOg0cFpHxxCZTtNoy4DnBLdAH7AcWRqynC3hQpK5BYGlZuyjQDowGmLkMrEnx0DYQ3NVHgbayAHpwWZ+B98B2G+PZi7GHwhdVFmh3Cuh1J3/L3Y/SFRNA1gOPfbEyQKMTQKA6YMzdBGbZhjNizvUeoBlzAOhxAXg6oOWcwRlxa4BHvtj3rAKiv3MTvjFnvVuWiL/ENyZ/2gb0v9m2lwvO8LA74O2aHhA9/cr7FJQbzvDSGxcwymrigO/6SIQyrtQdu0TIE6siv+/3WWyNeuA1RbpdnJSmBTvQr+qcLsR+ggGKs55LqzDATt/11bQBywkH4QvelUZ+SERGLMTcClxMWUcHMN3LZ0rdGAbYZORfpHGUk4ictVFPVIV10flGftilEVcKA6wx8lmXRlypInfV4igM0Gy1OS6NuFIY4AcjX+/SiCuFAb4y8stdGnGlMMBBI79UKbXQpRkXCgPs9V1vc2XElcIA76Mn2zntdWfFjUoCishX8qdV65VSa91asqso30H/1OqYCyOuFAooIk+B68ZPW5RSO9xZsivlLT5L36RUC3qPMjc5z6BPgd66s5YXvxa9GZzTBHBGohy3xViBnyJ/Jf0QmF2GfZhZwBNf7J7I5WMEmonedDUD3XIJiZ7s+zeaBoAZ1gG9gI3o7ulvyVoHcHUUbviOAA2x6kkQuI3Cw5cMsNMi3C4Kz0A+k+DkKqmBtoCWFPTbti1JnUa9twLqHQFWJ6ozhZnGgDGZS/3o/dRFEepZBBzEd95gpGfA4qQ+I30mikkpNRM4Dhyi+P7OG34fYX/xfpsL1KI3tRqKlJsATgLdIvItsUlLY2YVcAXfoUjC9BO4BDRb8WajEgO0FT21G0sA9g44YwvMShctJqXUDGAdsBHdDZvQ/whUA/wAPnoP4SV6hvQAuCsiP6x7cQH4N+m/31WreE0CVromAStdvwC9z4Jb+d27LgAAAABJRU5ErkJggg==", stop: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAACXklEQVR4nO2VsW4TQRCG/53ZQ0LCgJJHyBtgWfJd5nQOPIPLFEiJhWiQeAHnKlpEgxIXUJOWJuVhUxoRpFyZio6CDiXO7Q4Fd9LhOMnFoUHKL22zmp3v/rmZXeBWt/rXGg6H1O/3uUEoATDlWlpUBzeJK3V9aAUQkUREBgCQJImdj6v2wjCMkiT5GEVR69rQEmZE5Ekcxz97vZ7Gcbw1D63BOnEc/9jY2FAR+dbtdldUdWF5z30xAOR5bgB4AGvM/LAoihkzj0TEZFk2qkBZlhVhGHaCIDjw3j/w3sMY87XVap3u7OwYADqf+0Lbw+GQ0jT1URRtBUEw8t6fEVHgnBtMJpNR5ayCWWvJOTcaj8eDWu7mwKpkWZYVIrLNzHs16CYRHarqJ1W9X4f1+33e39/3i2BXAueh1to95xy89x7ALyK6Z61FURSNYI2Ac9BNY8xbVb0LgIjIqeqb8Xj8sgkMOD8/l0pVvxhjTvGnoWYA4L0/BIDj42O6CtYIWLkLw7DDzJ9VdcUYY4nojvfeWGvfi8hgOp2etdvt4EbAOiwIggNVbVlroaqvVfUpM5NzrmDmXRHZnk6nZ4suh7quHIvLWl9EBsy8u2BkFo7EhcASpiLymIg+lDCut/7R0RHneT6rRsY5VxCR9d4/Z+ZRr9fzaZr6RiUtbxoFsEZEKyVsr976eZ7P2u12MJlMRs65ARFZYwwAvDo5OVlN01Qvq+BClwCwvr7+QkTe1fb+SlL9syiKniVJ8r3b7T6qn7+u6ocufOuq5J1OZ7UWu7QIzea1gizlbFndyNmt/g/9Bn89SYCL2k6MAAAAAElFTkSuQmCC" };
+enyo.JihadInlineIcons = { key: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGYktHRAD/AP8A/6C9p5MAAAAHdElNRQfqCxsTLSsZNc1NAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI2LTExLTI3VDE5OjQ1OjQzKzAwOjAwHOWo4QAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNi0xMS0yN1QxOTo0NTo0MyswMDowMG24EF0AAAAodEVYdGRhdGU6dGltZXN0YW1wADIwMjYtMTEtMjdUMTk6NDU6NDMrMDA6MDA6rTGCAAAC5UlEQVRo3u3YzWtcVRjH8U8mL8ZoKGKjNLYBJSguBXEh3QRFSbFkpRSkBd+wXbmom0K76UrUneYPaArtwp1goougLhSpIEKyKNSFYimNJiGLBCWZZFycGZLc3LdkxpkszhcemJlnzj33d+89v/M8l0gkEolEIpFIJBKJpNDV5PgKHsJg/fMaVrHRaWHNCOzC0xjDSTyJIXRjGXdxC7P4FeudFrkfRvEp/kCtIJZwAy92+qTLMoH5EsKScR8X0d9pAXm8jcUDiGvEunDnBzotJI2JJsU1YgOXBTM6NIw62GOZFSs41WlRDbqEx6pV4hoxiyPtEtGdk3sGH+WczD18jS9xRzCRoRJzDuMX3G6HwJ6c3BhGMnJfCetpHlXhbh8X3PIC+nKO+wBer4ustUhHTfCJf5KJrI2+gim8mZL7CW/gz5RcPz7DuwUn9C/+bqHAKt7Bd2UHDOIHe9fPJt4qGPsc/tL6tZsXVYynnUyWZQ9KX09L+LlA4G/CmmwnW1mJSs7vaQZUVVxbbpb4T9vIErgmFM5JHsWzBcc8hqc6LaxI4KrQFSTpw1mhRcriDE4UzNuobHZG1V7TqebkksfYsk8uya4rP8YjKeLL1qzfChXNeD1exTm7zWkDV/BySq4meMFrO8aX2YN38YJgKlmu9T0+FGrV9/GFcOeLxG3hvZT5hvF74kK+kpGrCXtxUw17n9DPlSmi92Ppc0JRkGTE7j5z3bb1J3M1TKO3SEReZb+Oz7FQcIwe5aliUvr6/l8oal1+xCda947lJq5n5BqP/qYmjCNJmas/KVj/ByX/n8WMYFxrGflFodx6sP59S6hXCWstOXdeo7BvBoTiesXBGt0pPNHE/EO4JnQv0/gGVzV3wfdQEax9ViiWy7jlHM7L3zfL0LiDvTuilLiD2OwRvITTeB6P42Hb70WXhTZqpn6122YorRLYoIKjeKwe3cK+uSC0QoemHo1EIpFIJBKJRCKRyB7+AyGcXygb1TioAAAAAElFTkSuQmCC", lock: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAADbElEQVR42u2aO2sUURTHf/OIjRoTkohiEwSNL0Q/RRqRQGo7sRNrtTIWNjaCWFiJfgBtBMXCRhBFrCIIoiJIQBKjJhKT7M6MxZ6Lh2FM5nXv7MIcGHaZnXvv+Z/X/Z87C6200kqT4jW4VuJi0cABqFA+49Rvvlo/GTQPegIgSgHaI99/A52UoWMbQD1L4Iyie4EZYBo4DkzI/Z/Ae+AZ8BD4oowQ93NO+/IZAleBbwJ2q+sXcBPY7ShtKoPbD7xQADrAOrAp3olT98xz78TLfQnSl9DcB8yLwptAN4cHuwroAnAsZbC+2GoCYAh4qcBF6vs9YBY4ARwFzgC3gRV5JhKvJsAnYEQZrXEx4XQ5A9xr4NQWYw8CTxRI48m7/RKqxsLjwHLKE2+BnaroBOIVs/+Fap7HKlzNHFP9EKpGyQuqoMTAhsqloRzjJ4AlGWu8eCP1TKPh+UiUWxfl7hdQzjwzJ2M35PNNA3QyMzwD4IPKvwQ4q2haHiN5wGmVi2Z/HKsKso74HlaKGEAfRck8rMRQtK/AquiUyLzj/QAwrSyKknkFImFEFaXawtK3nJtFx9Sujy2AiaMxuStY3R2Jl7q2G+9tM08jAAPZmDsZv3XVxr2dmJ4xax5DGsKybVRYIbS7isWkrTwCjIoRohxzxaoSaxkTbtpJ9ZlWG16j0CxwBZhU5NjIak7v8Z+OH7UXLgC3hJ9ab4hNdZzJ0QbVfV20TcA91RrNK94YZygTl7yy5ulImC/J5m+NvplJR4EfSgHbntNrHCm6vZXdB8vmQVJhvys11q/ozSISqTCPHK3prJlMJHfX6Z2JOuvUXQCMxfp3pEs/DFyrGOrYLjLLOYuMYTTPM+Z7kHomT5GZclVkihLop8Kadsg1JOcw1kh2nWQ7j9dPiqdM996Vewx6iOozz3Oqik4LnYtyzFEpRF0ANM+sCWcF+Jw6fxnYHNSypoy0gaMXoC4B+jka3IEGWJWqDQRA54e4oUNQw8ArKRqTrgzs8tw/AA659qBfIZfK8tLY5ZphyZDzG8j5UuuGJRZZAb5LTsUyR2Ixf43H/9D7U4NV/mr6uPMNHDrN2T50SofZJXpvhKItDo2qnsVEwCJwnX/vLryiIVA2dBJgF3DAskEXhfs6l2AQ1vJqKAK22YlzetdKK620klv+ApEHo1gvv6f2AAAAAElFTkSuQmCC", reload: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAADxElEQVR4nO2ay0tVQRzHP9PLpKxVEZkakQaRpUUaQpBB0GMRFEGL2kQQIf0JUYlEraJWUcuWtewdIWb0pNIWQWGBi6S6YtENobJ+LeZcmnvuufe8Zm7d8gsDc65n5vf9nJk5Zx4qEeFf1pQ/bcC1JgH/dimlFpf6e0UDKqXqgdul7qlYQA+uF1hS6r6KBIwKBzDNkYEqoAPoBJqBZcACYDaggCzwDhgCngL9wB0R+R4xxD4iwAEgItYSsAY4B3wCJGYaA84DrRHiHDXLlrzXEthq4EYCqGLpGtBiAzBVF1VKVQMngC5gapHbhoAXwDAwjh4W87y0AqgLKLMZ2KSUOg0cFpHxxCZTtNoy4DnBLdAH7AcWRqynC3hQpK5BYGlZuyjQDowGmLkMrEnx0DYQ3NVHgbayAHpwWZ+B98B2G+PZi7GHwhdVFmh3Cuh1J3/L3Y/SFRNA1gOPfbEyQKMTQKA6YMzdBGbZhjNizvUeoBlzAOhxAXg6oOWcwRlxa4BHvtj3rAKiv3MTvjFnvVuWiL/ENyZ/2gb0v9m2lwvO8LA74O2aHhA9/cr7FJQbzvDSGxcwymrigO/6SIQyrtQdu0TIE6siv+/3WWyNeuA1RbpdnJSmBTvQr+qcLsR+ggGKs55LqzDATt/11bQBywkH4QvelUZ+SERGLMTcClxMWUcHMN3LZ0rdGAbYZORfpHGUk4ictVFPVIV10flGftilEVcKA6wx8lmXRlypInfV4igM0Gy1OS6NuFIY4AcjX+/SiCuFAb4y8stdGnGlMMBBI79UKbXQpRkXCgPs9V1vc2XElcIA76Mn2zntdWfFjUoCishX8qdV65VSa91asqso30H/1OqYCyOuFAooIk+B68ZPW5RSO9xZsivlLT5L36RUC3qPMjc5z6BPgd66s5YXvxa9GZzTBHBGohy3xViBnyJ/Jf0QmF2GfZhZwBNf7J7I5WMEmonedDUD3XIJiZ7s+zeaBoAZ1gG9gI3o7ulvyVoHcHUUbviOAA2x6kkQuI3Cw5cMsNMi3C4Kz0A+k+DkKqmBtoCWFPTbti1JnUa9twLqHQFWJ6ozhZnGgDGZS/3o/dRFEepZBBzEd95gpGfA4qQ+I30mikkpNRM4Dhyi+P7OG34fYX/xfpsL1KI3tRqKlJsATgLdIvItsUlLY2YVcAXfoUjC9BO4BDRb8WajEgO0FT21G0sA9g44YwvMShctJqXUDGAdsBHdDZvQ/whUA/wAPnoP4SV6hvQAuCsiP6x7cQH4N+m/31WreE0CVromAStdvwC9z4Jb+d27LgAAAABJRU5ErkJggg==", stop: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAACXklEQVR4nO2VsW4TQRCG/53ZQ0LCgJJHyBtgWfJd5nQOPIPLFEiJhWiQeAHnKlpEgxIXUJOWJuVhUxoRpFyZio6CDiXO7Q4Fd9LhOMnFoUHKL22zmp3v/rmZXeBWt/rXGg6H1O/3uUEoATDlWlpUBzeJK3V9aAUQkUREBgCQJImdj6v2wjCMkiT5GEVR69rQEmZE5Ekcxz97vZ7Gcbw1D63BOnEc/9jY2FAR+dbtdldUdWF5z30xAOR5bgB4AGvM/LAoihkzj0TEZFk2qkBZlhVhGHaCIDjw3j/w3sMY87XVap3u7OwYADqf+0Lbw+GQ0jT1URRtBUEw8t6fEVHgnBtMJpNR5ayCWWvJOTcaj8eDWu7mwKpkWZYVIrLNzHs16CYRHarqJ1W9X4f1+33e39/3i2BXAueh1to95xy89x7ALyK6Z61FURSNYI2Ac9BNY8xbVb0LgIjIqeqb8Xj8sgkMOD8/l0pVvxhjTvGnoWYA4L0/BIDj42O6CtYIWLkLw7DDzJ9VdcUYY4nojvfeWGvfi8hgOp2etdvt4EbAOiwIggNVbVlroaqvVfUpM5NzrmDmXRHZnk6nZ4suh7quHIvLWl9EBsy8u2BkFo7EhcASpiLymIg+lDCut/7R0RHneT6rRsY5VxCR9d4/Z+ZRr9fzaZr6RiUtbxoFsEZEKyVsr976eZ7P2u12MJlMRs65ARFZYwwAvDo5OVlN01Qvq+BClwCwvr7+QkTe1fb+SlL9syiKniVJ8r3b7T6qn7+u6ocufOuq5J1OZ7UWu7QIzea1gizlbFndyNmt/g/9Bn89SYCL2k6MAAAAAElFTkSuQmCC" };
 
 enyo.kind({
 	name: "JihadBrowser",
@@ -83,6 +83,8 @@ enyo.kind({
 				// The padlock: shown on a page that came over TLS; a tap says whose
 				// certificate it was served with (showPageCertificate).
 				{name: "lock", classes: "jihad-inline-btn jihad-lock-btn", showing: false, allowHtml: true, content: "<img class=jihad-nav-img src='" + enyo.JihadInlineIcons.lock + "'>", ontap: "showPageCertificate", onclick: "notTheFieldsLabel"},
+				// T-683 (cavekit-login-autofill.md R1): the key, while a login of this card's page is offered for saving
+				{name: "loginKey", classes: "jihad-inline-btn jihad-key-btn", showing: false, allowHtml: true, content: "<img class=jihad-nav-img src='" + enyo.JihadInlineIcons.key + "'>", ontap: "loginKeyTapped", onclick: "notTheFieldsLabel"},
 				{kind: "mochi.Input", name: "address", classes: "jihad-address", placeholder: "Search or type a URL", onchange: "addressEntered", onkeydown: "addressKeydown",
 					// A tap selects the whole address, as Enyo's selectAllOnFocus and Mojo's focusSelectMode
 					// do: the system's Cut/Copy bubble has no Select All (the owner, 2026-10-12).
@@ -123,7 +125,8 @@ enyo.kind({
 			// A finger held on a link or an image -> the long-press menu.
 			onHold:               "showHoldMenu",
 			onPageHold:           "pageHoldPending",
-			onPageTap:            "pageTapped"
+			onPageTap:            "pageTapped",
+			onLoginOffer:         "loginOfferWord"
 		},
 		// T-602 (from the Atlas app's 0.9.6): the screen lock while a video plays — the button at the view's top right;
 		// locked, the shield over the view takes every tap, a tap shows "Screen locked", a tap on that asks
@@ -203,6 +206,17 @@ enyo.kind({
 				{classes: "jihad-dialog-buttons", components: [
 					{classes: "jihad-btn jihad-btn-alt", content: "Cancel", ontap: "sheetDismiss"}
 				]}
+			]}
+		]},
+		// T-683: the offer to save a login, under the address bar by the key. No overlay: the page under it scrolls and
+		// takes its links, and a tap on the page closes it with the key left standing (pageTapped).
+		{name: "loginSheet", classes: "jihad-dialog-box jihad-login-sheet", showing: false, components: [
+			{name: "loginSheetTitle", classes: "jihad-dialog-title"},
+			{name: "loginSheetSite", classes: "jihad-dialog-message jihad-login-sheet-site"},
+			{classes: "jihad-login-sheet-buttons", components: [
+				{name: "loginSave", classes: "jihad-btn", ontap: "loginSheetSave"},
+				{classes: "jihad-btn jihad-btn-alt", content: "Never for this site", ontap: "loginSheetNever"},
+				{classes: "jihad-btn jihad-btn-alt", content: "Not now", ontap: "loginSheetLater"}
 			]}
 		]},
 		// Print: printers the daemon finds, and the job's progress (JihadPrintDialog.js).
@@ -816,6 +830,50 @@ enyo.kind({
 	//* The padlock is there when the page on screen has an https address, the engine has
 	//* committed that address (not merely been asked for it), and its load did not fail (a
 	//* failed load shows the engine's error page under that address).
+	// T-683 (cavekit-login-autofill.md R1): the daemon's word on this card's offer to save a login. "save" or "update":
+	// the key shows and the sheet opens by itself once (with the card in front: else when it comes there); the same word
+	// again (said again at pageFocused) is the same offer. "none": the key and the sheet go.
+	loginOfferWord: function(inSender, inEvent) {
+		var w = inEvent && inEvent.word;
+		if (w === "none") {
+			this._loginOffer = ""; this._loginSheetShown = false;
+			this.$.loginKey.setShowing(false); this.$.addressBox.addRemoveClass("jihad-keyed", false);
+			this.$.loginSheet.hide();
+			return true;
+		}
+		if (w === this._loginOffer) { return true; }
+		this._loginOffer = w; this._loginSheetShown = false;
+		this.$.loginKey.setShowing(true); this.$.addressBox.addRemoveClass("jihad-keyed", true);
+		this.openLoginSheetOnce();
+		return true;
+	},
+	openLoginSheetOnce: function() {
+		if (!this._loginOffer || this._loginSheetShown || this._cardInFront === false) { return; }
+		this._loginSheetShown = true;
+		this.openLoginSheet();
+	},
+	loginKeyTapped: function() {
+		if (this._loginOffer) { this.openLoginSheet(); }
+		return true;
+	},
+	openLoginSheet: function() {
+		var update = this._loginOffer === "update";
+		// the site the sheet names is the card's own address (the daemon holds an offer only while the card is on its site)
+		var m = /^[a-z][a-z0-9+.-]*:\/\/([^\/?#:]+)/i.exec(this.url || "");
+		this.$.loginSheetTitle.setContent(update ? "Update the saved password?" : "Save this login?");
+		this.$.loginSheetSite.setContent(m ? m[1] : "");
+		this.$.loginSave.setContent(update ? "Update" : "Save");
+		this.$.loginSheet.show();
+	},
+	loginSheetSave: function() { this.answerLoginOffer(0); return true; },
+	loginSheetNever: function() { this.answerLoginOffer(1); return true; },
+	loginSheetLater: function() { this.answerLoginOffer(2); return true; },
+	//* 0 Save, 1 Never for this site, 2 Not now (the daemon's popupMenuSelect routing). Save and Never are answered by the
+	//* daemon's "none": the key goes then, not before, so a save that fails keeps it.
+	answerLoginOffer: function(i) {
+		this.$.loginSheet.hide();
+		if (this._loginOffer) { this.$.view.callBrowserAdapter("selectPopupMenuItem", ["jihad-login-offer", i]); }
+	},
 	updateLock: function() {
 		var secure = !this._loadFailed && !this._pendingUrl && /^https:\/\//i.test(this.url || "");
 		this.$.lock.setShowing(secure);
@@ -1141,6 +1199,7 @@ enyo.kind({
 	//* field kept the caret and the keyboard stayed up). What is typed in the address field is not
 	//* an address the user asked for: its change event on blur must not submit it.
 	pageTapped: function() {
+		if (this.$.loginSheet.getShowing()) { this.$.loginSheet.hide(); }   // T-683: the key stays
 		var a = document.activeElement;
 		if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) {
 			this._blurFromTap = true;   // its change event fires inside blur(): see addressEntered
@@ -1187,12 +1246,14 @@ enyo.kind({
 	//* The card's turns in front, from the Mojo bridge in index.html (sysmgr's stageActivated/Deactivated, show/hide).
 	jihadStageActivated: function() {
 		this._cardInFront = true;
+		this.openLoginSheetOnce();   // T-683: an offer told while the card was behind
 		this.$.view.cardActivated(true);   // T-580
 		if (this._mediaOn || this._videoOn) { this.setScreenHold(true); }
 		if (this._videoOn) { this.$.lockButton.show(); }   // the lock dropped on the way out comes back with a video still playing
 	},
 	jihadStageDeactivated: function() {
 		this._cardInFront = false;
+		this.$.loginSheet.hide();
 		this.$.view.cardActivated(false);   // T-580
 		this.setScreenHold(false);
 		this.dropScreenLock();

@@ -607,3 +607,22 @@ input.jihad-address {
 	.jihad-lock-button { top: 50%; margin-top: 2px; }
 	.jihad-lock-notice { top: 50%; margin-top: -17px; }
 }
+
+/* T-683 (cavekit-login-autofill.md R1): the key beside the padlock, a login of this card's page offered for saving.
+   It stands after the padlock when there is one, and the address's text makes room for both. */
+.jihad-key-btn { right: auto; left: 6px; }
+.jihad-secure .jihad-key-btn { left: 38px; }
+.jihad-keyed .jihad-address input,
+.jihad-keyed input.jihad-address { padding-left: 40px; }
+.jihad-secure.jihad-keyed .jihad-address input,
+.jihad-secure.jihad-keyed input.jihad-address { padding-left: 72px; }
+/* its sheet: the dialog's own box, under the address bar at the key's side, as narrow as its words, over the page and
+   not over the toolbar; no overlay behind it */
+.jihad-dialog-box.jihad-login-sheet {
+	top: 58px; left: 8px; right: auto;
+	margin: 0;
+	width: auto; min-width: 280px; max-width: 420px;
+	z-index: 30;
+}
+.jihad-login-sheet-site { word-break: break-all; }
+.jihad-login-sheet-buttons .jihad-btn { display: block; margin: 8px 0 0 0; text-align: center; }

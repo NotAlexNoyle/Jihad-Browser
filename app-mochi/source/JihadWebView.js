@@ -95,6 +95,9 @@ enyo.kind({
 		//* menu on that. This event only tells the shell an answer is on its way.
 		onPageHold: "",
 		onPageTap: "",
+		//* T-683 (cavekit-login-autofill.md R1): the daemon's word on this card's offer to save a login, {word}:
+		//* "save", "update" or "none" (the adapter's actionData; components/jihadLogins.js, LoginOffer: the wire)
+		onLoginOffer: "",
 		//* A load failed: {code, url, message}. What the view shows now is the engine's
 		//* error page under the address that failed.
 		onLoadFailed: ""
@@ -401,6 +404,12 @@ enyo.kind({
 	// Arg orders verified against render/adapter/BrowserAdapter.cpp.
 	downloadStart: function(url) {
 		this.doDownloadStart({url: url});
+	},
+	// the adapter's actionData(dataType, data) (YAP msgActionData): the daemon's word on the card's offer to save a login
+	actionData: function(type, data) {
+		if (type === "jihad-login-offer" && (data === "save" || data === "update" || data === "none")) {
+			this.doLoginOffer({word: data});
+		}
 	},
 	downloadProgress: function(url, soFar, total) {
 		this.doDownloadProgress({url: url, received: soFar, total: total});

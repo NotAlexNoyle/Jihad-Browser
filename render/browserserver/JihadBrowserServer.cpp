@@ -314,6 +314,7 @@ void JihadBrowserServer::clientDisconnected(YapProxy* proxy) {
 //   popupsel ID IDX    -> answer a card <select> list (popupMenuSelect), ID from `popupMenuShow id=`
 //   imageinfo X Y      -> what getImageInfoAtPoint answers for the image there (T-687), logged
 //   saveimage X Y DIR  -> saveImageAtPoint into DIR as a card's entry asks it (T-687); the answer logged
+//                         (DIR "jihad:clipboard": Copy Image, T-688)
 //   scroll X Y         -> setScrollPosition
 //   drag X Y DX DY     -> dragStart/dragProcess/dragEnd (flick scroll path)
 //   size W H           -> setWindowSize (VKB-resize / rotation simulation)

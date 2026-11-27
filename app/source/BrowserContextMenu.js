@@ -31,6 +31,8 @@ enyo.kind({
 	],
 	imageItems: [
 		// T-690 (cavekit-image-menu.md R1, R3): the address of the source shown, asked of the daemon (getImageInfoAtPoint)
+		// T-688: the picture itself onto the engine's clipboard (a rich editor's Paste takes it), its address as text
+		{caption: $L("Copy Image"), value: "copyImageClick"},
 		{caption: $L("Copy Image Address"), value: "copyImageAddressClick"},
 		{caption: $L("Copy To Photos"), value: "copyToPhotosClick"},
 		{caption: $L("Share Image"), value: "shareImageClick"},

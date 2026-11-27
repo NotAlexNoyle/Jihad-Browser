@@ -59,6 +59,12 @@
 #include "imgIRequest.h"
 #include "imgIContainer.h"
 #include "nsIWebBrowserPersist.h"     // T-687: the image saved from what the engine loaded
+#include "imgITools.h"                // T-688: the frame shown in PNG for the clipboard
+#include "nsITransferable.h"
+#include "nsIClipboard.h"
+#include "nsICommandManager.h"
+#include "nsIDOMHTMLElement.h"
+#include "nsIDOMHTMLDocument.h"
 #include "nsIDOMHTMLIFrameElement.h"
 #include "nsIDOMHTMLFrameElement.h"
 #include "nsIDOMClientRect.h"
@@ -1794,8 +1800,12 @@ static void jihadLogInsertBranch(nsIDOMElement* el, const char* branch, int befo
           el ? NS_ConvertUTF16toUTF8(ty).get() : "", before, want, readback, inDoc);
 }
 
+static bool jihadPasteHeldImage(nsIWebBrowser* wb, const char* text);   // T-688, defined with CopyImageAt
+
 void GoannaRenderPage::InsertText(const char* text) {
   static const bool kLogInsert = getenv("JIHAD_LOG_INSERT") != nullptr;   // T-131 instrument
+  // T-688: the card's Paste of the address Copy Image left on the system's clipboard, into a rich editor, is the picture
+  if (mChrome && jihadPasteHeldImage(mChrome->mBrowser, text)) return;
   // T-131: recover a focused editable the engine's focus-event tracking missed. In a CHROME
   // document (about:preferences) the capture-phase focus listener registered on the top CONTENT
   // document (PageChrome::HandleEvent) never sees the field's focus event, so mFocusedEditable
@@ -5142,6 +5152,81 @@ bool GoannaRenderPage::SaveImageAt(int x, int y, const std::string& dir, std::fu
   nsresult rv = persist->SaveURI(uri, nullptr, referrer, /* referrer policy: the default */ 0, nullptr, nullptr, file, lc);
   if (NS_FAILED(rv)) { persist->SetProgressListener(nullptr); unlink(path.c_str()); return false; }
   return true;
+}
+
+// T-688: the address of the picture Copy Image put on the engine's clipboard last (process-wide, as the clipboard).
+// The card puts the same address on the system's clipboard as text; the card's Paste of exactly that text into a rich
+// editor is the picture's paste (InsertText), anything else the text's.
+static std::string gJihadHeldImageSrc;
+static const int64_t kJihadCopyImageMaxBytes = 16 * 1024 * 1024;   // the frame decoded, held a second time
+
+bool GoannaRenderPage::CopyImageAt(int x, int y, std::string* src, std::string* why) {
+  *why = "no image there";
+  if (!mChrome || !mChrome->mBrowser) return false;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  if (!u) return false;
+  nsCOMPtr<nsIDOMElement> el; nsCOMPtr<nsIImageLoadingContent> ilc; nsCOMPtr<nsIURI> uri;
+  if (!jihadImageNodeAt(u, x, y, &el, &ilc, &uri)) return false;
+  nsCOMPtr<imgIRequest> req;
+  ilc->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST, getter_AddRefs(req));
+  nsCOMPtr<imgIContainer> img;
+  if (!req || NS_FAILED(req->GetImage(getter_AddRefs(img))) || !img) { *why = "the image is not loaded"; return false; }
+  int32_t w = 0, h = 0;
+  img->GetWidth(&w); img->GetHeight(&h);
+  if (w <= 0 || h <= 0) { *why = "the image has no size"; return false; }
+  if ((int64_t)w * h * 4 > kJihadCopyImageMaxBytes) { *why = "the image is too large to copy"; return false; }
+  nsCOMPtr<imgITools> tools = do_GetService("@mozilla.org/image/tools;1");
+  nsCOMPtr<nsIInputStream> png;
+  if (!tools || NS_FAILED(tools->EncodeImage(img, NS_LITERAL_CSTRING("image/png"), EmptyString(), getter_AddRefs(png))) || !png) {
+    *why = "the image could not be drawn"; return false;
+  }
+  nsCOMPtr<nsITransferable> t = do_CreateInstance("@mozilla.org/widget/transferable;1");
+  nsCOMPtr<nsIClipboard> cb = do_GetService("@mozilla.org/widget/clipboard;1");
+  if (!t || !cb) { *why = "no clipboard"; return false; }
+  t->Init(nullptr);
+  t->AddDataFlavor("image/png");
+  t->SetTransferData("image/png", png, sizeof(nsIInputStream*));
+  if (NS_FAILED(cb->SetData(t, nullptr, nsIClipboard::kGlobalClipboard))) { *why = "the clipboard refused it"; return false; }
+  nsAutoCString spec; uri->GetSpec(spec);
+  gJihadHeldImageSrc = spec.get();
+  *src = spec.get();
+  why->clear();
+  return true;
+}
+
+// The card's Paste of the held picture's address into a rich editor (a contentEditable element or a document in design
+// mode) of this page: the engine's own paste from its clipboard, which fires the page's paste event with the picture as
+// a file and puts it in as an <img>. True when it went so; false leaves the text to be inserted as usual.
+static bool jihadPasteHeldImage(nsIWebBrowser* wb, const char* text) {
+  if (!wb || !text || gJihadHeldImageSrc.empty() || gJihadHeldImageSrc != text) return false;
+  nsCOMPtr<mozIDOMWindowProxy> top;
+  wb->GetContentDOMWindow(getter_AddRefs(top));
+  nsCOMPtr<nsIFocusManager> fm = do_GetService("@mozilla.org/focus-manager;1");
+  if (!top || !fm) return false;
+  nsCOMPtr<mozIDOMWindowProxy> fw; nsCOMPtr<nsIDOMElement> fe;
+  fm->GetFocusedElementForWindow(top, true, getter_AddRefs(fw), getter_AddRefs(fe));
+  bool rich = false;
+  nsCOMPtr<nsIDOMHTMLElement> he = do_QueryInterface(fe);
+  if (he) he->GetIsContentEditable(&rich);
+  if (!rich && fw) {
+    nsCOMPtr<nsIDOMWindow> dw = do_QueryInterface(fw);
+    nsCOMPtr<nsIInterfaceRequestor> ir = do_QueryInterface(fw);
+    nsCOMPtr<nsIDocShell> ds; if (ir) ir->GetInterface(NS_GET_IID(nsIDocShell), getter_AddRefs(ds));
+    nsCOMPtr<nsIContentViewer> cv; if (ds) ds->GetContentViewer(getter_AddRefs(cv));
+    nsCOMPtr<nsIDOMDocument> d; if (cv) cv->GetDOMDocument(getter_AddRefs(d));
+    nsCOMPtr<nsIDOMHTMLDocument> hd = do_QueryInterface(d);
+    nsAutoString mode; if (hd) hd->GetDesignMode(mode);
+    rich = mode.EqualsLiteral("on");
+  }
+  if (!rich || !fw) return false;
+  nsCOMPtr<nsIInterfaceRequestor> ir = do_QueryInterface(fw);
+  nsCOMPtr<nsIDocShell> ds; if (ir) ir->GetInterface(NS_GET_IID(nsIDocShell), getter_AddRefs(ds));
+  nsCOMPtr<nsIInterfaceRequestor> dsr = do_QueryInterface(ds);
+  nsCOMPtr<nsICommandManager> cm; if (dsr) dsr->GetInterface(NS_GET_IID(nsICommandManager), getter_AddRefs(cm));
+  if (!cm) return false;
+  nsresult rv = cm->DoCommand("cmd_paste", nullptr, fw);
+  fprintf(stderr, "[jihad-bs] paste: the copied picture into a rich editor (%s)\n", NS_SUCCEEDED(rv) ? "pasted" : "failed");
+  return NS_SUCCEEDED(rv);
 }
 
 // T-643 (2026-11-11): the block a double tap zooms to is chosen by what the element IS in the layout, its

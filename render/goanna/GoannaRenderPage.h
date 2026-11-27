@@ -380,6 +380,10 @@ public:
   // on the main thread once the file is whole (true, its path) or has failed (false, nothing left). False at once when
   // there is no image there or it could not be begun.
   bool SaveImageAt(int x, int y, const std::string& dir, std::function<void(bool, const std::string&)> done);
+  // T-688 (cavekit-image-menu.md R2): the image under VIEWPORT (x,y) onto the engine's clipboard as the frame shown,
+  // in PNG (EngineHost's JihadClipboard), its address into `src` (the card puts it on the system's clipboard as text).
+  // False with `why` for no image or one too large to hold a second time.
+  bool CopyImageAt(int x, int y, std::string* src, std::string* why);
   // Double-tap zoom: the text block under viewport point (x,y) in CSS px — the nearest
   // paragraph, list item, cell, heading, image… at least 60 px wide — as a viewport rect.
   // False when there is nothing to zoom to.

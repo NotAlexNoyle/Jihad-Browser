@@ -753,6 +753,22 @@ enyo.kind({
 		// a daemon that does not answer (one older than T-687) leaves the hold's own address
 		setTimeout(function() { copy(inTapInfo && inTapInfo.imageUrl); }, 3000);
 	},
+	// T-688 (cavekit-image-menu.md R2): the daemon puts the frame shown on the engine's clipboard and answers with the
+	// image's address, which goes on the system's clipboard as text (another app, a plain field and the address bar
+	// paste the address; a rich editor of a page in this browser, the picture)
+	copyImageClick: function(inTapInfo, inPosition) {
+		var done = false;
+		this.viewCall("saveImageAtPoint", [inPosition.left, inPosition.top, "jihad:clipboard", function(inOk, inSrc) {
+			if (done) { return; }
+			done = true;
+			if (inOk && inSrc && enyo.jihadSetClipboard(String(inSrc))) {
+				enyo.jihadToast.show("info", $L("Image copied"));
+			} else {
+				enyo.jihadToast.show("info", $L("The image could not be copied") + (inOk ? "." : (inSrc ? ": " + inSrc + "." : ".")));
+			}
+		}]);
+		setTimeout(function() { if (!done) { done = true; enyo.jihadToast.show("info", $L("The image could not be copied.")); } }, 5000);
+	},
 	copyToPhotosClick: function(inTapInfo, inPosition) {
 		this.viewCall("saveImageAtPoint", [inPosition.left, inPosition.top, "/media/internal",
 			enyo.hitch(this, "finishCopyToPhotos", inTapInfo)]);

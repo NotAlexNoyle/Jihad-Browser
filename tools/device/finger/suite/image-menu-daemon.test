@@ -6,12 +6,14 @@
 #   <img>'s own jihad-im-a.svg, 40); #input an <input type=image>; #svg an SVG <image>; #data a data: PNG of 8x8;
 #   #frame an <img> inside an iframe; and a point with no image.
 # Saved from what the engine loaded into the suite's own folder (removed by the runner); a folder that is not the
-# card's to name (/etc) is refused.
+# card's to name (/etc) is refused. Copy Image (T-688: the folder "jihad:clipboard") puts the frame shown on the engine's
+# clipboard; the address pasted into the contenteditable box is the picture, into the plain field the address.
 id: image-menu-daemon
 section: Images
-item: The image under a point is found for each kind (an img, a picture's chosen source, an input image, an SVG image, a data: image, an image in a frame) and saved from what the engine loaded; a folder not the card's is refused
+item: The image under a point is found for each kind (an img, a picture's chosen source, an input image, an SVG image, a data: image, an image in a frame) and saved from what the engine loaded; a folder not the card's is refused; Copy Image's picture is pasted into a rich editor (the page's paste event has it as a PNG file) and its address into a plain field
 shells: enyo mochi mojo
-page: http://192.168.1.245:8077/jihad-image-menu.html?v=1
+page: http://192.168.1.245:8077/jihad-image-menu.html?v=2
+prefs: jihad.compat.trace=true
 kit: cavekit-image-menu.md R4
 wait text state "loaded" 20
 shoot page
@@ -39,3 +41,15 @@ inject saveimage 120 175 /etc
 wait line 'saveImage q=-1: not begun (a folder not the card.s to name)' 5
 inject saveimage 600 900 /media/internal/jihad-finger
 wait line 'saveImage q=-1: not begun (no image there)' 5
+inject saveimage 120 175 jihad:clipboard
+wait line 'copyImage q=-1: on the clipboard' 5
+probe richfocus '(function(){var r=document.getElementById("rich");r.focus();return "focused "+(document.activeElement===r)})()'
+expect probe-has "focused true"
+inject text http://192.168.1.245:8077/jihad-plain-ok.png
+wait line 'paste: the copied picture into a rich editor (pasted)' 5
+wait text paste "paste files=1 type=image/png" 5
+wait text richstate "rich imgs=1" 5
+probe plainfocus '(function(){var p=document.getElementById("plain2");p.focus();return "focused "+(document.activeElement===p)})()'
+expect probe-has "focused true"
+inject text http://192.168.1.245:8077/jihad-plain-ok.png
+wait text richstate "plain=44" 5

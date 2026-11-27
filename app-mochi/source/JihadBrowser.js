@@ -1188,6 +1188,7 @@ enyo.kind({
 		if (e.imageUrl) {
 			// T-691 (cavekit-image-menu.md R1): the image's entries under the names the three interfaces share, on the
 			// daemon's getImageInfoAtPoint and saveImageAtPoint (T-687), no longer the download manager's second fetch
+			items.push({label: "Copy Image",         action: "holdCopyImage"});
 			items.push({label: "Copy Image Address", action: "holdCopyImageAddress"});
 			items.push({label: "Copy To Photos",     action: "holdSaveImage"});
 			items.push({label: "Share Image",        action: "holdShareImage"});
@@ -1453,6 +1454,17 @@ enyo.kind({
 			copy(info && info.success && info.src ? info.src : e.imageUrl);
 		});
 		setTimeout(function() { copy(e.imageUrl); }, 3000);
+	},
+	//* T-688: the picture onto the engine's clipboard, its address as the system's text (see the Enyo shell's copyImageClick)
+	holdCopyImage: function(e) {
+		var p = this.holdPoint(e), done = false;
+		this.$.view.saveImageAtPoint(p.x, p.y, "jihad:clipboard", function(ok, src) {
+			if (done) { return; }
+			done = true;
+			if (ok && src && enyo.jihad.setClipboard(String(src))) { enyo.jihad.toast("info", "Image copied"); }
+			else { enyo.jihad.toast("info", "The image could not be copied" + (!ok && src ? ": " + src + "." : ".")); }
+		});
+		setTimeout(function() { if (!done) { done = true; enyo.jihad.toast("info", "The image could not be copied."); } }, 5000);
 	},
 	holdSaveImage: function(e) {
 		this.fetchImage(e, function(path) {

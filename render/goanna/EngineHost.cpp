@@ -65,6 +65,14 @@ bool gJihadViewportFollow = true;     // T-499: the layout viewport follows a pa
 #include <pthread.h>                 // the memory guard's thread (T-672)
 #include <atomic>                    // its critical flag
 #include <malloc.h>                  // malloc_trim (what glibc's arena still holds: dlopen's own, little else)
+#include "nsIClipboard.h"            // T-688: the engine's clipboard where the headless widget has none
+#include "nsITransferable.h"
+#include "nsIArray.h"
+#include "nsISupportsPrimitives.h"
+#include "nsIInputStream.h"
+#include "nsIStringStream.h"
+#include "nsComponentManagerUtils.h"
+#include <map>
 
 // jemalloc (T-493, 2026-10-16): the allocator is linked INTO this program (MOZ_GLUE_IN_PROGRAM —
 // build-daemon-arm.sh), so every malloc/free in the process is jemalloc's and the engine's own
@@ -759,6 +767,115 @@ private:
 static JihadClipboardHelperFactory& ClipboardHelperFactory()
 { static JihadClipboardHelperFactory f; return f; }
 
+// T-688 (cavekit-image-menu.md R2): the engine's own clipboard, which the headless widget module does not provide
+// ("@mozilla.org/widget/clipboard;1" ABSENT in every daemon log): Copy Image puts a picture here for the engine's paste
+// into a rich editor to take (its <img>, and a page's paste handler's file). Process-wide, one global clipboard, no
+// selection or find clipboard. An image flavor's stream is kept as its bytes and handed out as a fresh stream at every
+// read (a stream read once is empty: a second paste would get nothing). Text the engine copies here (a page's own copy
+// command) stays here: the system's clipboard is the card's and the clipboard helper's, as before.
+class JihadClipboard final : public nsIClipboard {
+public:
+  NS_DECL_ISUPPORTS
+  NS_IMETHOD SetData(nsITransferable* aTrans, nsIClipboardOwner*, int32_t aWhich) override {
+    if (aWhich != kGlobalClipboard || !aTrans) return NS_ERROR_FAILURE;
+    mData.clear();
+    nsCOMPtr<nsIArray> flavors;
+    if (NS_FAILED(aTrans->FlavorsTransferableCanExport(getter_AddRefs(flavors))) || !flavors) return NS_ERROR_FAILURE;
+    uint32_t n = 0; flavors->GetLength(&n);
+    for (uint32_t i = 0; i < n; ++i) {
+      nsCOMPtr<nsISupportsCString> f;
+      flavors->QueryElementAt(i, NS_GET_IID(nsISupportsCString), getter_AddRefs(f));
+      if (!f) continue;
+      nsAutoCString flavor; f->GetData(flavor);
+      nsCOMPtr<nsISupports> data; uint32_t len = 0;
+      if (NS_FAILED(aTrans->GetTransferData(flavor.get(), getter_AddRefs(data), &len)) || !data) continue;
+      Entry e; e.len = len;
+      nsCOMPtr<nsIInputStream> in = do_QueryInterface(data);
+      if (in && strncmp(flavor.get(), "image/", 6) == 0) {
+        char buf[16384]; uint32_t got = 0;
+        while (NS_SUCCEEDED(in->Read(buf, sizeof buf, &got)) && got > 0) e.bytes.append(buf, got);
+        e.isStream = true;
+      } else {
+        e.obj = data;
+      }
+      mData[flavor.get()] = e;
+    }
+    return NS_OK;
+  }
+  NS_IMETHOD GetData(nsITransferable* aTrans, int32_t aWhich) override {
+    if (aWhich != kGlobalClipboard || !aTrans) return NS_ERROR_FAILURE;
+    nsCOMPtr<nsIArray> flavors;
+    if (NS_FAILED(aTrans->FlavorsTransferableCanImport(getter_AddRefs(flavors))) || !flavors) return NS_ERROR_FAILURE;
+    uint32_t n = 0; flavors->GetLength(&n);
+    for (uint32_t i = 0; i < n; ++i) {
+      nsCOMPtr<nsISupportsCString> f;
+      flavors->QueryElementAt(i, NS_GET_IID(nsISupportsCString), getter_AddRefs(f));
+      if (!f) continue;
+      nsAutoCString flavor; f->GetData(flavor);
+      auto it = mData.find(flavor.get());
+      if (it == mData.end()) continue;
+      if (it->second.isStream) {
+        nsCOMPtr<nsIStringInputStream> st = do_CreateInstance("@mozilla.org/io/string-input-stream;1");
+        if (!st || NS_FAILED(st->SetData(it->second.bytes.data(), (int32_t)it->second.bytes.size()))) continue;
+        aTrans->SetTransferData(flavor.get(), st, sizeof(nsIInputStream*));
+      } else {
+        aTrans->SetTransferData(flavor.get(), it->second.obj, it->second.len);
+      }
+      return NS_OK;   // the first flavor the reader takes that is held, as the platforms' clipboards answer
+    }
+    return NS_OK;
+  }
+  NS_IMETHOD EmptyClipboard(int32_t aWhich) override { if (aWhich == kGlobalClipboard) mData.clear(); return NS_OK; }
+  NS_IMETHOD HasDataMatchingFlavors(const char** aList, uint32_t aLen, int32_t aWhich, bool* aOut) override {
+    *aOut = false;
+    if (aWhich != kGlobalClipboard) return NS_OK;
+    for (uint32_t i = 0; i < aLen && !*aOut; ++i) if (aList[i] && mData.count(aList[i])) *aOut = true;
+    return NS_OK;
+  }
+  NS_IMETHOD SupportsSelectionClipboard(bool* aOut) override { *aOut = false; return NS_OK; }
+  NS_IMETHOD SupportsFindClipboard(bool* aOut) override { *aOut = false; return NS_OK; }
+private:
+  ~JihadClipboard() {}
+  struct Entry { std::string bytes; nsCOMPtr<nsISupports> obj; uint32_t len = 0; bool isStream = false; };
+  std::map<std::string, Entry> mData;
+};
+NS_IMPL_ISUPPORTS(JihadClipboard, nsIClipboard)
+
+// {5e4c2b1a-9d3f-4a7e-8c61-2f0b9e7d4a13}: Jihad-owned
+static const nsCID kJihadClipboardCID = { 0x5e4c2b1a, 0x9d3f, 0x4a7e, { 0x8c, 0x61, 0x2f, 0x0b, 0x9e, 0x7d, 0x4a, 0x13 } };
+
+class JihadClipboardFactory final : public nsIFactory {
+public:
+  NS_IMETHOD QueryInterface(const nsIID& aIID, void** aResult) override {
+    if (!aResult) return NS_ERROR_NULL_POINTER;
+    if (aIID.Equals(NS_GET_IID(nsISupports)) || aIID.Equals(NS_GET_IID(nsIFactory))) { *aResult = static_cast<nsIFactory*>(this); return NS_OK; }
+    *aResult = nullptr;
+    return NS_NOINTERFACE;
+  }
+  NS_IMETHOD_(MozExternalRefCountType) AddRef(void) override  { return 2; }
+  NS_IMETHOD_(MozExternalRefCountType) Release(void) override { return 1; }
+  NS_IMETHOD CreateInstance(nsISupports* aOuter, const nsIID& aIID, void** aResult) override {
+    if (aOuter) return NS_ERROR_NO_AGGREGATION;
+    if (!mInstance) { mInstance = new JihadClipboard(); NS_ADDREF(mInstance); }
+    return mInstance->QueryInterface(aIID, aResult);
+  }
+  NS_IMETHOD LockFactory(bool) override { return NS_OK; }
+private:
+  JihadClipboard* mInstance = nullptr;   // deliberately leaked: process lifetime
+};
+
+static void InstallClipboard()
+{
+  nsCOMPtr<nsIClipboard> have = do_GetService("@mozilla.org/widget/clipboard;1");
+  if (have) return;                     // a toolkit that provides one wins (desktop GTK)
+  static JihadClipboardFactory f;
+  nsCOMPtr<nsIComponentRegistrar> reg;
+  if (NS_FAILED(NS_GetComponentRegistrar(getter_AddRefs(reg))) || !reg) return;
+  nsresult rv = reg->RegisterFactory(kJihadClipboardCID, "Jihad Clipboard", "@mozilla.org/widget/clipboard;1", &f);
+  fprintf(stderr, "[jihad-bs] clipboard: %s (headless widget module does not provide one; T-688)\n",
+          NS_SUCCEEDED(rv) ? "registered" : "REGISTRATION FAILED");
+}
+
 static void InstallClipboardHelper()
 {
   nsCOMPtr<nsIClipboardHelper> have = do_GetService("@mozilla.org/widget/clipboardhelper;1");
@@ -1229,6 +1346,7 @@ EngineHost::Init(const char* greDir)
       if (!::gJihadClockHoldEnabled) fprintf(stderr, "[jihad-bs] clock hold off by pref (jihad.cpu.hold)\n");
     }
     InstallClipboardHelper();  // T-067/R6 — without it chrome/global/content/config.js aborts
+    InstallClipboard();        // T-688: Copy Image's picture for the engine's own paste
     // ── announce the profile ────────────────────────────────────────────────
     // XRE_InitEmbedding2 takes the directory provider but does NOT arm it:
     // nsXREDirProvider::GetFile short-circuits EVERY profile key with

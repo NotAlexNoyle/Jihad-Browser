@@ -1412,6 +1412,7 @@ MainAssistant.prototype.showHoldMenu = function (held) {
 		// T-692 (cavekit-image-menu.md R1): the image's entries under the names the three interfaces share, on the
 		// daemon's getImageInfoAtPoint and saveImageAtPoint (T-687)
 		items.push({label: $L("Open Image in New Card"), command: "hold-open-image"});
+		items.push({label: $L("Copy Image"), command: "hold-copy-picture"});
 		items.push({label: $L("Copy Image Address"), command: "hold-copy-image"});
 		items.push({label: $L("Copy To Photos"), command: "hold-save-image"});
 		items.push({label: $L("Set Wallpaper"), command: "hold-wallpaper"});
@@ -1441,6 +1442,8 @@ MainAssistant.prototype.handleHoldChoice = function (command) {
 		}
 	} else if (command === "hold-copy-image") {
 		this.copyImageAddress(held);
+	} else if (command === "hold-copy-picture") {
+		this.copyPicture(held);
 	} else if (command === "hold-save-image") {
 		this.saveHeldImage(held, "/media/internal", $L("The image could not be saved to Photos."), function () {
 			JihadToast.show("info", $L("Saved to Photos"));
@@ -1492,6 +1495,21 @@ MainAssistant.prototype.copyImageAddress = function (held) {
 		return;
 	}
 	setTimeout(function () { copy(held.imageUrl); }, 3000);
+};
+
+//* T-688: the picture onto the engine's clipboard, its address as the system's text (see the Enyo shell's copyImageClick).
+MainAssistant.prototype.copyPicture = function (held) {
+	var self = this, done = false;
+	var ended = function (ok, src) {
+		if (done) { return; }
+		done = true;
+		if (ok && src) {
+			try { self.controller.stageController.setClipboard(String(src), false); JihadToast.show("info", $L("Image copied")); return; } catch (e) {}
+		}
+		JihadToast.show("info", $L("The image could not be copied") + (!ok && src ? ": " + src + "." : "."));
+	};
+	if (!this.adapterCall("saveImageAtPoint", [held.x, held.y, "jihad:clipboard", ended])) { ended(false, ""); return; }
+	setTimeout(function () { ended(false, ""); }, 5000);
 };
 
 //* The image saved by the daemon from what the engine loaded into DIR, its path to `then`; a failure said.

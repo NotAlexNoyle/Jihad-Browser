@@ -3709,6 +3709,17 @@ bool BrowserPageGoanna::imageInfo(int x, int y, GoannaRenderPage::ImageInfo* out
 }
 
 void BrowserPageGoanna::saveImage(int x, int y, const char* dir, int32_t queryNum) {
+  // T-688 (cavekit-image-menu.md R2): Copy Image rides the same frozen command with the folder "jihad:clipboard": the
+  // picture onto the engine's clipboard, and its address as the answer's path for the card to put on the system's
+  // clipboard as text (no file is written)
+  if (dir && strcmp(dir, "jihad:clipboard") == 0) {
+    std::string src, why;
+    bool ok = false;
+    if (mPage) { docToViewport(&x, &y); ok = mPage->CopyImageAt(x, y, &src, &why); }
+    fprintf(stderr, "[jihad-bs] copyImage q=%d: %s\n", queryNum, ok ? "on the clipboard" : why.c_str());
+    mSink.msgSaveImageAtPointResponse(queryNum, ok, ok ? src.c_str() : why.c_str());
+    return;
+  }
   // the folders the card's entries name, and nothing else: /media/internal (Photos, the wallpaper) or under it, /tmp
   // (a picture to share); no "..", no other root
   std::string d = dir ? dir : "";

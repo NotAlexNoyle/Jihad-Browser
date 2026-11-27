@@ -1,0 +1,19 @@
+# T-686's first look (2026-11-27): the offer to save a login with jihad.logins.offer on, in the three shells, its sheet
+# pictured on the whole screen so that its buttons can be measured for the chrome table; then answered Not now through
+# the daemon's inject channel (as a card does), the key left, and pictured again.
+id: login-offer-probe
+section: Privacy and site data
+item: (a probe) the key and the sheet of the offer to save a login, pictured
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+probe submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("offer-tester","s3cret-77")'
+tap go
+wait line 'login offer: the card is told "save"' 12
+shoot-screen sheet
+inject popupsel jihad-login-offer 2
+wait line 'login offer: the card answered later' 6
+shoot-screen key

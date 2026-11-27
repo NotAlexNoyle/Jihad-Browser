@@ -37,6 +37,9 @@ function rep() {
 }
 ["input", "change"].forEach(function (t) { document.addEventListener(t, function () { events++; rep(); }, true); });
 window.addEventListener("load", function () { setTimeout(rep, 600); setTimeout(rep, 2000); });
+// ?to=ok: the form is sent to jihad-login-ok.html, a page with no login form (a login the site accepted:
+// cavekit-login-autofill.md R1, T-686); without it the form comes back to this page, which the offer reads as refused
+if (/[?&]to=ok/.test(location.search)) document.getElementById("f").action = "jihad-login-ok.html";
 var m = /[?&]user=([^&]*)/.exec(location.search);
 if (m) { document.getElementById("sent").textContent = "sent " + decodeURIComponent(m[1]); }
 </script>

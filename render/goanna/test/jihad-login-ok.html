@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     The page a login the site accepted brings (cavekit-login-autofill.md R1, T-686): jihad-login.html?to=ok sends its
+     form here. No login form on it, so the offer to save reads the login as gone through. #sent names the username
+     the address carries; #more is a link to another page of the same site (the key stays through it). -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-login-ok</title>
+<style>body{font:20px sans-serif;margin:20px;background:#fff;color:#000} a{display:block;font-size:22px;margin:20px 0}
+.tall{height:1600px;background:linear-gradient(#fff,#cde)}</style></head>
+<body>
+<h1>Signed in</h1>
+<div id="sent">-</div>
+<a id="more" href="jihad-login-ok.html?page=2">Another page of this site</a>
+<div class="tall"></div>
+<script>
+var m = /[?&]user=([^&]*)/.exec(location.search);
+document.getElementById("sent").textContent = m ? "sent " + decodeURIComponent(m[1]) : (/page=2/.test(location.search) ? "page 2" : "-");
+</script>
+</body></html>

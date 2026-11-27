@@ -17,9 +17,14 @@ FR="python3 -I -B tools/device/finger/finger-run.py"
 # LOW is 45, not the owner's floor of 40: the battery is read between pieces, and a piece (half an hour, some 3 % of
 # the battery at this draw) started just over the line must end over the floor too
 LOW=45; HIGH=90
+# one copy at a time (the review 2026-11-27, H-004: a second start played the same piece beside the first, two device
+# sessions, the merged report rewritten by both); --plan only reads and needs no lock
+if [ "${1:-}" != "--plan" ]; then exec 9> $D/whole.lock; flock -n 9 || { echo "$(date '+%F %T') already running: not started twice"; exit 5; }; fi
 # the pieces: a shell's games (a keys game's hardware-keyboard minutes apart, so that the fixture is up for a whole
 # piece), then its apps and videos
-python3 -I -B - > $D/whole.plan <<'EOF'
+# made ONCE (H-003): the done-list holds line numbers of this file, so a script added to the suite between a stop and
+# a start must not shift the pieces, and --plan beside a running copy must not empty the file that copy reads
+[ -s $D/whole.plan ] || python3 -I -B - > $D/whole.plan <<'EOF'
 import glob, os
 S = "tools/device/finger/suite/"
 ids = sorted(os.path.basename(f)[:-5] for f in glob.glob(S + "flash-*.test"))
@@ -32,7 +37,9 @@ EOF
 touch $D/whole.done
 N=$(wc -l < $D/whole.plan)
 if [ "${1:-}" = "--plan" ]; then k=0; while read sh ids; do k=$((k+1)); grep -qx "$k" $D/whole.done && s=done || s=to-do; echo "$k/$N $s $sh $(echo $ids | tr ',' '\n' | wc -l) scripts: $(echo $ids | cut -c1-70)"; done < $D/whole.plan; exit 0; fi
-battery() { bash build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh 2>&1 | tail -1; }
+battery1() { bash build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh 2>&1 | tail -1; }
+# three readings a minute apart before one counts as none (H-014: one empty answer stopped a round of days)
+battery() { local b n=0; while :; do b=$(battery1); case "$b" in battery:*) echo "$b"; return;; esac; n=$((n+1)); [ $n -ge 3 ] && { echo "$b"; return; }; sleep 60; done; }
 percent() { echo "$1" | sed -n 's/^battery: \([0-9]*\) %.*/\1/p'; }
 bash tools/device/close-usb-alert.sh 60 | tail -1
 k=0
@@ -50,6 +57,9 @@ while read sh ids <&3; do
   $FR --shells $sh --round $D/whole --merge --clock --with internet --only "$ids" > $D/whole-$k.out 2>&1
   L=$(tail -1 $D/whole-$k.out); echo "$(date '+%F %T') piece $k of $N ($sh): $L"
   # a piece counts as done when the runner wrote its report line; a runner that died (the device lost) is run again
+  # ... nor one inside which the device was lost (H-002: the runner waits 300 s a script, records each a fail and still
+  # writes its report line; its scripts were not played)
+  if grep -q 'the device did not come back\|: no device' $D/whole-$k.out; then echo "$(date '+%F %T') STOPPED: the device was lost inside piece $k (not counted as done; its runs are in the report as fails until it is played again)"; exit 3; fi
   case "$L" in report:*) echo $k >> $D/whole.done;; *) echo "$(date '+%F %T') STOPPED: piece $k gave no report"; exit 3;; esac
 done 3< $D/whole.plan
 echo "$(date '+%F %T') ALL $N pieces done: $(battery)"

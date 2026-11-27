@@ -96,24 +96,42 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-27 18:15** (the times in the queue below run about 1 h 30 later than first written) (the morning's 13:50 state below it still holds where this does not speak).
+**STATE AT 2026-11-27 18:55** (the morning's 13:50 state below it still holds where this does not speak).
+
+**Flash: no title fails in any shell** (261 runs: 219 pass, 27 limit, 15 known, 0 fail; R12's first three criteria
+ticked). **The owner's standing rule, 2026-11-27: "even if the root cause of a failure is not ours, if it can be fixed
+within the scope of jihad browser, it should be"** (in cavekit-flash.md's verdicts; memory
+`feedback-jihad-fix-even-if-not-ours`). The nine limit titles got rows T-702..T-706: bejeweled-2 was the play's fault
+(T-702), plants-vs-zombies the corpus's missing runtime library (T-704), qb-typing a dead site's lock (a limit with its
+reason), duck-life-4 one 243-frame jump (T-703, its fix waits its turn), learn-to-fly-3 (T-706) and samorost-intro
+(T-705) not begun. JPEXS (the owner allowed the decompiler, 2026-11-27) is unpacked in the session scratchpad only;
+`tools/host/abc-dump.py` is the repository's own small AVM2 reader.
 
 **THE DEVICE QUEUE (all detached, each script waiting on the one before by its log's `exit` line; a host restart
-kills them all: then novacomd and the servers first, see "The host", and start the first unfinished one again):**
+kills them all: then novacomd and the servers first, see "The host" and memory `jihad-host-reboot-recovery` (now three
+servers: 8097, 8077, 8079), and start the first unfinished one again):**
 
 | # | script (log beside it) | what | ETA |
 |---|---|---|---|
-| 1 | `docs/rounds/t583-2026-11-25/rerun-a.sh` | the five rewritten plays in the three shells: DONE 15:26 (README section 6) | - |
-| 2 | `docs/rounds/t583-2026-11-25/after-rerun.sh` | DONE 18:09: 261 runs, 217 pass, 27 limit, 15 known, 2 fail (Enyo; README section 7) | - |
-| 2b | `docs/rounds/t583-2026-11-25/stock-gemcraft.sh` | the stock browser's gemcraft minute with the new play, twice (R3's bar): fold it into flash-baseline.json's `stock` for gemcraft by hand (a `--from` of that folder alone would drop every other title's stock minute) | 18:35 |
-| 2c | `docs/rounds/t583-2026-11-25/rerun-c.sh` | Enyo's two fails twice more, merged; the table again | 19:15 |
-| 3 | `docs/rounds/t584-2026-11-27/round1.sh` | sync clips + piano in three shells (av-sync), twelve games' minutes with `--sound` on Enyo | 18:45 |
-| 4 | `docs/rounds/t699-2026-11-27/run.sh` | flash-crash x10 Mojo + x3 Enyo, each whole daemon log kept | 19:45 |
-| 5 | `docs/rounds/enyo-launch-2026-11-27/run.sh` | the launch log with and without `framework_config.json` | 19:50 |
-| 6 | `docs/rounds/t679-2026-11-27/run.sh` | bundle push (engine 0136, daemon of the tree INCLUDING T-680 and T-687, components with T-680 gated), the offer scripts + zoomed-in + nine site-logins | 21:00 |
-| 7 | `docs/rounds/t686-2026-11-27/probe.sh` | card JS of T-682..T-684 pushed, the login-offer probe (pictures to measure the sheets) | 21:20 |
-| 8 | `docs/rounds/t687-2026-11-27/run.sh` | image-menu-daemon in the three shells | 21:35 |
-| 9 | `docs/rounds/review-2026-11-27/adapter2.sh` | the adapter of J-016 pushed, the card scripts and keyboard-arbitration again | 22:00 |
+| done | `docs/rounds/t583-2026-11-25/after-rerun.sh`, `stock-gemcraft.sh`, `rerun-c.sh` | 0 fail; the stock gemcraft minutes had no window pictures (README section 7) | - |
+| 3 | `docs/rounds/t584-2026-11-27/round1.sh` | sync clips + piano in three shells (av-sync), twelve games' minutes with `--sound` on Enyo | 20:15 |
+| 4 | `docs/rounds/t699-2026-11-27/run.sh` | flash-crash x10 Mojo + x3 Enyo, each whole daemon log kept | 21:15 |
+| 5 | `docs/rounds/enyo-launch-2026-11-27/run.sh` | the launch log with and without `framework_config.json` | 21:20 |
+| 6 | `docs/rounds/t679-2026-11-27/run.sh` | bundle push (engine 0136 + the daemon of the tree at its run: T-680, T-687, T-688, T-693's save line), the offer scripts + zoomed-in + nine site-logins | 22:30 |
+| 7 | `docs/rounds/t686-2026-11-27/probe.sh` | card JS of T-682..T-684 pushed, the login-offer probe (pictures to measure the sheets) | 22:50 |
+| 8 | `docs/rounds/t687-2026-11-27/run.sh` | image-menu-daemon in the three shells (Copy Image's paste included) | 23:05 |
+| 9 | `docs/rounds/review-2026-11-27/adapter2.sh` | the adapter of J-016 pushed, the card scripts and keyboard-arbitration again | 23:30 |
+| 10 | `docs/rounds/t689-2026-11-27/probe.sh` | does a file saved into /media/internal reach the media index | 23:35 |
+| 11 | `docs/rounds/t704-2026-11-27/pvz.sh` | the corpus server restarted (its asset fallback), plants-vs-zombies on Enyo | 23:45 |
+| 12 | `docs/rounds/t583-2026-11-25/stock-gemcraft-b.sh` | the stock browser's gemcraft twice WITH each window's picture | 00:05 |
+| 13 | `docs/rounds/t702-2026-11-27/bj2.sh` | bejeweled-2's new play: winshots, three shells, the stock minute | 00:35 |
+| 14 | `docs/rounds/t693-2026-11-27/kinds.sh` | image-menu-kinds (8079's kinds page) in three shells, the server's log read | 00:50 |
+| 15 | `docs/rounds/t686-2026-11-27/scripts2.sh` | eleven login scripts (R1 no page, R2 several/late/pwonly, R3 seven) | 02:30 |
+| 16 | `docs/rounds/t594-2026-11-27/probe.sh` | the OMX probe (line-buffered, the port change followed) on today's boot | 02:40 |
+
+The battery rule: read it between jobs (40 % stop, 90 % resume); it was 100 % at 18:09.
+After job 3: regenerate the Flash suite (`flash-suite-gen.py`: indestructo-copter and alien-hominid-hw gain `known:
+T-576` from this round's baseline; held back while rounds run).
 
 **Written today on the host, not yet on the device** (each in its commit and build-site row):
 - T-584's instrument: `tools/host/av-sync.py` (self-test), `hwinput` FILE.t + HWINPUT_STOP, `fbstream -T`, `sound-record MS

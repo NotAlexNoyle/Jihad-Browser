@@ -1,0 +1,35 @@
+{
+ "date": "2026-11-27T12:36:46",
+ "shells": [
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mojo",
+   "id": "keyboard-arbitration",
+   "kit": "cavekit-input-bridging.md R7",
+   "item": "Keyboard arbitration on the card side (the 2026-08-15 procedure, with the emulated hardware keyboard): a movie engaged by its first tap takes a hardware key and the address field's pixels do not change; released, a tap on the address field takes the next key (its pixels change)",
+   "section": "Keyboard and text",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 8-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]",
+    "CHECK ok 11-number: n-down = 1 (wanted 1..1)",
+    "WAIT ok 14-text keydown = [keydown 65 97]",
+    "CHECK FAIL 15-region-equal: region 150,30-620,78: colours 187 hash 372dedae rows 48 uniform 28 light 35-77 blue none, the sample's hash ec3a4e80",
+    "CHECK ok 19-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)",
+    "WAIT ok 22-settled: the card's scroll 0 0",
+    "CHECK ok 23-region-changed: region 150,30-620,78: colours 4 hash fa603661 rows 48 uniform 47 light 35-77 blue none against the sample's hash ec3a4e80",
+    "CHECK ok 25-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)"
+   ],
+   "kept": [
+    "kept/mojo-keyboard-arbitration-15-region-equal_.jpg"
+   ],
+   "seconds": 213,
+   "note": "kernel keyboard: up",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&over=1: connected at +2 s, load done at +8 s, 7 content frames at +8 s; the GPU path, frames off the main thread (the express l",
+   "restore": "mojo: (138989/343401968) jihad-mojo (start) running, process 30838; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (139054/836322251) jihad (start) running, process 6376\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (139060/92991286) jihad-mochi (start) running, process 14889\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (139065/192389064) jihad-mojo (start) running, process 30838\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 1% of /tmp used",
+ "seconds": 233
+}

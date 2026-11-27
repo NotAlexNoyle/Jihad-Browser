@@ -1,0 +1,23 @@
+# Which step changes Mojo's address bar in keyboard-arbitration (its bar after the key differs from the sample taken
+# before the movie's tap, the same two hashes in three runs on 2026-11-27; it passed last on 2026-11-17): the bar
+# compared and the card pictured after the sample, after the movie's tap and after the key.
+id: kbd-arb-diag
+section: Keyboard and text
+item: (diagnosis) the address bar's picture after the sample, after the movie's tap and after the key
+shells: mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&over=1
+kit: cavekit-input-bridging.md R7
+fixture: kernel-kbd
+wait text ready stage= 30
+sample bar 150,30,620,78
+shoot s0-sample
+expect region-equal 150,30,620,78 bar
+flash-tap m 400 300 showAll 200 150
+expect number n-down 1 1
+pause 800
+shoot s1-tapped
+expect region-equal 150,30,620,78 bar
+kernel-key 30
+wait text keydown "keydown 65 97" 5
+shoot s2-key
+expect region-equal 150,30,620,78 bar

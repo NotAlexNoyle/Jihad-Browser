@@ -18,6 +18,7 @@ pause 800
 shoot s1-page-tapped
 expect region-equal 150,30,620,78 bar
 chrome address
+wait settled 4
 pause 1200
 shoot s2-field-tapped
 expect region-equal 150,30,620,78 bar

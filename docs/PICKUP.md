@@ -96,7 +96,7 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-27 14:00.** T-583's whole round ENDED 10:22 (261 runs in the three shells on games begun new: 208
+**STATE AT 2026-11-27 13:50.** T-583's whole round ENDED 10:22 (261 runs in the three shells on games begun new: 208
 pass, 27 limit, 7 known, 19 fail; `docs/rounds/t583-2026-11-25/README.md` section 5 names every fail: plays that broke
 on a game begun new, baselines stored over saves, three bounds stood on; no fault of the player, the daemon or a
 shell). Since then, all on the device (the three shells run engine 0136, the daemon and the adapter of the tree):
@@ -110,7 +110,7 @@ shell). Since then, all on the device (the three shells run engine 0136, the dae
 - **The plays written again from pictures** (`docs/rounds/t583-2026-11-25/plays/`): papas-burgeria (CONTINUE),
   gemcraft (a new game's two panels, a gem of the lowest row dragged to a tower), achievement-unlocked (longer
   pushes), paper-airplane (PLAY AGAIN and the throw in every window): each 12 of 12 on Enyo.
-- **RUNNING since 14:00, detached: `docs/rounds/t583-2026-11-25/rerun-a.sh`** (log `rerun-a.log`): three short
+- **RUNNING since 13:47, detached: `docs/rounds/t583-2026-11-25/rerun-a.sh`** (log `rerun-a.log`): three short
   scripts on the changed library in the three shells (`lib/`), then the five scripts whose play changed in the three
   shells (`rerun-a/`, some 75 minutes). **When it has ended:** (1) a corpus folder of `whole/corpus` with those
   titles' minutes taken from `rerun-a/corpus` instead (their old minutes are another play's), `flash-baseline.py

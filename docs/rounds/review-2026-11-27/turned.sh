@@ -1,6 +1,7 @@
 #!/bin/bash
-# J-019's fix (fingerlib's turned element check) run by the one script that taps while turned: flash-page-rotate in the
-# three shells. Last in the queue.
+# After J-019's change to fingerlib's fl_bring (turned): flash-page-rotate in the three shells, the one script that taps
+# while turned. Its movie taps go by the movie's own rect (fl_flash_tap), not through fl_bring, so this is the turned
+# scripts' regression check only; no queued script reaches the new branch (no script taps an element turned). Last.
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh

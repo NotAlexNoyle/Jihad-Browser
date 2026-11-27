@@ -1,0 +1,100 @@
+{
+ "date": "2026-11-27T10:57:49",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-focus-field",
+   "kit": "cavekit-flash.md R10",
+   "item": "A movie plays on at its own rate while a text field of the same page has the focus (an element's blur tells the movie nothing, as in the stock browser), and takes a tap after it",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 17-rect sel:embed",
+    "CHECK FAIL 18-flash-rate: content 40,123-440,421: 3.0 s, flips 29 (9.7/s), changes 26 (8.7/s), reads 36, distinct 27, spacing median 43 p90 153 max 1374 ms (wanted 12..100/s)",
+    "WAIT ok 20-text down = [down 101 100]",
+    "CHECK ok 21-flash-rate: content 40,123-440,421: 3.0 s, flips 78 (26.0/s), changes 66 (22.0/s), reads 79, distinct 67, spacing median 29 p90 76 max 139 ms (wanted 12..100/s)",
+    "CHECK ok 23-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)",
+    "WAIT ok 25-text pfv = [pf ab]",
+    "CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)",
+    "CHECK FAIL 28-flash-rate: content 40,123-440,421: 5.0 s, flips 33 (6.6/s), changes 33 (6.6/s), reads 37, distinct 33, spacing median 161 p90 200 max 285 ms (wanted 12..100/s)",
+    "CHECK ok 29-audio: the movie's audio: open running audible",
+    "CHECK ok 31-number: n-down = 2 (wanted 2..2)",
+    "CHECK ok 32-flash-rate: content 40,123-440,421: 3.0 s, flips 69 (23.0/s), changes 56 (18.7/s), reads 70, distinct 56, spacing median 37 p90 95 max 167 ms (wanted 12..100/s)",
+    "CHECK ok 33-plugin: plugin-container 23144: alive (state S, cpu ticks 843 to 929)"
+   ],
+   "kept": [
+    "kept/enyo-flash-focus-field-18-flash-rate_.jpg",
+    "kept/enyo-flash-focus-field-28-flash-rate_.jpg"
+   ],
+   "seconds": 94,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=3&movie=avm2&clip=1&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +3 s, load done at +9 s, 12 content ",
+   "restore": "enyo: (132999/432258535) jihad (start) running, process 25691; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-focus-field",
+   "kit": "cavekit-flash.md R10",
+   "item": "A movie plays on at its own rate while a text field of the same page has the focus (an element's blur tells the movie nothing, as in the stock browser), and takes a tap after it",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 17-rect sel:embed",
+    "CHECK ok 18-flash-rate: content 40,119-440,417: 3.0 s, flips 69 (23.0/s), changes 68 (22.7/s), reads 70, distinct 69, spacing median 31 p90 89 max 149 ms (wanted 12..100/s)",
+    "WAIT ok 20-text down = [down 101 100]",
+    "CHECK ok 21-flash-rate: content 40,119-440,417: 3.0 s, flips 62 (20.7/s), changes 62 (20.7/s), reads 63, distinct 63, spacing median 31 p90 111 max 203 ms (wanted 12..100/s)",
+    "CHECK ok 23-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 25-text pfv = [pf ab]",
+    "CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "CHECK FAIL 28-flash-rate: content 40,119-440,417: 5.0 s, flips 34 (6.8/s), changes 34 (6.8/s), reads 40, distinct 33, spacing median 155 p90 242 max 283 ms (wanted 12..100/s)",
+    "CHECK ok 29-audio: the movie's audio: open running audible",
+    "CHECK ok 31-number: n-down = 2 (wanted 2..2)",
+    "CHECK ok 32-flash-rate: content 40,119-440,417: 3.0 s, flips 65 (21.7/s), changes 65 (21.7/s), reads 66, distinct 65, spacing median 37 p90 108 max 159 ms (wanted 12..100/s)",
+    "CHECK ok 33-plugin: plugin-container 27070: alive (state S, cpu ticks 912 to 988)"
+   ],
+   "kept": [
+    "kept/mochi-flash-focus-field-28-flash-rate_.jpg"
+   ],
+   "seconds": 92,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?v=3&movie=avm2&clip=1&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +8 s, 5 content ",
+   "restore": "mochi: (133090/992232591) jihad-mochi (start) running, process 29617; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-focus-field",
+   "kit": "cavekit-flash.md R10",
+   "item": "A movie plays on at its own rate while a text field of the same page has the focus (an element's blur tells the movie nothing, as in the stock browser), and takes a tap after it",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 17-rect sel:embed",
+    "CHECK ok 18-flash-rate: content 40,114-440,412: 3.0 s, flips 62 (20.7/s), changes 62 (20.7/s), reads 64, distinct 61, spacing median 31 p90 84 max 387 ms (wanted 12..100/s)",
+    "WAIT ok 20-text down = [down 101 100]",
+    "CHECK ok 21-flash-rate: content 40,114-440,412: 3.0 s, flips 58 (19.3/s), changes 57 (19.0/s), reads 59, distinct 58, spacing median 41 p90 99 max 148 ms (wanted 12..100/s)",
+    "CHECK ok 23-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)",
+    "WAIT ok 25-text pfv = [pf ab]",
+    "CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)",
+    "CHECK FAIL 28-flash-rate: content 40,114-440,412: 5.0 s, flips 34 (6.8/s), changes 34 (6.8/s), reads 40, distinct 33, spacing median 171 p90 220 max 266 ms (wanted 12..100/s)",
+    "CHECK ok 29-audio: the movie's audio: open running audible",
+    "CHECK ok 31-number: n-down = 2 (wanted 2..2)",
+    "CHECK ok 32-flash-rate: content 40,114-440,412: 3.0 s, flips 59 (19.7/s), changes 58 (19.3/s), reads 60, distinct 59, spacing median 42 p90 96 max 181 ms (wanted 12..100/s)",
+    "CHECK ok 33-plugin: plugin-container 31009: alive (state S, cpu ticks 956 to 1038)"
+   ],
+   "kept": [
+    "kept/mojo-flash-focus-field-28-flash-rate_.jpg"
+   ],
+   "seconds": 94,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=3&movie=avm2&clip=1&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +1 s, load done at +7 s, 5 content f",
+   "restore": "mojo: (133184/979334202) jihad-mojo (start) running, process 1132; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (133185/79244276) jihad (start) running, process 25691\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (133189/456747980) jihad-mochi (start) running, process 29617\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (133195/206707978) jihad-mojo (start) running, process 1132\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used",
+ "seconds": 298
+}

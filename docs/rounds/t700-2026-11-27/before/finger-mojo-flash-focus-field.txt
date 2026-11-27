@@ -1,0 +1,36 @@
+CLOCK 0 s: line 17 wait
+WAIT ok 17-rect sel:embed
+CLOCK 2 s: line 18 expect
+CHECK ok 18-flash-rate: content 40,114-440,412: 3.0 s, flips 62 (20.7/s), changes 62 (20.7/s), reads 64, distinct 61, spacing median 31 p90 84 max 387 ms (wanted 12..100/s)
+CLOCK 7 s: line 19 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 213
+CLOCK 10 s: line 20 wait
+WAIT ok 20-text down = [down 101 100]
+CLOCK 11 s: line 21 expect
+CHECK ok 21-flash-rate: content 40,114-440,412: 3.0 s, flips 58 (19.3/s), changes 57 (19.0/s), reads 59, distinct 58, spacing median 41 p90 99 max 148 ms (wanted 12..100/s)
+CLOCK 16 s: line 22 tap
+  tap at 223,458 -> clickAt 224 385
+CLOCK 20 s: line 23 expect
+CHECK ok 23-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 20 s: line 24 type
+CLOCK 21 s: line 25 wait
+WAIT ok 25-text pfv = [pf ab]
+CLOCK 22 s: line 26 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 23 s: line 27 expect
+CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 23 s: line 28 expect
+CHECK FAIL 28-flash-rate: content 40,114-440,412: 5.0 s, flips 34 (6.8/s), changes 34 (6.8/s), reads 40, distinct 33, spacing median 171 p90 220 max 266 ms (wanted 12..100/s)
+  frame kept: /media/internal/jihad-finger/28-flash-rate_.last.raw
+CLOCK 30 s: line 29 expect
+CHECK ok 29-audio: the movie's audio: open running audible
+CLOCK 30 s: line 30 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 263
+CLOCK 34 s: line 31 expect
+CHECK ok 31-number: n-down = 2 (wanted 2..2)
+CLOCK 35 s: line 32 expect
+CHECK ok 32-flash-rate: content 40,114-440,412: 3.0 s, flips 59 (19.7/s), changes 58 (19.3/s), reads 60, distinct 59, spacing median 42 p90 96 max 181 ms (wanted 12..100/s)
+CLOCK 39 s: line 33 expect
+CHECK ok 33-plugin: plugin-container 31009: alive (state S, cpu ticks 956 to 1038)
+CHECKS 9 FAILS 1
+novacom: unexpected EOF from server

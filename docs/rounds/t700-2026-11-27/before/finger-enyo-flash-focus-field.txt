@@ -1,0 +1,37 @@
+CLOCK 0 s: line 17 wait
+WAIT ok 17-rect sel:embed
+CLOCK 1 s: line 18 expect
+CHECK FAIL 18-flash-rate: content 40,123-440,421: 3.0 s, flips 29 (9.7/s), changes 26 (8.7/s), reads 36, distinct 27, spacing median 43 p90 153 max 1374 ms (wanted 12..100/s)
+  frame kept: /media/internal/jihad-finger/18-flash-rate_.last.raw
+CLOCK 5 s: line 19 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 222
+CLOCK 9 s: line 20 wait
+WAIT ok 20-text down = [down 101 100]
+CLOCK 9 s: line 21 expect
+CHECK ok 21-flash-rate: content 40,123-440,421: 3.0 s, flips 78 (26.0/s), changes 66 (22.0/s), reads 79, distinct 67, spacing median 29 p90 76 max 139 ms (wanted 12..100/s)
+CLOCK 13 s: line 22 tap
+  tap at 223,467 -> clickAt 224 385
+CLOCK 17 s: line 23 expect
+CHECK ok 23-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 18 s: line 24 type
+CLOCK 18 s: line 25 wait
+WAIT ok 25-text pfv = [pf ab]
+CLOCK 19 s: line 26 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 20 s: line 27 expect
+CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 20 s: line 28 expect
+CHECK FAIL 28-flash-rate: content 40,123-440,421: 5.0 s, flips 33 (6.6/s), changes 33 (6.6/s), reads 37, distinct 33, spacing median 161 p90 200 max 285 ms (wanted 12..100/s)
+  frame kept: /media/internal/jihad-finger/28-flash-rate_.last.raw
+CLOCK 27 s: line 29 expect
+CHECK ok 29-audio: the movie's audio: open running audible
+CLOCK 27 s: line 30 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 30 s: line 31 expect
+CHECK ok 31-number: n-down = 2 (wanted 2..2)
+CLOCK 31 s: line 32 expect
+CHECK ok 32-flash-rate: content 40,123-440,421: 3.0 s, flips 69 (23.0/s), changes 56 (18.7/s), reads 70, distinct 56, spacing median 37 p90 95 max 167 ms (wanted 12..100/s)
+CLOCK 35 s: line 33 expect
+CHECK ok 33-plugin: plugin-container 23144: alive (state S, cpu ticks 843 to 929)
+CHECKS 9 FAILS 2
+novacom: unexpected EOF from server

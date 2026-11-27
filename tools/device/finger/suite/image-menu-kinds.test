@@ -1,0 +1,53 @@
+# The image's menu over the kinds a static page cannot give (cavekit-image-menu.md R1, R4; T-693), the daemon's half
+# as image-menu-daemon has it: on jihad-image-server.py's kinds page (port 8079, the host's; the round starts it) each
+# kind at a fixed place, asked through the daemon's inject channel what a card's entry asks.
+#   #linked an <img> in a link (the image, not the link); #blob a blob: PNG the page drew; #gated a PNG the server gives
+#   only with the page's cookie; #anim a GIF of three frames (saved as the 561 bytes sent, not a frame drawn again);
+#   #large 6000x4000 (79895 bytes); #xframe an <img> in a frame of another origin (port 8077); #hostile a PNG whose
+#   server names ../../.jihad-evil.png; #hidden a PNG whose address's name is ../../.hidden.png.
+# Each saved into the suite's folder: in the folder asked, not hidden, in the bytes sent; the gated one from what the
+# engine loaded (the round reads the server's log: one request of it per shell, none refused); the same image twice is
+# a second file (its name two characters longer: plain-2.png and on).
+id: image-menu-kinds
+section: Images
+item: The image under a point is found and saved for a linked image, a blob: image, a cookie-gated image (from what the engine loaded), an animated GIF (its bytes, not a frame), a very large image, an image in a frame of another origin, and images whose server or address names a file outside the folder or hidden (made safe); a second copy is a second file
+shells: enyo mochi mojo
+page: http://192.168.1.245:8079/?v=1
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R4
+wait text state "loaded" 30
+shoot page
+inject imageinfo 120 175
+wait line 'inject imageinfo 120 175 -> image 64x48 image/png data=0 srclen=39' 5
+inject imageinfo 340 175
+wait line 'inject imageinfo 340 175 -> image 32x24 image/png data=0' 5
+inject imageinfo 120 375
+wait line 'inject imageinfo 120 375 -> image 64x48 image/png data=0 srclen=39' 5
+inject imageinfo 340 375
+wait line 'inject imageinfo 340 375 -> image 64x48 image/gif data=0 srclen=38' 5
+inject imageinfo 120 575
+wait line 'inject imageinfo 120 575 -> image 6000x4000 image/png data=0 srclen=39' 5
+inject imageinfo 340 575
+wait line 'inject imageinfo 340 575 -> image 200x150 image/svg.xml data=0 srclen=40' 5
+inject imageinfo 120 775
+wait line 'inject imageinfo 120 775 -> image 64x48 image/png data=0 srclen=41' 5
+inject imageinfo 340 775
+wait line 'inject imageinfo 340 775 -> image 64x48 image/png data=0 srclen=51' 5
+inject saveimage 120 175 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (174 bytes) in the folder asked, shown' 10
+inject saveimage 120 175 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (174 bytes) in the folder asked, shown, a name of 11 characters' 10
+inject saveimage 340 175 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved ([0-9]* bytes) in the folder asked, shown' 10
+inject saveimage 120 375 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (313 bytes) in the folder asked, shown' 10
+inject saveimage 340 375 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (561 bytes) in the folder asked, shown' 10
+inject saveimage 120 575 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (79895 bytes) in the folder asked, shown' 15
+inject saveimage 340 575 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved ([0-9]* bytes) in the folder asked, shown' 10
+inject saveimage 120 775 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (364 bytes) in the folder asked, shown' 10
+inject saveimage 340 775 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (364 bytes) in the folder asked, shown' 10

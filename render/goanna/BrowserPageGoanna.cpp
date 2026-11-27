@@ -3731,11 +3731,18 @@ void BrowserPageGoanna::saveImage(int x, int y, const char* dir, int32_t queryNu
     docToViewport(&x, &y);
     // the answer goes through this page's sink, if the page is still alive when the file is done
     BrowserPageGoanna* self = this;
-    begun = mPage->SaveImageAt(x, y, d, [self, queryNum](bool ok, const std::string& path) {
+    begun = mPage->SaveImageAt(x, y, d, [self, queryNum, d](bool ok, const std::string& path) {
       bool alive = false;
       for (BrowserPageGoanna* p : jihadLivePages()) if (p == self) alive = true;
       struct stat st; long long bytes = (ok && stat(path.c_str(), &st) == 0) ? (long long)st.st_size : -1;
-      fprintf(stderr, "[jihad-bs] saveImage q=%d: %s (%lld bytes)\n", queryNum, ok ? "saved" : "failed, nothing left", bytes);
+      // where it went, without its name (the name comes from the image's address): in the folder asked or not, shown
+      // or hidden, and the name's length (T-693's hostile names)
+      const size_t slash = path.rfind('/');
+      const std::string base = slash == std::string::npos ? path : path.substr(slash + 1);
+      const bool inFolder = ok && slash != std::string::npos && path.compare(0, slash, d) == 0;
+      if (ok) fprintf(stderr, "[jihad-bs] saveImage q=%d: saved (%lld bytes) %s, %s, a name of %zu characters\n", queryNum, bytes,
+                      inFolder ? "in the folder asked" : "OUTSIDE the folder asked", !base.empty() && base[0] == '.' ? "HIDDEN" : "shown", base.size());
+      else fprintf(stderr, "[jihad-bs] saveImage q=%d: failed, nothing left (%lld bytes)\n", queryNum, bytes);
       if (alive) self->mSink.msgSaveImageAtPointResponse(queryNum, ok, ok ? path.c_str() : "");
     });
   }

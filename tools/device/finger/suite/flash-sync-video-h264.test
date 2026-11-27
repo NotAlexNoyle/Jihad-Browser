@@ -1,6 +1,7 @@
 # A sound against the picture of its event in a Flash video (cavekit-flash.md R14, T-584), H.264: gen-sync-h264.flv
-# (tools/host/flash-video-clips.sh) is black with a white frame pair every 2 s and a 1 kHz beep of 80 ms beginning at
-# the same instant; the file's own offset is under 0.1 ms as ffmpeg decodes it. The sink's samples and the movie's
+# (tools/host/flash-video-clips.sh) is black with a white frame pair and a 1 kHz beep of 80 ms beginning at the same
+# instant, 14 times at irregular moments on its frames; its own offset is within 5 ms as ffmpeg decodes it, read by
+# av-sync's own onset reader. The early bar is judged without the sink's latency, the late one with it. The sink's samples and the movie's
 # pictures are recorded over the same 20 s (sound-record with a region), and tools/host/av-sync.py pairs each white
 # frame shown with its beep heard (the sink's latency added: the monitor records what the sink mixed). The bar is the
 # owner's of 2026-11-27, "not noticable at all": no sound more than 45 ms before its picture or 125 ms after it. The

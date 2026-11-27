@@ -189,6 +189,8 @@ def lint(tests):
             elif verb == "expect":
                 if a and a[0] == "av-sync" and not any(v == "sound-record" and len(split_args(r)) == 2 for _, v, r, _ in t["steps"]):
                     errs.append(f"{t['id']}:{n}: `expect av-sync` reads the pictures of a `sound-record MS REGION`: give the recording a region")
+                if a and a[0] == "av-sync" and ([v for _, v, _, _ in t["steps"]].count("sound-record-end") != 1 or [v for _, v, _, _ in t["steps"]].count("sound-record") != 1):
+                    errs.append(f"{t['id']}:{n}: `expect av-sync` reads the one recording of the script: one `sound-record MS REGION` … `sound-record-end` before it")
                 if a and a[0] == "sound-read" and [v for _, v, _, _ in t["steps"]].count("sound-record-end") != 1:
                     errs.append(f"{t['id']}:{n}: `expect sound-read` reads the one recording of the script: one `sound-record` … `sound-record-end` before it")
                 if not a or a[0] not in CHECKS:
@@ -617,6 +619,7 @@ def main():
                         if want_sync:   # a sound against the picture of its event (cavekit-flash.md R14, T-584)
                             ok_files = all(os.path.exists(os.path.join(tmp, f)) and os.path.getsize(os.path.join(tmp, f)) > 0 for f in ("sound.raw.t", "pic.tl"))
                             aj = os.path.join(round_dir, f"avsync-{shell}-{t['id']}.json"); aj_res = None
+                            if os.path.exists(aj): os.remove(aj)   # a merged round's earlier answer is never read as this one's (J-007)
                             if ok_files:
                                 r3 = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", "host", "av-sync.py"), "--sound", os.path.join(tmp, "sound.raw"), "--pic", os.path.join(tmp, "pic.tl"),
                                                      "--sink-lat", os.path.join(tmp, "sink.lat"), "--json", aj] + (["--taps", ",".join(taps[:200])] if taps else []), capture_output=True, text=True)
@@ -632,8 +635,9 @@ def main():
                                 if key == "events-min":
                                     rec["checks"].append(f"CHECK {'ok' if len(offs) >= want else 'FAIL'} {n2}-av-sync-{key}: {len(offs)} of {len(aj_res['events'])} events with a sound and a picture (at least {int(want)})")
                                 elif key == "early-max":   # the sound no more than WANT ms before its picture
-                                    worst = min(offs) if offs else None
-                                    rec["checks"].append(f"CHECK {'ok' if offs and -worst <= want else 'FAIL'} {n2}-av-sync-{key}: the earliest sound {worst} ms against its picture, the median {aj_res.get('offset_median')} (at most {int(want)} early)")
+                                    # judged without the sink's latency (the sound at its earliest: the review 2026-11-27, J-002)
+                                    worst = aj_res.get("offset_min_mixed") if offs else None
+                                    rec["checks"].append(f"CHECK {'ok' if offs and worst is not None and -worst <= want else 'FAIL'} {n2}-av-sync-{key}: the earliest sound {worst} ms against its picture without the sink's latency ({min(offs) if offs else None} with it), the median {aj_res.get('offset_median')} (at most {int(want)} early)")
                                 elif key == "late-max":
                                     worst = max(offs) if offs else None
                                     rec["checks"].append(f"CHECK {'ok' if offs and worst <= want else 'FAIL'} {n2}-av-sync-{key}: the latest sound {worst} ms after its picture, the median {aj_res.get('offset_median')} (at most {int(want)} late)")
@@ -641,7 +645,12 @@ def main():
                                     w = aj_res.get("picture_wait_max")
                                     rec["checks"].append(f"CHECK {'ok' if w is not None and w <= want else 'FAIL'} {n2}-av-sync-{key}: a tap's first changed picture {aj_res.get('picture_wait_median')} ms after it at the median, {w} at most (at most {int(want)})")
                                 else: rec["checks"].append(f"CHECK FAIL {n2}-av-sync-{key}: av-sync takes events-min, early-max, late-max or picture-wait-max")
-                    else: rec["checks"].append("CHECK FAIL sound-record: no recording pulled (the recorder's line: %s)" % (m0.group(0) if m0 else "none"))
+                    else:
+                        rec["checks"].append("CHECK FAIL sound-record: no recording pulled (the recorder's line: %s)" % (m0.group(0) if m0 else "none"))
+                        # every check that reads the recording says so too, not silence (J-007)
+                        for n2, v2, rest2, _sh in t["steps"]:
+                            a2 = split_args(rest2)
+                            if v2 == "expect" and a2 and a2[0] in ("sound-read", "av-sync"): rec["checks"].append(f"CHECK FAIL {n2}-{a2[0]}-{a2[1] if len(a2) > 1 else ''}: no recording pulled")
                 fails = [l for l in rec["checks"] if l.startswith("CHECK FAIL") or l.startswith("CALIBRATION FAIL")]
                 ended = any(l.startswith("CHECKS ") for l in out.splitlines())
                 if not ended and not any("CALIBRATION FAIL" in l for l in rec["checks"]):

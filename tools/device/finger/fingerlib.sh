@@ -1315,7 +1315,7 @@ fl_check_audio_watched() { # NAME running: every reading since fl_audio_watch ru
 # the monitor records is what the sink mixed, which the speaker plays that much later.
 fl_sound_record() { # MS [REGION]
   mkdir -p $FL_KEEP; rm -f $FL_KEEP/sound.raw $FL_KEEP/sound.raw.t $FL_KEEP/sound.fin $FL_KEEP/pic.tl $FL_KEEP/sink.lat /tmp/fl-sndrec.out /tmp/fl-pic.out; : > $FL_KEEP/sound.fin
-  pactl list sinks 2>/dev/null | grep -i 'state:\|latency' | sed 's/^/before /' > $FL_KEEP/sink.lat
+  pactl list sinks 2>/dev/null | grep -i 'name:\|state:\|latency' | sed 's/^/before /' > $FL_KEEP/sink.lat
   /tmp/hwinput record pcm_output.monitor $1 hwinput $FL_KEEP/sound.raw > /tmp/fl-sndrec.out 2>&1 & FL_RP=$!
   if [ -n "${2:-}" ]; then
     /tmp/fbstream /tmp/fl-pic.grids -C "$(fl_flash_region "$2")" -s $(( $1 / 1000 + 1 )) -P 1000 -T $FL_KEEP/pic.tl > /tmp/fl-pic.out 2>&1 & FL_PP=$!
@@ -1326,7 +1326,7 @@ fl_sound_record() { # MS [REGION]
 fl_sound_record_end() {
   [ -n "${FL_RP:-}" ] && wait $FL_RP 2>/dev/null
   [ -n "${FL_PP:-}" ] && { wait $FL_PP 2>/dev/null; sed 's/^/  pictures: /' /tmp/fl-pic.out | cut -c1-200; rm -f /tmp/fl-pic.grids /tmp/fl-pic.out; }
-  [ -f $FL_KEEP/sink.lat ] && pactl list sinks 2>/dev/null | grep -i 'state:\|latency' | sed 's/^/after /' >> $FL_KEEP/sink.lat
+  [ -f $FL_KEEP/sink.lat ] && pactl list sinks 2>/dev/null | grep -i 'name:\|state:\|latency' | sed 's/^/after /' >> $FL_KEEP/sink.lat
   [ "${FL_RT:-}" = 1 ] && unset FINGER_TRACE
   unset FL_RP FL_RT FL_PP
   sed 's/^/  recorded: /' /tmp/fl-sndrec.out 2>/dev/null | cut -c1-200

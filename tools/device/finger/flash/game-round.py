@@ -56,6 +56,7 @@ def device_ready(note=""):
         open(q, "w").write("echo " + ver + " > /tmp/fl-tools.ver\n"); subprocess.run([DEVSH, "-t", "30", q], capture_output=True)
         if "OLD_FB" in out: print(f"{note}the device's frame reader was another build: this source's pushed", flush=True); return True
         print(f"{note}the device had no frame reader (it restarted?): pushed again" + (", jobs started: " + " ".join(started) if started else ""), flush=True)
+        if SOUND: push_hwinput()
         subprocess.run([CLOSE_ALERT, "300"], stdin=subprocess.DEVNULL, capture_output=True)
     if started: time.sleep(25)
     return "HAVE_FB" in out and not started
@@ -224,8 +225,8 @@ spanlog() { since $D/daemon.log "${SB:-0}" $D/daemon.log.old; since $D/daemon-gp
         # picture and first sound timed (tools/host/sound-read.py, tools/host/av-sync.py). On /media/internal: a minute
         # with its controls is some 20 MB. The recording is stopped by a file when the minute is over.
         s.append(f"""SD=/media/internal/jihad-finger; mkdir -p $SD; rm -f $SD/game-sound.raw $SD/game-sound.raw.t $SD/game.fin $SD/game-pic.tl $SD/pic-w*.tl $SD/sink.lat $SD/game-sound.stop
-pactl list sinks 2>/dev/null | grep -i 'state:\\|latency' | sed 's/^/before /' > $SD/sink.lat
-HWINPUT_STOP=$SD/game-sound.stop /tmp/hwinput record pcm_output.monitor {n * 15000 + 30000} hwinput $SD/game-sound.raw > /tmp/fl-gsnd.out 2>&1 & SRP=$!
+pactl list sinks 2>/dev/null | grep -i 'name:\\|state:\\|latency' | sed 's/^/before /' > $SD/sink.lat
+HWINPUT_STOP=$SD/game-sound.stop /tmp/hwinput record pcm_output.monitor {n * 30000 + 60000} hwinput $SD/game-sound.raw > /tmp/fl-gsnd.out 2>&1 & SRP=$!
 export FINGER_TRACE=$SD/game.fin; : > $SD/game.fin; usleep 500000
 """)
     TLW = (lambda w_i: f" -T /media/internal/jihad-finger/pic-w{w_i}.tl") if SOUND else (lambda w_i: "")
@@ -252,7 +253,7 @@ wait $FB; echo "EDGE {w_i} $EC $EW $(cut -d' ' -f1 /proc/uptime)"; {"echo PCPU%d
             if w_i == n - 1: s.append("""awk '$6=="" || $6 ~ /^\\[/ {print "SMAPM", $1, $2, $6}' /proc/$PID/maps 2>/dev/null\n""")
     if SOUND:
         s.append(""": > $SD/game-sound.stop; wait $SRP; unset FINGER_TRACE; cat $SD/pic-w*.tl > $SD/game-pic.tl 2>/dev/null; rm -f $SD/pic-w*.tl $SD/game-sound.stop
-pactl list sinks 2>/dev/null | grep -i 'state:\\|latency' | sed 's/^/after /' >> $SD/sink.lat
+pactl list sinks 2>/dev/null | grep -i 'name:\\|state:\\|latency' | sed 's/^/after /' >> $SD/sink.lat
 echo "GSOUND $(tr '\\n' ' ' < /tmp/fl-gsnd.out)"
 """)
     s.append("""echo "SPAN $ST $(cut -d' ' -f1 /proc/uptime) draws $(spanlog | grep -a 'palm draw:' | sed 's/.*palm draw: \\([0-9]*\\) in \\([0-9]*\\)ms.*/\\1 \\2/' | awk '{d += $1; t += $2} END {print d + 0, t + 0}') taken $(spanlog | grep -a 'RecvShow:' | sed 's/.*RecvShow: \\([0-9]*\\) in.*/\\1/' | awk '{f += $1} END {print f + 0}') lane $(spanlog | grep -a 'plugin lane closed after' | sed 's/.*closed after \\([0-9]*\\) frames.*/\\1/' | awk '{f += $1} END {print f + 0}') shuts $(spanlog | grep -a -c 'plugin lane closed after')"
@@ -296,6 +297,14 @@ NOFB = bool(os.environ.get("JIHAD_FB_OFF"))    # an experiment: the minute playe
 QUERY = os.environ.get("JIHAD_GAME_QUERY", "")     # "?quality=low": the title page's own switches, for an experiment
 THREADS = False
 
+def push_hwinput():
+    """--sound: the recorder, built from its source as the suite's runner builds it, put on the device (again after a
+    device restart: device_ready calls this when /tmp was emptied; the review 2026-11-27, J-008)."""
+    tc = os.path.join(ROOT, "build", "webos-oe", "toolchain", "out-toolchain", "x-tools", "arm-webos-linux-gnueabi", "bin", "arm-webos-linux-gnueabi-gcc"); hw = os.path.join(tempfile.mkdtemp(), "hwinput")
+    if subprocess.run([tc, "-O2", "-march=armv7-a", "-mfloat-abi=softfp", "-std=gnu99", "-o", hw, os.path.join(F, "hwinput.c"), "-ldl"]).returncode != 0: sys.exit("hwinput did not build")
+    subprocess.run(["novacom", "put", "file:///tmp/hwinput"], stdin=open(hw, "rb")); subprocess.run(["novacom", "run", "file://bin/chmod", "--", "+x", "/tmp/hwinput"], stdin=subprocess.DEVNULL)
+
+
 def read_sound(d, name, id_, tmp, out):
     """--sound: the minute's recording pulled and read (dropouts, clicks, onsets), and each tap's first changed picture and
     first sound (av-sync's tap pairs). The files leave the device."""
@@ -318,7 +327,8 @@ def read_sound(d, name, id_, tmp, out):
                         "--sink-lat", os.path.join(tmp, "sink.lat"), "--taps", ",".join(taps[:400]), "--json", ap_], capture_output=True)
         try: aj = json.load(open(ap_))
         except Exception: pass
-    if aj: res["sync"] = {k: aj.get(k) for k in ("paired", "offset_median", "offset_min", "offset_max", "picture_wait_median", "picture_wait_max", "sink_latency")} | {"taps": len(aj["events"])}
+    if aj: res["sync"] = {k: aj.get(k) for k in ("paired", "offset_median", "offset_min", "offset_max", "offset_min_mixed", "offset_max_mixed", "picture_wait_median",
+                                                 "picture_wait_max", "sink_latency", "recorder_latency", "gaps")} | {"taps": len(aj["events"])}
     for f in ("game-sound.raw",): os.remove(os.path.join(tmp, f))
     s_ = res["sound"]; y = res.get("sync") or {}
     print("%-24s sound %s s, dropouts %s, clicks %s, onsets %s; taps %s, a picture after %s ms (median), sound paired %s, offset %s ms" % (id_, s_.get("seconds"), s_.get("dropouts"), s_.get("clicks"), s_.get("onsets"), y.get("taps"), y.get("picture_wait_median"), y.get("paired"), y.get("offset_median")), flush=True)
@@ -382,10 +392,7 @@ def main():
     global FBNICE; FBNICE = "nice -n %s " % os.environ["JIHAD_FB_NICE"] if os.environ.get("JIHAD_FB_NICE") else ""
     global THREADS; THREADS = o.threads
     global SOUND; SOUND = o.sound
-    if SOUND:   # the recorder, built from its source as the suite's runner builds it
-        tc = os.path.join(ROOT, "build", "webos-oe", "toolchain", "out-toolchain", "x-tools", "arm-webos-linux-gnueabi", "bin", "arm-webos-linux-gnueabi-gcc"); hw = os.path.join(tempfile.mkdtemp(), "hwinput")
-        if subprocess.run([tc, "-O2", "-march=armv7-a", "-mfloat-abi=softfp", "-std=gnu99", "-o", hw, os.path.join(F, "hwinput.c"), "-ldl"]).returncode != 0: sys.exit("hwinput did not build")
-        subprocess.run(["novacom", "put", "file:///tmp/hwinput"], stdin=open(hw, "rb")); subprocess.run(["novacom", "run", "file://bin/chmod", "--", "+x", "/tmp/hwinput"], stdin=subprocess.DEVNULL)
+    if SOUND: push_hwinput()
     if THREADS:      # cputop.c and pcsample.c, built here: every thread's CPU over the window, and where the player's main thread is
         tc = os.path.join(ROOT, "build", "webos-oe", "toolchain", "out-toolchain", "x-tools", "arm-webos-linux-gnueabi", "bin", "arm-webos-linux-gnueabi-gcc"); td = tempfile.mkdtemp()
         for tool in ("cputop", "pcsample", "stacksample", "pin"):

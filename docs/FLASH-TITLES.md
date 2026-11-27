@@ -12,7 +12,7 @@ the emulated hardware keyboard (`hw`: its rate is the one judged). The rules are
 
 | shell | pass | limit | known | fail |
 |---|---|---|---|---|
-| enyo | 71 | 9 | 5 | 2 |
+| enyo | 73 | 9 | 5 | 0 |
 | mochi | 72 | 9 | 6 | 0 |
 | mojo | 74 | 9 | 4 | 0 |
 
@@ -25,7 +25,7 @@ The window rates are the lowest and the highest five-second window of the title'
 
 | title | kind | authored /s | Enyo | Mochi | Mojo | window rates /s | evidence |
 |---|---|---|---|---|---|---|---|
-| achievement-unlocked | arrows | 30 | **fail** 13.4 kbd, 14.8 (p90 101) hw | **pass** 12.0 kbd, 17.2 (p90 85) hw | **pass** 12.4 kbd, 19.8 (p90 73) hw | 11.8 to 20.4 | enyo hw: baseline (content 14.8/s against the stored middle of 3 minutes, 17.4 (a fall of) |
+| achievement-unlocked | arrows | 30 | **pass** 13.4 kbd, 17.4 (p90 85) hw | **pass** 12.0 kbd, 17.2 (p90 85) hw | **pass** 12.4 kbd, 19.8 (p90 73) hw | 12.2 to 20.4 |  |
 | age-of-war | heavy | 40 | **pass** 17.0 (p90 83) | **known** 16.8 (p90 87) | **pass** 17.0 (p90 84) | 12.8 to 29.4 | mochi: known T-576: spacing (shown frames' p90 87 ms (at most 50, twice the authored period, or wit) |
 | alien-hominid | keys | 24 | **pass** 19.6 kbd, 20.6 (p90 64) hw | **pass** 20.2 kbd, 19.6 (p90 83) hw | **pass** 20.2 kbd, 21.0 (p90 63) hw | 3.2 to 22.2 |  |
 | bejeweled-2 | click | 32 | **limit** 0.0 (p90 190) | **limit** 0.0 (p90 188) | **limit** 0.0 (p90 188) | 0.0 to 0.4 | limit: its menu buttons take no tap on webOS Flash: CLASSIC tapped once and twice, the menu stays, the same in the stock browser (2026-11-13, docs/rounds/t576-games-2026-11-13) |
@@ -45,7 +45,7 @@ The window rates are the lowest and the highest five-second window of the title'
 | helicopter | hold | 30 | **pass** 25.4 (p90 47) | **pass** 25.0 (p90 49) | **pass** 24.8 (p90 50) | 23.0 to 25.8 |  |
 | hobo-2 | heavy | 25 | **pass** 8.8 kbd, 10.2 (p90 128) hw | **pass** 8.4 kbd, 10.4 (p90 129) hw | **pass** 8.4 kbd, 10.0 (p90 136) hw | 2.4 to 22.4 |  |
 | impossible-quiz | click | 24 | **pass** 3.6 (p90 185) | **pass** 3.4 (p90 185) | **pass** 3.2 (p90 185) | 2.8 to 6.8 |  |
-| indestructo-copter | hold | 25 | **fail** 13.4 (p90 108) | **pass** 14.4 (p90 102) | **pass** 13.2 (p90 99) | 9.8 to 19.8 | enyo: spacing (shown frames' p90 108 ms (at most 80, twice the authored period, or wi) |
+| indestructo-copter | hold | 25 | **pass** 13.2 (p90 96) | **pass** 14.4 (p90 102) | **pass** 13.2 (p90 99) | 9.8 to 19.8 |  |
 | learn-to-fly-3 | arrows | 60 | **limit** 3.0 (p90 581) | **limit** 3.2 (p90 499) | **limit** 3.0 (p90 478) | 0.6 to 7.8 | limit: played, at 3 to 4 pictures a second where it is authored at 60 (SWF 28, written for Flash 21): the device's Flash 10.3 computes it no faster. In its minute on Enyo the player's main thread held 80 % o |
 | motherload | arrows | 42 | **pass** 16.6 kbd, 25.6 (p90 56) hw | **pass** 15.6 kbd, 26.4 (p90 57) hw | **pass** 16.6 kbd, 24.6 (p90 62) hw | 10.2 to 28.6 |  |
 | papas-burgeria | click | 30 | **pass** 21.0 (p90 77) | **pass** 24.0 (p90 61) | **pass** 23.0 (p90 67) | 7.6 to 26.4 |  |

@@ -1,8 +1,8 @@
-# Finger suite report — 2026-11-27T15:26:15
+# Finger suite report — 2026-11-27T18:34:27
 
 First run 2026-11-25T23:41:40; runs marked (rerun) were run again by `--merge`, and the device-check below is the last run's.
 
-Shells: enyo, mochi, mojo. Scripts: 12. 63724 s.
+Shells: enyo, mochi, mojo. Scripts: 2. 65073 s.
 
 | shell | test | verdict | checks | evidence | kit |
 |---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Shells: enyo, mochi, mojo. Scripts: 12. 63724 s.
 | enyo | flash-title-helicopter (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | enyo | flash-title-hobo-2 (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | enyo | flash-title-impossible-quiz (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
-| enyo | flash-title-indestructo-copter (rerun) | **fail** | 10 ok, 1 failed | CHECK FAIL spacing: shown frames' p90 108 ms (at most 80, twice the authored period, or within a tenth of the stock's 94); frames: kept/enyo-flash-title-indestructo-copter-first.jpg, kept/enyo-flash-title-indestructo-copter-play.jpg | cavekit-flash.md R6 |
+| enyo | flash-title-indestructo-copter (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | enyo | flash-title-learn-to-fly-3 (rerun) | **limit** | 8 ok, 3 failed | limit: played, at 3 to 4 pictures a second where it is authored at 60 (SWF 28, written for Flash 21): the device's Flash 10.3 computes it no faster. In its minute on Enyo the player's main thread held 80 % o; frames: kept/enyo-flash-title-learn-to-fly-3-first.jpg, kept/enyo-flash-title-learn-to-fly-3-play.jpg | cavekit-flash.md R6 |
 | enyo | flash-title-motherload (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | enyo | flash-title-papas-burgeria (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card; frames: kept/enyo-flash-title-papas-burgeria-first.jpg, kept/enyo-flash-title-papas-burgeria-play.jpg | cavekit-flash.md R6 |
@@ -43,7 +43,7 @@ Shells: enyo, mochi, mojo. Scripts: 12. 63724 s.
 | enyo | flash-title-sas-zombie-assault (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | enyo | flash-title-super-mario-flash (rerun) | **pass** | 7 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | enyo | flash-title-wonderputt (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
-| enyo | flash-title-achievement-unlocked-hw (rerun) | **fail** | 10 ok, 1 failed | kernel keyboard: up; frames: kept/enyo-flash-title-achievement-unlocked-hw-first.jpg, kept/enyo-flash-title-achievement-unlocked-hw-play.jpg | cavekit-flash.md R6 |
+| enyo | flash-title-achievement-unlocked-hw (rerun) | **pass** | 11 ok, 0 failed | kernel keyboard: up | cavekit-flash.md R6 |
 | enyo | flash-title-alien-hominid-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | enyo | flash-title-bloxorz-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
 | enyo | flash-title-bubble-tanks-2-hw (rerun) | **pass** | 11 ok, 0 failed | CHECK ok orphan: no player outlived its card | cavekit-flash.md R6 |
@@ -271,7 +271,7 @@ Shells: enyo, mochi, mojo. Scripts: 12. 63724 s.
 ## The device at the end
 
 ```
-DEVICE ok job-enyo: (158775/307009244) jihad (start) running, process 18620
+DEVICE ok job-enyo: (160942/426987788) jihad (start) running, process 18620
 DEVICE ok daemons-enyo: one daemon
 DEVICE ok hand-daemon-enyo: none
 DEVICE ok hooks-enyo: none
@@ -281,7 +281,7 @@ DEVICE ok history-enyo: browser.sessionhistory.max_entries the default
 DEVICE ok cards-enyo: none
 DEVICE ok audio-lib-enyo: the device's own
 DEVICE ok look-enyo: {"returnValue":true,"theme":null}
-DEVICE ok job-mochi: (158782/237329243) jihad-mochi (start) running, process 10894
+DEVICE ok job-mochi: (160947/220949565) jihad-mochi (start) running, process 10894
 DEVICE ok daemons-mochi: one daemon
 DEVICE ok hand-daemon-mochi: none
 DEVICE ok hooks-mochi: none
@@ -291,7 +291,7 @@ DEVICE ok history-mochi: browser.sessionhistory.max_entries the default
 DEVICE ok cards-mochi: none
 DEVICE ok audio-lib-mochi: the device's own
 DEVICE ok look-mochi: {"returnValue":true,"theme":null}
-DEVICE ok job-mojo: (158788/762351020) jihad-mojo (start) running, process 844
+DEVICE ok job-mojo: (160952/167839934) jihad-mojo (start) running, process 844
 DEVICE ok daemons-mojo: one daemon
 DEVICE ok hand-daemon-mojo: none
 DEVICE ok hooks-mojo: none
@@ -571,15 +571,15 @@ DEVICE ok overall: 1% of /tmp used
     CHECK ok faults: 0 faults in the daemon's log
     CHECK ok orphan: no player outlived its card
 
-### enyo / flash-title-indestructo-copter — fail
+### enyo / flash-title-indestructo-copter — pass
 
-    CHECK ok first-screen: the first screen 1.4 off its reference (under 8)
+    CHECK ok first-screen: the first screen 3.9 off its reference (under 8)
     CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
-    CHECK ok rate: content 13.4/s; the bar 12.2 (nine tenths of the lower of 25 authored and the stock's 13.6)
-    CHECK FAIL spacing: shown frames' p90 108 ms (at most 80, twice the authored period, or within a tenth of the stock's 94)
-    CHECK ok baseline: content 13.4/s against the stored lowest of 3 minutes, 12.0, their middle 14.0 (a fall of more than a tenth fails)
-    CHECK ok baseline-p90: shown frames' p90 108 ms against the stored middle 100 (over twice it and 20 ms, 220, fails)
-    CHECK ok drawn: 3357 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok rate: content 13.2/s; the bar 12.2 (nine tenths of the lower of 25 authored and the stock's 13.6)
+    CHECK ok spacing: shown frames' p90 96 ms (at most 80, twice the authored period, or within a tenth of the stock's 94)
+    CHECK ok baseline: content 13.2/s against the stored lowest of 3 minutes, 12.0, their middle 14.0 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 96 ms against the stored middle 100 (over twice it and 20 ms, 220, fails)
+    CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)
     CHECK ok player: plugin-container the same process throughout
     CHECK ok card: the card open at the end
     CHECK ok faults: 0 faults in the daemon's log
@@ -785,15 +785,15 @@ DEVICE ok overall: 1% of /tmp used
     CHECK ok faults: 0 faults in the daemon's log
     CHECK ok orphan: no player outlived its card
 
-### enyo / flash-title-achievement-unlocked-hw — fail
+### enyo / flash-title-achievement-unlocked-hw — pass
 
     CHECK ok first-screen: the first screen 0.0 off its reference (under 8)
     CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input
-    CHECK ok rate: content 14.8/s; the bar 12.6 (nine tenths of the lower of 30 authored and the software path's 14.0)
-    CHECK ok spacing: shown frames' p90 101 ms (at most 67, twice the authored period, or within a tenth of the software path's 104)
-    CHECK FAIL baseline: content 14.8/s against the stored middle of 3 minutes, 17.4 (a fall of more than a tenth fails)
-    CHECK ok baseline-p90: shown frames' p90 101 ms against the stored middle 83 (over twice it and 20 ms, 186, fails)
-    CHECK ok drawn: 759 colours in the movie's rectangle at the end (8 or more)
+    CHECK ok rate: content 17.4/s; the bar 12.6 (nine tenths of the lower of 30 authored and the software path's 14.0)
+    CHECK ok spacing: shown frames' p90 85 ms (at most 67, twice the authored period, or within a tenth of the software path's 104)
+    CHECK ok baseline: content 17.4/s against the stored middle of 3 minutes, 17.4 (a fall of more than a tenth fails)
+    CHECK ok baseline-p90: shown frames' p90 85 ms against the stored middle 83 (over twice it and 20 ms, 186, fails)
+    CHECK ok drawn: 868 colours in the movie's rectangle at the end (8 or more)
     CHECK ok player: plugin-container the same process throughout
     CHECK ok card: the card open at the end
     CHECK ok faults: 0 faults in the daemon's log

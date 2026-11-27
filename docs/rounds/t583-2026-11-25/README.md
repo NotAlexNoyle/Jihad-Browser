@@ -281,3 +281,16 @@ into `whole/`. **261 runs: 217 pass, 27 limit, 15 known, 2 fail** (the morning o
 - Enyo's two fails, both titles passing in the other shells and on Enyo in `rerun-a`: indestructo-copter's spacing
   (p90 108 ms for a bound of 103, the stock's 94 and a tenth) and achievement-unlocked's hardware-keyboard minute
   against the stored middle (14.8 a second for 17.4). Each played twice more on Enyo (`rerun-c.sh`).
+- **After `rerun-c` (18:45): 261 runs, 219 pass, 27 limit, 15 known, 0 fail.** Both Enyo titles passed in each of
+  their two minutes (indestructo-copter, achievement-unlocked on the hardware keyboard). No title fails in any shell.
+- The stock browser's gemcraft (`stock-gemcraft.sh`): its first minute black after Play! for all twelve windows, its
+  second 21.6 a second over a minute that ends on DEFEAT, its first three windows 11.6 to 14.6 (ours 12 to 13) and its
+  last 25 to 27; no window's picture was kept, so the minute is not folded into the baseline. Two more with each
+  window's picture are queued (`stock-gemcraft-b.sh`).
+- `flash-suite-gen.py` after this round's baseline gives indestructo-copter and alien-hominid-hw a `known: T-576` line
+  (their stored minutes already miss the spacing bound in a shell); left as they were while rounds run, to be
+  regenerated after T-584's round.
+- By the owner's rule of 2026-11-27 (a limit fixable within the browser is fixed), the nine limit titles got rows
+  T-702 to T-706: bejeweled-2 was never a limit (its copy's only button is ACTION; the play tapped CLASSIC, a picture);
+  plants-vs-zombies lacked Adobe's runtime library in the corpus; qb-typing is locked by its author to a site that is
+  gone (a limit, its reason recorded); duck-life-4's computation is one 243-frame jump (T-703).

@@ -1,5 +1,5 @@
 {
- "date": "2026-11-27T15:26:15",
+ "date": "2026-11-27T18:34:27",
  "shells": [
   "enyo",
   "mochi",
@@ -517,28 +517,25 @@
    "kit": "cavekit-flash.md R6",
    "item": "indestructo-copter (hold, 25 fps authored), a minute played by a held press: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
    "section": "Flash corpus",
-   "verdict": "fail",
+   "verdict": "pass",
    "checks": [
-    "CHECK ok first-screen: the first screen 1.4 off its reference (under 8)",
+    "CHECK ok first-screen: the first screen 3.9 off its reference (under 8)",
     "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
-    "CHECK ok rate: content 13.4/s; the bar 12.2 (nine tenths of the lower of 25 authored and the stock's 13.6)",
-    "CHECK FAIL spacing: shown frames' p90 108 ms (at most 80, twice the authored period, or within a tenth of the stock's 94)",
-    "CHECK ok baseline: content 13.4/s against the stored lowest of 3 minutes, 12.0, their middle 14.0 (a fall of more than a tenth fails)",
-    "CHECK ok baseline-p90: shown frames' p90 108 ms against the stored middle 100 (over twice it and 20 ms, 220, fails)",
-    "CHECK ok drawn: 3357 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok rate: content 13.2/s; the bar 12.2 (nine tenths of the lower of 25 authored and the stock's 13.6)",
+    "CHECK ok spacing: shown frames' p90 96 ms (at most 80, twice the authored period, or within a tenth of the stock's 94)",
+    "CHECK ok baseline: content 13.2/s against the stored lowest of 3 minutes, 12.0, their middle 14.0 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 96 ms against the stored middle 100 (over twice it and 20 ms, 220, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
     "CHECK ok player: plugin-container the same process throughout",
     "CHECK ok card: the card open at the end",
     "CHECK ok faults: 0 faults in the daemon's log",
     "CHECK ok orphan: no player outlived its card"
    ],
-   "kept": [
-    "kept/enyo-flash-title-indestructo-copter-first.jpg",
-    "kept/enyo-flash-title-indestructo-copter-play.jpg"
-   ],
-   "seconds": 269,
+   "kept": [],
+   "seconds": 280,
    "note": "",
    "restore": "the job's daemon throughout",
-   "rerun": "2026-11-27T15:26:15"
+   "rerun": "2026-11-27T18:34:27"
   },
   {
    "shell": "enyo",
@@ -965,28 +962,25 @@
    "kit": "cavekit-flash.md R6",
    "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by the hardware keyboard: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
    "section": "Flash corpus",
-   "verdict": "fail",
+   "verdict": "pass",
    "checks": [
     "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
     "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
-    "CHECK ok rate: content 14.8/s; the bar 12.6 (nine tenths of the lower of 30 authored and the software path's 14.0)",
-    "CHECK ok spacing: shown frames' p90 101 ms (at most 67, twice the authored period, or within a tenth of the software path's 104)",
-    "CHECK FAIL baseline: content 14.8/s against the stored middle of 3 minutes, 17.4 (a fall of more than a tenth fails)",
-    "CHECK ok baseline-p90: shown frames' p90 101 ms against the stored middle 83 (over twice it and 20 ms, 186, fails)",
-    "CHECK ok drawn: 759 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok rate: content 17.4/s; the bar 12.6 (nine tenths of the lower of 30 authored and the software path's 14.0)",
+    "CHECK ok spacing: shown frames' p90 85 ms (at most 67, twice the authored period, or within a tenth of the software path's 104)",
+    "CHECK ok baseline: content 17.4/s against the stored middle of 3 minutes, 17.4 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 85 ms against the stored middle 83 (over twice it and 20 ms, 186, fails)",
+    "CHECK ok drawn: 868 colours in the movie's rectangle at the end (8 or more)",
     "CHECK ok player: plugin-container the same process throughout",
     "CHECK ok card: the card open at the end",
     "CHECK ok faults: 0 faults in the daemon's log",
     "CHECK ok orphan: no player outlived its card"
    ],
-   "kept": [
-    "kept/enyo-flash-title-achievement-unlocked-hw-first.jpg",
-    "kept/enyo-flash-title-achievement-unlocked-hw-play.jpg"
-   ],
-   "seconds": 318,
+   "kept": [],
+   "seconds": 360,
    "note": "kernel keyboard: up",
    "restore": "the job's daemon throughout",
-   "rerun": "2026-11-27T15:26:15"
+   "rerun": "2026-11-27T18:34:27"
   },
   {
    "shell": "enyo",
@@ -6882,7 +6876,7 @@
    "rerun": "2026-11-27T10:06:30"
   }
  ],
- "end_check": "DEVICE ok job-enyo: (158775/307009244) jihad (start) running, process 18620\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (158782/237329243) jihad-mochi (start) running, process 10894\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (158788/762351020) jihad-mojo (start) running, process 844\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 1% of /tmp used",
- "seconds": 63724,
+ "end_check": "DEVICE ok job-enyo: (160942/426987788) jihad (start) running, process 18620\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (160947/220949565) jihad-mochi (start) running, process 10894\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (160952/167839934) jihad-mojo (start) running, process 844\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 1% of /tmp used",
+ "seconds": 65073,
  "first_date": "2026-11-25T23:41:40"
 }

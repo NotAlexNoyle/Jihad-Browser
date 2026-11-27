@@ -68,6 +68,10 @@ class BrowserPageGoanna;
 // dialog sink when a page goes away (see the constructor and destructor).
 static void jihadWatchScriptStops();   // T-672, defined with ShedNewestPage
 static void jihadWatchFormFillView();  // T-679's limit, defined with VisibleDocRect
+static void jihadWatchLoginOffers();   // T-680, defined beside it
+// T-680: the name of the card's offer to save a login on both frozen messages that carry it: msgActionData's dataType
+// to the card, popupMenuSelect's identifier back (components/jihadLogins.js, LoginOffer: the wire's whole shape).
+static const char kLoginOfferName[] = "jihad-login-offer";
 static std::vector<BrowserPageGoanna*>& jihadLivePages() {
   static std::vector<BrowserPageGoanna*> pages;
   return pages;
@@ -421,6 +425,7 @@ BrowserPageGoanna::BrowserPageGoanna(EngineHost& host, IPageMessageSink& sink)
   // the engine's word that it stopped a page's script for the memory guard (engine patch 0124): that page is marked
   jihadWatchScriptStops();
   jihadWatchFormFillView();
+  jihadWatchLoginOffers();   // T-680: the logins component's word for a page's card
   // a dialog asked for a window opens in the card of the page that window belongs to (DialogService.cpp)
   SetDialogSinkResolver([](const void* key) -> DialogSink* {
     if (!key) return nullptr;
@@ -3161,6 +3166,56 @@ static void jihadWatchFormFillView() {
   if (NS_SUCCEEDED(obs->AddObserver(o, "jihad-formfill-view", false))) s_on = true;
 }
 
+// T-680 (cavekit-login-autofill.md R1, R4; the header says the whole of it). "jihad-login-offer" from
+// components/jihadLogins.js: its subject is the top window of the page whose card has, or has no longer, an offer to
+// save a login, its data the one word. The page that window belongs to keeps the word and tells its card from its
+// pump, never from here: this runs inside the engine's own events (a page's load, a timer).
+class JihadLoginOfferWatch final : public nsIObserver {
+public:
+  NS_DECL_ISUPPORTS
+  NS_IMETHOD Observe(nsISupports* aSubject, const char*, const char16_t* aData) override {
+    nsCOMPtr<mozIDOMWindowProxy> win = do_QueryInterface(aSubject);
+    const void* key = RootDocShellKeyOf(win);
+    char word[8] = "";
+    for (size_t i = 0; aData && aData[i] && i + 1 < sizeof word; ++i) { word[i] = aData[i] < 0x80 ? (char)aData[i] : '?'; word[i + 1] = 0; }
+    for (BrowserPageGoanna* p : jihadLivePages())
+      if (key && p->HasDocShellKey(key)) { p->setLoginOffer(word); break; }
+    return NS_OK;
+  }
+private:
+  ~JihadLoginOfferWatch() {}
+};
+NS_IMPL_ISUPPORTS(JihadLoginOfferWatch, nsIObserver)
+
+static void jihadWatchLoginOffers() {
+  static bool s_on = false;
+  if (s_on) return;
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  if (!obs) return;
+  nsCOMPtr<nsIObserver> o = new JihadLoginOfferWatch();
+  if (NS_SUCCEEDED(obs->AddObserver(o, "jihad-login-offer", false))) s_on = true;
+}
+
+// The three words of the wire and nothing else; each change is told in its order, so a new offer always reaches the
+// card after the "none" that ended the one before (the card opens its sheet by itself once for each offer).
+void BrowserPageGoanna::setLoginOffer(const char* word) {
+  const std::string w = word ? word : "";
+  if ((w != "save" && w != "update" && w != "none") || w == mLoginOffer) return;
+  mLoginOffer = w;
+  if (mLoginOfferSay.size() < 8) mLoginOfferSay.push_back(w); else mLoginOfferSay.back() = w;
+}
+
+// The card's answer, by the list's index: handed to the logins component as a word, for this page's top window. The
+// saving, the never-save list and the keeping are the component's; an answer with no offer told is dropped here.
+void BrowserPageGoanna::loginOfferAnswer(int idx) {
+  static const char* const kWords[] = { "save", "never", "later" };
+  const bool known = idx >= 0 && idx <= 2, stands = mLoginOffer != "none";
+  fprintf(stderr, "[jihad-bs] login offer: the card answered %s%s\n", known ? kWords[idx] : "with no answer of the three",
+          stands ? "" : " (no offer stands: dropped)");
+  if (!known || !stands || !mPage) return;
+  mPage->NotifyChrome("jihad-login-offer-answer", kWords[idx]);
+}
+
 static void jihadWatchScriptStops() {
   static bool s_on = false;
   if (s_on) return;
@@ -3919,6 +3974,9 @@ void BrowserPageGoanna::popupMenuSelect(const char* identifier, int selectedIdx)
   // The card's native <select> list returned a choice (asyncCmdPopupMenuSelect). Apply it to
   // the held element and fire input/change; a negative index is a dismissal (no change).
   if (!mPage) return;
+  // T-680: not a list's choice but the card's answer to its offer to save a login. The identifier is this browser's
+  // own (a <select>'s is "sel<number>", GoannaRenderPage's), so the frozen command carries it as it is.
+  if (identifier && strcmp(identifier, kLoginOfferName) == 0) { loginOfferAnswer(selectedIdx); return; }
   fprintf(stderr, "[jihad-bs] popupMenuSelect id=%s idx=%d\n", identifier ? identifier : "", selectedIdx);
   mPage->ApplySelectPopup(identifier, selectedIdx);
   mNeedsPaint = true;
@@ -5434,6 +5492,16 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
     if (emitGeometry() || ++mGeometryTries >= 20) { mGeometryDirty = false; mGeometryTries = 0; }
   }
   emitLoadAndLocation();
+  // T-680: the card's offer to save a login, after the load and the address above (the card names the site by the
+  // address it shows). The word only: "save", "update" or "none".
+  if (!mLoginOfferSay.empty()) {
+    std::vector<std::string> say;
+    say.swap(mLoginOfferSay);
+    for (const std::string& w : say) {
+      fprintf(stderr, "[jihad-bs] login offer: the card is told \"%s\"\n", w.c_str());
+      mSink.msgActionData(kLoginOfferName, w.c_str());
+    }
+  }
   if (mGpuZoomHoldMs && jihadNowMs() - mGpuZoomHoldMs > 800) gpuZoomRelease("800 ms without a frame at the new zoom");
   if (mGpuCompositorScroll && !mGpuZoomHoldMs && !mGpuSettledShort && jihadNowMs() - mLastScrollMs > 300) gpuDisengage(true);   // T-502: the pan settled
   // T-502 round 118: a page that scrolls itself (script, smooth scroll, an anchor) gets the

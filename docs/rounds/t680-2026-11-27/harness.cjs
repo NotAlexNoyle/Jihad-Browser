@@ -96,7 +96,7 @@ const answer = (win, word) => (observers["jihad-login-offer-answer"] || []).forE
 const destroyed = win => { win.dead = true; (observers["outer-window-destroyed"] || []).forEach(o => o.observe({ QueryInterface() { return this; }, data: win.id }, "outer-window-destroyed", null)); };
 
 let fails = 0, group = "", checks = 0, allLogs = [];
-function reset(name) { allLogs = allLogs.concat(logs, told); group = name; told = []; logs = []; store.logins = []; store.disabled = new Set(); store.calls = []; prefs = {}; lockedStore = false; LO.byTop.clear(); LO.acted.clear(); }
+function reset(name) { allLogs = allLogs.concat(logs, told); group = name; told = []; logs = []; store.logins = []; store.disabled = new Set(); store.calls = []; prefs = { "jihad.logins.offer": true }; lockedStore = false; LO.byTop.clear(); LO.acted.clear(); }
 function eq(what, got, want) {
   checks++;
   const g = JSON.stringify(got), w = JSON.stringify(want);
@@ -202,7 +202,7 @@ reset("a script's submission"); { const w = mkWin();
 
 reset("switches"); { const w = mkWin();
   prefs["signon.rememberSignons"] = false; login(w); clock.advance(6000); eq("remember off", told, []);
-  prefs = {}; lockedStore = true; login(w); clock.advance(6000); eq("the key store locked", told, []);
+  prefs = { "jihad.logins.offer": true }; lockedStore = true; login(w); clock.advance(6000); eq("the key store locked", told, []);
   lockedStore = false; w.private = true; login(w); clock.advance(6000); eq("a private context", told, []);
   w.private = false; const d = mkDoc(w, LOGIN, F, true); tap(w); submit(d); clock.advance(6000); eq("no origin of its own", told, []);
   login(w); mkDoc(w, A + "/home.html"); w.fire("load"); lockedStore = true; answer(w, "save");
@@ -224,6 +224,10 @@ reset("no username field"); { const w = mkWin();
 const said = allLogs.concat(logs, told).join("\n");
 eq("no username or password in any log line or word told", /alice|bob|carol|pw-one|pw-two|\bold\b/.test(said), false);
 if (process.argv[3]) console.log(said);
+reset("the offer off"); { const w = mkWin();
+  prefs = {}; login(w); clock.advance(6000); eq("jihad.logins.offer off: nothing held, nothing told", told, []);
+  eq("  and the card was asked as before", logs.some(l => /asking about|ask: /.test(l)), true);
+}
 console.log(checks + " checks, " + allLogs.concat(logs).filter(l => /^logins:/.test(l)).length + " log lines");
 console.log(fails ? fails + " FAILED" : "all passed");
 // nothing typed in any log line of the whole run (the last group's logs; each group's are checked below by rerun)

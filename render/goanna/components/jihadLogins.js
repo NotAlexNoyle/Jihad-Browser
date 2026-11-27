@@ -11,18 +11,18 @@
  * the two jobs in-process, through the same storage (nsILoginManager: logins.json in the variant's profile, encrypted
  * by NSS), the same two prefs and the same never-save list:
  *   SAVE: the engine's "earlyformsubmit" notification (nsIFormSubmitObserver) gives the form before it leaves. The
- *     username and password are read there and the card is asked, then and there, whether to remember them (or to
- *     update a saved password), as a page's own confirm() in its submit handler would be; the submission goes on when
- *     the question is answered, whatever the answer. Asked a moment later, the question met the next page's load:
- *     Mochi's card never took it up, Mojo's answered Cancel at once, and a dialog shown late held every tap that came
- *     after it (finger round 2026-11-18).
+ *     username and password are read there and nothing is asked: the submission leaves at once. The login is held in
+ *     memory as its card's offer, and when the page the submission brought has loaded the card shows a key beside its
+ *     padlock with Save, Never for this site and Not now (LoginOffer, below: cavekit-login-autofill.md R1, T-680; the
+ *     owner, 2026-11-23). Until then the card was asked by a modal question before the submission left, and nobody
+ *     knew yet whether the password was right.
  *   FILL: at each page's DOMContentLoaded (and again at its load, for forms a script adds late), every form with one
  *     password field whose fields are empty gets the saved login of the page's own origin (a frame: the frame's), when
  *     there is exactly one, or the one whose username the page already shows. The page's input and change events fire,
  *     so a script that watches the fields sees the values as if typed.
- * The card's dialog has OK and Cancel only (DialogService.cpp): OK remembers, Cancel does not. A site goes onto the
- * never-save list from about:logins (cavekit-site-data.md R2), and a site on it is never asked about.
- * A master password set and not entered: nothing is filled and nothing is asked (no prompt the card cannot answer);
+ * A site goes onto the never-save list from the offer's "Never for this site" or from about:logins
+ * (cavekit-site-data.md R2), and a site on it is never offered.
+ * A master password set and not entered: nothing is filled and nothing is offered (no prompt the card cannot answer);
  * about:logins asks for it in its own page.
  *
  * FORM DATA (cavekit-site-data.md R3 and R5): what is typed into a submitted form's text fields is kept in the engine's
@@ -41,6 +41,7 @@ function boolPref(n, d) { try { return Services.prefs.getBoolPref(n); } catch (e
 
 const USER_TYPES = ["text", "email", "tel", "url", "number", ""];
 const PREF_TEST_MASTER = "jihad.test.masterPassword";
+const PREF_OFFER = "jihad.logins.offer";   // T-680: the offer by the padlock (off until T-682..T-684)
 
 function originOf(spec) {
   try { return Services.io.newURI(spec, null, null).prePath; } catch (e) { return ""; }
@@ -357,10 +358,17 @@ var Offer = {
   observe: function (subject, topic, data) {
     if (topic === "jihad-formfill-typed") {
       // the field a person's key just changed (GoannaRenderPage::FlushPendingInputEvent)
+      notePersonTyped(subject);
       try { this.suggest(subject); } catch (e) { this.close(); }
     } else if (topic === "jihad-formfill-tap") {
-      try { this.tap(subject.QueryInterface(Ci.nsISupportsString)); } catch (e) {}
+      // every press and tap of a finger on a page passes here, list or no list: LoginOffer keeps when (personSent)
+      try {
+        let q = subject.QueryInterface(Ci.nsISupportsString), m = /^(?:probe|tap) (\d+) /.exec(q.data);
+        if (m) LoginOffer.acted.set(m[1], Date.now());
+        this.tap(q);
+      } catch (e) {}
     } else if (topic === "jihad-formfill-close") {
+      if (data === "enter") { let id = outerId(subject); if (id) LoginOffer.acted.set(id, Date.now()); }
       // also with no list up: a search not yet answered must not raise one after Enter or the keyboard's going
       if (!this.cur || this.cur.topId === outerId(subject)) this.close(false, data);
     } else if (topic === "jihad-render-zoom") {
@@ -386,6 +394,253 @@ function fieldsOf(form) {
   return { user: user, pw: pws[pws.length - 1], all: pws };
 }
 
+// THE OFFER TO SAVE, BY THE PADLOCK (cavekit-login-autofill.md R1 and R4, T-680; the owner, 2026-11-23: the offer
+// replaces the modal question, and stays until it is answered or the site is left).
+//
+// A submitted login that is not saved as it was sent is held here, in memory only, as the offer of the card whose page
+// sent it (by the page's top outer window). When the page the submission brought has loaded the card is told that an
+// offer stands and of which kind, and shows a key beside its padlock (T-682 to T-684). The username and the password
+// never leave this object: the card's answer comes back as a number and the saving is done here.
+//
+// THE WIRE, all of it (what the three shells receive and send; no username, password or address is in it):
+//
+//   daemon -> card   the adapter's actionData(dataType, data), called by name on the plugin's event listener as its
+//                    other callbacks are (YAP msgActionData, 0x200F: a message of the frozen contract this browser had
+//                    no use for). It goes to the page's own card and to no other, on the card's own socket, not on the
+//                    variant's Luna channel.
+//                      dataType   "jihad-login-offer"
+//                      data       "save"     an offer stands: a login that is not saved
+//                                 "update"   an offer stands: a saved username sent with another password
+//                                 "none"     no offer stands (answered, withdrawn, the site left, a newer login sent)
+//                    The word is the card's state, not an event: the same word again is the same offer (the sheet does
+//                    not open by itself a second time), and a new offer always comes after a "none". A card that sends
+//                    pageFocused(true) is told a standing offer again. A card that was never told anything has none.
+//
+//   card -> daemon   the adapter's selectPopupMenuItem(identifier, index) (YAP PopupMenuSelect, 0x1108, the answer to a
+//                    <select>'s list, whose identifiers are "sel<number>"):
+//                      identifier "jihad-login-offer"
+//                      index      0   Save (of an "update": change the saved password)
+//                                 1   Never for this site
+//                                 2   Not now
+//                    After 0 and 1 the card is told "none". After 2 it is told nothing: the offer stands, the card
+//                    closes its sheet and keeps its key (R1). An answer with no offer standing does nothing.
+//
+// The site the sheet names is the one in the card's own address bar: an offer stands only while the card's page is on
+// the login's site (siteOf), and a login sent from a frame of another site than its page's is not offered.
+//
+// Between this component and the daemon (BrowserPageGoanna.cpp): the observer topic "jihad-login-offer" (the page's top
+// window, the word) out, and "jihad-login-offer-answer" (the page's top window; "save", "never" or "later") in.
+//
+// WHEN THE CARD IS TOLD: at the load of the first document that follows the submission in the submitting window or in
+// the page's top window. That document holding the same login form again (its action, and its two fields' names) is a
+// refused login: nothing is offered. A submission that brings no page (an empty answer, a download) is offered within
+// five seconds all the same: with no document begun four seconds after it (OFFER_PAGE_MS; the fifth is the daemon's
+// pump and the card's drawing). With one begun and not loaded, as long again is given, then it is judged as it
+// stands. An offer made before its page had loaded is taken back if that page then shows the form again.
+// WHEN IT GOES: answered Save or Never; the card's top window showing a document of another site (a new one, or one
+// brought back by Back); the window destroyed; a newer login held for the same card; the daemon ending.
+// NOT HELD AT ALL: what _onSubmit refuses (the switch off, the never-save list, the key store locked, a private
+// context, a document with no origin of its own), and a form that no person sent holding a password that no person
+// typed or had filled in (R4: a page's script cannot raise an offer by itself).
+// IN THE LOG: the site's origin, the kind and the reason, and nothing a person typed. The daemon's own two lines
+// ("login offer: the card is told ...", "... the card answered ...") carry the words above and no more.
+// WITHOUT A CARD'S SHEET (a round before T-682, a script): the daemon's inject channel answers as a card does,
+// "popupsel jihad-login-offer <index>" (JihadBrowserServer.cpp, off unless $JIHAD_INJECT is set).
+const OFFER_PAGE_MS = 4000;   // how long a submission's page may fail to begin before the offer is made without it
+// a submission this soon after a finger's press or Enter on the page is a person's (the press comes first, the page's
+// click handler and the form's submission follow in the same turn or after a check of its own)
+const PERSON_SENT_MS = 2000;
+
+// The documents in which a person's key changed a password field, or this component filled one (R4, above). Weak: a
+// document's entry goes with it.
+const gPersonPassword = new WeakSet();
+function notePersonTyped(e) {
+  try { if (e && e.localName === "input" && (e.type === "password" || gWasPassword.has(e))) gPersonPassword.add(e.ownerDocument); } catch (x) {}
+}
+
+// The site an origin belongs to: its registrable domain (a login at accounts.example.com and the page it lands on at
+// www.example.com are one site), or its host where there is none (an address in numbers, a one-word host). "" for
+// what is no site (about: pages, an error page, a document with no origin of its own).
+function siteOf(origin) {
+  if (!origin) return "";
+  try {
+    let uri = Services.io.newURI(origin, null, null);
+    try { return Services.eTLD.getBaseDomain(uri); } catch (e) { return uri.host; }
+  } catch (e) { return ""; }
+}
+
+// what makes a form "the same login form again": its action without what follows a ? or #, and its two fields' names
+function formSign(form, f) {
+  let action = "";
+  try { action = String(form.action || form.ownerDocument.documentURI).replace(/[?#].*$/, ""); } catch (e) {}
+  return [action, f.user ? String(f.user.name || f.user.id || "") : "", String(f.pw.name || f.pw.id || "")].join("\n");
+}
+
+// A saved login was used: its last use and its count, as the toolkit's own login manager notes them
+// (nsLoginManagerPrompter.js _updateLogin). With several saved logins the one used last is the one filled (R2, T-681).
+function noteUsed(login) {
+  try {
+    let bag = Cc["@mozilla.org/hash-property-bag;1"].createInstance(Ci.nsIWritablePropertyBag);
+    bag.setProperty("timeLastUsed", Date.now());
+    bag.setProperty("timesUsedIncrement", 1);
+    Services.logins.modifyLogin(login, bag);
+  } catch (e) { log("a login's last use was not noted (" + (e && e.name) + ")"); }
+}
+
+var LoginOffer = {
+  byTop: new Map(),   // a card's offer, by its page's top outer window id (one card, one offer)
+  acted: new Map(),   // when a finger or Enter last acted on the document a top window shows now, by that id
+
+  // was this submission a person's: a press, a tap or Enter on the page it was sent from, a moment ago
+  personSent: function (win) {
+    let t = 0;
+    try { t = this.acted.get(outerId(win.top)) || 0; } catch (e) {}
+    return t > 0 && Date.now() - t <= PERSON_SENT_MS;
+  },
+
+  // A login just submitted (_onSubmit): l = { hostname, action, username, password, usernameField, passwordField,
+  // update }. It replaces what the card had, told or not.
+  hold: function (form, f, l) {
+    let win = form.ownerDocument.defaultView, top = win.top, id = outerId(top);
+    if (!id) return;
+    let site = siteOf(l.hostname);
+    if (!site || siteOf(loginOrigin(top.document)) !== site) { log("a login in a frame of another site than its page's: not offered"); return; }
+    this.drop(id, "a newer login");
+    let o = { id: id, top: Cu.getWeakReference(top), win: outerId(win), site: site, kind: l.update ? "update" : "save", login: l,
+              form: formSign(form, f), told: false, seen: false, waited: false, page: null, timer: 0 };
+    this.byTop.set(id, o);
+    o.timer = setTimeout(() => this.late(o), OFFER_PAGE_MS);
+    log("a login held for the card's offer on " + l.hostname + " (" + o.kind + ")");
+  },
+
+  // every document as it begins (_onDocument), and a top document brought back whole by Back or Forward
+  onDocument: function (doc, shownAgain) {
+    let win = doc.defaultView, top = null;
+    try { top = win.top; } catch (e) {}
+    if (!top) return;
+    let id = outerId(top), isTop = win === top;
+    if (isTop) this.acted.delete(id);   // a press on the page before is not a press on this one
+    let o = this.byTop.get(id);
+    if (!o) return;
+    if (isTop && siteOf(loginOrigin(doc)) !== o.site) { this.drop(id, "the card left the site"); return; }
+    // the page that follows the submission: the next document of the submitting window, or of the top window
+    if (shownAgain || o.seen || (!isTop && outerId(win) !== o.win)) return;
+    o.page = Cu.getWeakReference(doc);
+    win.addEventListener("load", () => this.followed(o, doc), { once: true });
+  },
+
+  // the page that followed has loaded
+  followed: function (o, doc) {
+    if (this.byTop.get(o.id) !== o || o.seen) return;
+    o.seen = true;
+    o.page = null;
+    if (o.timer) { clearTimeout(o.timer); o.timer = 0; }
+    if (this.formAgain(o, doc)) { this.drop(o.id, "the same form again: a refused login"); return; }
+    this.stand(o, "its page loaded");
+  },
+
+  // OFFER_PAGE_MS after the submission; and as long again, once, for a page that has begun and not loaded
+  late: function (o) {
+    o.timer = 0;
+    if (this.byTop.get(o.id) !== o || o.told || o.seen) return;
+    let doc = o.page ? o.page.get() : null;
+    if (doc && !o.waited) { o.waited = true; o.timer = setTimeout(() => this.late(o), OFFER_PAGE_MS); return; }
+    if (doc && this.formAgain(o, doc)) { this.drop(o.id, "the same form again: a refused login"); return; }
+    // o.seen stays false: the page's load, when it comes, judges the form once more (followed)
+    this.stand(o, doc ? "its page still loading" : "no page came");
+  },
+
+  formAgain: function (o, doc) {
+    try {
+      return Array.prototype.some.call(doc.forms, form => { let f = fieldsOf(form); return !!f && formSign(form, f) === o.form; });
+    } catch (e) { return false; }
+  },
+
+  stand: function (o, why) {
+    if (o.told) return;
+    let top = o.top.get(), here = false;
+    try { here = !!top && siteOf(loginOrigin(top.document)) === o.site; } catch (e) {}
+    if (!here) { this.drop(o.id, "the card left the site"); return; }
+    o.told = true;
+    log("the card's offer stands: " + o.kind + " (" + why + ")");
+    this.tell(o, o.kind);
+  },
+
+  // the one thing a card learns: the word, for its own page (BrowserPageGoanna.cpp's JihadLoginOfferWatch)
+  tell: function (o, word) {
+    try { let top = o.top.get(); if (top) Services.obs.notifyObservers(top, "jihad-login-offer", word); } catch (e) {}
+  },
+
+  // The offer goes, and the login with it. A card that was told of it is told "none"; `quiet` when the card is gone.
+  drop: function (id, why, quiet) {
+    let o = this.byTop.get(id);
+    if (!o) return;
+    this.byTop.delete(id);
+    if (o.timer) { clearTimeout(o.timer); o.timer = 0; }
+    o.login = null;
+    o.page = null;
+    log("the card's offer dropped (" + why + ")");
+    if (o.told && !quiet) this.tell(o, "none");
+  },
+
+  // The card's answer for the offer it was told of: "save", "never" or "later".
+  answer: function (top, word) {
+    let id = outerId(top), o = this.byTop.get(id);
+    if (!o || !o.told) { log("an answer with no offer standing: nothing done"); return; }
+    let l = o.login;
+    if (word === "later") { log("the card's offer: not now (it stands)"); return; }
+    if (word === "never") {
+      try { Services.logins.setLoginSavingEnabled(l.hostname, false); log("never-save list: " + l.hostname + " added"); }
+      catch (e) { log("never: " + e); }
+      // the site's offers in every card: a site on the list is offered nothing
+      Array.from(this.byTop.values()).forEach(x => { if (x.login && x.login.hostname === l.hostname) this.drop(x.id, "answered: never for this site"); });
+      return;
+    }
+    if (word !== "save") return;
+    // no prompt the card cannot answer: the offer stands until the key store is open (about:logins asks for it)
+    if (locked()) { log("the master password was not entered: not saved, the offer stands"); return; }
+    try { log(this.store(l) + " for " + l.hostname); } catch (e) { log("store: " + e); }
+    this.drop(id, "answered: save");
+  },
+
+  // Saved as the modal question's Yes saved it, judged against what is saved now (another card may have saved the
+  // same login since the offer was made): a new login, or the saved username's password changed.
+  store: function (l) {
+    let same = Services.logins.findLogins({}, l.hostname, "", null)
+      .filter(s => (s.formSubmitURL === l.action || !s.formSubmitURL) && s.username === l.username)
+      .sort((a, b) => (b.formSubmitURL === l.action) - (a.formSubmitURL === l.action));
+    if (!same.length) {
+      let li = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(Ci.nsILoginInfo);
+      li.init(l.hostname, l.action, null, l.username, l.password, l.usernameField, l.passwordField);
+      Services.logins.addLogin(li);   // its times are set by the storage: created and last used now
+      return "remembered";
+    }
+    if (same[0].password === l.password) { noteUsed(same[0]); return "saved already, its use noted"; }
+    let bag = Cc["@mozilla.org/hash-property-bag;1"].createInstance(Ci.nsIWritablePropertyBag), now = Date.now();
+    bag.setProperty("formSubmitURL", l.action);
+    bag.setProperty("password", l.password);
+    bag.setProperty("usernameField", l.usernameField);
+    bag.setProperty("passwordField", l.passwordField);
+    bag.setProperty("timePasswordChanged", now);
+    bag.setProperty("timeLastUsed", now);
+    bag.setProperty("timesUsedIncrement", 1);
+    Services.logins.modifyLogin(same[0], bag);
+    return "updated";
+  },
+
+  observe: function (subject, topic, data) {
+    if (topic === "jihad-login-offer-answer") {
+      try { this.answer(subject, data); } catch (e) { log("the card's answer: " + (e && e.name)); }
+    } else if (topic === "outer-window-destroyed") {
+      // the card's window: its offer goes with it, and there is no card to tell
+      let id = "";
+      try { id = String(subject.QueryInterface(Ci.nsISupportsPRUint64).data); } catch (e) {}
+      this.acted.delete(id);
+      this.drop(id, "its window closed", true);
+    }
+  }
+};
+
 function JihadLogins() {
   this.wrappedJSObject = this;
   try { Services.obs.addObserver(this, "earlyformsubmit", false); } catch (e) { log("no earlyformsubmit: " + e); }
@@ -393,6 +648,9 @@ function JihadLogins() {
   try { Services.prefs.addObserver(PREF_TEST_MASTER, this, true); } catch (e) {}
   ["jihad-formfill-typed", "jihad-formfill-tap", "jihad-formfill-close", "jihad-render-zoom", "outer-window-destroyed"].forEach(t => {
     try { Services.obs.addObserver(Offer, t, false); } catch (e) {}
+  });
+  ["jihad-login-offer-answer", "outer-window-destroyed"].forEach(t => {
+    try { Services.obs.addObserver(LoginOffer, t, false); } catch (e) {}
   });
   // said a moment later: the component is made before the console's bridge to the daemon's log is on
   setTimeout(() => log("ready: remember " + boolPref("signon.rememberSignons", true) + ", fill " + boolPref("signon.autofillForms", true)), 5000);
@@ -453,7 +711,8 @@ JihadLogins.prototype = {
     } catch (e) { log("test: master password: " + e); }
   },
 
-  // nsIFormSubmitObserver: the form about to be submitted. Read now, ask later; never cancel the submission.
+  // nsIFormSubmitObserver: the form about to be submitted. Read now, offer later (LoginOffer); never cancel the
+  // submission, and never keep it waiting.
   notify: function (form, win, actionURI, cancelSubmit) {
     if (cancelSubmit && typeof cancelSubmit === "object") cancelSubmit.value = false;
     log("a form submitted on " + (form && form.ownerDocument ? String(form.ownerDocument.documentURI).replace(/[?#].*$/, "") : "?"));
@@ -512,10 +771,9 @@ JihadLogins.prototype = {
     if (!f || !f.pw.value) { log("no login in the form (" + (f ? "an empty password" : "no password field") + ")"); return; }
     let doc = form.ownerDocument;
     let hostname = loginOrigin(doc);
-    if (!hostname) return;
+    if (!hostname || isPrivate(doc.defaultView)) return;
     let action = actionURI ? actionURI.prePath : hostname;
-    if (!Services.logins.getLoginSavingEnabled(hostname)) { log("never-save list: " + hostname); return; }
-    if (locked()) { log("the master password was not entered: not asking for " + hostname); return; }
+    if (locked()) { log("the master password was not entered: nothing offered for " + hostname); return; }
     let username = f.user ? f.user.value : "", password = f.pw.value;
     let usernameField = f.user ? (f.user.name || f.user.id || "") : "", passwordField = f.pw.name || f.pw.id || "";
     let saved = [];
@@ -529,33 +787,45 @@ JihadLogins.prototype = {
     // inspector's review, 2026-11-21, F-003)
     if (!f.user && !same.length && forThis.length) {
       let named = forThis.filter(l => l.username);
-      if (named.length !== 1) { log("a password with no username, " + named.length + " saved logins for " + hostname + ": not asked"); return; }
+      if (named.length !== 1) { log("a password with no username, " + named.length + " saved logins for " + hostname + ": not offered"); return; }
       same = named;
       username = named[0].username;
       usernameField = named[0].usernameField || "";
     }
     same.sort((a, b) => (b.formSubmitURL === action) - (a.formSubmitURL === action));
-    if (same.length && same[0].password === password) {
-      try {
-        let bag = Cc["@mozilla.org/hash-property-bag;1"].createInstance(Ci.nsIWritablePropertyBag);
-        bag.setProperty("timeLastUsed", Date.now());
-        bag.setProperty("timesUsedIncrement", 1);
-        Services.logins.modifyLogin(same[0], bag);
-      } catch (e) {}
+    // sent exactly as it is saved: nothing to offer, and its use is noted, on the never-save list too (a site put
+    // there keeps the logins it had, and they are filled)
+    if (same.length && same[0].password === password) { noteUsed(same[0]); log("a saved login sent as saved on " + hostname + ": its use noted"); return; }
+    if (!Services.logins.getLoginSavingEnabled(hostname)) { log("never-save list: " + hostname); return; }
+    // the offer off (below): asked as before, R4's rule with the offer
+    if (!boolPref(PREF_OFFER, false)) { this._askNow(win, hostname, action, username, password, usernameField, passwordField, same); return; }
+    // a page's script cannot raise an offer by itself (cavekit-login-autofill.md R4): the form was sent by a person,
+    // or its password was typed by one or filled in by this component
+    if (!gPersonPassword.has(doc) && !LoginOffer.personSent(doc.defaultView)) {
+      log("a form no person sent, its password typed by none: not offered for " + hostname);
       return;
     }
+    // nothing is asked now: the login is the card's offer once the page that follows has loaded (LoginOffer). Until
+    // the three shells have their key and sheet (T-682 to T-684) the offer is behind jihad.logins.offer, off: with it
+    // off the card is asked as before, at the submission, by its own dialog (a build with the offer on and no sheet in
+    // the shell could save no login at all): see the line before R4's rule above.
+    LoginOffer.hold(form, f, { hostname: hostname, action: action, username: username, password: password,
+                               usernameField: usernameField, passwordField: passwordField, update: same.length > 0 });
+  },
+
+  // The question as it was before T-680, kept while jihad.logins.offer is off: asked now, before the submission leaves
+  // (asked a moment later it met the next page's load: Mochi's card never took it up, Mojo's answered Cancel at once,
+  // and a dialog shown late held every tap after it, finger round 2026-11-18). The card's own dialog (DialogService's
+  // prompter), never Services.prompt: nsPrompter.js would open a chrome window this embedding cannot show.
+  _askNow: function (win, hostname, action, username, password, usernameField, passwordField, same) {
     let host = hostname.replace(/^https?:\/\//, "");
-    let who = username ? "“" + username + "”" : "the login";
+    let who = username ? "\u201c" + username + "\u201d" : "the login";
     let update = same.length > 0;
-    // now, before the submission leaves (the file's head says why not later)
     let ok = 1;
     try {
-      // the card's own dialog (DialogService.cpp's prompter), never Services.prompt: nsPrompter.js would open a chrome
-      // window this embedding cannot show and wait on it for ever
-      // the submitting window's own prompt, so the card that asks is the page's (DialogService routes by window)
       let prompt = Cc["@mozilla.org/prompter;1"].getService(Ci.nsIPromptFactory).getPrompt(win && win.top || null, Ci.nsIPrompt);
       log("asking about " + hostname + (update ? " (an update)" : ""));
-      ok = prompt.confirmEx( update ? "Update password" : "Remember login",
+      ok = prompt.confirmEx(update ? "Update password" : "Remember login",
         update ? "Update the saved password for " + who + " on " + host + "?" : "Remember " + who + " for " + host + "?",
         Ci.nsIPrompt.STD_YES_NO_BUTTONS, update ? "Update" : "Remember", "Not now", null, null, {});
     } catch (e) { log("ask: " + e); return; }
@@ -571,7 +841,15 @@ JihadLogins.prototype = {
 
   _onDocument: function (doc) {
     let win = doc && doc.defaultView;
-    if (!win || !loginOrigin(doc)) return;
+    if (!win) return;
+    // the card's offer to save a login (LoginOffer) follows its page: every document, with an origin of its own or
+    // not (an error page or about:blank in the card's top window is the site left), and a top document that Back or
+    // Forward brings back whole, which begins nothing
+    try {
+      LoginOffer.onDocument(doc, false);
+      if (win === win.top) win.addEventListener("pageshow", ev => { if (ev.persisted) { try { LoginOffer.onDocument(doc, true); } catch (e) {} } }, false);
+    } catch (e) { log("offer: " + (e && e.name)); }
+    if (!loginOrigin(doc)) return;
     let fill = () => { try { this._fill(doc); } catch (e) { log("fill: " + e); } };
     // every password field seen (isSecretField): at the page's load, and at each focus or typing, in the system group
     let seen = ev => notePassword(ev.target);
@@ -614,6 +892,7 @@ JihadLogins.prototype = {
       };
       if (f.user && !f.user.value && l.username) put(f.user, l.username);
       put(f.pw, l.password);
+      gPersonPassword.add(doc);   // a password filled in here is a person's as a typed one is (LoginOffer, R4)
       log("filled for " + hostname);
     }
   }

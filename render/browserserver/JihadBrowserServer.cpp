@@ -82,6 +82,8 @@ void ProxySink::msgDownloadFinished(const char* url, const char* mimeType, const
 void ProxySink::msgDownloadError(const char* url, const char* errorMsg) { mSrv->msgDownloadError(mProxy, url, errorMsg); }
 void ProxySink::msgAddFlashRects(const char* j)    { mSrv->msgAddFlashRects(mProxy, j); }
 void ProxySink::msgRemoveFlashRects(const char* j) { mSrv->msgRemoveFlashRects(mProxy, j); }
+// T-680: the page's word for its own card (the offer to save a login; render/goanna/BrowserPageGoanna.h)
+void ProxySink::msgActionData(const char* dataType, const char* data) { mSrv->msgActionData(mProxy, dataType, data); }
 
 // ---- server ----------------------------------------------------------------
 // T-515, the express lane (render/goanna/JihadFrameLock.h): each card's commands are read on a
@@ -1161,6 +1163,8 @@ void JihadBrowserServer::asyncCmdPageFocused(YapProxy* proxy, bool focused)
   if (focused && pageFor(proxy)) {
     if (mFocusProxy != proxy) printf("[jihad-bs] focus: Luna requests are now answered for the card that just said it has the focus\n");
     mFocusProxy = proxy;
+    // T-680: and the card is told again of an offer to save a login that stands for its page (the same word)
+    pageFor(proxy)->resayLoginOffer();
   } else if (!focused && proxy == mFocusProxy && mFocusProxy) {
     // The focused card says it no longer is. Until a card claims the focus, requests go to
     // the newest connection (the fallback every such request already has).

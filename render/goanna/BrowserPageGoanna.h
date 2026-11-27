@@ -155,6 +155,10 @@ public:
   // claims every gesture for scrolling.
   virtual void msgAddFlashRects(const char* rectsArrayJson) { (void)rectsArrayJson; }
   virtual void msgRemoveFlashRects(const char* rectIdJson) { (void)rectIdJson; }
+  // A typed word for the card's own listener (YAP 0x200F: the adapter calls actionData(dataType, data) on the
+  // plugin's event listener). A message of the frozen contract this browser had no use for until T-680, whose one
+  // use it is: dataType "jihad-login-offer" (BrowserPageGoanna::setLoginOffer).
+  virtual void msgActionData(const char* dataType, const char* data) { (void)dataType; (void)data; }
 };
 
 // Also the DialogSink for its own page: an engine-raised JS dialog (alert/confirm/prompt/
@@ -295,6 +299,16 @@ public:
   // DEBUG readback: is any XUL popup open (see the inject `popups` command).
   bool popupsOpen() const;
   void popupMenuSelect(const char* identifier, int selectedIdx);
+  // T-680 (cavekit-login-autofill.md R1, R4): the offer to save a login, shown by the card as a key beside its
+  // padlock. The logins component (components/jihadLogins.js: it holds the login, and its LoginOffer says the wire's
+  // whole shape) raises "jihad-login-offer" for a page's top window with one word, "save", "update" or "none"; the
+  // page tells its own card that word and no more from its pump, as the frozen msgActionData("jihad-login-offer",
+  // word). The card's answer comes back as the frozen popupMenuSelect with the identifier "jihad-login-offer" (0 Save,
+  // 1 Never for this site, 2 Not now) and is handed to the component as a word. No username, password or address
+  // passes here in either direction, and nothing of it is on the variant's Luna channel.
+  void setLoginOffer(const char* word);
+  // pageFocused(true) from the card: an offer that stands is said again (the same word: the same offer)
+  void resayLoginOffer() { if (mLoginOffer != "none" && mLoginOfferSay.empty()) mLoginOfferSay.push_back(mLoginOffer); }
 
  private:
   // Map the adapter's DOCUMENT coords (m_penDownDoc, zoomed px) to the VIEWPORT-relative
@@ -792,6 +806,9 @@ private:
   int64_t            mLastNavMs = 0;    // the latest load start this page has had (kept when idle): the shedding's order
   bool               mShedForMemory = false;   // this page is about:stopped by the shedding (a navigation clears it)
   bool               mScriptStoppedForMemory = false;   // the engine stopped this page's script for the guard (T-672)
+  std::string        mLoginOffer = "none";      // T-680: the card's offer to save a login: "save", "update" or "none"
+  std::vector<std::string> mLoginOfferSay;      // its words not yet told to the card, in order (the pump tells them)
+  void loginOfferAnswer(int idx);               // the card's answer (popupMenuSelect), to the logins component
   std::string        mThemePreviewDoc;         // the page showing a theme preview (no #fragment), "" = none
   bool               mTitleDirty = false;      // the page changed its title since the last send
   int64_t            mLastTitleEmitMs = 0;     // when a title last went to the card

@@ -66,6 +66,7 @@ public:
   void msgDownloadError(const char* url, const char* errorMsg) override;
   void msgAddFlashRects(const char* rectsArrayJson) override;
   void msgRemoveFlashRects(const char* rectIdJson) override;
+  void msgActionData(const char* dataType, const char* data) override;
 private:
   JihadBrowserServer* mSrv;
   YapProxy*           mProxy;

@@ -1,0 +1,405 @@
+{
+ "date": "2026-11-27T14:11:46",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-title-achievement-unlocked",
+   "kit": "cavekit-flash.md R6",
+   "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by keys and its own sequence on the system keyboard: it reacts in every window, its player, its card and the daemon live",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "NOTE rate: 14.2/s, p90 117 ms on the system keyboard (shown; judged on the hardware keyboard's minute)",
+    "CHECK ok drawn: 770 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 265,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-title-gemcraft",
+   "kit": "cavekit-flash.md R6",
+   "item": "gemcraft (heavy, 30 fps authored), a minute played by taps and its own sequence: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK FAIL rate: content 13.0/s; the bar 27.0 (nine tenths of the lower of 30 authored and nothing measured)",
+    "CHECK FAIL spacing: shown frames' p90 85 ms (at most 67, twice the authored period)",
+    "CHECK FAIL baseline: content 13.0/s against the stored middle of 3 minutes, 19.8 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 85 ms against the stored middle 71 (over twice it and 20 ms, 162, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/enyo-flash-title-gemcraft-first.jpg",
+    "kept/enyo-flash-title-gemcraft-play.jpg"
+   ],
+   "seconds": 344,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-title-papas-burgeria",
+   "kit": "cavekit-flash.md R6",
+   "item": "papas-burgeria (click, 30 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 1.2 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 23.2/s; the bar 14.2 (nine tenths of the lower of 30 authored and the software path's 15.8)",
+    "CHECK ok spacing: shown frames' p90 69 ms (at most 67, twice the authored period, or within a tenth of the software path's 87)",
+    "CHECK ok baseline: content 23.2/s against the stored middle of 3 minutes, 23.6 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 69 ms against the stored middle 64 (over twice it and 20 ms, 148, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/enyo-flash-title-papas-burgeria-first.jpg",
+    "kept/enyo-flash-title-papas-burgeria-play.jpg"
+   ],
+   "seconds": 267,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-title-paper-airplane",
+   "kit": "cavekit-flash.md R6",
+   "item": "paper-airplane (hold, 31 fps authored), a minute played by drags and its own sequence: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "known",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.3 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 10.0/s; the bar 5.9 (nine tenths of the lower of 31 authored and the stock's 6.6)",
+    "CHECK FAIL spacing: shown frames' p90 166 ms (at most 65, twice the authored period, or within a tenth of the stock's 116)",
+    "CHECK ok baseline: content 10.0/s against the stored middle of 5 minutes, 10.2 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 166 ms against the stored middle 157 (over twice it and 20 ms, 334, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/enyo-flash-title-paper-airplane-first.jpg",
+    "kept/enyo-flash-title-paper-airplane-play.jpg"
+   ],
+   "seconds": 219,
+   "note": "the open defect T-576: CHECK FAIL spacing: shown frames' p90 166 ms (at most 65, twice the authored period, or wi",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "enyo",
+   "id": "flash-title-achievement-unlocked-hw",
+   "kit": "cavekit-flash.md R6",
+   "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by the hardware keyboard: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 17.4/s; the bar 12.6 (nine tenths of the lower of 30 authored and the software path's 14.0)",
+    "CHECK ok spacing: shown frames' p90 83 ms (at most 67, twice the authored period, or within a tenth of the software path's 104)",
+    "CHECK ok baseline: content 17.4/s against the stored middle of 3 minutes, 16.6 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 83 ms against the stored middle 88 (over twice it and 20 ms, 196, fails)",
+    "CHECK ok drawn: 747 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 388,
+   "note": "kernel keyboard: up",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-achievement-unlocked",
+   "kit": "cavekit-flash.md R6",
+   "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by keys and its own sequence on the system keyboard: it reacts in every window, its player, its card and the daemon live",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "NOTE rate: 13.6/s, p90 125 ms on the system keyboard (shown; judged on the hardware keyboard's minute)",
+    "CHECK ok drawn: 698 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 268,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-gemcraft",
+   "kit": "cavekit-flash.md R6",
+   "item": "gemcraft (heavy, 30 fps authored), a minute played by taps and its own sequence: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK FAIL rate: content 12.2/s; the bar 27.0 (nine tenths of the lower of 30 authored and nothing measured)",
+    "CHECK FAIL spacing: shown frames' p90 85 ms (at most 67, twice the authored period)",
+    "CHECK FAIL baseline: content 12.2/s against the stored middle of 3 minutes, 19.8 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 85 ms against the stored middle 71 (over twice it and 20 ms, 162, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mochi-flash-title-gemcraft-first.jpg",
+    "kept/mochi-flash-title-gemcraft-play.jpg"
+   ],
+   "seconds": 347,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-papas-burgeria",
+   "kit": "cavekit-flash.md R6",
+   "item": "papas-burgeria (click, 30 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 22.4/s; the bar 14.2 (nine tenths of the lower of 30 authored and the software path's 15.8)",
+    "CHECK ok spacing: shown frames' p90 69 ms (at most 67, twice the authored period, or within a tenth of the software path's 87)",
+    "CHECK ok baseline: content 22.4/s against the stored middle of 3 minutes, 23.6 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 69 ms against the stored middle 64 (over twice it and 20 ms, 148, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mochi-flash-title-papas-burgeria-first.jpg",
+    "kept/mochi-flash-title-papas-burgeria-play.jpg"
+   ],
+   "seconds": 266,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-paper-airplane",
+   "kit": "cavekit-flash.md R6",
+   "item": "paper-airplane (hold, 31 fps authored), a minute played by drags and its own sequence: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "known",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.3 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 9.8/s; the bar 5.9 (nine tenths of the lower of 31 authored and the stock's 6.6)",
+    "CHECK FAIL spacing: shown frames' p90 154 ms (at most 65, twice the authored period, or within a tenth of the stock's 116)",
+    "CHECK ok baseline: content 9.8/s against the stored middle of 5 minutes, 10.2 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 154 ms against the stored middle 157 (over twice it and 20 ms, 334, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mochi-flash-title-paper-airplane-first.jpg",
+    "kept/mochi-flash-title-paper-airplane-play.jpg"
+   ],
+   "seconds": 217,
+   "note": "the open defect T-576: CHECK FAIL spacing: shown frames' p90 154 ms (at most 65, twice the authored period, or wi",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-achievement-unlocked-hw",
+   "kit": "cavekit-flash.md R6",
+   "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by the hardware keyboard: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 17.6/s; the bar 12.6 (nine tenths of the lower of 30 authored and the software path's 14.0)",
+    "CHECK ok spacing: shown frames' p90 84 ms (at most 67, twice the authored period, or within a tenth of the software path's 104)",
+    "CHECK ok baseline: content 17.6/s against the stored middle of 3 minutes, 16.6 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 84 ms against the stored middle 88 (over twice it and 20 ms, 196, fails)",
+    "CHECK ok drawn: 694 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 375,
+   "note": "kernel keyboard: up",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-achievement-unlocked",
+   "kit": "cavekit-flash.md R6",
+   "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by keys and its own sequence on the system keyboard: it reacts in every window, its player, its card and the daemon live",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "NOTE rate: 13.4/s, p90 126 ms on the system keyboard (shown; judged on the hardware keyboard's minute)",
+    "CHECK ok drawn: 859 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 280,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-gemcraft",
+   "kit": "cavekit-flash.md R6",
+   "item": "gemcraft (heavy, 30 fps authored), a minute played by taps and its own sequence: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK FAIL rate: content 14.0/s; the bar 27.0 (nine tenths of the lower of 30 authored and nothing measured)",
+    "CHECK FAIL spacing: shown frames' p90 76 ms (at most 67, twice the authored period)",
+    "CHECK FAIL baseline: content 14.0/s against the stored middle of 3 minutes, 19.8 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 76 ms against the stored middle 71 (over twice it and 20 ms, 162, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mojo-flash-title-gemcraft-first.jpg",
+    "kept/mojo-flash-title-gemcraft-play.jpg"
+   ],
+   "seconds": 338,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-papas-burgeria",
+   "kit": "cavekit-flash.md R6",
+   "item": "papas-burgeria (click, 30 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 1.1 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 21.6/s; the bar 14.2 (nine tenths of the lower of 30 authored and the software path's 15.8)",
+    "CHECK ok spacing: shown frames' p90 72 ms (at most 67, twice the authored period, or within a tenth of the software path's 87)",
+    "CHECK ok baseline: content 21.6/s against the stored middle of 3 minutes, 23.6 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 72 ms against the stored middle 64 (over twice it and 20 ms, 148, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mojo-flash-title-papas-burgeria-first.jpg",
+    "kept/mojo-flash-title-papas-burgeria-play.jpg"
+   ],
+   "seconds": 260,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-paper-airplane",
+   "kit": "cavekit-flash.md R6",
+   "item": "paper-airplane (hold, 31 fps authored), a minute played by drags and its own sequence: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "known",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.3 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 9.8/s; the bar 5.9 (nine tenths of the lower of 31 authored and the stock's 6.6)",
+    "CHECK FAIL spacing: shown frames' p90 169 ms (at most 65, twice the authored period, or within a tenth of the stock's 116)",
+    "CHECK ok baseline: content 9.8/s against the stored middle of 5 minutes, 10.2 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 169 ms against the stored middle 157 (over twice it and 20 ms, 334, fails)",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mojo-flash-title-paper-airplane-first.jpg",
+    "kept/mojo-flash-title-paper-airplane-play.jpg"
+   ],
+   "seconds": 213,
+   "note": "the open defect T-576: CHECK FAIL spacing: shown frames' p90 169 ms (at most 65, twice the authored period, or wi",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-achievement-unlocked-hw",
+   "kit": "cavekit-flash.md R6",
+   "item": "achievement-unlocked (arrows, 30 fps authored), a minute played by the hardware keyboard: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK ok reacted: pictures the control never showed in 12 of 12 windows under input",
+    "CHECK ok rate: content 17.2/s; the bar 12.6 (nine tenths of the lower of 30 authored and the software path's 14.0)",
+    "CHECK ok spacing: shown frames' p90 83 ms (at most 67, twice the authored period, or within a tenth of the software path's 104)",
+    "CHECK ok baseline: content 17.2/s against the stored middle of 3 minutes, 16.6 (a fall of more than a tenth fails)",
+    "CHECK ok baseline-p90: shown frames' p90 83 ms against the stored middle 88 (over twice it and 20 ms, 196, fails)",
+    "CHECK ok drawn: 757 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [],
+   "seconds": 379,
+   "note": "kernel keyboard: up",
+   "restore": "the job's daemon throughout"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (148968/383854108) jihad (start) running, process 9215\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (148973/164138108) jihad-mochi (start) running, process 26447\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (148978/294006847) jihad-mojo (start) running, process 11527\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 1% of /tmp used",
+ "seconds": 4446
+}

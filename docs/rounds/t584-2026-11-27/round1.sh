@@ -8,7 +8,7 @@ set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t584-2026-11-27
-until grep -q '^exit' docs/rounds/t583-2026-11-25/after-rerun.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t583-2026-11-25/stock-gemcraft.log 2>/dev/null; do sleep 30; done   # after the stock browser's gemcraft (T-583)
 echo "$(date '+%F %T') begun: $(bash build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh 2>&1 | tail -1)"
 python3 -I -B tools/device/finger/finger-run.py --shells enyo,mochi,mojo --round $D/sync --clock --only flash-sync-video-spark,flash-sync-video-h264,flash-sync-app-piano > $D/sync.out 2>&1; tail -1 $D/sync.out
 python3 -I tools/device/finger/flash/game-round.py enyo $D/probe --sound --label enyo --only crimson-room,impossible-quiz,bloxorz,desktop-tower-defense,age-of-war,wonderputt,samorost-intro,alien-hominid,helicopter,fancy-pants-1,papas-burgeria,bubble-tanks-2 > $D/probe.out 2>&1; grep -c sound $D/probe.out

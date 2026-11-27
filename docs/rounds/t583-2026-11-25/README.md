@@ -243,3 +243,25 @@ after each of the 30 pieces; no daemon fault, no player lost, no card lost in an
 None is the player's, the daemon's or a shell's fault found: the plays and the bounds are what this round sends
 back. What follows it is in `plays/` (`p1.sh`: the four plays with pictures, indestructo-copter on Mojo twice more,
 the cartoon by its new floor).
+
+## 6. The plays written again (2026-11-27), and their rerun
+
+From the probes' pictures (`plays/`: sheets of every action and window): papas-burgeria's start taps the name screen's
+CONTINUE where it stands; gemcraft's dismisses a new game's two panels and drags a gem of the lowest row to a tower (the
+old play asked for a gem its mana could not buy, no tower held one, and the game was lost after fifty seconds);
+achievement-unlocked pushes 0.7 s so that the elephant leaves its platform; paper-airplane taps PLAY AGAIN and throws at
+once in every window. `rerun-a/` (the five scripts in the three shells, the finger library's fixes in: `lib/`, 9 of 9):
+
+| title | Enyo | Mochi | Mojo |
+|---|---|---|---|
+| papas-burgeria | pass 23.2/s 12 of 12 | pass 22.4 | pass 21.6 |
+| achievement-unlocked | pass 14.2 | pass 13.6 | pass 13.4 |
+| achievement-unlocked, hardware keyboard | pass 17.4 | pass 17.6 | pass 17.2 |
+| paper-airplane | known 10.0 (p90 166 ms) | known 9.8 | known 9.8 |
+| gemcraft | fail 13.0 (p90 85) | fail 12.2 | fail 14.0 |
+
+Every minute reacted in 12 of 12 windows. gemcraft now plays its battle (towers firing, waves coming) and is drawn at
+12 to 14 a second against a bar of 27: nine tenths of 30 authored, because the stock browser's stored minute is 0 (its
+old play never left the menu). Our software path's minute of the old play was 11.0. Queued: the stock browser's own
+minute of the new play (`stock-gemcraft.sh`), which R3's bar is made of. The stored baseline was remade from this
+round's minutes with the five rewritten plays' from `rerun-a` (`base/`, by `after-rerun.sh`).

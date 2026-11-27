@@ -1,0 +1,30 @@
+# The offer to save a login (cavekit-login-autofill.md R1, T-686): a login the site accepts is sent with no question at
+# the submission; when the page it brings has loaded the key shows by the padlock and its sheet opens by itself, once;
+# Save saves the login (the component's "remembered"), the key goes (the daemon's "none"), and the form is filled at
+# its next load. The sheet's picture is kept. The login is removed at the end from about:logins.
+id: site-logins-offer-save
+section: Privacy and site data
+item: A login the site accepted is offered by a key by the padlock and a sheet that opens by itself once, with no dialog at the submission; Save saves it, the key goes, and the form is filled at its next load
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+probe submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("offer-tester","s3cret-77")'
+tap go
+expect dialog none 4
+wait text sent "sent offer-tester" 15
+wait line 'login offer: the card is told "save"' 10
+shoot sheet
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2
+wait text state "user=offer-tester pass=s3cret-77" 10
+launch about:logins
+wait text logins "offer-tester" 10
+tap 'sel:.login-row[data-user="offer-tester"] .login-remove'
+tap 'sel:.login-row[data-user="offer-tester"] .login-remove'
+wait text logins "No logins are saved" 6

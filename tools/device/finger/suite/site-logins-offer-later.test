@@ -1,0 +1,29 @@
+# Not now, the key, and the site left (cavekit-login-autofill.md R1, T-686): Not now closes the sheet and saves nothing,
+# the key stays (no "none" told) through another page of the same site, a tap on the key opens the sheet again (its
+# picture kept), and the card loading another site (about:logins) drops the offer, nothing saved.
+id: site-logins-offer-later
+section: Privacy and site data
+item: Not now closes the sheet and the key stays through further pages of the site; a tap on the key opens the sheet again; another site drops the offer, nothing saved
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+probe submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("offer-tester","s3cret-77")'
+tap go
+wait text sent "sent offer-tester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-later
+wait line 'login offer: the card answered later' 6
+tap more
+wait text sent "page 2" 15
+wait quiet 'login offer: the card is told "none"' 4
+chrome login-key
+wait settled 4
+shoot sheet-again
+chrome login-later
+wait line 'login offer: the card answered later' 6
+launch about:logins
+wait line 'login offer: the card is told "none"' 10
+wait text logins "No logins are saved" 10

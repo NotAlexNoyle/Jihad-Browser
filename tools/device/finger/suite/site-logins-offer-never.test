@@ -1,0 +1,30 @@
+# Never for this site (cavekit-login-autofill.md R1, cavekit-site-data.md R2; T-686): nothing is saved, the site goes onto
+# the never-save list (about:logins lists it), the key goes, and a later login there is offered nothing. The list is
+# cleared at the end.
+id: site-logins-offer-never
+section: Privacy and site data
+item: Never for this site saves nothing, puts the site on the never-save list and the key goes; a later login there offers nothing
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+probe submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("offer-tester","s3cret-77")'
+tap go
+wait text sent "sent offer-tester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-never
+wait line 'logins: never-save list: http://192.168.1.245:8077 added' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok&r=2
+wait rect user 15
+probe submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("offer-tester","s3cret-77")'
+tap go
+wait text sent "sent offer-tester" 15
+wait line 'logins: never-save list: http://192.168.1.245:8077' 6
+wait quiet 'login offer: the card is told' 5
+launch about:logins
+wait text logins "No logins are saved" 10
+wait text never "192.168.1.245:8077" 10
+tap 'sel:.never-row[data-site="192.168.1.245:8077"] .never-remove'

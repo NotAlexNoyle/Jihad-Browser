@@ -1,0 +1,23 @@
+# A refused password is not offered, nor a login no person sent (cavekit-login-autofill.md R1, R4; T-686): the form
+# that comes back as the next page (jihad-login.html sends its form to itself: the site's answer to a wrong password)
+# raises no key; a form sent by the page's own script with a password no person typed raises none either.
+id: site-logins-offer-refused
+section: Privacy and site data
+item: The same login form shown again after the submission (a refused password) raises no key; a form a page's script sent by itself with a password no person typed raises none
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=2
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+probe submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("offer-tester","s3cret-77")'
+tap go
+wait text sent "sent offer-tester" 15
+wait line 'offer dropped (the same form again: a refused login)' 8
+wait quiet 'login offer: the card is told' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok&r=3
+wait rect user 15
+probe submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("f").submit();return "sent by script "+u;})("offer-tester","s3cret-77")'
+wait text sent "sent offer-tester" 15
+wait line 'a form no person sent' 6
+wait quiet 'login offer: the card is told' 6

@@ -52,7 +52,7 @@ its pref (f16d0751), the adapter (99c17dd4), the thaw (915b3cca), the battery ro
 | J-007 | P2 | av-sync checks skipped silently without `sound-record-end`; a merged round's old answer read | fixed: linted, failed, deleted first |
 | J-008 | P3 | the recording's length a guess; the recorder not pushed again after a restart | fixed |
 | J-009 | P3 | the self-test's tolerance a frame against a 45 ms bar | fixed: exact within a read; a gap and an unanswered tap planted |
-| J-010 | P3 | "the picture shown" is the flip, not the panel's scan-out (8-25 ms, unverified) | open: R14's text to say it; reported beside |
+| J-010 | P3 | "the picture shown" is the flip, not the panel's scan-out (8-25 ms, unverified) | fixed: R14 says so (2026-11-27 evening); reported beside each reading |
 | J-011 | P3 | the clips certified by another threshold than av-sync's | fixed: sound-read's onsets |
 | J-012 | P2 | the list's bound cut by innerWidth/innerHeight, inverted when zoomed on the software path | fixed: the card's view alone; no list without room for two rows or with the field outside |
 | J-013 | P3 | the view from the adapter's raw scroll where the render clamps its pan | fixed: the render pan on that path |

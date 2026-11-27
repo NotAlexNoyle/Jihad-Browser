@@ -196,7 +196,11 @@ more than 125 ms after the frame that shows its event. Those are ITU-R BT.1359-1
 sound against vision (its limits of acceptability, 90 ms early and 185 ms late, are recorded beside each reading and
 are not the bar). Where the stock browser's own reading of a title lies outside the bar, ours within 40 ms of the
 stock's is that title's limit, with both numbers. The sink's own latency (read with and without `HWINPUT_FRAG=1`, the
-review's G-008) is taken off a reading before it is judged.
+review's G-008) is taken off a reading before it is judged. The frame's time is when the device flips it to the panel
+(the frame buffer's swap the stream tool reads), not the panel's scan-out of its rows, which follows by about 8 to
+25 ms and is not measured on this bench (the review's J-010): in the light a sound read as late is that much less late,
+and one read as early that much earlier; each reading is reported with that beside it. A stock title outside the bar
+is a limit only by the verdicts' rule above: when nothing within the browser brings ours within it.
 **Acceptance Criteria:**
 - [ ] Audio-to-picture sync on at least 2 videos and 2 games is measured (the sound's onset at the sink against the frame that shows its event) and within a bar written here before the round
 - [ ] Clicks and dropouts are counted from the samples at the sink over a title's minute, with none on at least 5 games, 2 apps and 2 videos

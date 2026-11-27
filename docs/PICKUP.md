@@ -96,6 +96,38 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-11-27 15:10** (the morning's 13:50 state below it still holds where this does not speak).
+
+**THE DEVICE QUEUE (all detached, each script waiting on the one before by its log's `exit` line; a host restart
+kills them all: then novacomd and the servers first, see "The host", and start the first unfinished one again):**
+
+| # | script (log beside it) | what | ETA |
+|---|---|---|---|
+| 1 | `docs/rounds/t583-2026-11-25/rerun-a.sh` | the five rewritten plays in the three shells | 15:25 |
+| 2 | `docs/rounds/t583-2026-11-25/after-rerun.sh` | baseline from `base/corpus` (whole + rerun-a), every failed script again merged into `whole`, `flash-table.py` | 17:15 |
+| 3 | `docs/rounds/t584-2026-11-27/round1.sh` | sync clips + piano in three shells (av-sync), twelve games' minutes with `--sound` on Enyo | 18:45 |
+| 4 | `docs/rounds/t699-2026-11-27/run.sh` | flash-crash x10 Mojo + x3 Enyo, each whole daemon log kept | 19:45 |
+| 5 | `docs/rounds/enyo-launch-2026-11-27/run.sh` | the launch log with and without `framework_config.json` | 19:50 |
+| 6 | `docs/rounds/t679-2026-11-27/run.sh` | bundle push (engine 0136, daemon of the tree INCLUDING T-680 and T-687, components with T-680 gated), the offer scripts + zoomed-in + nine site-logins | 21:00 |
+| 7 | `docs/rounds/t686-2026-11-27/probe.sh` | card JS of T-682..T-684 pushed, the login-offer probe (pictures to measure the sheets) | 21:20 |
+| 8 | `docs/rounds/t687-2026-11-27/run.sh` | image-menu-daemon in the three shells | 21:35 |
+
+**Written today on the host, not yet on the device** (each in its commit and build-site row):
+- T-584's instrument: `tools/host/av-sync.py` (self-test), `hwinput` FILE.t + HWINPUT_STOP, `fbstream -T`, `sound-record MS
+  REGION`, `expect av-sync ...`, `game-round.py --sound`, the sync clips, three scripts. The bar: 45 ms early, 125 late.
+- T-679's limit (the list bounded by the card's view; daemon "jihad-formfill-view").
+- The login-autofill kit, all behind `jihad.logins.offer` (off, the old question stays): T-680 (daemon half), T-681 (the
+  login used last filled; the usernames listed under the field on a tap), T-682/683/684 (the key and sheet in each
+  shell), T-685 (logins a script sends), T-686 (pages and four scripts; chrome names `login-save|never|later|key` to be
+  measured from the probe's pictures, then added to `fingerlib.sh`'s `fl_chrome`). Harness:
+  `node docs/rounds/t680-2026-11-27/harness.cjs $(pwd)/render/goanna/components/jihadLogins.js` (70 checks).
+  **To ship:** measure, run the four scripts and the nine site-logins with the pref on, then set the pref on by default
+  (goanna.js) and rewrite cavekit-site-data.md R1's text for the offer.
+- T-687 (the image's info and save answered) and part of T-690 (Enyo's Copy Image Address and the entries' words).
+  Next for the image kit: T-688's Copy Image (the engine's clipboard), T-689, Mochi's and Mojo's menus (T-691, T-692).
+- The review of 2026-11-27 morning: 14 of 15 answered. **An Opus review of the afternoon's code is running** (Fable and
+  Codex were out of credit; the owner, 2026-11-27: "if codex and fable are out of credit use an opus subagent").
+
 **STATE AT 2026-11-27 13:50.** T-583's whole round ENDED 10:22 (261 runs in the three shells on games begun new: 208
 pass, 27 limit, 7 known, 19 fail; `docs/rounds/t583-2026-11-25/README.md` section 5 names every fail: plays that broke
 on a game begun new, baselines stored over saves, three bounds stood on; no fault of the player, the daemon or a

@@ -1,0 +1,41 @@
+# The image's menu, the daemon's half (cavekit-image-menu.md R1-R4, T-687): getImageInfoAtPoint and saveImageAtPoint
+# answered, not the stubs that answered nothing. On jihad-image-menu.html each kind of image at a fixed place: the
+# daemon's inject channel asks what a card's entry asks (document points), and its log says what was found (a size, a
+# type, whether the address is a data: one and its length: never the address) and what was saved (the bytes).
+#   #plain  the 2x2 PNG; #pic the <picture>'s chosen source (jihad-im-bee.svg, 42 characters with the host, not the
+#   <img>'s own jihad-im-a.svg, 40); #input an <input type=image>; #svg an SVG <image>; #data a data: PNG of 8x8;
+#   #frame an <img> inside an iframe; and a point with no image.
+# Saved from what the engine loaded into the suite's own folder (removed by the runner); a folder that is not the
+# card's to name (/etc) is refused.
+id: image-menu-daemon
+section: Images
+item: The image under a point is found for each kind (an img, a picture's chosen source, an input image, an SVG image, a data: image, an image in a frame) and saved from what the engine loaded; a folder not the card's is refused
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-menu.html?v=1
+kit: cavekit-image-menu.md R4
+wait text state "loaded" 20
+shoot page
+inject imageinfo 120 175
+wait line 'inject imageinfo 120 175 -> image 2x2 image/png data=0 srclen=44 base=1 title=1 alt=1' 5
+inject imageinfo 340 175
+wait line 'inject imageinfo 340 175 -> image 200x150 image/svg.xml data=0 srclen=42' 5
+inject imageinfo 120 375
+wait line 'inject imageinfo 120 375 -> image 200x150 image/svg.xml data=0 srclen=40' 5
+inject imageinfo 340 375
+wait line 'inject imageinfo 340 375 -> image 200x150 image/svg.xml data=0 srclen=42' 5
+inject imageinfo 120 575
+wait line 'inject imageinfo 120 575 -> image 8x8 image/png data=1' 5
+inject imageinfo 340 575
+wait line 'inject imageinfo 340 575 -> image 200x150 image/svg.xml data=0 srclen=40' 5
+inject imageinfo 600 900
+wait line 'inject imageinfo 600 900 -> none' 5
+inject saveimage 120 175 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (73 bytes)' 10
+inject saveimage 120 575 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved' 10
+inject saveimage 340 575 /media/internal/jihad-finger
+wait line 'saveImage q=-1: saved (215 bytes)' 10
+inject saveimage 120 175 /etc
+wait line 'saveImage q=-1: not begun (a folder not the card.s to name)' 5
+inject saveimage 600 900 /media/internal/jihad-finger
+wait line 'saveImage q=-1: not begun (no image there)' 5

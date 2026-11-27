@@ -84,6 +84,7 @@ void ProxySink::msgAddFlashRects(const char* j)    { mSrv->msgAddFlashRects(mPro
 void ProxySink::msgRemoveFlashRects(const char* j) { mSrv->msgRemoveFlashRects(mProxy, j); }
 // T-680: the page's word for its own card (the offer to save a login; render/goanna/BrowserPageGoanna.h)
 void ProxySink::msgActionData(const char* dataType, const char* data) { mSrv->msgActionData(mProxy, dataType, data); }
+void ProxySink::msgSaveImageAtPointResponse(int32_t q, bool ok, const char* path) { mSrv->msgSaveImageAtPointResponse(mProxy, q, ok, path); }
 
 // ---- server ----------------------------------------------------------------
 // T-515, the express lane (render/goanna/JihadFrameLock.h): each card's commands are read on a
@@ -311,6 +312,8 @@ void JihadBrowserServer::clientDisconnected(YapProxy* proxy) {
 //   cookie set H N V   -> store a persistent cookie;  cookie count -> list/count them
 //   rect <id>          -> report an element's viewport rect
 //   popupsel ID IDX    -> answer a card <select> list (popupMenuSelect), ID from `popupMenuShow id=`
+//   imageinfo X Y      -> what getImageInfoAtPoint answers for the image there (T-687), logged
+//   saveimage X Y DIR  -> saveImageAtPoint into DIR as a card's entry asks it (T-687); the answer logged
 //   scroll X Y         -> setScrollPosition
 //   drag X Y DX DY     -> dragStart/dragProcess/dragEnd (flick scroll path)
 //   size W H           -> setWindowSize (VKB-resize / rotation simulation)
@@ -612,6 +615,24 @@ void JihadBrowserServer::processInjectFile() {
       if (sscanf(c.c_str(), "popupsel %63s %d", pid, &idx) == 2) {
         printf("[jihad-bs] inject popupsel %s %d\n", pid, idx);
         p->popupMenuSelect(pid, idx);
+      }
+    } else if (strncmp(c.c_str(), "imageinfo ", 10) == 0) {
+      // DEBUG (T-687): the image under a point, as the card's getImageInfoAtPoint would be answered: its size, its type,
+      // whether its address is a data: one, its address's length (never the address itself: the page's to name)
+      int x = 0, y = 0;
+      jihad::GoannaRenderPage::ImageInfo info;
+      if (sscanf(c.c_str(), "imageinfo %d %d", &x, &y) == 2) {
+        const bool ok = p->imageInfo(x, y, &info);
+        printf("[jihad-bs] inject imageinfo %d %d -> %s %dx%d %s data=%d srclen=%u base=%d title=%d alt=%d\n", x, y, ok ? "image" : "none",
+               info.width, info.height, info.mime.c_str(), (int)(info.src.compare(0, 5, "data:") == 0), (unsigned)info.src.size(),
+               (int)!info.baseUri.empty(), (int)!info.title.empty(), (int)!info.alt.empty());
+      }
+    } else if (strncmp(c.c_str(), "saveimage ", 10) == 0) {
+      // DEBUG (T-687): saveImageAtPoint as a card's entry asks it; the answer is the "saveImage q=-1" line
+      int x = 0, y = 0; char dir[256] = {0};
+      if (sscanf(c.c_str(), "saveimage %d %d %255s", &x, &y, dir) == 3) {
+        printf("[jihad-bs] inject saveimage %d %d %s\n", x, y, dir);
+        p->saveImage(x, y, dir, -1);
       }
     } else if (strncmp(c.c_str(), "popups", 6) == 0) {
       // DEBUG: how many XUL popups are open. Readback for tests that drive a menu — and the
@@ -1385,14 +1406,24 @@ void JihadBrowserServer::asyncCmdDisableSelection(YapProxy* proxy)
   (void)proxy; // TODO(T-016): route to pageFor(proxy) / GoannaRenderPage per PORT-MAP.md
 }
 
+// T-687 (cavekit-image-menu.md R1-R5). These two were stubs that never answered: the card's callback waited for ever, and
+// Enyo's Copy To Photos, Share Image and Set Wallpaper did nothing. Always answered now, a failure with no page.
 void JihadBrowserServer::asyncCmdSaveImageAtPoint(YapProxy* proxy, int32_t queryNum, int32_t pointX, int32_t pointY, const char* dstDir)
 {
-  (void)proxy; // TODO(T-016): route to pageFor(proxy) / GoannaRenderPage per PORT-MAP.md
+  auto* p = pageFor(proxy);
+  if (!p) { msgSaveImageAtPointResponse(proxy, queryNum, false, ""); return; }
+  p->saveImage(pointX, pointY, dstDir, queryNum);
 }
 
 void JihadBrowserServer::asyncCmdGetImageInfoAtPoint(YapProxy* proxy, int32_t queryNum, int32_t pointX, int32_t pointY)
 {
-  (void)proxy; // TODO(T-016): route to pageFor(proxy) / GoannaRenderPage per PORT-MAP.md
+  jihad::GoannaRenderPage::ImageInfo info;
+  auto* p = pageFor(proxy);
+  const bool ok = p && p->imageInfo(pointX, pointY, &info);
+  // the address is the page's to name and goes to the card only, never to the log (F-163's rule: where a person goes)
+  fprintf(stderr, "[jihad-bs] imageInfo q=%d: %s (%dx%d %s)\n", queryNum, ok ? "an image" : "none", info.width, info.height, info.mime.c_str());
+  msgGetImageInfoAtPointResponse(proxy, queryNum, ok, info.baseUri.c_str(), info.src.c_str(), info.title.c_str(), info.alt.c_str(),
+                                 info.width, info.height, info.mime.c_str());
 }
 
 void JihadBrowserServer::asyncCmdIsInteractiveAtPoint(YapProxy* proxy, int32_t queryNum, int32_t pointX, int32_t pointY)

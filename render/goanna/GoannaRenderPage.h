@@ -19,6 +19,7 @@
 
 #include <cstdint>
 #include <string>
+#include <functional>
 #include <vector>
 
 #include "JihadCertStore.h"   // jihad::certstore::Problem (R5 cert-error description)
@@ -369,6 +370,16 @@ public:
   // asyncCmdHoldAt), so this must always produce a valid document — on any miss it emits
   // {"isNull":true,...}.
   void HitTestAt(int x, int y, std::string* json);
+  // T-687 (cavekit-image-menu.md R1-R5): the image under VIEWPORT (x,y), through frames: an <img> (the source it shows,
+  // srcset and <picture> chosen), an <input type=image>, an SVG <image>. What isis's getImageInfoAtPoint answered: the
+  // document's base address, the image's absolute address, its title and alt, its size in image pixels and its type.
+  struct ImageInfo { std::string baseUri, src, title, alt, mime; int width = 0, height = 0; };
+  bool ImageAt(int x, int y, ImageInfo* out);
+  // ... and that image saved from what the engine loaded (its cache first, with the page's cookies and referrer; a data:
+  // and a blob: address too) into DIR under a name made from it that leaves nothing of DIR's overwritten. `done` runs
+  // on the main thread once the file is whole (true, its path) or has failed (false, nothing left). False at once when
+  // there is no image there or it could not be begun.
+  bool SaveImageAt(int x, int y, const std::string& dir, std::function<void(bool, const std::string&)> done);
   // Double-tap zoom: the text block under viewport point (x,y) in CSS px — the nearest
   // paragraph, list item, cell, heading, image… at least 60 px wide — as a viewport rect.
   // False when there is nothing to zoom to.

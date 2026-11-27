@@ -159,6 +159,8 @@ public:
   // plugin's event listener). A message of the frozen contract this browser had no use for until T-680, whose one
   // use it is: dataType "jihad-login-offer" (BrowserPageGoanna::setLoginOffer).
   virtual void msgActionData(const char* dataType, const char* data) { (void)dataType; (void)data; }
+  // T-687: the answer to the card's saveImageAtPoint, when the file is whole or has failed (frozen messages 0x202A)
+  virtual void msgSaveImageAtPointResponse(int32_t queryNum, bool succeeded, const char* filepath) { (void)queryNum; (void)succeeded; (void)filepath; }
 };
 
 // Also the DialogSink for its own page: an engine-raised JS dialog (alert/confirm/prompt/
@@ -294,6 +296,11 @@ public:
   // YAP: hitTest — resolve what sits at CONTENT (x,y) into the isis HitTest.schema JSON.
   // The adapter GATES the long-press on this round-trip; see GoannaRenderPage::HitTestAt.
   void hitTest(int x, int y, std::string* json);
+  // T-687 (cavekit-image-menu.md): the image under DOCUMENT (x,y), as getImageInfoAtPoint answers it; and saved into
+  // DIR, answered through the sink's msgSaveImageAtPointResponse when the file is whole or has failed (at once with a
+  // failure when there is no image there). DIR is the card's: /media/internal or under it, or /tmp, and nothing else.
+  bool imageInfo(int x, int y, GoannaRenderPage::ImageInfo* out);
+  void saveImage(int x, int y, const char* dir, int32_t queryNum);
   // YAP: popupMenuSelect — the card's native <select> list returned a choice. selectedIdx<0
   // is a dismissal. (The show side is emitSelectPopupIfPending, driven from the click drain.)
   // DEBUG readback: is any XUL popup open (see the inject `popups` command).

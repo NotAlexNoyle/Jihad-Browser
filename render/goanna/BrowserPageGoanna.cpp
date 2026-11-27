@@ -3692,6 +3692,38 @@ void BrowserPageGoanna::smartZoomRequest(int x, int y) {
   mSink.msgSmartZoomCalculateResponseSimple(x, y, l, t, r, b, 0);
 }
 
+bool BrowserPageGoanna::imageInfo(int x, int y, GoannaRenderPage::ImageInfo* out) {
+  if (!mPage) return false;
+  docToViewport(&x, &y);
+  return mPage->ImageAt(x, y, out);
+}
+
+void BrowserPageGoanna::saveImage(int x, int y, const char* dir, int32_t queryNum) {
+  // the folders the card's entries name, and nothing else: /media/internal (Photos, the wallpaper) or under it, /tmp
+  // (a picture to share); no "..", no other root
+  std::string d = dir ? dir : "";
+  while (d.size() > 1 && d.back() == '/') d.pop_back();
+  const bool allowed = d.find("..") == std::string::npos &&
+                       (d == "/media/internal" || d.compare(0, 16, "/media/internal/") == 0 || d == "/tmp");
+  bool begun = false;
+  if (mPage && allowed) {
+    docToViewport(&x, &y);
+    // the answer goes through this page's sink, if the page is still alive when the file is done
+    BrowserPageGoanna* self = this;
+    begun = mPage->SaveImageAt(x, y, d, [self, queryNum](bool ok, const std::string& path) {
+      bool alive = false;
+      for (BrowserPageGoanna* p : jihadLivePages()) if (p == self) alive = true;
+      struct stat st; long long bytes = (ok && stat(path.c_str(), &st) == 0) ? (long long)st.st_size : -1;
+      fprintf(stderr, "[jihad-bs] saveImage q=%d: %s (%lld bytes)\n", queryNum, ok ? "saved" : "failed, nothing left", bytes);
+      if (alive) self->mSink.msgSaveImageAtPointResponse(queryNum, ok, ok ? path.c_str() : "");
+    });
+  }
+  if (!begun) {
+    fprintf(stderr, "[jihad-bs] saveImage q=%d: not begun (%s)\n", queryNum, !allowed ? "a folder not the card's to name" : "no image there");
+    mSink.msgSaveImageAtPointResponse(queryNum, false, "");
+  }
+}
+
 void BrowserPageGoanna::hitTest(int x, int y, std::string* json) {
   // x,y arrive as DOCUMENT coords (the adapter's m_penDownDoc); the engine query wants
   // viewport-relative CSS px — same mapping as the input drain. Runs the DOM query inline

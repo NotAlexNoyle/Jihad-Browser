@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     The images of cavekit-image-menu.md (T-687): each kind the image's menu must find under a finger, at a fixed place
+     of the document (CSS px, the page not scaled: width=device-width), so a script names points:
+       #plain   20,100  200x150  an <img> of a PNG (2x2, drawn large)
+       #pic    240,100  200x150  a <picture> whose <source> is chosen over its <img>'s own src (B shown, not A)
+       #input   20,300  200x150  an <input type=image>
+       #svg    240,300  200x150  an SVG <image> inside an inline <svg>
+       #data    20,500  200x150  an <img> of a data: PNG
+       #frame  240,500  200x150  an <iframe> holding an <img> of A at its top left
+     No picture is stored in the repository: A and B (jihad-im-bee.svg, its name longer by two so a log of lengths tells the two apart) are SVG text, the PNG is the 2x2 one already here. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-image-menu</title>
+<style>body{margin:0;background:#fff;font:16px sans-serif} .at{position:absolute;width:200px;height:150px;margin:0;padding:0;border:0}
+img.at,input.at{display:block}</style></head>
+<body>
+<img id="plain" class="at" style="left:20px;top:100px" src="jihad-plain-ok.png" alt="plain alt" title="plain title">
+<picture><source srcset="jihad-im-bee.svg"><img id="pic" class="at" style="left:240px;top:100px" src="jihad-im-a.svg" alt="picture alt"></picture>
+<input id="input" class="at" type="image" style="left:20px;top:300px" src="jihad-im-a.svg" alt="input alt">
+<svg id="svg" class="at" style="left:240px;top:300px" width="200" height="150"><image href="jihad-im-bee.svg" x="0" y="0" width="200" height="150"/></svg>
+<img id="data" class="at" style="left:20px;top:500px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAADUExURTNmzCAiJKkAAAAHdElNRQfqCxsUAjcaZ7/qAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI2LTExLTI3VDIwOjAyOjU1KzAwOjAwGm7ajQAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNi0xMS0yN1QyMDowMjo1NSswMDowMGszYjEAAAAodEVYdGRhdGU6dGltZXN0YW1wADIwMjYtMTEtMjdUMjA6MDI6NTUrMDA6MDA8JkPuAAAAC0lEQVQI12NgQAUAABAAAaHFIcEAAAAASUVORK5CYII=" alt="data alt">
+<iframe id="frame" class="at" style="left:240px;top:500px" srcdoc="&lt;body style='margin:0'&gt;&lt;img src='jihad-im-a.svg' width='200' height='150' style='display:block'&gt;&lt;/body&gt;"></iframe>
+<div id="state" style="position:absolute;left:20px;top:680px">-</div>
+<script>window.addEventListener("load", function () { document.getElementById("state").textContent = "loaded"; });</script>
+</body></html>

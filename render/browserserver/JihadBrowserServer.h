@@ -67,6 +67,7 @@ public:
   void msgAddFlashRects(const char* rectsArrayJson) override;
   void msgRemoveFlashRects(const char* rectIdJson) override;
   void msgActionData(const char* dataType, const char* data) override;
+  void msgSaveImageAtPointResponse(int32_t queryNum, bool succeeded, const char* filepath) override;
 private:
   JihadBrowserServer* mSrv;
   YapProxy*           mProxy;

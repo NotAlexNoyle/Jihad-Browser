@@ -55,6 +55,18 @@
 #include "nsIChannel.h"
 #include "nsIHttpChannel.h"         // content-nav request method (POST vs GET re-drive)
 #include "nsIDOMNodeList.h"
+#include "nsIImageLoadingContent.h"  // T-687: the image under a point, the source it shows
+#include "imgIRequest.h"
+#include "imgIContainer.h"
+#include "nsIWebBrowserPersist.h"     // T-687: the image saved from what the engine loaded
+#include "nsIDOMHTMLIFrameElement.h"
+#include "nsIDOMHTMLFrameElement.h"
+#include "nsIDOMClientRect.h"
+#include "nsIDOMDocument.h"
+#include "nsIMIMEService.h"
+#include "nsIURL.h"
+#include "nsIFile.h"
+#include "nsILoadContext.h"
 #include "nsISSLStatus.h"
 #include "nsIBadCertListener2.h"
 #include "nsIX509Cert.h"
@@ -4949,6 +4961,187 @@ void GoannaRenderPage::HitTestAt(int x, int y, std::string* json) {
   if (!imgAlt.IsEmpty())  { out += ",\"altText\":\"";  jihadJsonEscape(imgAlt, &out, 256);  out += "\""; }
   out += "}";
   *json = out;
+}
+
+// T-687 (cavekit-image-menu.md): the element under a viewport point, frames entered: an <iframe> or <frame> at the point
+// is looked into at the point moved into its content box, three deep at most. A frame of another origin is entered as
+// well: this is the browser asking, as a hold on it would.
+static already_AddRefed<nsIDOMElement> jihadDeepElementAt(nsIDOMWindowUtils* top, float x, float y) {
+  nsCOMPtr<nsIDOMWindowUtils> u = top;
+  nsCOMPtr<nsIDOMElement> el;
+  for (int depth = 0; depth < 4 && u; ++depth) {
+    el = engine_calls::ElementAt(u, x, y);
+    if (!el) return nullptr;
+    nsCOMPtr<nsIDOMDocument> cd;
+    nsCOMPtr<nsIDOMHTMLIFrameElement> ifr = do_QueryInterface(el);
+    nsCOMPtr<nsIDOMHTMLFrameElement> fr = do_QueryInterface(el);
+    if (ifr) ifr->GetContentDocument(getter_AddRefs(cd));
+    else if (fr) fr->GetContentDocument(getter_AddRefs(cd));
+    if (!cd) break;
+    nsCOMPtr<nsIDOMClientRect> r;
+    el->GetBoundingClientRect(getter_AddRefs(r));
+    float l = 0, t = 0;
+    if (r) { r->GetLeft(&l); r->GetTop(&t); }
+    int32_t cl = 0, ct = 0;
+    el->GetClientLeft(&cl); el->GetClientTop(&ct);
+    x -= l + cl; y -= t + ct;
+    nsCOMPtr<mozIDOMWindowProxy> w;
+    cd->GetDefaultView(getter_AddRefs(w));
+    nsCOMPtr<nsIInterfaceRequestor> ir = do_QueryInterface(w);
+    nsCOMPtr<nsIDOMWindowUtils> fu;
+    if (ir) ir->GetInterface(NS_GET_IID(nsIDOMWindowUtils), getter_AddRefs(fu));
+    if (!fu) break;
+    u = fu;
+  }
+  return el.forget();
+}
+
+// The image element at the point or one of its two nearest ancestors (a hold lands on the image itself, or on a box laid
+// over it by its page), with its loading content: the one interface an <img>, an <input type=image> and an SVG <image>
+// share, which knows the source shown.
+static bool jihadImageNodeAt(nsIDOMWindowUtils* u, int x, int y, nsCOMPtr<nsIDOMElement>* elOut,
+                             nsCOMPtr<nsIImageLoadingContent>* ilcOut, nsCOMPtr<nsIURI>* uriOut) {
+  nsCOMPtr<nsIDOMElement> el = jihadDeepElementAt(u, (float)x, (float)y);
+  nsCOMPtr<nsIDOMNode> node = do_QueryInterface(el);
+  for (int depth = 0; node && depth < 3; ++depth) {
+    nsCOMPtr<nsIImageLoadingContent> ilc = do_QueryInterface(node);
+    nsCOMPtr<nsIURI> uri;
+    if (ilc && NS_SUCCEEDED(ilc->GetCurrentURI(getter_AddRefs(uri))) && uri) {
+      *elOut = do_QueryInterface(node); *ilcOut = ilc; *uriOut = uri;
+      return true;
+    }
+    nsCOMPtr<nsIDOMNode> p;
+    node->GetParentNode(getter_AddRefs(p));
+    node = p;
+  }
+  return false;
+}
+
+bool GoannaRenderPage::ImageAt(int x, int y, ImageInfo* out) {
+  if (!mChrome || !mChrome->mBrowser || !out) return false;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  if (!u) return false;
+  nsCOMPtr<nsIDOMElement> el; nsCOMPtr<nsIImageLoadingContent> ilc; nsCOMPtr<nsIURI> uri;
+  if (!jihadImageNodeAt(u, x, y, &el, &ilc, &uri)) return false;
+  nsAutoCString spec;
+  uri->GetSpec(spec);
+  out->src = spec.get();
+  nsAutoString v;
+  nsCOMPtr<nsIDOMNode> n = do_QueryInterface(el);
+  if (n && NS_SUCCEEDED(n->GetDOMBaseURI(v))) out->baseUri = NS_ConvertUTF16toUTF8(v).get();
+  v.Truncate(); el->GetAttribute(NS_LITERAL_STRING("title"), v); out->title = NS_ConvertUTF16toUTF8(v).get();
+  v.Truncate(); el->GetAttribute(NS_LITERAL_STRING("alt"), v); out->alt = NS_ConvertUTF16toUTF8(v).get();
+  nsCOMPtr<imgIRequest> req;
+  ilc->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST, getter_AddRefs(req));
+  if (req) {
+    char* mime = nullptr;
+    if (NS_SUCCEEDED(req->GetMimeType(&mime)) && mime) { out->mime = mime; free(mime); }
+    nsCOMPtr<imgIContainer> img;
+    if (NS_SUCCEEDED(req->GetImage(getter_AddRefs(img))) && img) {
+      int32_t w = 0, h = 0;
+      img->GetWidth(&w); img->GetHeight(&h);
+      out->width = w; out->height = h;
+    }
+  }
+  return true;
+}
+
+// A name for the saved image from its address (the last part of its path, its query and fragment dropped), or "image"
+// for a data: or blob: address or one with no name: letters, digits, dot, dash and underscore only, no leading dot, at
+// most 80 characters, and the extension of its type when it has none of its own.
+static std::string jihadImageFileName(nsIURI* uri, const std::string& mime) {
+  std::string name;
+  nsCOMPtr<nsIURL> url = do_QueryInterface(uri);
+  if (url) { nsAutoCString fn; if (NS_SUCCEEDED(url->GetFileName(fn))) name = fn.get(); }
+  std::string clean;
+  for (char c : name) {
+    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_') clean.push_back(c);
+    else if (!clean.empty() && clean.back() != '_') clean.push_back('_');
+  }
+  while (!clean.empty() && clean[0] == '.') clean.erase(0, 1);
+  if (clean.size() > 80) clean.resize(80);
+  if (clean.empty()) clean = "image";
+  std::string ext;
+  static const struct { const char* mime; const char* ext; } kTypes[] = {
+    {"image/jpeg", ".jpg"}, {"image/png", ".png"}, {"image/gif", ".gif"}, {"image/webp", ".webp"}, {"image/bmp", ".bmp"},
+    {"image/svg+xml", ".svg"}, {"image/x-icon", ".ico"}, {"image/vnd.microsoft.icon", ".ico"}};
+  for (const auto& k : kTypes) if (mime == k.mime) ext = k.ext;
+  const size_t dot = clean.rfind('.');
+  if (dot == std::string::npos || dot == 0 || clean.size() - dot > 6) clean += ext.empty() ? ".img" : ext;
+  return clean;
+}
+
+// The persist's end, on the main thread: the file whole, or nothing left.
+class JihadImageSave final : public nsIWebProgressListener {
+public:
+  NS_DECL_ISUPPORTS
+  JihadImageSave(nsIWebBrowserPersist* p, const std::string& path, std::function<void(bool, const std::string&)> done)
+    : mPersist(p), mPath(path), mDone(std::move(done)) {}
+  NS_IMETHOD OnStateChange(nsIWebProgress*, nsIRequest*, uint32_t aFlags, nsresult aStatus) override {
+    if (!(aFlags & nsIWebProgressListener::STATE_STOP) || !(aFlags & nsIWebProgressListener::STATE_IS_NETWORK) || !mDone) return NS_OK;
+    struct stat st;
+    const bool ok = NS_SUCCEEDED(aStatus) && stat(mPath.c_str(), &st) == 0 && st.st_size > 0;
+    if (!ok) unlink(mPath.c_str());
+    else chmod(mPath.c_str(), 0644);
+    auto done = std::move(mDone);
+    mDone = nullptr;
+    if (mPersist) { mPersist->SetProgressListener(nullptr); mPersist = nullptr; }   // the cycle broken
+    done(ok, ok ? mPath : std::string());
+    return NS_OK;
+  }
+  NS_IMETHOD OnProgressChange(nsIWebProgress*, nsIRequest*, int32_t, int32_t, int32_t, int32_t) override { return NS_OK; }
+  NS_IMETHOD OnLocationChange(nsIWebProgress*, nsIRequest*, nsIURI*, uint32_t) override { return NS_OK; }
+  NS_IMETHOD OnStatusChange(nsIWebProgress*, nsIRequest*, nsresult, const char16_t*) override { return NS_OK; }
+  NS_IMETHOD OnSecurityChange(nsIWebProgress*, nsIRequest*, uint32_t) override { return NS_OK; }
+private:
+  ~JihadImageSave() {}
+  nsCOMPtr<nsIWebBrowserPersist> mPersist;
+  std::string mPath;
+  std::function<void(bool, const std::string&)> mDone;
+};
+NS_IMPL_ISUPPORTS(JihadImageSave, nsIWebProgressListener)
+
+bool GoannaRenderPage::SaveImageAt(int x, int y, const std::string& dir, std::function<void(bool, const std::string&)> done) {
+  if (!mChrome || !mChrome->mBrowser || dir.empty()) return false;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  if (!u) return false;
+  nsCOMPtr<nsIDOMElement> el; nsCOMPtr<nsIImageLoadingContent> ilc; nsCOMPtr<nsIURI> uri;
+  if (!jihadImageNodeAt(u, x, y, &el, &ilc, &uri)) return false;
+  std::string mime;
+  nsCOMPtr<imgIRequest> req;
+  ilc->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST, getter_AddRefs(req));
+  if (req) { char* m = nullptr; if (NS_SUCCEEDED(req->GetMimeType(&m)) && m) { mime = m; free(m); } }
+  // a name of its own: "-2", "-3"... before the extension while one by that name is there (a second copy is a second file)
+  std::string base = jihadImageFileName(uri, mime), path = dir + "/" + base;
+  const size_t dot = base.rfind('.');
+  for (int k = 2; access(path.c_str(), F_OK) == 0 && k < 1000; ++k)
+    path = dir + "/" + base.substr(0, dot) + "-" + std::to_string(k) + base.substr(dot);
+  if (access(path.c_str(), F_OK) == 0) return false;
+  nsCOMPtr<nsIFile> file = do_CreateInstance("@mozilla.org/file/local;1");
+  if (!file || NS_FAILED(file->InitWithNativePath(nsDependentCString(path.c_str())))) return false;
+  // the page's document: the referrer, and its load context (its cookies, private or not)
+  nsCOMPtr<nsIDOMDocument> doc;
+  el->GetOwnerDocument(getter_AddRefs(doc));
+  nsCOMPtr<nsIURI> referrer;
+  nsCOMPtr<nsILoadContext> lc;
+  if (doc) {
+    nsAutoString du; doc->GetDocumentURI(du);
+    nsCOMPtr<nsIIOService> ios = do_GetService("@mozilla.org/network/io-service;1");
+    if (ios) ios->NewURI(NS_ConvertUTF16toUTF8(du), nullptr, nullptr, getter_AddRefs(referrer));
+    nsCOMPtr<mozIDOMWindowProxy> w; doc->GetDefaultView(getter_AddRefs(w));
+    nsCOMPtr<nsIInterfaceRequestor> ir = do_QueryInterface(w);
+    if (ir) { nsCOMPtr<nsIDocShell> ds; ir->GetInterface(NS_GET_IID(nsIDocShell), getter_AddRefs(ds)); lc = do_QueryInterface(ds); }
+  }
+  nsCOMPtr<nsIWebBrowserPersist> persist = do_CreateInstance("@mozilla.org/embedding/browser/nsWebBrowserPersist;1");
+  if (!persist) return false;
+  persist->SetPersistFlags(nsIWebBrowserPersist::PERSIST_FLAGS_FROM_CACHE |
+                           nsIWebBrowserPersist::PERSIST_FLAGS_CLEANUP_ON_FAILURE |
+                           nsIWebBrowserPersist::PERSIST_FLAGS_DONT_CHANGE_FILENAMES);
+  RefPtr<JihadImageSave> l = new JihadImageSave(persist, path, std::move(done));
+  persist->SetProgressListener(l);
+  nsresult rv = persist->SaveURI(uri, nullptr, referrer, /* referrer policy: the default */ 0, nullptr, nullptr, file, lc);
+  if (NS_FAILED(rv)) { persist->SetProgressListener(nullptr); unlink(path.c_str()); return false; }
+  return true;
 }
 
 // T-643 (2026-11-11): the block a double tap zooms to is chosen by what the element IS in the layout, its

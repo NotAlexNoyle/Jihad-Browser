@@ -164,10 +164,22 @@ def save(m):
     with open(MANIFEST, "w") as f: json.dump(m, f, indent=1, ensure_ascii=False); f.write("\n")
 
 
-def cached(t): return os.path.join(CACHE, t["class"], t["id"] + os.path.splitext(urllib.parse.urlparse(t["source"]).path)[1].lower())
+def cached(t): return os.path.join(CACHE, t["class"], t["id"] + os.path.splitext(urllib.parse.urlparse(t["source"].split("#", 1)[-1] if "#" in t["source"] else t["source"]).path)[1].lower())
 
 
 def download(url, dest):
+    # URL#MEMBER: a file inside an archive (7z, zip) at URL: the archive kept once under the cache's archives/, the
+    # member taken out of it by 7z (samorost's scenes, T-705: the only item that holds them is a game package)
+    if "#" in url:
+        arch_url, member = url.split("#", 1)
+        arch = os.path.join(CACHE, "archives", hashlib.sha256(arch_url.encode()).hexdigest()[:16] + os.path.splitext(urllib.parse.urlparse(arch_url).path)[1].lower())
+        if not os.path.exists(arch): download(arch_url, arch)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest + ".part", "wb") as f:
+            r = subprocess.run(["7z", "e", "-so", arch, urllib.parse.unquote(member)], stdout=f, stderr=subprocess.PIPE)
+        if r.returncode != 0 or os.path.getsize(dest + ".part") == 0:
+            os.remove(dest + ".part"); raise IOError("7z could not take %s out of %s: %s" % (member, arch, r.stderr.decode(errors="replace")[-200:]))
+        os.replace(dest + ".part", dest); return
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     tmp = dest + ".part"

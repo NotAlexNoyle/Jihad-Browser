@@ -265,3 +265,19 @@ Every minute reacted in 12 of 12 windows. gemcraft now plays its battle (towers 
 old play never left the menu). Our software path's minute of the old play was 11.0. Queued: the stock browser's own
 minute of the new play (`stock-gemcraft.sh`), which R3's bar is made of. The stored baseline was remade from this
 round's minutes with the five rewritten plays' from `rerun-a` (`base/`, by `after-rerun.sh`).
+
+## 7. The round with its fails played again (2026-11-27, `after-rerun.sh`)
+
+The stored baseline remade from this round's minutes (games begun new), the five rewritten plays' minutes taken from
+`rerun-a` (`base/corpus`, `flash-baseline.py --from`; the stock and software-path minutes carried over from
+2026-11-23). Then every script that failed in the whole round, twelve in the three shells, played once more and merged
+into `whole/`. **261 runs: 217 pass, 27 limit, 15 known, 2 fail** (the morning of 2026-11-25 over saved games: 203,
+26, 13, 7; this round before the reruns: 208, 27, 7, 19). `docs/FLASH-TITLES.md` regenerated from it.
+
+- Mochi and Mojo: no fail.
+- gemcraft is known under T-576 in the three shells (its battle at 12 to 13 a second against a bar of 27: nine tenths
+  of the authored 30, the stock browser's stored minute being 0). The stock browser's own minutes of the new play are
+  being played (`stock-gemcraft.sh`): they make R3's bar.
+- Enyo's two fails, both titles passing in the other shells and on Enyo in `rerun-a`: indestructo-copter's spacing
+  (p90 108 ms for a bound of 103, the stock's 94 and a tenth) and achievement-unlocked's hardware-keyboard minute
+  against the stored middle (14.8 a second for 17.4). Each played twice more on Enyo (`rerun-c.sh`).

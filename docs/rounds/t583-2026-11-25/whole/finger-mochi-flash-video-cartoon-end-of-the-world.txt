@@ -1,31 +1,29 @@
-CLOCK 0 s: line 15 wait
-WAIT ok 15-rect m
-CLOCK 0 s: line 16 wait
-WAIT ok 16-content m
-CLOCK 1 s: line 17 wait
-WAIT ok 17-still m
-CLOCK 5 s: line 18 expect
-CHECK ok 18-flash-drawn: drawn: region 0,79-756,510: colours 169 hash f596d437 rows 431 uniform 0 light 79-509 blue none
-CLOCK 6 s: line 19 expect
-CHECK ok 19-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
-CLOCK 7 s: line 20 stage-tap
+CLOCK 0 s: line 18 wait
+WAIT ok 18-rect m
+CLOCK 1 s: line 19 wait
+WAIT ok 19-content m
+CLOCK 2 s: line 20 wait
+WAIT ok 20-still m
+CLOCK 6 s: line 21 expect
+CHECK ok 21-flash-drawn: drawn: region 0,79-756,510: colours 169 hash f596d437 rows 431 uniform 0 light 79-509 blue none
+CLOCK 7 s: line 22 expect
+CHECK ok 22-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CLOCK 8 s: line 23 stage-tap
   tap on stage 717,415 at 706 486
-CLOCK 9 s: line 21 wait
-CHECK ok 21-quiet: no line zzzz-nothing for 3 s
-CLOCK 13 s: line 22 expect
-CHECK ok 22-flash-rate: content 0,79-756,510: 6.0 s, flips 139 (23.2/s), changes 139 (23.2/s), reads 140, distinct 140, spacing median 42 p90 49 max 124 ms (wanted 17..40/s)
-CLOCK 20 s: line 23 expect
-CHECK ok 23-audio: the movie's audio: open running audible
-CLOCK 20 s: line 24 expect
-CHECK ok 24-sound: sound at the output sink: peak 16257 rms 3179 frames 45056 hz 220 env 8919,10738,16257,8620,14000,6572, the speaker amp on, the media volume 23
-CLOCK 22 s: line 25 wait
-CHECK ok 25-quiet: no line zzzz-nothing for 10 s
-CLOCK 33 s: line 26 expect
-CHECK FAIL 26-flash-rate: content 0,79-756,510: 6.0 s, flips 41 (6.8/s), changes 15 (2.5/s), reads 42, distinct 15, spacing median 178 p90 192 max 201 ms (wanted 3..40/s)
-  frame kept: /media/internal/jihad-finger/26-flash-rate_.last.raw
-CLOCK 40 s: line 27 expect
-CHECK ok 27-flash-drawn: drawn: region 0,79-756,510: colours 406 hash 5227de98 rows 431 uniform 0 light 338-391 blue none
-CLOCK 42 s: line 28 expect
-CHECK ok 28-plugin: plugin-container 30297: alive (state R, cpu ticks 1043 to 1116)
-CHECKS 10 FAILS 1
-novacom: unexpected EOF from server
+CLOCK 10 s: line 24 wait
+CHECK ok 24-quiet: no line zzzz-nothing for 3 s
+CLOCK 13 s: line 25 expect
+CHECK ok 25-flash-rate: content 0,79-756,510: 6.0 s, flips 139 (23.2/s), changes 139 (23.2/s), reads 140, distinct 140, spacing median 42 p90 50 max 116 ms (wanted 17..40/s)
+CLOCK 21 s: line 26 expect
+CHECK ok 26-audio: the movie's audio: open running audible
+CLOCK 21 s: line 27 expect
+CHECK ok 27-sound: sound at the output sink: peak 16257 rms 3300 frames 45056 hz 243 env 12153,6331,10738,10718,16257,942, the speaker amp on, the media volume 23
+CLOCK 22 s: line 28 wait
+CHECK ok 28-quiet: no line zzzz-nothing for 10 s
+CLOCK 32 s: line 29 expect
+CHECK ok 29-flash-rate: content 0,79-756,510: 6.0 s, flips 44 (7.3/s), changes 21 (3.5/s), reads 49, distinct 21, spacing median 167 p90 191 max 271 ms (wanted 1..40/s)
+CLOCK 39 s: line 30 expect
+CHECK ok 30-flash-drawn: drawn: region 0,79-756,510: colours 126 hash 527d3bfc rows 431 uniform 84 light 79-509 blue none
+CLOCK 41 s: line 31 expect
+CHECK ok 31-plugin: plugin-container 7855: alive (state S, cpu ticks 945 to 1084)
+CHECKS 10 FAILS 0

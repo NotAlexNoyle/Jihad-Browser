@@ -20,7 +20,8 @@
 // method-name literals routed through it is a strict SUBSET of the Enyo-1.0 app's
 // set in ../../../app/source/Browser.js —
 //     Mojo : {copy, cut, findInPage, goBack, goForward, insertStringAtCursor, pageFocused,
-//             reloadPage, selectAll, stopLoad}
+//             reloadPage, selectAll, selectPopupMenuItem, stopLoad}   (selectPopupMenuItem: the login offer's
+//             answer, 2026-11-27, called by the Enyo app as well)
 //     Enyo : those and more (dialogs, images, printing, privacy switches)
 // — no additions, no renames. (copy, cut, selectAll and insertStringAtCursor arrived in both
 // shells on 2026-10-05 with the long-press menu; all four were already adapter methods.) This variant uses no palm://com.palm.browserServer/*

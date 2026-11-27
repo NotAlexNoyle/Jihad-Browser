@@ -1,0 +1,12 @@
+# T-689's first look: an image saved by the daemon into /media/internal (Copy To Photos' folder), for the media index
+# (db8's com.palm.media.image.file:1, what the Photos app lists) to be read by probe.sh after it.
+id: photos-probe
+section: Images
+item: (a probe) an image saved where Copy To Photos saves it
+shells: enyo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-image-menu.html?v=2
+kit: cavekit-image-menu.md R4
+wait text state "loaded" 20
+inject saveimage 340 375 /media/internal
+wait line 'saveImage q=-1: saved' 10

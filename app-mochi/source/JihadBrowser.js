@@ -1418,10 +1418,10 @@ enyo.kind({
 	holdShareLink:     function(e) { this.openShareSheet({title: e.linkText || e.linkUrl, url: e.linkUrl}); },
 	holdCopyLink:      function(e) { this.shareCopy({url: e.linkUrl}); },
 	//* The hold's point in the view's own pixels, as the adapter's point commands take it (it adds its scroll and
-	//* divides by its zoom): the page point less the view's place on the card.
+	//* divides by its zoom): the adapter's own hold event already gives it so (pageX = the document point times the
+	//* zoom less the scroll: BrowserAdapter::msgHitTestResponse), as Enyo's context menu passes it.
 	holdPoint: function(e) {
-		var n = this.$.view.hasNode(), r = n ? n.getBoundingClientRect() : null;
-		return {x: Math.round((e.pageX || 0) - (r ? r.left : 0)), y: Math.round((e.pageY || 0) - (r ? r.top : 0))};
+		return {x: Math.round(e.pageX || 0), y: Math.round(e.pageY || 0)};
 	},
 	//* T-691: the image saved by the daemon from what the engine already loaded (its cache, the page's cookies and
 	//* referrer, data: and blob: images too) into DIR (/media/internal for Photos and the wallpaper, /tmp for a

@@ -795,7 +795,10 @@ MainAssistant.prototype.adoptViewportModel = function () {
 		if (!link && !image) {
 			return false;
 		}
-		self.showHoldMenu({linkUrl: link, linkText: String(info.linkText || ""), imageUrl: image, altText: String(info.altText || "")});
+		// the hold's point in the view's own pixels (the adapter's event: the document point times the zoom less the
+		// scroll), which the adapter's image commands take (T-692)
+		self.showHoldMenu({linkUrl: link, linkText: String(info.linkText || ""), imageUrl: image, altText: String(info.altText || ""),
+			x: Math.round(event.pageX || 0), y: Math.round(event.pageY || 0)});
 		return true;
 	};
 	var at = function (event) {
@@ -1406,8 +1409,12 @@ MainAssistant.prototype.showHoldMenu = function (held) {
 		items.push({label: $L("Copy URL"), command: "hold-copy"});
 	}
 	if (held.imageUrl) {
+		// T-692 (cavekit-image-menu.md R1): the image's entries under the names the three interfaces share, on the
+		// daemon's getImageInfoAtPoint and saveImageAtPoint (T-687)
 		items.push({label: $L("Open Image in New Card"), command: "hold-open-image"});
-		items.push({label: $L("Copy Image URL"), command: "hold-copy-image"});
+		items.push({label: $L("Copy Image Address"), command: "hold-copy-image"});
+		items.push({label: $L("Copy To Photos"), command: "hold-save-image"});
+		items.push({label: $L("Set Wallpaper"), command: "hold-wallpaper"});
 	}
 	this.controller.popupSubmenu({
 		onChoose: this.handleHoldChoice.bind(this),
@@ -1425,14 +1432,21 @@ MainAssistant.prototype.handleHoldChoice = function (command) {
 			return;
 		}
 		this.openNewCard(url);
-	} else if (command === "hold-copy" || command === "hold-copy-image") {
-		url = command === "hold-copy" ? held.linkUrl : held.imageUrl;
+	} else if (command === "hold-copy") {
 		try {
-			this.controller.stageController.setClipboard(url, false);
+			this.controller.stageController.setClipboard(held.linkUrl, false);
 			JihadToast.show("info", $L("Address copied."));
 		} catch (e) {
 			JihadToast.show("info", $L("The address could not be copied."));
 		}
+	} else if (command === "hold-copy-image") {
+		this.copyImageAddress(held);
+	} else if (command === "hold-save-image") {
+		this.saveHeldImage(held, "/media/internal", $L("The image could not be saved to Photos."), function () {
+			JihadToast.show("info", $L("Saved to Photos"));
+		});
+	} else if (command === "hold-wallpaper") {
+		this.saveHeldImage(held, "/media/internal", $L("The wallpaper could not be set."), this.setWallpaperFrom.bind(this));
 	} else if (command === "hold-share") {
 		this.controller.serviceRequest("palm://com.palm.applicationManager", {
 			method: "launch",
@@ -1445,6 +1459,70 @@ MainAssistant.prototype.handleHoldChoice = function (command) {
 			}
 		});
 	}
+};
+
+//* T-692: the adapter's image commands through the widget's own adapter object (its plugin's methods by name), as the
+//* Enyo app reaches them through viewCall: the variable-method path, the audited callBrowserAdapter set unchanged.
+MainAssistant.prototype.adapterCall = function (method, args) {
+	var view = this.controller.get(this.WEB_VIEW_ID);
+	var wa = view && view._mojoController && view._mojoController.assistant;
+	if (!wa || !wa.adapter || typeof wa.adapter[method] !== "function") { return false; }
+	try { wa.adapter[method].apply(wa.adapter, args); return true; } catch (e) { Mojo.Log.error("[T-692] " + method + ": " + e); return false; }
+};
+
+//* The address of the source the page shows (srcset and <picture> chosen), the hold's own only when the daemon gives
+//* none; a data: address over 4096 characters refused with a word (cavekit-image-menu.md R3).
+MainAssistant.prototype.copyImageAddress = function (held) {
+	var self = this, done = false;
+	var copy = function (src) {
+		if (done) { return; }
+		done = true;
+		src = String(src || "");
+		if (!src) { JihadToast.show("info", $L("No image address was found there.")); return; }
+		if (/^data:/i.test(src) && src.length > 4096) { JihadToast.show("info", $L("This image's address is too long to copy; use Copy Image instead.")); return; }
+		try {
+			self.controller.stageController.setClipboard(src, false);
+			JihadToast.show("info", $L("Image address copied"));
+		} catch (e) {
+			JihadToast.show("info", $L("The image's address could not be copied."));
+		}
+	};
+	if (!this.adapterCall("getImageInfoAtPoint", [held.x, held.y, function (info) { copy(info && info.success && info.src ? info.src : held.imageUrl); }])) {
+		copy(held.imageUrl);
+		return;
+	}
+	setTimeout(function () { copy(held.imageUrl); }, 3000);
+};
+
+//* The image saved by the daemon from what the engine loaded into DIR, its path to `then`; a failure said.
+MainAssistant.prototype.saveHeldImage = function (held, dir, failWord, then) {
+	var done = false;
+	var fail = function () { if (!done) { done = true; JihadToast.show("info", failWord); } };
+	if (!this.adapterCall("saveImageAtPoint", [held.x, held.y, dir, function (ok, path) {
+		if (done) { return; }
+		if (!ok || !path) { fail(); return; }
+		done = true;
+		then(path);
+	}])) { fail(); return; }
+	setTimeout(fail, 20000);
+};
+
+//* The system's own wallpaper import, then its preference (as the Enyo and Mochi shells set it).
+MainAssistant.prototype.setWallpaperFrom = function (path) {
+	var c = this.controller;
+	c.serviceRequest("palm://com.palm.systemservice", {
+		method: "wallpaper/importWallpaper",
+		parameters: {target: path, scale: 1.0},
+		onSuccess: function (r) {
+			c.serviceRequest("palm://com.palm.systemservice", {
+				method: "setPreferences",
+				parameters: {wallpaper: r.wallpaper},
+				onSuccess: function () { JihadToast.show("info", $L("Wallpaper set")); },
+				onFailure: function () { JihadToast.show("info", $L("The wallpaper could not be set.")); }
+			});
+		},
+		onFailure: function () { JihadToast.show("info", $L("The wallpaper could not be set.")); }
+	});
 };
 
 MainAssistant.prototype.handlePageMenuChoice = function (command) {

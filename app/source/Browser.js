@@ -45,7 +45,7 @@ enyo.kind({
 	components: [
 		{name: "launchApplicationService", kind: enyo.PalmService, service: enyo.palmServices.application, method: "open"},
 		{name: "importWallpaperService", kind: enyo.PalmService, service: enyo.palmServices.system, method: "wallpaper/importWallpaper", onSuccess: "importedWallpaper", onFailure: "wallpaperError"},
-		{name: "setWallpaperService", kind: enyo.PalmService, service: enyo.palmServices.system, method: "setPreferences", onFailure: "wallpaperError"},
+		{name: "setWallpaperService", kind: enyo.PalmService, service: enyo.palmServices.system, method: "setPreferences", onSuccess: "wallpaperSet", onFailure: "wallpaperError"},
 		{name: "actionbar", kind: "ActionBar",
 			onBack: "goBack",
 			onForward: "goForward",
@@ -726,6 +726,33 @@ enyo.kind({
 	shareLink: function(inUrl, inTitle) {
         this.showShareLinkDialog(inUrl, inTitle);
 	},
+	// T-690 (cavekit-image-menu.md R3): the image's address as the system clipboard's text: the source the page SHOWS
+	// (srcset and <picture> chosen, resolved against the page), from the daemon's getImageInfoAtPoint; the hold's own
+	// address (an <img>'s src attribute) only when the daemon has no answer. A data: address longer than
+	// IMAGE_ADDRESS_MAX is not copied.
+	IMAGE_ADDRESS_MAX: 4096,
+	copyImageAddressClick: function(inTapInfo, inPosition) {
+		var self = this, done = false;
+		var copy = function(inSrc) {
+			if (done) { return; }
+			done = true;
+			var src = String(inSrc || "");
+			if (!src) {
+				enyo.jihadToast.show("info", $L("No image address was found there."));
+			} else if (/^data:/i.test(src) && src.length > self.IMAGE_ADDRESS_MAX) {
+				enyo.jihadToast.show("info", $L("This image's address is too long to copy; use Copy Image instead."));
+			} else if (enyo.jihadSetClipboard(src)) {
+				enyo.jihadToast.show("info", $L("Image address copied"));
+			} else {
+				enyo.jihadToast.show("info", $L("The image's address could not be copied."));
+			}
+		};
+		this.viewCall("getImageInfoAtPoint", [inPosition.left, inPosition.top, function(inInfo) {
+			copy(inInfo && inInfo.success && inInfo.src ? inInfo.src : (inTapInfo && inTapInfo.imageUrl));
+		}]);
+		// a daemon that does not answer (one older than T-687) leaves the hold's own address
+		setTimeout(function() { copy(inTapInfo && inTapInfo.imageUrl); }, 3000);
+	},
 	copyToPhotosClick: function(inTapInfo, inPosition) {
 		this.viewCall("saveImageAtPoint", [inPosition.left, inPosition.top, "/media/internal",
 			enyo.hitch(this, "finishCopyToPhotos", inTapInfo)]);
@@ -747,9 +774,10 @@ enyo.kind({
 	finishCopyToPhotos: function(inTapInfo, inSuccess, inPath) {
 		var params = enyo.json.stringify({dontLaunch:true});
 		if (inSuccess) {
-			enyo.windows.addBannerMessage($L("Image Saved to Photos"),params);
+			enyo.windows.addBannerMessage($L("Saved to Photos"),params);
 		} else {
-			enyo.windows.addBannerMessage($L("Error Saving Image"),params);
+			// why, where the card can tell (T-690: never silence): the storage while the device is a USB drive
+			enyo.windows.addBannerMessage($L("The image could not be saved to Photos"),params);
 		}
 	},
 	finishShareImage: function(inTapInfo, inSuccess, inPath) {
@@ -776,11 +804,14 @@ enyo.kind({
 			this.$.importWallpaperService.call({target: inPath, scale: 1.0});
 		} else {
 			var p = enyo.json.stringify({dontLaunch:true});
-			enyo.windows.addBannerMessage($L("Error Setting Wallpaper"),p);
+			enyo.windows.addBannerMessage($L("The wallpaper could not be set"),p);
 		}
 	},
 	importedWallpaper: function(inSender, inResponse) {
 		this.$.setWallpaperService.call({wallpaper: inResponse.wallpaper});
+	},
+	wallpaperSet: function() {
+		enyo.jihadToast.show("info", $L("Wallpaper set"));
 	},
 	wallpaperError: function(inSender, inResponse) {
 		this.openDialog($L("Error"), $L("Failed to set wallpaper"));

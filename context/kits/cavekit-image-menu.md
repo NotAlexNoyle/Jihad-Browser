@@ -83,7 +83,8 @@ LuneOS's `luna-sysservice` for the same calls, cavekit-ui-shell.md R7, cavekit-i
 - [ ] It is the address of the source shown (`srcset`, `<picture>`), resolved against the page (a relative `src`
   comes out whole)
 - [ ] A `data:` address longer than the clipboard's bound is not copied and the person is told to use Copy Image
-  instead; the bound is written in the kit when built
+  instead; the bound is written in the kit when built *(the bound, 2026-11-27: 4096 characters; Enyo's
+  `IMAGE_ADDRESS_MAX`)*
 **Dependencies:** R1
 
 ### R4: Copy To Photos

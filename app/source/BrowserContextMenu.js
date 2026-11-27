@@ -30,6 +30,8 @@ enyo.kind({
 		{caption: $L("Copy URL"), value:"copyLinkClick"}
 	],
 	imageItems: [
+		// T-690 (cavekit-image-menu.md R1, R3): the address of the source shown, asked of the daemon (getImageInfoAtPoint)
+		{caption: $L("Copy Image Address"), value: "copyImageAddressClick"},
 		{caption: $L("Copy To Photos"), value: "copyToPhotosClick"},
 		{caption: $L("Share Image"), value: "shareImageClick"},
 		{caption: $L("Set Wallpaper"), value: "setWallpaperClick"}

@@ -1715,8 +1715,13 @@ Event Handling
 
 bool BrowserAdapter::handlePenDown(NpPalmPenEvent *event)
 {
-    mFrozen = false;
-    init();
+    // A frozen card touched is thawed, with the daemon told (the review 2026-11-27, H-007). isis cleared its own
+    // flag here and sent nothing: the daemon's page stayed frozen, and js_cardActivated(true), which thaws only a
+    // card that counts itself frozen, then sent no thaw either.
+    if (mFrozen)
+        thaw();
+    else
+        init();
 
     Point eventPt(event->xCoord, event->yCoord - m_headerHeight);
 
@@ -5821,9 +5826,12 @@ void BrowserAdapter::thaw()
 
     TRACEF("BrowserAdapter::thaw %p\n", this);
 
+    // A thaw refused by init() (the card not yet activated) leaves the adapter frozen (H-007): with the flag left
+    // cleared, the adapter counted itself thawed while the daemon's page stayed frozen, and the card's next turn in
+    // front sent nothing. The flag is down while init() runs, as it always was: init() reads it at a first connect.
     mFrozen = false;
-
     if (!init()) {
+        mFrozen = true;
         g_critical("%s: failed to initialize adapter", __PRETTY_FUNCTION__);
         return;
     }

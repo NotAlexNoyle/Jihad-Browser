@@ -1186,9 +1186,12 @@ enyo.kind({
 			items.push({label: "Copy Address",     action: "holdCopyLink"});
 		}
 		if (e.imageUrl) {
-			items.push({label: "Save Image",        action: "holdSaveImage"});
-			items.push({label: "Share Image",       action: "holdShareImage"});
-			items.push({label: "Set as Wallpaper",  action: "holdSetWallpaper"});
+			// T-691 (cavekit-image-menu.md R1): the image's entries under the names the three interfaces share, on the
+			// daemon's getImageInfoAtPoint and saveImageAtPoint (T-687), no longer the download manager's second fetch
+			items.push({label: "Copy Image Address", action: "holdCopyImageAddress"});
+			items.push({label: "Copy To Photos",     action: "holdSaveImage"});
+			items.push({label: "Share Image",        action: "holdShareImage"});
+			items.push({label: "Set Wallpaper",      action: "holdSetWallpaper"});
 		}
 		if (!items.length) { return true; }
 		this.openSheet(e.linkUrl ? (e.linkText || "Link") : (e.altText || "Image"), e.linkUrl || e.imageUrl, items, e);
@@ -1414,42 +1417,54 @@ enyo.kind({
 	},
 	holdShareLink:     function(e) { this.openShareSheet({title: e.linkText || e.linkUrl, url: e.linkUrl}); },
 	holdCopyLink:      function(e) { this.shareCopy({url: e.linkUrl}); },
-	//* Fetch the image into the downloads folder with the system download manager, then
-	//* hand its path to `then`. The download manager does the writing, into the one place
-	//* on the user volume this browser may add a file to (cavekit-device-build.md R8).
-	//* Only http(s) images can be fetched this way; an inline (data:) image cannot.
-	fetchImage: function(e, then) {
-		var self = this, done = false;
-		if (!/^https?:\/\//i.test(e.imageUrl || "")) {
-			enyo.jihad.toast("info", "This image cannot be saved.");
-			return;
-		}
-		enyo.jihad.fetchToDownloads(e.imageUrl, function(resp) {
-			if (done || !resp) { return; }
-			if (resp.returnValue === false || resp.aborted ||
-			    (resp.completed && resp.completionStatusCode && resp.completionStatusCode != 200)) {
-				done = true;
-				enyo.jihad.toast("info", "The image could not be saved.");
-				return;
-			}
-			if (resp.completed) {
-				done = true;
-				self.refreshDownloads();
-				then(resp.target || ((resp.destPath || "") + (resp.destFile || "")));
-			}
+	//* The hold's point in the view's own pixels, as the adapter's point commands take it (it adds its scroll and
+	//* divides by its zoom): the page point less the view's place on the card.
+	holdPoint: function(e) {
+		var n = this.$.view.hasNode(), r = n ? n.getBoundingClientRect() : null;
+		return {x: Math.round((e.pageX || 0) - (r ? r.left : 0)), y: Math.round((e.pageY || 0) - (r ? r.top : 0))};
+	},
+	//* T-691: the image saved by the daemon from what the engine already loaded (its cache, the page's cookies and
+	//* referrer, data: and blob: images too) into DIR (/media/internal for Photos and the wallpaper, /tmp for a
+	//* picture to share), its path handed to `then`; a failure said here.
+	fetchImage: function(e, then, dir, failWord) {
+		var p = this.holdPoint(e), done = false;
+		var fail = function() { if (!done) { done = true; enyo.jihad.toast("info", failWord || "The image could not be saved."); } };
+		this.$.view.saveImageAtPoint(p.x, p.y, dir || "/media/internal", function(ok, path) {
+			if (done) { return; }
+			if (!ok || !path) { fail(); return; }
+			done = true;
+			then(path);
 		});
+		setTimeout(fail, 20000);   // a daemon that does not answer (one older than T-687): said, not silence
+	},
+	//* T-691 (cavekit-image-menu.md R3): the address of the source shown (srcset and <picture> chosen), the hold's own
+	//* address only when the daemon gives none; a data: address over 4096 characters refused with a word.
+	holdCopyImageAddress: function(e) {
+		var p = this.holdPoint(e), self = this, done = false;
+		var copy = function(src) {
+			if (done) { return; }
+			done = true;
+			src = String(src || "");
+			if (!src) { enyo.jihad.toast("info", "No image address was found there."); return; }
+			if (/^data:/i.test(src) && src.length > 4096) { enyo.jihad.toast("info", "This image's address is too long to copy; use Copy Image instead."); return; }
+			enyo.jihad.toast("info", enyo.jihad.setClipboard(src) ? "Image address copied" : "The image's address could not be copied.");
+		};
+		this.$.view.getImageInfoAtPoint(p.x, p.y, function(info) {
+			copy(info && info.success && info.src ? info.src : e.imageUrl);
+		});
+		setTimeout(function() { copy(e.imageUrl); }, 3000);
 	},
 	holdSaveImage: function(e) {
 		this.fetchImage(e, function(path) {
-			enyo.jihad.toast("info", "Image saved to downloads.");
-		});
+			enyo.jihad.toast("info", "Saved to Photos");
+		}, "/media/internal", "The image could not be saved to Photos.");
 	},
 	holdShareImage: function(e) {
 		var self = this;
 		this.fetchImage(e, function(path) {
 			enyo.jihad.launch({id: "com.palm.app.email", params: {attachments: [{fullPath: path}]}},
 				enyo.bind(self, "shareLaunched", "Email"));
-		});
+		}, "/tmp", "The image could not be shared.");
 	},
 	holdSetWallpaper: function(e) {
 		this.fetchImage(e, function(path) {
@@ -1459,10 +1474,10 @@ enyo.kind({
 					return;
 				}
 				enyo.jihad.setSystemPreferences({wallpaper: resp.wallpaper}, function(r2) {
-					enyo.jihad.toast("info", (r2 && r2.returnValue !== false) ? "Wallpaper set." : "The wallpaper could not be set.");
+					enyo.jihad.toast("info", (r2 && r2.returnValue !== false) ? "Wallpaper set" : "The wallpaper could not be set.");
 				});
 			});
-		});
+		}, "/media/internal", "The wallpaper could not be set.");
 	},
 	//* Toolbar menu button opens the overflow menu.
 	doBookmarks: function() { this.openMenuWith("library"); },

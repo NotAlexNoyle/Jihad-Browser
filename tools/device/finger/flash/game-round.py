@@ -8,7 +8,7 @@
 #   game-round.py stock|enyo|mochi|mojo DIR [--only id,id] [--seconds 60] [--make-refs] [--steps] [--winshots]
 #     DIR/<shell>-<id>-{first,play}.jpg (s<k> after each start step, w<k> after each window), DIR/<shell>.json
 # Run with python3 -I.
-import argparse, json, os, re, subprocess, tempfile, time
+import argparse, json, os, re, subprocess, sys, tempfile, time
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))

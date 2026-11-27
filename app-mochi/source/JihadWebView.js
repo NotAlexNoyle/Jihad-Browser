@@ -242,6 +242,16 @@ enyo.kind({
 		return this._call("sendDialogResponse", args);
 	},
 
+	//* T-691: the image under a point saved by the daemon, and what it is (the adapter's saveImageAtPoint and
+	//* getImageInfoAtPoint, which the Enyo app reaches through viewCall): the variable-method path, as above, so the
+	//* audited callBrowserAdapter set is not widened.
+	saveImageAtPoint: function(x, y, dir, cb) {
+		return this._call("saveImageAtPoint", [x, y, dir, cb]);
+	},
+	getImageInfoAtPoint: function(x, y, cb) {
+		return this._call("getImageInfoAtPoint", [x, y, cb]);
+	},
+
 	//* Empty the ENGINE's back/forward history for this card (the adapter's clearHistory,
 	//* the method the Enyo shell reaches through Browser.clearHistory). Variable-method
 	//* path, like sendDialogResponse above.

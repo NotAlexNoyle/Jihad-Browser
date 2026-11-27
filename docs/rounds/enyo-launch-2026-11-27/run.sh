@@ -12,7 +12,7 @@ echo "$(date '+%F %T') begun"
 DS="bash build/webos-oe/dev-sh.sh -t 90"
 $DS $D/launch-log.sh net.riverstonerelay.jihad-browser 20 2>&1 | tail -15
 $DS $D/launch-log.sh com.palm.app.calculator 15 2>&1 | tail -15
-printf '{}\n' > /tmp/claude-fc.json; novacom put file://$AD/framework_config.json < /tmp/claude-fc.json; rm -f /tmp/claude-fc.json
+printf '{}\n' | novacom put file://$AD/framework_config.json
 $DS $D/launch-log.sh net.riverstonerelay.jihad-browser 20 2>&1 | tail -15
 novacom run file://bin/rm -- -f $AD/framework_config.json < /dev/null
 bash tools/device/close-usb-alert.sh 60 | tail -1

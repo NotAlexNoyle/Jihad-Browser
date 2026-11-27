@@ -21,7 +21,7 @@ const clock = {
 };
 const observers = {};
 const store = { logins: [], disabled: new Set(), calls: [] };
-function mkLogin(o) { return Object.assign({ formSubmitURL: "", username: "", password: "", usernameField: "", passwordField: "", timesUsed: 1, timeLastUsed: 0 }, o); }
+function mkLogin(o) { return Object.assign({ formSubmitURL: "", username: "", password: "", usernameField: "", passwordField: "", timesUsed: 1, timeLastUsed: 0, QueryInterface() { return this; } }, o); }
 const Services = {
   console: { logStringMessage: s => logs.push(s) },
   prefs: { getBoolPref: n => { if (n in prefs) return prefs[n]; throw new Error("unset"); }, getIntPref: () => 180, getCharPref: () => "", addObserver() {}, clearUserPref() {} },
@@ -77,7 +77,7 @@ function mkDoc(win, url, formSpec, nullPrincipal) {
     nodePrincipal: { isSystemPrincipal: false, isNullPrincipal: !web, isCodebasePrincipal: web, originNoSuffix: web ? u.origin : "" } };
   if (formSpec) {
     const form = { ownerDocument: doc, action: new URL(formSpec.action || url, url).href, getAttribute: () => null };
-    const inp = (type, name, value) => ({ localName: "input", type, name, id: "", value: value || "", disabled: false, form, ownerDocument: doc, getAttribute: () => null });
+    const inp = (type, name, value) => ({ localName: "input", type, name, id: "", value: value || "", disabled: false, form, ownerDocument: doc, getAttribute: () => null, events: 0, dispatchEvent() { this.events++; return true; } });
     form.user = formSpec.noUser ? null : inp("text", formSpec.user || "user", formSpec.u);
     form.pw = inp("password", formSpec.pw || "pass", formSpec.p);
     form.elements = [form.user, form.pw].filter(Boolean);
@@ -227,6 +227,37 @@ if (process.argv[3]) console.log(said);
 reset("the offer off"); { const w = mkWin();
   prefs = {}; login(w); clock.advance(6000); eq("jihad.logins.offer off: nothing held, nothing told", told, []);
   eq("  and the card was asked as before", logs.some(l => /asking about|ask: /.test(l)), true);
+}
+// T-681 (cavekit-login-autofill.md R2): several saved logins
+reset("several logins"); { const w = mkWin(); w.Event = function () {};
+  const A = "http://192.168.1.245:8077";
+  store.logins = [mkLogin({ hostname: A, username: "old", password: "pw-old", timeLastUsed: 100 }), mkLogin({ hostname: A, username: "new", password: "pw-new", timeLastUsed: 300 }),
+                  mkLogin({ hostname: A, username: "mid", password: "pw-mid", timeLastUsed: 200 }), mkLogin({ hostname: A, username: "new", password: "pw-dup", timeLastUsed: 50 })];
+  prefs["signon.autofillForms"] = true;
+  const d = mkDoc(w, A + "/login.html", {});
+  vm.runInContext("fillForm", ctx)(d, d.forms[0]);
+  eq("the one used last is filled", [d.forms[0].user.value, d.forms[0].pw.value], ["new", "pw-new"]);
+  eq("  with the page's input and change events", [d.forms[0].user.events, d.forms[0].pw.events], [2, 2]);
+  const d2 = mkDoc(w, A + "/login.html", { u: "mid" });
+  vm.runInContext("fillForm", ctx)(d2, d2.forms[0]);
+  eq("a username already typed narrows them to its own", d2.forms[0].pw.value, "pw-mid");
+  const Offer = vm.runInContext("Offer", ctx);
+  const d3 = mkDoc(w, A + "/login.html", {}); d3.activeElement = d3.forms[0].user;
+  const lg = Offer.loginsFor(d3.forms[0].user, true);
+  eq("the username field lists the usernames, the last used first, none twice", lg && lg.logins.map(l => l.username), ["new", "mid", "old"]);
+  d3.activeElement = d3.forms[0].pw;
+  eq("its password field lists none (the form has a username field)", Offer.loginsFor(d3.forms[0].pw, true), null);
+  const d4 = mkDoc(w, A + "/login.html", { noUser: true }); d4.activeElement = d4.forms[0].pw;
+  eq("a password-only form's password field lists them on a tap", (Offer.loginsFor(d4.forms[0].pw, true) || {}).kind, "pw");
+  eq("  and not while typing", Offer.loginsFor(d4.forms[0].pw, false), null);
+  prefs["signon.autofillForms"] = false;
+  const d5 = mkDoc(w, A + "/login.html", {}); d5.activeElement = d5.forms[0].user;
+  vm.runInContext("fillForm", ctx)(d5, d5.forms[0]);
+  eq("Fill in logins off: nothing filled", d5.forms[0].pw.value, "");
+  eq("  and the list offered all the same", (Offer.loginsFor(d5.forms[0].user, true) || { logins: [] }).logins.length, 3);
+  w.private = true;
+  eq("a private context lists none", Offer.loginsFor(d5.forms[0].user, true), null);
+  eq("no username or password in the log", logs.concat(allLogs).some(l => /pw-(old|new|mid|dup)|"(old|new|mid)"/.test(String(l))), false);
 }
 console.log(checks + " checks, " + allLogs.concat(logs).filter(l => /^logins:/.test(l)).length + " log lines");
 console.log(fails ? fails + " FAILED" : "all passed");

@@ -149,21 +149,63 @@ var Offer = {
     return name;
   },
 
-  suggest: function (f) {
-    let name = "";
+  // `byTap`: raised by a person's tap that put the focus in the field (onFocus), not by typing: only a login form's
+  // saved usernames are offered then (cavekit-login-autofill.md R2, T-681), all of them, the field empty or filled.
+  suggest: function (f, byTap) {
+    let name = "", lg = null;
     try { name = this.eligible(f); } catch (e) {}
-    if (!name) { this.close(false, "typing where nothing is offered"); return; }
+    try { lg = this.loginsFor(f, byTap); } catch (e) {}
+    if (byTap) name = "";
+    if (!name && !lg) { if (!byTap) this.close(false, "typing where nothing is offered"); return; }
     let seq = ++this.seq, typed = String(f.value || ""), rows = [];
     if (typed.length > 200) { this.close(); return; }
+    let go = () => {
+      if (seq !== this.seq) return;
+      try { this.show(f, name, typed, rows, lg, byTap); } catch (e) { log("form data offered: " + (e && e.name)); this.close(); }
+    };
+    if (!name) { go(); return; }
     let FormHistory = Cu.import("resource://gre/modules/FormHistory.jsm", {}).FormHistory;
     FormHistory.search(["value", "timesUsed", "lastUsed"], { fieldname: name }, {
       handleResult: r => rows.push(r),
       handleError: x => log("form data offered: the search failed (" + x.result + ")"),
-      handleCompletion: () => {
-        if (seq !== this.seq) return;
-        try { this.show(f, name, typed, rows); } catch (e) { log("form data offered: " + (e && e.name)); this.close(); }
-      }
+      handleCompletion: go
     });
+  },
+
+  // A login form's field (its username field, or the password field of a form with none) and the site's saved logins
+  // for it with a username, the one used last first, no username twice (cavekit-login-autofill.md R2, T-681): offered
+  // above the form history's values, with "Fill in logins automatically" off too, and for a field marked
+  // autocomplete=off (its form history is not offered). Not in a private context, not for a document with no origin of
+  // its own, not with the key store locked, and for a frame only its own origin's logins (loginOrigin of its document).
+  loginsFor: function (f, byTap) {
+    if (!f || !f.form || !boolPref("signon.rememberSignons", true)) return null;
+    let doc = f.ownerDocument, host = loginOrigin(doc);
+    if (!host || isPrivate(doc.defaultView) || doc.activeElement !== f || locked()) return null;
+    let ff = fieldsOf(f.form);
+    if (!ff || ff.all.length !== 1) return null;
+    let kind = f === ff.user ? "user" : (f === ff.pw && !ff.user ? "pw" : "");
+    // typing in a password field narrows nothing: its logins are offered on a tap alone
+    if (!kind || (kind === "pw" && !byTap)) return null;
+    let action = originOf(f.form.action || doc.documentURI), saved = [];
+    try { saved = Services.logins.findLogins({}, host, "", null); } catch (e) { return null; }
+    let fit = saved.filter(l => l.username && (!l.formSubmitURL || l.formSubmitURL === action));
+    fit.sort((a, b) => lastUsedOf(b) - lastUsedOf(a));
+    let seen = new Set();
+    fit = fit.filter(l => { if (seen.has(l.username)) return false; seen.add(l.username); return true; });
+    return fit.length ? { kind: kind, form: ff, logins: fit } : null;
+  },
+
+  // A person's tap put the focus in a field (the press the daemon asked about came just before): a login form's
+  // saved usernames under it, and a login form added after the load filled now (cavekit-login-autofill.md R2).
+  onFocus: function (ev) {
+    let f = ev.target;
+    if (!f || f.localName !== "input" || !f.form) return;
+    let top = null;
+    try { top = f.ownerDocument.defaultView.top; } catch (e) {}
+    let t = top ? LoginOffer.acted.get(outerId(top)) : 0;
+    if (!t || Date.now() - t > 1500) return;
+    try { fillForm(f.ownerDocument, f.form); } catch (e) {}
+    this.suggest(f, true);
   },
 
   // Where the field stands in its top window's client pixels, and where a list for it may stand: the view, and for a
@@ -210,15 +252,20 @@ var Offer = {
     return null;
   },
 
-  show: function (f, name, typed, rows) {
-    if (!this.eligible(f) || String(f.value || "") !== typed) { this.close(); return; }
+  show: function (f, name, typed, rows, lg, byTap) {
+    if (String(f.value || "") !== typed || (name && !this.eligible(f)) || (!name && !lg)) { this.close(); return; }
     // begins with what is typed (whatever the case), and is not what is typed already; the most used and the newest
     // first: uses over the logarithm of the age in days (lastUsed is in microseconds)
     let low = typed.toLowerCase(), now = Date.now() * 1000;
     let score = r => (r.timesUsed || 1) / Math.log(Math.max(0, now - (r.lastUsed || 0)) / 86400e6 + 1.1);
-    let values = rows.filter(r => { let v = String(r.value); return v.length <= 200 && v !== typed && v.toLowerCase().startsWith(low); })
-      .sort((a, b) => score(b) - score(a) || (b.lastUsed || 0) - (a.lastUsed || 0))
-      .slice(0, OFFER_ROWS).map(r => String(r.value));
+    // the site's saved logins first (T-681), the last used first: all of them on a tap, those beginning with what is
+    // typed as letters are typed; then the form history's values, none that is a listed username
+    let logins = !lg ? [] : (byTap || lg.kind === "pw") ? lg.logins : lg.logins.filter(l => String(l.username).toLowerCase().startsWith(low));
+    let users = new Set(logins.map(l => String(l.username)));
+    let values = logins.map(l => String(l.username)).concat(rows.filter(r => { let v = String(r.value); return v.length <= 200 && v !== typed && !users.has(v) && v.toLowerCase().startsWith(low); })
+      .sort((a, b) => score(b) - score(a) || (b.lastUsed || 0) - (a.lastUsed || 0)).map(r => String(r.value)))
+      .slice(0, OFFER_ROWS);
+    let picks = values.map((v, i) => i < logins.length ? logins[i] : null);
     let p = values.length ? this.place(f) : null;
     // a row is a finger tall on the screen (44 px) whatever the page's zoom, which is a magnification of the picture
     // and not the layout's: so the row's CSS height is 44 over the zoom
@@ -238,7 +285,7 @@ var Offer = {
     }
     this.close(n > 0, "nothing to offer");
     if (n < 1) return;
-    values = values.slice(0, n);
+    values = values.slice(0, n); picks = picks.slice(0, n);
     // the skeleton carries ids alone: a style attribute set before the insertion would be the page's content and its
     // Content Security Policy's to refuse; set through the anonymous content's own interface it is the browser's
     let tdoc = p.tdoc, box = tdoc.createElementNS(XHTML_NS, "div");
@@ -250,7 +297,7 @@ var Offer = {
     }
     let anon = tdoc.insertAnonymousContent(box);
     let c = this.cur = { field: f, name: name, typed: typed, top: p.top, tdoc: tdoc, topId: topId, anon: anon, left: left, topPx: topPx, W: W, H: H, RM: RM,
-                         values: values, fx: p.x, fy: p.y, shownAt: Date.now(),
+                         values: values, picks: picks, lg: lg, fx: p.x, fy: p.y, shownAt: Date.now(),
                          gone: ev => this.close(false, ev && ev.type), watch: 0, stale: 0 };
     try {
       // every property of the page's that the list could inherit is put back first (`all`), so the picture is the one
@@ -260,14 +307,17 @@ var Offer = {
         "px;height:" + total + "px;box-sizing:border-box;background:#fff;color:#111;border:1px solid #6b6b6b;border-radius:" + Math.round(H / 8) +
         "px;box-shadow:0 2px 10px rgba(0,0,0,.4);font:" + font + "px/" + H + "px sans-serif;overflow:hidden;text-align:left;direction:ltr;display:block;");
       for (let i = 0; i < n; i++) {
+        // a saved login's row (T-681) stands apart: tinted, its username in bold, and no × (a saved login is removed in
+        // about:logins); a form history value's row as before
+        let saved = !!picks[i];
         anon.setAttributeForElement("jff-r" + i, "style", "all:unset;display:block;position:relative;height:" + H + "px;box-sizing:border-box;" +
-          (i ? "border-top:1px solid #d5d5d5;" : ""));
+          (i ? "border-top:1px solid #d5d5d5;" : "") + (saved ? "background:#e6eefb;" : ""));
         anon.setAttributeForElement("jff-t" + i, "style", "all:unset;display:block;margin:0 " + RM + "px 0 " + pad +
-          "px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;");
+          "px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" + (saved ? "font-weight:bold;" : ""));
         anon.setAttributeForElement("jff-x" + i, "style", "all:unset;display:block;position:absolute;right:0;top:0;width:" + RM + "px;height:" + H +
-          "px;text-align:center;color:#777;border-left:1px solid #d5d5d5;box-sizing:border-box;");
+          "px;text-align:center;color:#777;box-sizing:border-box;" + (saved ? "" : "border-left:1px solid #d5d5d5;"));
         anon.setTextContentForElement("jff-t" + i, values[i]);
-        anon.setTextContentForElement("jff-x" + i, "\u00d7");
+        anon.setTextContentForElement("jff-x" + i, saved ? "" : "\u00d7");
       }
     } catch (e) { this.close(); throw e; }
     // it stands by a field at rest: any scroll (the page's, a frame's, a box's) and any resize takes it away, in the
@@ -290,7 +340,8 @@ var Offer = {
       } catch (e) { ok = false; }
       if (!ok) this.close(false, "its field moved, changed or left");
     }, 250);
-    log("form data offered: " + n + " under a field" + (under ? "" : " (over it: more room there)"));
+    let ns = picks.filter(Boolean).length;
+    log("form data offered: " + n + " under a field" + (under ? "" : " (over it: more room there)") + (ns ? ", " + ns + " of them saved logins" : ""));
     if (boolPref("jihad.compat.trace", false))
       log("form data offered: geometry field " + Math.round(p.x) + "," + Math.round(p.y) + " " + Math.round(p.w) + "x" + Math.round(p.h) +
           " list " + left + "," + topPx + " " + W + "x" + total + " rows of " + H + " within " + [p.b.x0, p.b.y0, p.b.x1, p.b.y1].map(Math.round).join(",") + " zoom " + z);
@@ -332,7 +383,23 @@ var Offer = {
     // a tap on a list that has only just come up was aimed at what stood there before it: it does nothing
     if (m[1] !== "tap" || Date.now() - c.shownAt < OFFER_SETTLE_MS) return;
     let i = Math.min(c.values.length - 1, Math.max(0, Math.floor((dy - 1) / c.H)));
-    let v = c.values[i], f = c.field;
+    let v = c.values[i], f = c.field, l = c.picks && c.picks[i];
+    if (l) {
+      // a saved login picked (T-681): its username and password into the form, the page's own events fired as for a
+      // typed value; that login is then the one used last
+      this.close(false, "a saved login taken");
+      try {
+        let w = f.ownerDocument.defaultView, ff = c.lg.form;
+        let put = (el, x) => { el.value = x; el.dispatchEvent(new w.Event("input", { bubbles: true })); el.dispatchEvent(new w.Event("change", { bubbles: true })); };
+        if (ff.user) put(ff.user, l.username);
+        put(ff.pw, l.password);
+        gPersonPassword.add(f.ownerDocument);
+        noteUsed(l);
+        q.data = "2";
+        log("form data offered: a saved login taken");
+      } catch (e) { log("form data offered: " + (e && e.name)); }
+      return;
+    }
     if (!this.eligible(f)) { this.close(); return; }
     if (dx >= c.W - c.RM) {
       // its ×: out of the history, and the list drawn again without it
@@ -858,6 +925,8 @@ JihadLogins.prototype = {
       Services.els.addSystemEventListener(doc, "input", seen, true);
       // the offered form values (Offer) go when their field loses the focus
       Services.els.addSystemEventListener(doc, "blur", ev => { try { Offer.onBlur(ev); } catch (e) {} }, true);
+      // a person's tap in a login form's field: its saved usernames listed under it (T-681)
+      Services.els.addSystemEventListener(doc, "focus", ev => { try { Offer.onFocus(ev); } catch (e) {} }, true);
     } catch (e) {}
     win.addEventListener("pagehide", () => { try { Offer.onPageHide(doc); } catch (e) {} }, false);
     win.addEventListener("DOMContentLoaded", () => { try { Array.prototype.forEach.call(doc.querySelectorAll("input[type=password]"), notePassword); } catch (e) {} }, { once: true });
@@ -866,36 +935,44 @@ JihadLogins.prototype = {
   },
 
   _fill: function (doc) {
-    if (!boolPref("signon.autofillForms", true) || !boolPref("signon.rememberSignons", true)) return;
     let forms = doc.forms;
-    if (!forms || !forms.length) return;
-    let hostname = loginOrigin(doc);
-    if (!hostname || locked()) return;
-    let saved = null;
-    for (let i = 0; i < forms.length; i++) {
-      let f = fieldsOf(forms[i]);
-      if (!f || f.all.length !== 1 || f.pw.value) continue;
-      if (saved === null) {
-        try { saved = Services.logins.findLogins({}, hostname, "", null); } catch (e) { saved = []; }
-        if (!saved.length) return;
-      }
-      let action = originOf(forms[i].action || doc.documentURI);
-      let fit = saved.filter(l => !l.formSubmitURL || l.formSubmitURL === action);
-      if (f.user && f.user.value) fit = fit.filter(l => l.username === f.user.value);
-      if (fit.length > 1) { let named = fit.filter(l => l.username); if (named.length === 1) fit = named; }
-      if (fit.length !== 1) continue;
-      let l = fit[0];
-      let put = (el, v) => {
-        el.value = v;
-        el.dispatchEvent(new doc.defaultView.Event("input", { bubbles: true }));
-        el.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
-      };
-      if (f.user && !f.user.value && l.username) put(f.user, l.username);
-      put(f.pw, l.password);
-      gPersonPassword.add(doc);   // a password filled in here is a person's as a typed one is (LoginOffer, R4)
-      log("filled for " + hostname);
-    }
+    for (let i = 0; forms && i < forms.length; i++) fillForm(doc, forms[i]);
   }
 };
+
+// A login form filled with the site's saved login (cavekit-site-data.md R1); with several saved, the one used last
+// (cavekit-login-autofill.md R2, T-681: the last one filled into a form that was then sent, picked from the list, or
+// saved). A username already typed narrows them to its own. At the document's load, and for a form a page's script
+// adds later, when a person's tap puts the focus in it (Offer.onFocus).
+function fillForm(doc, form) {
+  if (!boolPref("signon.autofillForms", true) || !boolPref("signon.rememberSignons", true)) return;
+  let hostname = loginOrigin(doc);
+  if (!hostname || locked()) return;
+  let f = fieldsOf(form);
+  if (!f || f.all.length !== 1 || f.pw.value) return;
+  let saved = [];
+  try { saved = Services.logins.findLogins({}, hostname, "", null); } catch (e) { return; }
+  if (!saved.length) return;
+  let action = originOf(form.action || doc.documentURI);
+  let fit = saved.filter(l => !l.formSubmitURL || l.formSubmitURL === action);
+  if (f.user && f.user.value) fit = fit.filter(l => l.username === f.user.value);
+  if (fit.length > 1) { let named = fit.filter(l => l.username); if (named.length) fit = named; }
+  if (!fit.length) return;
+  fit.sort((a, b) => lastUsedOf(b) - lastUsedOf(a));
+  let l = fit[0];
+  let put = (el, v) => {
+    el.value = v;
+    el.dispatchEvent(new doc.defaultView.Event("input", { bubbles: true }));
+    el.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
+  };
+  if (f.user && !f.user.value && l.username) put(f.user, l.username);
+  put(f.pw, l.password);
+  gPersonPassword.add(doc);   // a password filled in here is a person's as a typed one is (LoginOffer, R4)
+  log("filled for " + hostname + (fit.length > 1 ? " (the one used last of " + fit.length + ")" : ""));
+}
+
+function lastUsedOf(l) {
+  try { return l.QueryInterface(Ci.nsILoginMetaInfo).timeLastUsed || 0; } catch (e) { return 0; }
+}
 
 this.NSGetFactory = XPCOMUtils.generateNSGetFactory([JihadLogins]);

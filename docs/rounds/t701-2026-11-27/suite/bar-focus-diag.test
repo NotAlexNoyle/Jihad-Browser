@@ -1,0 +1,24 @@
+# T-701's diagnosis: Mojo's address bar after a tap on the PAGE's text (no movie): if it changes as at the movie's tap
+# (170 to 187 colours, the URL's row only), the redraw is the field's own blur (Mojo's TextField shows an <input>
+# focused and a <div> blurred, which rasterise the same text a little differently), held since the card's launch
+# with the hardware keyboard attached; a tap back in the field gives the launch picture again.
+id: bar-focus-diag
+section: Keyboard and text
+item: (diagnosis) Mojo's address bar at launch, after a tap on the page's text, and after a tap back in the field
+shells: mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&over=1
+kit: cavekit-mojo-ui.md R3
+fixture: kernel-kbd
+wait text ready stage= 30
+sample bar 150,30,620,78
+shoot s0-launch
+tap-at 300 700
+wait settled 4
+pause 800
+shoot s1-page-tapped
+expect region-equal 150,30,620,78 bar
+chrome address
+pause 1200
+shoot s2-field-tapped
+expect region-equal 150,30,620,78 bar
+chrome kb-hide

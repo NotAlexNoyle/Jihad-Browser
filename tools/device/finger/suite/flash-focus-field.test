@@ -1,0 +1,33 @@
+# A movie beside a text field of the same page (cavekit-flash.md R10, T-700): the clip plays, the movie is tapped (its
+# element has the focus), then the page's field is tapped: the element's blur. The movie plays on at its own rate.
+# Until engine 0136 the blur became Palm's lose-focus (nsPluginInstanceOwner::ProcessEvent), Flash gives a movie
+# without the focus no frames of its own, and the movie was drawn by the daemon's fallback alone, 4 to 6 times a
+# second, until it was tapped again (seen 2026-11-24 beside the two cards' case). Palm's own host tells a plugin
+# nothing at an element's focus or blur: in libWebKitLuna `PluginView::setFocus(bool)` is one branch to
+# `Widget::setFocus(bool)`, which is a bare return, and the gain-focus and lose-focus events are sent by
+# `handlePageGainFocus` and `handlePageLoseFocus` alone, the page's.
+# The clip alone reads 16 to 20 changed pictures a second in a card (flash-two-cards); the floor of 12 is over twice
+# what the fallback draws. The rate is read with the keyboard down again: the field keeps what was typed.
+id: flash-focus-field
+section: Flash
+item: A movie plays on at its own rate while a text field of the same page has the focus (an element's blur tells the movie nothing, as in the stock browser), and takes a tap after it
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=3&movie=avm2&clip=1&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+kit: cavekit-flash.md R10
+wait rect 'sel:embed' 30
+expect flash-rate m 3 12 100
+flash-tap m 400 300 showAll 100 100
+wait text down "down " 2
+expect flash-rate m 3 12 100
+tap pf
+expect keyboard up 8
+type ab
+wait text pfv "pf ab" 8
+chrome kb-hide
+expect keyboard down 8
+expect flash-rate m 5 12 100
+expect audio running 5
+flash-tap m 400 300 showAll 200 150
+expect number n-down 2 2
+expect flash-rate m 3 12 100
+expect plugin 3 alive

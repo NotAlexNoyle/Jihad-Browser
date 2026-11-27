@@ -96,16 +96,39 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-27 07:30 (T-579 to T-582 are done; T-583 is in progress, its whole round RUNNING
-in pieces since 2026-11-25 23:45: 23 of 30 pieces done when the HOST crashed a second time (2026-11-26 14:01 its
-restart, under piece 24; nothing ran for seventeen hours), on again since 2026-11-27 07:12 at piece 24, expected end
-about 10:30; the charger at 1400 mA, the battery at 100 %. Queued behind it, started by itself when the round has
-ended whole: `docs/rounds/t583-2026-11-25/plays/p1.sh` (log `plays/p1.log`: papas-burgeria and gemcraft with a picture
-after every action, achievement-unlocked and paper-airplane with one after every window, indestructo-copter on Mojo
-twice, Mochi's end-of-the-world cartoon by its new floor). T-584 has its host side, its first runs, and its sync bar
-written in the kit (R14, 2026-11-27).** **The host's two restarts were crashes** (`last -x`: every session "crash",
-no shutdown logged; the system log's last line before the second is a novacom command of the round at 13:50:52, the
-restart eleven minutes later): **power outages** (the owner, 2026-11-27), nothing of the host's or the round's. A round built on a done-list goes on; check `who -b` against a handoff's "running" first. Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
+**STATE AT 2026-11-27 14:00.** T-583's whole round ENDED 10:22 (261 runs in the three shells on games begun new: 208
+pass, 27 limit, 7 known, 19 fail; `docs/rounds/t583-2026-11-25/README.md` section 5 names every fail: plays that broke
+on a game begun new, baselines stored over saves, three bounds stood on; no fault of the player, the daemon or a
+shell). Since then, all on the device (the three shells run engine 0136, the daemon and the adapter of the tree):
+- **T-700 DONE but for its kit line**: an element's blur tells a movie nothing (engine 0136, `cd465fa2a7`; the stock
+  host read in libWebKitLuna). `flash-focus-field` after the field's tap: 6.6 to 6.8 a second on 0135, 20.0 to 23.6 on
+  0136 (`docs/rounds/t700-2026-11-27/README.md`). The thaw's focus call is gone from the daemon (the two cards hold
+  their rate without it).
+- **The review of 2026-11-27** (`docs/rounds/review-2026-11-27/README.md`): fifteen findings, fourteen answered and
+  run (the adapter's frozen flag, the finger library's `wait quiet` and turned geometry, the battery round's script);
+  open: H-015, a note beside `game-round.py`'s removal of the saved data.
+- **The plays written again from pictures** (`docs/rounds/t583-2026-11-25/plays/`): papas-burgeria (CONTINUE),
+  gemcraft (a new game's two panels, a gem of the lowest row dragged to a tower), achievement-unlocked (longer
+  pushes), paper-airplane (PLAY AGAIN and the throw in every window): each 12 of 12 on Enyo.
+- **RUNNING since 14:00, detached: `docs/rounds/t583-2026-11-25/rerun-a.sh`** (log `rerun-a.log`): three short
+  scripts on the changed library in the three shells (`lib/`), then the five scripts whose play changed in the three
+  shells (`rerun-a/`, some 75 minutes). **When it has ended:** (1) a corpus folder of `whole/corpus` with those
+  titles' minutes taken from `rerun-a/corpus` instead (their old minutes are another play's), `flash-baseline.py
+  --from` it; (2) every script that failed in the whole round once more in the three shells, merged into `whole`
+  (`finger-run.py --round docs/rounds/t583-2026-11-25/whole --merge --only ...`: the five, effing-meteors, raft-wars,
+  indestructo-copter, alien-hominid-hw, happy-wheels-demo-hw, red-ball-4-v3, the end-of-the-world cartoon);
+  (3) `flash-table.py docs/rounds/t583-2026-11-25/whole`; (4) R12's criteria ticked as they stand, the build site's
+  T-583 and T-700 rows, `cavekit-sync.py --write`, `readme-progress.py`, `finger-list.py --write`.
+- **Not in the tree on purpose:** T-680's host side, `docs/rounds/t680-2026-11-27/t680-host-side.patch` (its README).
+- **The owner, 2026-11-27:** R14's sync bar is "not noticable at all" (45 ms early, 125 ms late, in the kit); the
+  host's two restarts of 2026-11-26 were power outages; the cavekit builder agents' `tools:` line is fixed (a new
+  session reads it).
+- Known and small: `happy-wheels-demo-hw` failed its first screen once on Mojo (a title that moves against one
+  reference frame); Mojo's address bar is drawn again at a movie's tap with other colours (`keyboard-arbitration`
+  samples after the tap now); T-679's limit needs the card's visible region mapped by `docToViewport`, not the
+  render pan (the pan is 0 on the GPU path).
+
+Flash: 60 met / 1 partial / 14 open. The corpus title by title: `docs/FLASH-TITLES.md` (generated). The records: `docs/rounds/t580-2026-11-24/README.md` (section 8 is the evening),
 `docs/rounds/review-2026-11-24/README.md` (two review passes, their fixes on the device, the first runs of what was
 written while it charged, the second card's cause), `docs/rounds/t579-2026-11-25/`.
 

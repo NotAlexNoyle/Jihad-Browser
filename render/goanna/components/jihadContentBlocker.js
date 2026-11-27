@@ -1068,7 +1068,7 @@ JihadContentBlocker.prototype = {
         ", third-party " + r.tp.size + ", typed " + r.typed.size + ", path " + c.path + ", exceptions " + c.exc + "+" + c.excTyped +
         ", generichide " + c.generichide + ", selectors " + c.cosmetic + " (less " + c.cosmeticExc + "), site selectors " + c.siteCosmetic +
         " (less " + c.siteCosmeticExc + ", per document), bad selectors " + c.badSelector + ", skipped " + c.skipped +
-        (c.ms !== undefined ? ", " + c.ms + " ms" : ""));
+        (c.ms !== undefined && how !== "cache" ? ", " + c.ms + " ms" : ""));   // nor the old compile's time here (the review 2026-11-27, H-013)
     // (not for a load from the cache: its counts carry the numbers of the compile that made it, and the line read as a
     // compile at every start of a daemon whose cache an update had written; Mojo's memory was chased down that way, 2026-11-25)
     if (c.slices !== undefined && how !== "cache") log("the compile: " + c.ms + " ms in " + c.slices + " slices, the longest " + c.longestSliceMs + " ms, its finish " + c.finishMs + " ms");

@@ -21,7 +21,7 @@ Fifteen findings: no P0, no P1, seven P2, eight P3. The tools were not changed w
 | H-010 | P3 | `fingerlib.sh` `fl_init` | a script ended while turned leaves the next one upright in the library and turned on the device: its calibration fails and the round stops | open |
 | H-011 | P3 | `nsPluginHost.cpp:4335`, `BrowserPageGoanna.cpp:1502` | "N of its movies told" counts an instance not running and a dead child's | open: with H-012 |
 | H-012 | P3 | `BrowserPageGoanna.cpp:1498`, engine 0136 | with 0136 nothing sends lose-focus any more, so the thaw's gain-focus has no known reason left and costs H-001 at every thaw: `flash-two-cards` with the call off, on 0136, says whether it can go | open: the first run after 0136 is on the device |
-| H-013 | P3 | `jihadContentBlocker.js:1071` | the load from the cache still prints the old compile's milliseconds on its main line | open |
+| H-013 | P3 | `jihadContentBlocker.js:1071` | the load from the cache still prints the old compile's milliseconds on its main line || fixed (in the next bundle) |
 | H-014 | P3 | `battery-round.sh:44` | one empty battery reading stops the round; in the pause it waits for ever | open |
 | H-015 | P3 | `game-round.py:116` | the saved data removed is the corpus host's for every port and shell; a late flush of the stock browser's player could put a save back (a note beside the line) | open |
 

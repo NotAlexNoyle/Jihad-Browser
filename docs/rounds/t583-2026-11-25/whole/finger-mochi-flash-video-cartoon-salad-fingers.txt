@@ -1,0 +1,27 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect m
+CLOCK 1 s: line 14 wait
+WAIT ok 14-content m
+CLOCK 2 s: line 15 expect
+CHECK ok 15-flash-drawn: drawn: region 0,79-550,477: colours 107 hash cefc30fc rows 398 uniform 19 light 79-476 blue none
+CLOCK 3 s: line 16 expect
+CHECK ok 16-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CLOCK 4 s: line 17 stage-tap
+  tap on stage 150,325 at 150 403
+CLOCK 6 s: line 18 wait
+CHECK ok 18-quiet: no line zzzz-nothing for 3 s
+CLOCK 10 s: line 19 expect
+CHECK ok 19-flash-rate: content 0,79-550,477: 6.0 s, flips 81 (13.5/s), changes 81 (13.5/s), reads 82, distinct 64, spacing median 73 p90 80 max 165 ms (wanted 9..40/s)
+CLOCK 17 s: line 20 expect
+CHECK ok 20-audio: the movie's audio: open running audible
+CLOCK 17 s: line 21 expect
+CHECK ok 21-sound: sound at the output sink: peak 14427 rms 2577 frames 45056 hz 386 env 12584,14323,14427,12659,2229,1607, the speaker amp on, the media volume 23
+CLOCK 19 s: line 22 wait
+CHECK ok 22-quiet: no line zzzz-nothing for 10 s
+CLOCK 30 s: line 23 expect
+CHECK ok 23-flash-rate: content 0,79-550,477: 6.0 s, flips 79 (13.2/s), changes 77 (12.8/s), reads 81, distinct 60, spacing median 73 p90 79 max 208 ms (wanted 9..40/s)
+CLOCK 37 s: line 24 expect
+CHECK ok 24-flash-drawn: drawn: region 0,79-550,477: colours 148 hash 4d9d4351 rows 398 uniform 29 light 79-299 blue none
+CLOCK 38 s: line 25 expect
+CHECK ok 25-plugin: plugin-container 2475: alive (state R, cpu ticks 697 to 758)
+CHECKS 10 FAILS 0

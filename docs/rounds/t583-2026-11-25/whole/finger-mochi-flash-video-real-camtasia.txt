@@ -1,0 +1,25 @@
+CLOCK 0 s: line 14 launch
+WAIT ok 14-launch: load done
+CLOCK 5 s: line 15 wait
+WAIT ok 15-rect sel:object object
+CLOCK 6 s: line 16 wait
+WAIT ok 16-content sel:object object
+CLOCK 8 s: line 17 wait
+WAIT ok 17-still sel:object object
+CLOCK 12 s: line 18 sample
+  sample poster of sel:object object: hash 85e6bf1a
+CLOCK 14 s: line 19 stage-tap
+  tap on stage 403,182 at 485 371
+CLOCK 16 s: line 20 wait
+WAIT ok 20-differs sel:object object
+CLOCK 18 s: line 21 expect
+CHECK ok 21-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CLOCK 18 s: line 22 expect
+CHECK ok 22-audio: the movie's audio: open running audible
+CLOCK 21 s: line 23 expect
+CHECK ok 23-sound: sound at the output sink: peak 2524 rms 359 frames 45056 hz 475 env 113,86,1375,2524,1365,2396, the speaker amp on, the media volume 23
+CLOCK 22 s: line 24 expect
+CHECK ok 24-flash-drawn: drawn: region 201,244-756,593: colours 1428 hash 52611613 rows 349 uniform 0 light 244-586 blue none
+CLOCK 25 s: line 25 expect
+CHECK ok 25-plugin: plugin-container 1637: alive (state R, cpu ticks 1051 to 1356)
+CHECKS 5 FAILS 0

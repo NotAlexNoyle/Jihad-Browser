@@ -1,0 +1,51 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-rect m
+CLOCK 1 s: line 11 wait
+WAIT ok 11-still m@550,550:165,99,397,155
+CLOCK 6 s: line 12 stage-tap
+  tap on stage 223,223 at 223 305
+CLOCK 8 s: line 13 wait
+WAIT ok 13-still m@550,550:165,99,397,155
+CLOCK 13 s: line 14 sample
+  sample cleared of m@550,550:165,99,397,155: hash 44702382
+CLOCK 17 s: line 15 stage-tap
+  tap on stage 193,344 at 193 426
+CLOCK 18 s: line 16 pause
+  pause 900 ms (the slow human)
+CLOCK 19 s: line 17 stage-tap
+  tap on stage 251,303 at 251 385
+CLOCK 20 s: line 18 wait
+WAIT ok 18-still m@550,550:165,99,397,155
+CLOCK 25 s: line 19 sample
+  sample fifteen of m@550,550:165,99,397,155: hash 175995c6
+CLOCK 28 s: line 20 expect
+CHECK ok 20-region-changed: region 165,181-397,237: colours 131 hash 175995c6 rows 56 uniform 0 light none blue 183-236 against the sample's hash 44702382
+CLOCK 30 s: line 21 shoot
+  frame kept: /media/internal/jihad-finger/keyed-15_.last.raw
+CLOCK 30 s: line 22 stage-tap
+  tap on stage 223,223 at 223 305
+CLOCK 31 s: line 23 wait
+WAIT ok 23-still m@550,550:165,99,397,155
+CLOCK 38 s: line 24 expect
+CHECK ok 24-region-equal: region 165,181-397,237: colours 131 hash 44702382 rows 56 uniform 0 light none blue 183-236 = the sample's hash
+CLOCK 39 s: line 25 stage-tap
+  tap on stage 193,264 at 193 346
+CLOCK 41 s: line 26 pause
+  pause 900 ms (the slow human)
+CLOCK 42 s: line 27 stage-tap
+  tap on stage 365,303 at 365 385
+CLOCK 43 s: line 28 pause
+  pause 900 ms (the slow human)
+CLOCK 44 s: line 29 stage-tap
+  tap on stage 251,264 at 251 346
+CLOCK 46 s: line 30 pause
+  pause 900 ms (the slow human)
+CLOCK 47 s: line 31 stage-tap
+  tap on stage 365,365 at 365 447
+CLOCK 48 s: line 32 wait
+WAIT ok 32-still m@550,550:165,99,397,155
+CLOCK 54 s: line 33 expect
+CHECK ok 33-region-equal: region 165,181-397,237: colours 131 hash 175995c6 rows 56 uniform 0 light none blue 183-236 = the sample's hash
+CLOCK 56 s: line 34 shoot
+  frame kept: /media/internal/jihad-finger/sum_.last.raw
+CHECKS 3 FAILS 0

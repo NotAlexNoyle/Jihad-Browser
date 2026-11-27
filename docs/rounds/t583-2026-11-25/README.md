@@ -176,3 +176,31 @@ unplugged!" and "plugged in!" 158 s apart). At 11:28 novacomd (`pkexec /opt/nova
 password at the desktop's prompt) and the servers were started again and `battery-round.sh` went on at piece 19:
 a piece with no report line is played whole again, so its eleven minutes of before the restart are not in the
 report. Nothing on the device was touched between.
+
+Pieces 19 and 20 (Mochi's 22 videos, played again from the first; 12:01): 21 pass, one fails. **Mochi whole: 87
+runs, 67 pass, 9 limit, 3 known, 8 fail.**
+
+- `flash-video-cartoon-end-of-the-world` on Mochi fails its second rate reading: 2.5 changed pictures a second where
+  the script wanted 3 (Enyo's minute of this round 3.3). The kept picture
+  (`whole/kept/mochi-flash-video-cartoon-end-of-the-world-26-flash-rate_.jpg`) is the film's map, a scene held still
+  under its speech: the film plays, and the floor was set too near what a still scene gives. The script's floor is 1
+  now (changed 2026-11-27, before Mojo's piece 29, which is therefore read by the new floor; Mochi's to be run again
+  after the round).
+
+Pieces 21 to 23 (Mojo's first 24 games; 13:50): 17 pass, 3 limit, 1 known, 3 fail.
+
+- gemcraft: reacted 11 of 12 on Mojo too (20.4 a second): the same window short in the three shells on a game begun
+  new. Its play is to be written again from pictures.
+- papas-burgeria: the name screen on Mojo as well (2.4 a second, 0 of 12).
+- indestructo-copter fails on Mojo: 12.0 a second, p90 109 ms, against the bar of 12.2 and the stored middle of 15.2
+  (Enyo's minute of this round 14.4, Mochi's 14.0; the morning's three 15.2, 15.4 and 14.0). All three shells are
+  under the morning's on a game begun new, Mojo the furthest: to be played again on Mojo before it is called anything.
+- achievement-unlocked passes on Mojo (12 of 12) where Enyo's and Mochi's are a window short; the morning had it the
+  other way round (Mochi 12 of 12, the two others 11). The window short comes and goes in every shell: the play.
+- age-of-war passes on Mojo (17.0 a second, p90 84 ms; the morning's 15.0), learn-to-fly-3 is the limit there too
+  (3.0 a second, 12 of 12), effing-meteors passes (13.0).
+
+**The host restarted a second time at 14:01 on 2026-11-26, under piece 24** (Mojo's games from paper-airplane; its
+runner had begun at 13:50 and left nothing). Nothing ran for seventeen hours; the device stayed up, its charger at
+1400 mA, the battery at 100 %, the three jobs running and no card or player left over. On 2026-11-27 at 07:12 the
+servers and novacomd were started again as before and the round went on at piece 24.

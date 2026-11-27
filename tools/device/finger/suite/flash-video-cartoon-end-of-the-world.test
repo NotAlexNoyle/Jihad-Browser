@@ -5,7 +5,10 @@
 # The first moment's floor is three quarters of the lowest reading of the three shells on 2026-11-25 (23.5 to 23.7
 # a second); the second moment, fifteen seconds in, is a scene that hardly moves under its speech (4.0 to 7.5
 # changed pictures a second in the three shells, the daemon's own pulls of a movie that asks for none): its floor
-# says only that the film is still going (docs/rounds/t582-2026-11-25/cartoons).
+# says only that the film is still going (docs/rounds/t582-2026-11-25/cartoons). That floor was 3 and failed a good
+# run: the scene is a map held still under the speech, read at 3.3 a second on Enyo and 2.5 on Mochi on 2026-11-26
+# (docs/rounds/t583-2026-11-25, its kept picture). It is 1 now; the picture after it, drawn and not the title's,
+# and the sound heard before it are what say the film plays.
 id: flash-video-cartoon-end-of-the-world
 section: Flash
 item: A vector cartoon starts at a tap on its own START (The End of the World, 25 frames a second authored): still and silent before it, then drawn and moving at two moments with its sound heard, the plugin alive
@@ -23,6 +26,6 @@ expect flash-rate m 6 17 40
 expect audio running 10
 expect sound heard 20
 wait quiet zzzz-nothing 10
-expect flash-rate m 6 3 40
+expect flash-rate m 6 1 40
 expect flash-drawn m yes
 expect plugin 3 alive

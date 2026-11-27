@@ -97,6 +97,9 @@ fl_init() {
   [ -x /tmp/finger ] || { echo "FATAL: no /tmp/finger (tools/device/finger/README.md)"; exit 2; }
   [ -x /tmp/fbstream ] || { echo "FATAL: no /tmp/fbstream (tools/device/finger/README.md)"; exit 2; }
   [ -f "$FL_LOG" ] || { echo "FATAL: no daemon log $FL_LOG (daemon-start.sh $FL_V first)"; exit 2; }
+  # a script ended while the device was turned (the runner's ceiling between `turn left` and `turn up`) leaves the
+  # device turned and this script upright in its geometry: its calibration tap would miss and stop the round (H-010)
+  if [ -f /tmp/fl-turned ] && [ -x /tmp/hwinput ]; then fl_turn up; sleep 2; fi
   fl_mark
 }
 fl_bind() {
@@ -279,7 +282,12 @@ fl_wait_quiet() {
     fl_since > /tmp/fl-quiet.new          # in this shell: E is the size it read to
     m=$(grep -a "$1" /tmp/fl-quiet.new | tail -1)
     [ -n "$m" ] && { echo "$m"; FL_B=$b0; FL_BO=$bo0; rm -f /tmp/fl-quiet.new; return 1; }
-    FL_B=$E; FL_BO=$(ls -l $FL_LOG.old 2>/dev/null)
+    # the next look begins 8 KB before this one's end, never before the wait's own mark (the review 2026-11-27,
+    # H-005): fl_since's tail takes the file's end as it is a moment after the size was read, so a look that began
+    # exactly where the last one's reading ended could leave the bytes written between the two to neither. A line
+    # seen twice is nothing to a check of absence.
+    if [ $E -gt $((b0 + 8192)) ]; then FL_B=$((E - 8192)); else FL_B=$b0; fi
+    FL_BO=$(ls -l $FL_LOG.old 2>/dev/null)
     now=$(cut -d. -f1 /proc/uptime)
     [ $((now - t0)) -ge ${2:-10} ] && break
     sleep 1
@@ -369,13 +377,17 @@ fl_hdr() { [ "$FL_HDR" = 1 ] && echo $FL_HEADER || echo 0; }
 # left; at x 646 down to 421, y 40 to 340, turned right):
 #   up     x = u              y = top + v
 #   left   x = top + v        y = 1023 - u
-#   right  x = 768 - top - v  y = u
+#   right  x = 767 - top - v  y = u        (767: the page area's row 0 is the panel's last column but the bar's;
+#                                           768 put every right-turned point one column into the bar, the review
+#                                           2026-11-27 H-008, measured on two kept frames)
+#   down   x = 767 - u        y = 1023 - top - v   (by the pattern of the two landscapes; not yet read off a frame)
 # FL_ORIENT is set by fl_turn. What knows only the upright card stays upright's: the chrome table, the keyboard, the
 # scroll indicator's column, the calibration.
 fl_phys() { # u v -> the panel's x y
   case ${FL_ORIENT:-up} in
     left)  echo "$((FL_TOP + $2)) $((1023 - $1))";;
-    right) echo "$((768 - FL_TOP - $2)) $1";;
+    right) echo "$((767 - FL_TOP - $2)) $1";;
+    down)  echo "$((767 - $1)) $((1023 - FL_TOP - $2))";;
     *)     echo "$1 $((FL_TOP + $2))";;
   esac
 }
@@ -448,6 +460,9 @@ fl_calibrate() {
 fl_bring() {
   local p want lim mid
   set -- $(fl_rect "$1") || return 1
+  # turned, the panel's y is the page's horizontal axis: this test and its scroll are the upright card's (H-006).
+  # A turned script's element must be in view already; the tap itself follows the turn (fl_phys).
+  [ "${FL_ORIENT:-up}" = up ] || return 0
   p=$(fl_to_screen $9 ${10} $5 $6); set -- $p $6
   if [ "$(fl_kb)" = 1 ]; then lim=600; mid=350; else lim=880; mid=500; fi   # the keyboard's reach: Mojo's took a tap at 673
   if [ $2 -lt 120 ] || [ $2 -gt $lim ]; then

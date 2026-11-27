@@ -249,7 +249,10 @@ scripts with a `smoke:` header (one game, two apps, two videos, the instrumented
 left|right` the library turns a point of the page area into them (`fl_phys`, `FL_ORIENT`): taps on elements, `flash-tap`'s
 stage points and the regions of the frame checks land where the turned card shows them (`flash-page-rotate`: taps within 3
 stage pixels in both landscapes, the three shells). The chrome table, the keyboard's keys, the calibration and the scroll
-indicator's column are still the upright card's.
+indicator's column are still the upright card's, and so are two things of the element verbs (the review of 2026-11-27,
+H-006): an element out of view is not scrolled to while turned (it must be in view already), and the offset verbs
+(`tap-off`, `hold-off`, a drag's offsets) add along the panel's axes, so they are for the upright card only. `turn down`'s
+geometry follows the two landscapes' pattern and has not been read off a frame.
 
 What the first rounds taught, not in the source: calibrate on an element whose tap does nothing (a tap on a dialog's button
 raises the dialog and blocks the engine); a dialog logs nothing until it is answered, but its reply pipe stands in the state

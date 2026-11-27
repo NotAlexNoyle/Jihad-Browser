@@ -1,0 +1,27 @@
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 182 landed on document y 100)
+CHECK ok zoom-1: zoom 1.0000 (want 1.0 within 0.01)
+CHECK ok url-long: load done uri=http://192.168.1.245:8077/jihad-long-static.html
+CHECK ok p1-text: sel:#content p = [1: the quick brown fox jumps over the lazy dog; pack my box with five dozen liquor jugs; how vexingly quick daft zebras jump.] holds [1: the quick brown fox]
+CHECK ok content-top: region 0,150-768,400: colours 412 hash 072db6f4 rows 250 uniform 0 light 150-396 blue none; sel:#content p on the screen at 16,154-748,210, text holds [quick brown]
+CHECK ok p1-at: sel:#content p on the screen at 16,154-748,210 holds 384,172
+  sample header of header: hash 34266017
+  sample content of 0,300,756,900: hash 38d1cd3c
+CHECK ok scroll-0: the engine's scroll y 0 (want 0), the card's 0 (want 0), within 5
+CHECK ok scroll-650: the card's scroll y 639 (want 650 within 80); the engine's 639
+CHECK ok header-still: region 0,83-756,137: colours 208 hash 34266017 rows 54 uniform 33 light none blue none = the sample's hash
+CHECK ok content-moved: region 0,300-756,900: colours 967 hash faecb0c6 rows 600 uniform 212 light 300-899 blue none against the sample's hash 38d1cd3c
+CHECK ok top-after-scroll: the page's top measured 82 (the tap at y 223 landed on document y 780), the model says 82 (header hidden: 1)
+  tap at 382,291 -> clickAt 383 848
+CHECK ok hit-p12: clickAt 383,848 inside sel:#content p:nth-child(12) at 16,820 732x56
+  chrome address tapped at 385 52
+CHECK ok kb-up: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+  tap at 384,300 -> clickAt 385 857
+CHECK ok kb-down: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CHECK FAIL deliberate-fail: sel:#header = [jihad-long-static: a fixed header], want [not the header]
+  frame kept: /media/internal/jihad-finger/deliberate-fail_.last.raw
+CHECK ok url-wiki: load done uri=https://en.wikipedia.org/wiki/HP_TouchPad
+CHECK ok zoom-fit: zoom 0.6882 (want 0.69 within 0.06)
+wikipedia at the fit zoom 0.6882: the page's top measured 82 158 110 (calibrated 82 on the long page)
+CHECK ok wiki-title: region 0,82-768,382: colours 4096 hash da53f393 rows 300 uniform 0 light 82-381 blue 237-240; sel:#firstHeading on the screen at 182,144-476,171, text holds [HP TouchPad]
+CHECKS 17 FAILS 1
+novacom: unexpected EOF from server

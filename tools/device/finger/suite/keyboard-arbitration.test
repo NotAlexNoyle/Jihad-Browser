@@ -1,3 +1,7 @@
+# The bar's sample is taken AFTER the movie's tap (2026-11-27): Mojo draws its address bar again at that tap, the same
+# address to the eye and 187 colours for 170 (docs/rounds/t700-2026-11-27/diag, its three pictures), so a sample from
+# before the tap failed the comparison after the key in three runs with no letter in the field. What is asked is
+# that the KEY leaves the bar as it was.
 id: keyboard-arbitration
 section: Keyboard and text
 item: Keyboard arbitration on the card side (the 2026-08-15 procedure, with the emulated hardware keyboard): a movie engaged by its first tap takes a hardware key and the address field's pixels do not change; released, a tap on the address field takes the next key (its pixels change)
@@ -6,9 +10,9 @@ page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&over=1
 kit: cavekit-input-bridging.md R7
 fixture: kernel-kbd
 wait text ready stage= 30
-sample bar 150,30,620,78
 flash-tap m 400 300 showAll 200 150
 expect number n-down 1 1
+sample bar 150,30,620,78
 pause 800
 kernel-key 30
 wait text keydown "keydown 65 97" 5

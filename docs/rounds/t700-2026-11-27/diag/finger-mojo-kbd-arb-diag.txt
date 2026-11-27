@@ -1,0 +1,30 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 12 sample
+  sample bar of 150,30,620,78: hash ec3a4e80
+CLOCK 1 s: line 13 shoot
+  frame kept: /media/internal/jihad-finger/s0-sample_.last.raw
+CLOCK 1 s: line 14 expect
+CHECK ok 14-region-equal: region 150,30-620,78: colours 170 hash ec3a4e80 rows 48 uniform 30 light 35-77 blue none = the sample's hash
+CLOCK 1 s: line 15 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 263
+CLOCK 5 s: line 16 expect
+CHECK ok 16-number: n-down = 1 (wanted 1..1)
+CLOCK 6 s: line 17 pause
+  pause 800 ms (the slow human)
+CLOCK 7 s: line 18 shoot
+  frame kept: /media/internal/jihad-finger/s1-tapped_.last.raw
+CLOCK 7 s: line 19 expect
+CHECK FAIL 19-region-equal: region 150,30-620,78: colours 187 hash 372dedae rows 48 uniform 28 light 35-77 blue none, the sample's hash ec3a4e80
+  frame kept: /media/internal/jihad-finger/19-region-equal_.last.raw
+CLOCK 7 s: line 20 kernel-key
+  kernel key 30
+CLOCK 8 s: line 21 wait
+WAIT ok 21-text keydown = [keydown 65 97]
+CLOCK 9 s: line 22 shoot
+  frame kept: /media/internal/jihad-finger/s2-key_.last.raw
+CLOCK 9 s: line 23 expect
+CHECK FAIL 23-region-equal: region 150,30-620,78: colours 187 hash 372dedae rows 48 uniform 28 light 35-77 blue none, the sample's hash ec3a4e80
+  frame kept: /media/internal/jihad-finger/23-region-equal_.last.raw
+CHECKS 4 FAILS 2
+novacom: unexpected EOF from server

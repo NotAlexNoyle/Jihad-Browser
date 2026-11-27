@@ -1,0 +1,24 @@
+CLOCK 0 s: line 7 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 178 landed on document y 100)
+CLOCK 1 s: line 8 drag
+CLOCK 4 s: line 9 expect
+CHECK ok 9-card-scroll-min: the card's scroll y 650 (at least 400)
+CLOCK 4 s: line 10 pinch
+  pinch 384 500 100 400
+CLOCK 5 s: line 11 wait
+WAIT ok 11-zoom
+CLOCK 6 s: line 12 expect
+CHECK ok 12-zoom-min: zoom 2.6394 (at least 1.5)
+CLOCK 6 s: line 13 expect
+CHECK ok 13-content: region 0,150-756,600: colours 709 hash 737df52d rows 450 uniform 190 light 170-599 blue none; sel:body on the screen at -631,-2326-1386,51750
+CLOCK 7 s: line 14 pinch
+  pinch 384 500 400 100
+CLOCK 8 s: line 15 wait
+WAIT ok 15-zoom
+CLOCK 9 s: line 16 pinch
+  pinch 384 500 400 100
+CLOCK 9 s: line 17 wait
+WAIT ok 17-zoom
+CLOCK 11 s: line 18 expect
+CHECK ok 18-zoom: zoom 1.0000 (want 1.0 within 0.15)
+CHECKS 4 FAILS 0

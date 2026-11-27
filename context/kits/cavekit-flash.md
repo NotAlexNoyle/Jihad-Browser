@@ -172,9 +172,9 @@ fetched and verified by a tool, and kept out of the repository (it is public and
 ## R12: Finished, and honest about the limits
 **Description:** the end state is a table a person can trust, and every open Flash criterion in another kit answered.
 **Acceptance Criteria:**
-- [ ] Each title newer than the player (R1's controls) is recorded as drawn or not drawn by R2's check, with its frame kept, and none of them crashes the plugin or the daemon
-- [ ] One table, generated from the last report and kept in the docs, gives each title's verdict in each shell with its measured rates and, for a limit, the evidence
-- [ ] No title's verdict is a fail in any shell
+- [x] Each title newer than the player (R1's controls) is recorded as drawn or not drawn by R2's check, with its frame kept, and none of them crashes the plugin or the daemon *(T-583, 2026-11-27: `docs/FLASH-TITLES.md`'s controls, five titles of SWF 14 to 28 in the three shells: four drawn, run-3 (SWF 17) not, the player and the daemon through each; the fifteen frames kept under `docs/rounds/t583-2026-11-25/whole/kept/`)*
+- [x] One table, generated from the last report and kept in the docs, gives each title's verdict in each shell with its measured rates and, for a limit, the evidence *(T-583: `docs/FLASH-TITLES.md` by `tools/host/flash-table.py` from `docs/rounds/t583-2026-11-25/whole`; `flash-table.py --check` fails when it is not what the round gives)*
+- [x] No title's verdict is a fail in any shell *(T-583, 2026-11-27 18:45: 261 runs, 219 pass, 27 limit, 15 known, 0 fail; the limits under the owner's rule of the same day, rows T-702 to T-706, and the known ones under T-576)*
 - [ ] Every criterion this kit's preamble moves here is closed in its own kit, citing a script id, or marked a person's with the reason
 **Dependencies:** R3-R11
 

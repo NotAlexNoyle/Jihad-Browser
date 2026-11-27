@@ -1,7 +1,9 @@
 # T-680, host side: the daemon's half of the login offer, written and kept as a patch (2026-11-27)
 
-Written while the Flash round held the device (a builder agent on Fable, host only). **Not in the tree, not built, not
-run on the device**: `t680-host-side.patch` (five files: `jihadLogins.js`, `BrowserPageGoanna.{h,cpp}`,
+**In the tree since `f16d0751` (2026-11-27 15:00), behind the pref `jihad.logins.offer`, off by default**: with it off the
+card is asked at the submission as before (`_askNow`). Built for ARM; not run on the device with the pref on.
+
+Written while the Flash round held the device (a builder agent on Fable, host only). As first kept, not in the tree: `t680-host-side.patch` (five files: `jihadLogins.js`, `BrowserPageGoanna.{h,cpp}`,
 `JihadBrowserServer.{h,cpp}`). It is kept out of the tree on purpose: it takes the modal question away at a
 submission, and until a shell has its key and sheet (T-682 to T-684) a build carrying it can save no login at all and
 fails the eight `site-logins-*` scripts. Apply it (`git apply docs/rounds/t680-2026-11-27/t680-host-side.patch`, made

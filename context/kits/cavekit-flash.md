@@ -41,6 +41,12 @@ fails, and the same failure is reproduced in the stock browser or traced to the 
 limit claimed without that evidence is a fail. *Fail*: a defect of ours, filed and fixed. Flash is finished when no title
 fails in any shell.
 
+**A limit is not where the work stops (the owner, 2026-11-27: "even if the root cause of a failure is not ours, if it can
+be fixed within the scope of jihad browser, it should be").** A failure traced to the player, the title or the stock
+behaviour is still fixed when the browser can fix it (how it hosts and drives the player, what it gives the movie, a pref,
+the corpus's own copy of a title); a limit stands only with the reason no fix lies within the browser's scope written
+beside its evidence (a title that needs a newer player than the device's: this kit's Out of Scope).
+
 ## R1: The corpus — a declared variety, reproducible, not redistributed
 **Description:** the titles are chosen for variety in how they are played and how they were made, listed in a manifest,
 fetched and verified by a tool, and kept out of the repository (it is public and these files are other people's work).

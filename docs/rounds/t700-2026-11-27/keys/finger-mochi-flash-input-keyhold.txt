@@ -1,0 +1,28 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 8 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 268
+CLOCK 4 s: line 9 pause
+  pause 800 ms (the slow human)
+CLOCK 5 s: line 10 dtap
+  double tap 240 272
+CLOCK 6 s: line 11 expect
+CHECK ok 11-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 7 s: line 12 pause
+  pause 1500 ms (the slow human)
+CLOCK 9 s: line 13 type-keys
+  typed [a] on the keyboard
+CLOCK 10 s: line 14 wait
+WAIT ok 14-text keyup = [keyup 65 97]
+CLOCK 11 s: line 15 expect
+CHECK ok 15-number: keyheldms = 200 (wanted 60..2000)
+CLOCK 12 s: line 16 drag
+CLOCK 16 s: line 17 wait
+WAIT ok 17-text keyup = [keyup 39 0]
+CLOCK 17 s: line 18 expect
+CHECK ok 18-number: keyheldms = 94 (wanted 60..2000)
+CLOCK 18 s: line 19 tap-at
+  tap at 600,500 -> clickAt 601 422
+CLOCK 20 s: line 20 expect
+CHECK ok 20-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 4 FAILS 0

@@ -1495,16 +1495,13 @@ void BrowserPageGoanna::thaw(int key1, int key2, int size) {
     fprintf(stderr, "[jihad-bs] card thawed: %d of %d pages frozen\n", (int)gJihadPagesFrozen, (int)gJihadPagesLive);
   }
   if (mPage) mPage->SetActive(true);
-  // T-580: a movie of this card that lost the focus to a tap on another card's movie gets it back with its card (the
-  // player gives a movie without the focus no frames of its own: 4 to 5 a second by the pull alone, 2026-11-24)
-  // JIHAD_THAW_FOCUS=0 leaves the call out, for one measurement (the review 2026-11-27, H-012): since engine 0136 an
-  // element's blur no longer tells a movie it lost the focus, so nothing is known to take it away, and this call is a
-  // waiting one on the plugin child under the frame lock (H-001). flash-two-cards with it off says whether it can go.
-  static const bool sThawFocus = !(getenv("JIHAD_THAW_FOCUS") && getenv("JIHAD_THAW_FOCUS")[0] == '0');
-  if (mPage && sThawFocus) {
-    const int told = mPage->PluginPageFocus(true);
-    if (told > 0) fprintf(stderr, "[jihad-bs] card thawed: %d of its movies told they have the focus\n", told);
-  }
+  // No movie is told it has the focus here any more. T-580's call (engine 0135's jihad_plugin_palm_page_focus, a
+  // movie that lost the focus to a tap on another card's movie given it back with its card) answered an element's
+  // blur becoming Palm's lose-focus; since engine 0136 a blur tells a movie nothing, so nothing takes the focus away,
+  // and flash-two-cards with the call left out reads the second card in front again at 15.7 to 17.0 a second in the
+  // three shells, as with it (docs/rounds/t700-2026-11-27/nofocus). The call was a waiting one on the plugin child
+  // under the frame lock at every thaw (the review 2026-11-27, H-001, H-011, H-012). PluginPageFocus stays for a
+  // caller that has a page-level lose-focus to undo; none has.
   mNeedsPaint = true;
 }
 

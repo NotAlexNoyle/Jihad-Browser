@@ -31,7 +31,8 @@ enyo.kind({
 		progress: 0,
 		loading: false,
 		loadFailed: false,
-		pending: false
+		pending: false,
+		loginOffer: ""
 	},
 	events: {
 		onBack: "",
@@ -45,7 +46,8 @@ enyo.kind({
 		onShareLink: "",
 		onOpenBookmarks: "",
 		onNewCard: "",
-		onSecureInfo: ""
+		onSecureInfo: "",
+		onLoginKey: ""
 	},
 	components: [
     	{kind: "Control", showing: false, name: "title", className: "page-title enyo-text-ellipsis", content: "Untitled"},
@@ -56,7 +58,7 @@ enyo.kind({
 			// Preferences (enyo.jihadChrome.loadHome(), default
 			// https://lite.duckduckgo.com/lite/). Never disabled: home is always reachable.
 			{kind: "ToolButton", name: "home", className: "actionbar-tool-button", icon: "images/chrome/menu-icon-home.png", onclick: "doHome"},
-			{kind: "ToolButton", name: "search", className: "actionbar-tool-button", flex: 1, kind: "URLSearch", onLoad: "doLoad", onStopLoad: "doStopLoad", onRefresh: "doRefresh", onSecureInfo: "doSecureInfo"},
+			{kind: "ToolButton", name: "search", className: "actionbar-tool-button", flex: 1, kind: "URLSearch", onLoad: "doLoad", onStopLoad: "doStopLoad", onRefresh: "doRefresh", onSecureInfo: "doSecureInfo", onLoginKey: "doLoginKey"},
 			{kind: "ToolButton", name: "share", className: "actionbar-tool-button", icon: "images/chrome/menu-icon-share.png", onclick: "showSharePopup"},
 			{kind: "ToolButton", className: "actionbar-tool-button", icon: "images/chrome/menu-icon-newcard.png", onclick: "doNewCard"},
 			{kind: "ToolButton", className: "actionbar-tool-button", icon: "images/chrome/menu-icon-bookmark.png", onclick: "doOpenBookmarks"},
@@ -190,6 +192,12 @@ enyo.kind({
 	},
 	loadFailedChanged: function() {
 		this.$.search.setLoadFailed(this.loadFailed);
+	},
+	loginOfferChanged: function() {
+		this.$.search.setLoginOffer(this.loginOffer);
+	},
+	getLoginKeyControl: function() {
+		return this.$.search.getLoginKeyControl();
 	},
 	pendingChanged: function() {
 		this.$.search.setPending(this.pending);

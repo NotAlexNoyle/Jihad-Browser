@@ -19,7 +19,9 @@ enyo.kind({
 		//* (inUrl, inMimeType, inPath)
 		onDownloadFinished: "",
 		//* (inUrl, inMessage)
-		onDownloadError: ""
+		onDownloadError: "",
+		//* (inWord) T-682: the daemon's word on this card's offer to save a login: "save", "update" or "none"
+		onLoginOffer: ""
 	},
 	// enyo.WebView is a wrapper: the plugin node's eventListener is its INNER BasicWebView (`view`,
 	// BasicWebView.rendered), so a callback the adapter invokes by name is looked up on that object,
@@ -39,6 +41,9 @@ enyo.kind({
 			// second tap of a first double tap never reached the adapter, so no keyboard came (found
 			// 2026-11-16, Fancy Pants in the games round: its keys never arrived).
 			inner.showFlashLockedMessage = enyo.bind(this, "showFlashLockedMessage");
+			// T-682: the adapter's actionData(dataType, data) (YAP msgActionData), which the daemon uses for the card's
+			// own offer to save a login (components/jihadLogins.js, LoginOffer: the wire's whole shape)
+			inner.actionData = enyo.bind(this, "actionData");
 		}
 	},
 	downloadStart: function(inUrl) {
@@ -52,6 +57,11 @@ enyo.kind({
 	},
 	downloadError: function(inUrl, inMessage) {
 		this.doDownloadError(inUrl, inMessage);
+	},
+	actionData: function(inType, inData) {
+		if (inType === "jihad-login-offer" && (inData === "save" || inData === "update" || inData === "none")) {
+			this.doLoginOffer(inData);
+		}
 	},
 	// (through flashGestureLockChange) the framework's BasicWebView answers an engaged movie with an
 	// enyo Popup ("Tap outside or pinch when finished"). Open, the popup stands between the touches and

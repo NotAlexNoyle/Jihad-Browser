@@ -27,7 +27,10 @@ enyo.kind({
 		//* `url` is a request the engine has not committed yet: the page on screen is still
 		//* the previous one, so its padlock (and its certificate) must not be shown under
 		//* the new address. Cleared when the engine reports the committed url.
-		pending: false
+		pending: false,
+		//* T-682 (cavekit-login-autofill.md R1): a login of this card's page is offered for saving ("save" or "update",
+		//* the daemon's word; "" none): a key beside the padlock, which opens the offer's sheet.
+		loginOffer: ""
 	},
 	events: {
 		onBlur: "",
@@ -36,12 +39,15 @@ enyo.kind({
 		onStop: "",
 		onRefresh: "",
 		//* The padlock was tapped: whose certificate is this page's?
-		onSecureInfo: ""
+		onSecureInfo: "",
+		//* The key was tapped: the offer to save a login, its sheet again.
+		onLoginKey: ""
 	},
 	chrome: [
 		
 		{kind: "InputBox", layoutKind: "HFlexLayout", flex: 1, className: "enyo-tool-input", focusClassName: "enyo-tool-input-focus", spacingClassName: "enyo-tool-input-spacing", components: [
 			{name: "secureLock", kind: enyo.CustomButton, showing: false, className: "secure-lock", onclick: "doSecureInfo"},
+			{name: "loginKey", kind: enyo.CustomButton, showing: false, className: "login-key", onclick: "doLoginKey"},
 			
 			{name: "userinput", kind: "Input", flex: 1, styled: false, inputType: "url", width: "100%", spellcheck: false, autocorrect: false, autoCapitalize: "lowercase", autoWordComplete: false, hint: $L("Enter URL or search terms"), selectAllOnFocus: true,
 				onfocus: "selectInput",
@@ -93,8 +99,17 @@ enyo.kind({
 	pendingChanged: function() {
 		this.changeButtons();
 	},
+	loginOfferChanged: function() {
+		this.changeButtons();
+	},
+	//* The key, for the Browser to put the offer's sheet beside.
+	getLoginKeyControl: function() {
+		return this.$.loginKey;
+	},
 	changeButtons: function() {
 		this.showLeftButton("");
+		// the key stands whenever an offer does, but not over the typing (as the padlock)
+		this.$.loginKey.setShowing(!!this.loginOffer && !this.hasFocus());
 		if (this.hasFocus() && this.$.userinput.getValue().length >= 0) {
 			this.showRightButton("clearButton");
 		} else {

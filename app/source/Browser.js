@@ -58,7 +58,8 @@ enyo.kind({
 			onShareLink: "doShareLink",
 			onOpenBookmarks: "doOpenBookmarks",
 			onNewCard: "openNewCard",
-			onSecureInfo: "showPageCertificate"
+			onSecureInfo: "showPageCertificate",
+			onLoginKey: "loginKeyClick"
 		},
 		// The padlock: this browser's own daemon says whose certificate the page was served
 		// with (its pageCertificate method answers this variant's own card only).
@@ -80,6 +81,7 @@ enyo.kind({
 			onDownloadProgress: "engineDownloadProgress",
 			onDownloadFinished: "engineDownloadFinished",
 			onDownloadError: "engineDownloadError",
+			onLoginOffer: "loginOfferWord",
 			onMousehold: "openContextMenu",
 			onPageTitleChanged: "pageTitleChanged",
 			onUrlRedirected: "doUrlRedirected",
@@ -135,7 +137,17 @@ enyo.kind({
 				{kind: "Button", flex: 1, caption: $L("Don't Trust"), response: "0", className: "enyo-button-dark", onclick: "closeSSLConfirmBox"}
 			]}
 		]},
-        {name: "sslCertDialog", kind: "CertificateDialog", onCertLoad: "enableViewSSLCertificate", onClose: "closeSSLCertificate"}
+        {name: "sslCertDialog", kind: "CertificateDialog", onCertLoad: "enableViewSSLCertificate", onClose: "closeSSLCertificate"},
+		// T-682 (cavekit-login-autofill.md R1): the offer to save a login, under the key beside the padlock. Not modal and
+		// with no scrim: the page under it scrolls and takes its links, and a tap on the page closes it with the key left
+		// standing (Not now without a word to the daemon).
+		{name: "loginSheet", kind: "Popup", modal: false, scrim: false, dismissWithClick: true, lazy: false, className: "jihad-login-sheet", components: [
+			{name: "loginSheetTitle", className: "enyo-dialog-prompt-title"},
+			{name: "loginSheetSite", className: "browser-dialog-body enyo-text-body jihad-login-sheet-site"},
+			{name: "loginSave", kind: "Button", className: "enyo-button-affirmative", onclick: "loginSheetSave"},
+			{kind: "Button", caption: $L("Never for this site"), onclick: "loginSheetNever"},
+			{kind: "Button", caption: $L("Not now"), onclick: "loginSheetLater"}
+		]}
     ],
 	WebKitErrors: {
 		ERR_SYS_FILE_DOESNT_EXIST: 14,
@@ -449,6 +461,60 @@ enyo.kind({
 	viewSSLCertificate: function(inSender) {
 		this.$.sslCertDialog.validateComponents();
 		this.$.sslCertDialog.openAtCenter();
+	},
+	// T-682 (cavekit-login-autofill.md R1): the daemon's word on this card's offer to save a login (JihadWebView's
+	// onLoginOffer; the wire is components/jihadLogins.js's LoginOffer). "save" or "update": an offer stands, the key
+	// shows, and its sheet opens by itself once (with the card in front: else when it comes there); the same word again
+	// (the daemon says a standing offer again at pageFocused) is the same offer. "none": the key and the sheet go.
+	loginOfferWord: function(inSender, inWord) {
+		if (inWord === "none") {
+			this._loginOffer = ""; this._loginSheetShown = false;
+			this.$.actionbar.setLoginOffer("");
+			if (this.$.loginSheet.isOpen) { this.$.loginSheet.close(); }
+			return;
+		}
+		if (inWord === this._loginOffer) { return; }
+		this._loginOffer = inWord; this._loginSheetShown = false;
+		this.$.actionbar.setLoginOffer(inWord);
+		this.openLoginSheetOnce();
+	},
+	//* BrowserApp's word that the card came to the front (true) or left it: an offer told meanwhile opens its sheet then.
+	setCardInFront: function(inFront) {
+		this._cardBehind = !inFront;
+		if (inFront) { this.openLoginSheetOnce(); }
+		else if (this.$.loginSheet.isOpen) { this.$.loginSheet.close(); }
+	},
+	openLoginSheetOnce: function() {
+		if (!this._loginOffer || this._loginSheetShown || this._cardBehind) { return; }
+		this._loginSheetShown = true;
+		this.openLoginSheet();
+	},
+	//* The key was tapped.
+	loginKeyClick: function() {
+		if (this._loginOffer) { this.openLoginSheet(); }
+	},
+	openLoginSheet: function() {
+		var update = this._loginOffer === "update";
+		// the site the sheet names is the card's own address (the daemon holds an offer only while the card is on its site)
+		var m = /^[a-z][a-z0-9+.-]*:\/\/([^\/?#:]+)/i.exec(this.url || "");
+		this.$.loginSheetTitle.setContent(update ? $L("Update the saved password?") : $L("Save this login?"));
+		this.$.loginSheetSite.setContent(enyo.string.escapeHtml(m ? m[1] : ""));
+		this.$.loginSave.setCaption(update ? $L("Update") : $L("Save"));
+		var key = this.$.actionbar.getLoginKeyControl();
+		if (key && key.showing && key.hasNode()) {
+			this.$.loginSheet.openAtControl(key, {left: -14, top: 38});
+		} else {
+			this.$.loginSheet.openAt({left: 8, top: 64});
+		}
+	},
+	loginSheetSave: function() { this.answerLoginOffer(0); },
+	loginSheetNever: function() { this.answerLoginOffer(1); },
+	loginSheetLater: function() { this.answerLoginOffer(2); },
+	//* The answer by its index (the daemon's popupMenuSelect routing): 0 Save, 1 Never for this site, 2 Not now. Save and
+	//* Never are answered by the daemon's "none" (the key goes then, not before: a save that fails keeps the offer).
+	answerLoginOffer: function(inIndex) {
+		this.$.loginSheet.close();
+		if (this._loginOffer) { this.$.view.callBrowserAdapter("selectPopupMenuItem", ["jihad-login-offer", inIndex]); }
 	},
 	//* The address bar's padlock was tapped. pageFocused first: the question goes over Luna,
 	//* which cannot say which card is asking, and the daemon answers for the focused one.

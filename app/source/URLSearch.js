@@ -23,7 +23,8 @@ enyo.kind({
 		defaultSearch: "",
 		loading: false,
 		loadFailed: false,
-		pending: false
+		pending: false,
+		loginOffer: ""
 	},
 	maxSearchResults: 32,
 	className: "addressbar",
@@ -31,7 +32,8 @@ enyo.kind({
 		onLoad: "",
 		onStopLoad: "",
 		onRefresh: "",
-		onSecureInfo: ""
+		onSecureInfo: "",
+		onLoginKey: ""
 	},
 	components: [
 		{name: "bookmarksService", kind: "DbService", method: "search", dbKind: "net.riverstonerelay.jihad-browser.bookmarks:1", onSuccess: "gotBookmarksData", onFailure: "finishShowSearchResults"},
@@ -41,7 +43,8 @@ enyo.kind({
 			onGo: "go",
 			onStop: "doStopLoad",
 			onRefresh: "doRefresh",
-			onSecureInfo: "doSecureInfo"
+			onSecureInfo: "doSecureInfo",
+			onLoginKey: "doLoginKey"
 		},
 		{name: "searchPopup", kind: "Menu", lazy: false, modal: false, className: "addressbar-popup", components: [
 			{name: "providersList", className: "addressbar-providerslist", kind: "VirtualRepeater", onSetupRow: "providersListGetItem", components: [
@@ -98,6 +101,12 @@ enyo.kind({
 	},
 	pendingChanged: function() {
 		this.$.address.setPending(this.pending);
+	},
+	loginOfferChanged: function() {
+		this.$.address.setLoginOffer(this.loginOffer);
+	},
+	getLoginKeyControl: function() {
+		return this.$.address.getLoginKeyControl();
 	},
 	urlChanged: function() {
 		this.$.address.setUrl(this.url);

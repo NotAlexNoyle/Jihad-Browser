@@ -421,6 +421,7 @@ enyo.kind({
 		}
 		// T-580 (cavekit-flash.md R10): the adapter told the card is in front again: its page thawed
 		this.$.browser.viewCall("cardActivated", [true]);
+		this.$.browser.setCardInFront(true);   // T-682: an offer to save a login told while the card was behind
 		this.refreshDownloads();
 		this._cardInFront = true;
 		if (this._mediaOn || this._videoOn) { this.setScreenHold(true); }
@@ -433,6 +434,7 @@ enyo.kind({
 		// T-580: behind another app or in the card view: the page frozen (no frames, its buffers given back, the Flash
 		// player's CPU boost with every card behind)
 		this.$.browser.viewCall("cardActivated", [false]);
+		this.$.browser.setCardInFront(false);
 		this._cardInFront = false;
 		this.setScreenHold(false);
 		this.$.browser.dropScreenLock();   // T-602: the lock does not outlive the card's turn in front

@@ -96,7 +96,7 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-27 15:10** (the morning's 13:50 state below it still holds where this does not speak).
+**STATE AT 2026-11-27 18:15** (the times in the queue below run about 1 h 30 later than first written) (the morning's 13:50 state below it still holds where this does not speak).
 
 **THE DEVICE QUEUE (all detached, each script waiting on the one before by its log's `exit` line; a host restart
 kills them all: then novacomd and the servers first, see "The host", and start the first unfinished one again):**
@@ -104,8 +104,9 @@ kills them all: then novacomd and the servers first, see "The host", and start t
 | # | script (log beside it) | what | ETA |
 |---|---|---|---|
 | 1 | `docs/rounds/t583-2026-11-25/rerun-a.sh` | the five rewritten plays in the three shells: DONE 15:26 (README section 6) | - |
-| 2 | `docs/rounds/t583-2026-11-25/after-rerun.sh` | baseline from `base/corpus` (whole + rerun-a), every failed script again merged into `whole`, `flash-table.py` | 17:15 |
-| 2b | `docs/rounds/t583-2026-11-25/stock-gemcraft.sh` | the stock browser's gemcraft minute with the new play, twice (R3's bar) | 17:35 |
+| 2 | `docs/rounds/t583-2026-11-25/after-rerun.sh` | DONE 18:09: 261 runs, 217 pass, 27 limit, 15 known, 2 fail (Enyo; README section 7) | - |
+| 2b | `docs/rounds/t583-2026-11-25/stock-gemcraft.sh` | the stock browser's gemcraft minute with the new play, twice (R3's bar): fold it into flash-baseline.json's `stock` for gemcraft by hand (a `--from` of that folder alone would drop every other title's stock minute) | 18:35 |
+| 2c | `docs/rounds/t583-2026-11-25/rerun-c.sh` | Enyo's two fails twice more, merged; the table again | 19:15 |
 | 3 | `docs/rounds/t584-2026-11-27/round1.sh` | sync clips + piano in three shells (av-sync), twelve games' minutes with `--sound` on Enyo | 18:45 |
 | 4 | `docs/rounds/t699-2026-11-27/run.sh` | flash-crash x10 Mojo + x3 Enyo, each whole daemon log kept | 19:45 |
 | 5 | `docs/rounds/enyo-launch-2026-11-27/run.sh` | the launch log with and without `framework_config.json` | 19:50 |

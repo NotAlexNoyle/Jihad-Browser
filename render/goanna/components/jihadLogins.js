@@ -184,10 +184,29 @@ var Offer = {
       cx0 = Math.max(cx0 + ox, ox); cy0 = Math.max(cy0 + oy, oy); cx1 = Math.min(cx1 + ox, ox + cw); cy1 = Math.min(cy1 + oy, oy + ch);
     }
     let b = { x0: 0, y0: 0, x1: top.innerWidth, y1: top.innerHeight };
+    // what the card shows of the page (T-679's limit): zoomed in, the engine's view runs past the screen, and a list
+    // laid out by innerWidth and innerHeight alone could stand where no one sees it. The daemon answers in the
+    // document's px; the top window's scroll takes it to client px. No answer (a daemon without the question): the
+    // engine's view, as before.
+    let v = this.cardView(top);
+    if (v) b = { x0: Math.max(b.x0, v.x - top.scrollX), y0: Math.max(b.y0, v.y - top.scrollY),
+                 x1: Math.min(b.x1, v.x + v.w - top.scrollX), y1: Math.min(b.y1, v.y + v.h - top.scrollY) };
     let foreign = false;
     try { foreign = !f.ownerDocument.nodePrincipal.equals(tdoc.nodePrincipal); } catch (e) { foreign = true; }
     if (foreign) b = { x0: Math.max(b.x0, cx0), y0: Math.max(b.y0, cy0), x1: Math.min(b.x1, cx1), y1: Math.min(b.y1, cy1) };
     return { top: top, tdoc: tdoc, x: x, y: y, w: r.width, h: r.height, b: b };
+  },
+
+  // The card's view of a top window's document ({x, y, w, h} in its CSS px), asked of the daemon in place
+  // (BrowserPageGoanna's "jihad-formfill-view"), or null.
+  cardView: function (top) {
+    try {
+      let q = Cc["@mozilla.org/supports-string;1"].createInstance(Ci.nsISupportsString);
+      Services.obs.notifyObservers(q, "jihad-formfill-view", outerId(top));
+      let n = String(q.data || "").split(" ").map(Number);
+      if (n.length === 4 && n.every(isFinite) && n[2] > 0 && n[3] > 0) return { x: n[0], y: n[1], w: n[2], h: n[3] };
+    } catch (e) {}
+    return null;
   },
 
   show: function (f, name, typed, rows) {

@@ -259,6 +259,10 @@ public:
   static bool ShedNewestPage();
   // T-672: the page whose root docshell this is (the engine stopped a script in one of its windows)
   bool HasDocShellKey(const void* key) const;
+  // The part of the document the card shows, in CSS px of the document (T-679's limit): at a zoom other than 1 the
+  // engine's view is larger than what is on the screen. False when the page has no size yet.
+  bool VisibleDocRect(double* x, double* y, double* w, double* h) const;
+  uint64_t TopOuterWindowId() const { return mPage ? mPage->TopOuterWindowId() : 0; }
   void MarkScriptStoppedForMemory() { mScriptStoppedForMemory = true; }
   void shedForMemory();
   void clearHistory();                        // YAP: clearHistory

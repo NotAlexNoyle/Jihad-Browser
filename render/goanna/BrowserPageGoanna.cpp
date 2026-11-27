@@ -13,6 +13,8 @@ extern bool gJihadViewportFollow;   // EngineHost.cpp: jihad.viewport.followOver
 #include "DialogService.h"   // T-599: PostNotification (media-playing)
 #include "nsIObserver.h"            // T-672: jihad-memory-script-stopped
 #include "nsIObserverService.h"
+#include "nsISupportsPrimitives.h"    // T-679: jihad-formfill-view, the question and its answer in one string
+#include "nsStringGlue.h"              // T-679: the frozen string classes (this file links externally)
 #include "nsServiceManagerUtils.h"
 #include "mozIDOMWindow.h"
 #include "GoannaRenderPage.h"
@@ -65,6 +67,7 @@ class BrowserPageGoanna;
 // Every page that is alive, oldest first. Its only job is to decide who owns the process-wide
 // dialog sink when a page goes away (see the constructor and destructor).
 static void jihadWatchScriptStops();   // T-672, defined with ShedNewestPage
+static void jihadWatchFormFillView();  // T-679's limit, defined with VisibleDocRect
 static std::vector<BrowserPageGoanna*>& jihadLivePages() {
   static std::vector<BrowserPageGoanna*> pages;
   return pages;
@@ -417,6 +420,7 @@ BrowserPageGoanna::BrowserPageGoanna(EngineHost& host, IPageMessageSink& sink)
   SetDialogSink(this);
   // the engine's word that it stopped a page's script for the memory guard (engine patch 0124): that page is marked
   jihadWatchScriptStops();
+  jihadWatchFormFillView();
   // a dialog asked for a window opens in the card of the page that window belongs to (DialogService.cpp)
   SetDialogSinkResolver([](const void* key) -> DialogSink* {
     if (!key) return nullptr;
@@ -3110,6 +3114,52 @@ private:
 NS_IMPL_ISUPPORTS(JihadScriptStopWatch, nsIObserver)
 
 bool BrowserPageGoanna::HasDocShellKey(const void* key) const { return key && mPage && mPage->DocShellKey() == key; }
+
+// What the card shows of its document, in the document's CSS px. The adapter's scroll is in zoomed px (scrollTo divides
+// it by the zoom on both paths), and the card is the engine's width and height in device px, so it shows those over the
+// zoom: the same rect scrollTo clamps its pan to.
+bool BrowserPageGoanna::VisibleDocRect(double* x, double* y, double* w, double* h) const {
+  if (!mPage || mPage->Width() <= 0 || mPage->Height() <= 0) return false;
+  const double z = (mZoom >= 0.05 && mZoom <= 20.0) ? mZoom : 1.0;
+  *x = mAdapterScrollX / z; *y = mAdapterScrollY / z; *w = mPage->Width() / z; *h = mPage->Height() / z;
+  return true;
+}
+
+// T-679's limit: the logins component asks, before it lays out the offered form values, where the card's view stands
+// ("jihad-formfill-view": the subject a string it reads back, the data its page's top outer window id). The answer is
+// "x y w h" in the document's CSS px, or nothing for a page this daemon does not have. On a page zoomed in, the
+// engine's own view (innerWidth, innerHeight) runs past the screen: a list laid out by it alone could stand where no
+// one sees it.
+class JihadFormFillView final : public nsIObserver {
+public:
+  NS_DECL_ISUPPORTS
+  NS_IMETHOD Observe(nsISupports* aSubject, const char*, const char16_t* aData) override {
+    nsCOMPtr<nsISupportsString> q = do_QueryInterface(aSubject);
+    if (!q || !aData) return NS_OK;
+    const uint64_t id = strtoull(NS_ConvertUTF16toUTF8(aData).get(), nullptr, 10);
+    for (BrowserPageGoanna* p : jihadLivePages()) {
+      double x, y, w, h;
+      if (id && p->TopOuterWindowId() == id && p->VisibleDocRect(&x, &y, &w, &h)) {
+        char b[96]; snprintf(b, sizeof b, "%.1f %.1f %.1f %.1f", x, y, w, h);
+        q->SetData(NS_ConvertASCIItoUTF16(b));
+        break;
+      }
+    }
+    return NS_OK;
+  }
+private:
+  ~JihadFormFillView() {}
+};
+NS_IMPL_ISUPPORTS(JihadFormFillView, nsIObserver)
+
+static void jihadWatchFormFillView() {
+  static bool s_on = false;
+  if (s_on) return;
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  if (!obs) return;
+  nsCOMPtr<nsIObserver> o = new JihadFormFillView();
+  if (NS_SUCCEEDED(obs->AddObserver(o, "jihad-formfill-view", false))) s_on = true;
+}
 
 static void jihadWatchScriptStops() {
   static bool s_on = false;

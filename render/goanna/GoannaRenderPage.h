@@ -265,6 +265,8 @@ public:
   // 1: on the list, handled; 2: a value was put in the field, with the page's input and change events.
   int FindStepInField(const char* text, char mode);   // Find's step from a match inside a text field (jihadPageCommands.js)
   int FormFillTap(int x, int y, bool act);
+  // The page's top window's outer id (0 when unknown): how a component's question names its page (T-679's view)
+  uint64_t TopOuterWindowId();
 
   // Pump the event loop for up to msBudget milliseconds (paint/idle work).
   // SPENDS the budget: it keeps spinning even with an empty queue, which is what a caller

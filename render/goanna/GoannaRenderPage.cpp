@@ -3108,6 +3108,14 @@ int GoannaRenderPage::FormFillTap(int x, int y, bool act) {
   return a.EqualsLiteral("2") ? 2 : a.EqualsLiteral("1") ? 1 : 0;
 }
 
+uint64_t GoannaRenderPage::TopOuterWindowId() {
+  if (!mChrome || !mChrome->mBrowser) return 0;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  uint64_t id = 0;
+  if (!u || NS_FAILED(u->GetOuterWindowID(&id))) return 0;
+  return id;
+}
+
 // Notification with no page behind it (printer discovery).
 bool NotifyChromeGlobal(const char* topic, const char* data) {
   nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");

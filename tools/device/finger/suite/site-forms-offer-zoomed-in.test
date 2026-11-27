@@ -1,0 +1,36 @@
+# The offered form values on a page zoomed IN (cavekit-site-data.md R5, T-679's limit): the list is laid out inside what
+# the card shows, not inside the engine's view, which at a zoom over 1 runs past the screen (the daemon answers the
+# component's "jihad-formfill-view" with the card's view in the document's px). The page zoomed in about twice on its
+# city field, the field tapped and "li" typed: the list stands in the card's view (the geometry line's "within" is that
+# view, shown beside the zoom) and its picture is kept; a row tapped by its place on the screen gives its value.
+# First run 2026-11-27: the picture read by eye before any bound is written here.
+id: site-forms-offer-zoomed-in
+section: Privacy and site data
+item: The offered values on a page zoomed in stand inside what the card shows (its view, not the engine's larger one), and the row tapped is the value taken
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-form-offer.html?v=5&r=30
+kit: cavekit-site-data.md R5
+fixture: site-data-clean
+wait rect city 30
+probe seed1 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Lisbon")'
+tap go
+wait text sent "sent Lisbon" 15
+probe seed2 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Lima")'
+tap go
+wait text sent "sent Lima" 15
+probe seed3 '(function(v){document.getElementById("city").value=v;return "set "+v.length;})("Lille")'
+tap go
+wait text sent "sent Lille" 15
+launch http://192.168.1.245:8077/jihad-form-offer.html?v=5&low=420&r=31
+wait rect city 15
+pinch 384 560 150 300
+wait zoom 10
+expect zoom-min 1.6
+shoot zoomed
+tap city
+expect keyboard up 8
+type-keys li
+wait line 'form data offered: 3 under a field' 10
+show-log 'form data offered: geometry'
+shoot list

@@ -64,3 +64,12 @@ exactly 36852 samples (836 ms) after a sound's onset, with the same few step siz
 it at the release, and the player stops a sound where it stands, with no fade: a step in the wave. The interval is
 the hold plus the input's own delays, the same with the 743 ms buffer and the 120 ms one. Round 2 reads the stock
 browser's helicopter minute: the same player should click the same way.
+
+**impossible-quiz's sounds, read from the SWF (21:45).** Its 70 DefineButtonSound tags put the sounds on the press
+(sound 375, MP3 44.1 kHz, 33 buttons; 916 and 1461, MP3 11.025 kHz, 29): the down state's picture and the sound
+start at the same event, so the game is a fair sync title. Decoded with ffmpeg, 916 and 1461 begin 147 ms in, 375
+65 ms in; their SeekSamples (1661, 1633, 1633: 151, 148, 37 ms) cover that lead if the player skips them, as Ruffle
+does after Flash. The piano's 24 sounds are MP3 at 22.05 kHz. Why the quiz's sound comes 170 ms later than the
+piano's after the same kind of tap is open: the sample rate (a resampler's block), the lead silence (if the device's
+player does not skip SeekSamples), or the game. To be told apart by a fixture SWF of the piano's kind with one sound
+at each rate and a known zero lead.

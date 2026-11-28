@@ -132,3 +132,14 @@ event in order (negative: the sound first); R14's bar 45 early, 125 late, every 
   the display's hiccup, not the sound's offset. (3) Mojo's H.264 spread (159 late, 61 early). (4) Mochi's piano 137.
 - Next: the late single pictures read in the kept frames' timing (picture-wait in the avsync files), and the first
   press after a load.
+
+## The late single pictures (2026-11-28, `beat.sh`, Enyo, every tick of 100 ms or more logged)
+
+Round 3's outlier (Enyo spark event 9) came with the plugin lane's beat and a 237 ms tick. With JIHAD_TICK_LONG_MS=100:
+the spark clip's offsets -229 -126 -8 -9 -5 6 -2 0 6 6 -14 -1 (the two late pictures are the first two events, while
+the page settles); the long ticks are of two kinds: (1) the event pump, 100-280 ms with 100-215 ms of the main thread's
+CPU, at the load (one of 1563 ms) and now and then after (the engine's own work: collections, the player's messages);
+(2) the paint, 251 ms right after the lane's first beat (5 s in: "the time is up"), the whole page drawn again. The
+player's frames come over IPC on the main thread, so either holds the movie's picture. Next (performance, main thread):
+what the pump's long ticks are (a profile of the engine's collections at a movie's start), and the beat's whole-frame
+paint off the movie's way (the lane kept open while the normal path draws). The medians stand in the bar.

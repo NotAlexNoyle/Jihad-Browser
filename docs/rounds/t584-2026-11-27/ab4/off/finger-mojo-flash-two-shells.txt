@@ -1,0 +1,60 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:embed
+CLOCK 2 s: line 15 expect
+CHECK FAIL 15-flash-rate: content 40,114-440,412: 3.0 s, flips 1 (0.3/s), changes 1 (0.3/s), reads 16, distinct 2 (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/15-flash-rate_.last.raw
+CLOCK 26 s: line 16 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 213
+CLOCK 50 s: line 17 wait
+CHECK FAIL 17-wait-text: down never read down  within the bound
+  frame kept: /media/internal/jihad-finger/17-wait-text_.last.raw
+CLOCK 62 s: line 18 expect
+CHECK ok 18-plugins: plugin-containers: none (at most 1)
+CLOCK 63 s: line 19 shell
+  the verbs now speak to enyo
+CLOCK 63 s: line 20 expect
+CHECK ok 20-plugins: plugin-containers: none (at most 1)
+CLOCK 63 s: line 21 shell
+  the verbs now speak to mojo
+CLOCK 63 s: line 22 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 64 s: line 23 wait
+CHECK FAIL 23-wait-line: no line cpu boost release (every card within the bound
+  frame kept: /media/internal/jihad-finger/23-wait-line_.last.raw
+CLOCK 87 s: line 24 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 92 s: line 25 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 94 s: line 26 card-pick
+  the card at 60,512 tapped in the card view (the log marked)
+CLOCK 95 s: line 27 pause
+  pause 2000 ms (the slow human)
+CLOCK 97 s: line 28 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 97 s: line 29 shell
+  the verbs now speak to enyo
+CLOCK 97 s: line 30 wait
+WAIT ok 30-rect sel:embed
+CLOCK 98 s: line 31 wait
+CHECK FAIL 31-wait-changed: the region m did not change within the bound
+  frame kept: /media/internal/jihad-finger/31-wait-changed_.last.raw
+CLOCK 120 s: line 32 shoot-screen
+  screen kept: /media/internal/jihad-finger/other_.screen.png
+CLOCK 121 s: line 33 expect
+CHECK FAIL 33-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/33-flash-rate_.last.raw
+CLOCK 125 s: line 34 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 222
+CLOCK 136 s: line 35 wait
+CHECK FAIL 35-wait-text: down never read down  within the bound
+  frame kept: /media/internal/jihad-finger/35-wait-text_.last.raw
+CLOCK 141 s: line 36 expect
+CHECK ok 36-audio: the movie's audio: open running audible
+CLOCK 143 s: line 37 expect
+CHECK ok 37-plugins: plugin-containers: 8667:R (at most 1)
+CLOCK 143 s: line 38 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 144 s: line 39 wait
+
+novacomd socket was closed prematurely
+novacom: unexpected EOF from server

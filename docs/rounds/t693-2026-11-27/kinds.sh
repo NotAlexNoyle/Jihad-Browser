@@ -6,7 +6,7 @@ set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t693-2026-11-27
-until grep -q '^exit' docs/rounds/t702-2026-11-27/bj2.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/review-2026-11-27/adapter-ab.log 2>/dev/null; do sleep 30; done   # after the J-016 A/B inserted 2026-11-28 02:00
 echo "$(date '+%F %T') begun"
 if ! ss -ltn 2>/dev/null | grep -q ':8079 '; then
   setsid nohup python3 -I render/goanna/test/jihad-image-server.py 8079 /tmp/jihad-image-server.log >/dev/null 2>&1 < /dev/null &

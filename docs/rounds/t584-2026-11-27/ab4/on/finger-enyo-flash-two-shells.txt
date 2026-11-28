@@ -1,0 +1,93 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:embed
+CLOCK 1 s: line 15 expect
+CHECK FAIL 15-flash-rate: content 40,123-440,421: 3.0 s, flips 2 (0.7/s), changes 1 (0.3/s), reads 16, distinct 2, spacing median 47 p90 47 max 47 ms (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/15-flash-rate_.last.raw
+CLOCK 8 s: line 16 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 222
+CLOCK 22 s: line 17 wait
+CHECK FAIL 17-wait-text: down never read down  within the bound
+  frame kept: /media/internal/jihad-finger/17-wait-text_.last.raw
+CLOCK 51 s: line 18 expect
+CHECK ok 18-plugins: plugin-containers: none (at most 1)
+CLOCK 51 s: line 19 shell
+  the verbs now speak to mochi
+CLOCK 53 s: line 20 expect
+CHECK ok 20-plugins: plugin-containers: none (at most 1)
+CLOCK 53 s: line 21 shell
+  the verbs now speak to enyo
+CLOCK 54 s: line 22 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 55 s: line 23 wait
+CHECK FAIL 23-wait-line: no line cpu boost release (every card within the bound
+  frame kept: /media/internal/jihad-finger/23-wait-line_.last.raw
+CLOCK 70 s: line 24 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 75 s: line 25 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 78 s: line 26 card-pick
+  the card at 60,512 tapped in the card view (the log marked)
+CLOCK 78 s: line 27 pause
+  pause 2000 ms (the slow human)
+CLOCK 80 s: line 28 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 81 s: line 29 shell
+  the verbs now speak to mochi
+CLOCK 81 s: line 30 wait
+WAIT ok 30-rect sel:embed
+CLOCK 82 s: line 31 wait
+CHECK FAIL 31-wait-changed: the region m did not change within the bound
+  frame kept: /media/internal/jihad-finger/31-wait-changed_.last.raw
+CLOCK 114 s: line 32 shoot-screen
+  screen kept: /media/internal/jihad-finger/other_.screen.png
+CLOCK 115 s: line 33 expect
+CHECK FAIL 33-flash-rate: content 40,119-440,417: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/33-flash-rate_.last.raw
+CLOCK 119 s: line 34 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 218
+CLOCK 165 s: line 35 wait
+CHECK FAIL 35-wait-text: down never read down  within the bound
+  frame kept: /media/internal/jihad-finger/35-wait-text_.last.raw
+CLOCK 172 s: line 36 expect
+CHECK FAIL 36-audio: the movie's audio: closed, wanted running
+  frame kept: /media/internal/jihad-finger/36-audio_.last.raw
+CLOCK 179 s: line 37 expect
+CHECK ok 37-plugins: plugin-containers: none (at most 1)
+CLOCK 179 s: line 38 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 180 s: line 39 wait
+CHECK FAIL 39-wait-line: no line cpu boost release (every card within the bound
+  frame kept: /media/internal/jihad-finger/39-wait-line_.last.raw
+CLOCK 196 s: line 40 shell
+  the verbs now speak to enyo
+CLOCK 197 s: line 41 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 202 s: line 42 card-pick
+  the card at 700,512 tapped in the card view (the log marked)
+CLOCK 202 s: line 43 pause
+  pause 2000 ms (the slow human)
+CLOCK 204 s: line 44 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 205 s: line 45 wait
+WAIT ok 45-rect sel:embed
+CLOCK 206 s: line 46 wait
+CHECK FAIL 46-wait-changed: the region m did not change within the bound
+  frame kept: /media/internal/jihad-finger/46-wait-changed_.last.raw
+CLOCK 235 s: line 47 expect
+CHECK FAIL 47-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/47-flash-rate_.last.raw
+CLOCK 239 s: line 48 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 252 s: line 49 wait
+CHECK FAIL 49-wait-text: down never read down  within the bound
+  frame kept: /media/internal/jihad-finger/49-wait-text_.last.raw
+CLOCK 258 s: line 50 expect
+CHECK ok 50-plugins: plugin-containers: 25285:S (at most 1)
+CLOCK 258 s: line 51 shell
+  the verbs now speak to mochi
+CLOCK 259 s: line 52 expect
+CHECK ok 52-plugins: plugin-containers: none (at most 1)
+CLOCK 259 s: line 53 shell
+  the verbs now speak to enyo
+CHECKS 16 FAILS 11
+novacom: unexpected EOF from server

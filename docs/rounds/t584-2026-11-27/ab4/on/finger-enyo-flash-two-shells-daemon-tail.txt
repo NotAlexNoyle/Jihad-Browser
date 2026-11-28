@@ -1,0 +1,400 @@
+[jihad-npapi-child] glib pump: starting, every 16ms
+[jihad-npapi] cpu boost acquire: up_threshold 95->40 sampling_rate 200000->50000
+[jihad-npapi] instance->Initialize rv=0x0
+[jihad-npapi] SetUpPluginInstance rv=0x0
+[jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+[jihad-npapi-child] NPP_SetWindow 400x300 at 0,0 type=2 palmWindow{visible=1 bpp=32 scale=1.0}
+[jihad-npapi-child] npPalmSystemEvent gainFocus handled=1
+[jihad-npapi-child] glib pump iterate=0x2f2f5d9c pending=0x2f2f5d50
+[jihad-npapi-child] self-drive timer DISABLED
+[jihad-npapi-child] piranha syms wrap=0x2ee3a50c create=0x2ee3f334 setSurface=0x2ee3d9f4
+[jihad-npapi-child] piranha ctx 400x300 buf=0x3304f000 surface=0x2d5d5240 context=0x2d5aeaf0
+[jihad-npapi-child] npPalmDrawEvent pgcontext 0,0 400x300 stride=1600 ctx=0x2d5aeaf0 handled=1
+[jihad-npapi-child] NPP_SetWindow 400x300 at 0,0 type=2 palmWindow{visible=1 bpp=32 scale=1.0}
+[jihad-npapi-child] glib pump: first source ran on tick 3
+Flash _displayServerStatus: got '{"serviceName":"com.palm.display","connected":true}'
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+Flash _mojodbSubscription: found no results
+[jihad-bs] paint pipeline: wanted=1 deferred=0 done=1 in 3836ms (0.3 fps)
+[jihad-bs]   partial=0 (full: nodmg=1 force=0 slot=0 geom=0 small=0) ticks=1 dirty=0 | frame gap ms min=5422 avg=5422 max=5422
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=1
+[jihad-npapi-child] NPP_SetWindow 400x300 at 0,0 type=2 palmWindow{visible=1 bpp=32 scale=1.0}
+[jihad-npapi-child] piranha ctx 400x300 buf=0x33200000 surface=0x2d5d5540 context=0x2d5ae700
+[jihad-npapi-child] npPalmDrawEvent pgcontext 0,0 400x300 stride=1600 ctx=0x2d5ae700 handled=1
+[jihad-gpu] frame 11: layers 31.0 ms
+[jihad-gpu] tick: loop gap 9 ms before it, pump 3821 ms, paint 58 ms
+[jihad-bs]   tick period ms min=8 avg=26 max=370 | work avg=109 max=3879 (pump avg=107 paint avg=1) | n=39
+[jihad-bs] inject gettext #count = [0]
+[jihad-gpu] tick: loop gap 1 ms before it, pump 7 ms, paint 0 ms
+[jihad-npapi-child] piranha ctx 400x300 buf=0x33276000 surface=0x2d5d55c0 context=0x2d5aeb50
+[jihad-npapi-child] npPalmDrawEvent pgcontext 0,0 400x300 stride=1600 ctx=0x2d5aeb50 handled=1
+[jihad-gpu] diff first: changed 181..481, shift 0 (none), fixed 0..0 -> 300 rows, the band pass
+[jihad-gpu] tick: loop gap 8 ms before it, pump 50 ms, paint 0 ms
+[jihad-gpu] compositor thread: cpu band frame 1: rows 181..481 and 0..0, 2 leaves (2 tiled, 0 colour), 7 tiles, 7 rects, 0 kept, entry 0.7 ms, prep 0.4 ms, shift 0.0 ms, draw 53.7 ms, all 55.0 ms, ok=1
+[jihad-gpu] job 20: queued 15.3 ms on the compositor loop, composed in 55.1 ms
+[jihad-gpu] express lane publishes main-lane frame 16 for it: composed while the main thread is away (40 ms), posted 107 ms ago
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-gpu] express frame 2: slot 0 from the newest (shift 0, read 181..481), zoom 1.0000 y -141, 40555 ms after the card's move, 0 ms after the card began to wait, composed and read in 107 ms, the main lane quiet 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 803 ms, paint 1 ms
+[jihad-npapi] RecvShow: 1 in 16672ms (0.1 fps), 3000 us each
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 300 rows 17.9 ms, CPU swizzle+flip 2.2 ms
+[jihad-gpu] compositor thread: compose 1.2 ms, handoff 79.4 ms (frame 18, rows 181..481 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 21: queued 0.3 ms on the compositor loop, composed in 142.3 ms
+[jihad-gpu] express lane publishes main-lane frame 17 for it: composed while the main thread is away (145 ms), posted 146 ms ago
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 1 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-gpu] express frame 2: slot 1 from the newest (shift 0, read 181..481), zoom 1.0000 y -141, 41465 ms after the card's move, 0 ms after the card began to wait, composed and read in 146 ms, the main lane quiet 0 ms
+[jihad-bs] paint pipeline: wanted=6 deferred=0 done=2 in 2327ms (0.9 fps)
+[jihad-bs]   partial=0 (full: nodmg=6 force=0 slot=0 geom=0 small=0) ticks=6 dirty=1 | frame gap ms min=910 avg=2427 max=3945
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=2
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] painted shmid=0xfc6801d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-gpu] tick: loop gap 1 ms before it, pump 1397 ms, paint 2621 ms
+[jihad-bs]   tick period ms min=16 avg=1187 max=3880 | work avg=1220 max=4019 (pump avg=564 paint avg=656) | n=4
+[jihad-bs] inject gettext #count = [0]
+[jihad-gpu] tick: loop gap 15 ms before it, pump 179 ms, paint 0 ms
+[jihad-bs] js-console (no source):0:0 blocker: after a memory shed, again: resident 108.5 MB, JS GC heap 6.0 MB, compartments 58+4 (system+user; user > 0 with no card = a zombie window), ghost windows 0
+[jihad-gpu] tick: loop gap 0 ms before it, pump 305 ms, paint 0 ms
+[jihad-bs] paint pipeline: wanted=1 deferred=0 done=1 in 3146ms (0.3 fps)
+[jihad-bs]   partial=1 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=3 dirty=0 | frame gap ms min=3853 avg=3853 max=3853
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=1
+[jihad-gpu] tick: loop gap 0 ms before it, pump 25 ms, paint 1 ms
+[jihad-npapi] RecvShow: 1 in 4541ms (0.2 fps), 143000 us each
+[jihad-bs] painted shmid=0xfc58018 bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 2 ms, paint 122 ms
+[jihad-npapi-child] NPP_NewStream mime=application/x-shockwave-flash seekable=0 rv=0 stype=1
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-bs] painted shmid=0xfc6001c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-gpu] tick: loop gap 1 ms before it, pump 107 ms, paint 14 ms
+[jihad-bs] inject gettext #count = [0]
+[jihad-gpu] tick: loop gap 10 ms before it, pump 34 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 142 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 29 ms before it, pump 0 ms, paint 1 ms
+[jihad-npapi-child] RecvNPP_DestroyStream reason=0 state=1
+[jihad-npapi-child] palm draw: 5 in 6227ms (0.8 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 3200 us, show 0 us
+[jihad-npapi-child]   the loop: 403 pumps, 7 ran sources (9 iterations, 6000 us in them)
+[jihad-npapi-child]   waits on the parent: 0, 0 us; longest types 0 (0, 0 us) 0 (0, 0 us) 0 (0, 0 us)
+[jihad-npapi-child]   show req: setwin=3 hostinval=3 plugininval=2 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-npapi-child] NPP_DestroyStream status=0 rv=0
+[jihad-bs] painted shmid=0xfc6801d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 4)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 116 ms, paint 0 ms
+[jihad-gpu] texture pool: 16 taken from the pool, 34 new (34 converted, 9.1 ms each), 22 kept, 0 deleted (pool full), 6 in the pool
+[jihad-bs] plugin lane closed after 4 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0)
+[jihad-gpu] frame 12: layers 2.4 ms
+[jihad-gpu] slot 0 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1224/1224 fixed 0..0, parts -1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 264634396)
+[jihad-gpu] diff first: changed 181..1224, shift 0 (none), fixed 0..0 -> 1224 rows, the whole path
+[jihad-gpu] tick: loop gap 0 ms before it, pump 66 ms, paint 25 ms
+[jihad-gpu] tick: loop gap 16 ms before it, pump 128 ms, paint 1 ms
+[jihad-bs] inject gettext #count = [1]
+[jihad-gpu] compositor thread: compose 263.2 ms, handoff 40.5 ms (frame 19, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 181..1224 x 0..440, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 22: queued 0.1 ms on the compositor loop, composed in 304.7 ms
+[jihad-gpu] express lane publishes main-lane frame 18 for it: composed while the main thread is away (144 ms), posted 291 ms ago
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1224 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-gpu] express frame 2: slot 0 from the newest (shift 0, read 0..1224), zoom 1.0000 y -141, 47047 ms after the card's move, 0 ms after the card began to wait, composed and read in 291 ms, the main lane quiet 0 ms
+[jihad-bs] plugin lane: the next whole frame in 800 ms (a look after a change of the page's)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350
+[jihad-bs] painted shmid=0xfc6001c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-gpu] tick: loop gap 2 ms before it, pump 154 ms, paint 75 ms
+[jihad-bs] painted shmid=0xfc6801d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 2 ms, paint 8 ms
+[jihad-npapi-child] NPP_NewStream mime=video/x-flv seekable=0 rv=0 stype=1
+Flash _displaySetState: set 'palm://com.palm.display/control/setState' '{"state":"on"}'
+Flash _displaySetProperty: set 'palm://com.palm.display/control/setProperty' '{"requestBlock":true,"client":"com.palm.flashplayer"}'
+[jihad-gpu] tick: loop gap 0 ms before it, pump 85 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 6 ms, paint 0 ms
+[jihad-bs] painted shmid=0xfc58018 bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-gpu] tick: loop gap 20 ms before it, pump 1 ms, paint 3 ms
+[jihad-gpu] tick: loop gap 7 ms before it, pump 44 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 9 ms, paint 0 ms
+[jihad-bs]   tick period ms min=4 avg=98 max=4033 | work avg=48 max=1263 (pump avg=23 paint avg=24) | n=61
+[jihad-alsa] the player asked a buffer of frames 32768, given 5292 (cap 120 ms)
+[jihad-bs] notify: media-playing: 1 (pushed)
+[jihad-bs] media playing: the card told (media-playing 1)
+[jihad-bs] memory shed: 357380 kB available (floor 24576), 4306 pages swapped in or out over the last 5 s (2 polls running); this daemon 118052 kB, its players 28100 kB; the browser's processes together 335088 kB (this daemon the largest of them)
+[jihad-bs] memory shed: ended 1 Flash player(s)
+
+###!!! [Parent][MessageChannel] Error: (msgtype=0x8C0018,name=PPluginScriptableObject::Msg_Unprotect) Channel error: cannot send/recv
+
+[jihad-bs] memory shed: heap purged (jemalloc dirty pages returned)
+[jihad-gpu] tick: loop gap 2694 ms before it, pump 14541 ms, paint 0 ms
+[jihad-bs]   tick period ms min=2703 avg=2703 max=2703 | work avg=14541 max=14541 (pump avg=14541 paint avg=0) | n=1
+[jihad-bs] inject gettext #down = [-]
+
+###!!! [Parent][RunMessage] Error: Channel error: cannot send/recv
+
+[jihad-bs] notify: media-playing: 0 (pushed)
+[jihad-bs] media silent: the card told (media-playing 0)
+[jihad-gpu] tick: loop gap 54 ms before it, pump 159 ms, paint 0 ms
+
+###!!! [Parent][MessageChannel] Error: (msgtype=0x2E0001,name=PBrowserStream::Msg_Write) Channel error: cannot send/recv
+
+
+###!!! [Parent][MessageChannel] Error: (msgtype=0x2E0003,name=PBrowserStream::Msg_NPP_DestroyStream) Channel error: cannot send/recv
+
+
+###!!! [Parent][MessageChannel] Error: (msgtype=0xB80003,name=PStreamNotify::Msg___delete__) Channel error: cannot send/recv
+
+[jihad-gpu] tick: loop gap 1 ms before it, pump 158 ms, paint 1 ms
+
+###!!! [Parent][MessageChannel] Error: (msgtype=0x880020,name=PPluginInstance::Msg_JihadRequestFrame) Channel error: cannot send/recv
+
+[jihad-gpu] tick: loop gap 3 ms before it, pump 2477 ms, paint 0 ms
+[jihad-bs]   tick period ms min=160 avg=4972 max=14595 | work avg=1040 max=2803 (pump avg=931 paint avg=109) | n=3
+[jihad-npapi] cpu boost release (module gone): up_threshold=95 sampling_rate=200000
+[jihad-gpu] tick: loop gap 45 ms before it, pump 156 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 23 ms, paint 0 ms
+[jihad-bs] paint pipeline: wanted=9 deferred=0 done=7 in 22305ms (0.3 fps)
+[jihad-bs]   partial=6 (full: nodmg=1 force=0 slot=1 geom=0 small=0) ticks=65 dirty=1 | frame gap ms min=10 avg=278 max=670
+[jihad-bs]   gap hist ms <16=1 16-23=0 24-31=0 32-39=0 40-55=0 56+=6
+[jihad-bs] plugin lane closed after 3 frames: no opaque frame (damage 0,0 0x0 valid 0)
+[jihad-gpu] slot 1 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1224/1224 fixed 0..0, parts -1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 264601624)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 193 ms, paint 1 ms
+[jihad-gpu] diff first: changed 141..1224, shift 0 (none), fixed 0..0 -> 1224 rows, the whole path
+[jihad-bs] blocker installed: heap purged (jemalloc dirty pages returned)
+[jihad-bs] paint pipeline: wanted=1 deferred=0 done=0 in 2610ms (0.0 fps)
+[jihad-bs]   partial=0 (full: nodmg=1 force=0 slot=0 geom=0 small=0) ticks=1 dirty=0 | frame gap ms min=0 avg=0 max=0
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=0
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1224/1224 fixed 0..0, parts -1/1, stale 181..481 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 264601624)
+[jihad-gpu] tick: loop gap 25 ms before it, pump 2584 ms, paint 8 ms
+[jihad-bs]   tick period ms min=23 avg=811 max=2846 | work avg=741 max=2592 (pump avg=739 paint avg=2) | n=4
+[jihad-bs] inject gettext #down = [-]
+[jihad-flash] the player stopped (2 of the 3 that hold it)
+[jihad-gpu] job 23: queued 0.1 ms on the compositor loop, composed in 3764.3 ms
+[jihad-gpu] express lane publishes main-lane frame 19 for it: composed while the main thread is away (1149 ms), posted 1150 ms ago
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1224 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-gpu] express frame 2: slot 1 from the newest (shift 0, read 0..1224), zoom 1.0000 y -141, 71936 ms after the card's move, 0 ms after the card began to wait, composed and read in 3767 ms, the main lane quiet 0 ms
+[jihad-bs] flashRect remove id=1 (gone)
+[jihad-bs] paint pipeline: wanted=1 deferred=0 done=1 in 2867ms (0.3 fps)
+[jihad-bs]   partial=0 (full: nodmg=1 force=0 slot=0 geom=0 small=0) ticks=1 dirty=0 | frame gap ms min=24668 avg=24668 max=24668
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=1
+[jihad-gpu] slot 0 from the newest slot 1 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] frame 13: layers 114.2 ms
+[jihad-gpu] tick: loop gap 1 ms before it, pump 2858 ms, paint 116 ms
+[jihad-bs]   tick period ms min=2593 avg=2593 max=2593 | work avg=2974 max=2974 (pump avg=2858 paint avg=116) | n=1
+[jihad-gpu] overscan: 0 card rows each side, the clip widened 0 CSS px each way (code 0)
+[jihad-gpu] the GPU path is off for this daemon (a frame not composed in 3406 ms): the software path renders from here
+[jihad-bs] inject gettext #down = [-]
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs] painted shmid=0xfc6801d bytes=721583 (768x1177 top=0 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=1778 rows new=235 copied=0
+[jihad-gpu] job 24: queued 1146.8 ms on the compositor loop, composed in 4566.2 ms
+[jihad-bs]   tick period ms min=3498 avg=3498 max=3498 | work avg=2224 max=2224 (pump avg=409 paint avg=1815) | n=1
+[jihad-bs] inject gettext #down = [-]
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 25.4 ms
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 25.5 ms (all 25.5)
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.1 ms, upload 25.6 ms (all 25.6)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 42.7 ms
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 42.8 ms (all 42.8)
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.0 ms, upload 42.9 ms (all 42.9)
+[jihad-gpu] job 25: queued 2830.1 ms on the compositor loop, composed in 0.0 ms
+[jihad-bs] blocker installed: heap purged (jemalloc dirty pages returned)
+[jihad-bs] js-console (no source):0:0 blocker: after a memory shed: resident 114.9 MB, JS GC heap 6.0 MB, compartments 58+4 (system+user; user > 0 with no card = a zombie window), ghost windows 0
+[jihad-bs]   tick period ms min=8 avg=111 max=2227 | work avg=30 max=423 (pump avg=30 paint avg=0) | n=38
+[jihad-bs] js-console (no source):0:0 blocker: after a memory shed, again: resident 114.9 MB, JS GC heap 6.0 MB, compartments 58+4 (system+user; user > 0 with no card = a zombie window), ghost windows 0
+[jihad-bs]   tick period ms min=100 avg=229 max=704 | work avg=829 max=3891 (pump avg=829 paint avg=0) | n=5
+[jihad-bs] focus: the focused card gave it up
+[jihad-bs] card frozen: 1 of 1 pages frozen
+[jihad-page] docshell inactive (was active; timers and animation frames throttled to a second)
+[jihad-bs]   tick period ms min=8 avg=102 max=4552 | work avg=3 max=117 (pump avg=3 paint avg=0) | n=58
+[jihad-bs]   tick period ms min=100 avg=105 max=181 | work avg=9 max=181 (pump avg=9 paint avg=0) | n=19
+[jihad-bs]   tick period ms min=101 avg=222 max=1156 | work avg=26 max=121 (pump avg=26 paint avg=0) | n=9
+[jihad-bs]   tick period ms min=4 avg=133 max=409 | work avg=42 max=409 (pump avg=42 paint avg=0) | n=14
+[jihad-bs]   tick period ms min=100 avg=110 max=202 | work avg=16 max=202 (pump avg=16 paint avg=0) | n=20
+[jihad-bs] memory pressure: 383124 kB available (flush under 49152 kB; the guard's budget or swap rule), 1061 pages swapped in or out over 5 s — flushing engine caches
+[jihad-bs] memory pressure: heap purged (jemalloc dirty pages returned)
+[jihad-bs]   tick period ms min=101 avg=110 max=160 | work avg=1118 max=6708 (pump avg=1118 paint avg=0) | n=6
+[jihad-bs]   tick period ms min=100 avg=417 max=6708 | work avg=6 max=111 (pump avg=6 paint avg=0) | n=21
+[jihad-bs] clock hold: released in 329 us
+[jihad-bs]   tick period ms min=100 avg=102 max=112 | work avg=2 max=37 (pump avg=1 paint avg=0) | n=20
+[jihad-bs]   tick period ms min=101 avg=101 max=107 | work avg=3 max=61 (pump avg=3 paint avg=0) | n=20
+[jihad-bs] flash audio: the plugin's stream 638 raised to 100 % as it opened
+[jihad-bs]   tick period ms min=4 avg=99 max=156 | work avg=4 max=65 (pump avg=3 paint avg=0) | n=21
+[jihad-bs]   tick period ms min=98 avg=101 max=105 | work avg=4 max=63 (pump avg=4 paint avg=0) | n=21
+[jihad-bs]   tick period ms min=100 avg=101 max=102 | work avg=17 max=244 (pump avg=17 paint avg=0) | n=18
+[jihad-bs]   tick period ms min=101 avg=680 max=1836 | work avg=112 max=233 (pump avg=112 paint avg=0) | n=3
+[jihad-bs]   tick period ms min=100 avg=126 max=386 | work avg=37 max=385 (pump avg=37 paint avg=0) | n=16
+[jihad-bs]   tick period ms min=90 avg=679 max=1275 | work avg=344 max=965 (pump avg=344 paint avg=0) | n=3
+[jihad-bs]   tick period ms min=100 avg=945 max=2635 | work avg=17 max=51 (pump avg=17 paint avg=0) | n=3
+[jihad-bs]   tick period ms min=51 avg=100 max=133 | work avg=9 max=133 (pump avg=9 paint avg=0) | n=21
+[jihad-bs]   tick period ms min=100 avg=101 max=102 | work avg=15 max=310 (pump avg=0 paint avg=15) | n=20
+[jihad-bs]   tick period ms min=100 avg=118 max=310 | work avg=15 max=231 (pump avg=15 paint avg=0) | n=20
+[jihad-bs]   tick period ms min=91 avg=119 max=420 | work avg=5 max=52 (pump avg=5 paint avg=0) | n=18
+[jihad-bs]   tick period ms min=100 avg=101 max=109 | work avg=8 max=82 (pump avg=8 paint avg=0) | n=20
+[jihad-bs]   tick period ms min=1683 avg=1683 max=1683 | work avg=7873 max=7873 (pump avg=7863 paint avg=10) | n=1
+[jihad-bs]   tick period ms min=101 avg=520 max=7941 | work avg=18 max=226 (pump avg=18 paint avg=0) | n=19
+[jihad-bs]   tick period ms min=100 avg=138 max=646 | work avg=43 max=646 (pump avg=43 paint avg=0) | n=15
+[jihad-bs]   tick period ms min=101 avg=121 max=414 | work avg=5 max=48 (pump avg=5 paint avg=0) | n=17
+[jihad-bs] memory pressure: 376400 kB available (flush under 49152 kB; the guard's budget or swap rule), 1315 pages swapped in or out over 5 s — flushing engine caches
+[jihad-bs] memory pressure: heap purged (jemalloc dirty pages returned)
+[jihad-bs]   tick period ms min=101 avg=101 max=104 | work avg=412 max=2885 (pump avg=412 paint avg=0) | n=7
+[jihad-bs]   tick period ms min=100 avg=236 max=2885 | work avg=7 max=147 (pump avg=7 paint avg=0) | n=21
+[jihad-bs]   tick period ms min=100 avg=101 max=105 | work avg=1 max=13 (pump avg=0 paint avg=0) | n=20
+[jihad-bs]   tick period ms min=100 avg=101 max=113 | work avg=8 max=77 (pump avg=8 paint avg=0) | n=20
+[jihad-bs]   tick period ms min=100 avg=107 max=204 | work avg=17 max=203 (pump avg=17 paint avg=0) | n=19
+[jihad-bs]   tick period ms min=100 avg=101 max=113 | work avg=5 max=95 (pump avg=4 paint avg=0) | n=20
+[jihad-bs] focus: Luna requests are now answered for the card that just said it has the focus
+[jihad-bs] card thawed: 0 of 1 pages frozen
+[jihad-page] docshell active (was inactive; timers and animation frames at full rate)
+[jihad-bs] extra buffer key=0xfcf001d sz=12582944
+[jihad-bs] extra buffer ACCEPTED: 3-buffer rotation active (key 0xfcf001d)
+[jihad-bs] paint pipeline: wanted=3 deferred=0 done=1 in 158101ms (0.0 fps)
+[jihad-bs]   partial=0 (full: nodmg=3 force=0 slot=0 geom=0 small=0) ticks=46 dirty=0 | frame gap ms min=4536 avg=4536 max=4536
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=1
+[jihad-bs] shm 265158666 attached write-through
+[jihad-bs] painted shmid=0xfce000a bytes=721583 (768x1177 top=0 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=792 rows new=235 copied=0
+[jihad-bs] inject rect sel:embed scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] shm 265191448 attached write-through
+[jihad-bs] painted shmid=0xfce8018 bytes=721583 (768x1177 top=0 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=78 rows new=235 copied=0
+[jihad-bs] shm 265224221 attached write-through
+[jihad-bs] painted shmid=0xfcf001d bytes=721583 (768x1177 top=0 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=60 rows new=0 copied=1177
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs]   tick period ms min=8 avg=39 max=885 | work avg=20 max=853 (pump avg=1 paint avg=18) | n=51
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs]   tick period ms min=7 avg=30 max=115 | work avg=2 max=114 (pump avg=2 paint avg=0) | n=65
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs]   tick period ms min=8 avg=34 max=108 | work avg=1 max=41 (pump avg=0 paint avg=1) | n=58
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject rect m scroll=0,0 rect=40,40 400x300 center=240,190 card=0,0
+[jihad-bs] inject gettext #count = [1]
+[jihad-bs] hitTest q=1 at 241,190 -> {"isNull":false,"x":241,"y":190,"isLink":false,"isImage":false,"editable":false,"element":"EMBED"}
+[jihad-bs] clickAt x=241 y=190 n=1
+[jihad-bs] clickAt 241,190 n=1 (doc 241,190)
+[jihad-bs] clickAt (241,190) <EMBED> href=- nav=0
+[jihad-bs] vkb tag=[EMBED] editable=0 was=0
+[jihad-bs] mouseSend <EMBED> at 241,190 n=1 : down
+[jihad-bs] mouseSend : down ok, up
+[jihad-flash] a tap on a stopped movie's box: that movie is started again
+[jihad-npapi] GetTypeOfContent mime=application/x-shockwave-flash caps=0x17 supportsPlugins=1 have=1
+[jihad-npapi] GetTypeOfContent mime=application/x-shockwave-flash caps=0x17 supportsPlugins=1 have=1
+[jihad-npapi] ShouldPlay type=application/x-shockwave-flash enabledState=2 rv=0x0
+[jihad-bs] mouseSend done
+[jihad-bs] click delivered to the tapped control (defaultPrevented=0)
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs] flashRect add id=1 40,40..440,340
+[jihad-bs] paint pipeline: wanted=3 deferred=0 done=3 in 36404ms (0.1 fps)
+[jihad-bs]   partial=0 (full: nodmg=3 force=0 slot=0 geom=0 small=0) ticks=1050 dirty=0 | frame gap ms min=126 avg=52173 max=156082
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=3
+[jihad-bs] painted shmid=0xfce000a bytes=721583 (768x1177 top=0 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=38 rows new=0 copied=1177
+[jihad-bs]   tick period ms min=6 avg=29 max=108 | work avg=8 max=504 (pump avg=7 paint avg=0) | n=64
+[jihad-bs] inject gettext #count = [1]
+[jihad-npapi] InstantiatePluginInstance(aIsLoading=0) owner=0 type=2 mIsLoading=0 instantiating=0
+[jihad-npapi] child binary path=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/plugin-container (dirService=1)
+[jihad-npapi] LoadModule path=/media/cryptofs/apps/usr/lib/BrowserServerPlugins/libflashplayer.so async=0 launched=1
+[jihad-npapi-child] pmlog sem interposition=1
+[jihad-npapi-child] main argc=6
+[jihad-npapi-child]   argv[0]=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/plugin-container
+[jihad-npapi-child]   argv[1]=/media/cryptofs/apps/usr/lib/BrowserServerPlugins/libflashplayer.so
+[jihad-npapi-child]   argv[2]=-appdir
+[jihad-npapi-child]   argv[3]=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl
+[jihad-npapi-child]   argv[4]=17222
+[jihad-npapi-child]   argv[5]=plugin
+[jihad-npapi-child] cpu group UX/APP: joined
+[jihad-npapi-child] InitForChrome plugin=/media/cryptofs/apps/usr/lib/BrowserServerPlugins/libflashplayer.so parentPid=17222
+[jihad-npapi-child] NPN interposition installed invalidaterect=0x2b71192f createobject=0x2b711b93
+[jihad-npapi-child] pmlog sem interposition=1
+[jihad-npapi-child] main argc=3
+[jihad-npapi-child]   argv[0]=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/plugin-container
+[jihad-npapi-child]   argv[1]=-jihad-plugin-scan
+[jihad-npapi-child]   argv[2]=/media/cryptofs/apps/usr/lib/BrowserServerPlugins/libflashplayer.so
+[jihad-npapi] plugin scan: /media/cryptofs/apps/usr/lib/BrowserServerPlugins/libflashplayer.so: "Shockwave Flash" , read out of process in 1365 ms
+[jihad-npapi-child] GetPluginInfo rv=0x0 lib=0
+[jihad-npapi-child] InitForChrome = 1
+[jihad-npapi] LoadModule WaitUntilConnected(45s) = 1
+[jihad-npapi] GetNewPluginLibrary lib=1
+[jihad-npapi-child] DoNP_Initialize plugin returned 0
+[jihad-npapi-child] AnswerNP_Initialize rv=0
+[jihad-npapi] NP_Initialize rv=0x0 npErr=0
+[jihad-npapi] GetPlugin rv=0x0 plugin=1
+[jihad-npapi-child] npPalmEventLoopValue loop=0x2d5c1d00 err=0
+[jihad-npapi-child] glib pump: starting, every 16ms
+[jihad-npapi] cpu boost acquire: up_threshold 95->40 sampling_rate 200000->50000
+[jihad-npapi] instance->Initialize rv=0x0
+[jihad-npapi] SetUpPluginInstance rv=0x0
+[jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+[jihad-npapi-child] NPP_SetWindow 400x300 at 0,0 type=2 palmWindow{visible=1 bpp=32 scale=1.0}
+[jihad-npapi-child] npPalmSystemEvent gainFocus handled=1
+[jihad-npapi-child] glib pump iterate=0x2f2f5d9c pending=0x2f2f5d50
+[jihad-npapi-child] self-drive timer DISABLED
+[jihad-npapi-child] piranha syms wrap=0x2ee3a50c create=0x2ee3f334 setSurface=0x2ee3d9f4
+[jihad-npapi-child] piranha ctx 400x300 buf=0x3304f000 surface=0x2d5d5240 context=0x2d5aeaf0
+[jihad-npapi-child] npPalmDrawEvent pgcontext 0,0 400x300 stride=1600 ctx=0x2d5aeaf0 handled=1
+[jihad-npapi-child] glib pump: first source ran on tick 2
+Flash _displayServerStatus: got '{"serviceName":"com.palm.display","connected":true}'
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+Flash _mojodbSubscription: found no results
+[jihad-bs]   tick period ms min=15 avg=269 max=524 | work avg=1661 max=3310 (pump avg=1661 paint avg=0) | n=2
+[jihad-bs] inject gettext #count = [1]
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-npapi-child] NPP_NewStream mime=application/x-shockwave-flash seekable=0 rv=0 stype=1
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-npapi-child] RecvNPP_DestroyStream reason=0 state=1
+[jihad-npapi-child] NPP_DestroyStream status=0 rv=0
+[jihad-npapi-child] NPP_NewStream mime=video/x-flv seekable=0 rv=0 stype=1
+Flash _displaySetState: set 'palm://com.palm.display/control/setState' '{"state":"on"}'
+Flash _displaySetProperty: set 'palm://com.palm.display/control/setProperty' '{"requestBlock":true,"client":"com.palm.flashplayer"}'
+[jihad-alsa] the player asked a buffer of frames 32768, given 5292 (cap 120 ms)
+[jihad-alsa] the player's delay read (1 calls): 0 frames, given 0 (0 ms off)
+[jihad-bs] flash audio: the plugin's stream 639 raised to 100 % as it opened
+[jihad-bs]   tick period ms min=16 avg=169 max=3311 | work avg=55 max=763 (pump avg=55 paint avg=0) | n=30
+[jihad-bs] inject gettext #count = [2]
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs] notify: media-playing: 1 (pushed)
+[jihad-bs] media playing: the card told (media-playing 1)
+[jihad-bs]   tick period ms min=4542 avg=4542 max=4542 | work avg=300 max=300 (pump avg=288 paint avg=12) | n=1
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-npapi-child] streams: 854256 bytes in 6893 ms (123 kB/s), 15 writes, 0 waits asked
+[jihad-bs] inject gettext #down = [-]
+[jihad-npapi-child] RecvNPP_DestroyStream reason=0 state=1
+[jihad-npapi-child] NPP_DestroyStream status=0 rv=0
+[jihad-bs]   tick period ms min=16 avg=30 max=300 | work avg=16 max=311 (pump avg=15 paint avg=0) | n=69
+[jihad-bs] inject gettext #down = [-]
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs] inject gettext #down = [-]
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=0 avg=41 max=676 | work avg=14 max=537 (pump avg=14 paint avg=0) | n=56
+[jihad-bs] inject gettext #down = [-]
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=15 avg=18 max=129 | work avg=1 max=129 (pump avg=1 paint avg=0) | n=111
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=16 avg=27 max=352 | work avg=40 max=1744 (pump avg=40 paint avg=0) | n=59
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=1 avg=36 max=1744 | work avg=3 max=174 (pump avg=3 paint avg=0) | n=103
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) |[13][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=337.241) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=0 avg=21 max=250 | work avg=1 max=119 (pump avg=1 paint avg=0) | n=101
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) |[13][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=337.241) |[14][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.409) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[1][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=314.136) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) |[13][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=337.241) |[14][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.409) |[15][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.885) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=1 avg=32 max=607 | work avg=15 max=607 (pump avg=15 paint avg=0) | n=63
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[16][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=341.017) |[2][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=317.531) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) |[13][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=337.241) |[14][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.409) |[15][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.885) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=16 avg=17 max=78 | work avg=1 max=78 (pump avg=1 paint avg=0) | n=113
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[16][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=341.017) |[17][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=342.367) |[3][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=323.945) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) |[13][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=337.241) |[14][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.409) |[15][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.885) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[16][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=341.017) |[17][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=342.367) |[18][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=343.883) |[4][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=324.614) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) |[13][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=337.241) |[14][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.409) |[15][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.885) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=16 avg=23 max=272 | work avg=8 max=272 (pump avg=8 paint avg=0) | n=83
+[jihad-alsa] the player's delay read (1000 calls): 6490 frames, given 6490 (0 ms off)
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[16][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=341.017) |[17][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=342.367) |[18][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=343.883) |[19][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=345.952) |[5][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=326.269) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) |[13][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=337.241) |[14][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.409) |[15][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.885) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.
+[jihad-bs]   tick period ms min=16 avg=18 max=120 | work avg=2 max=118 (pump avg=2 paint avg=0) | n=109
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=120.677) |[16][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=341.017) |[17][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=342.367) |[18][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=343.883) |[19][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=345.952) |[20][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=346.754) |[6][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=327.911) |[7][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=328.213) |[8][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=329.431) |[9][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=330.564) |[10][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=331.857) |[11][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=333.856) |[12][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=334.88) |[13][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=337.241) |[14][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.409) |[15][GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died. (t=338.885) [GFX1-]: ClientLayerManager::BeginTransaction with IPC channel down. GPU process may have died.

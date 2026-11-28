@@ -15,7 +15,7 @@ VS=("$@"); [ ${#VS[@]} -gt 0 ] || VS=(enyo mochi mojo)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 for V in "${VS[@]}"; do
   case $V in enyo) ID=net.riverstonerelay.jihad-browser;; mochi) ID=net.riverstonerelay.jihad-browser-mochi;; mojo) ID=net.riverstonerelay.jihad-browser-mojo;; *) echo "push-adapter.sh: unknown variant $V" >&2; exit 2;; esac
-  SRC="$HERE/adapter-deps/build-pdk/$V/BrowserAdapterImpl.so"
+  SRC="${ADAPTER_DIR:-$HERE/adapter-deps/build-pdk}/$V/BrowserAdapterImpl.so"   # ADAPTER_DIR: another build of the three (an A/B)
   [ -s "$SRC" ] || { echo "push-adapter.sh: no $SRC (run build-adapter-pdk.sh $V)" >&2; exit 3; }
   H=$(md5sum "$SRC" | cut -c1-32)
   novacom put "file:///tmp/impl-$V.so" < "$SRC"

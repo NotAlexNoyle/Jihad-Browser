@@ -139,9 +139,13 @@ proved the modal question are rewritten.
   password-only form, a submission that brings no page
 - [ ] A finger script per criterion of R1 to R4 passes in the three interfaces, the key and the sheet judged by what
   is on the screen (a kept frame of each interface's sheet) and the saved state by `about:logins`
-- [ ] cavekit-site-data.md's login scripts (`site-logins-save`, `site-logins-refuse-update`, `site-logins-switches`,
+- [x] cavekit-site-data.md's login scripts (`site-logins-save`, `site-logins-refuse-update`, `site-logins-switches`,
   `site-logins-change`, `site-logins-frame`, `site-logins-persist`, `site-logins-sandbox`, `site-logins-master`) pass
   with the offer in the modal question's place, and that kit's R1 names this kit for how a login is asked about
+  *(2026-11-28, T-686: the eight and `site-logins-page`, rewritten for the offer (its key and sheet answered by a finger,
+  `about:logins` read), pass in Enyo, Mochi and Mojo: docs/rounds/t686-2026-11-27/rewritten (eight, 11:52 AM-12:50 PM)
+  and frame3 (`site-logins-frame`, 1:41-1:47 PM; its first run failed on the test servers' shared port 8079, not on
+  the offer). site-data R1 names this kit. The offer is on by default since (593492f8).)*
 - [ ] The log and the Luna channel are searched for the test logins' usernames and passwords after the round: none
 **Dependencies:** R1, R2, R3, R4, cavekit-finger-testing.md
 
@@ -156,3 +160,6 @@ proved the modal question are rewritten.
 ## Changelog
 - 2026-11-23: written at the owner's word, with the three decisions asked the same day (replace the modal question;
   fill the last used and list the rest; the offer stays until answered or the site is left). Nothing built yet.
+- 2026-11-28: R5's third criterion met (site-data's nine login scripts pass with the offer in the three shells); the
+  offer is on by default (`jihad.logins.offer`, false asks as before). R1-R4's criteria wait for one sweep of every
+  login script in the three shells on the default.

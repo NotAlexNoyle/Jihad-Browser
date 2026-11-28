@@ -26,6 +26,7 @@ namespace jihad { void JihadNotifyClients(bool connected, int clients); }
 #include <cstdlib>
 #include <sys/time.h>                      // gettimeofday: the timeline's "card connected" stamp (T-555)
 #include <sys/resource.h>                  // getrusage(RUSAGE_THREAD): a long tick's major faults
+#include <sys/syscall.h>                   // SYS_gettid: the main thread's /proc/self/task entry
 #include <cerrno>
 #include <unistd.h>
 #include <fcntl.h>
@@ -41,6 +42,47 @@ namespace jihad { void JihadNotifyClients(bool connected, int clients); }
 static int64_t jihadTickNowMs() {
   struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
   return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+// T-584 (2026-11-28), with JIHAD_TICK_LONG_MS only: where a long tick's wall time went that was not this thread's CPU.
+// beat3 saw ticks of 226-265 ms with 38-42 ms of CPU and no major fault, each at a plugin lane's opening. Three
+// readings, each a cause of its own: the time the thread stood runnable on the run queue (schedstat's second field:
+// the other processes had the cores), its voluntary and involuntary switches, and what it was seen doing every 10 ms
+// while the tick ran past 50 ms (its state and wchan, the kernel function it slept in: a futex is a lock, kgsl the GPU).
+static std::atomic<int64_t> gJihadTickT0{0};
+static std::atomic<int> gJihadMainTid{0};
+static std::mutex gJihadWaitMu;
+static std::map<std::string, int> gJihadWaits;   // "state wchan" -> samples, under gJihadWaitMu
+static void jihadWaitSampler() {
+  for (;;) {
+    usleep(10000);
+    const int64_t t0 = gJihadTickT0.load();
+    const int tid = gJihadMainTid.load();
+    if (!t0 || !tid || jihadTickNowMs() - t0 < 50) continue;
+    char p[64], b[512];
+    char st = '?';
+    snprintf(p, sizeof p, "/proc/self/task/%d/stat", tid);
+    if (FILE* f = fopen(p, "r")) {
+      const size_t n = fread(b, 1, sizeof b - 1, f); b[n] = 0; fclose(f);
+      const char* r = strrchr(b, ')');
+      if (r && r[1] == ' ') st = r[2];
+    }
+    char wc[64] = "";
+    snprintf(p, sizeof p, "/proc/self/task/%d/wchan", tid);
+    if (FILE* f = fopen(p, "r")) { const size_t n = fread(wc, 1, sizeof wc - 1, f); wc[n] = 0; fclose(f); }
+    std::string k(1, st); k += ' '; k += (wc[0] && strcmp(wc, "0")) ? wc : "-";
+    std::lock_guard<std::mutex> l(gJihadWaitMu);
+    gJihadWaits[k]++;
+  }
+}
+static int64_t jihadRunDelayUs(int tid) {   // schedstat: on-CPU ns, run-queue ns, timeslices
+  char p[64]; snprintf(p, sizeof p, "/proc/self/task/%d/schedstat", tid);
+  unsigned long long on = 0, wait = 0, n = 0;
+  FILE* f = fopen(p, "r");
+  if (!f) return -1;
+  const int got = fscanf(f, "%llu %llu %llu", &on, &wait, &n);
+  fclose(f);
+  return got >= 2 ? (int64_t)(wait / 1000) : -1;
 }
 // EngineHost is only forwarded by reference (forward-declared), so this
 // dispatch layer stays free of XPCOM/engine headers.
@@ -956,9 +998,20 @@ void JihadBrowserServer::tick() {
   static bool sLongPrevBusy = false;   // the loop's gap is a delay only after a busy tick; idle, it waits its quiet period
   int64_t longCpu0 = 0;
   long longMaj0 = 0;   // this thread's major faults (pages read back from swap or a file): a wait with no CPU in it
+  long longVcs0 = 0, longIcs0 = 0;   // its voluntary switches (it waited) and involuntary ones (it was put off a core)
+  int64_t longRq0 = -1;              // its time on the run queue so far, us
   if (sLongMs > 0) {
     struct timespec ts; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts); longCpu0 = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
-    struct rusage ru; if (getrusage(RUSAGE_THREAD, &ru) == 0) longMaj0 = ru.ru_majflt;
+    struct rusage ru; if (getrusage(RUSAGE_THREAD, &ru) == 0) { longMaj0 = ru.ru_majflt; longVcs0 = ru.ru_nvcsw; longIcs0 = ru.ru_nivcsw; }
+    static bool sSampler = false;
+    if (!sSampler) {
+      sSampler = true;
+      gJihadMainTid.store((int)syscall(SYS_gettid));
+      std::thread(jihadWaitSampler).detach();
+    }
+    longRq0 = jihadRunDelayUs(gJihadMainTid.load());
+    { std::lock_guard<std::mutex> l(gJihadWaitMu); gJihadWaits.clear(); }
+    gJihadTickT0.store(tickT0);
   }
   if (mPanActive) {
     bool alive = false;
@@ -1014,13 +1067,27 @@ void JihadBrowserServer::tick() {
   for (auto* pg : snap) if (pg->hasPlugin()) { mTickPlugin = true; break; }
   int64_t tickT1 = jihadTickNowMs();
   if (sLongMs > 0) {
+    gJihadTickT0.store(0);   // the sampler looks at ticks only
     // 2026-11-28: an idle daemon's every quiet period (100 ms) was a "long" gap, and 600 lines of them hid the rest
     if (tickT1 - tickT0 >= sLongMs || (sLongPrevBusy && sLongPrevEnd && tickT0 - sLongPrevEnd >= sLongMs)) {
       struct timespec ts; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
       const int64_t cpu = ((int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000 - longCpu0) / 1000;
-      struct rusage ru; const long maj = getrusage(RUSAGE_THREAD, &ru) == 0 ? ru.ru_majflt - longMaj0 : -1;
-      fprintf(stderr, "[jihad-bs] long tick: %ld ms, cpu %ld ms, major faults %ld, pump %ld ms, paint %ld ms, the loop's gap before it %ld ms\n",
-              (long)(tickT1 - tickT0), (long)cpu, maj, (long)pumpMs, (long)paintMs, (long)(sLongPrevEnd ? tickT0 - sLongPrevEnd : 0));
+      struct rusage ru; const bool ruOk = getrusage(RUSAGE_THREAD, &ru) == 0;
+      const long maj = ruOk ? ru.ru_majflt - longMaj0 : -1;
+      const int64_t rq1 = jihadRunDelayUs(gJihadMainTid.load());
+      const long rqMs = (longRq0 >= 0 && rq1 >= 0) ? (long)((rq1 - longRq0) / 1000) : -1;
+      std::string seen;
+      {
+        std::lock_guard<std::mutex> l(gJihadWaitMu);
+        std::vector<std::pair<int, std::string>> v;
+        for (const auto& kv : gJihadWaits) v.push_back({kv.second, kv.first});
+        std::sort(v.begin(), v.end(), [](const std::pair<int, std::string>& a, const std::pair<int, std::string>& b) { return a.first > b.first; });
+        for (size_t i = 0; i < v.size() && i < 4; i++) { if (i) seen += ", "; seen += v[i].second + " x" + std::to_string(v[i].first); }
+      }
+      fprintf(stderr, "[jihad-bs] long tick: %ld ms, cpu %ld ms, on the run queue %ld ms, switches %ld waited %ld put off, major faults %ld, "
+                      "pump %ld ms, paint %ld ms, the loop's gap before it %ld ms; seen every 10 ms: %s\n",
+              (long)(tickT1 - tickT0), (long)cpu, rqMs, ruOk ? ru.ru_nvcsw - longVcs0 : -1L, ruOk ? ru.ru_nivcsw - longIcs0 : -1L, maj,
+              (long)pumpMs, (long)paintMs, (long)(sLongPrevEnd ? tickT0 - sLongPrevEnd : 0), seen.empty() ? "-" : seen.c_str());
     }
     sLongPrevEnd = tickT1;
     sLongPrevBusy = mTickBusy;

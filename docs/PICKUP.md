@@ -96,6 +96,33 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-11-28 08:10 AM New York** (the 11-27 queue below ran to its end at 05:49; its results are commit
+47cdb69e). The device restarted by itself at 07:45 (`lastboot=reboot`, no panic); the owner reported its wallpaper
+grey afterwards (to be read after the login round: the wallpaper preference and its file).
+- **flash-two-shells: the memory guard's shed, not J-016** (81d864b4). Every failing run ended a Flash player by the
+  swap rule (1268-4306 pages per 5 s, twice) with 357-397 MB available and the two shells' processes over the 330 MB
+  share; no passing run shed. The rule is not changed blind: the 11-08 storm began at 266 MB available. `swap-why.sh`
+  measures swap-in against swap-out and iowait each second.
+- **T-686** (46d63c4f): a form a script adds is filled (the window root's DOMFormHasPassword/DOMInputPasswordAdded);
+  a password-only list no longer closes at once; the keyboard's resize redraws a list (a taller view closes it, R5);
+  a pick from the list is not a press on the page. Enyo's late and pwonly passed in `fills.sh`.
+- **T-687** (a88ee7c9): the paste into an editor a script focused: the caret put inside it first.
+- **T-701 answered**: Mojo's bar after a tap is its field's blur (an `<input>` focused, a `<div>` blurred, 170 against
+  187 colours, the same picture to the eye; three runs alike); one repaint of the card's bar, nothing of the movie's.
+  The diagnosis's second check was wrong: a tap in the field selects the URL.
+- **Flash baseline** (859a2ff8): `flash-baseline.py --only`; gemcraft's stock minute folded (18.6/s: our 12-14 now
+  fails R3's bar, the T-576 gap); bejeweled-2's play taps Play Again first in each window (the old play lost at 1:35).
+- **T-584** (open, oldest): the delay knob fits the spark clip at 60 ms (-3 ms) but H.264's picture lags 200 ms more
+  (Flash's own OMX path) and the knob saturates at the 128 ms buffer: H.264 needs a mechanism of its own.
+- **Enyo's launch error**: not framework_config.json (removed); the framework's resource loaders to be read on the device.
+
+| # | script (log beside it) | what | ETA |
+|---|---|---|---|
+| 1 | `docs/rounds/t686-2026-11-27/fills.sh` | the login fixes' first round, three shells (pushed 07:49) | 08:22 |
+| 2 | `docs/rounds/t686-2026-11-27/fills2.sh` | the daemon (8:00, the paste caret) and bundle pushed; logins, forms-offer-close, image-menu-daemon | +30 min |
+| 3 | `docs/rounds/review-2026-11-28/swap-why.sh` | flash-two-shells x2 (Enyo, Mojo) with swap in/out and iowait each second | +25 min |
+| 4 | `docs/rounds/t702-2026-11-27/bj3.sh` | bejeweled-2's new play in three shells and the stock browser, into base/ to fold | +30 min |
+
 **STATE AT 2026-11-27 18:55** (the morning's 13:50 state below it still holds where this does not speak).
 
 **Flash: no title fails in any shell** (261 runs: 219 pass, 27 limit, 15 known, 0 fail; R12's first three criteria

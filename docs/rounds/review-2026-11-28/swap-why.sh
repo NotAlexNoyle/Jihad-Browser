@@ -6,11 +6,12 @@
 # the pages went (in: other apps' pages coming back, which no shed of ours relieves; out: the kernel making room, the
 # eMMC stall's onset on 2026-11-08) and whether the CPUs waited on the disk. flash-two-shells in Enyo and Mojo, twice,
 # with vmstat-log.sh sampling every second on the device; the device rebooted at 7:45 AM (fresh swap).
-# Started by hand after the login round (t686 fills) and the wallpaper's check.
+# Queued after the logins' second round (t686 fills2).
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/review-2026-11-28
+until grep -q '^exit' docs/rounds/t686-2026-11-27/fills2.log 2>/dev/null; do sleep 30; done
 DS="bash build/webos-oe/dev-sh.sh"
 bat() { $DS -t 30 tools/device/battery.sh 2>&1 | tail -1; }
 echo "$(date '+%F %T') begun $(bat)"

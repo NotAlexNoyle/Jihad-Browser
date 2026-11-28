@@ -119,7 +119,7 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | 4 | `docs/rounds/t699-2026-11-27/run.sh` | flash-crash x10 Mojo + x3 Enyo, each whole daemon log kept | 21:15 |
 | 5 | `docs/rounds/enyo-launch-2026-11-27/run.sh` | the launch log with and without `framework_config.json` | 21:20 |
 | 6 | `docs/rounds/t679-2026-11-27/run.sh` | bundle push (engine 0136 + the daemon of the tree at its run: T-680, T-687, T-688, T-693's save line), the offer scripts + zoomed-in + nine site-logins | 22:30 |
-| 6b | `docs/rounds/t584-2026-11-27/round2.sh` | after t679: the shim (now SHIPPED: bundle + push-engine-update) to the three shells, piano and sync videos in three shells, first-tap probe, two games with sound in each, the stock browser's sync readings (video-round.py --sync) | +60 min |
+| 6b | `docs/rounds/t584-2026-11-27/round2.sh` | after t679: the shim (now SHIPPED: bundle + push-engine-update) to the three shells, piano, the five-key control movie (flash-sync-app-keys: PCM/MP3 at three rates) and sync videos in three shells, first-tap probe, two games with sound in each, the stock browser's sync readings (video-round.py --sync) | +60 min |
 | 7 | `docs/rounds/t686-2026-11-27/probe.sh` | card JS of T-682..T-684 pushed, the login-offer probe (pictures to measure the sheets) | 22:50 |
 | 8 | `docs/rounds/t687-2026-11-27/run.sh` | image-menu-daemon in the three shells (Copy Image's paste included) | 23:05 |
 | 9 | `docs/rounds/review-2026-11-27/adapter2.sh` | the adapter of J-016 pushed, the card scripts and keyboard-arbitration again | 23:30 |

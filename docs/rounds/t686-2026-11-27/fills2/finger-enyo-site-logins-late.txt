@@ -1,0 +1,37 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect user
+CLOCK 0 s: line 12 probe
+  probe savelateuser: filled lateuser
+CLOCK 1 s: line 13 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 4 s: line 14 wait
+WAIT ok 14-text sent = [sent lateuser]
+CLOCK 6 s: line 15 wait
+WAIT ok 15-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 6 s: line 16 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 6 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 7 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 7 s: line 19 launch
+WAIT ok 19-launch: load done
+CLOCK 9 s: line 20 wait
+WAIT ok 20-text state = [ready late]
+CLOCK 9 s: line 21 tap
+  tap at 220,187 -> clickAt 221 105
+CLOCK 12 s: line 22 wait
+WAIT ok 22-text state = [form added]
+CLOCK 12 s: line 23 wait
+WAIT ok 23-text fill = [user=lateuser pass=set]
+CLOCK 13 s: line 24 launch
+WAIT ok 24-launch: load done
+CLOCK 14 s: line 25 wait
+WAIT ok 25-text logins = [Logins192.168.1.245:8077lateuser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 15 s: line 26 tap
+  tap at 626,465 -> clickAt 627 383
+CLOCK 18 s: line 27 tap
+  tap at 633,483 -> clickAt 634 401
+CLOCK 21 s: line 28 wait
+WAIT ok 28-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 0 FAILS 0

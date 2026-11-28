@@ -1,0 +1,113 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect q
+CLOCK 1 s: line 15 probe
+  probe seed1: set 5
+CLOCK 2 s: line 16 tap
+  tap at 320,661 -> clickAt 321 588
+CLOCK 5 s: line 17 wait
+WAIT ok 17-text sent = [sent xa]
+CLOCK 8 s: line 18 probe
+  probe seed2: set 6
+CLOCK 9 s: line 19 tap
+  tap at 320,661 -> clickAt 321 588
+CLOCK 13 s: line 20 wait
+WAIT ok 20-text sent = [sent xb]
+CLOCK 15 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 16 s: line 23 wait
+WAIT ok 23-rect solo
+CLOCK 17 s: line 24 tap
+  tap at 320,715 -> clickAt 321 642
+CLOCK 22 s: line 25 expect
+CHECK ok 25-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 22 s: line 26 type-keys
+  typed [x] on the keyboard
+CLOCK 23 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field (over it: more room there)
+CLOCK 23 s: line 28 chrome
+  chrome kb-enter tapped at 715 873
+CLOCK 24 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: the list closed (enter)
+CLOCK 24 s: line 30 expect
+CHECK ok 30-url: load done uri=http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=6
+CLOCK 24 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 27 s: line 32 wait
+WAIT ok 32-rect q
+CLOCK 28 s: line 34 tap
+  tap at 320,253 -> clickAt 321 180
+CLOCK 31 s: line 35 expect
+CHECK ok 35-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 32 s: line 36 type-keys
+  typed [we] on the keyboard
+CLOCK 33 s: line 37 wait
+WAIT ok 37-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field
+CLOCK 33 s: line 38 tap
+  tap at 382,124 -> clickAt 383 51
+CLOCK 37 s: line 39 wait
+WAIT ok 39-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: the list closed (a press elsewhere)
+CLOCK 38 s: line 41 tap
+  tap at 320,253 -> clickAt 321 180
+CLOCK 42 s: line 42 expect
+CHECK ok 42-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 43 s: line 43 type-keys
+  typed [b] on the keyboard
+CLOCK 43 s: line 44 wait
+WAIT ok 44-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field
+CLOCK 43 s: line 45 probe
+  probe blur: blurred
+CLOCK 45 s: line 46 wait
+WAIT ok 46-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: the list closed (blur)
+CLOCK 45 s: line 48 tap
+  tap at 320,253 -> clickAt 321 180
+CLOCK 49 s: line 49 expect
+CHECK ok 49-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 49 s: line 50 type-keys
+  typed [<] on the keyboard
+CLOCK 50 s: line 51 wait
+WAIT ok 51-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field
+CLOCK 50 s: line 52 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 51 s: line 53 wait
+WAIT ok 53-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: the list closed (resize)
+CLOCK 52 s: line 56 launch
+WAIT ok 56-launch: load done
+CLOCK 54 s: line 57 wait
+WAIT ok 57-rect q
+CLOCK 55 s: line 58 tap
+  tap at 320,253 -> clickAt 321 180
+CLOCK 59 s: line 59 expect
+CHECK ok 59-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 60 s: line 60 type-keys
+  typed [we] on the keyboard
+CLOCK 61 s: line 61 wait
+WAIT ok 61-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field
+CLOCK 61 s: line 62 shoot
+  frame kept: /media/internal/jihad-finger/over-link_.last.raw
+CLOCK 61 s: line 63 probe
+  probe zero2: zeroed
+CLOCK 62 s: line 64 pause
+  pause 500 ms (the slow human)
+CLOCK 63 s: line 65 tap-off
+  tap at 220,346 -> clickAt 221 273
+CLOCK 67 s: line 66 wait
+WAIT ok 66-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+CLOCK 67 s: line 67 wait
+WAIT ok 67-text state = [city=(empty) q=webos card=(empty) solo=(empty) inputs=1 changes=1 ptr=0 grew=0]
+CLOCK 68 s: line 68 expect
+CHECK ok 68-text: sent = [-]
+CLOCK 69 s: line 69 expect
+CHECK ok 69-url: load done uri=http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=5
+CLOCK 69 s: line 71 type-keys
+  typed [<<<] on the keyboard
+CLOCK 70 s: line 72 wait
+WAIT ok 72-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field
+CLOCK 70 s: line 73 probe
+  probe zero3: zeroed
+CLOCK 72 s: line 74 hold-off
+  hold on q +200,117 at 220 346
+CLOCK 76 s: line 75 wait
+WAIT ok 75-text state = [city=(empty) q=we card=(empty) solo=(empty) inputs=0 changes=0 ptr=0 grew=0]
+CLOCK 77 s: line 76 expect
+CHECK ok 76-url: load done uri=http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=5
+CHECKS 9 FAILS 0

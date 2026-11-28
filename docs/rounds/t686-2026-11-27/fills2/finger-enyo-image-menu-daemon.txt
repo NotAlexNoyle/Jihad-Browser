@@ -1,0 +1,77 @@
+CLOCK 0 s: line 18 wait
+WAIT ok 18-text state = [loaded]
+CLOCK 1 s: line 19 shoot
+  frame kept: /media/internal/jihad-finger/page_.last.raw
+CLOCK 1 s: line 20 inject
+  inject imageinfo 120 175
+CLOCK 1 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] inject imageinfo 120 175 -> image 2x2 image/png data=0 srclen=44 base=1 title=1 alt=1
+CLOCK 2 s: line 22 inject
+  inject imageinfo 340 175
+CLOCK 2 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] inject imageinfo 340 175 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=1
+CLOCK 2 s: line 24 inject
+  inject imageinfo 120 375
+CLOCK 2 s: line 25 wait
+WAIT ok 25-line: [jihad-bs] inject imageinfo 120 375 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=1
+CLOCK 3 s: line 26 inject
+  inject imageinfo 340 375
+CLOCK 3 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] inject imageinfo 340 375 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=0
+CLOCK 3 s: line 28 inject
+  inject imageinfo 120 575
+CLOCK 3 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] inject imageinfo 120 575 -> image 8x8 image/png data=1 srclen=418 base=1 title=0 alt=1
+CLOCK 4 s: line 30 inject
+  inject imageinfo 340 575
+CLOCK 4 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] inject imageinfo 340 575 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=0
+CLOCK 4 s: line 32 inject
+  inject imageinfo 600 900
+CLOCK 4 s: line 33 wait
+WAIT ok 33-line: [jihad-bs] inject imageinfo 600 900 -> none 0x0  data=0 srclen=0 base=0 title=0 alt=0
+CLOCK 4 s: line 34 inject
+  inject saveimage 120 175 /media/internal/jihad-finger
+CLOCK 5 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] saveImage q=-1: saved (73 bytes) in the folder asked, shown, a name of 18 characters
+CLOCK 5 s: line 36 inject
+  inject saveimage 120 575 /media/internal/jihad-finger
+CLOCK 5 s: line 37 wait
+WAIT ok 37-line: [jihad-bs] saveImage q=-1: saved (296 bytes) in the folder asked, shown, a name of 9 characters
+CLOCK 5 s: line 38 inject
+  inject saveimage 340 575 /media/internal/jihad-finger
+CLOCK 5 s: line 39 wait
+WAIT ok 39-line: [jihad-bs] saveImage q=-1: saved (215 bytes) in the folder asked, shown, a name of 14 characters
+CLOCK 6 s: line 40 inject
+  inject saveimage 120 175 /etc
+CLOCK 6 s: line 41 wait
+WAIT ok 41-line: [jihad-bs] saveImage q=-1: not begun (a folder not the card's to name)
+CLOCK 6 s: line 42 inject
+  inject saveimage 600 900 /media/internal/jihad-finger
+CLOCK 6 s: line 43 wait
+WAIT ok 43-line: [jihad-bs] saveImage q=-1: not begun (no image there)
+CLOCK 6 s: line 44 inject
+  inject saveimage 120 175 jihad:clipboard
+CLOCK 6 s: line 45 wait
+WAIT ok 45-line: [jihad-bs] copyImage q=-1: on the clipboard
+CLOCK 7 s: line 46 probe
+  probe richfocus: focused true
+CLOCK 7 s: line 47 expect
+CHECK ok 47-probe-has: the probe's answer holds [focused true]
+CLOCK 7 s: line 48 inject
+  inject text http://192.168.1.245:8077/jihad-plain-ok.png
+CLOCK 8 s: line 49 wait
+WAIT ok 49-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)
+CLOCK 8 s: line 50 wait
+WAIT ok 50-text paste = [paste files=1 type=image/png]
+CLOCK 8 s: line 51 wait
+WAIT ok 51-text richstate = [rich imgs=1 text=0 plain=0]
+CLOCK 9 s: line 52 probe
+  probe plainfocus: focused true
+CLOCK 9 s: line 53 expect
+CHECK ok 53-probe-has: the probe's answer holds [focused true]
+CLOCK 9 s: line 54 inject
+  inject text http://192.168.1.245:8077/jihad-plain-ok.png
+CLOCK 10 s: line 55 wait
+WAIT ok 55-text richstate = [rich imgs=1 text=0 plain=44]
+CHECKS 2 FAILS 0

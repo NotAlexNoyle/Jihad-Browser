@@ -1,0 +1,25 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text state = [loaded]
+CLOCK 1 s: line 16 hold-on
+  hold on earth at 120 253
+CLOCK 4 s: line 17 pause
+  pause 1500 ms (the slow human)
+CLOCK 6 s: line 18 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 7 s: line 19 chrome
+  chrome image-wallpaper tapped at 384 411
+CLOCK 7 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] saveImage q=1: saved (172847 bytes) in the folder asked, shown, a name of 25 characters
+CLOCK 8 s: line 21 expect
+CHECK ok 21-wallpaper: the wallpaper is jihad-wallpaper-earth.jpg
+CLOCK 9 s: line 22 card-view
+  the other app (, 0 process(es), listed after 10 s) closed: the card view
+CLOCK 27 s: line 23 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 28 s: line 24 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 29 s: line 25 pause
+  pause 1500 ms (the slow human)
+CLOCK 31 s: line 26 shoot-screen
+  screen kept: /media/internal/jihad-finger/back_.screen.png
+CHECKS 1 FAILS 0

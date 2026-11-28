@@ -115,10 +115,11 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 |---|---|---|---|
 | done | `docs/rounds/t583-2026-11-25/after-rerun.sh`, `stock-gemcraft.sh`, `rerun-c.sh` | 0 fail; the stock gemcraft minutes had no window pictures (README section 7) | - |
 | 3 | `docs/rounds/t584-2026-11-27/round1.sh` | DONE 19:53: the videos' scripts wrong (fixed), the piano 700 ms late: the player's 500 ms ALSA buffer (README) | - |
-| 3b | `docs/rounds/t584-2026-11-27/ab.sh` | after t699: the ALSA shim's A/B on Enyo (sync scripts without/with, four games with sound), the shim taken out after | +50 min |
+| 3b | `docs/rounds/t584-2026-11-27/ab.sh` | DONE 21:07: the shim brings the piano to 49-74 ms (632-764 without), no dropout; the videos' pictures late whatever the buffer (README) | - |
 | 4 | `docs/rounds/t699-2026-11-27/run.sh` | flash-crash x10 Mojo + x3 Enyo, each whole daemon log kept | 21:15 |
 | 5 | `docs/rounds/enyo-launch-2026-11-27/run.sh` | the launch log with and without `framework_config.json` | 21:20 |
 | 6 | `docs/rounds/t679-2026-11-27/run.sh` | bundle push (engine 0136 + the daemon of the tree at its run: T-680, T-687, T-688, T-693's save line), the offer scripts + zoomed-in + nine site-logins | 22:30 |
+| 6b | `docs/rounds/t584-2026-11-27/round2.sh` | after t679: the shim (now SHIPPED: bundle + push-engine-update) to the three shells, piano and sync videos in three shells, first-tap probe, two games with sound in each, the stock browser's sync readings (video-round.py --sync) | +60 min |
 | 7 | `docs/rounds/t686-2026-11-27/probe.sh` | card JS of T-682..T-684 pushed, the login-offer probe (pictures to measure the sheets) | 22:50 |
 | 8 | `docs/rounds/t687-2026-11-27/run.sh` | image-menu-daemon in the three shells (Copy Image's paste included) | 23:05 |
 | 9 | `docs/rounds/review-2026-11-27/adapter2.sh` | the adapter of J-016 pushed, the card scripts and keyboard-arbitration again | 23:30 |
@@ -132,7 +133,7 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 
 The battery rule: read it between jobs (40 % stop, 90 % resume); it was 100 % at 18:09.
 The Flash suite regenerated after job 3 (indestructo-copter and alien-hominid-hw carry `known: T-576` from the new
-baseline). The queue after job 4 runs about 50 minutes later than its ETAs (3b inserted).
+baseline). The queue from job 7 on runs about an hour later than its ETAs (6b inserted after job 6; job 7 waits on round2.log).
 
 **Written today on the host, not yet on the device** (each in its commit and build-site row):
 - T-584's instrument: `tools/host/av-sync.py` (self-test), `hwinput` FILE.t + HWINPUT_STOP, `fbstream -T`, `sound-record MS

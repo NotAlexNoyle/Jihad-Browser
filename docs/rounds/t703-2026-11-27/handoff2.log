@@ -1,0 +1,31 @@
+2026-11-28 12:50:42 begun
+== the engine's busy-player lines:
+bundle: exit 0
+push: exit 0 [engine-update] DONE
+== Mojo's redirect event:
+10287:webViewUrlRedirect='mojo-webview-url-redirect'
+26341:webViewUrlRedirect
+urlRedirected:function(url,userData){
+
+url=this.$X(url);
+
+Mojo.Log.info("Got URL redirect: '%s' -> '%s'",url,userData);
+Mojo.Event.send(this.adapter,Mojo.Event.webViewUrlRedirect,
+{url:url,appId:userData});
+},
+
+_addRedirects:function(table,type,skipAppId){
+for(var i=0;i<table.length;i++){
+Mojo card JS: exit 0 usb-alert: none
+[enyo] site-handoff-mailto: fail (3 lines, 2 kept, 115 s) — enyo: (18749/766949555) jihad (start) running, process 220
+[mochi] site-handoff-mailto: fail (3 lines, 2 kept, 116 s) — mochi: (18865/432847162) jihad-mochi (start) running, pro
+[mojo] site-handoff-mailto: fail (3 lines, 2 kept, 112 s) — mojo: (18977/392925215) jihad-mojo (start) running, proces
+CHECK FAIL 17-wait-line: no line url handed off: mailto to com.palm.app.email within the bound
+CHECK FAIL 20-wait-text: state never read loaded within the bound
+CHECK FAIL 17-wait-line: no line url handed off: mailto to com.palm.app.email within the bound
+CHECK FAIL 20-wait-text: state never read loaded within the bound
+CHECK FAIL 17-wait-line: no line url handed off: mailto to com.palm.app.email within the bound
+CHECK FAIL 20-wait-text: state never read loaded within the bound
+duck-life-4              ref   1.7 reacted  3/12 changed  9 content   4.4 p90  196 player True  rss  51956 faults  0 (390 s) ev 14/24
+usb-alert: none
+exit 0

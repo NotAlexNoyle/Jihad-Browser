@@ -1,0 +1,75 @@
+{
+ "date": "2026-11-28T12:53:06",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "site-handoff-mailto",
+   "kit": "cavekit-navigation-events.md R6",
+   "item": "A mailto: link is handed to the Email app (the system's handoff list given to the engine), the page staying where it is",
+   "section": "Navigation",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 15-text state = [loaded]",
+    "CHECK FAIL 17-wait-line: no line url handed off: mailto to com.palm.app.email within the bound",
+    "CHECK FAIL 20-wait-text: state never read loaded within the bound"
+   ],
+   "kept": [
+    "kept/enyo-site-handoff-mailto-17-wait-line_.jpg",
+    "kept/enyo-site-handoff-mailto-20-wait-text_.jpg"
+   ],
+   "seconds": 115,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-handoff.html?v=1: connected at +2 s, load done at +9 s, 5 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "enyo: (18749/766949555) jihad (start) running, process 22028; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "site-handoff-mailto",
+   "kit": "cavekit-navigation-events.md R6",
+   "item": "A mailto: link is handed to the Email app (the system's handoff list given to the engine), the page staying where it is",
+   "section": "Navigation",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 15-text state = [loaded]",
+    "CHECK FAIL 17-wait-line: no line url handed off: mailto to com.palm.app.email within the bound",
+    "CHECK FAIL 20-wait-text: state never read loaded within the bound"
+   ],
+   "kept": [
+    "kept/mochi-site-handoff-mailto-17-wait-line_.jpg",
+    "kept/mochi-site-handoff-mailto-20-wait-text_.jpg"
+   ],
+   "seconds": 116,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-handoff.html?v=1: connected at +4 s, load done at +10 s, 5 content frames at +10 s; the GPU path, frames off the main thread (the express lane) (the job's",
+   "restore": "mochi: (18865/432847162) jihad-mochi (start) running, process 26914; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "site-handoff-mailto",
+   "kit": "cavekit-navigation-events.md R6",
+   "item": "A mailto: link is handed to the Email app (the system's handoff list given to the engine), the page staying where it is",
+   "section": "Navigation",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 15-text state = [loaded]",
+    "CHECK FAIL 17-wait-line: no line url handed off: mailto to com.palm.app.email within the bound",
+    "CHECK FAIL 20-wait-text: state never read loaded within the bound"
+   ],
+   "kept": [
+    "kept/mojo-site-handoff-mailto-17-wait-line_.jpg",
+    "kept/mojo-site-handoff-mailto-20-wait-text_.jpg"
+   ],
+   "seconds": 112,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-handoff.html?v=1: connected at +1 s, load done at +6 s, 3 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mojo: (18977/392925215) jihad-mojo (start) running, process 31716; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (18978/121238252) jihad (start) running, process 22028\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (18990/207656324) jihad-mochi (start) running, process 26914\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (19004/874531877) jihad-mojo (start) running, process 31716\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 383
+}

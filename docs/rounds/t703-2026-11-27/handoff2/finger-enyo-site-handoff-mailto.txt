@@ -1,0 +1,16 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text state = [loaded]
+CLOCK 1 s: line 16 tap
+  tap at 170,212 -> clickAt 171 130
+CLOCK 6 s: line 17 wait
+CHECK FAIL 17-wait-line: no line url handed off: mailto to com.palm.app.email within the bound
+  frame kept: /media/internal/jihad-finger/17-wait-line_.last.raw
+CLOCK 22 s: line 18 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 25 s: line 19 card-back
+  the other app closed and the card tapped in the card view (the log marked)
+CLOCK 30 s: line 20 wait
+CHECK FAIL 20-wait-text: state never read loaded within the bound
+  frame kept: /media/internal/jihad-finger/20-wait-text_.last.raw
+CHECKS 2 FAILS 2
+novacom: unexpected EOF from server

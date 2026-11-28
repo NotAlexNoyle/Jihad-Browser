@@ -1255,6 +1255,15 @@ bool BrowserPageGoanna::applyRedirectRules(const char* url) {
   return false;
 }
 
+bool BrowserPageGoanna::handOffUrl(const char* url) {
+  if (applyRedirectRules(url)) return true;
+  // the scheme only, and how many rules the card gave (0: the card's list never reached the daemon)
+  const char* colon = url ? strchr(url, ':') : nullptr;
+  fprintf(stderr, "[jihad-bs] url handoff: none of the card's %zu rules took the %.*s address\n", mRedirectRules.size(),
+          colon ? (int)(colon - url) : 0, url ? url : "");
+  return false;
+}
+
 // The passed shared-buffer handle can be one of two forms: the production isis adapter
 // (IpcBuffer::create) IPC_RMID-marks each segment and sends its SysV SHMID (attach by id
 // directly &mdash; shmget can't find an IPC_RMID'd segment); our standalone test adapter sends
@@ -3225,10 +3234,11 @@ public:
     const char* c = s.get();
     char* end = nullptr;
     const uint64_t id = strtoull(c, &end, 10);
-    bool took = false;
+    bool took = false, found = false;
     if (id && end && *end == ' ')
       for (BrowserPageGoanna* p : jihadLivePages())
-        if (p->TopOuterWindowId() == id) { took = p->handOffUrl(end + 1); break; }
+        if (p->TopOuterWindowId() == id) { found = true; took = p->handOffUrl(end + 1); break; }
+    if (!found) fprintf(stderr, "[jihad-bs] url handoff: no page has the window %llu\n", (unsigned long long)id);
     q->SetData(took ? NS_LITERAL_STRING("1") : NS_LITERAL_STRING("0"));
     return NS_OK;
   }

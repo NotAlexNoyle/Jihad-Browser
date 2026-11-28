@@ -31,6 +31,7 @@
 #include "nsISelectionDisplay.h"
 #include "nsIWebBrowser.h"
 #include "nsIWebBrowserChrome.h"
+#include "nsIWebBrowserChrome3.h"   // ShouldLoadURI: the system's handoffs (mailto:, tel:, ...) before any channel
 #include "nsIEmbeddingSiteWindow.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsIBaseWindow.h"
@@ -192,8 +193,9 @@ void jihadTimelineMark(const char* what);   // BrowserPageGoanna.cpp (T-631, T-6
 
 // XPCOM chrome + progress listener for one page. Refcounted; owns the browser.
 static already_AddRefed<nsIDocShell> GetDocShell(nsIWebBrowser* wb);   // defined further down
+static already_AddRefed<nsIDOMWindowUtils> GetWindowUtils(nsIWebBrowser* wb);   // the same
 
-class PageChrome final : public nsIWebBrowserChrome,
+class PageChrome final : public nsIWebBrowserChrome3,
                          public nsIEmbeddingSiteWindow,
                          public nsIInterfaceRequestor,
                          public nsIWebProgressListener,
@@ -205,6 +207,8 @@ class PageChrome final : public nsIWebBrowserChrome,
 public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIWEBBROWSERCHROME
+  NS_DECL_NSIWEBBROWSERCHROME2
+  NS_DECL_NSIWEBBROWSERCHROME3  // ShouldLoadURI: a navigation to mailto:, tel:, ... asked of the card's rules first
   NS_DECL_NSIEMBEDDINGSITEWINDOW
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBPROGRESSLISTENER
@@ -305,7 +309,7 @@ private:
   ~PageChrome() {}
 };
 
-NS_IMPL_ISUPPORTS(PageChrome, nsIWebBrowserChrome, nsIEmbeddingSiteWindow,
+NS_IMPL_ISUPPORTS(PageChrome, nsIWebBrowserChrome, nsIWebBrowserChrome2, nsIWebBrowserChrome3, nsIEmbeddingSiteWindow,
                   nsIInterfaceRequestor, nsIWebProgressListener,
                   nsIBadCertListener2, nsIDOMEventListener, nsIWindowProvider,
                   nsISupportsWeakReference)
@@ -397,6 +401,48 @@ NS_IMETHODIMP PageChrome::NotifyCertProblem(nsIInterfaceRequestor*,
 
 NS_IMETHODIMP PageChrome::GetInterface(const nsIID& aIID, void** r) { return QueryInterface(aIID, r); }
 NS_IMETHODIMP PageChrome::SetStatus(uint32_t, const char16_t*) { return NS_OK; }
+NS_IMETHODIMP PageChrome::SetStatusWithContext(uint32_t, const nsAString&, nsISupports*) { return NS_OK; }
+NS_IMETHODIMP PageChrome::OnBeforeLinkTraversal(const nsAString& aTarget, nsIURI*, nsIDOMNode*, bool, nsAString& aOut) {
+  aOut = aTarget;   // the link's own target, as without this interface
+  return NS_OK;
+}
+NS_IMETHODIMP PageChrome::ReloadInFreshProcess(nsIDocShell*, nsIURI*, nsIURI*, nsIPrincipal*, bool* r) { *r = false; return NS_OK; }
+// THE SYSTEM'S HANDOFFS (cavekit-navigation-events.md R6, 2026-11-28). The docshell asks this of every load, before it
+// makes a channel. A mailto:, tel: or sms: address has no channel here: the engine's external protocol handler finds
+// no handler on this system and the load fails at once as an unknown protocol, so the content policy, which UXP asks
+// only when a channel opens, never saw one (handoff2.sh: "Unknown Protocol" in the three shells). The card's rules
+// (the system's list, given by each shell) are asked here, through the daemon's handoff watch; a rule that takes the
+// address stops the load, the page staying where it is, and the card opens the app. The web's own schemes pass.
+NS_IMETHODIMP PageChrome::ShouldLoadURI(nsIDocShell*, nsIURI* aURI, nsIURI*, nsIPrincipal*, bool* r) {
+  *r = true;
+  if (!aURI) return NS_OK;
+  nsAutoCString scheme;
+  if (NS_FAILED(aURI->GetScheme(scheme)) || scheme.IsEmpty()) return NS_OK;
+  static const char* const kWeb[] = {"http", "https", "about", "data", "blob", "file", "javascript", "view-source",
+                                     "wyciwyg", "resource", "chrome", "ftp", "moz-extension", "moz-icon", nullptr};
+  for (const char* const* w = kWeb; *w; ++w) if (scheme.EqualsASCII(*w)) return NS_OK;
+  nsCOMPtr<nsIDOMWindowUtils> u = mBrowser ? GetWindowUtils(mBrowser) : nullptr;
+  uint64_t id = 0;
+  if (!u || NS_FAILED(u->GetOuterWindowID(&id)) || !id) {
+    fprintf(stderr, "[jihad-bs] navigation to a %s: address: no window to ask for\n", scheme.get());
+    return NS_OK;
+  }
+  nsAutoCString spec;
+  aURI->GetSpec(spec);
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  nsCOMPtr<nsISupportsString> q = do_CreateInstance(NS_SUPPORTS_STRING_CONTRACTID);
+  if (!obs || !q) return NS_OK;
+  nsAutoCString ask;
+  ask.AppendInt(id); ask.Append(' '); ask.Append(spec);
+  q->SetData(NS_ConvertUTF8toUTF16(ask));
+  obs->NotifyObservers(q, "jihad-handoff-ask", nullptr);
+  nsAutoString a; q->GetData(a);
+  const bool took = a.EqualsLiteral("1");
+  // the scheme only: the address is a person's
+  fprintf(stderr, "[jihad-bs] navigation to a %s: address: %s\n", scheme.get(), took ? "handed off, not loaded" : "no rule took it, loaded");
+  *r = !took;
+  return NS_OK;
+}
 NS_IMETHODIMP PageChrome::GetWebBrowser(nsIWebBrowser** b) { NS_IF_ADDREF(*b = mBrowser); return NS_OK; }
 NS_IMETHODIMP PageChrome::SetWebBrowser(nsIWebBrowser* b) { mBrowser = b; return NS_OK; }
 NS_IMETHODIMP PageChrome::GetChromeFlags(uint32_t* f) { *f = 0; return NS_OK; }

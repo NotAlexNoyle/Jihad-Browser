@@ -1,0 +1,96 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Jihad Browser: the Flash player's ALSA buffer, bounded (cavekit-flash.md R14, T-584).
+ *
+ * WHAT IT IS FOR. The device's libflashplayer.so reaches ALSA by dlopen("libasound.so"), then "libasound.so.2", and
+ * dlsym()s about fifty functions from that handle (memory jihad-flash-audio-path: its PCM open at 0x2f71e0 asks for a
+ * 500 ms buffer and a 20 ms period). Through the pulse plugin a buffer that long is the sound's delay: a tap's note
+ * reached the sink's mix 680 to 730 ms after its key was drawn pressed (docs/rounds/t584-2026-11-27, the piano, three
+ * shells alike), where R14's bar is 125 ms. The stock browser hosts the same player the same way; by the owner's rule
+ * of 2026-11-27 a cause outside our code that the browser can fix is fixed.
+ *
+ * HOW. This library is shipped as "libasound.so" in the daemon's library directory, which the plugin child's loader
+ * searches first, so the player's first dlopen finds it. It has the device's libasound.so.2 as its DT_NEEDED: a
+ * dlsym() on its handle finds the functions below here and every other one in the real library. It defines only the
+ * calls that size the buffer and the start threshold, caps them, and hands them on. Nothing else of ALSA is touched.
+ *
+ * THE CAP: JIHAD_FLASH_ALSA_MS in the environment (the daemon's job sets nothing, so the default stands), else the
+ * file /media/internal/.jihad-flash-alsa-ms (one number: a measurement's switch without a daemon restart), else 120.
+ * 0 is no cap. Each capped call says so once on stderr (the daemon's log): what the player asked, what it was given.
+ */
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct _snd_pcm snd_pcm_t;
+typedef struct _snd_pcm_hw_params snd_pcm_hw_params_t;
+typedef struct _snd_pcm_sw_params snd_pcm_sw_params_t;
+typedef unsigned long snd_pcm_uframes_t;
+
+static long gCapUs = -1;
+static unsigned gRate = 44100;       // the last rate the player asked for (set_rate_near): to turn the cap into frames
+static int gSaid[4];
+
+static long capUs(void) {
+  if (gCapUs >= 0) return gCapUs;
+  long ms = 120;
+  const char* e = getenv("JIHAD_FLASH_ALSA_MS");
+  if (e && *e) ms = atol(e);
+  else {
+    FILE* f = fopen("/media/internal/.jihad-flash-alsa-ms", "r");
+    if (f) { long v; if (fscanf(f, "%ld", &v) == 1 && v >= 0) ms = v; fclose(f); }
+  }
+  gCapUs = ms * 1000;
+  return gCapUs;
+}
+
+// the real function, from the device's libasound.so.2 (already loaded: it is this library's DT_NEEDED)
+static void* real(const char* name) {
+  static void* lib;
+  if (!lib) lib = dlopen("libasound.so.2", RTLD_LAZY | RTLD_NOLOAD);
+  if (!lib) lib = dlopen("libasound.so.2", RTLD_LAZY);
+  return lib ? dlsym(lib, name) : NULL;
+}
+
+static void say(int k, const char* what, unsigned long asked, unsigned long given) {
+  if (k < 0 || k > 3 || gSaid[k]++) return;
+  fprintf(stderr, "[jihad-alsa] the player asked %s %lu, given %lu (cap %ld ms)\n", what, asked, given, gCapUs / 1000);
+}
+
+int snd_pcm_hw_params_set_rate_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* p, unsigned int* val, int* dir) {
+  int (*f)(snd_pcm_t*, snd_pcm_hw_params_t*, unsigned int*, int*) = real("snd_pcm_hw_params_set_rate_near");
+  if (!f) return -1;
+  int r = f(pcm, p, val, dir);
+  if (r >= 0 && val && *val) gRate = *val;
+  return r;
+}
+
+int snd_pcm_hw_params_set_buffer_time_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* p, unsigned int* val, int* dir) {
+  int (*f)(snd_pcm_t*, snd_pcm_hw_params_t*, unsigned int*, int*) = real("snd_pcm_hw_params_set_buffer_time_near");
+  if (!f) return -1;
+  long cap = capUs();
+  if (val && cap > 0 && *val > (unsigned)cap) { unsigned asked = *val; *val = (unsigned)cap; say(0, "a buffer of us", asked, *val); }
+  return f(pcm, p, val, dir);
+}
+
+int snd_pcm_hw_params_set_buffer_size_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* p, snd_pcm_uframes_t* val) {
+  int (*f)(snd_pcm_t*, snd_pcm_hw_params_t*, snd_pcm_uframes_t*) = real("snd_pcm_hw_params_set_buffer_size_near");
+  if (!f) return -1;
+  long cap = capUs();
+  snd_pcm_uframes_t capFrames = (snd_pcm_uframes_t)((unsigned long long)cap * gRate / 1000000ULL);
+  if (val && cap > 0 && *val > capFrames) { snd_pcm_uframes_t asked = *val; *val = capFrames; say(1, "a buffer of frames", asked, *val); }
+  return f(pcm, p, val);
+}
+
+// a start threshold above the buffer would never start the stream; one at the old buffer's size starts it only full
+int snd_pcm_sw_params_set_start_threshold(snd_pcm_t* pcm, snd_pcm_sw_params_t* p, snd_pcm_uframes_t val) {
+  int (*f)(snd_pcm_t*, snd_pcm_sw_params_t*, snd_pcm_uframes_t) = real("snd_pcm_sw_params_set_start_threshold");
+  if (!f) return -1;
+  long cap = capUs();
+  snd_pcm_uframes_t capFrames = (snd_pcm_uframes_t)((unsigned long long)cap * gRate / 1000000ULL);
+  if (cap > 0 && val > capFrames) { say(2, "a start threshold of frames", val, capFrames); val = capFrames; }
+  return f(pcm, p, val);
+}

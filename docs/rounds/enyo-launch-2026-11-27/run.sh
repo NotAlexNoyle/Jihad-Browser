@@ -7,7 +7,7 @@ set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/enyo-launch-2026-11-27; AD=/media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser
-until grep -q '^exit' docs/rounds/t699-2026-11-27/run.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t584-2026-11-27/ab.log 2>/dev/null; do sleep 30; done   # after T-584's ALSA A/B
 echo "$(date '+%F %T') begun"
 DS="bash build/webos-oe/dev-sh.sh -t 90"
 $DS $D/launch-log.sh net.riverstonerelay.jihad-browser 20 2>&1 | tail -15

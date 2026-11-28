@@ -2,21 +2,23 @@
 # (tools/host/flash-video-clips.sh) is black with a white frame pair and a 1 kHz beep of 80 ms beginning at the same
 # instant, 14 times at irregular moments on its frames; its own offset is within 5 ms as ffmpeg decodes it, read by
 # av-sync's own onset reader. The early bar is judged without the sink's latency, the late one with it. The sink's samples and the movie's
-# pictures are recorded over the same 20 s (sound-record with a region), and tools/host/av-sync.py pairs each white
+# pictures are recorded over 28 s from the movie's start (sound-record with a region), and tools/host/av-sync.py pairs each white
 # frame shown with its beep heard (the sink's latency added: the monitor records what the sink mixed). The bar is the
 # owner's of 2026-11-27, "not noticable at all": no sound more than 45 ms before its picture or 125 ms after it. The
 # page stands still while the clip plays (?quiet=1: a change of the page's costs the movie a frame, T-578).
+# Nothing of the page changes until the clip ends, so the recording starts at the movie's box and the codec is read
+# after it (2026-11-27's first round waited for the page's lines, which came with the clip's end: 20 s of silence).
 id: flash-sync-video-spark
 section: Flash
 item: A Sorenson Spark video's sound against its picture: every white frame's beep heard within 45 ms before and 125 ms after the frame is shown, with no dropout or click at the sink
 shells: enyo mochi mojo
 page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&quiet=1&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-sync-spark.flv
 kit: cavekit-flash.md R14
-wait text vmeta "codec=2" 30
-wait text video "video t=" 10
-sound-record 20000 m
-wait quiet 'FATAL SIGNAL' 21
+wait rect m 30
+sound-record 28000 m
+wait quiet 'FATAL SIGNAL' 29
 sound-record-end
+wait text vmeta "codec=2" 15
 expect sound-read onsets-min 8
 expect sound-read dropouts 0
 expect sound-read clicks 0

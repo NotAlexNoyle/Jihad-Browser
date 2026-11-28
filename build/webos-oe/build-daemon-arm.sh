@@ -57,6 +57,14 @@ echo "== [ARM] PmLogLib named-semaphore interposition =="
 CC=/tc/bin/arm-webos-linux-gnueabi-gcc
 $CC -std=gnu99 -fPIC -Os -g0 $ARMFLAGS -c "$R/goanna/JihadPmLogSem.c" -o /out/arm-JihadPmLogSem.o || exit 14
 
+echo "== [ARM] the Flash player's ALSA shim (libasound-jihad.so, shipped as libasound.so) =="
+# Its one dependency is the DEVICE's libasound.so.2 (never a sysroot's: its pulse plugin is the device's), named by a
+# throwaway stub of that soname so the link records it and nothing else. See render/goanna/JihadAlsaShim.c.
+mkdir -p /out/alsa-stub && echo 'void jihad_alsa_stub(void) {}' > /out/alsa-stub/stub.c
+$CC -shared -fPIC -o /out/alsa-stub/libasound.so.2 -Wl,-soname,libasound.so.2 /out/alsa-stub/stub.c || exit 17
+$CC -std=gnu99 -shared -fPIC -Os -g0 $ARMFLAGS -Wl,-soname,libasound.so -o /out/libasound-jihad.so "$R/goanna/JihadAlsaShim.c" \
+    -Wl,--no-as-needed /out/alsa-stub/libasound.so.2 -ldl || exit 17
+
 echo "== [ARM] JihadBrowserServer + Main =="
 $CXX $CXXFLAGS $YAPINC $GLIB -c "$BS/JihadBrowserServer.cpp" -o /out/arm-JihadBrowserServer.o || exit 15
 $CXX $CXXFLAGS $YAPINC $ENGINC $GLIB -c "$BS/JihadLunaService.cpp" -o /out/arm-JihadLunaService.o || exit 15

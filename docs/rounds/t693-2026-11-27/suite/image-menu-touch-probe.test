@@ -1,0 +1,23 @@
+# T-693's first look at the shells' own image menus (T-690 Enyo's popup, T-691 Mochi's sheet, T-692 Mojo's submenu),
+# on the device since t686's card push: each opened by a long press on an image and pictured on the whole screen, so
+# that its entries can be measured for the touch scripts; then dismissed by a tap off it. A plain image, an image in a
+# frame, and (on the kinds page) an image inside a link, whose menu holds the link's entries beside the image's.
+id: image-menu-touch-probe
+section: Images
+item: (a probe) each shell's image menu opened by a long press on an image, pictured
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-image-menu.html?v=3
+kit: cavekit-image-menu.md R1
+wait text state "loaded" 20
+hold-on plain 1000
+pause 1500
+shoot-screen plain-menu
+dismiss 980 650
+pause 1200
+shoot-screen plain-gone
+hold-on frame 1000
+pause 1500
+shoot-screen frame-menu
+dismiss 980 650
+pause 1200

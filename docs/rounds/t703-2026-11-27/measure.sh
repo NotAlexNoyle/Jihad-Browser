@@ -8,7 +8,7 @@ set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t703-2026-11-27
-until grep -q '^exit' docs/rounds/t686-2026-11-27/secrets.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t693-2026-11-27/touch.log 2>/dev/null; do sleep 30; done
 bat() { bash build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh 2>&1 | tail -1; }
 echo "$(date '+%F %T') begun battery: $(bat)"
 bash build/webos-oe/dev-sh.sh -t 180 tools/device/finger/daemon-start.sh enyo about:blank PREF=dom.ipc.plugins.timeoutSecs=0 JIHAD_HANG_EXIT_S=0 2>&1 | tail -3

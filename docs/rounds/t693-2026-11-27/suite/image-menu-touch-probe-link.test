@@ -1,0 +1,15 @@
+# T-693's probe, the linked image (jihad-image-server.py's kinds page, port 8079: the round starts it if it is down):
+# the menu of an image inside a link, pictured on the whole screen.
+id: image-menu-touch-probe-link
+section: Images
+item: (a probe) each shell's menu of an image inside a link, opened by a long press, pictured
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8079/?v=2
+kit: cavekit-image-menu.md R1
+wait text state "loaded" 30
+hold-on linked 1000
+pause 1500
+shoot-screen linked-menu
+dismiss 980 650
+pause 1200

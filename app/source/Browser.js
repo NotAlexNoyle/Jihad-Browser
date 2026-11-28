@@ -82,6 +82,7 @@ enyo.kind({
 			onDownloadFinished: "engineDownloadFinished",
 			onDownloadError: "engineDownloadError",
 			onLoginOffer: "loginOfferWord",
+			onDisconnected: "viewServerGone",
 			onMousehold: "openContextMenu",
 			onPageTitleChanged: "pageTitleChanged",
 			onUrlRedirected: "doUrlRedirected",
@@ -477,6 +478,11 @@ enyo.kind({
 		this._loginOffer = inWord; this._loginSheetShown = false;
 		this.$.actionbar.setLoginOffer(inWord);
 		this.openLoginSheetOnce();
+	},
+	//* The daemon went away (it ended, or it restarted): the offer it held went with it (cavekit-login-autofill.md R1),
+	//* so the key and the sheet go now. A new daemon holds no offer and would never say "none" for one it never had.
+	viewServerGone: function() {
+		this.loginOfferWord(this, "none");
 	},
 	//* BrowserApp's word that the card came to the front (true) or left it: an offer told meanwhile opens its sheet then.
 	setCardInFront: function(inFront) {

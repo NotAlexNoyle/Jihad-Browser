@@ -22,7 +22,7 @@ curl -s -o /dev/null -w "8079 login page: %{http_code}\n" 'http://192.168.1.245:
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # the device's search: every daemon log and its kept copy; the browser's lines and the inject channel's apart
 cat > $T/search.sh <<'EOS'
-W="alpha-pass-5 beta-pass-6 edited-pass-7 lock-pass-3 new-pass-2 old-pass-1 alpha1pass beta2pass frame-pass-2 keep-pass-9 off-1 other-4 nope-1 fill-me-3 s3cret-41 sandbox-pass-1 top-pass-1 l4tepass s3cret-77 pw0nlypass jihad-master-1 wrong-one-2 ag4inpass d3lete99 alphauser betauser jihad-alpha jihad-beta jihad-frame jihad-keep jihad-lock jihad-off jihad-other jihad-refused jihad-tester jihad-top lateuser offer-tester pwuser"
+W="alpha-pass-5 beta-pass-6 edited-pass-7 lock-pass-3 new-pass-2 old-pass-1 alpha1pass beta2pass frame-pass-2 keep-pass-9 off-1 other-4 nope-1 fill-me-3 s3cret-41 sandbox-pass-1 top-pass-1 l4tepass s3cret-77 pw0nlypass jihad-master-1 wrong-one-2 ag4inpass d3lete99 alphauser betauser jihad-alpha jihad-beta jihad-frame jihad-keep jihad-lock jihad-off jihad-other jihad-refused jihad-tester jihad-top lateuser offer-tester pwuser jihad-beta-two againtester deletetester h1story55 historytester l3ftpass lefttester n0page11 nopagetester r3move77 refusetester removetester s3cret88 scripttester wr0ngpass"
 for f in /var/palm/jihad/enyo/daemon-gpu.log* /var/palm/jihad/mochi/daemon-gpu.log* /var/palm/jihad/mojo/daemon-gpu.log* $EXTRA; do
   [ -f "$f" ] || continue
   b=0; i=0

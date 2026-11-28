@@ -212,7 +212,9 @@ var Offer = {
     try { top = f.ownerDocument.defaultView.top; } catch (e) {}
     let t = top ? LoginOffer.acted.get(outerId(top)) : 0;
     if (!t || Date.now() - t > 1500) return;
-    try { fillForm(f.ownerDocument, f.form); } catch (e) {}
+    // only a form the fill never looked at (one the engine did not tell of): a password a person took out of a form that
+    // was filled is not put back by their tap in it (they are about to type another, or pick one from the list)
+    if (!gFillSeen.has(f.form)) { try { fillForm(f.ownerDocument, f.form); } catch (e) {} }
     this.suggest(f, true);
   },
 
@@ -1134,7 +1136,10 @@ function passwordThere(doc, name) {
 // (cavekit-login-autofill.md R2, T-681: the last one filled into a form that was then sent, picked from the list, or
 // saved). A username already typed narrows them to its own. At the document's load, and for a form a page's script
 // adds later, when a person's tap puts the focus in it (Offer.onFocus).
+// the forms the fill has looked at, filled or not (onFocus fills only a form not among them)
+const gFillSeen = new WeakSet();
 function fillForm(doc, form) {
+  if (form) gFillSeen.add(form);
   if (!boolPref("signon.autofillForms", true) || !boolPref("signon.rememberSignons", true)) return;
   let hostname = loginOrigin(doc);
   if (!hostname || locked()) return;

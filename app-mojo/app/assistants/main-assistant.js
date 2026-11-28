@@ -2319,6 +2319,9 @@ MainAssistant.prototype.handleServerDisconnect = function () {
 	// leaving a card that silently stops responding; the widget reconnects on its own 3 s timer.
 	this.setLoading(false);
 	this._serverLost = true;
+	// the offer to save a login went with the daemon (cavekit-login-autofill.md R1): the key and the sheet go now; a new
+	// daemon holds no offer and would never say "none" for one it never had
+	this.loginOfferWord("none");
 	if (!this._serverSeen) {
 		this.showError(null, $L("Starting the browser engine..."));
 		this.setText("jihad-error-title", $L("One moment"));

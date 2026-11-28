@@ -126,7 +126,8 @@ enyo.kind({
 			onHold:               "showHoldMenu",
 			onPageHold:           "pageHoldPending",
 			onPageTap:            "pageTapped",
-			onLoginOffer:         "loginOfferWord"
+			onLoginOffer:         "loginOfferWord",
+			onServerDisconnected: "viewServerGone"
 		},
 		// T-602 (from the Atlas app's 0.9.6): the screen lock while a video plays — the button at the view's top right;
 		// locked, the shield over the view takes every tap, a tap shows "Screen locked", a tap on that asks
@@ -833,6 +834,11 @@ enyo.kind({
 	// T-683 (cavekit-login-autofill.md R1): the daemon's word on this card's offer to save a login. "save" or "update":
 	// the key shows and the sheet opens by itself once (with the card in front: else when it comes there); the same word
 	// again (said again at pageFocused) is the same offer. "none": the key and the sheet go.
+	// The daemon went away (it ended, or it restarted): the offer it held went with it (cavekit-login-autofill.md R1),
+	// so the key and the sheet go now. A new daemon holds no offer and would never say "none" for one it never had.
+	viewServerGone: function() {
+		this.loginOfferWord(this, {word: "none"});
+	},
 	loginOfferWord: function(inSender, inEvent) {
 		var w = inEvent && inEvent.word;
 		if (w === "none") {

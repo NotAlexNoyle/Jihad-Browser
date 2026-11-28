@@ -13,9 +13,11 @@ esac
 APP=/media/cryptofs/apps/usr/palm/applications/$ID; HL=$APP/deviceroot/hl; STATE=/var/palm/jihad/$V; LOG=$STATE/daemon-gpu.log
 [ "${2:-}" = log ] && { echo "=== LOG BEGIN"; cat $LOG; echo "=== LOG END"; }
 # a round's device script left behind when its session was cut short (2026-11-04: a walk's script looped and its
-# session was killed from the host) — every /tmp/dev-sh.* script but this one
-for p in /proc/[0-9]*; do [ "${p#/proc/}" = "$$" ] && continue; c=$(cat $p/cmdline 2>/dev/null | tr '\0' ' '); case "$c" in *"/tmp/dev-sh."*) kill ${p#/proc/} 2>/dev/null && echo "killed a leftover device script: $(echo "$c" | cut -c1-60)";; esac; done
-for f in /tmp/dev-sh.*; do [ -e "$f" ] && [ "$f" != "$0" ] && rm -f "$f"; done
+# session was killed from the host) — every /tmp/dev-sh.* script but this one and its own dev-sh wrapper and watchdog
+# (2026-11-28, build/webos-oe/dev-sh-wrap.sh: their command lines hold this script's path, and killing them ended this
+# very session from the inside)
+for p in /proc/[0-9]*; do [ "${p#/proc/}" = "$$" ] && continue; c=$(cat $p/cmdline 2>/dev/null | tr '\0' ' '); case "$c" in *"$0"*) continue;; esac; case "$c" in *"/tmp/dev-sh."*) kill ${p#/proc/} 2>/dev/null && echo "killed a leftover device script: $(echo "$c" | cut -c1-60)";; esac; done
+for f in /tmp/dev-sh.*; do [ -e "$f" ] && [ "$f" != "$0" ] && [ "$f" != "$0.wrap" ] && rm -f "$f"; done
 for pid in $(luna-send -n 1 palm://com.palm.applicationManager/running '{}' 2>/dev/null | tr ',' '\n' | grep -A1 "\"$ID\"" | grep processid | sed 's/.*"processid": *"\([0-9]*\)".*/\1/'); do
   luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1
 done

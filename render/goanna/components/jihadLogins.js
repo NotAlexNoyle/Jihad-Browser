@@ -42,7 +42,7 @@ function boolPref(n, d) { try { return Services.prefs.getBoolPref(n); } catch (e
 
 const USER_TYPES = ["text", "email", "tel", "url", "number", ""];
 const PREF_TEST_MASTER = "jihad.test.masterPassword";
-const PREF_OFFER = "jihad.logins.offer";   // T-680: the offer by the padlock (off until T-682..T-684)
+const PREF_OFFER = "jihad.logins.offer";   // T-680: the offer by the padlock; on by default since 2026-11-28 (T-686: the site-data login scripts pass with it in the three shells), false asks as before
 
 function originOf(spec) {
   try { return Services.io.newURI(spec, null, null).prePath; } catch (e) { return ""; }
@@ -925,11 +925,11 @@ JihadLogins.prototype = {
     // there keeps the logins it had, and they are filled)
     // with the offer off, the order of before T-680: a site on the never-save list is left alone first, its saved login's
     // use not noted (the review 2026-11-27, J-014)
-    if (!boolPref(PREF_OFFER, false) && !Services.logins.getLoginSavingEnabled(hostname)) { log("never-save list: " + hostname); return; }
+    if (!boolPref(PREF_OFFER, true) && !Services.logins.getLoginSavingEnabled(hostname)) { log("never-save list: " + hostname); return; }
     if (same.length && same[0].password === password) { noteUsed(same[0]); log("a saved login sent as saved on " + hostname + ": its use noted"); return; }
     if (!Services.logins.getLoginSavingEnabled(hostname)) { log("never-save list: " + hostname); return; }
     // the offer off (below): asked as before, R4's rule with the offer
-    if (!boolPref(PREF_OFFER, false)) { this._askNow(win, hostname, action, username, password, usernameField, passwordField, same); return; }
+    if (!boolPref(PREF_OFFER, true)) { this._askNow(win, hostname, action, username, password, usernameField, passwordField, same); return; }
     // a page's script cannot raise an offer by itself (cavekit-login-autofill.md R4): the form was sent by a person,
     // or its password was typed by one or filled in by this component
     if (!gPersonPassword.has(doc) && !LoginOffer.personSent(doc.defaultView)) {
@@ -1022,7 +1022,7 @@ var ScriptLogins = {
   pending: new Map(),   // by the top outer window's id
 
   onAct: function (id) {
-    if (!boolPref(PREF_OFFER, false) || !boolPref("signon.rememberSignons", true)) return;
+    if (!boolPref(PREF_OFFER, true) || !boolPref("signon.rememberSignons", true)) return;
     let top = null;
     try { top = Services.wm.getOuterWindowWithId(Number(id)); } catch (e) {}
     if (!top || !top.document) return;

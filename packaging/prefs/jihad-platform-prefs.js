@@ -345,3 +345,9 @@ pref("memory.free_dirty_pages", true);
 // this pref, packaging/prefsui/content/preferences.js) lets a user lower it for one old site.
 // fallback-limit stays at the engine's 3: no insecure version fallback either.
 pref("security.tls.version.min", 3);
+
+// --- Saving a login (cavekit-login-autofill.md R1, T-680..T-686): a login that went through is offered for saving by a
+// key beside the padlock and a sheet under it (components/jihadLogins.js); nothing stands over the card when the form is
+// sent. On since 2026-11-28, once cavekit-site-data.md's login scripts passed with it in the three shells. false brings
+// back the engine's question at the submission. ---
+pref("jihad.logins.offer", true);

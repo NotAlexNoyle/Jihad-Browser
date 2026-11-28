@@ -1,0 +1,65 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect user
+CLOCK 1 s: line 14 probe
+  probe top: filled jihad-top
+CLOCK 3 s: line 15 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 7 s: line 16 expect
+CHECK ok 16-dialog: no dialog within 4 s
+CLOCK 11 s: line 17 wait
+WAIT ok 17-text sent = [sent jihad-top]
+CLOCK 13 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 15 s: line 19 chrome
+  chrome login-save tapped at 286 184
+CLOCK 16 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] login offer: the card answered save
+CLOCK 21 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 22 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 22 s: line 23 launch
+WAIT ok 23-launch: load done
+CLOCK 28 s: line 24 wait
+WAIT ok 24-text framestate = [192.168.1.245:8079 user=(empty) pass=(empty) events=0]
+CLOCK 29 s: line 25 wait
+CHECK ok 25-quiet: no line logins: filled for for 3 s
+CLOCK 33 s: line 26 launch
+WAIT ok 26-launch: load done
+CLOCK 35 s: line 27 wait
+WAIT ok 27-rect user
+CLOCK 36 s: line 28 probe
+  probe own: filled jihad-frame
+CLOCK 37 s: line 29 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 41 s: line 30 expect
+CHECK ok 30-dialog: no dialog within 4 s
+CLOCK 45 s: line 31 wait
+WAIT ok 31-text sent = [sent jihad-frame]
+CLOCK 46 s: line 32 wait
+WAIT ok 32-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 46 s: line 33 chrome
+  chrome login-save tapped at 286 184
+CLOCK 47 s: line 34 wait
+WAIT ok 34-line: [jihad-bs] login offer: the card answered save
+CLOCK 47 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8079
+CLOCK 47 s: line 36 wait
+WAIT ok 36-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 47 s: line 37 launch
+WAIT ok 37-launch: load done
+CLOCK 50 s: line 38 wait
+WAIT ok 38-text framestate = [192.168.1.245:8079 user=jihad-frame pass=frame-pass-2 events=4]
+CLOCK 51 s: line 39 expect
+CHECK ok 39-text-lacks: framestate = [192.168.1.245:8079 user=jihad-frame pass=frame-pass-2 events=4] lacks [events=0]
+CLOCK 52 s: line 40 launch
+WAIT ok 40-launch: load done
+CLOCK 54 s: line 41 wait
+WAIT ok 41-text logins = [Logins192.168.1.245:8077jihad-top••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove192.168.1.245:8079jihad-frame••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 55 s: line 42 tap
+  tap at 672,727 -> clickAt 673 645
+CLOCK 59 s: line 43 tap
+  tap at 660,727 -> clickAt 661 645
+CLOCK 63 s: line 44 wait
+WAIT ok 44-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 4 FAILS 0

@@ -1,0 +1,54 @@
+# Two cards with movies at once across two shells (cavekit-flash.md R10, T-580): the other shell's card on the
+# instrumented movie with a clip (fixture other-shell: its hand daemon, started first, so its card stands behind), then
+# this shell's. Each shell has its own daemon and its own plugin-container. The card in front draws and takes a tap;
+# the cards are changed as a person does (another app closed, then in the card view the other shell's card, which
+# stands to the left of this one's, tapped to the middle and tapped again to open it). `shell other` turns the verbs
+# to the other shell's daemon. Then back the same way (this shell's card stands to the right of the other's).
+id: flash-two-shells-flush-off
+section: Flash
+item: Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv
+kit: cavekit-flash.md R10
+prefs: jihad.memory.flushBehind=false
+fixture: other-shell
+wait rect 'sel:embed' 30
+expect flash-rate m 3 5 100
+flash-tap m 400 300 showAll 100 100
+wait text down "down " 2
+expect plugins 1
+shell other
+expect plugins 1
+shell own
+card-away com.palm.app.notes
+wait line 'cpu boost release (every card' 8
+card-view
+shoot-screen cardview
+card-pick 60 512
+pause 2000
+card-pick 384 512
+shell other
+wait rect 'sel:embed' 10
+wait changed m 5
+shoot-screen other
+expect flash-rate m 3 5 100
+flash-tap m 400 300 showAll 100 100
+wait text down "down " 2
+expect audio running 5
+expect plugins 1
+card-away com.palm.app.notes
+wait line 'cpu boost release (every card' 8
+shell own
+card-view
+card-pick 700 512
+pause 2000
+card-pick 384 512
+wait rect 'sel:embed' 10
+wait changed m 5
+expect flash-rate m 3 5 100
+flash-tap m 400 300 showAll 200 150
+wait text down "down " 2
+expect plugins 1
+shell other
+expect plugins 1
+shell own

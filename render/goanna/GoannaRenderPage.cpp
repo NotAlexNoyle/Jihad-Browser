@@ -31,7 +31,8 @@
 #include "nsISelectionDisplay.h"
 #include "nsIWebBrowser.h"
 #include "nsIWebBrowserChrome.h"
-#include "nsIWebBrowserChrome3.h"   // ShouldLoadURI: the system's handoffs (mailto:, tel:, ...) before any channel
+#include "nsIWebBrowserChrome3.h"
+#include "JihadLogUri.h"   // T-686: an address as the log shows it   // ShouldLoadURI: the system's handoffs (mailto:, tel:, ...) before any channel
 #include "nsIEmbeddingSiteWindow.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsIBaseWindow.h"
@@ -4179,7 +4180,7 @@ void GoannaRenderPage::ClickAt(int x, int y, int numClicks) {
   }
   nsAutoString tag; if (el) el->GetTagName(tag);
   fprintf(stderr, "[jihad-bs] clickAt (%d,%d) <%s> href=%s nav=%d\n",
-          x, y, el ? NS_ConvertUTF16toUTF8(tag).get() : "null", navigable ? h : "-", navigable);
+          x, y, el ? NS_ConvertUTF16toUTF8(tag).get() : "null", navigable ? jihad::LogUri(h).c_str() : "-", navigable);
   // A tap anywhere but the field being typed into commits that field FIRST: `change` before the
   // click, the order a browser gives a page. A Save button's handler reads what the field's
   // change handler stored, and a link navigates away, after which there is nobody to tell.

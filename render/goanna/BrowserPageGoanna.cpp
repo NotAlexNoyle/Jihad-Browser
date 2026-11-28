@@ -26,6 +26,7 @@ extern bool gJihadViewportFollow;   // EngineHost.cpp: jihad.viewport.followOver
 #include "JihadCrashGuard.h"        // do not reopen a page that just killed the daemon twice
 #include "JihadCertStore.h"         // webOS platform certificate store (R5)
 #include "JihadFrameLock.h"         // T-515: the express lane's frame lock
+#include "JihadLogUri.h"           // T-686: an address as the log shows it (no query, fragment or user part)
 
 #include <cstdio>
 #include <sys/time.h>   // gettimeofday (paint render timing)
@@ -3314,7 +3315,7 @@ bool BrowserPageGoanna::ShedNewestPage() {
 void BrowserPageGoanna::shedForMemory() {
   if (!mPage) return;
   std::string was = mPage->CurrentUri();
-  fprintf(stderr, "[jihad-bs] memory shed: stopping %s\n", jihadBoundedUri(was).c_str());
+  fprintf(stderr, "[jihad-bs] memory shed: stopping %s\n", jihad::LogUri(was).c_str());
   mPage->Stop();
   static const char kHex[] = "0123456789ABCDEF";
   std::string u = "about:stopped?url=";
@@ -4495,7 +4496,7 @@ std::string BrowserPageGoanna::emitLocationAndTitleCore() {
     if (title.empty()) title = jihadBoundedTitle(wireUri);
     mLastTitleSent = title; mLastTitleEmitMs = jihadNowMs();
     bool cb = mPage->CanGoBack(), cf = mPage->CanGoForward();
-    fprintf(stderr, "[jihad-bs] titleAndUrl title=[%.300s] uri=%.300s back=%d fwd=%d\n", title.c_str(), wireUri.c_str(), (int)cb, (int)cf);
+    fprintf(stderr, "[jihad-bs] titleAndUrl title=[%.300s] uri=%s back=%d fwd=%d\n", title.c_str(), jihad::LogUri(wireUri).c_str(), (int)cb, (int)cf);
     mSink.msgTitleAndUrlChanged(title.c_str(), wireUri.c_str(), cb, cf); }
   return uri;
 }
@@ -4538,7 +4539,7 @@ void BrowserPageGoanna::emitLoadAndLocation() {
     }
   }
   if (mPage->TakeSameDocumentLocation()) {
-    fprintf(stderr, "[jihad-bs] same-document location -> %s\n", mPage->CurrentUri().c_str());
+    fprintf(stderr, "[jihad-bs] same-document location -> %s\n", jihad::LogUri(mPage->CurrentUri()).c_str());
     emitLocationAndTitleCore();
   }
   // Incremental load progress: feed the isis address-bar progress bar while the load is in flight so a
@@ -4591,7 +4592,7 @@ void BrowserPageGoanna::emitLoadAndLocation() {
     // Normal completion — the one and only load-stopped boundary for this load.
     mLoadWasDone = true; mLoadStartMs = 0; mWatchdogDismissed = false;
     if (sPurgeAfterLoadMs > 0) mPurgeAtMs = jihadNowMs() + sPurgeAfterLoadMs;
-    fprintf(stderr, "[jihad-bs] load done uri=%s\n", mPage->CurrentUri().c_str());
+    fprintf(stderr, "[jihad-bs] load done uri=%s\n", jihad::LogUri(mPage->CurrentUri()).c_str());
     emitCompletion(true);
     if (mPage->GpuPath()) {   // T-502: resolution, scroll port and displayport for the new document
       double z = (mZoom >= 0.05 && mZoom <= 20.0) ? mZoom : 1.0;
@@ -4607,7 +4608,7 @@ void BrowserPageGoanna::emitLoadAndLocation() {
     // Just re-sync the address bar to the FINAL url/title in case it changed since the watchdog fired
     // (e.g. a redirect that resolved late) and repaint the final frame.
     mWatchdogDismissed = false;
-    fprintf(stderr, "[jihad-bs] late load done uri=%s\n", mPage->CurrentUri().c_str());
+    fprintf(stderr, "[jihad-bs] late load done uri=%s\n", jihad::LogUri(mPage->CurrentUri()).c_str());
     emitLocationAndTitle();
     emitGeometry();
     mNeedsPaint = true;
@@ -5175,10 +5176,10 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
           // R6 (navigation-events): report the intercepted link activation, THEN navigate via
           // the load path. openUrl marks the load programmatic, so OnStateChange won't ALSO
           // flag it link-clicked — this msg is the single R6 notification for the tap.
-          fprintf(stderr, "[jihad-bs] clickAt -> navigate %s\n", clickNav.c_str());
+          fprintf(stderr, "[jihad-bs] clickAt -> navigate %s\n", jihad::LogUri(clickNav).c_str());
           // Logged because this MESSAGE, not the navigation it precedes, is what the
           // contract owes the card (navigation-events R6) — and it is otherwise invisible.
-          fprintf(stderr, "[jihad-bs] linkClicked -> card: %s\n", clickNav.c_str());
+          fprintf(stderr, "[jihad-bs] linkClicked -> card: %s\n", jihad::LogUri(clickNav).c_str());
           mSink.msgLinkClicked(jihadBoundedUri(clickNav).c_str());
           // The referrer the link's own rules give it (rel=noreferrer, its referrerpolicy, the
           // document's meta policy), as if the engine had followed it.
@@ -5321,7 +5322,7 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
   // after its only STOP — no completion until the 12 s watchdog (Codex F-323).
   std::string linkUrl, linkRef; bool linkIsPost = false; uint32_t linkPolicy = 0;
   if (mPage->TakeLinkClicked(&linkUrl, &linkIsPost, &linkRef, &linkPolicy)) {
-    fprintf(stderr, "[jihad-bs] linkClicked -> card: %s\n", linkUrl.c_str());
+    fprintf(stderr, "[jihad-bs] linkClicked -> card: %s\n", jihad::LogUri(linkUrl).c_str());
     mSink.msgLinkClicked(jihadBoundedUri(linkUrl).c_str());
     // Content-initiated navigation (JS `location.href`/`location.assign`, a form GET/POST,
     // meta-refresh, or a button onclick that sets location) STARTS but does NOT COMPLETE on its own
@@ -5333,7 +5334,7 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
       // With exactly the referrer the engine's own request carried (none if the page withheld
       // it): a plain openUrl sent none at all (device 2026-10-06), and a synthesised one would
       // ignore rel=noreferrer and the page's referrer policy (Codex 2026-10-06).
-      fprintf(stderr, "[jihad-bs] content-nav re-drive GET -> %s (referrer %s)\n", linkUrl.c_str(),
+      fprintf(stderr, "[jihad-bs] content-nav re-drive GET -> %s (referrer %s)\n", jihad::LogUri(linkUrl).c_str(),
               linkRef.empty() ? "none" : "kept");
       openUrl(linkUrl.c_str(), linkRef.c_str(), linkPolicy, /*fromPage*/true);
     } else {
@@ -5343,7 +5344,7 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
       // tracked load so the daemon still: shows the overlay + progress, arms the stall watchdog, and
       // (crucially) emits the completion + new location and schedules a repaint when the POST response
       // arrives — otherwise the response silently stays on the old frame (Codex F-289).
-      fprintf(stderr, "[jihad-bs] content-nav POST (engine-driven) %s\n", linkUrl.c_str());
+      fprintf(stderr, "[jihad-bs] content-nav POST (engine-driven) %s\n", jihad::LogUri(linkUrl).c_str());
       mPage->AdoptContentLoad();
       mWasSuppressed = false; mSuppressedSinceMs = 0;   // its own first-paint hold (see resetScrollForNavigation)
       // The card drops the old page's meta viewport at msgLoadStarted (below), so the result

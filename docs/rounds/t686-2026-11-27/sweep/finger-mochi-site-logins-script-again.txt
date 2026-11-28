@@ -1,0 +1,21 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-text state = [ready again]
+CLOCK 0 s: line 11 tap
+  tap at 220,183 -> clickAt 221 105
+CLOCK 3 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 3 s: line 13 type-keys
+  typed [againtester] on the keyboard
+CLOCK 6 s: line 14 tap
+  tap at 220,253 -> clickAt 221 175
+CLOCK 8 s: line 15 type-keys
+  typed [ag4inpass] on the keyboard
+CLOCK 11 s: line 16 tap
+  tap at 220,323 -> clickAt 221 245
+CLOCK 14 s: line 17 wait
+WAIT ok 17-text state = [Wrong password]
+CLOCK 15 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] js-console (no source):0:0 logins: a password field there again: a refused login, nothing offered
+CLOCK 19 s: line 19 wait
+CHECK ok 19-quiet: no line login offer: the card is told 'save' for 4 s
+CHECKS 2 FAILS 0

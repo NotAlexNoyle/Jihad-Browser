@@ -1,0 +1,37 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect user
+CLOCK 1 s: line 14 probe
+  probe submit: filled jihad-tester
+CLOCK 2 s: line 15 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 4 s: line 16 expect
+CHECK ok 16-dialog: no dialog within 4 s
+CLOCK 7 s: line 17 wait
+WAIT ok 17-text sent = [sent jihad-tester]
+CLOCK 8 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 8 s: line 19 chrome
+  chrome login-save tapped at 148 192
+CLOCK 8 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] login offer: the card answered save
+CLOCK 9 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 9 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 9 s: line 23 launch
+WAIT ok 23-launch: load done
+CLOCK 10 s: line 24 wait
+WAIT ok 24-text state = [user=jihad-tester pass=s3cret-41 events=4]
+CLOCK 10 s: line 25 expect
+CHECK ok 25-text-lacks: state = [user=jihad-tester pass=s3cret-41 events=4] lacks [events=0]
+CLOCK 11 s: line 26 launch
+WAIT ok 26-launch: load done
+CLOCK 12 s: line 27 wait
+WAIT ok 27-text logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 13 s: line 28 tap
+  tap at 592,461 -> clickAt 593 383
+CLOCK 15 s: line 29 tap
+  tap at 599,479 -> clickAt 600 401
+CLOCK 17 s: line 30 wait
+WAIT ok 30-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 2 FAILS 0

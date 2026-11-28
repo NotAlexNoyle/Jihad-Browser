@@ -6,6 +6,7 @@
  */
 #include "DownloadService.h"
 #include "JihadRuntimePaths.h"            // the ONE runtime-path derivation (T-057 / R8)
+#include "JihadLogUri.h"                  // T-686: an address as the log shows it
 
 #include "nsCOMPtr.h"
 #include "nsStringGlue.h"
@@ -224,7 +225,7 @@ JihadTransfer::Init(nsIURI* aSource, nsIURI* aTarget, const nsAString& /*aDispla
   mPseudo = !aTempFile;
 
   if (!mPseudo) ActiveAdd(this);
-  printf("[jihad-dl] start %s (mime=%s)%s\n", mUrl.get(), mMime.get(),
+  printf("[jihad-dl] start %s (mime=%s)%s\n", jihad::LogUri(mUrl.get()).c_str(), mMime.get(),
          mPseudo ? " [engine could not stage a temp file — failing immediately]" : "");
   if (gSink) gSink->OnDownloadStart(mOrigin, mUrl.get());
   // The engine does not pass CreateFailedTransfer's real nsresult to init(), so
@@ -322,12 +323,12 @@ void JihadTransfer::Finish(nsresult aStatus) {
   if (NS_SUCCEEDED(aStatus)) {
     nsAutoCString path;
     if (mTarget) mTarget->GetNativePath(path);
-    printf("[jihad-dl] finished %s -> %s\n", mUrl.get(), path.get());
+    printf("[jihad-dl] finished %s -> %s\n", jihad::LogUri(mUrl.get()).c_str(), path.get());
     if (gSink) gSink->OnDownloadFinished(mOrigin, mUrl.get(), mMime.get(), path.get());
   } else {
     char msg[64];
     snprintf(msg, sizeof msg, "0x%08x", (unsigned)static_cast<uint32_t>(aStatus));
-    printf("[jihad-dl] error %s (%s)\n", mUrl.get(), msg);
+    printf("[jihad-dl] error %s (%s)\n", jihad::LogUri(mUrl.get()).c_str(), msg);
     if (gSink) gSink->OnDownloadError(mOrigin, mUrl.get(), msg);
     // A cancelled/failed download leaves two files behind: the "<target>.part"
     // the saver was writing, and the empty target we reserved with CreateUnique.

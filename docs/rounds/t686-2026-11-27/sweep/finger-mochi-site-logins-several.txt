@@ -1,0 +1,78 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 0 s: line 15 probe
+  probe savealphauser: filled alphauser
+CLOCK 1 s: line 16 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 4 s: line 17 wait
+WAIT ok 17-text sent = [sent alphauser]
+CLOCK 5 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 5 s: line 19 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 6 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 6 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 6 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 7 s: line 23 wait
+WAIT ok 23-rect user
+CLOCK 8 s: line 24 probe
+  probe savebetauser: filled betauser
+CLOCK 9 s: line 25 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 12 s: line 26 wait
+WAIT ok 26-text sent = [sent betauser]
+CLOCK 13 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 13 s: line 28 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 13 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 14 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 14 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 15 s: line 32 wait
+WAIT ok 32-text state = [user=betauser pass=beta2pass events=4]
+CLOCK 16 s: line 33 tap
+  tap at 351,207 -> clickAt 352 129
+CLOCK 19 s: line 34 expect
+CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 19 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field, 2 of them saved logins
+CLOCK 19 s: line 36 shoot
+  frame kept: /media/internal/jihad-finger/offered_.last.raw
+CLOCK 20 s: line 37 show-log
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 661x54 list 20,158 661x90 rows of 44 within 0,0,768,946 zoom 1
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 661x54 list 20,158 661x90 rows of 44 within 0,0,768,655 zoom 1
+CLOCK 20 s: line 38 pause
+  pause 500 ms (the slow human)
+CLOCK 20 s: line 39 tap-off
+  tap at 220,297 -> clickAt 221 219
+CLOCK 23 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: a saved login taken
+CLOCK 23 s: line 41 wait
+WAIT ok 41-text state = [user=alphauser pass=alpha1pass events=8]
+CLOCK 24 s: line 42 launch
+WAIT ok 42-launch: load done
+CLOCK 26 s: line 43 wait
+WAIT ok 43-text state = [user=alphauser pass=alpha1pass events=4]
+CLOCK 27 s: line 44 launch
+WAIT ok 44-launch: load done
+CLOCK 29 s: line 45 wait
+WAIT ok 45-text logins = [Logins192.168.1.245:8077alphauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 29 s: line 46 tap
+  tap at 592,461 -> clickAt 593 383
+CLOCK 31 s: line 47 tap
+  tap at 599,479 -> clickAt 600 401
+CLOCK 34 s: line 48 wait
+WAIT ok 48-text logins = [Logins192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 34 s: line 49 tap
+  tap at 592,461 -> clickAt 593 383
+CLOCK 37 s: line 50 tap
+  tap at 599,479 -> clickAt 600 401
+CLOCK 40 s: line 51 wait
+WAIT ok 51-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 1 FAILS 0

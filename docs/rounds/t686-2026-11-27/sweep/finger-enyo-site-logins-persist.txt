@@ -1,0 +1,46 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe keep: filled jihad-keep
+CLOCK 2 s: line 14 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 5 s: line 15 expect
+CHECK ok 15-dialog: no dialog within 4 s
+CLOCK 9 s: line 16 wait
+WAIT ok 16-text sent = [sent jihad-keep]
+CLOCK 10 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 10 s: line 18 chrome
+  chrome login-save tapped at 286 184
+CLOCK 10 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card answered save
+CLOCK 10 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 11 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 11 s: line 22 daemon-restart
+  restart: closed card process 1028
+  restart: enyo daemon started by hand (pid 10100)
+  restart: enyo daemon serving YAP at +3 s
+  restart: tail: short write
+  restart: tail: short write
+  restart: enyo card on http://192.168.1.245:8077/jihad-login.html: connected at +2 s, load done at +7 s, 3 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)
+CLOCK 34 s: line 23 wait
+WAIT ok 23-text state = [user=jihad-keep pass=keep-pass-9 events=4]
+CLOCK 35 s: line 24 expect
+CHECK ok 24-file: /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/profile/logins.json (582 bytes) holds [encryptedPassword]
+CLOCK 35 s: line 25 expect
+CHECK ok 25-file-lacks: /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/profile/logins.json (582 bytes) lacks [keep-pass-9]
+CLOCK 35 s: line 26 expect
+CHECK ok 26-file-lacks: /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/profile/logins.json (582 bytes) lacks [jihad-keep]
+CLOCK 35 s: line 27 launch
+WAIT ok 27-launch: load done
+CLOCK 37 s: line 28 wait
+WAIT ok 28-text logins = [Logins192.168.1.245:8077jihad-keep••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 38 s: line 29 tap
+  tap at 672,554 -> clickAt 673 472
+CLOCK 41 s: line 30 tap
+  tap at 660,554 -> clickAt 661 472
+CLOCK 44 s: line 31 wait
+WAIT ok 31-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 4 FAILS 0

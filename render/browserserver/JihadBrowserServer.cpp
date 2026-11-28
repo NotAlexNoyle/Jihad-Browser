@@ -12,6 +12,7 @@ namespace jihad { void jihadTimelineMain(const char* what, long ms); void jihadT
 namespace jihad { void JihadNotifyClients(bool connected, int clients); }
 #include "JihadLunaService.h"              // LunaServiceReadWebosProxy (a card opened)
 #include "../goanna/JihadFrameLock.h"      // T-515: the express lane's frame lock
+#include "../goanna/JihadLogUri.h"         // T-686: an address as the log shows it
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
@@ -530,7 +531,7 @@ void JihadBrowserServer::processInjectFile() {
     } else if (strncmp(c.c_str(), "url ", 4) == 0) {
       // rest-of-line (not %s) so data: URLs and query strings with spaces survive
       std::string u2 = c.substr(4); while (!u2.empty() && (u2.back()=='\n'||u2.back()=='\r')) u2.pop_back();
-      printf("[jihad-bs] inject url %s\n", u2.c_str()); p->openUrl(u2.c_str());
+      printf("[jihad-bs] inject url %s\n", jihad::LogUri(u2).c_str()); p->openUrl(u2.c_str());
     } else if (strncmp(c.c_str(), "jsurl ", 6) == 0) {
       // DEBUG: run a javascript: URL with the SYSTEM principal (executes inside privileged
       // chrome documents such as about:addons, where a plain `url javascript:` is refused).
@@ -1188,7 +1189,7 @@ void JihadBrowserServer::newPageRequested(YapProxy* proxy, const char* url)
   msgCreatePage(proxy, id);
 }
 void JihadBrowserServer::asyncCmdOpenUrl(YapProxy* proxy, const char* url)
-{ printf("[jihad-bs] openUrl %s\n", url ? url : "(null)"); if (auto* p = pageFor(proxy)) p->openUrl(url); }
+{ printf("[jihad-bs] openUrl %s\n", jihad::LogUri(url).c_str()); if (auto* p = pageFor(proxy)) p->openUrl(url); }
 void JihadBrowserServer::asyncCmdSetExtraBuffer(YapProxy* proxy, int32_t sharedBufferKey3, int32_t sharedBufferSize)
 {
   printf("[jihad-bs] extra buffer key=0x%x sz=%d\n", (unsigned)sharedBufferKey3, sharedBufferSize);

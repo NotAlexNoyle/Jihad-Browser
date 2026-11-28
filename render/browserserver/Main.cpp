@@ -36,6 +36,7 @@
 #include <pthread.h>
 #include <sys/syscall.h>         // SYS_gettid: the main thread's /proc entry
 #include <time.h>
+#include <dirent.h>               // the hang watchdog: this daemon's players, from /proc
 
 static JihadBrowserServer* g_server = nullptr;
 
@@ -148,23 +149,65 @@ static gboolean tick_cb(gpointer);
 // the cards reconnect) once the tick has been silent for JIHAD_HANG_EXIT_S (60 s by default; 0 = off)
 // AND the main thread has sat in a futex wait for three checks 5 s apart. A modal dialog's nested
 // loop waits in poll and a long script runs: neither is a futex wait, neither trips it.
+// Nor does a wait on a player at work (T-703, 2026-11-28): duck-life-4's speed test computes for 70-80 s inside the
+// tap's event, the main thread waiting on the player's answer in a futex while the player's main thread runs at
+// 70-80 % of a core; the engine now waits on such a player (PluginModuleParent: 180 s past its 45 s timeout at most).
+// While this daemon's children (its players) used 30 % of a core or more over the last 5 s, the futex wait is not
+// counted, up to JIHAD_HANG_EXIT_S + 300 s of silence: a player spinning forever cannot hold a hung daemon up.
 static std::atomic<long> g_mainBeatMs(0);
 static std::atomic<bool> g_hangWatchOff(false);
 static pid_t g_mainTid = 0;
 static long hangNowMs() { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec * 1000L + ts.tv_nsec / 1000000; }
+// the CPU ticks (user and system) of this daemon's living children since they began, or -1
+static long long hangChildTicks() {
+  const pid_t me = getpid();
+  DIR* d = opendir("/proc");
+  if (!d) return -1;
+  long long t = 0;
+  struct dirent* e;
+  while ((e = readdir(d))) {
+    if (e->d_name[0] < '0' || e->d_name[0] > '9') continue;
+    char p[300], b[512];
+    snprintf(p, sizeof p, "/proc/%s/stat", e->d_name);
+    FILE* f = fopen(p, "r");
+    if (!f) continue;
+    const size_t n = fread(b, 1, sizeof b - 1, f);
+    fclose(f);
+    b[n] = 0;
+    const char* q = strrchr(b, ')');   // after "pid (comm) ": state, ppid, ...; utime and stime the 12th and 13th
+    int ppid = 0; unsigned long long ut = 0, st = 0;
+    if (!q || sscanf(q + 2, "%*c %d %*d %*d %*d %*d %*u %*u %*u %*u %*u %llu %llu", &ppid, &ut, &st) != 3) continue;
+    if (ppid == me) t += (long long)(ut + st);
+  }
+  closedir(d);
+  return t;
+}
 static void* hangWatch(void* aLimitS) {
   const long limitMs = (long)(intptr_t)aLimitS * 1000L;
   char path[64]; snprintf(path, sizeof path, "/proc/self/task/%d/wchan", (int)g_mainTid);
   int futexChecks = 0;
+  long long kidsBefore = -1;
+  bool saidBusy = false;
+  const long hz = sysconf(_SC_CLK_TCK);
   for (;;) {
     sleep(5);
     if (g_hangWatchOff.load()) return nullptr;
     const long silent = hangNowMs() - g_mainBeatMs.load();
-    if (silent < limitMs) { futexChecks = 0; continue; }
+    // the players' work over these 5 s, read once the tick has been silent 10 s (a baseline before the limit)
+    const long long kids = silent >= 10000 ? hangChildTicks() : -1;
+    const long kidsPct = (kids >= 0 && kidsBefore >= 0 && kids >= kidsBefore && hz > 0) ? (long)((kids - kidsBefore) * 100 / (5 * hz)) : -1;
+    kidsBefore = kids;
+    if (silent < limitMs) { futexChecks = 0; saidBusy = false; continue; }
     char w[64] = "";
     FILE* f = fopen(path, "r");
     if (f) { if (!fgets(w, sizeof w, f)) w[0] = 0; fclose(f); }
     if (strncmp(w, "futex", 5) == 0) ++futexChecks; else futexChecks = 0;
+    if (futexChecks && kidsPct >= 30 && silent < limitMs + 300000L) {
+      if (!saidBusy) fprintf(stderr, "[jihad-bs] hang watchdog: no tick for %ld s, the main thread waiting while this daemon's players work (%ld %% of a core): not a hang\n", silent / 1000, kidsPct);
+      saidBusy = true;
+      futexChecks = 0;
+      continue;
+    }
     if (futexChecks >= 3) {
       fprintf(stderr, "[jihad-bs] hang watchdog: the main thread has been in a futex wait with no tick for %ld s: exiting so the job restarts the daemon\n", silent / 1000);
       fflush(stderr);

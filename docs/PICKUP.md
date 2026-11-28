@@ -130,7 +130,7 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | 14 | `docs/rounds/t693-2026-11-27/kinds.sh` | image-menu-kinds (8079's kinds page) in three shells, the server's log read | 00:50 |
 | 15 | `docs/rounds/t686-2026-11-27/scripts2.sh` | eleven login scripts (R1 no page, R2 several/late/pwonly, R3 seven) | 02:30 |
 | 16 | `docs/rounds/t594-2026-11-27/probe.sh` | the OMX probe (line-buffered, the port change followed) on today's boot | 02:40 |
-| 17+ | t705 samorost, t706 levers, t701 diag, review turned, t686 secrets (in that order), then `docs/rounds/t703-2026-11-27/measure.sh` | duck-life-4's jump timed with the hang timeout and watchdog lifted (hand daemon, 240 s) | +6 min after secrets |
+| 17+ | t705 samorost, t706 levers, t701 diag, review turned, t686 secrets (in that order), then `docs/rounds/t703-2026-11-27/measure.sh`, then `docs/rounds/enyo-launch-2026-11-27/run2.sh` (the launch error after a LunaSysMgr restart) | duck-life-4's jump timed with the hang timeout and watchdog lifted (hand daemon, 240 s) | +6 min after secrets |
 
 The battery rule: read it between jobs (40 % stop, 90 % resume); it was 100 % at 18:09.
 The Flash suite regenerated after job 3 (indestructo-copter and alien-hominid-hw carry `known: T-576` from the new
@@ -538,6 +538,10 @@ follow this list.)
    `setuplogging.js` reads the app's `framework_config.json` by `palmGetResource(path, "const json")` with no try, and
    `app/` has none (an empty answer parsed is V8's error); `xhr.js` logs the failed sync request. On the device: the
    launch log beside a stock Enyo app's, then with an `app/framework_config.json` of `{}`, before any change is kept.
+   **2026-11-27 21:07** (`docs/rounds/enyo-launch-2026-11-27/run.log`): the error at Jihad's launch, none of the
+   calculator's own; with the `{}` file it stayed, but no LunaSysMgr restart came between (a "const json" resource the
+   web app manager keeps). `run2.sh` (after T-703's job) puts the file, restarts LunaSysMgr, launches twice, and keeps
+   the file only if the error has gone: then `app/framework_config.json` joins the tree.
 6. **Reviews:** after the next milestone, ck:inspector on Fable (its usage limit resets at 06:00 New York; an agent cut
    off by it cannot be resumed, relaunch it with the same brief), or Codex (`codex exec -s read-only -C <repo>
    --skip-git-repo-check -o review.md "$(cat PROMPT.md)" < /dev/null`). The review of 2026-11-21 night

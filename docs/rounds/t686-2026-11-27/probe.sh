@@ -6,7 +6,7 @@ set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t686-2026-11-27
-until grep -q '^exit' docs/rounds/t679-2026-11-27/run.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t584-2026-11-27/round2.log 2>/dev/null; do sleep 30; done
 echo "$(date '+%F %T') pushes begun"
 build/webos-oe/push-card-js.sh enyo source/AddressInput.js source/URLSearch.js source/ActionBar.js source/JihadWebView.js source/BrowserApp.js css/browser.css images/chrome/login-key.png source/Browser.js > $D/push-enyo.log 2>&1; echo "enyo: exit $? $(tail -1 $D/push-enyo.log | cut -c1-120)"
 build/webos-oe/push-card-js.sh mochi source/JihadWebView.js source/JihadBrowser.css source/JihadBrowser.js > $D/push-mochi.log 2>&1; echo "mochi: exit $? $(tail -1 $D/push-mochi.log | cut -c1-120)"

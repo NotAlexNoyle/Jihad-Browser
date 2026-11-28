@@ -14,7 +14,7 @@ echo "$(date '+%F %T') begun battery: $(bat)"
 build/webos-oe/push-engine-update.sh --daemon-only enyo mochi mojo > $D/push2.log 2>&1; echo "$(date '+%F %T') push: exit $? $(tail -1 $D/push2.log | cut -c1-160)"
 bash build/webos-oe/dev-sh.sh -t 30 $D/shim-dev.sh 2>&1 | tail -3
 echo "  the host's: $(md5sum build/webos-oe/out-arm/libasound-jihad.so | cut -c1-32)"
-S=flash-sync-app-piano,flash-sync-video-spark,flash-sync-video-h264
+S=flash-sync-app-piano,flash-sync-app-keys,flash-sync-video-spark,flash-sync-video-h264
 python3 -I -B tools/device/finger/finger-run.py --shells enyo,mochi,mojo --round $D/r2 --clock --only $S > $D/r2.out 2>&1; tail -1 $D/r2.out
 python3 -I -B tools/device/finger/finger-run.py --shells enyo --round $D/r2probe --clock --suite $D/suite > $D/r2probe.out 2>&1; tail -1 $D/r2probe.out
 grep -h -E 'WAIT ok|FAIL' $D/r2probe/finger-enyo-piano-first.txt 2>/dev/null | cut -c1-220

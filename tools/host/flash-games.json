@@ -1722,64 +1722,57 @@
   "limit": "never draws (black): SWF 17 (Flash 11.4) on the device's Flash 10.3, the same in the stock browser (2026-11-13)"
  },
  "samorost-intro": {
-  "note": "the intro (47 s) then its first scene, lyzar1.swf, asked for beside the page: since 2026-11-27 the corpus holds the game's seven scenes as assets (archive.org's game-samorost_1_v_linux_ruffle package) and flash-serve.py answers them there (T-705); the play's points to be checked against the scene's pictures",
+  "note": "the intro (the asteroid, the rocket) then its first scene, lyzar1.swf, asked for beside the page: since 2026-11-27 the corpus holds the game's seven scenes as assets (archive.org's game-samorost_1_v_linux_ruffle package) and flash-serve.py answers them there (T-705). The intro waits on a tap of the bottle at the asteroid's top (0.5, 0.16), then 45 s for the rocket and the landing (explore2: the scene from 40 s on). The points are the scene's own buttons, read from lyzar1.swf (JPEXS, 2026-11-28; centres of their hit areas on the 800x660 stage): the buttons of the clips 87 (0.269, 0.355), 140 (0.181, 0.226), 180 (0.529, 0.391), 220 (0.869, 0.147), 269 (0.949, 0.524), 315 (0.192, 0.11), the sign 324 (0.568, 0.136), the clip 538 (0.521, 0.741; its long play ends in the key) and the root's 345 (0.727, 0.216): each starts an animation and a second tap starts it again. A 5x5 grid hit none of them (explore2: 30-440 of 158000 pixels changed a tap, the scene's own motion)",
   "extra": 10,
   "start": [
    [
     0.5,
     0.5,
     5
+   ],
+   [
+    0.5,
+    0.16,
+    45
    ]
   ],
   "input": "tap",
   "points": [
    [
-    0.5,
-    0.3
+    0.269,
+    0.355
    ],
    [
-    0.4,
-    0.4
+    0.181,
+    0.226
    ],
    [
-    0.6,
-    0.4
+    0.529,
+    0.391
    ],
    [
-    0.3,
-    0.5
+    0.869,
+    0.147
    ],
    [
-    0.5,
-    0.5
+    0.949,
+    0.524
    ],
    [
-    0.7,
-    0.5
+    0.192,
+    0.11
    ],
    [
-    0.4,
-    0.6
+    0.568,
+    0.136
    ],
    [
-    0.6,
-    0.6
+    0.521,
+    0.741
    ],
    [
-    0.5,
-    0.7
-   ],
-   [
-    0.35,
-    0.35
-   ],
-   [
-    0.65,
-    0.35
-   ],
-   [
-    0.5,
-    0.15
+    0.727,
+    0.216
    ]
   ]
  },

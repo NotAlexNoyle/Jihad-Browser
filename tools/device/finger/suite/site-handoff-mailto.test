@@ -4,11 +4,11 @@
 # link must open the Email app (a page's own navigation to mailto: is asked of the daemon by the content policy: Gecko
 # hands such a URI to its external protocols, never to openUrl, where the rules were applied), the page staying where it is; the Email app is then closed and the card tapped again.
 # Enyo and Mochi (Mochi registers the rules itself from the same service and opens a handed-off link by the
-# application manager); Mojo's own registration is still to be read.
+# application manager), and Mojo (the same through its widget's addUrlRedirect, its webViewUrlRedirect opening the app).
 id: site-handoff-mailto
 section: Navigation
 item: A mailto: link is handed to the Email app (the system's handoff list given to the engine), the page staying where it is
-shells: enyo mochi
+shells: enyo mochi mojo
 prefs: jihad.compat.trace=true
 page: http://192.168.1.245:8077/jihad-handoff.html?v=1
 kit: cavekit-navigation-events.md R6

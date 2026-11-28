@@ -518,6 +518,7 @@ MainAssistant.prototype.bindHandlers = function () {
 	this.handleMimeUnsupported = this.handleMimeUnsupported.bind(this);
 	this.handleServerDisconnect = this.handleServerDisconnect.bind(this);
 	this.handleServerConnect = this.handleServerConnect.bind(this);
+	this.handleUrlRedirect = this.handleUrlRedirect.bind(this);
 	this.handleAddressTap = this.handleAddressTap.bind(this);
 	this.handleAddressSubmit = this.handleAddressSubmit.bind(this);
 	this.handleRetry = this.handleRetry.bind(this);
@@ -551,7 +552,7 @@ MainAssistant.prototype.webViewEvents = function () {
 		[Mojo.Event.webViewDownloadFinished, this.handleDownloadFinished],
 		[Mojo.Event.webViewServerDisconnect, this.handleServerDisconnect],
 		[Mojo.Event.webViewServerConnect, this.handleServerConnect]
-	];
+	].concat(Mojo.Event.webViewUrlRedirect ? [[Mojo.Event.webViewUrlRedirect, this.handleUrlRedirect]] : []);
 };
 
 MainAssistant.prototype.listen = function () {
@@ -2330,8 +2331,45 @@ MainAssistant.prototype.handleServerDisconnect = function () {
 //* device 2026-11-11, T-613: the panel stayed up and the launch target was lost), so the panel goes and the page
 //* the card should show is opened again: the last failed or committed url, else the launch target or the start
 //* page. A page the engine created (pageIdentifier) died with the old daemon: nothing to reopen.
+//* The system's URL handoffs (2026-11-28; cavekit-navigation-events.md R6): mailto: to Email, tel: to the Phone and the
+//* rest, from /usr/palm/command-resource-handlers.json, which an app under /media/cryptofs may not read (Enyo 1's own
+//* read is refused). The widget has addSystemRedirects, which reads that file itself, and this app never called it:
+//* no handoff was registered. The daemon's service answers with the file (systemRedirects); each rule goes to the
+//* widget's addUrlRedirect as the widget's own addSystemRedirects sends it (this app and com.palm.app.browser left out
+//* of the commands). Once per card: the adapter keeps the rules and sends them again when it reconnects.
+MainAssistant.prototype.registerSystemHandoffs = function () {
+	if (this._handoffsAsked) { return; }
+	this._handoffsAsked = true;
+	var self = this;
+	this.controller.serviceRequest("palm://net.riverstonerelay.jihadBrowserMojo", {
+		method: "systemRedirects",
+		parameters: {},
+		onSuccess: function (r) {
+			var h = r && r.handlers, view = self.controller.get(self.WEB_VIEW_ID), me = Mojo.appInfo && Mojo.appInfo.id, i, f, n = 0;
+			if (!h || !view || !view.mojo || !view.mojo.addUrlRedirect) { return; }
+			for (i = 0; h.redirects && (f = h.redirects[i]); i++) {
+				if (f.url && f.appId && f.appId !== me) { view.mojo.addUrlRedirect(f.url, true, f.appId, 0); n++; }
+			}
+			for (i = 0; h.commands && (f = h.commands[i]); i++) {
+				if (f.url && f.appId && f.appId !== me && f.appId !== "com.palm.app.browser") { view.mojo.addUrlRedirect(f.url, true, f.appId, 1); n++; }
+			}
+			Mojo.Log.info("[Jihad] the system's handoffs registered: " + n);
+		},
+		onFailure: function () { self._handoffsAsked = false; }   // asked again at the next connect
+	});
+};
+
+//* A handoff rule matched (the widget's webViewUrlRedirect): the link opened by the application manager, as Enyo 1's
+//* BrowserApp.openResource does; the engine has not loaded it.
+MainAssistant.prototype.handleUrlRedirect = function (event) {
+	var url = event && event.url;
+	if (!url) { return; }
+	this.controller.serviceRequest("palm://com.palm.applicationManager", {method: "open", parameters: {target: String(url)}});
+};
+
 MainAssistant.prototype.handleServerConnect = function () {
 	this._serverSeen = true;
+	this.registerSystemHandoffs();
 	if (!this._serverLost) {
 		return;
 	}

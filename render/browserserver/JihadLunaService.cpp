@@ -265,6 +265,36 @@ bool onGetTheme(LSHandle* sh, LSMessage* msg, void*) {
   return true;
 }
 
+// systemRedirects (2026-11-28): the system's URL handoffs, for the card. Enyo's WebView reads
+// /usr/palm/command-resource-handlers.json by XHR (addSystemRedirects), which LunaSysMgr refuses an app installed
+// under /media/cryptofs ("isAllowedFileAccess: *** NOT ALLOWING FILE ACCESS ***"): the empty answer, parsed, was
+// Enyo's "Uncaught SyntaxError: Unexpected end of input, index.html:0" at every launch, and none of the system's
+// handoffs (mailto:, tel:, sms:, the redirects to apps) was given to the engine. The stock browser, a system app, reads
+// it. The daemon reads the file (the system's own, 8.8 KB) and answers with it whole under "handlers"; the cards ask
+// for it in place of the XHR.
+bool onSystemRedirects(LSHandle* sh, LSMessage* msg, void*) {
+  std::string json;
+  if (FILE* f = fopen("/usr/palm/command-resource-handlers.json", "r")) {
+    char buf[4096];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof buf, f)) > 0 && json.size() < 262144) json.append(buf, n);
+    fclose(f);
+  }
+  const size_t a = json.find_first_not_of(" \t\r\n"), b = json.find_last_not_of(" \t\r\n");
+  json = a == std::string::npos ? std::string() : json.substr(a, b - a + 1);
+  // the system's file is JSON; anything that does not look like an object is not spliced into the reply
+  const bool have = json.size() > 2 && json[0] == '{' && json[json.size() - 1] == '}';
+  printf("[jihad-bs] luna: systemRedirects (%s, %zu bytes)\n", have ? "read" : "none", json.size());
+  if (!gApi.MessageReply) return true;
+  const std::string out = have ? "{\"returnValue\":true,\"handlers\":" + json + "}"
+                               : std::string("{\"returnValue\":false,\"errorText\":\"the system's handlers file was not read\"}");
+  LSErrorBuf e; memset(&e, 0, sizeof e);
+  if (gApi.ErrorInit) gApi.ErrorInit(&e);
+  gApi.MessageReply(sh, msg, out.c_str(), &e);
+  if (gApi.ErrorFree) gApi.ErrorFree(&e);
+  return true;
+}
+
 // getFlash / enableFlash / disableFlash — the card's Flash switch
 // (cavekit-addons-extensions.md R7, cavekit-mochi-ui.md R2).
 //
@@ -590,6 +620,7 @@ LSMethod gMethodsPublic[] = {
   { "mediaKey",       onMediaKey,       0 },   // T-601
   { "printPage",      onPrintPage,      0 },
   { "saveThumbnail",  onSaveThumbnail,  0 },
+  { "systemRedirects", onSystemRedirects, 0 },   // the system's URL handoffs (2026-11-28)
   { 0, 0, 0 },
 };
 LSMethod gMethodsPrivate[] = {
@@ -599,6 +630,7 @@ LSMethod gMethodsPrivate[] = {
   { "getFlash",       onGetFlash,       0 },
   { "getTheme",       onGetTheme,       0 },
   { "notifications",  onNotifications,  0 },
+  { "systemRedirects", onSystemRedirects, 0 },
   { 0, 0, 0 },
 };
 

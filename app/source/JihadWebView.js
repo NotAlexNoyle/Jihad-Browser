@@ -23,6 +23,31 @@ enyo.kind({
 		//* (inWord) T-682: the daemon's word on this card's offer to save a login: "save", "update" or "none"
 		onLoginOffer: ""
 	},
+	// The system's URL handoffs (2026-11-28). enyo.WebView reads /usr/palm/command-resource-handlers.json by XHR
+	// (addSystemRedirects), which the window server refuses an app installed under /media/cryptofs ("isAllowedFileAccess:
+	// *** NOT ALLOWING FILE ACCESS ***"): the empty answer, parsed, was the "Uncaught SyntaxError: Unexpected end of
+	// input, index.html:0" of every launch, and none of the system's handoffs (mailto:, tel:, sms:, the redirects to
+	// apps) reached the engine. This browser's own service reads the file and answers with it (systemRedirects, the
+	// daemon's JihadLunaService); the framework's own gotSystemRedirects takes it as the XHR's answer would have been.
+	// The service is the daemon's: a card begun before the daemon has registered it asks again, five times 2 s apart.
+	addSystemRedirects: function(inTry) {
+		if (!window.PalmSystem || !window.PalmServiceBridge) return;
+		var self = this, n = inTry || 0, req = new PalmServiceBridge();
+		this.jihadRedirectsReq = req;   // kept: a bridge collected before its answer never answers
+		req.onservicecallback = function(inText) {
+			self.jihadRedirectsReq = null;
+			var r = null;
+			try { r = enyo.json.parse(inText); } catch (e) {}
+			if (r && r.returnValue && r.handlers) {
+				self.gotSystemRedirects(null, {responseText: enyo.json.stringify(r.handlers)});
+			} else if (n < 5) {
+				setTimeout(function() { self.addSystemRedirects(n + 1); }, 2000);
+			} else {
+				enyo.log("[Jihad] the system's handoffs were not read: " + (r && r.errorText));
+			}
+		};
+		req.call("palm://net.riverstonerelay.jihadBrowser/systemRedirects", "{}");
+	},
 	// enyo.WebView is a wrapper: the plugin node's eventListener is its INNER BasicWebView (`view`,
 	// BasicWebView.rendered), so a callback the adapter invokes by name is looked up on that object,
 	// never on this kind. The four are bound onto it here (found 2026-11-08: the list stayed empty

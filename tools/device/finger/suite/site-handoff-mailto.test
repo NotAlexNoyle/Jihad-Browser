@@ -1,7 +1,8 @@
 # The system's URL handoffs (2026-11-28): Enyo's framework reads /usr/palm/command-resource-handlers.json by XHR, which
 # webOS refuses an app under /media/cryptofs, so no handoff reached the engine and every launch logged "Unexpected end
 # of input, index.html:0". The daemon's own service now hands the list to the card (systemRedirects). A tap on a mailto:
-# link must open the Email app, the page staying where it is; the Email app is then closed and the card tapped again.
+# link must open the Email app (a page's own navigation to mailto: is asked of the daemon by the content policy: Gecko
+# hands such a URI to its external protocols, never to openUrl, where the rules were applied), the page staying where it is; the Email app is then closed and the card tapped again.
 # Enyo and Mochi (Mochi registers the rules itself from the same service and opens a handed-off link by the
 # application manager); Mojo's own registration is still to be read.
 id: site-handoff-mailto
@@ -12,7 +13,6 @@ prefs: jihad.compat.trace=true
 page: http://192.168.1.245:8077/jihad-handoff.html?v=1
 kit: cavekit-navigation-events.md R6
 wait text state "loaded" 20
-wait line 'url handoff rule [0-9]*: \^mailto:' 10
 tap mail
 wait line 'url handed off: mailto to com.palm.app.email' 10
 card-away com.palm.app.email

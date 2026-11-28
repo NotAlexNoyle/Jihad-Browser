@@ -1,0 +1,93 @@
+{
+ "date": "2026-11-28T10:26:08",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-title-duck-life-4",
+   "kit": "cavekit-flash.md R6",
+   "item": "duck-life-4 (click, 49 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 4.4 off its reference (under 8)",
+    "CHECK FAIL reacted: pictures the control never showed in 3 of 12 windows under input",
+    "CHECK FAIL rate: content 0.4/s; the bar 44.1 (nine tenths of the lower of 49 authored and nothing measured)",
+    "CHECK FAIL spacing: shown frames' p90 200 ms (at most 41, twice the authored period)",
+    "NOTE baseline: no stored rate for the title",
+    "CHECK ok drawn: 1272 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/enyo-flash-title-duck-life-4-first.jpg",
+    "kept/enyo-flash-title-duck-life-4-play.jpg"
+   ],
+   "seconds": 380,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-duck-life-4",
+   "kit": "cavekit-flash.md R6",
+   "item": "duck-life-4 (click, 49 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 5.3 off its reference (under 8)",
+    "CHECK FAIL reacted: pictures the control never showed in 3 of 12 windows under input",
+    "CHECK FAIL rate: content 3.0/s; the bar 44.1 (nine tenths of the lower of 49 authored and nothing measured)",
+    "CHECK FAIL spacing: shown frames' p90 196 ms (at most 41, twice the authored period)",
+    "NOTE baseline: no stored rate for the title",
+    "CHECK ok drawn: 1210 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mochi-flash-title-duck-life-4-first.jpg",
+    "kept/mochi-flash-title-duck-life-4-play.jpg"
+   ],
+   "seconds": 388,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-duck-life-4",
+   "kit": "cavekit-flash.md R6",
+   "item": "duck-life-4 (click, 49 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 5.0 off its reference (under 8)",
+    "CHECK FAIL reacted: pictures the control never showed in 3 of 12 windows under input",
+    "CHECK FAIL rate: content 4.6/s; the bar 44.1 (nine tenths of the lower of 49 authored and nothing measured)",
+    "CHECK FAIL spacing: shown frames' p90 188 ms (at most 41, twice the authored period)",
+    "NOTE baseline: no stored rate for the title",
+    "CHECK ok drawn: 1274 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mojo-flash-title-duck-life-4-first.jpg",
+    "kept/mojo-flash-title-duck-life-4-play.jpg"
+   ],
+   "seconds": 386,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (10970/945393581) jihad (start) running, process 17111\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (10980/591219209) jihad-mochi (start) running, process 18210\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (10989/667571058) jihad-mojo (start) running, process 19326\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 1185
+}

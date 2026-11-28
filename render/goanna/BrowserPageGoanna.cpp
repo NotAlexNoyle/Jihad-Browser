@@ -69,6 +69,7 @@ class BrowserPageGoanna;
 static void jihadWatchScriptStops();   // T-672, defined with ShedNewestPage
 static void jihadWatchFormFillView();  // T-679's limit, defined with VisibleDocRect
 static void jihadWatchLoginOffers();   // T-680, defined beside it
+static void jihadWatchHandoffs();      // 2026-11-28, defined beside it
 // T-680: the name of the card's offer to save a login on both frozen messages that carry it: msgActionData's dataType
 // to the card, popupMenuSelect's identifier back (components/jihadLogins.js, LoginOffer: the wire's whole shape).
 static const char kLoginOfferName[] = "jihad-login-offer";
@@ -427,6 +428,7 @@ BrowserPageGoanna::BrowserPageGoanna(EngineHost& host, IPageMessageSink& sink)
   jihadWatchScriptStops();
   jihadWatchFormFillView();
   jihadWatchLoginOffers();   // T-680: the logins component's word for a page's card
+  jihadWatchHandoffs();      // the content policy's question for a mailto:, tel:, ... navigation
   // a dialog asked for a window opens in the card of the page that window belongs to (DialogService.cpp)
   SetDialogSinkResolver([](const void* key) -> DialogSink* {
     if (!key) return nullptr;
@@ -3206,6 +3208,43 @@ private:
   ~JihadLoginOfferWatch() {}
 };
 NS_IMPL_ISUPPORTS(JihadLoginOfferWatch, nsIObserver)
+
+// THE SYSTEM'S HANDOFFS FOR A PAGE'S OWN NAVIGATION (2026-11-28, cavekit-navigation-events.md R6). The card's rules
+// (mailto: to Email, tel: to the Phone, from /usr/palm/command-resource-handlers.json) are applied in openUrl; a link in
+// a page, or its script, going to such a scheme never reaches openUrl: Gecko hands the URI to its external protocols
+// without a document load (site-handoff-mailto: the tap took the link and nothing came). The content policy
+// (jihadContentBlocker.js) asks here first, in place: "<top outer window id> <url>" in, "1" out when a rule took it.
+class JihadHandoffWatch final : public nsIObserver {
+public:
+  NS_DECL_ISUPPORTS
+  NS_IMETHOD Observe(nsISupports* aSubject, const char*, const char16_t*) override {
+    nsCOMPtr<nsISupportsString> q = do_QueryInterface(aSubject);
+    if (!q) return NS_OK;
+    nsAutoString d; q->GetData(d);
+    const NS_ConvertUTF16toUTF8 s(d);
+    const char* c = s.get();
+    char* end = nullptr;
+    const uint64_t id = strtoull(c, &end, 10);
+    bool took = false;
+    if (id && end && *end == ' ')
+      for (BrowserPageGoanna* p : jihadLivePages())
+        if (p->TopOuterWindowId() == id) { took = p->handOffUrl(end + 1); break; }
+    q->SetData(took ? NS_LITERAL_STRING("1") : NS_LITERAL_STRING("0"));
+    return NS_OK;
+  }
+private:
+  ~JihadHandoffWatch() {}
+};
+NS_IMPL_ISUPPORTS(JihadHandoffWatch, nsIObserver)
+
+static void jihadWatchHandoffs() {
+  static bool s_on = false;
+  if (s_on) return;
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  if (!obs) return;
+  nsCOMPtr<nsIObserver> o = new JihadHandoffWatch();
+  if (NS_SUCCEEDED(obs->AddObserver(o, "jihad-handoff-ask", false))) s_on = true;
+}
 
 static void jihadWatchLoginOffers() {
   static bool s_on = false;

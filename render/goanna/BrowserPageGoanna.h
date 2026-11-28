@@ -269,6 +269,9 @@ public:
   // engine's view is larger than what is on the screen. False when the page has no size yet.
   bool VisibleDocRect(double* x, double* y, double* w, double* h) const;
   uint64_t TopOuterWindowId() const { return mPage ? mPage->TopOuterWindowId() : 0; }
+  // a link or a script's navigation to a scheme the web does not load, asked by the content policy (jihad-handoff-ask):
+  // true when one of the card's handoff rules took it (and the card was told, msgUrlRedirected)
+  bool handOffUrl(const char* url) { return applyRedirectRules(url); }
   void MarkScriptStoppedForMemory() { mScriptStoppedForMemory = true; }
   void shedForMemory();
   void clearHistory();                        // YAP: clearHistory

@@ -130,7 +130,31 @@ const TYPE_NAMES = {1: "other", 2: "script", 3: "image", 4: "stylesheet", 5: "ob
                     7: "subdocument", 9: "xbl", 10: "ping", 11: "xhr", 12: "object-subrequest", 13: "dtd",
                     14: "font", 15: "media", 16: "websocket", 17: "csp-report", 18: "xslt", 19: "beacon",
                     20: "fetch", 21: "imageset", 22: "web-manifest", 42: "saveas-download"};
-const NEVER_TYPES = {6: true, 42: true};    // the document itself; a download the user asked for
+const NEVER_TYPES = {6: true, 42: true};
+// the schemes a page loads itself: any other a navigation names (mailto:, tel:, sms:, a store's, an app's) is asked about
+const WEB_SCHEMES = {http: 1, https: 1, about: 1, data: 1, blob: 1, file: 1, javascript: 1, "view-source": 1, wyciwyg: 1,
+                     resource: 1, chrome: 1, ftp: 1, "moz-extension": 1, "moz-icon": 1};
+// a navigation to such a scheme asked of the daemon (BrowserPageGoanna's JihadHandoffWatch), by the outer window id of
+// the card's top window: the top window itself is the context of a top-level load, a frame's element that of a frame's
+function handedOff(location, context) {
+  let scheme = "";
+  try { scheme = String(location.scheme || "").toLowerCase(); } catch (e) { return false; }
+  if (!scheme || WEB_SCHEMES[scheme]) return false;
+  let win = null;
+  try {
+    if (context instanceof Ci.nsIDOMWindow) win = context;
+    else if (context instanceof Ci.nsIDOMNode) win = (context.ownerDocument || context).defaultView;
+  } catch (e) {}
+  let id = 0;
+  try { id = win.top.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIDOMWindowUtils).outerWindowID; } catch (e) {}
+  if (!id) return false;
+  try {
+    let q = Cc["@mozilla.org/supports-string;1"].createInstance(Ci.nsISupportsString);
+    q.data = id + " " + location.spec;
+    Services.obs.notifyObservers(q, "jihad-handoff-ask", null);
+    return q.data === "1";
+  } catch (e) { return false; }
+}    // the document itself; a download the user asked for
 
 // How long a slice may be. A slice is an event, and the daemon runs the engine's events from its tick: every 16 to 28 ms
 // beside something that is going on (a page loading, a movie, a finger), every 100 ms when nothing is, and then one
@@ -812,6 +836,12 @@ JihadContentBlocker.prototype = {
 
   // ── nsIContentPolicy ──
   shouldLoad: function (type, location, origin, context, mime, extra, principal) {
+    // THE SYSTEM'S HANDOFFS (2026-11-28, cavekit-navigation-events.md R6): a page's link or script going to a scheme the
+    // web does not load (mailto:, tel:, sms:, ...) never reaches the daemon's openUrl, where the card's rules are
+    // applied: Gecko hands it to its external protocols with no document load. Asked of the daemon first, whatever the
+    // lists' state: "1" is a rule that took it (the card opens the app), and the load is refused.
+    if ((type === Ci.nsIContentPolicy.TYPE_DOCUMENT || type === Ci.nsIContentPolicy.TYPE_SUBDOCUMENT) && handedOff(location, context))
+      return Ci.nsIContentPolicy.REJECT_REQUEST;
     if (!this._enabled || !this._hosts || NEVER_TYPES[type]) return Ci.nsIContentPolicy.ACCEPT;
     let page = null, self = this;
     let pageHost = () => { if (page === null) page = self._pageHost(context, origin); return page; };

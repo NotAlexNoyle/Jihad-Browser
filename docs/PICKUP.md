@@ -111,12 +111,14 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 | # | script (log beside it) | what | ETA |
 |---|---|---|---|
-| 1 | `docs/rounds/t703-2026-11-27/handoff2.sh` | site-handoff-mailto in three shells; duck-life-4's window pictures | 1:20 PM |
-| 2 | `docs/rounds/t705-2026-11-27/explore2.sh` | samorost's first scene: a 5x5 grid of taps, a picture after each | 1:35 PM |
+| done | `docs/rounds/t703-2026-11-27/handoff2.sh` | mailto: "Unknown Protocol" in three shells (no channel, so no content policy: 4511c3c3 asks in ShouldLoadURI); duck-life-4 stood on the race screen (CONTINUE at y 0.912 now) | - |
+| done | `docs/rounds/t705-2026-11-27/explore2.sh` | the intro plays through; the grid hit no button (620866b4: the scene's buttons from the SWF) | - |
 | 3 | `docs/rounds/review-2026-11-28/behind-ab.sh` | flash-two-shells with the background flush off, on, off, on | 2:10 PM |
 | 4 | `docs/rounds/t704-2026-11-27/pvz-user.sh` | the player's user while pvz loads; the asset cache's state | 2:20 PM |
 | 5 | `docs/rounds/t686-2026-11-27/frame2.sh` | site-logins-frame in three shells (the shared 8079) | 2:40 PM |
 | 6 | `docs/rounds/t584-2026-11-27/beat2.sh` | the spark clip and the keys (Enyo), long ticks and the GPU timeline | 2:55 PM |
+| 7 | `docs/rounds/t703-2026-11-27/handoff3.sh` | the daemon of 1:15 PM pushed; site-handoff-mailto in three shells with the daemon's handoff lines; duck-life-4's windows | 3:25 PM |
+| 8 | `docs/rounds/t705-2026-11-27/samorost3.sh` | samorost on the scene's buttons (Enyo, a picture a tap), then its script in three shells | 4:05 PM |
 
 **STATE AT 2026-11-28 08:10 AM New York** (the 11-27 queue below ran to its end at 05:49; its results are commit
 47cdb69e). The device restarted by itself at 07:45 (`lastboot=reboot`, no panic); the owner reported its wallpaper

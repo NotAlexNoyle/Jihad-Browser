@@ -15,7 +15,8 @@
        late      no fields at the load; #open (20,80) adds a <form> with #user and #pass and its submit button (R2)
        pwonly    a <form> with a password field only (#pass at 20,150) and #go its submit (R2)
        nopage    a <form> of #user and #pass whose action answers 204 with no page (http://<host>:8079/empty, R1)
-       download  the same, its action a download and no page (http://<host>:8079/download: an attachment, R1) -->
+       download  the same, its action a download and no page (http://<host>:8079/download: an attachment, R1)
+       formnav   #user and #pass in a <form> (the fill reaches them) whose #go is no submit: the script sends as nav (R3) -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-login-script</title>
 <style>body{font:20px sans-serif;margin:0;background:#fff;color:#000} .at{position:absolute;left:20px;width:400px;height:50px;font-size:22px;margin:0;box-sizing:border-box}
 #state,#fill{position:absolute;left:20px;font-size:18px}</style></head>
@@ -31,7 +32,7 @@ function button(id, text, top, type) { var b = document.createElement("button");
 function fields(parent, withUser) { if (withUser) parent.appendChild(field("user", "text", 80)); parent.appendChild(field("pass", "password", 150)); }
 function send() {
   var u = document.getElementById("user"), user = u ? u.value : "";
-  if (mode === "nav") { st.textContent = "sending"; setTimeout(function () { location.href = "jihad-login-ok.html?user=" + encodeURIComponent(user); }, 300); }
+  if (mode === "nav" || mode === "formnav") { st.textContent = "sending"; setTimeout(function () { location.href = "jihad-login-ok.html?user=" + encodeURIComponent(user); }, 300); }
   else if (mode === "history") { history.pushState(null, "", "jihad-login-script.html?mode=history&signed=1"); box.textContent = ""; st.textContent = "signed in " + user; }
   else if (mode === "remove") { var p = document.getElementById("pass"); p.parentNode.removeChild(p); st.textContent = "removed"; }
   else if (mode === "refuse") { document.getElementById("pass").value = ""; st.textContent = "Wrong password"; }
@@ -46,6 +47,13 @@ function build() {
       var f = document.createElement("form"); f.action = "jihad-login-ok.html"; f.method = "get";
       fields(f, true); f.appendChild(button("go", "Send", 220, "submit")); box.appendChild(f); st.textContent = "form added";
     });
+    return;
+  }
+  if (mode === "formnav") {
+    // a <form> (so the fill reaches it at the load) whose button is not a submit: the page's script sends, as nav does
+    var f = document.createElement("form"); f.action = "jihad-login-ok.html"; f.method = "get";
+    fields(f, true); var go = button("go", "Sign in", 220); f.appendChild(go); box.appendChild(f);
+    go.addEventListener("click", send);
     return;
   }
   if (mode === "pwonly" || mode === "nopage" || mode === "download") {

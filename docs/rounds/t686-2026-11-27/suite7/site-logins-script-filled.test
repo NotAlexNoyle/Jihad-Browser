@@ -1,0 +1,33 @@
+# A login the fill put in and a person sent through a page's script (cavekit-login-autofill.md R3, T-686): a login
+# saved first (a form sent, Save); then a page whose <form> the fill reaches at its load but whose button is no
+# submit (jihad-login-script.html?mode=formnav: the page's script sends and goes to another page). Filled with the
+# saved login and sent by a finger's tap, it is taken as a person's login (R3) and, being exactly the saved one,
+# offers nothing and has its use noted (R1's rule).
+id: site-logins-script-filled
+section: Privacy and site data
+item: A saved login the fill put in, sent by a finger's tap through a page's script that goes on to another page, offers nothing and has its use noted
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=19&to=ok
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait rect user 30
+probe one '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("filltester","f1ll-pass-4")'
+tap go
+wait text sent "sent filltester" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login-script.html?v=6&mode=formnav
+wait text state "ready formnav" 20
+wait text fill "user=filltester pass=set" 10
+tap go
+wait text sent "sent filltester" 15
+wait line 'logins: a saved login sent by a script as saved on http://192.168.1.245:8077: its use noted' 8
+wait quiet 'login offer: the card is told "save"' 6
+launch about:logins
+wait text logins "filltester" 10
+tap 'sel:#remove-all'
+tap 'sel:#remove-all'
+wait text logins "No logins are saved" 6

@@ -18,6 +18,10 @@ printf 'nohup sh /media/internal/fl-mem-anatomy.sh 900 10 /media/internal/fl-mem
 $DS -t 20 $T/s.sh 2>&1 | tail -1
 python3 -I -B tools/device/finger/finger-run.py --shells enyo,mojo --round $D/mem --clock --only flash-two-shells > $D/mem.out 2>&1
 echo "flash-two-shells: $(tail -1 $D/mem.out)"; grep -E '^\[(enyo|mojo)\].*: (pass|fail)' $D/mem.out | cut -c1-100
+# behind-ab.sh (13:13): the device stopped answering USB in the first two-shells run (errno 110, "device not
+# responding") and came back minutes later; the sampler on the device writes on, so the device is waited for (10 min)
+for i in $(seq 1 60); do $DS -t 15 tools/device/battery.sh > /dev/null 2>&1 && break; sleep 10; done
+echo "the device answers: $(bat)"
 printf 'kill $(cat /media/internal/fl-mem.pid) 2>/dev/null; echo stopped\n' > $T/k.sh
 $DS -t 20 $T/k.sh 2>&1 | tail -1
 novacom get file:///media/internal/fl-mem.log > $D/mem-anatomy.log

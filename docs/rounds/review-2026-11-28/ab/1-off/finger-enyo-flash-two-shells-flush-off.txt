@@ -1,0 +1,42 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect sel:embed
+CLOCK 2 s: line 16 expect
+CHECK ok 16-flash-rate: content 40,123-440,421: 3.0 s, flips 39 (13.0/s), changes 35 (11.7/s), reads 43, distinct 36, spacing median 46 p90 150 max 755 ms (wanted 5..100/s)
+CLOCK 6 s: line 17 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 222
+CLOCK 10 s: line 18 wait
+WAIT ok 18-text down = [down 101 100]
+CLOCK 11 s: line 19 expect
+CHECK ok 19-plugins: plugin-containers: 18918:S (at most 1)
+CLOCK 11 s: line 20 shell
+  the verbs now speak to mochi
+CLOCK 12 s: line 21 expect
+CHECK ok 21-plugins: plugin-containers: 17552:S (at most 1)
+CLOCK 12 s: line 22 shell
+  the verbs now speak to enyo
+CLOCK 12 s: line 23 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 13 s: line 24 wait
+WAIT ok 24-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000
+CLOCK 15 s: line 25 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 20 s: line 26 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 22 s: line 27 card-pick
+  the card at 60,512 tapped in the card view (the log marked)
+CLOCK 22 s: line 28 pause
+  pause 2000 ms (the slow human)
+CLOCK 24 s: line 29 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 25 s: line 30 shell
+  the verbs now speak to mochi
+CLOCK 25 s: line 31 wait
+WAIT ok 31-rect sel:embed
+CLOCK 26 s: line 32 wait
+WAIT ok 32-changed m
+CLOCK 29 s: line 33 shoot-screen
+  screen kept: /media/internal/jihad-finger/other_.screen.png
+CLOCK 31 s: line 34 expect
+
+novacomd socket was closed prematurely
+novacom: unexpected EOF from server

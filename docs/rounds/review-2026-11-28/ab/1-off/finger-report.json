@@ -1,0 +1,48 @@
+{
+ "date": "2026-11-28T13:13:04",
+ "shells": [
+  "enyo",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-two-shells-flush-off",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 15-rect sel:embed",
+    "CHECK ok 16-flash-rate: content 40,123-440,421: 3.0 s, flips 39 (13.0/s), changes 35 (11.7/s), reads 43, distinct 36, spacing median 46 p90 150 max 755 ms (wanted 5..100/s)",
+    "WAIT ok 18-text down = [down 101 100]",
+    "CHECK ok 19-plugins: plugin-containers: 18918:S (at most 1)",
+    "CHECK ok 21-plugins: plugin-containers: 17552:S (at most 1)",
+    "WAIT ok 24-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000",
+    "WAIT ok 31-rect sel:embed",
+    "WAIT ok 32-changed m"
+   ],
+   "kept": [],
+   "seconds": 115,
+   "note": "the session did not reach its end (rc 255)",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-spark-240-120s.flv: connected at +2 s, load done at +13 s, 10 content frames at ",
+   "restore": "bad or error response from other side: 'device not responding'"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-two-shells-flush-off",
+   "kit": "cavekit-flash.md R10",
+   "item": "Two cards with movies across two shells: each shell's own plugin-container plays its movie, and each card in front draws and takes a tap",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [],
+   "kept": [],
+   "seconds": 94,
+   "note": "the daemon did not start: novacom: unexpected EOF from server",
+   "start": "pref for this run: jihad.memory.flushBehind = false\nmojo daemon started by hand (pid 23255)\nmojo daemon serving YAP at +8 s\n\nnovacomd socket was closed prematurely\nnovacom: unexpected EOF from server",
+   "restore": "bad or error response from other side: 'device not responding'"
+  }
+ ],
+ "end_check": "bad or error response from other side: 'device not responding'\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 210
+}

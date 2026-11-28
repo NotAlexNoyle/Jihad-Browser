@@ -12,7 +12,7 @@ novacom run file://bin/mkdir -- -p /media/internal/jihad-omx < /dev/null
 novacom put file:///media/internal/jihad-omx/omx-probe < tools/device/omx-probe/out/omx-probe
 novacom run file://bin/chmod -- 755 /media/internal/jihad-omx/omx-probe < /dev/null
 for c in 360 480; do novacom put file:///media/internal/jihad-omx/clip30h264-$c.h264 < ~/.cache/jihad-push-tmp/clip30h264-$c.h264; done
-bash build/webos-oe/dev-sh.sh -t 200 $D/probe-dev.sh > $D/probe.txt 2>&1; echo "probe: exit $?"
+bash build/webos-oe/dev-sh.sh -t 300 $D/probe-dev.sh > $D/probe.txt 2>&1; echo "probe: exit $?"
 cat $D/probe.txt | grep -E "arena|== |RESULT|FAIL|STALL|reconfigured|killed|executing|event:" | head -30
 bash tools/device/close-usb-alert.sh 60 | tail -1
 echo "exit 0"

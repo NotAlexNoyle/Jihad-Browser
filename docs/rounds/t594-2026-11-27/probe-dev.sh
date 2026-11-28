@@ -5,14 +5,16 @@ W=/media/internal/jihad-omx
 echo "arena lost: $(dmesg | grep -c 'arena is not initialized') line(s); uptime: $(cut -d' ' -f1 /proc/uptime) s"
 ls -la /usr/lib/libOmxCore.so /dev/msm_vidc_dec 2>&1 | sed 's/^/  /'
 cd $HL || exit 1
-for c in "360 640 360" "480 854 480"; do
+# the third: the 360 clip with the output asked in 0x7FA30C00 (a linear NV21 by Atlas's gst-omx patch: no de-tiling)
+for c in "360 640 360 -" "480 854 480 -" "360 640 360 0x7FA30C00"; do
   set -- $c
-  echo "== decode $1"
-  ./ld-2.23.so --library-path "$HL:/usr/lib:/lib" $W/omx-probe /usr/lib/libOmxCore.so OMX.qcom.video.decoder.avc $2 $3 $W/clip30h264-$1.h264 > $W/omx-$1.txt 2>&1 &
+  echo "== decode $1 (format $4); arena lost: $(dmesg | grep -c 'arena is not initialized')"
+  if [ "$4" = - ]; then F=; else F="OMX_PROBE_FORMAT=$4"; fi
+  env $F ./ld-2.23.so --library-path "$HL:/usr/lib:/lib" $W/omx-probe /usr/lib/libOmxCore.so OMX.qcom.video.decoder.avc $2 $3 $W/clip30h264-$1.h264 > $W/omx-$1$4.txt 2>&1 &
   p=$!; i=0
   while [ $i -lt 60 ] && kill -0 $p 2>/dev/null; do sleep 1; i=$((i+1)); done
   kill -0 $p 2>/dev/null && { kill -9 $p; echo "killed after 60 s"; }
-  cat $W/omx-$1.txt | head -40
+  head -45 $W/omx-$1$4.txt
 done
 echo "== the kernel's lines of the decoder since"
 dmesg | grep -i "vidc\|vcd\|pmem\|vdec" | tail -15

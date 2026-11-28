@@ -3,12 +3,12 @@
 # tap, the scene's own motion); the play's points are now the scene's own buttons, read from lyzar1.swf with JPEXS
 # (the centres of their hit areas on the 800x660 stage), and the bottle's wait 45 s so the first window begins on the
 # scene. Enyo with a picture after every tap (the play as flash-games.json has it), then the title's script in the
-# three shells (with internet: the corpus's own files). Queued after docs/rounds/t703-2026-11-27/handoff3.sh.
+# three shells (with internet: the corpus's own files). Queued after docs/rounds/t584-2026-11-27/beat3.sh.
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t705-2026-11-27
-until grep -q '^exit' docs/rounds/t703-2026-11-27/handoff3.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t584-2026-11-27/beat3.log 2>/dev/null; do sleep 30; done
 DS="bash build/webos-oe/dev-sh.sh"
 bat() { $DS -t 30 tools/device/battery.sh 2>&1 | tail -1; }
 echo "$(date '+%F %T') begun $(bat)"

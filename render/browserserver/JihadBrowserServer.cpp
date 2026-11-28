@@ -25,6 +25,7 @@ namespace jihad { void JihadNotifyClients(bool connected, int clients); }
 #include <cstring>
 #include <cstdlib>
 #include <sys/time.h>                      // gettimeofday: the timeline's "card connected" stamp (T-555)
+#include <sys/resource.h>                  // getrusage(RUSAGE_THREAD): a long tick's major faults
 #include <cerrno>
 #include <unistd.h>
 #include <fcntl.h>
@@ -952,8 +953,13 @@ void JihadBrowserServer::tick() {
   // tick was there.
   static const int sLongMs = getenv("JIHAD_TICK_LONG_MS") ? atoi(getenv("JIHAD_TICK_LONG_MS")) : 0;
   static int64_t sLongPrevEnd = 0;
+  static bool sLongPrevBusy = false;   // the loop's gap is a delay only after a busy tick; idle, it waits its quiet period
   int64_t longCpu0 = 0;
-  if (sLongMs > 0) { struct timespec ts; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts); longCpu0 = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000; }
+  long longMaj0 = 0;   // this thread's major faults (pages read back from swap or a file): a wait with no CPU in it
+  if (sLongMs > 0) {
+    struct timespec ts; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts); longCpu0 = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+    struct rusage ru; if (getrusage(RUSAGE_THREAD, &ru) == 0) longMaj0 = ru.ru_majflt;
+  }
   if (mPanActive) {
     bool alive = false;
     for (auto* pg : snap) if (pg == mPanPage) alive = true;
@@ -1008,13 +1014,16 @@ void JihadBrowserServer::tick() {
   for (auto* pg : snap) if (pg->hasPlugin()) { mTickPlugin = true; break; }
   int64_t tickT1 = jihadTickNowMs();
   if (sLongMs > 0) {
-    if (tickT1 - tickT0 >= sLongMs || (sLongPrevEnd && tickT0 - sLongPrevEnd >= sLongMs)) {
+    // 2026-11-28: an idle daemon's every quiet period (100 ms) was a "long" gap, and 600 lines of them hid the rest
+    if (tickT1 - tickT0 >= sLongMs || (sLongPrevBusy && sLongPrevEnd && tickT0 - sLongPrevEnd >= sLongMs)) {
       struct timespec ts; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
       const int64_t cpu = ((int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000 - longCpu0) / 1000;
-      fprintf(stderr, "[jihad-bs] long tick: %ld ms, cpu %ld ms, pump %ld ms, paint %ld ms, the loop's gap before it %ld ms\n",
-              (long)(tickT1 - tickT0), (long)cpu, (long)pumpMs, (long)paintMs, (long)(sLongPrevEnd ? tickT0 - sLongPrevEnd : 0));
+      struct rusage ru; const long maj = getrusage(RUSAGE_THREAD, &ru) == 0 ? ru.ru_majflt - longMaj0 : -1;
+      fprintf(stderr, "[jihad-bs] long tick: %ld ms, cpu %ld ms, major faults %ld, pump %ld ms, paint %ld ms, the loop's gap before it %ld ms\n",
+              (long)(tickT1 - tickT0), (long)cpu, maj, (long)pumpMs, (long)paintMs, (long)(sLongPrevEnd ? tickT0 - sLongPrevEnd : 0));
     }
     sLongPrevEnd = tickT1;
+    sLongPrevBusy = mTickBusy;
   }
   {
     static int64_t sPrevStart = 0, sReport = 0;

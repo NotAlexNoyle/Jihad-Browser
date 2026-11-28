@@ -1,0 +1,48 @@
+2026-11-28 13:34:38 begun battery: 100 % 4148 mV 4 mA (out), full 6340 mAh, up 352 min
+flash-sync-video-spark-long: report: docs/rounds/t584-2026-11-27/beat2/finger-report.md — 1 runs, 1 failed
+  600 daemon lines kept
+  [jihad-bs] long tick: 1 ms, cpu 0 ms, pump 1 ms, paint 0 ms, the loop's gap before it 103 ms
+  [jihad-bs] long tick: 0 ms, cpu 0 ms, pump 0 ms, paint 0 ms, the loop's gap before it 101 ms
+  [jihad-bs] long tick: 1 ms, cpu 0 ms, pump 1 ms, paint 0 ms, the loop's gap before it 102 ms
+  [jihad-bs] long tick: 0 ms, cpu 0 ms, pump 0 ms, paint 0 ms, the loop's gap before it 101 ms
+  [jihad-bs] long tick: 0 ms, cpu 0 ms, pump 0 ms, paint 0 ms, the loop's gap before it 101 ms
+  [jihad-bs] long tick: 1 ms, cpu 0 ms, pump 1 ms, paint 0 ms, the loop's gap before it 101 ms
+  [jihad-bs] long tick: 1 ms, cpu 0 ms, pump 1 ms, paint 0 ms, the loop's gap before it 101 ms
+  [jihad-bs] long tick: 1 ms, cpu 1 ms, pump 1 ms, paint 0 ms, the loop's gap before it 100 ms
+  [jihad-bs] long tick: 0 ms, cpu 0 ms, pump 0 ms, paint 0 ms, the loop's gap before it 101 ms
+  [jihad-bs] long tick: 1 ms, cpu 0 ms, pump 0 ms, paint 1 ms, the loop's gap before it 102 ms
+  [jihad-bs] long tick: 1 ms, cpu 1 ms, pump 1 ms, paint 0 ms, the loop's gap before it 100 ms
+  [jihad-bs] long tick: 41 ms, cpu 2 ms, pump 33 ms, paint 1 ms, the loop's gap before it 100 ms
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    import json, sys; j = json.load(open(sys.argv[1])); print('  offsets', ' '.join('%.0f' % e['offset'] for e in j['events']))
+                                                                           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in <genexpr>
+    import json, sys; j = json.load(open(sys.argv[1])); print('  offsets', ' '.join('%.0f' % e['offset'] for e in j['events']))
+                                                                                    ~~~~~~~^~~~~~~~~~~~~
+TypeError: must be real number, not NoneType
+flash-sync-app-keys-tl: report: docs/rounds/t584-2026-11-27/beat2/finger-report.md — 1 runs, 1 failed
+  166 daemon lines kept
+  [jihad-bs] long tick: 903 ms, cpu 2 ms, pump 1 ms, paint 545 ms, the loop's gap before it 4 ms
+  [jihad-bs] long tick: 922 ms, cpu 3 ms, pump 1 ms, paint 921 ms, the loop's gap before it 84 ms
+  [jihad-bs] long tick: 311 ms, cpu 42 ms, pump 311 ms, paint 0 ms, the loop's gap before it 3 ms
+  [jihad-bs] long tick: 2095 ms, cpu 2 ms, pump 0 ms, paint 2095 ms, the loop's gap before it 5 ms
+  [jihad-bs] long tick: 100 ms, cpu 19 ms, pump 100 ms, paint 0 ms, the loop's gap before it 6 ms
+  [jihad-bs] long tick: 1259 ms, cpu 2 ms, pump 1 ms, paint 1258 ms, the loop's gap before it 4 ms
+  [jihad-bs] long tick: 196 ms, cpu 1 ms, pump 0 ms, paint 196 ms, the loop's gap before it 4 ms
+  [jihad-bs] long tick: 1049 ms, cpu 7 ms, pump 1047 ms, paint 2 ms, the loop's gap before it 28 ms
+  [jihad-bs] long tick: 115 ms, cpu 1 ms, pump 114 ms, paint 0 ms, the loop's gap before it 4 ms
+  [jihad-bs] long tick: 2 ms, cpu 2 ms, pump 2 ms, paint 0 ms, the loop's gap before it 409 ms
+  [jihad-bs] long tick: 141 ms, cpu 14 ms, pump 126 ms, paint 15 ms, the loop's gap before it 0 ms
+  [jihad-bs] long tick: 2200 ms, cpu 3 ms, pump 2168 ms, paint 32 ms, the loop's gap before it 4 ms
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    import json, sys; j = json.load(open(sys.argv[1])); print('  offsets', ' '.join('%.0f' % e['offset'] for e in j['events']))
+                                                                           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in <genexpr>
+    import json, sys; j = json.load(open(sys.argv[1])); print('  offsets', ' '.join('%.0f' % e['offset'] for e in j['events']))
+                                                                                    ~~~~~~~^~~~~~~~~~~~~
+TypeError: must be real number, not NoneType
+usb-alert: none
+2026-11-28 13:41:06 ended battery: 100 % 4148 mV 4 mA (out), full 6340 mAh, up 358 min
+exit 0

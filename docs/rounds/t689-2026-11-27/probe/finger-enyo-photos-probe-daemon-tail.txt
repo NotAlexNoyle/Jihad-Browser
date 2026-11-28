@@ -1,0 +1,400 @@
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 1.0 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.8 ms, upload 1.1 ms (all 1.9)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 1.0 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.8 ms, upload 1.1 ms (all 1.9)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 1.2 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.9 ms, upload 1.3 ms (all 2.2)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 3.6 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 2.0 ms, upload 3.8 ms (all 5.8)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.8 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 2.3 ms, upload 1.0 ms (all 3.3)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.7 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 17.7 ms, upload 0.9 ms (all 18.6)
+[jihad-gpu] diff first: changed 141..1224, shift 0 (none), fixed 0..0 -> 1224 rows, the whole path
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 1224 rows 39.1 ms, CPU swizzle+flip 7.1 ms
+[jihad-gpu] read: shift 0 rows 0.0 ms, band 0..1224 46.3 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 85.2 ms, handoff 46.4 ms (frame 7, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 141..1224 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 8: queued 53.0 ms on the compositor loop, composed in 132.3 ms
+[jihad-gpu] maybePaint +181 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 9/9)
+[jihad-gpu] job done 187 ms after its start, 1 pending polls, read 0..1224 and 0..0, changed 141..1224, fixed 0..0 (without its parts: drawn on the CPU), nb=29376, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0xf56000b) job y -141 win 1350 (the slot's 1350), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1224 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56000b bytes=29376 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=190 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] layer paint skipped: nothing pending (1 so far)
+[jihad-gpu] slot 1 from the newest slot 0 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] tick: loop gap 4 ms before it, pump 177 ms, paint 4 ms
+[jihad-gpu] read: shift 0 rows 7.1 ms, band 0..0 0.0 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 0.4 ms, handoff 7.4 ms (frame 8, rows 0..0 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 9: queued 2.2 ms on the compositor loop, composed in 8.2 ms
+[jihad-gpu] maybePaint +16 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 9/9)
+[jihad-gpu] job done 16 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=29376, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0xf56800c) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..0 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56800c bytes=29376 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=18 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 1 ms before it, pump 11 ms, paint 7 ms
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-gpu] maybePaint +20 ms (0 jobs, needsPaint 1, dirtyPending 0, seq 9/9)
+[jihad-gpu] slot 2 from the newest slot 1 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] tick: loop gap 0 ms before it, pump 13 ms, paint 0 ms
+[jihad-gpu] maybePaint +1 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 9/9)
+[jihad-gpu] maybePaint +0 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 9/9)
+[jihad-gpu] maybePaint +6 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 9/9)
+[jihad-gpu] tick: loop gap 1 ms before it, pump 6 ms, paint 0 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 9.0 ms
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 9.3 ms (all 9.3)
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 19.6 ms, upload 9.5 ms (all 29.1)
+[jihad-gpu] diff first: changed 141..1110, shift 0 (none), fixed 0..0 -> 969 rows, the whole path
+[jihad-gpu] maybePaint +50 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 10/10)
+[jihad-gpu] frame 8: layers 5.8 ms
+[jihad-gpu] tick: loop gap 1 ms before it, pump 49 ms, paint 7 ms
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 969 rows 34.5 ms, CPU swizzle+flip 5.4 ms
+[jihad-gpu] read: shift 0 rows 16.8 ms, band 141..1110 40.1 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 5.7 ms, handoff 57.0 ms (frame 9, rows 141..1110 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 141..1110 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 10: queued 27.1 ms on the compositor loop, composed in 63.6 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 0.5 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 0.6 ms (all 0.7)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 0.5 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 0.6 ms (all 0.7)
+[jihad-gpu] diff first: changed 622..810, shift 0 (none), fixed 0..0 -> 969 rows, the whole path
+[jihad-gpu] maybePaint +48 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 11/11)
+[jihad-gpu] job done 107 ms after its start, 4 pending polls, read 141..1110 and 0..0, changed 141..1110, fixed 0..0 (without its parts: drawn on the CPU), nb=57984, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0xf57000d) job y -141 win 1350 (the slot's 1350), base slot 1 y -141
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 1 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 141..1110 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf57000d bytes=57984 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=110 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] second frame not started: no slot 0, adapter holds it 1, no buffer 0, too small 0, start failed 0
+[jihad-gpu] tick: loop gap 0 ms before it, pump 41 ms, paint 5 ms
+[jihad-gpu] maybePaint +16 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 11/11)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 11 ms, paint 1 ms
+[jihad-gpu] maybePaint +20 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 11/11)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 19 ms, paint 0 ms
+[jihad-gpu] maybePaint +0 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 11/11)
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 969 rows 43.5 ms, CPU swizzle+flip 5.8 ms
+[jihad-gpu] read: shift 0 rows 0.0 ms, band 141..1110 49.5 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 5.6 ms, handoff 49.6 ms (frame 10, rows 141..1110 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 622..810 x 0..245, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 11: queued 29.0 ms on the compositor loop, composed in 55.8 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 1.3 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 1.6 ms (all 1.6)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 1.4 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 1.5 ms (all 1.5)
+[jihad-gpu] maybePaint +11 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 11/11)
+[jihad-gpu] job done 90 ms after its start, 4 pending polls, read 141..1110 and 0..0, changed 622..810, fixed 0..0 (without its parts: drawn on the CPU), nb=57984, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0xf56000b) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 141..1110 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56000b bytes=57984 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=91 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 11 ms, paint 3 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.5 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 2.7 ms, upload 5.8 ms (all 8.4)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.9 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 13.2 ms, upload 1.0 ms (all 14.2)
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.5 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 1.1 ms, upload 0.7 ms (all 1.8)
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-gpu] diff first: changed 166..1111, shift 0 (none), fixed 0..0 -> 970 rows, the whole path
+[jihad-gpu] maybePaint +29 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 12/12)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 26 ms, paint 0 ms
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-gpu] maybePaint +7 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 12/12)
+[jihad-gpu] frame 9: layers 21.2 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 7 ms, paint 22 ms
+[jihad-gpu] maybePaint +22 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 12/12)
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 970 rows 25.6 ms, CPU swizzle+flip 6.8 ms
+[jihad-gpu] read: shift 0 rows 0.0 ms, band 141..1111 32.5 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 8.1 ms, handoff 32.6 ms (frame 11, rows 141..1111 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 166..1111 x 0..320, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 12: queued 55.5 ms on the compositor loop, composed in 41.5 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 1.8 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 2.0 ms (all 2.0)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 1.8 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 1.9 ms (all 2.0)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 2.2 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 2.3 ms (all 2.3)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 1.7 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 1.8 ms (all 1.9)
+[jihad-gpu] maybePaint +19 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 12/12)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 1.7 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 1.8 ms (all 1.9)
+[jihad-gpu] job done 109 ms after its start, 4 pending polls, read 141..1111 and 0..0, changed 166..1111, fixed 0..0 (without its parts: drawn on the CPU), nb=58688, 1 still in flight
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 1.5 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture kept 0.0 ms, upload 1.8 ms (all 1.8)
+[jihad-gpu] cpu parts: poll slot 1 (key 0xf56800c) job y -141 win 1350 (the slot's 1350), base slot 1 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 1 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 141..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56800c bytes=58688 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=110 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 19 ms, paint 4 ms
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-bs] state top f=0x20010 doc=1 win=0 net=0 STOP status=0x0
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 3.9 ms
+[jihad-gpu] diff first: changed 241..1111, shift 0 (none), fixed 0..0 -> 945 rows, the whole path
+[jihad-bs] state top f=0xc0010 doc=0 win=1 net=1 STOP status=0x0
+[jihad-bs] load done uri=http://192.168.1.245:8077/jihad-image-menu.html?v=2
+[jihad-bs] loaderr failed=0 code=0x0 certErr=0 chost= ccode=0x0
+[jihad-bs] titleAndUrl title=[jihad-image-menu] uri=http://192.168.1.245:8077/jihad-image-menu.html?v=2 back=0 fwd=0
+[jihad-gpu] displayport: scroll port 764x942 CSS px, shown 768x942 at +0,0, resolution 1.0000, margins 942 up and down, 0 sideways (CSS px)
+[jihad-gpu] maybePaint +25 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 13/13)
+[jihad-gpu] frame 10: layers 6.3 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 21 ms, paint 7 ms
+[jihad-gpu] maybePaint +8 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 13/13)
+[jihad-gpu] maybePaint +0 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 13/13)
+[jihad-gpu] maybePaint +1 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 13/13)
+[jihad-gpu] maybePaint +8 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 13/13)
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 945 rows 43.9 ms, CPU swizzle+flip 5.4 ms
+[jihad-gpu] compositor thread: compose 5.9 ms, handoff 49.6 ms (frame 12, rows 166..1111 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 241..1111 x 19..440, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 13: queued 29.4 ms on the compositor loop, composed in 56.5 ms
+[jihad-gpu] maybePaint +26 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 13/13)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.8 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.9 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.9 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.8 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.9 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.9 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 1.6 ms
+[jihad-gpu] diff first: changed 241..841, shift 0 (none), fixed 0..0 -> 945 rows, the whole path
+[jihad-gpu] job done 109 ms after its start, 6 pending polls, read 166..1111 and 0..0, changed 241..1111, fixed 0..0 (without its parts: drawn on the CPU), nb=173056, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0xf57000d) job y -141 win 1350 (the slot's 1350), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 166..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf57000d bytes=173056 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=110 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 26 ms before it, pump 0 ms, paint 23 ms
+[jihad-gpu] maybePaint +38 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] tick: loop gap 14 ms before it, pump 1 ms, paint 1 ms
+[jihad-gpu] maybePaint +1 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] maybePaint +0 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] maybePaint +9 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] maybePaint +10 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 945 rows 32.2 ms, CPU swizzle+flip 5.2 ms
+[jihad-gpu] compositor thread: compose 17.6 ms, handoff 37.6 ms (frame 13, rows 166..1111 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 241..841 x 19..440, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 14: queued 53.9 ms on the compositor loop, composed in 55.9 ms
+[jihad-gpu] maybePaint +20 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] job done 115 ms after its start, 6 pending polls, read 166..1111 and 0..0, changed 241..841, fixed 0..0 (without its parts: drawn on the CPU), nb=173184, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0xf56000b) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 166..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56000b bytes=173184 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=116 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 11 ms
+[jihad-gpu] tick: loop gap 19 ms before it, pump 1 ms, paint 14 ms
+[jihad-gpu] maybePaint +14 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] maybePaint +3 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] compositor thread: compose 1.7 ms, handoff 46.7 ms (frame 14, rows 241..1111 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 15: queued 35.6 ms on the compositor loop, composed in 48.8 ms
+[jihad-gpu] maybePaint +34 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] job done 93 ms after its start, 3 pending polls, read 241..1111 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=173184, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0xf56800c) job y -141 win 1350 (the slot's 1350), base slot 1 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 1 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 241..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56800c bytes=173184 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=95 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 1 ms
+[jihad-gpu] tick: loop gap 3 ms before it, pump 0 ms, paint 6 ms
+[jihad-gpu] maybePaint +7 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] maybePaint +0 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] maybePaint +1 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] compositor thread: compose 1.2 ms, handoff 25.0 ms (frame 15, rows 241..841 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 16: queued 27.8 ms on the compositor loop, composed in 26.6 ms
+[jihad-gpu] compositor thread: compose 0.4 ms, handoff 0.0 ms (frame 16, rows 0..0 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 17: queued 13.6 ms on the compositor loop, composed in 0.8 ms
+[jihad-gpu] maybePaint +14 ms (2 jobs, needsPaint 1, dirtyPending 0, seq 15/15)
+[jihad-gpu] job done 57 ms after its start, 4 pending polls, read 241..841 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=173184, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0xf57000d) job y -141 win 1350 (the slot's 1350), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 241..841 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf57000d bytes=173184 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=58 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 14 ms
+[jihad-gpu] job done 32 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=173184, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0xf56000b) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..0 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56000b bytes=173184 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=33 rows new=0 copied=0
+[jihad-gpu] publish: 2 ms from the frame's arrival to the message, msgPainted 9 ms
+[jihad-gpu] tick: loop gap 14 ms before it, pump 0 ms, paint 28 ms
+[jihad-gpu] maybePaint +30 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 15/15)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 1.4 ms
+[jihad-gpu] maybePaint +37 ms (0 jobs, needsPaint 1, dirtyPending 0, seq 16/16)
+[jihad-gpu] diff first: changed 1090..1111, shift 0 (none), fixed 0..0 -> 21 rows, the band pass
+[jihad-gpu] compositor thread: cpu band frame 0: rows 1090..1111 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.6 ms, prep 0.3 ms, shift 0.0 ms, draw 0.2 ms, all 1.1 ms, ok=1
+[jihad-gpu] job 18: queued 0.1 ms on the compositor loop, composed in 1.2 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 37 ms, paint 2 ms
+[jihad-gpu] maybePaint +2 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 16/16)
+[jihad-gpu] job done 2 ms after its start, 0 pending polls, read 1090..1111 and 0..0, changed 1090..1111, fixed 0..0 (without its parts: drawn on the CPU), nb=173120, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0xf56800c) job y -141 win 1350 (the slot's 1350), base slot 1 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 1 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 1090..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56800c bytes=173120 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=18 rows new=0 copied=0
+[jihad-gpu] publish: 16 ms from the frame's arrival to the message, msgPainted 1 ms
+[jihad-gpu] maybePaint +20 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] tick: loop gap 19 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] maybePaint +0 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +8 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +10 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +10 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +10 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +10 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +10 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +8 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +9 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +13 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +10 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +9 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] maybePaint +9 ms (0 jobs, needsPaint 0, dirtyPending 0, seq 16/16)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 0.8 ms
+[jihad-gpu] diff first: changed 1090..1111, shift 0 (none), fixed 0..0 -> 21 rows, the band pass
+[jihad-gpu] compositor thread: cpu band frame 1: rows 1090..1111 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.6 ms, prep 0.3 ms, shift 0.0 ms, draw 0.2 ms, all 1.1 ms, ok=1
+[jihad-gpu] job 19: queued 0.1 ms on the compositor loop, composed in 1.3 ms
+[jihad-gpu] job done 3 ms after its start, 0 pending polls, read 1090..1111 and 0..0, changed 1090..1111, fixed 0..0 (without its parts: drawn on the CPU), nb=173120, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0xf57000d) job y -141 win 1350 (the slot's 1350), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 1090..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf57000d bytes=173120 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=4 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 18 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] js-console (no source):0:0 blocker: memory after install: resident 123.4 MB, heap-allocated 47.0 MB, JS GC heap 6.0 MB, JS temporary peak 1.3 MB, JS compartments 57+8
+[jihad-gpu] async scroll: layer 0x4d831400 has 1 metadata (first: root content 1, id 3, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] diff first: changed 1090..1111, shift 0 (none), fixed 0..0 -> 21 rows, the band pass
+[jihad-gpu] compositor thread: cpu band frame 2: rows 1090..1111 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.7 ms, prep 0.3 ms, shift 0.0 ms, draw 0.2 ms, all 1.2 ms, ok=1
+[jihad-gpu] job 20: queued 0.1 ms on the compositor loop, composed in 1.3 ms
+[jihad-gpu] job done 4 ms after its start, 0 pending polls, read 1090..1111 and 0..0, changed 1090..1111, fixed 0..0 (without its parts: drawn on the CPU), nb=173120, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0xf56000b) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 1090..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56000b bytes=173120 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=5 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 2 ms
+[jihad-gpu] tick: loop gap 13 ms before it, pump 17 ms, paint 0 ms
+[jihad-gpu] diff first: changed 1090..1111, shift 0 (none), fixed 0..0 -> 21 rows, the band pass
+[jihad-gpu] compositor thread: cpu band frame 3: rows 1090..1111 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 2.9 ms, prep 3.3 ms, shift 0.0 ms, draw 0.4 ms, all 6.8 ms, ok=1
+[jihad-gpu] job 21: queued 0.1 ms on the compositor loop, composed in 7.0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 8 ms, paint 8 ms
+[jihad-gpu] job done 2 ms after its start, 0 pending polls, read 1090..1111 and 0..0, changed 1090..1111, fixed 0..0 (without its parts: drawn on the CPU), nb=173120, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0xf56800c) job y -141 win 1350 (the slot's 1350), base slot 1 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 1 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 1090..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56800c bytes=173120 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=6 rows new=0 copied=0
+[jihad-gpu] publish: 4 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 0 ms, paint 6 ms
+[jihad-bs]   tick period ms min=1 avg=12 max=182 | work avg=5 max=181 (pump avg=4 paint avg=1) | n=159
+[jihad-gpu] compositor thread: cpu band frame 4: rows 1090..1111 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.7 ms, prep 0.3 ms, shift 0.0 ms, draw 0.6 ms, all 1.7 ms, ok=1
+[jihad-gpu] job 22: queued 0.1 ms on the compositor loop, composed in 1.9 ms
+[jihad-gpu] tick: loop gap 5 ms before it, pump 13 ms, paint 3 ms
+[jihad-gpu] job done 4 ms after its start, 0 pending polls, read 1090..1111 and 0..0, changed 1090..1111, fixed 0..0 (without its parts: drawn on the CPU), nb=173120, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0xf57000d) job y -141 win 1350 (the slot's 1350), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 1090..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf57000d bytes=173120 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=5 rows new=0 copied=0
+[jihad-gpu] publish: 4 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 0 ms, paint 7 ms
+[jihad-bs] inject gettext #state = [loaded]
+[jihad-gpu] tick: loop gap 14 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs] paint pipeline: wanted=50 deferred=0 done=16 in 2268ms (7.1 fps)
+[jihad-bs]   partial=0 (full: nodmg=58 force=0 slot=0 geom=0 small=0) ticks=200 dirty=0 | frame gap ms min=16 avg=125 max=320
+[jihad-bs]   gap hist ms <16=0 16-23=4 24-31=0 32-39=0 40-55=2 56+=10
+[jihad-gpu] compositor thread: cpu band frame 5: rows 1090..1111 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.6 ms, prep 0.2 ms, shift 0.0 ms, draw 0.5 ms, all 1.5 ms, ok=1
+[jihad-gpu] job 23: queued 0.2 ms on the compositor loop, composed in 1.7 ms
+[jihad-gpu] tick: loop gap 9 ms before it, pump 16 ms, paint 3 ms
+[jihad-gpu] job done 11 ms after its start, 0 pending polls, read 1090..1111 and 0..0, changed 1090..1111, fixed 0..0 (without its parts: drawn on the CPU), nb=173120, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0xf56000b) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 1090..1111 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0xf56000b bytes=173120 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=15 rows new=0 copied=0
+[jihad-gpu] publish: 4 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 0 ms, paint 16 ms
+[jihad-gpu] tick: loop gap 8 ms before it, pump 6 ms, paint 0 ms
+[jihad-bs] inject saveimage 340 375 /media/internal
+[jihad-gpu] tick: loop gap 19 ms before it, pump 2 ms, paint 0 ms
+
+[jihad-bs] *** FATAL SIGNAL sig=0x0000000b faultaddr=0xe5e5e5e5
+[jihad-bs] pc=0x00072eac lr=0x0008c7ac sp=0x7ef70f70
+[jihad-bs] maps (subtract the libxul base from pc/lr for addr2line):
+[jihad-bs]   00010000-000c9000 r-xp 00000000 00:12 88944      /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/jihad-browserserver
+[jihad-bs]   000d8000-000da000 r--p 000b8000 00:12 88944      /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/jihad-browserserver
+[jihad-bs]   000da000-000db000 rw-p 000ba000 00:12 88944      /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/jihad-browserserver
+[jihad-bs]   2aaad000-2aaae000 r-xp 00000000 fe:00 9963       /usr/lib/libgoodabort.so
+[jihad-bs]   2aab6000-2aab7000 r-xp 00000000 fe:00 9852       /usr/lib/libmemcpy.so
+[jihad-bs]   2aabf000-2c9ed000 r-xp 00000000 00:12 80571      /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libxul.so
+[jihad-bs]   2c9ed000-2cbba000 r--p 01f2d000 00:12 80571      /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libxul.so
+[jihad-bs]   2cbba000-2cc08000 rw-p 020fa000 00:12 80571      /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libxul.so
+[jihad-bs]   2cc33000-2cc52000 r-xp 00000000 00:12 578        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libnspr4.so
+[jihad-bs]   2cc56000-2cc59000 r-xp 00000000 00:12 579        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libplc4.so
+[jihad-bs]   2cc5b000-2cc5d000 r-xp 00000000 00:12 580        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libplds4.so
+[jihad-bs]   2cc5f000-2cc60000 r-xp 00000000 00:12 581        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libgthread-2.0.so.0
+[jihad-bs]   2cc72000-2cd68000 r-xp 00000000 00:12 582        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libglib-2.0.so.0
+[jihad-bs]   2cd7a000-2cd7c000 r-xp 00000000 00:12 583        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libdl.so.2
+[jihad-bs]   2cd8d000-2cda2000 r-xp 00000000 00:12 584        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libpthread.so.0
+[jihad-bs]   2cdb5000-2ced5000 r-xp 00000000 00:12 585        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libstdc++.so.6
+[jihad-bs]   2cef0000-2cf5d000 r-xp 00000000 00:12 586        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libm.so.6
+[jihad-bs]   2cf6e000-2cf8c000 r-xp 00000000 00:12 587        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libgcc_s.so.1
+[jihad-bs]   2cf9d000-2d0bf000 r-xp 00000000 00:12 588        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libc.so.6
+[jihad-bs]   2d0d4000-2d0d9000 r-xp 00000000 00:12 589        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/liblgpllibs.so
+[jihad-bs]   2d0db000-2d12d000 r-xp 00000000 00:12 590        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libnss3.so
+[jihad-bs]   2d133000-2d14b000 r-xp 00000000 00:12 591        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libnssutil3.so
+[jihad-bs]   2d150000-2d163000 r-xp 00000000 00:12 592        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libsmime3.so
+[jihad-bs]   2d166000-2d1e9000 r-xp 00000000 00:12 593        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libmozsqlite3.so
+[jihad-bs]   2d1e9000-2d1ea000 ---p 00083000 00:12 593        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libmozsqlite3.so
+[jihad-bs]   2d1ea000-2d1ec000 r--p 00083000 00:12 593        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libmozsqlite3.so
+[jihad-bs]   2d1ec000-2d1ef000 rw-p 00085000 00:12 593        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libmozsqlite3.so
+[jihad-bs]   2d1ef000-2d220000 r-xp 00000000 00:12 594        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libssl3.so
+[jihad-bs]   2d226000-2d26a000 r-xp 00000000 00:12 595        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libhunspell.so
+[jihad-bs]   2d271000-2d277000 r-xp 00000000 00:12 596        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/librt.so.1
+[jihad-bs]   2d290000-2d347000 r-xp 00000000 fe:00 9790       /usr/lib/libasound.so.2.0.0
+[jihad-bs]   2d352000-2d3d7000 r-xp 00000000 00:12 597        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libfreetype.so.6
+[jihad-bs]   2d3eb000-2d41e000 r-xp 00000000 00:12 598        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libfontconfig.so.1
+[jihad-bs]   2d431000-2d493000 r-xp 00000000 00:12 599        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libpcre.so.3
+[jihad-bs]   2d4a4000-2d4bb000 r-xp 00000000 00:12 600        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libz.so.1
+[jihad-bs]   2d4cc000-2d4ec000 r-xp 00000000 00:12 601        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libpng12.so.0
+[jihad-bs]   2d4fe000-2d51e000 r-xp 00000000 00:12 602        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libexpat.so.1
+[jihad-bs]   2d577000-2d5a7000 r-xp 00000000 fe:00 9952       /usr/lib/liblunaservice.so
+[jihad-bs]   2d5a8000-2d5ae000 r-xp 00000000 fe:00 9637       /usr/lib/libcjson.so
+[jihad-bs]   2d5b6000-2d5bf000 r-xp 00000000 fe:00 9964       /usr/lib/libmjson.so
+[jihad-bs]   2d5c7000-2d5c8000 r-xp 00000000 fe:00 9702       /usr/lib/libgoodfork.so.0
+[jihad-bs]   2d5e0000-2d5e5000 r-xp 00000000 fe:00 9671       /usr/lib/libgdbm.so.3.0.0
+[jihad-bs]   2d5ed000-2d5f0000 r-xp 00000000 fe:00 14777      /usr/lib/egl/libeglsubdrv.so
+[jihad-bs]   2f2a5000-2f2e7000 r-xp 00000000 fe:00 9877       /usr/lib/libpulse.so.0.12.3
+[jihad-bs]   2f2f0000-2f2f5000 r-xp 00000000 fe:00 9657       /usr/lib/libeglwebos.so
+[jihad-bs]   351dd000-35227000 r-xp 00000000 fe:00 10014      /usr/lib/libpulsecommon-0.9.so
+[jihad-bs]   3fa39000-3fa57000 r-xp 00000000 fe:00 9885       /usr/lib/libsamplerate.so.0.1.7
+[jihad-bs]   3fa5f000-3fac5000 r-xp 00000000 fe:00 9908       /usr/lib/libsndfile.so.1.0.21
+[jihad-bs]   3fad3000-3faf4000 r-xp 00000000 fe:00 9541       /usr/lib/libEGL.so
+[jihad-bs]   4a101000-4a11a000 r-xp 00000000 fe:00 9853       /usr/lib/libnapp.so
+[jihad-bs]   4a125000-4a12f000 r-xp 00000000 fe:00 9953       /usr/lib/libLunaSysMgrIpc.so
+[jihad-bs]   4a138000-4a146000 r-xp 00000000 fe:00 9827       /usr/lib/libhelpers.so
+[jihad-bs]   4a15a000-4a247000 r-xp 00000000 fe:00 9993       /usr/lib/libPiranha.so
+[jihad-bs]   4a24f000-4a254000 r-xp 00000000 fe:00 9643       /usr/lib/libdlmalloc.so
+[jihad-bs]   4a25c000-4a25e000 r-xp 00000000 fe:00 9787       /usr/lib/libaffinity.so.0.0.0
+[jihad-bs]   4a266000-4a278000 r-xp 00000000 fe:00 9992       /usr/lib/libpbnjson_cpp.so
+[jihad-bs]   4a280000-4a291000 r-xp 00000000 fe:00 9991       /usr/lib/libpbnjson_c.so
+[jihad-bs]   4a299000-4a29f000 r-xp 00000000 fe:00 10079      /usr/lib/libyajl.so.1.0.7
+[jihad-bs]   4aba7000-4abb0000 r-xp 00000000 fe:00 9546       /usr/lib/libqegltools.so
+[jihad-bs]   4abb8000-4abc7000 r-xp 00000000 fe:00 9545       /usr/lib/libq3dtools.so
+[jihad-bs]   4abd0000-4abee000 r-xp 00000000 fe:00 9548       /usr/lib/libqgltools.so
+[jihad-bs]   4abf7000-4ac3a000 r-xp 00000000 fe:00 9542       /usr/lib/libGLES_CM.so
+[jihad-bs]   4ac44000-4ac61000 r-xp 00000000 fe:00 9547       /usr/lib/libqgl2tools.so
+[jihad-bs]   4ac6a000-4afd2000 r-xp 00000000 fe:00 9543       /usr/lib/libGLESv2.so
+[jihad-bs]   4c47b000-4c49f000 r-xp 00000000 00:12 102704     /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libsoftokn3.so
+[jihad-bs]   4c4a2000-4c4ee000 r-xp 00000000 00:12 102702     /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libnssckbi.so
+[jihad-bs]   4c600000-4c663000 r-xp 00000000 00:12 102697     /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libfreeblpriv3.so
+[jihad-bs]   54aaa000-54aca000 r-xp 00000000 00:12 575        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/ld-2.23.so
+[jihad-bs]   54ad9000-54ada000 r--p 0001f000 00:12 575        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/ld-2.23.so
+[jihad-bs]   54ada000-54adb000 rw-p 00020000 00:12 575        /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/ld-2.23.so
+[jihad-bs] backtrace (raw return addresses; same base subtraction):
+[jihad-bs] stack words in libxul's code (sp+offset, address; same base subtraction):
+[jihad-bs]   sp+0x0000009c 0x2b82d51d
+[jihad-bs]   sp+0x000000a4 0x2c0076d5
+[jihad-bs]   sp+0x000000b8 0x2c40efd5
+[jihad-bs]   sp+0x000000c4 0x2c02f701
+[jihad-bs]   sp+0x00000120 0x2bfca6bd
+[jihad-bs]   sp+0x00000194 0x2bd7b2e9
+[jihad-bs]   sp+0x000001ac 0x2bf98283
+[jihad-bs]   sp+0x000001cc 0x2c006ae7
+[jihad-bs]   sp+0x000001f0 0x2c02fcd9
+[jihad-bs]   sp+0x00000204 0x2bfcddb5
+[jihad-bs]   sp+0x00000224 0x2bfcde7d
+[jihad-bs]   sp+0x0000023c 0x2bfa46ab
+[jihad-bs]   sp+0x00000244 0x2bd8b377
+[jihad-bs]   sp+0x00000274 0x2bd8ad1b
+[jihad-bs]   sp+0x00000460 0x2bdd6b1d
+[jihad-bs]   sp+0x0000051c 0x2c173651
+[jihad-bs]   sp+0x00000558 0x2c1734e9
+[jihad-bs]   sp+0x0000056c 0x2bd8e489
+[jihad-bs]   sp+0x00000584 0x2c3ff881
+[jihad-bs]   sp+0x0000058c 0x2be3dbe9
+[jihad-bs]   sp+0x00000590 0x2be3dbe9
+[jihad-bs]   sp+0x00000594 0x2c16ae33
+[jihad-bs]   sp+0x000005a0 0x2bdd6b1d
+[jihad-bs]   sp+0x00000980 0x2c225c29
+[jihad-bs]   sp+0x000009ac 0x2c7d225c
+[jihad-bs]   sp+0x00000a48 0x2c225c67
+[jihad-bs]   sp+0x00000d1c 0x2b94a3fb
+[jihad-bs] *** end fatal report

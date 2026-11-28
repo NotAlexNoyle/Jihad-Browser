@@ -5094,14 +5094,21 @@ public:
     : mPersist(p), mPath(path), mDone(std::move(done)) {}
   NS_IMETHOD OnStateChange(nsIWebProgress*, nsIRequest*, uint32_t aFlags, nsresult aStatus) override {
     if (!(aFlags & nsIWebProgressListener::STATE_STOP) || !(aFlags & nsIWebProgressListener::STATE_IS_NETWORK) || !mDone) return NS_OK;
+    // The persist's reference may be this object's last. The cycle (this -> mPersist -> this) was broken here once, by
+    // SetProgressListener(nullptr): that deleted this object in the middle of this call, and the answer read its freed
+    // path (the daemon died at 0xe5e5e5e5 at its first save on the device, docs/rounds/t689-2026-11-27). Now this
+    // object is held to the end of the call, and the persist breaks the cycle itself: its EndDownload clears its
+    // listener right after this notification (nsWebBrowserPersist.cpp), this object goes, and its reference to the
+    // persist with it, which the persist's channel still holds until it returns.
+    RefPtr<JihadImageSave> grip(this);
     struct stat st;
-    const bool ok = NS_SUCCEEDED(aStatus) && stat(mPath.c_str(), &st) == 0 && st.st_size > 0;
-    if (!ok) unlink(mPath.c_str());
-    else chmod(mPath.c_str(), 0644);
+    const std::string path = mPath;
+    const bool ok = NS_SUCCEEDED(aStatus) && stat(path.c_str(), &st) == 0 && st.st_size > 0;
+    if (!ok) unlink(path.c_str());
+    else chmod(path.c_str(), 0644);
     auto done = std::move(mDone);
     mDone = nullptr;
-    if (mPersist) { mPersist->SetProgressListener(nullptr); mPersist = nullptr; }   // the cycle broken
-    done(ok, ok ? mPath : std::string());
+    done(ok, ok ? path : std::string());
     return NS_OK;
   }
   NS_IMETHOD OnProgressChange(nsIWebProgress*, nsIRequest*, int32_t, int32_t, int32_t, int32_t) override { return NS_OK; }

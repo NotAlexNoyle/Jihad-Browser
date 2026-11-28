@@ -1,0 +1,21 @@
+# suite6 (2026-11-28, T-686): the bound is the kit's five seconds (it was 6).
+# R1: a login form whose submission brings no page (its action answers 204: jihad-image-server.py's /empty, port
+# 8079, which the round starts) is offered within five seconds all the same; Not now.
+id: site-logins-offer-nopage
+section: Privacy and site data
+item: A login submitted to an address that answers with no page is offered within five seconds
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=nopage
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait text state "ready nopage" 30
+tap user
+expect keyboard up 8
+type-keys nopagetester
+tap pass
+type-keys n0page11
+tap go
+wait line 'login offer: the card is told "save"' 5
+inject popupsel jihad-login-offer 2
+wait line 'logins: the card.s offer: not now' 6

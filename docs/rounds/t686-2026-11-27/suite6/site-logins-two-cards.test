@@ -1,0 +1,35 @@
+# The offer is its card's own (cavekit-login-autofill.md R1, T-686): a login sent in the first card is offered there
+# (its sheet once, answered Not now); a second card of the shell on the same site shows no key and is told nothing;
+# the first card brought to the front again from the card view shows its key, and its sheet does not open by itself a
+# second time. The cards are changed as a person does (another app over them, the card view, a tap on the first card,
+# whose left edge shows behind the second: flash-two-cards' places). Judged by the pictures and the daemon's lines.
+id: site-logins-two-cards
+section: Privacy and site data
+item: An offer is its card's own: a second card on the same site shows no key; the first card back in front shows its key, its sheet not opened by itself again
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=10&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+probe first '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("cardtester","c4rd-pass-6")'
+tap go
+wait text sent "sent cardtester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-later
+wait line 'login offer: the card answered later' 6
+card-second http://192.168.1.245:8077/jihad-login-ok.html?page=2
+wait text sent "page 2" 20
+wait quiet 'login offer: the card is told' 4
+wait settled 4
+shoot second-card
+card-away com.palm.app.notes
+card-view
+card-pick 186 450
+inject target first
+wait text sent "sent cardtester" 10
+wait settled 4
+shoot first-again
+launch about:logins
+wait line 'login offer: the card is told "none"' 10
+wait text logins "No logins are saved" 10

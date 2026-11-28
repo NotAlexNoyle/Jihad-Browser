@@ -1,0 +1,41 @@
+# The page under the open sheet (cavekit-login-autofill.md R1, T-686): with the offer's sheet open, the page scrolls
+# under a finger's drag and its link is followed (#far, lower down, away from the sheet under the bar); the tap on the
+# link closes the sheet and the key stays (no "none" told), and on the new page the sheet does not open again by
+# itself; the key opens it, and a tap on the page closes it again, the key staying. Judged by the pictures: the sheet,
+# the page scrolled under it, the key alone after the link, the sheet by the key, the key alone after the tap.
+id: site-logins-offer-open
+section: Privacy and site data
+item: The page under the open sheet scrolls and its links are followed; a tap on the page closes the sheet and the key stays; the sheet opens by itself once
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=4&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+probe submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("open-tester","0pen-pass-8")'
+tap go
+wait text sent "sent open-tester" 15
+wait line 'login offer: the card is told "save"' 10
+wait settled 4
+shoot sheet
+drag 600 900 600 400 600
+probe scrolled '(window.scrollY > 100 ? "moved to " : "still at ") + window.scrollY'
+expect probe-has "moved to "
+shoot scrolled
+probe back '(window.scrollTo(0, 0), "back at " + window.scrollY)'
+wait settled 4
+tap far
+wait text sent "page 3" 15
+wait quiet 'login offer: the card is told "none"' 4
+wait settled 4
+shoot key-after-link
+chrome login-key
+wait settled 4
+shoot sheet-by-key
+dismiss 600 800
+wait settled 4
+wait quiet 'login offer: the card is told "none"' 3
+shoot key-after-tap
+launch about:logins
+wait line 'login offer: the card is told "none"' 10
+wait text logins "No logins are saved" 10

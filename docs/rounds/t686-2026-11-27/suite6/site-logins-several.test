@@ -1,0 +1,54 @@
+# suite6 (2026-11-28, T-686): a second picture once the view has settled: Mochi's and Mojo's first was kept at the keyboard's resize, with no list.
+# Several saved logins of one site (cavekit-login-autofill.md R2, T-681/T-686): two saved through the offer; the form is
+# filled with the one used last (saved last); a tap in the username field lists both, the last used first, marked as
+# saved logins; picking the other fills it and its password and makes it the one used last, which the next load fills.
+# The list's rows are at 73 and 117 px under the field's top (site-forms-offer's measure, the same 48 px field); the
+# list's picture is kept.
+id: site-logins-several
+section: Privacy and site data
+item: With several saved logins the one used last is filled; a tap in the username field lists them, the last used first; picking another fills it and makes it the one used last
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+kit: cavekit-login-autofill.md R2
+fixture: site-data-clean
+wait rect user 30
+probe savealphauser '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("alphauser","alpha1pass")'
+tap go
+wait text sent "sent alphauser" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+wait rect user 30
+probe savebetauser '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("betauser","beta2pass")'
+tap go
+wait text sent "sent betauser" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2
+wait text state "user=betauser pass=beta2pass" 10
+tap user
+expect keyboard up 8
+wait line 'form data offered: 2 under a field, 2 of them saved logins' 10
+shoot offered
+wait settled 4
+shoot offered-settled
+show-log 'form data offered: geometry'
+pause 500
+tap-off user 200 117
+wait line 'form data offered: a saved login taken' 6
+wait text state "user=alphauser pass=alpha1pass" 6
+launch http://192.168.1.245:8077/jihad-login.html?v=3
+wait text state "user=alphauser pass=alpha1pass" 10
+launch about:logins
+wait text logins "alphauser" 10
+tap 'sel:.login-row[data-user="alphauser"] .login-remove'
+tap 'sel:.login-row[data-user="alphauser"] .login-remove'
+wait text logins "betauser" 10
+tap 'sel:.login-row[data-user="betauser"] .login-remove'
+tap 'sel:.login-row[data-user="betauser"] .login-remove'
+wait text logins "No logins are saved" 6

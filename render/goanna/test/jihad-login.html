@@ -40,6 +40,9 @@ window.addEventListener("load", function () { setTimeout(rep, 600); setTimeout(r
 // ?to=ok: the form is sent to jihad-login-ok.html, a page with no login form (a login the site accepted:
 // cavekit-login-autofill.md R1, T-686); without it the form comes back to this page, which the offer reads as refused
 if (/[?&]to=ok/.test(location.search)) document.getElementById("f").action = "jihad-login-ok.html";
+// ?to=other: sent to the same page at another origin of the site (port 8079), so the saved login's form action origin
+// is not the page's (cavekit-login-autofill.md R1: Save keeps both)
+if (/[?&]to=other/.test(location.search)) document.getElementById("f").action = "http://" + location.hostname + ":8079/jihad-login-ok.html";
 var m = /[?&]user=([^&]*)/.exec(location.search);
 if (m) { document.getElementById("sent").textContent = "sent " + decodeURIComponent(m[1]); }
 </script>

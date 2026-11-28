@@ -1,0 +1,30 @@
+# Save keeps the form's action origin (cavekit-login-autofill.md R1, T-686): a login form on port 8077 sends to the
+# same page at port 8079 (jihad-login.html?to=other); Save keeps the login under the page's origin with the action's
+# origin beside it (the profile's logins.json, whose origins are not encrypted), about:logins lists it, and the form
+# with that action is filled at its next load.
+id: site-logins-action-origin
+section: Privacy and site data
+item: Save keeps a login's page origin and its form's action origin; the form sending to that action is filled
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=8&to=other
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean second-origin
+wait rect user 30
+probe other '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("actiontester","act10n-pass")'
+tap go
+wait text sent "sent actiontester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=9&to=other
+wait text state "user=actiontester pass=act10n-pass" 10
+launch about:logins
+wait text logins "actiontester" 10
+expect file APP/profile/logins.json '"hostname":"http://192.168.1.245:8077"'
+expect file APP/profile/logins.json '"formSubmitURL":"http://192.168.1.245:8079"'
+tap 'sel:#remove-all'
+tap 'sel:#remove-all'
+wait text logins "No logins are saved" 6

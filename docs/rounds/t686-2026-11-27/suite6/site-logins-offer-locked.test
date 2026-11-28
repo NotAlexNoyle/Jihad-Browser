@@ -1,0 +1,38 @@
+# No key where a login is not to be kept (cavekit-login-autofill.md R1, T-686): with a master password set and not
+# entered, a login sent is not offered (the key store locked); and a login typed by keys into a sandboxed frame (no
+# allow-same-origin: a document with no origin of its own) and sent by its form's button is not offered. The master
+# password is set and taken off by the logins component's test hook (jihad.test.masterPassword), the key store set
+# aside for the run (key-store-clean). The frame's fields are reached by offsets inside the frame (its document is
+# jihad-login.html: the username at 20,102, the password at 20,168, the button at 20,300, each about 54 px tall).
+# A private context: this browser has none (the engine's flag is asked, isPrivate in jihadLogins.js).
+id: site-logins-offer-locked
+section: Privacy and site data
+item: With a master password set and not entered, and in a sandboxed frame with no origin of its own, a login sent offers nothing
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=6&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean key-store-clean
+wait rect user 30
+setpref s jihad.test.masterPassword set:jihad-master-1
+wait line 'test: master password set, the store locked: true' 6
+probe locked '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("lockedtester","l0cked-pass-4")'
+tap go
+wait text sent "sent lockedtester" 15
+wait line 'logins: the master password was not entered: nothing offered for http://192.168.1.245:8077' 6
+wait quiet 'login offer: the card is told "save"' 5
+setpref s jihad.test.masterPassword clear:jihad-master-1
+wait line 'test: master password taken off: true' 6
+launch http://192.168.1.245:8077/jihad-login-frame.html?frame=http%3A%2F%2F192.168.1.245%3A8077%2Fjihad-login.html%3Fsandboxed%3D2%26to%3Dok&sandbox=1
+wait text framestate "user=(empty) pass=(empty)" 15
+tap-off f 120 131
+expect keyboard up 8
+type-keys sandtester
+tap-off f 120 197
+type-keys s4ndpass
+tap-off f 120 327
+wait line 'logins: a form submitted on http://192.168.1.245:8077/jihad-login.html' 10
+wait quiet 'login offer: the card is told "save"' 6
+wait quiet 'logins: a login held for the card' 1
+launch about:logins
+wait text logins "No logins are saved" 10

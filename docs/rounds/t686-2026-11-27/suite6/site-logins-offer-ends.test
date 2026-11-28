@@ -1,0 +1,44 @@
+# A standing offer ends with its card and with its daemon (cavekit-login-autofill.md R1, T-686). An offer answered Not
+# now (the key stays): the daemon stopped as upstart stops it and started again, the card back on another page of the
+# site shows no key (the shells drop it at the view's disconnect, 8975811d). A new offer answered Not now, then the card
+# closed: the offer is dropped with its window, and a new card on the site shows no key and is told nothing. Judged by
+# the pictures (the bar with no key) and the daemon's lines.
+id: site-logins-offer-ends
+section: Privacy and site data
+item: A standing offer goes when the daemon ends and when its card is closed: the card that comes back on the site shows no key
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=7&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+probe one '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("endstester","3nds-pass-5")'
+tap go
+wait text sent "sent endstester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-later
+wait line 'login offer: the card answered later' 6
+wait settled 4
+shoot key-standing
+daemon-restart http://192.168.1.245:8077/jihad-login-ok.html?page=2
+wait text sent "page 2" 20
+wait quiet 'login offer: the card is told "save"' 4
+wait settled 4
+shoot after-daemon
+launch http://192.168.1.245:8077/jihad-login.html?v=7&to=ok
+wait rect user 20
+probe two '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("endstester","3nds-pass-5")'
+tap go
+wait text sent "sent endstester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-later
+wait line 'login offer: the card answered later' 6
+card-close
+wait line 'logins: the card.s offer dropped (its window closed)' 10
+card-open http://192.168.1.245:8077/jihad-login-ok.html?page=2
+wait text sent "page 2" 15
+wait quiet 'login offer: the card is told "save"' 4
+wait settled 4
+shoot after-card
+launch about:logins
+wait text logins "No logins are saved" 10

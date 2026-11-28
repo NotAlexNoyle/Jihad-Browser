@@ -27,7 +27,7 @@ echo "$(date '+%F %T') battery: $(bat)"
 bash tools/device/finger/flash/stock-bench.sh up 2>&1 | tail -2
 python3 -I tools/device/finger/flash/video-round.py stock $D/vsync --sync > $D/vsync-stock.out 2>&1; grep -E '^gen-sync' $D/vsync-stock.out
 python3 -I tools/device/finger/flash/video-round.py enyo $D/vsync --sync > $D/vsync-enyo.out 2>&1; grep -E '^gen-sync' $D/vsync-enyo.out
-python3 -I tools/device/finger/flash/game-round.py stock $D/g2 --sound --label stock --only impossible-quiz > $D/g2-stock.out 2>&1
+python3 -I tools/device/finger/flash/game-round.py stock $D/g2 --sound --label stock --only impossible-quiz,helicopter > $D/g2-stock.out 2>&1
 grep -E "sound [0-9]" $D/g2-stock.out | sed "s/^/stock /" | cut -c1-220
 bash tools/device/finger/flash/stock-bench.sh down 2>&1 | tail -1
 python3 -I -c "

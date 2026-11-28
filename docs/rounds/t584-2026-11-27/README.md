@@ -57,3 +57,10 @@ The player asks 32768 frames (743 ms at 44.1 kHz), not the 500 ms the August not
 Shipped: `make-device-bundle.sh` puts `libasound-jihad.so` in the bundle as `libasound.so`, and
 `push-engine-update.sh` pushes it beside the daemon (both modes). `round2.sh` (queued after t679) pushes it to the
 three shells and measures there.
+
+**helicopter's clicks are the game's own (read 2026-11-27 21:40).** Each of the 18 (round 1) and 7 (the A/B) comes
+exactly 36852 samples (836 ms) after a sound's onset, with the same few step sizes over and over (4877, 3376, 1903,
+5215). The play holds the screen 700 ms (`flash-games.json`); the game plays its engine sound while held and stops
+it at the release, and the player stops a sound where it stands, with no fade: a step in the wave. The interval is
+the hold plus the input's own delays, the same with the 743 ms buffer and the 120 ms one. Round 2 reads the stock
+browser's helicopter minute: the same player should click the same way.

@@ -3,12 +3,12 @@
 # cavekit-site-data.md's nine and cavekit-login-autofill.md's fifteen (R1-R3's criteria, each script's item). Then
 # R5's last criterion: every daemon log and the system log searched for the passwords the scripts typed or set (each
 # matching line printed whole, so a page's own text is told from a leak of ours). Queued after
-# docs/rounds/t584-2026-11-27/beat4.sh (after handoff4.sh).
+# docs/rounds/t584-2026-11-27/beat5.sh.
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t686-2026-11-27
-until grep -q '^exit' docs/rounds/t584-2026-11-27/beat4.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t584-2026-11-27/beat5.log 2>/dev/null; do sleep 30; done
 DS="bash build/webos-oe/dev-sh.sh"
 bat() { $DS -t 30 tools/device/battery.sh 2>&1 | tail -1; }
 echo "$(date '+%F %T') begun $(bat)"

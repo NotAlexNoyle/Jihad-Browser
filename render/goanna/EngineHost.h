@@ -65,6 +65,8 @@ public:
 
   // The daemon layer's half of the shedding: stop one page, the most recently navigated; false if none.
   static void SetShedPageHook(bool (*hook)());
+  // every card of this daemon behind another (frozen): the guard's once-a-background flush (2026-11-28)
+  static void SetAllBehindHook(bool (*hook)());
 
 private:
   bool mInited;

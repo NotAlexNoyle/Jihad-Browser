@@ -421,6 +421,7 @@ BrowserPageGoanna::BrowserPageGoanna(EngineHost& host, IPageMessageSink& sink)
   // this nothing implements DialogSink and every dialog silently takes its default.
   jihadLivePages().push_back(this);
   EngineHost::SetShedPageHook(&BrowserPageGoanna::ShedNewestPage);   // cavekit-device-headroom.md R1
+  EngineHost::SetAllBehindHook([]() -> bool { return gJihadPagesLive > 0 && gJihadPagesFrozen >= gJihadPagesLive; });
   SetDialogSink(this);
   // the engine's word that it stopped a page's script for the memory guard (engine patch 0124): that page is marked
   jihadWatchScriptStops();

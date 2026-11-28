@@ -1709,6 +1709,8 @@ static long jihadBrowserTotalKb(pid_t* largest) {
 
 static bool (*sJihadShedPageHook)() = nullptr;
 void EngineHost::SetShedPageHook(bool (*hook)()) { sJihadShedPageHook = hook; }
+static bool (*sJihadAllBehindHook)() = nullptr;
+void EngineHost::SetAllBehindHook(bool (*hook)()) { sJihadAllBehindHook = hook; }
 
 // ── the guard's thread (T-672, cavekit-eaglercraft.md R6, cavekit-device-headroom.md R1) ─────────────────────────────
 // The guard above runs from the pump, between tasks. EaglercraftX 1.8.8's start is tasks of minutes: it grew this
@@ -1827,6 +1829,31 @@ EngineHost::CheckMemoryPressure()
             lowKb, shareKb, floorKb, swapPages, budgetKb, 2 * lowKb, budgetKb, sJihadGuardFreeFloorKb);
     if (pthread_create(&sJihadGuardThread, nullptr, jihadGuardThreadMain, nullptr) == 0) sJihadGuardThreadUp = true;
     else fprintf(stderr, "[jihad-bs] memory guard: its thread did not start\n");
+  }
+  // A daemon whose every card has been behind another for 5 s gives back what it holds for them, once (2026-11-28,
+  // flash-two-shells): two shells' movies hold 335-372 MB together, over the share (330 MB), and the swap-out they
+  // cause (docs/rounds/review-2026-11-28/swap-why: 16710 pages out against 6470 in over the four runs, bursts of 2400 a
+  // second with the CPUs waiting on the disk 41-66 %) had the guard end the movie in front. The engine's own low-memory
+  // flush and the heap's purge, as the guard's flush does, its resident size said before and after. A card come back
+  // in front pays only for what it draws again. jihad.memory.flushBehind (on; false is off).
+  {
+    static int64_t behindSinceMs = 0; static bool behindFlushed = false;
+    const bool behind = sJihadAllBehindHook && sJihadAllBehindHook();
+    if (!behind) { behindSinceMs = 0; behindFlushed = false; }
+    else if (!behindSinceMs) behindSinceMs = now;
+    else if (!behindFlushed && now - behindSinceMs >= 5000) {
+      behindFlushed = true;
+      bool on = true;
+      nsCOMPtr<nsIPrefBranch> pb = do_GetService("@mozilla.org/preferences-service;1");
+      if (pb) pb->GetBoolPref("jihad.memory.flushBehind", &on);
+      if (on) {
+        const long before = jihadRssKb("/proc/self/status");
+        nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+        if (obs) obs->NotifyObservers(nullptr, "memory-pressure", u"low-memory");
+        jihadPurgeHeap("every card behind");
+        fprintf(stderr, "[jihad-bs] every card behind for 5 s: caches flushed, this daemon %ld -> %ld kB\n", before, jihadRssKb("/proc/self/status"));
+      }
+    }
   }
   long swapIn = jihadSwapInPages(), dIn = 0;
   if (swapIn >= 0 && mSwapIn0 >= 0 && swapIn >= mSwapIn0) dIn = swapIn - mSwapIn0;

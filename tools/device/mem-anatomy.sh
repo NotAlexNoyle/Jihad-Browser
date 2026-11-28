@@ -11,14 +11,15 @@
 # question (cavekit R10, 2026-11-28): two shells' daemons hold 120-200 MB each and swap the device out with two movies
 # playing; which part of a daemon is its own heap and which is mapped code or shared buffers.
 N=$1; P=$2; O=$3; : > "$O"; t=0
-who() {   # the program and the first argument only (a daemon or a player starts through the bundled ld.so, its
-  # binary the first argument); a script that names the daemon in its arguments is not one
-  c=$(tr '\0' ' ' < /proc/$1/cmdline 2>/dev/null | cut -d' ' -f1-2)
+who() {   # "daemon-SHELL" or "player-SHELL". A daemon or a player starts through the bundled ld.so with its library path
+  # before the binary (2026-11-28: the first two arguments alone named neither), so: the program is the loader or the
+  # binary itself (a script that names the daemon in its arguments is neither), then the binary is read from the line
+  c=$(tr '\0' ' ' < /proc/$1/cmdline 2>/dev/null)
+  case "${c%% *}" in */ld-*.so*|*/plugin-container|*/jihad-browserserver*) ;; *) echo ""; return ;; esac
+  case "$c" in *jihad-browser-mochi/*) s=mochi ;; *jihad-browser-mojo/*) s=mojo ;; *) s=enyo ;; esac
   case "$c" in
-    *plugin-container*) echo player ;;
-    *jihad-browser-mochi*) echo mochi ;;
-    *jihad-browser-mojo*) echo mojo ;;
-    *jihad-browserserver*) echo enyo ;;
+    *plugin-container*) echo "player-$s" ;;
+    *jihad-browserserver*) echo "daemon-$s" ;;
     *) echo "" ;;
   esac
 }

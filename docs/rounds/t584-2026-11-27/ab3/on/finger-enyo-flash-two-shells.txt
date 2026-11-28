@@ -1,0 +1,48 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:embed
+CLOCK 1 s: line 15 expect
+CHECK ok 15-flash-rate: content 40,123-440,421: 3.0 s, flips 47 (15.7/s), changes 47 (15.7/s), reads 52, distinct 48, spacing median 41 p90 105 max 428 ms (wanted 5..100/s)
+CLOCK 5 s: line 16 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 222
+CLOCK 7 s: line 17 wait
+WAIT ok 17-text down = [down 101 100]
+CLOCK 8 s: line 18 expect
+CHECK ok 18-plugins: plugin-containers: 29390:S (at most 1)
+CLOCK 8 s: line 19 shell
+  the verbs now speak to mochi
+CLOCK 9 s: line 20 expect
+CHECK ok 20-plugins: plugin-containers: none (at most 1)
+CLOCK 9 s: line 21 shell
+  the verbs now speak to enyo
+CLOCK 9 s: line 22 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 11 s: line 23 wait
+WAIT ok 23-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000
+CLOCK 12 s: line 24 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 18 s: line 25 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 21 s: line 26 card-pick
+  the card at 60,512 tapped in the card view (the log marked)
+CLOCK 22 s: line 27 pause
+  pause 2000 ms (the slow human)
+CLOCK 24 s: line 28 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 24 s: line 29 shell
+  the verbs now speak to mochi
+CLOCK 25 s: line 30 wait
+WAIT ok 30-rect sel:embed
+CLOCK 44 s: line 31 wait
+CHECK FAIL 31-wait-changed: the region m did not change within the bound
+  frame kept: /media/internal/jihad-finger/31-wait-changed_.last.raw
+CLOCK 82 s: line 32 shoot-screen
+  screen kept: /media/internal/jihad-finger/other_.screen.png
+CLOCK 83 s: line 33 expect
+CHECK FAIL 33-flash-rate: content 40,119-440,417: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/33-flash-rate_.last.raw
+CLOCK 88 s: line 34 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 218
+CLOCK 97 s: line 35 wait
+
+novacomd socket was closed prematurely
+novacom: unexpected EOF from server

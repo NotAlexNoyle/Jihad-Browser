@@ -122,10 +122,12 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | 6b | `docs/rounds/t584-2026-11-27/round2.sh` | DONE 23:39 (README "Round 2"): no key format slower (SeekSamples skipped); the first press slow and the piano's first note lost in every shell; quiz not a clean sync title; videos unchanged; the STOCK BENCH WAS SILENT (no stock offset) | - |
 | 7 | `docs/rounds/t686-2026-11-27/probe.sh` | DONE 23:48: the offer held, never told (the window subject reached C++ as its inner window): fixed c66cf108 | - |
 | 8 | `docs/rounds/t687-2026-11-27/run.sh` | DONE 00:10: the daemon aborted at the framed image in every shell (GetContentDocument's subject principal): fixed eacdc138 | - |
-| 9 | `docs/rounds/review-2026-11-27/adapter2.sh` | the adapter of J-016 pushed, the card scripts and keyboard-arbitration again | 23:30 |
-| 10 | `docs/rounds/t689-2026-11-27/probe.sh` | does a file saved into /media/internal reach the media index | 23:35 |
+| 9 | `docs/rounds/review-2026-11-27/adapter2.sh` | DONE 00:52: 11 of 15; flash-two-shells failed in the three shells (passed 11-27 13:35, before the shim): a movie starved or standing still with two shells' movies; suspect the shim's 120 ms buffer. Keyboard arbitration passes | - |
+| 10 | `docs/rounds/t689-2026-11-27/probe.sh` | DONE 00:55: the first save killed the daemon (a listener freed in its own call, fixed ca8faff6); db8's media kinds refuse an anonymous luna-send: probe2 reads the Photos app's screen | - |
+| 10b | `docs/rounds/t584-2026-11-27/twoshells-ab.sh`, `-ab3.sh` | the shim A/B on flash-two-shells: both lost USB after the cap-on half (errno 110 through the two-shells runs only); cap on failed again | - |
 | 11 | `docs/rounds/t704-2026-11-27/pvz.sh` | the corpus server restarted (its asset fallback), plants-vs-zombies on Enyo | 23:45 |
 | 12 | `docs/rounds/t583-2026-11-25/stock-gemcraft-b.sh` | the stock browser's gemcraft twice WITH each window's picture | 00:05 |
+| 12b | `docs/rounds/t584-2026-11-27/twoshells-ab4.sh` | tonight's build pushed, then flash-two-shells (Enyo, Mojo) with the cap OFF then on, CPU from /proc around each | 01:50 |
 | 13 | `docs/rounds/t702-2026-11-27/bj2.sh` | bejeweled-2's new play: winshots, three shells, the stock minute | 00:35 |
 | 14 | `docs/rounds/t693-2026-11-27/kinds.sh` | image-menu-kinds (8079's kinds page) in three shells, the server's log read | 00:50 |
 | 15 | `docs/rounds/t686-2026-11-27/scripts2.sh` | FIRST pushes the current out-arm daemon (00:15: eacdc138 framed image) + bundle (c66cf108 offer told, 9f642045 new key store, 841f2745 shim delay knob, off), then eleven login scripts (R1 no page, R2 several/late/pwonly, R3 seven) | 02:30 |

@@ -7,7 +7,7 @@ set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t702-2026-11-27
-until grep -q '^exit' docs/rounds/t583-2026-11-25/stock-gemcraft-b.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t584-2026-11-27/twoshells-ab4.log 2>/dev/null; do sleep 30; done   # after the A/B inserted 2026-11-28 01:20
 echo "$(date '+%F %T') begun"
 python3 -I tools/device/finger/flash/game-round.py enyo $D/plays --winshots --label bj --only bejeweled-2 > $D/plays.out 2>&1; tail -1 $D/plays.out | cut -c1-200
 python3 -I -B tools/device/finger/finger-run.py --round $D/whole --clock --with internet --only flash-title-bejeweled-2 > $D/whole.out 2>&1

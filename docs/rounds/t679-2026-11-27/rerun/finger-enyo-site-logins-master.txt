@@ -1,0 +1,62 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 0 s: line 15 probe
+  probe lock: filled jihad-lock
+CLOCK 1 s: line 16 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 3 s: line 17 expect
+CHECK ok 17-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-1.fifo
+CLOCK 3 s: line 18 show-log
+CLOCK 3 s: line 19 chrome
+  chrome dialog-ok tapped at 384 541
+CLOCK 4 s: line 20 expect
+CHECK ok 20-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 4 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 6 s: line 22 wait
+WAIT ok 22-text sent = [sent jihad-lock]
+CLOCK 6 s: line 23 setpref
+  the pref jihad.test.masterPassword set to set:jihad-master-1
+CLOCK 7 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] js-console (no source):0:0 logins: test: master password set, the store locked: true
+CLOCK 7 s: line 25 launch
+WAIT ok 25-launch: load done
+CLOCK 8 s: line 26 wait
+WAIT ok 26-text page-sub = [Locked by the master password]
+CLOCK 9 s: line 27 expect
+CHECK ok 27-text-lacks: content = [Master passwordUnlockThe saved logins are encrypted with the master password set for this browser. Enter it to see them.] lacks [jihad-lock]
+CLOCK 9 s: line 28 tap
+  tap at 200,290 -> clickAt 201 208
+CLOCK 12 s: line 29 type
+CLOCK 13 s: line 30 tap
+  tap at 430,290 -> clickAt 431 208
+CLOCK 15 s: line 31 wait
+WAIT ok 31-text status = [That is not the master password]
+CLOCK 15 s: line 32 expect
+CHECK ok 32-text-lacks: content = [Master passwordUnlockThe saved logins are encrypted with the master password set for this browser. Enter it to see them.] lacks [jihad-lock]
+CLOCK 16 s: line 33 tap
+  tap at 200,290 -> clickAt 201 208
+CLOCK 19 s: line 34 type
+CLOCK 19 s: line 35 tap
+  tap at 430,290 -> clickAt 431 208
+CLOCK 21 s: line 36 wait
+WAIT ok 36-text logins = [Logins192.168.1.245:8077jihad-lock••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 22 s: line 37 tap
+  tap at 74,465 -> clickAt 75 383
+CLOCK 24 s: line 38 wait
+WAIT ok 38-text logins = [Logins192.168.1.245:8077jihad-locklock-pass-3Last used 2026-11-28HideCopy usernameCopy passwordEditRemove]
+CLOCK 24 s: line 39 setpref
+  the pref jihad.test.masterPassword set to clear:jihad-master-1
+CLOCK 25 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] js-console (no source):0:0 logins: test: master password taken off: true
+CLOCK 25 s: line 41 launch
+WAIT ok 41-launch: load done
+CLOCK 26 s: line 42 wait
+WAIT ok 42-text logins = [Logins192.168.1.245:8077jihad-lock••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 27 s: line 43 tap
+  tap at 672,554 -> clickAt 673 472
+CLOCK 29 s: line 44 tap
+  tap at 660,554 -> clickAt 661 472
+CLOCK 31 s: line 45 wait
+WAIT ok 45-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 4 FAILS 0

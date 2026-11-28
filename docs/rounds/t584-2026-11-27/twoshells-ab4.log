@@ -1,0 +1,39 @@
+2026-11-28 01:34:55 begun battery: 99 % 4123 mV 4 mA (out), full 6347 mAh, up 3092 min
+2026-11-28 01:35:58 push: exit 0 [engine-update] DONE
+report: docs/rounds/t584-2026-11-27/ab4/off/finger-report.md — 2 runs, 2 failed
+  cap off: CHECK FAIL 15-flash-rate: content 40,114-440,412: 3.0 s, flips 1 (0.3/s), changes 1 (0.3/s), reads 16, distinct 2 (wanted 5..100/s)
+  cap off: CHECK FAIL 17-wait-text: down never read down  within the bound
+  cap off: CHECK FAIL 23-wait-line: no line cpu boost release (every card within the bound
+  cap off: CHECK FAIL 31-wait-changed: the region m did not change within the bound
+  cap off: CHECK FAIL 33-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  cap off: CHECK FAIL 35-wait-text: down never read down  within the bound
+  cap off: SNAP 1795847768 busy=20325273 all=37449833 pulse=669032 players=0 daemons=20098 sysmgr=37668
+  cap off: SNAP 1795848213 busy=20361288 all=37539766 pulse=669788 players=0 daemons=6505 sysmgr=40932
+  cap off: busy 40 %, pulseaudio 0.8 %, players 0.0 %, daemons -15.1 %, LunaSysMgr 3.6 % of the machine's time (the players' and daemons' counts lose any that ended)
+  cap off: novacomd's errno 110 lines so far: 109
+report: docs/rounds/t584-2026-11-27/ab4/on/finger-report.md — 2 runs, 2 failed
+  cap on: CHECK FAIL 15-flash-rate: content 40,123-440,421: 3.0 s, flips 2 (0.7/s), changes 1 (0.3/s), reads 16, distinct 2, spacing median 47 p90 47 max 47 ms (wanted 5..100/s)
+  cap on: CHECK FAIL 17-wait-text: down never read down  within the bound
+  cap on: CHECK FAIL 23-wait-line: no line cpu boost release (every card within the bound
+  cap on: CHECK FAIL 31-wait-changed: the region m did not change within the bound
+  cap on: CHECK FAIL 33-flash-rate: content 40,119-440,417: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  cap on: CHECK FAIL 35-wait-text: down never read down  within the bound
+  cap on: CHECK FAIL 36-audio: the movie's audio: closed, wanted running
+  cap on: CHECK FAIL 39-wait-line: no line cpu boost release (every card within the bound
+  cap on: CHECK FAIL 46-wait-changed: the region m did not change within the bound
+  cap on: CHECK FAIL 47-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  cap on: CHECK FAIL 49-wait-text: down never read down  within the bound
+  cap on: CHECKS 16 FAILS 11
+  cap on: CHECK ok 15-flash-rate: content 40,114-440,412: 3.0 s, flips 39 (13.0/s), changes 36 (12.0/s), reads 44, distinct 37, spacing median 42 p90 200 max 327 ms (wanted 5..100/
+  cap on: CHECK FAIL 33-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  cap on: CHECK FAIL 35-wait-text: down never read down  within the bound
+  cap on: CHECK FAIL 36-audio: the movie's audio: closed, wanted running
+  cap on: CHECK ok 47-flash-rate: content 40,114-440,412: 3.0 s, flips 54 (18.0/s), changes 54 (18.0/s), reads 57, distinct 55, spacing median 43 p90 88 max 287 ms (wanted 5..100/s
+  cap on: CHECKS 10 FAILS 3
+  cap on: SNAP 1795848229 busy=20363540 all=37543101 pulse=669799 players=0 daemons=6656 sysmgr=40934
+  cap on: SNAP 1795848936 busy=20430998 all=37684388 pulse=671969 players=0 daemons=803 sysmgr=46452
+  cap on: busy 48 %, pulseaudio 1.5 %, players 0.0 %, daemons -4.1 %, LunaSysMgr 3.9 % of the machine's time (the players' and daemons' counts lose any that ended)
+  cap on: novacomd's errno 110 lines so far: 138
+usb-alert: none
+2026-11-28 01:55:58 ended battery: 99 % 4123 mV 4 mA (out), full 6347 mAh, up 3113 min
+exit 0

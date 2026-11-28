@@ -1,0 +1,81 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 1 s: line 15 probe
+  probe savealphauser: filled alphauser
+CLOCK 3 s: line 16 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 8 s: line 17 wait
+WAIT ok 17-text sent = [sent alphauser]
+CLOCK 10 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 10 s: line 19 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 11 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 12 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 12 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 14 s: line 23 wait
+WAIT ok 23-rect user
+CLOCK 16 s: line 24 probe
+  probe savebetauser: filled betauser
+CLOCK 18 s: line 25 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 23 s: line 26 wait
+WAIT ok 26-text sent = [sent betauser]
+CLOCK 25 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 25 s: line 28 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 26 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 26 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 27 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 29 s: line 32 wait
+WAIT ok 32-text state = [user=betauser pass=beta2pass events=4]
+CLOCK 30 s: line 33 tap
+  tap at 351,202 -> clickAt 352 129
+CLOCK 36 s: line 34 expect
+CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 37 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field, 2 of them saved logins
+CLOCK 37 s: line 36 shoot
+  frame kept: /media/internal/jihad-finger/offered_.last.raw
+CLOCK 38 s: line 37 show-log
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 661x54 list 20,158 661x90 rows of 44 within 0,0,768,996 zoom 1
+CLOCK 38 s: line 38 pause
+  pause 500 ms (the slow human)
+CLOCK 38 s: line 39 tap-off
+  tap at 220,292 -> clickAt 221 219
+CLOCK 44 s: line 40 wait
+CHECK FAIL 40-wait-line: no line form data offered: a saved login taken within the bound
+  frame kept: /media/internal/jihad-finger/40-wait-line_.last.raw
+CLOCK 55 s: line 41 wait
+CHECK FAIL 41-wait-text: state never read user=alphauser pass=alpha1pass within the bound
+  frame kept: /media/internal/jihad-finger/41-wait-text_.last.raw
+CLOCK 77 s: line 42 launch
+WAIT ok 42-launch: load done
+CLOCK 80 s: line 43 wait
+CHECK FAIL 43-wait-text: state never read user=alphauser pass=alpha1pass within the bound
+  frame kept: /media/internal/jihad-finger/43-wait-text_.last.raw
+CLOCK 115 s: line 44 launch
+WAIT ok 44-launch: load done
+CLOCK 117 s: line 45 wait
+WAIT ok 45-text logins = [Logins192.168.1.245:8077alphauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 119 s: line 46 tap
+  tap at 618,456 -> clickAt 619 383
+CLOCK 124 s: line 47 tap
+  tap at 626,474 -> clickAt 627 401
+CLOCK 130 s: line 48 wait
+WAIT ok 48-text logins = [Logins192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 131 s: line 49 tap
+  tap at 618,456 -> clickAt 619 383
+CLOCK 136 s: line 50 tap
+  tap at 626,474 -> clickAt 627 401
+CLOCK 142 s: line 51 wait
+WAIT ok 51-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 4 FAILS 3
+novacom: unexpected EOF from server

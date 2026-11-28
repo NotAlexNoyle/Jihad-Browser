@@ -1,0 +1,21 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-text state = [ready nav]
+CLOCK 1 s: line 11 tap
+  tap at 220,178 -> clickAt 221 105
+CLOCK 7 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 8 s: line 13 type-keys
+  typed [lefttester] on the keyboard
+CLOCK 11 s: line 14 tap
+  tap at 220,248 -> clickAt 221 175
+CLOCK 16 s: line 15 type-keys
+  typed [l3ftpass] on the keyboard
+CLOCK 18 s: line 16 wait
+WAIT ok 16-text fill = [user=lefttester pass=set]
+CLOCK 19 s: line 17 launch
+WAIT ok 17-launch: load done
+CLOCK 21 s: line 18 wait
+WAIT ok 18-text sent = [page 2]
+CLOCK 22 s: line 19 wait
+CHECK ok 19-quiet: no line login offer: the card is told 'save' for 8 s
+CHECKS 2 FAILS 0

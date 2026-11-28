@@ -1,0 +1,23 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-text state = [ready remove]
+CLOCK 1 s: line 11 tap
+  tap at 220,178 -> clickAt 221 105
+CLOCK 6 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 7 s: line 13 type-keys
+  typed [removetester] on the keyboard
+CLOCK 11 s: line 14 tap
+  tap at 220,248 -> clickAt 221 175
+CLOCK 15 s: line 15 type-keys
+  typed [r3move77] on the keyboard
+CLOCK 18 s: line 16 tap
+  tap at 220,318 -> clickAt 221 245
+CLOCK 23 s: line 17 wait
+WAIT ok 17-text state = [removed]
+CLOCK 24 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 29 s: line 19 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 29 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)
+CHECKS 1 FAILS 0

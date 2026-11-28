@@ -1,0 +1,129 @@
+{
+ "date": "2026-11-28T05:42:21",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "image-menu-daemon",
+   "kit": "cavekit-image-menu.md R4",
+   "item": "The image under a point is found for each kind (an img, a picture's chosen source, an input image, an SVG image, a data: image, an image in a frame) and saved from what the engine loaded; a folder not the card's is refused; Copy Image's picture is pasted into a rich editor (the page's paste event has it as a PNG file) and its address into a plain field",
+   "section": "Images",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 18-text state = [loaded]",
+    "WAIT ok 21-line: [jihad-bs] inject imageinfo 120 175 -> image 2x2 image/png data=0 srclen=44 base=1 title=1 alt=1",
+    "WAIT ok 23-line: [jihad-bs] inject imageinfo 340 175 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=1",
+    "WAIT ok 25-line: [jihad-bs] inject imageinfo 120 375 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=1",
+    "WAIT ok 27-line: [jihad-bs] inject imageinfo 340 375 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=0",
+    "WAIT ok 29-line: [jihad-bs] inject imageinfo 120 575 -> image 8x8 image/png data=1 srclen=418 base=1 title=0 alt=1",
+    "WAIT ok 31-line: [jihad-bs] inject imageinfo 340 575 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=0",
+    "WAIT ok 33-line: [jihad-bs] inject imageinfo 600 900 -> none 0x0  data=0 srclen=0 base=0 title=0 alt=0",
+    "WAIT ok 35-line: [jihad-bs] saveImage q=-1: saved (73 bytes) in the folder asked, shown, a name of 18 characters",
+    "WAIT ok 37-line: [jihad-bs] saveImage q=-1: saved (296 bytes) in the folder asked, shown, a name of 9 characters",
+    "WAIT ok 39-line: [jihad-bs] saveImage q=-1: saved (215 bytes) in the folder asked, shown, a name of 14 characters",
+    "WAIT ok 41-line: [jihad-bs] saveImage q=-1: not begun (a folder not the card's to name)",
+    "WAIT ok 43-line: [jihad-bs] saveImage q=-1: not begun (no image there)",
+    "WAIT ok 45-line: [jihad-bs] copyImage q=-1: on the clipboard",
+    "CHECK ok 47-probe-has: the probe's answer holds [focused true]",
+    "WAIT ok 49-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)",
+    "CHECK FAIL 50-wait-text: paste never read paste files=1 type=image/png within the bound",
+    "CHECK FAIL 51-wait-text: richstate never read rich imgs=1 within the bound",
+    "CHECK ok 53-probe-has: the probe's answer holds [focused true]",
+    "WAIT ok 55-text richstate = [rich imgs=0 text=0 plain=44]"
+   ],
+   "kept": [
+    "kept/enyo-image-menu-daemon-page_.jpg",
+    "kept/enyo-image-menu-daemon-50-wait-text_.jpg",
+    "kept/enyo-image-menu-daemon-51-wait-text_.jpg"
+   ],
+   "seconds": 91,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-image-menu.html?v=2: connected at +3 s, load done at +7 s, 9 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's",
+   "restore": "enyo: (200466/898218947) jihad (start) running, process 27917; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-daemon",
+   "kit": "cavekit-image-menu.md R4",
+   "item": "The image under a point is found for each kind (an img, a picture's chosen source, an input image, an SVG image, a data: image, an image in a frame) and saved from what the engine loaded; a folder not the card's is refused; Copy Image's picture is pasted into a rich editor (the page's paste event has it as a PNG file) and its address into a plain field",
+   "section": "Images",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 18-text state = [loaded]",
+    "WAIT ok 21-line: [jihad-bs] inject imageinfo 120 175 -> image 2x2 image/png data=0 srclen=44 base=1 title=1 alt=1",
+    "WAIT ok 23-line: [jihad-bs] inject imageinfo 340 175 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=1",
+    "WAIT ok 25-line: [jihad-bs] inject imageinfo 120 375 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=1",
+    "WAIT ok 27-line: [jihad-bs] inject imageinfo 340 375 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=0",
+    "WAIT ok 29-line: [jihad-bs] inject imageinfo 120 575 -> image 8x8 image/png data=1 srclen=418 base=1 title=0 alt=1",
+    "WAIT ok 31-line: [jihad-bs] inject imageinfo 340 575 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=0",
+    "WAIT ok 33-line: [jihad-bs] inject imageinfo 600 900 -> none 0x0  data=0 srclen=0 base=0 title=0 alt=0",
+    "WAIT ok 35-line: [jihad-bs] saveImage q=-1: saved (73 bytes) in the folder asked, shown, a name of 18 characters",
+    "WAIT ok 37-line: [jihad-bs] saveImage q=-1: saved (296 bytes) in the folder asked, shown, a name of 9 characters",
+    "WAIT ok 39-line: [jihad-bs] saveImage q=-1: saved (215 bytes) in the folder asked, shown, a name of 14 characters",
+    "WAIT ok 41-line: [jihad-bs] saveImage q=-1: not begun (a folder not the card's to name)",
+    "WAIT ok 43-line: [jihad-bs] saveImage q=-1: not begun (no image there)",
+    "WAIT ok 45-line: [jihad-bs] copyImage q=-1: on the clipboard",
+    "CHECK ok 47-probe-has: the probe's answer holds [focused true]",
+    "WAIT ok 49-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)",
+    "CHECK FAIL 50-wait-text: paste never read paste files=1 type=image/png within the bound",
+    "CHECK FAIL 51-wait-text: richstate never read rich imgs=1 within the bound",
+    "CHECK ok 53-probe-has: the probe's answer holds [focused true]",
+    "WAIT ok 55-text richstate = [rich imgs=0 text=0 plain=44]"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-daemon-page_.jpg",
+    "kept/mochi-image-menu-daemon-50-wait-text_.jpg",
+    "kept/mochi-image-menu-daemon-51-wait-text_.jpg"
+   ],
+   "seconds": 90,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-menu.html?v=2: connected at +1 s, load done at +6 s, 5 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job'",
+   "restore": "mochi: (200557/116345004) jihad-mochi (start) running, process 32303; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "image-menu-daemon",
+   "kit": "cavekit-image-menu.md R4",
+   "item": "The image under a point is found for each kind (an img, a picture's chosen source, an input image, an SVG image, a data: image, an image in a frame) and saved from what the engine loaded; a folder not the card's is refused; Copy Image's picture is pasted into a rich editor (the page's paste event has it as a PNG file) and its address into a plain field",
+   "section": "Images",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 18-text state = [loaded]",
+    "WAIT ok 21-line: [jihad-bs] inject imageinfo 120 175 -> image 2x2 image/png data=0 srclen=44 base=1 title=1 alt=1",
+    "WAIT ok 23-line: [jihad-bs] inject imageinfo 340 175 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=1",
+    "WAIT ok 25-line: [jihad-bs] inject imageinfo 120 375 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=1",
+    "WAIT ok 27-line: [jihad-bs] inject imageinfo 340 375 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=0",
+    "WAIT ok 29-line: [jihad-bs] inject imageinfo 120 575 -> image 8x8 image/png data=1 srclen=418 base=1 title=0 alt=1",
+    "WAIT ok 31-line: [jihad-bs] inject imageinfo 340 575 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=0",
+    "WAIT ok 33-line: [jihad-bs] inject imageinfo 600 900 -> none 0x0  data=0 srclen=0 base=0 title=0 alt=0",
+    "WAIT ok 35-line: [jihad-bs] saveImage q=-1: saved (73 bytes) in the folder asked, shown, a name of 18 characters",
+    "WAIT ok 37-line: [jihad-bs] saveImage q=-1: saved (296 bytes) in the folder asked, shown, a name of 9 characters",
+    "WAIT ok 39-line: [jihad-bs] saveImage q=-1: saved (215 bytes) in the folder asked, shown, a name of 14 characters",
+    "WAIT ok 41-line: [jihad-bs] saveImage q=-1: not begun (a folder not the card's to name)",
+    "WAIT ok 43-line: [jihad-bs] saveImage q=-1: not begun (no image there)",
+    "WAIT ok 45-line: [jihad-bs] copyImage q=-1: on the clipboard",
+    "CHECK ok 47-probe-has: the probe's answer holds [focused true]",
+    "WAIT ok 49-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)",
+    "CHECK FAIL 50-wait-text: paste never read paste files=1 type=image/png within the bound",
+    "CHECK FAIL 51-wait-text: richstate never read rich imgs=1 within the bound",
+    "CHECK ok 53-probe-has: the probe's answer holds [focused true]",
+    "WAIT ok 55-text richstate = [rich imgs=0 text=0 plain=44]"
+   ],
+   "kept": [
+    "kept/mojo-image-menu-daemon-page_.jpg",
+    "kept/mojo-image-menu-daemon-50-wait-text_.jpg",
+    "kept/mojo-image-menu-daemon-51-wait-text_.jpg"
+   ],
+   "seconds": 87,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-image-menu.html?v=2: connected at +1 s, load done at +6 s, 10 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job'",
+   "restore": "mojo: (200644/474516394) jihad-mojo (start) running, process 4163; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (200644/559817580) jihad (start) running, process 27917\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (200649/134905725) jihad-mochi (start) running, process 32303\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (200653/666430911) jihad-mojo (start) running, process 4163\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE FAIL tmp-dumps: /tmp/fl-restart.png \nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE FAIL overall: 47% of /tmp used\nnovacom: unexpected EOF from server",
+ "seconds": 286
+}

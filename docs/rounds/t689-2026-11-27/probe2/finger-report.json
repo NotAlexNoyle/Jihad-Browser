@@ -1,0 +1,27 @@
+{
+ "date": "2026-11-28T05:47:38",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "photos-probe",
+   "kit": "cavekit-image-menu.md R4",
+   "item": "(a probe) an image saved where Copy To Photos saves it",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-text state = [loaded]",
+    "WAIT ok 12-line: [jihad-bs] saveImage q=-1: saved (215 bytes) in the folder asked, shown, a name of 16 characters"
+   ],
+   "kept": [],
+   "seconds": 50,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-image-menu.html?v=2: connected at +2 s, load done at +7 s, 7 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's",
+   "restore": "enyo: (200742/853478449) jihad (start) running, process 9467; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (200742/944777857) jihad (start) running, process 9467\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (200746/726347337) jihad-mochi (start) running, process 32303\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (200750/339235189) jihad-mojo (start) running, process 4163\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE FAIL tmp-dumps: /tmp/fl-restart.png \nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE FAIL overall: 47% of /tmp used\nnovacom: unexpected EOF from server",
+ "seconds": 65
+}

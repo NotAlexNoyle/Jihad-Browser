@@ -1,0 +1,32 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 13 sample
+  sample bar of 150,30,620,78: hash ec3a4e80
+CLOCK 1 s: line 14 shoot
+  frame kept: /media/internal/jihad-finger/s0-launch_.last.raw
+CLOCK 2 s: line 15 tap-at
+  tap at 300,700 -> clickAt 301 627
+CLOCK 3 s: line 16 wait
+WAIT ok 16-settled: the card's scroll 0 0
+CLOCK 7 s: line 17 pause
+  pause 800 ms (the slow human)
+CLOCK 8 s: line 18 shoot
+  frame kept: /media/internal/jihad-finger/s1-page-tapped_.last.raw
+CLOCK 8 s: line 19 expect
+CHECK FAIL 19-region-equal: region 150,30-620,78: colours 187 hash 372dedae rows 48 uniform 28 light 35-77 blue none, the sample's hash ec3a4e80
+  frame kept: /media/internal/jihad-finger/19-region-equal_.last.raw
+CLOCK 9 s: line 20 chrome
+  chrome address tapped at 385 51
+CLOCK 18 s: line 21 wait
+WAIT ok 21-settled: the card's scroll 0 0
+CLOCK 22 s: line 22 pause
+  pause 1200 ms (the slow human)
+CLOCK 24 s: line 23 shoot
+  frame kept: /media/internal/jihad-finger/s2-field-tapped_.last.raw
+CLOCK 24 s: line 24 expect
+CHECK FAIL 24-region-equal: region 150,30-620,78: colours 260 hash 6ba5e483 rows 48 uniform 20 light 62-77 blue none, the sample's hash ec3a4e80
+  frame kept: /media/internal/jihad-finger/24-region-equal_.last.raw
+CLOCK 25 s: line 25 chrome
+  chrome kb-hide tapped at 732 993
+CHECKS 2 FAILS 2
+novacom: unexpected EOF from server

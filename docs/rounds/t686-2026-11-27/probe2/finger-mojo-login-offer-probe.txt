@@ -1,0 +1,17 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 0 s: line 13 probe
+  probe submit: filled offer-tester
+CLOCK 1 s: line 14 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 4 s: line 15 wait
+WAIT ok 15-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 6 s: line 16 shoot-screen
+  screen kept: /media/internal/jihad-finger/sheet_.screen.png
+CLOCK 7 s: line 17 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 8 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card answered later
+CLOCK 8 s: line 19 shoot-screen
+  screen kept: /media/internal/jihad-finger/key_.screen.png
+CHECKS 0 FAILS 0

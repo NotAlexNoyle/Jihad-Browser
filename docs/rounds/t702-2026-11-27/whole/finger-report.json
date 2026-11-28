@@ -1,0 +1,93 @@
+{
+ "date": "2026-11-28T02:00:34",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "flash-title-bejeweled-2",
+   "kit": "cavekit-flash.md R6",
+   "item": "bejeweled-2 (click, 32 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK FAIL reacted: pictures the control never showed in 8 of 12 windows under input",
+    "CHECK FAIL rate: content 22.2/s; the bar 28.8 (nine tenths of the lower of 32 authored and nothing measured)",
+    "CHECK ok spacing: shown frames' p90 58 ms (at most 62, twice the authored period)",
+    "NOTE baseline: no stored rate for the title",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/enyo-flash-title-bejeweled-2-first.jpg",
+    "kept/enyo-flash-title-bejeweled-2-play.jpg"
+   ],
+   "seconds": 236,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-title-bejeweled-2",
+   "kit": "cavekit-flash.md R6",
+   "item": "bejeweled-2 (click, 32 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK FAIL reacted: pictures the control never showed in 8 of 12 windows under input",
+    "CHECK FAIL rate: content 20.0/s; the bar 28.8 (nine tenths of the lower of 32 authored and nothing measured)",
+    "CHECK ok spacing: shown frames' p90 57 ms (at most 62, twice the authored period)",
+    "NOTE baseline: no stored rate for the title",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mochi-flash-title-bejeweled-2-first.jpg",
+    "kept/mochi-flash-title-bejeweled-2-play.jpg"
+   ],
+   "seconds": 228,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  },
+  {
+   "shell": "mojo",
+   "id": "flash-title-bejeweled-2",
+   "kit": "cavekit-flash.md R6",
+   "item": "bejeweled-2 (click, 32 fps authored), a minute played by taps: it reacts in every window at nine tenths of its bar's rate or more, no slower than a tenth under the stored middle of its minutes, drawn at the end, its player, its card and the daemon alive",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "CHECK ok first-screen: the first screen 0.0 off its reference (under 8)",
+    "CHECK FAIL reacted: pictures the control never showed in 9 of 12 windows under input",
+    "CHECK FAIL rate: content 22.4/s; the bar 28.8 (nine tenths of the lower of 32 authored and nothing measured)",
+    "CHECK ok spacing: shown frames' p90 57 ms (at most 62, twice the authored period)",
+    "NOTE baseline: no stored rate for the title",
+    "CHECK ok drawn: 4096 colours in the movie's rectangle at the end (8 or more)",
+    "CHECK ok player: plugin-container the same process throughout",
+    "CHECK ok card: the card open at the end",
+    "CHECK ok faults: 0 faults in the daemon's log",
+    "CHECK ok orphan: no player outlived its card"
+   ],
+   "kept": [
+    "kept/mojo-flash-title-bejeweled-2-first.jpg",
+    "kept/mojo-flash-title-bejeweled-2-play.jpg"
+   ],
+   "seconds": 226,
+   "note": "",
+   "restore": "the job's daemon throughout"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (187759/789860074) jihad (start) running, process 6750\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (187763/677380222) jihad-mochi (start) running, process 29657\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (187767/642746741) jihad-mojo (start) running, process 4871\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used",
+ "seconds": 706
+}

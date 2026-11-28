@@ -1,0 +1,27 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text state = [ready history]
+CLOCK 1 s: line 12 tap
+  tap at 220,183 -> clickAt 221 105
+CLOCK 5 s: line 13 expect
+CHECK ok 13-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 6 s: line 14 type-keys
+  typed [historytester] on the keyboard
+CLOCK 9 s: line 15 tap
+  tap at 220,253 -> clickAt 221 175
+CLOCK 13 s: line 16 type-keys
+  typed [h1story55] on the keyboard
+CLOCK 16 s: line 17 tap
+  tap at 220,323 -> clickAt 221 245
+CLOCK 20 s: line 18 wait
+WAIT ok 18-text state = [signed in historytester]
+CLOCK 21 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 25 s: line 20 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 26 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)
+CLOCK 26 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 29 s: line 23 wait
+WAIT ok 23-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 1 FAILS 0

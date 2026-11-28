@@ -1,0 +1,37 @@
+2026-11-28 02:17:16 begun battery: 99 % 4123 mV 4 mA (out), full 6355 mAh, up 3134 min
+2026-11-28 02:18:35 J-016 off pushed: exit 0 LunaSysMgr restarted, the alert's Close tapped; the screen: /tmp/fl-restart.png (the caller fetches and removes it)
+usb-alert: none
+report: docs/rounds/review-2026-11-27/adapter-ab/off/finger-report.md — 2 runs, 2 failed
+  J-016 off: CHECK FAIL 15-flash-rate: content 40,123-440,421: 3.0 s, flips 3 (1.0/s), changes 3 (1.0/s), reads 17, distinct 4, spacing median 2819 p90 2819 max 2819 ms (wanted 5..100
+  J-016 off: CHECK FAIL 17-wait-text: down never read down  within the bound
+  J-016 off: CHECK FAIL 31-wait-changed: the region m did not change within the bound
+  J-016 off: CHECK FAIL 33-flash-rate: content 40,119-440,417: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  J-016 off: CHECK FAIL 35-wait-text: down never read down  within the bound
+  J-016 off: CHECK FAIL 36-audio: the movie's audio: closed, wanted running
+  J-016 off: CHECK FAIL 39-wait-line: no line cpu boost release (every card within the bound
+  J-016 off: CHECK FAIL 46-wait-changed: the region m did not change within the bound
+  J-016 off: CHECK FAIL 47-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  J-016 off: CHECKS 14 FAILS 9
+  J-016 off: CHECK ok 15-flash-rate: content 40,114-440,412: 3.0 s, flips 41 (13.7/s), changes 41 (13.7/s), reads 46, distinct 42, spacing median 39 p90 86 max 150 ms (wanted 5..100/s
+  J-016 off: CHECK FAIL 33-flash-rate: content 40,123-440,421: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  J-016 off: CHECK FAIL 35-wait-text: down never read down  within the bound
+  J-016 off: CHECK FAIL 46-wait-changed: the region m did not change within the bound
+  J-016 off: CHECK FAIL 47-flash-rate: content 40,114-440,412: 3.0 s, flips 0 (0.0/s), changes 0 (0.0/s), reads 15, distinct 1 (wanted 5..100/s)
+  J-016 off: CHECKS 11 FAILS 4
+  J-016 off: novacomd's errno 110 lines so far: 138
+2026-11-28 02:31:19 J-016 on pushed: exit 0 LunaSysMgr restarted, the alert's Close tapped; the screen: /tmp/fl-restart.png (the caller fetches and removes it)
+usb-alert: none
+report: docs/rounds/review-2026-11-27/adapter-ab/on/finger-report.md — 2 runs, 1 failed
+  J-016 on: CHECK ok 15-flash-rate: content 40,123-440,421: 3.0 s, flips 39 (13.0/s), changes 37 (12.3/s), reads 44, distinct 38, spacing median 47 p90 151 max 287 ms (wanted 5..100/
+  J-016 on: CHECK ok 33-flash-rate: content 40,119-440,417: 3.0 s, flips 62 (20.7/s), changes 61 (20.3/s), reads 64, distinct 62, spacing median 41 p90 62 max 234 ms (wanted 5..100/s
+  J-016 on: CHECK ok 47-flash-rate: content 40,123-440,421: 3.0 s, flips 68 (22.7/s), changes 67 (22.3/s), reads 69, distinct 68, spacing median 40 p90 79 max 178 ms (wanted 5..100/s
+  J-016 on: CHECK FAIL 51-shell: no daemon of the other shell to speak to
+  J-016 on: CHECKS 10 FAILS 1
+  J-016 on: CHECK ok 15-flash-rate: content 40,114-440,412: 3.0 s, flips 63 (21.0/s), changes 62 (20.7/s), reads 64, distinct 63, spacing median 41 p90 82 max 149 ms (wanted 5..100/s
+  J-016 on: CHECK ok 33-flash-rate: content 40,123-440,421: 3.0 s, flips 68 (22.7/s), changes 68 (22.7/s), reads 69, distinct 69, spacing median 39 p90 62 max 177 ms (wanted 5..100/s
+  J-016 on: CHECK ok 47-flash-rate: content 40,114-440,412: 3.0 s, flips 57 (19.0/s), changes 56 (18.7/s), reads 59, distinct 57, spacing median 36 p90 102 max 261 ms (wanted 5..100/
+  J-016 on: CHECKS 9 FAILS 0
+  J-016 on: novacomd's errno 110 lines so far: 173
+usb-alert: none
+2026-11-28 02:39:09 ended battery: 99 % 4123 mV 4 mA (out), full 6347 mAh, up 3156 min
+exit 0

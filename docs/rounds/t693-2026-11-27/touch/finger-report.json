@@ -1,0 +1,126 @@
+{
+ "date": "2026-11-28T04:47:28",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "image-menu-touch-probe-link",
+   "kit": "cavekit-image-menu.md R1",
+   "item": "(a probe) each shell's menu of an image inside a link, opened by a long press, pictured",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-text state = [loaded]"
+   ],
+   "kept": [
+    "kept/enyo-image-menu-touch-probe-link-linked-menu_-screen.jpg"
+   ],
+   "seconds": 58,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8079/?v=2: connected at +2 s, load done at +8 s, 19 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITO",
+   "restore": "enyo: (197141/89152924) jihad (start) running, process 12263; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "image-menu-touch-probe",
+   "kit": "cavekit-image-menu.md R1",
+   "item": "(a probe) each shell's image menu opened by a long press on an image, pictured",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-text state = [loaded]"
+   ],
+   "kept": [
+    "kept/enyo-image-menu-touch-probe-plain-menu_-screen.jpg",
+    "kept/enyo-image-menu-touch-probe-plain-gone_-screen.jpg",
+    "kept/enyo-image-menu-touch-probe-frame-menu_-screen.jpg"
+   ],
+   "seconds": 64,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-image-menu.html?v=3: connected at +2 s, load done at +7 s, 8 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's",
+   "restore": "enyo: (197204/903270098) jihad (start) running, process 15331; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-touch-probe-link",
+   "kit": "cavekit-image-menu.md R1",
+   "item": "(a probe) each shell's menu of an image inside a link, opened by a long press, pictured",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-text state = [loaded]"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-touch-probe-link-linked-menu_-screen.jpg"
+   ],
+   "seconds": 59,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8079/?v=2: connected at +1 s, load done at +7 s, 20 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSIT",
+   "restore": "mochi: (197263/644845493) jihad-mochi (start) running, process 18297; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-touch-probe",
+   "kit": "cavekit-image-menu.md R1",
+   "item": "(a probe) each shell's image menu opened by a long press on an image, pictured",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-text state = [loaded]"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-touch-probe-plain-menu_-screen.jpg",
+    "kept/mochi-image-menu-touch-probe-plain-gone_-screen.jpg",
+    "kept/mochi-image-menu-touch-probe-frame-menu_-screen.jpg"
+   ],
+   "seconds": 71,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-menu.html?v=3: connected at +1 s, load done at +6 s, 6 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job'",
+   "restore": "mochi: (197334/744549333) jihad-mochi (start) running, process 21726; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "image-menu-touch-probe-link",
+   "kit": "cavekit-image-menu.md R1",
+   "item": "(a probe) each shell's menu of an image inside a link, opened by a long press, pictured",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-text state = [loaded]"
+   ],
+   "kept": [
+    "kept/mojo-image-menu-touch-probe-link-linked-menu_-screen.jpg"
+   ],
+   "seconds": 57,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8079/?v=2: connected at +1 s, load done at +6 s, 11 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITO",
+   "restore": "mojo: (197391/582604729) jihad-mojo (start) running, process 24827; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "image-menu-touch-probe",
+   "kit": "cavekit-image-menu.md R1",
+   "item": "(a probe) each shell's image menu opened by a long press on an image, pictured",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-text state = [loaded]"
+   ],
+   "kept": [
+    "kept/mojo-image-menu-touch-probe-plain-menu_-screen.jpg",
+    "kept/mojo-image-menu-touch-probe-plain-gone_-screen.jpg",
+    "kept/mojo-image-menu-touch-probe-frame-menu_-screen.jpg"
+   ],
+   "seconds": 66,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-image-menu.html?v=3: connected at +1 s, load done at +6 s, 6 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's",
+   "restore": "mojo: (197457/840567975) jihad-mojo (start) running, process 28136; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (197458/21503975) jihad (start) running, process 15331\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (197463/259134344) jihad-mochi (start) running, process 21726\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (197467/915755528) jihad-mojo (start) running, process 28136\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok device-scripts: none left in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 47% of /tmp used",
+ "seconds": 392
+}

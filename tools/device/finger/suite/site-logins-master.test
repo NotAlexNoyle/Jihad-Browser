@@ -15,6 +15,7 @@ wait rect user 30
 probe lock '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-lock","lock-pass-3")'
 tap go
 expect dialog present 8
+show-log 'logins:'
 chrome dialog-ok
 expect dialog answered 8
 wait line 'logins: remembered for http://192.168.1.245:8077' 6

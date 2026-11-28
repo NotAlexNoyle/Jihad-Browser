@@ -1,0 +1,128 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 1 s: line 15 probe
+  probe first: filled jihad-alpha
+CLOCK 2 s: line 16 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 7 s: line 17 expect
+CHECK ok 17-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-1.fifo
+CLOCK 7 s: line 18 chrome
+  chrome dialog-ok tapped at 384 541
+CLOCK 9 s: line 19 expect
+CHECK ok 19-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 9 s: line 20 wait
+WAIT ok 20-text sent = [sent jihad-alpha]
+CLOCK 11 s: line 21 launch
+WAIT ok 21-launch: load done
+CLOCK 13 s: line 22 probe
+  probe second: cleared
+CLOCK 15 s: line 23 probe
+  probe second-submit: filled jihad-beta
+CLOCK 16 s: line 24 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 21 s: line 25 expect
+CHECK ok 25-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-2.fifo
+CLOCK 21 s: line 26 chrome
+  chrome dialog-ok tapped at 384 541
+CLOCK 23 s: line 27 expect
+CHECK ok 27-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 23 s: line 28 wait
+WAIT ok 28-text sent = [sent jihad-beta]
+CLOCK 25 s: line 29 launch
+WAIT ok 29-launch: load done
+CLOCK 26 s: line 30 wait
+WAIT ok 30-text logins = [Logins192.168.1.245:8077jihad-alpha••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 27 s: line 31 expect
+CHECK ok 31-text-has: logins = [Logins192.168.1.245:8077jihad-alpha••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] holds [jihad-beta]
+CLOCK 28 s: line 32 expect
+CHECK ok 32-text-lacks: logins = [Logins192.168.1.245:8077jihad-alpha••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] lacks [alpha-pass-5]
+CLOCK 29 s: line 33 expect
+CHECK ok 33-text-has: logins = [Logins192.168.1.245:8077jihad-alpha••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] holds [Last used]
+CLOCK 30 s: line 34 tap
+  tap at 189,244 -> clickAt 190 162
+CLOCK 35 s: line 35 type
+CLOCK 36 s: line 36 wait
+WAIT ok 36-text logins = [Logins192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 37 s: line 37 expect
+CHECK ok 37-text-lacks: logins = [Logins192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] lacks [jihad-alpha]
+CLOCK 39 s: line 38 launch
+WAIT ok 38-launch: load done
+CLOCK 41 s: line 39 wait
+WAIT ok 39-text logins = [Logins192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 42 s: line 40 expect
+CHECK ok 40-text-lacks: logins = [Logins192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] lacks [jihad-alpha]
+CLOCK 43 s: line 41 tap
+  tap at 74,465 -> clickAt 75 383
+CLOCK 47 s: line 42 wait
+WAIT ok 42-text logins = [Logins192.168.1.245:8077jihad-betabeta-pass-6Last used 2026-11-27HideCopy usernameCopy passwordEditRemove]
+CLOCK 49 s: line 43 tap
+  tap at 71,465 -> clickAt 72 383
+CLOCK 53 s: line 44 wait
+WAIT ok 44-text logins = [Logins192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 54 s: line 45 expect
+CHECK ok 45-text-lacks: logins = [Logins192.168.1.245:8077jihad-beta••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] lacks [beta-pass-6]
+CLOCK 55 s: line 46 tap
+  tap at 393,465 -> clickAt 394 383
+CLOCK 59 s: line 47 wait
+WAIT ok 47-text status = [The password copied]
+CLOCK 60 s: line 48 expect
+CHECK ok 48-clipboard: the system clipboard holds [beta-pass-6]
+CLOCK 60 s: line 49 tap
+  tap at 213,465 -> clickAt 214 383
+CLOCK 65 s: line 50 wait
+WAIT ok 50-text status = [The username copied]
+CLOCK 66 s: line 51 expect
+CHECK ok 51-clipboard: the system clipboard holds [jihad-beta]
+CLOCK 66 s: line 52 tap
+  tap at 525,465 -> clickAt 526 383
+CLOCK 70 s: line 53 wait
+WAIT ok 53-rect sel:.edit-pass
+CLOCK 72 s: line 54 tap
+  tap at 200,468 -> clickAt 201 386
+CLOCK 77 s: line 55 type
+CLOCK 78 s: line 56 tap
+  tap at 200,400 -> clickAt 201 318
+CLOCK 83 s: line 57 type
+CLOCK 84 s: line 58 tap
+  tap at 588,420 -> clickAt 589 338
+CLOCK 89 s: line 59 wait
+WAIT ok 59-text status = [The login for 192.168.1.245:8077 saved]
+CLOCK 90 s: line 60 tap
+  tap at 74,465 -> clickAt 75 383
+CLOCK 96 s: line 61 wait
+WAIT ok 61-text logins = [Logins192.168.1.245:8077jihad-beta-twoedited-pass-7Last used 2026-11-27HideCopy usernameCopy passwordEditRemove]
+CLOCK 97 s: line 62 tap
+  tap at 105,352 -> clickAt 106 270
+CLOCK 102 s: line 63 wait
+WAIT ok 63-url: http://192.168.1.245:8077/
+CLOCK 103 s: line 64 launch
+WAIT ok 64-launch: load done
+CLOCK 105 s: line 65 wait
+WAIT ok 65-text logins = [Logins192.168.1.245:8077jihad-alpha••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077jihad-beta-two••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 106 s: line 66 tap
+  tap at 626,465 -> clickAt 627 383
+CLOCK 111 s: line 67 wait
+WAIT ok 67-text logins = [Logins192.168.1.245:8077jihad-alpha••••••••Last used 2026-11-27Remove this login?ShowCopy usernameCopy passwordEditRemove it192.168.1.245:8077jihad-beta-two••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 113 s: line 68 tap
+  tap at 633,483 -> clickAt 634 401
+CLOCK 117 s: line 69 wait
+WAIT ok 69-text status = [The login for 192.168.1.245:8077 removed]
+CLOCK 118 s: line 70 expect
+CHECK ok 70-text-lacks: logins = [Logins192.168.1.245:8077jihad-beta-two••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] lacks [jihad-alpha]
+CLOCK 119 s: line 71 launch
+WAIT ok 71-launch: load done
+CLOCK 121 s: line 72 wait
+WAIT ok 72-text state = [user=jihad-beta-two pass=edited-pass-7 events=4]
+CLOCK 122 s: line 73 launch
+WAIT ok 73-launch: load done
+CLOCK 124 s: line 74 wait
+WAIT ok 74-text logins = [Logins192.168.1.245:8077jihad-beta-two••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 125 s: line 75 tap
+  tap at 672,554 -> clickAt 673 472
+CLOCK 130 s: line 76 wait
+WAIT ok 76-text remove-all-row = [Remove all saved loginsRemove all 1 logins? This cannot be undone.Remove them]
+CLOCK 131 s: line 77 tap
+  tap at 660,554 -> clickAt 661 472
+CLOCK 136 s: line 78 wait
+WAIT ok 78-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 13 FAILS 0

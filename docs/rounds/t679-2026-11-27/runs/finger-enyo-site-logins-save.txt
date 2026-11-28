@@ -1,0 +1,33 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe submit: filled jihad-tester
+CLOCK 3 s: line 14 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 8 s: line 15 expect
+CHECK ok 15-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-1.fifo
+CLOCK 8 s: line 16 chrome
+  chrome dialog-ok tapped at 384 541
+CLOCK 9 s: line 17 expect
+CHECK ok 17-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 9 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 10 s: line 19 wait
+WAIT ok 19-text sent = [sent jihad-tester]
+CLOCK 12 s: line 20 launch
+WAIT ok 20-launch: load done
+CLOCK 14 s: line 21 wait
+WAIT ok 21-text state = [user=jihad-tester pass=s3cret-41 events=4]
+CLOCK 15 s: line 22 expect
+CHECK ok 22-text-lacks: state = [user=jihad-tester pass=s3cret-41 events=4] lacks [events=0]
+CLOCK 16 s: line 23 launch
+WAIT ok 23-launch: load done
+CLOCK 19 s: line 24 wait
+WAIT ok 24-text logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 20 s: line 25 tap
+  tap at 626,465 -> clickAt 627 383
+CLOCK 25 s: line 26 tap
+  tap at 633,483 -> clickAt 634 401
+CLOCK 30 s: line 27 wait
+WAIT ok 27-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 3 FAILS 0

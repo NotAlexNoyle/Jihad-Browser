@@ -1,0 +1,33 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe save: filled jihad-tester
+CLOCK 2 s: line 14 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 4 s: line 15 expect
+CHECK ok 15-dialog: the dialog's reply pipe stands: /var/palm/jihad/mochi/dialog-1.fifo
+CLOCK 4 s: line 16 chrome
+  chrome dialog-ok tapped at 612 214
+CLOCK 5 s: line 17 expect
+CHECK ok 17-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 5 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 6 s: line 19 wait
+WAIT ok 19-text sent = [sent jihad-tester]
+CLOCK 7 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 7 s: line 23 wait
+WAIT ok 23-text framestate = [192.168.1.245:8077 user=(empty) pass=(empty) events=0]
+CLOCK 10 s: line 24 wait
+CHECK ok 24-quiet: no line logins: filled for for 3 s
+CLOCK 12 s: line 25 launch
+WAIT ok 25-launch: load done
+CLOCK 14 s: line 26 wait
+WAIT ok 26-text logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 15 s: line 27 tap
+  tap at 676,549 -> clickAt 677 471
+CLOCK 18 s: line 28 tap
+  tap at 665,549 -> clickAt 666 471
+CLOCK 21 s: line 29 wait
+WAIT ok 29-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 3 FAILS 0

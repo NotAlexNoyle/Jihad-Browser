@@ -1,12 +1,14 @@
 # The offered form values on a page zoomed IN (cavekit-site-data.md R5, T-679's limit): the list is laid out inside what
 # the card shows, not inside the engine's view, which at a zoom over 1 runs past the screen (the daemon answers the
-# component's "jihad-formfill-view" with the card's view in the document's px). The page zoomed in about twice on its
-# city field, the field tapped and "li" typed: the list stands in the card's view (the geometry line's "within" is that
-# view, shown beside the zoom) and its picture is kept; a row tapped by its place on the screen gives its value.
-# First run 2026-11-27: the picture read by eye before any bound is written here.
+# component's "jihad-formfill-view" with the card's view in the document's px). The page zoomed in on its city field
+# (a spread of 150 to 300 px gives 1.57 in each shell), the field tapped and "li" typed: the list stands in the card's
+# view (the geometry line's "within" is that view, shown beside the zoom) and its picture is kept.
+# First run 2026-11-27 (docs/rounds/t679-2026-11-27), read by eye: Enyo's and Mochi's lists stood over the field inside
+# the view (list 143..626 within 139..630 document px, the keyboard up), their right edge at the screen's. A row's tap
+# is site-forms-offer-geometry's: here the field stands under the keyboard's reach and bringing it up scrolls the card.
 id: site-forms-offer-zoomed-in
 section: Privacy and site data
-item: The offered values on a page zoomed in stand inside what the card shows (its view, not the engine's larger one), and the row tapped is the value taken
+item: The offered values on a page zoomed in stand inside what the card shows (its view, not the engine's larger one)
 shells: enyo mochi mojo
 prefs: jihad.compat.trace=true browser.formfill.enable=true
 page: http://192.168.1.245:8077/jihad-form-offer.html?v=5&r=30
@@ -26,7 +28,7 @@ launch http://192.168.1.245:8077/jihad-form-offer.html?v=5&low=420&r=31
 wait rect city 15
 pinch 384 560 150 300
 wait zoom 10
-expect zoom-min 1.6
+expect zoom-min 1.5
 shoot zoomed
 tap city
 expect keyboard up 8

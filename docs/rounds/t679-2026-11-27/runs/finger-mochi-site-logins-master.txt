@@ -1,0 +1,74 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 1 s: line 15 probe
+  probe lock: filled jihad-lock
+CLOCK 2 s: line 16 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 4 s: line 17 expect
+CHECK FAIL 17-dialog: no dialog's reply pipe in /var/palm/jihad/mochi within 8 s
+  frame kept: /media/internal/jihad-finger/17-dialog_.last.raw
+CLOCK 13 s: line 18 chrome
+  chrome dialog-ok tapped at 612 193
+CLOCK 18 s: line 19 expect
+CHECK FAIL 19-dialog: no 'dialog .* -> ' in the daemon log within 8 s
+  frame kept: /media/internal/jihad-finger/19-dialog_.last.raw
+CLOCK 32 s: line 20 wait
+CHECK FAIL 20-wait-line: no line logins: remembered for http://192.168.1.245:8077 within the bound
+  frame kept: /media/internal/jihad-finger/20-wait-line_.last.raw
+CLOCK 42 s: line 21 wait
+WAIT ok 21-text sent = [sent jihad-lock]
+CLOCK 42 s: line 22 setpref
+  the pref jihad.test.masterPassword set to set:jihad-master-1
+CLOCK 43 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] js-console (no source):0:0 logins: test: master password set, the store locked: true
+CLOCK 43 s: line 24 launch
+WAIT ok 24-launch: load done
+CLOCK 45 s: line 25 wait
+WAIT ok 25-text page-sub = [Locked by the master password]
+CLOCK 46 s: line 26 expect
+CHECK ok 26-text-lacks: content = [Master passwordUnlockThe saved logins are encrypted with the master password set for this browser. Enter it to see them.] lacks [jihad-lock]
+CLOCK 46 s: line 27 tap
+  tap at 200,286 -> clickAt 201 208
+CLOCK 48 s: line 28 type
+CLOCK 49 s: line 29 tap
+  tap at 428,286 -> clickAt 429 208
+CLOCK 52 s: line 30 wait
+WAIT ok 30-text status = [That is not the master password]
+CLOCK 53 s: line 31 expect
+CHECK ok 31-text-lacks: content = [Master passwordUnlockThe saved logins are encrypted with the master password set for this browser. Enter it to see them.] lacks [jihad-lock]
+CLOCK 53 s: line 32 tap
+  tap at 200,286 -> clickAt 201 208
+CLOCK 56 s: line 33 type
+CLOCK 57 s: line 34 tap
+  tap at 428,286 -> clickAt 429 208
+CLOCK 60 s: line 35 wait
+CHECK FAIL 35-wait-text: logins never read jihad-lock within the bound
+  frame kept: /media/internal/jihad-finger/35-wait-text_.last.raw
+CLOCK 74 s: line 36 tap
+  tap at 0,78: no clickAt
+CHECK FAIL 36-tap: the tap on sel:.login-row[data-user='jihad-lock'] .login-show reached no clickAt
+  frame kept: /media/internal/jihad-finger/36-tap_.last.raw
+CLOCK 85 s: line 37 wait
+CHECK FAIL 37-wait-text: logins never read lock-pass-3 within the bound
+  frame kept: /media/internal/jihad-finger/37-wait-text_.last.raw
+CLOCK 94 s: line 38 setpref
+  the pref jihad.test.masterPassword set to clear:jihad-master-1
+CLOCK 94 s: line 39 wait
+WAIT ok 39-line: [jihad-bs] js-console (no source):0:0 logins: test: master password taken off: true
+CLOCK 94 s: line 40 launch
+WAIT ok 40-launch: load done
+CLOCK 96 s: line 41 wait
+CHECK FAIL 41-wait-text: logins never read jihad-lock within the bound
+  frame kept: /media/internal/jihad-finger/41-wait-text_.last.raw
+CLOCK 120 s: line 42 tap
+  tap at 0,78: no clickAt
+CHECK FAIL 42-tap: the tap on sel:#remove-all reached no clickAt
+  frame kept: /media/internal/jihad-finger/42-tap_.last.raw
+CLOCK 133 s: line 43 tap
+  tap at 0,78: no clickAt
+CHECK FAIL 43-tap: the tap on sel:#remove-all reached no clickAt
+  frame kept: /media/internal/jihad-finger/43-tap_.last.raw
+CLOCK 144 s: line 44 wait
+WAIT ok 44-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 11 FAILS 9
+novacom: unexpected EOF from server

@@ -1,0 +1,61 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect city
+CLOCK 1 s: line 12 probe
+  probe seed1: set 6
+CLOCK 2 s: line 13 tap
+  tap at 320,670 -> clickAt 321 588
+CLOCK 5 s: line 14 wait
+WAIT ok 14-text sent = [sent Madrid]
+CLOCK 8 s: line 15 probe
+  probe seed2: set 5
+CLOCK 9 s: line 16 tap
+  tap at 320,670 -> clickAt 321 588
+CLOCK 12 s: line 17 wait
+WAIT ok 17-text sent = [sent Malmo]
+CLOCK 13 s: line 18 probe
+  probe seed3: set 6
+CLOCK 14 s: line 19 tap
+  tap at 320,670 -> clickAt 321 588
+CLOCK 18 s: line 20 wait
+WAIT ok 20-text sent = [sent Madrid]
+CLOCK 20 s: line 21 launch
+WAIT ok 21-launch: load done
+CLOCK 21 s: line 22 wait
+WAIT ok 22-rect city
+CLOCK 22 s: line 23 tap
+  tap at 320,208 -> clickAt 321 126
+CLOCK 26 s: line 24 expect
+CHECK ok 24-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 27 s: line 25 type-keys
+  typed [ma] on the keyboard
+CLOCK 28 s: line 26 wait
+WAIT ok 26-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field
+CLOCK 28 s: line 28 pause
+  pause 500 ms (the slow human)
+CLOCK 28 s: line 29 tap-off
+  tap at 598,257 -> clickAt 599 175
+CLOCK 32 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one removed
+CLOCK 32 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 1 under a field
+CLOCK 32 s: line 32 wait
+WAIT ok 32-text state = [city=ma q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=0 grew=0]
+CLOCK 33 s: line 33 expect
+CHECK ok 33-text-has: state = [city=ma q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=0 grew=0] holds [changes=0]
+CLOCK 34 s: line 34 shoot
+  frame kept: /media/internal/jihad-finger/one-left_.last.raw
+CLOCK 34 s: line 36 pause
+  pause 500 ms (the slow human)
+CLOCK 35 s: line 37 tap-off
+  tap at 220,257 -> clickAt 221 175
+CLOCK 39 s: line 38 wait
+WAIT ok 38-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+CLOCK 39 s: line 39 wait
+WAIT ok 39-text state = [city=Malmo q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=0 grew=0]
+CLOCK 39 s: line 40 launch
+WAIT ok 40-launch: load done
+CLOCK 41 s: line 41 wait
+WAIT ok 41-text forms = [Form data (1)Malmocity · used 1 timeRemoveRemove all form dataRemove all]
+CLOCK 42 s: line 42 expect
+CHECK ok 42-text-lacks: forms = [Form data (1)Malmocity · used 1 timeRemoveRemove all form dataRemove all] lacks [Madrid]
+CHECKS 3 FAILS 0

@@ -1,0 +1,35 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect city
+CLOCK 0 s: line 14 tap
+  tap at 320,666 -> clickAt 321 588
+CLOCK 2 s: line 15 wait
+WAIT ok 15-text sent = [sent Presetville]
+CLOCK 3 s: line 18 expect
+CHECK ok 18-file-lacks: /var/log/messages (12880 bytes) lacks [Presetville]
+CLOCK 3 s: line 19 launch
+WAIT ok 19-launch: load done
+CLOCK 5 s: line 20 wait
+WAIT ok 20-text forms = [Form data (0)Nothing typed into a page's fields is kept.]
+CLOCK 5 s: line 21 launch
+WAIT ok 21-launch: load done
+CLOCK 7 s: line 22 wait
+WAIT ok 22-rect city
+CLOCK 7 s: line 23 tap
+  tap at 320,204 -> clickAt 321 126
+CLOCK 9 s: line 24 expect
+CHECK ok 24-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 9 s: line 25 type-keys
+  typed [x] on the keyboard
+CLOCK 9 s: line 26 wait
+WAIT ok 26-text state = [city=xPresetville q=Lockedtown card=(empty) solo=(empty) inputs=1 changes=0 ptr=0 grew=0]
+CLOCK 10 s: line 27 tap
+  tap at 320,549 -> clickAt 321 588
+CLOCK 14 s: line 28 wait
+WAIT ok 28-text sent = [sent xPresetville]
+CLOCK 16 s: line 29 launch
+WAIT ok 29-launch: load done
+CLOCK 18 s: line 30 wait
+WAIT ok 30-text forms = [Form data (1)xPresetvillecity · used 1 timeRemoveRemove all form dataRemove all]
+CLOCK 18 s: line 31 expect
+CHECK ok 31-text-lacks: forms = [Form data (1)xPresetvillecity · used 1 timeRemoveRemove all form dataRemove all] lacks [Lockedtown]
+CHECKS 3 FAILS 0

@@ -1,0 +1,51 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe save: filled jihad-tester
+CLOCK 2 s: line 14 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 6 s: line 15 expect
+CHECK ok 15-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-1.fifo
+CLOCK 6 s: line 16 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 8 s: line 17 expect
+CHECK ok 17-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 8 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 9 s: line 19 wait
+WAIT ok 19-text sent = [sent jihad-tester]
+CLOCK 10 s: line 20 launch
+WAIT ok 20-launch: load done
+CLOCK 12 s: line 21 wait
+WAIT ok 21-rect old
+CLOCK 13 s: line 22 probe
+  probe change: filled
+CLOCK 14 s: line 23 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 18 s: line 24 expect
+CHECK ok 24-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-2.fifo
+CLOCK 18 s: line 25 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 20 s: line 26 expect
+CHECK ok 26-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 20 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] js-console (no source):0:0 logins: updated for http://192.168.1.245:8077
+CLOCK 20 s: line 28 wait
+WAIT ok 28-text sent = [sent change]
+CLOCK 22 s: line 29 launch
+WAIT ok 29-launch: load done
+CLOCK 23 s: line 30 wait
+WAIT ok 30-text state = [user=jihad-tester pass=new-pass-2 events=4]
+CLOCK 24 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 26 s: line 32 wait
+WAIT ok 32-text logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 27 s: line 33 expect
+CHECK ok 33-text-lacks: logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] lacks [old-pass-1]
+CLOCK 28 s: line 34 tap
+  tap at 672,545 -> clickAt 673 472
+CLOCK 32 s: line 35 tap
+  tap at 661,545 -> clickAt 662 472
+CLOCK 36 s: line 36 wait
+WAIT ok 36-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 5 FAILS 0

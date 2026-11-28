@@ -1,0 +1,155 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect city
+CLOCK 0 s: line 16 tap
+  tap at 320,204 -> clickAt 321 126
+CLOCK 2 s: line 17 expect
+CHECK ok 17-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 3 s: line 18 type-keys
+  typed [zanzibar] on the keyboard
+CLOCK 5 s: line 19 tap
+  tap at 320,558 -> clickAt 321 480
+CLOCK 7 s: line 20 type-keys
+  typed [zanzicard] on the keyboard
+CLOCK 10 s: line 21 tap
+  tap at 320,549 -> clickAt 321 588
+CLOCK 14 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 logins: a form submitted on http://192.168.1.245:8077/jihad-form-offer.html
+CLOCK 14 s: line 23 launch
+WAIT ok 23-launch: load done
+CLOCK 16 s: line 24 wait
+WAIT ok 24-rect city
+CLOCK 16 s: line 25 tap
+  tap at 320,204 -> clickAt 321 126
+CLOCK 19 s: line 26 expect
+CHECK ok 26-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 19 s: line 27 type-keys
+  typed [za] on the keyboard
+CLOCK 20 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 1 under a field
+CLOCK 20 s: line 29 pause
+  pause 500 ms (the slow human)
+CLOCK 20 s: line 30 tap-off
+  tap at 220,253 -> clickAt 221 175
+CLOCK 22 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+CLOCK 22 s: line 33 expect
+CHECK ok 33-file-lacks: /var/palm/jihad/mochi/daemon-gpu.log (143392 bytes) lacks [anzibar]
+CLOCK 22 s: line 35 expect
+CHECK ok 35-file-lacks: /var/log/messages (59745 bytes) lacks [anzibar]
+CLOCK 22 s: line 36 wait
+WAIT ok 36-text state = [city=zanzibar q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=0 grew=0]
+CLOCK 23 s: line 38 launch
+WAIT ok 38-launch: load done
+CLOCK 25 s: line 39 wait
+WAIT ok 39-rect city
+CLOCK 25 s: line 40 tap
+  tap at 320,204 -> clickAt 321 126
+CLOCK 27 s: line 41 expect
+CHECK ok 41-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 27 s: line 42 type-keys
+  typed [zanzi] on the keyboard
+CLOCK 28 s: line 43 wait
+WAIT ok 43-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 1 under a field
+CLOCK 29 s: line 45 launch
+WAIT ok 45-launch: load done
+CLOCK 31 s: line 46 wait
+WAIT ok 46-rect city
+CLOCK 31 s: line 47 probe
+  probe off: off
+CLOCK 32 s: line 48 tap
+  tap at 320,204 -> clickAt 321 126
+CLOCK 35 s: line 49 expect
+CHECK ok 49-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 35 s: line 50 type-keys
+  typed [za] on the keyboard
+CLOCK 36 s: line 51 wait
+WAIT ok 51-text state = [city=za q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=0 grew=0]
+CLOCK 36 s: line 52 pause
+  pause 900 ms (the slow human)
+CLOCK 37 s: line 53 tap-off
+  tap at 220,253 -> clickAt 221 175
+CLOCK 39 s: line 54 wait
+WAIT ok 54-text state = [city=za q=(empty) card=(empty) solo=(empty) inputs=2 changes=1 ptr=0 grew=0]
+CLOCK 39 s: line 56 launch
+WAIT ok 56-launch: load done
+CLOCK 41 s: line 57 wait
+WAIT ok 57-rect city
+CLOCK 42 s: line 58 probe
+  probe waspw: was text
+CLOCK 43 s: line 59 tap
+  tap at 320,204 -> clickAt 321 126
+CLOCK 45 s: line 60 expect
+CHECK ok 60-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 45 s: line 61 type-keys
+  typed [za] on the keyboard
+CLOCK 46 s: line 62 wait
+WAIT ok 62-text state = [city=za q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=0 grew=0]
+CLOCK 46 s: line 63 pause
+  pause 900 ms (the slow human)
+CLOCK 47 s: line 64 tap-off
+  tap at 220,253 -> clickAt 221 175
+CLOCK 49 s: line 65 wait
+WAIT ok 65-text state = [city=za q=(empty) card=(empty) solo=(empty) inputs=2 changes=1 ptr=0 grew=0]
+CLOCK 50 s: line 67 launch
+WAIT ok 67-launch: load done
+CLOCK 52 s: line 68 wait
+WAIT ok 68-text framestate = [192.168.1.245:8077 city=(empty) q=(empty) card=(empty) solo=(empty) inputs=0 changes=0 ptr=0 grew=0]
+CLOCK 53 s: line 69 tap-off
+  tap at 220,353 -> clickAt 221 275
+CLOCK 55 s: line 70 expect
+CHECK ok 70-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 55 s: line 71 type-keys
+  typed [za] on the keyboard
+CLOCK 56 s: line 72 wait
+WAIT ok 72-text framestate = [192.168.1.245:8077 city=za q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=3 grew=0]
+CLOCK 57 s: line 73 pause
+  pause 900 ms (the slow human)
+CLOCK 57 s: line 74 tap-off
+  tap at 220,405 -> clickAt 221 327
+CLOCK 60 s: line 75 wait
+WAIT ok 75-text framestate = [192.168.1.245:8077 city=za q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=6 grew=0]
+CLOCK 60 s: line 78 launch
+WAIT ok 78-launch: load done
+CLOCK 63 s: line 79 wait
+WAIT ok 79-text framestate = [192.168.1.245:8079 city=(empty) q=(empty) card=(empty) solo=(empty) inputs=0 changes=0 ptr=0 grew=0]
+CLOCK 64 s: line 80 tap-off
+  tap at 220,353 -> clickAt 221 275
+CLOCK 67 s: line 81 expect
+CHECK ok 81-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 67 s: line 82 type-keys
+  typed [za] on the keyboard
+CLOCK 68 s: line 83 wait
+WAIT ok 83-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 1 under a field
+CLOCK 68 s: line 84 shoot
+  frame kept: /media/internal/jihad-finger/framed_.last.raw
+CLOCK 68 s: line 85 pause
+  pause 500 ms (the slow human)
+CLOCK 69 s: line 86 tap-off
+  tap at 220,405 -> clickAt 221 327
+CLOCK 71 s: line 87 wait
+WAIT ok 87-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+CLOCK 72 s: line 88 wait
+WAIT ok 88-text framestate = [192.168.1.245:8079 city=zanzibar q=(empty) card=(empty) solo=(empty) inputs=3 changes=1 ptr=3 grew=0]
+CLOCK 72 s: line 90 launch
+WAIT ok 90-launch: load done
+CLOCK 75 s: line 91 wait
+WAIT ok 91-rect city
+CLOCK 75 s: line 92 setpref
+  the pref browser.formfill.enable set to false
+CLOCK 76 s: line 93 wait
+WAIT ok 93-pref browser.formfill.enable = [false]
+CLOCK 76 s: line 94 tap
+  tap at 320,204 -> clickAt 321 126
+CLOCK 79 s: line 95 expect
+CHECK ok 95-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 79 s: line 96 type-keys
+  typed [za] on the keyboard
+CLOCK 80 s: line 97 wait
+WAIT ok 97-text state = [city=za q=(empty) card=(empty) solo=(empty) inputs=2 changes=0 ptr=0 grew=0]
+CLOCK 80 s: line 98 pause
+  pause 900 ms (the slow human)
+CLOCK 81 s: line 99 tap-off
+  tap at 220,253 -> clickAt 221 175
+CLOCK 83 s: line 100 wait
+WAIT ok 100-text state = [city=za q=(empty) card=(empty) solo=(empty) inputs=2 changes=1 ptr=0 grew=0]
+CHECKS 10 FAILS 0

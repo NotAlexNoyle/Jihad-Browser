@@ -1,0 +1,88 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect city
+CLOCK 1 s: line 16 probe
+  probe seed1: set 6
+CLOCK 2 s: line 17 tap
+  tap at 320,661 -> clickAt 321 588
+CLOCK 6 s: line 18 wait
+WAIT ok 18-text sent = [sent Berlin]
+CLOCK 9 s: line 19 probe
+  probe seed2: set 4
+CLOCK 10 s: line 20 tap
+  tap at 320,661 -> clickAt 321 588
+CLOCK 14 s: line 21 wait
+WAIT ok 21-text sent = [sent Bern]
+CLOCK 16 s: line 22 probe
+  probe seed3: set 6
+CLOCK 17 s: line 23 tap
+  tap at 320,661 -> clickAt 321 588
+CLOCK 21 s: line 24 wait
+WAIT ok 24-text sent = [sent Bergen]
+CLOCK 23 s: line 25 probe
+  probe seed4: set 6
+CLOCK 24 s: line 26 tap
+  tap at 320,661 -> clickAt 321 588
+CLOCK 28 s: line 27 wait
+WAIT ok 27-text sent = [sent Boston]
+CLOCK 30 s: line 28 probe
+  probe seed5: set 6
+CLOCK 32 s: line 29 tap
+  tap at 320,661 -> clickAt 321 588
+CLOCK 36 s: line 30 wait
+WAIT ok 30-text sent = [sent Berlin]
+CLOCK 37 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 39 s: line 32 wait
+WAIT ok 32-rect city
+CLOCK 40 s: line 33 tap
+  tap at 320,199 -> clickAt 321 126
+CLOCK 45 s: line 34 expect
+CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 46 s: line 35 type-keys
+  typed [be] on the keyboard
+CLOCK 47 s: line 36 wait
+WAIT ok 36-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field
+CLOCK 48 s: line 37 shoot
+  frame kept: /media/internal/jihad-finger/offered_.last.raw
+CLOCK 48 s: line 38 show-log
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 600x48 list 20,152 600x178 rows of 44 within 0,0,768,705 zoom 1
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 600x48 list 20,152 600x134 rows of 44 within 0,0,768,705 zoom 1
+CLOCK 48 s: line 39 expect
+CHECK ok 39-text-lacks: sel:html = [ if (!/[?&]wide=1/.test(location.search)) document.write('<meta name="viewport" content="width=device-width">'); jihad-form-offer body{font:20px sans-serif;margin:20px;background:#fff;color:#000} input,button{font-size:22px;height:48px;box-sizing:border-box;margin:6px 0;display:block;width:600px} #gap{height:0} #under{display:block;width:600px;height:240px;background:#dfe8ff;margin:6px 0} /* a fix] lacks [Bergen]
+CLOCK 49 s: line 40 probe
+  probe zero1: zeroed
+CLOCK 50 s: line 42 pause
+  pause 500 ms (the slow human)
+CLOCK 51 s: line 43 tap-off
+  tap at 220,248 -> clickAt 221 175
+CLOCK 55 s: line 44 wait
+WAIT ok 44-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+CLOCK 56 s: line 45 wait
+WAIT ok 45-text state = [city=Berlin q=(empty) card=(empty) solo=(empty) inputs=1 changes=1 ptr=0 grew=0]
+CLOCK 57 s: line 46 expect
+CHECK ok 46-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 57 s: line 49 type-keys
+  typed [<<<<] on the keyboard
+CLOCK 59 s: line 50 wait
+WAIT ok 50-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field
+CLOCK 59 s: line 51 pause
+  pause 500 ms (the slow human)
+CLOCK 60 s: line 52 tap-off
+  tap at 220,292 -> clickAt 221 219
+CLOCK 64 s: line 53 wait
+WAIT ok 53-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: one taken
+CLOCK 65 s: line 54 wait
+WAIT ok 54-text state = [city=Bergen q=(empty) card=(empty) solo=(empty) inputs=6 changes=2 ptr=0 grew=0]
+CLOCK 65 s: line 56 type-keys
+  typed [<<<<<] on the keyboard
+CLOCK 67 s: line 57 wait
+WAIT ok 57-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 4 under a field
+CLOCK 67 s: line 59 type-keys
+  typed [ern] on the keyboard
+CLOCK 69 s: line 60 wait
+WAIT ok 60-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: the list closed (nothing to offer)
+CLOCK 69 s: line 61 wait
+WAIT ok 61-text state = [city=Bern q=(empty) card=(empty) solo=(empty) inputs=14 changes=2 ptr=0 grew=0]
+CLOCK 70 s: line 62 expect
+CHECK ok 62-text-has: state = [city=Bern q=(empty) card=(empty) solo=(empty) inputs=14 changes=2 ptr=0 grew=0] holds [grew=0]
+CHECKS 4 FAILS 0

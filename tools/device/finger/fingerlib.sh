@@ -83,7 +83,7 @@ fl_shell() { # other|own
   # what was measured of the shell being left (its calibrated page top, its bar scrolled away) is kept for its return:
   # fl_bind sets the table's constants (the review of 2026-11-24, F-012)
   eval "FL_KEPT_$FL_V=\"$FL_TOP ${FL_HDR:-0}\""
-  FL_LOG=""; fl_bind $v; FL_HDR=0
+  FL_LOG=""; fl_bind $v; FL_HDR=0; FL_PB=""
   eval "set -- \${FL_KEPT_$v:-}"; [ -n "${1:-}" ] && { FL_TOP=$1; FL_HDR=$2; }
   # a daemon that runs, not a log an earlier round left
   [ -f "$FL_LOG" ] && [ -n "$(fl_daemon_pid)" ] || { echo "  shell: no running daemon of $v with a log ($FL_LOG): the fixture other-shell starts that daemon"; return 1; }
@@ -460,6 +460,7 @@ fl_calibrate() {
 # 120..600 with the keyboard up), settled
 fl_bring() {
   local p want lim mid
+  fl_pinch_moved
   set -- $(fl_rect "$1") || return 1
   # turned, the panel's y is the page's horizontal axis: this test and its scroll are the upright card's (H-006).
   # A turned script's element must be in view already; the tap itself follows the turn (fl_phys). One that is not
@@ -495,6 +496,10 @@ fl_card_to() { set -- $1 $(fl_card_scroll); [ "$1" != "${3:-}" ] && FL_HDR=1; fl
 # Mojo's address bar goes with the page only when the card scrolls: a drag that stays on a control (a slider) leaves it
 # showing, and counting it gone put the scrubber's drag 46 px above the control bar (T-598, 2026-11-13)
 fl_moved() { [ "$(fl_card_scroll)" != "$1" ] && FL_HDR=1; return 0; }   # BEFORE: the card's scroll before the gesture
+# a pinch on Mojo keeps the card's scroll before it (FL_PB, finger-run's pinch); once its zoom has settled (wait zoom,
+# wait settled, or the next element's tap) a card that moved hid the bar as a drag does (docs/rounds/t679-2026-11-27)
+FL_PB=""
+fl_pinch_moved() { [ -n "$FL_PB" ] || return 0; fl_moved "$FL_PB"; FL_PB=""; }
 fl_drag() { local b; b=$(fl_card_scroll); /tmp/finger drag $1 $2 $3 $4 ${5:-600}; fl_wait_settled 6; fl_moved "$b"; }
 fl_flick() { local b; b=$(fl_card_scroll); /tmp/finger flick $1 $2 $3 $4 ${5:-160}; fl_wait_settled 10; fl_moved "$b"; }
 # the slow human's drags (T-565): a slow drag at 2 px a scan (the panel's 100 Hz: 200 px a second), a jittered path
@@ -517,7 +522,7 @@ fl_daemon_restart() { # URL
   KEEP=1 sh /tmp/fl-daemon-start.sh $FL_V "$1" 2>&1 | sed 's/^/  restart: /'; fl_mark
 }
 # Mojo's address bar back: the card at the page's top, then a drag down there (120 px, more than the bar)
-fl_pull_header() { [ $FL_HEADER -gt 0 ] || return 0; fl_card_to 0; /tmp/finger drag 480 300 480 420 300; FL_HDR=0; fl_wait_settled 5; }
+fl_pull_header() { [ $FL_HEADER -gt 0 ] || return 0; fl_card_to 0; /tmp/finger drag 480 300 480 420 300; FL_HDR=0; FL_PB=""; fl_wait_settled 5; }
 fl_tap_at() { # X Y: a tap, the clickAt read back into FL_HIT (document px); 1 when none
   local l
   FL_TX=$1; FL_TY=$2; fl_mark; /tmp/finger tap $1 $2
@@ -986,7 +991,7 @@ fl_wait_differs() { # REGION SAMPLE [BOUND]: the region no longer shows the samp
   while [ $n -gt 0 ]; do cur=$(fl_region "$1" | sed -n 's/.*hash \([0-9a-f]*\).*/\1/p'); [ -n "$cur" ] && [ "$cur" != "$s" ] && return 0; usleep 200000; n=$((n-1)); done
   return 1
 }
-fl_load() { fl_mark; fl_inject "url $1"; fl_wait_load ${2:-40} >/dev/null || { echo "  load: no load done for $1 in ${2:-40} s (the log's mark $FL_B, now $(wc -c < $FL_LOG), kept $(wc -c < $FL_LOG.old 2>/dev/null); the daemon's last lines since the mark:"; fl_since | grep -a 'jihad-bs' | tail -14 | cut -c1-170 | sed 's/^/    /'; echo "  )"; return 1; }; FL_HDR=0; fl_wait_painted 20 >/dev/null; }
+fl_load() { fl_mark; fl_inject "url $1"; fl_wait_load ${2:-40} >/dev/null || { echo "  load: no load done for $1 in ${2:-40} s (the log's mark $FL_B, now $(wc -c < $FL_LOG), kept $(wc -c < $FL_LOG.old 2>/dev/null); the daemon's last lines since the mark:"; fl_since | grep -a 'jihad-bs' | tail -14 | cut -c1-170 | sed 's/^/    /'; echo "  )"; return 1; }; FL_HDR=0; FL_PB=""; fl_wait_painted 20 >/dev/null; }
 
 # --- the checks (R1) ---------------------------------------------------------------------------------------------
 fl_check() { # ok|FAIL NAME EVIDENCE
@@ -1398,7 +1403,7 @@ fl_card_open() { # URL [SECS]
   fl_wait_load ${2:-40} >/dev/null || { echo "  card-open: no load done for $1 in ${2:-40} s"; return 1; }
   [ -n "$(fl_app_pids "$FL_ID")" ] || { echo "  card-open: loaded, but no card process of $FL_ID"; return 1; }
   echo "  card-open: a new card (process $(fl_app_pids "$FL_ID" | tr '\n' ' '))"
-  FL_HDR=0; fl_wait_painted 20 >/dev/null
+  FL_HDR=0; FL_PB=""; fl_wait_painted 20 >/dev/null
 }
 fl_card_close() { local pid n=0; for pid in $(fl_app_pids "$FL_ID"); do luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1; n=$((n+1)); done; fl_cs > /tmp/fl-closed-at; echo "  the card closed ($n process(es))"; }
 fl_card_away() { # OTHER_APP_ID
@@ -1424,11 +1429,11 @@ fl_card_second() { # URL [SECS]
     luna-send -n 1 palm://com.palm.applicationManager/launch '{"id":"'"$FL_ID"'","params":{"target":"'"$1"'"}}' >/dev/null 2>&1
     fl_wait 'jihad-bs. connect [0-9]' 20 >/dev/null || { echo "  card-second: no new page connected to the daemon in 20 s of the launch"; return 1; }
     fl_wait_load ${2:-40} >/dev/null || { echo "  card-second: no load done for $1 in ${2:-40} s"; return 1; }
-    FL_HDR=0; fl_wait_painted 20 >/dev/null
+    FL_HDR=0; FL_PB=""; fl_wait_painted 20 >/dev/null
   else
     fl_chrome_tap newcard >/dev/null || return 1
     fl_wait 'jihad-bs. connect [0-9]' 20 >/dev/null || { echo "  card-second: no new page connected to the daemon in 20 s of the new-card button's tap"; return 1; }
-    FL_HDR=0; fl_wait_painted 20 >/dev/null
+    FL_HDR=0; FL_PB=""; fl_wait_painted 20 >/dev/null
     fl_load "$1" ${2:-40} || { echo "  card-second: no load done for $1 in ${2:-40} s"; return 1; }
   fi
   echo "  card-second: a second card on $1"

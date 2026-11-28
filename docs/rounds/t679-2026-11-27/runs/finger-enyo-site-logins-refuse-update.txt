@@ -1,0 +1,69 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect user
+CLOCK 2 s: line 12 probe
+  probe refuse: filled jihad-refused
+CLOCK 3 s: line 13 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 7 s: line 14 expect
+CHECK ok 14-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-1.fifo
+CLOCK 7 s: line 15 chrome
+  chrome dialog-cancel tapped at 384 583
+CLOCK 9 s: line 16 expect
+CHECK ok 16-dialog: [jihad-bs] dialog confirm -> cancel (answer=0)
+CLOCK 10 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] js-console (no source):0:0 logins: not remembered for http://192.168.1.245:8077
+CLOCK 10 s: line 18 wait
+WAIT ok 18-text sent = [sent jihad-refused]
+CLOCK 12 s: line 19 launch
+WAIT ok 19-launch: load done
+CLOCK 13 s: line 20 wait
+WAIT ok 20-text state = [user=(empty) pass=(empty) events=0]
+CLOCK 15 s: line 21 probe
+  probe save: filled jihad-tester
+CLOCK 16 s: line 22 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 21 s: line 23 expect
+CHECK ok 23-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-2.fifo
+CLOCK 22 s: line 24 chrome
+  chrome dialog-ok tapped at 384 541
+CLOCK 23 s: line 25 expect
+CHECK ok 25-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 24 s: line 26 wait
+WAIT ok 26-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 24 s: line 27 wait
+WAIT ok 27-text sent = [sent jihad-tester]
+CLOCK 26 s: line 28 launch
+WAIT ok 28-launch: load done
+CLOCK 28 s: line 29 wait
+WAIT ok 29-text state = [user=jihad-tester pass=old-pass-1 events=4]
+CLOCK 29 s: line 30 probe
+  probe change: filled jihad-tester
+CLOCK 30 s: line 31 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 35 s: line 32 expect
+CHECK ok 32-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-3.fifo
+CLOCK 35 s: line 33 chrome
+  chrome dialog-ok tapped at 384 541
+CLOCK 37 s: line 34 expect
+CHECK ok 34-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 37 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] js-console (no source):0:0 logins: updated for http://192.168.1.245:8077
+CLOCK 38 s: line 36 wait
+WAIT ok 36-text sent = [sent jihad-tester]
+CLOCK 39 s: line 37 launch
+WAIT ok 37-launch: load done
+CLOCK 41 s: line 38 wait
+WAIT ok 38-text state = [user=jihad-tester pass=new-pass-2 events=4]
+CLOCK 42 s: line 39 launch
+WAIT ok 39-launch: load done
+CLOCK 44 s: line 40 wait
+WAIT ok 40-text logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 46 s: line 41 expect
+CHECK ok 41-text-lacks: logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove] lacks [jihad-refused]
+CLOCK 47 s: line 42 tap
+  tap at 672,554 -> clickAt 673 472
+CLOCK 52 s: line 43 tap
+  tap at 660,554 -> clickAt 661 472
+CLOCK 56 s: line 44 wait
+WAIT ok 44-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 7 FAILS 0

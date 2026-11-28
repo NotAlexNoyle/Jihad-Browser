@@ -1,0 +1,47 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect city
+CLOCK 0 s: line 16 probe
+  probe seed1: set 6
+CLOCK 2 s: line 17 tap
+  tap at 320,670 -> clickAt 321 588
+CLOCK 6 s: line 18 wait
+WAIT ok 18-text sent = [sent Lisbon]
+CLOCK 8 s: line 19 probe
+  probe seed2: set 4
+CLOCK 9 s: line 20 tap
+  tap at 320,670 -> clickAt 321 588
+CLOCK 13 s: line 21 wait
+WAIT ok 21-text sent = [sent Lima]
+CLOCK 14 s: line 22 probe
+  probe seed3: set 5
+CLOCK 15 s: line 23 tap
+  tap at 320,670 -> clickAt 321 588
+CLOCK 19 s: line 24 wait
+WAIT ok 24-text sent = [sent Lille]
+CLOCK 20 s: line 25 launch
+WAIT ok 25-launch: load done
+CLOCK 22 s: line 26 wait
+WAIT ok 26-rect city
+CLOCK 23 s: line 27 pinch
+  pinch 384 560 150 300
+CLOCK 25 s: line 28 wait
+WAIT ok 28-zoom
+CLOCK 27 s: line 29 expect
+CHECK FAIL 29-zoom-min: zoom 1.5658 (want at least 1.6)
+  frame kept: /media/internal/jihad-finger/29-zoom-min_.last.raw
+CLOCK 28 s: line 30 shoot
+  frame kept: /media/internal/jihad-finger/zoomed_.last.raw
+CLOCK 28 s: line 31 tap
+  tap at 283,677 -> clickAt 320 552
+CLOCK 32 s: line 32 expect
+CHECK ok 32-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 32 s: line 33 type-keys
+  typed [li] on the keyboard
+CLOCK 33 s: line 34 wait
+WAIT ok 34-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field (over it: more room there)
+CLOCK 33 s: line 35 show-log
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,356 600x48 list 143,268 483x86 rows of 28 within 139,0,630,416 zoom 1.5658
+CLOCK 34 s: line 36 shoot
+  frame kept: /media/internal/jihad-finger/list_.last.raw
+CHECKS 2 FAILS 1
+novacom: unexpected EOF from server

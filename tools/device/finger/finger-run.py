@@ -235,8 +235,10 @@ def compile_steps(t, shell=None):
             mark = a[0]; b = a[-1] if len(a) > 1 and a[-1].isdigit() else ""
             if mark in ("load", "painted", "zoom"):
                 out.append(f'fl_wait_{mark} {b or ""} >/dev/null && echo "WAIT ok {n}-{mark}" || fl_check FAIL "{n}-wait-{mark}" "no {mark} mark within the bound"')
+                if mark == "zoom": out.append("fl_pinch_moved")
             elif mark == "settled":
                 out.append(f'fl_wait_settled {b or 5} && echo "WAIT ok {n}-settled: the card\'s scroll $(fl_card_scroll)" || fl_check FAIL "{n}-wait-settled" "the card\'s scroll did not settle"')
+                out.append("fl_pinch_moved")
             elif mark == "rect":
                 out.append(f'fl_wait_rect {q[1]} {b or 5} && echo "WAIT ok {n}-rect {m[1]}" || fl_check FAIL "{n}-wait-rect" "no element {m[1]} with a size within the bound"')
             elif mark == "dialogs-ok":
@@ -283,7 +285,11 @@ def compile_steps(t, shell=None):
         elif verb == "stream-start": out.append(f"fl_stream_start {' '.join(q)}")
         elif verb == "stream-stop": out.append("fl_stream_stop")
         elif verb == "flick": out.append(f"fl_flick {' '.join(q)}")
-        elif verb == "pinch": out.append(f"fl_mark; /tmp/finger pinch {' '.join(q)}; echo \"  pinch {rest}\"")
+        # a pinch that moves the card hides Mojo's bar as a drag does: the card's scroll before it kept (Mojo only: the other
+        # two have no bar to hide, and a burst of gestures keeps its pace) and compared once the zoom has settled
+        # (fl_pinch_moved), or the next tap lands the bar's 45 px low (Mojo's city field missed for the one under it,
+        # docs/rounds/t679-2026-11-27, site-forms-offer-zoomed-in)
+        elif verb == "pinch": out.append(f"fl_mark; [ $FL_HEADER -gt 0 ] && [ -z \"$FL_PB\" ] && FL_PB=$(fl_card_scroll); /tmp/finger pinch {' '.join(q)}; echo \"  pinch {rest}\"")
         elif verb == "hold": out.append(f"fl_mark; /tmp/finger hold {' '.join(q)}; echo \"  hold {rest}\"")
         elif verb == "hold-on": out.append(f"fl_hold {' '.join(q)} || fl_check FAIL \"{name}\" \"no element {m[0]}\"")
         elif verb == "show-log":       # a diagnostic: the daemon's log since the mark (the lines with PATTERN), into the run's text
@@ -661,6 +667,11 @@ def main():
                     open(os.path.join(round_dir, f"finger-{shell}-{t['id']}-daemon-tail.txt"), "w").write(tail)
                 else:
                     rec["verdict"] = "fail" if fails else "pass"
+                    # a failed script's daemon log too, before the next one's start begins it afresh: the master password
+                    # script found no question to answer in all three shells and nothing said why (t679-2026-11-27)
+                    if fails:
+                        rc2, tail = devsh("tail -n 400 /var/palm/jihad/$1/daemon-gpu.log 2>/dev/null\n", [shell], 60, tmp)
+                        open(os.path.join(round_dir, f"finger-{shell}-{t['id']}-daemon-tail.txt"), "w").write(tail)
                     # `known: T-NNN word`: failures all holding `word` are that open defect's, reported and not new
                     if fails and t["known"]:
                         pairs = [k.strip().partition(" ") for k in t["known"].split(";")]

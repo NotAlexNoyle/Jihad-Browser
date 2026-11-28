@@ -1,0 +1,40 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe keep: filled jihad-keep
+CLOCK 2 s: line 14 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 7 s: line 15 expect
+CHECK ok 15-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-1.fifo
+CLOCK 7 s: line 16 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 9 s: line 17 expect
+CHECK ok 17-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 9 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 10 s: line 19 wait
+WAIT ok 19-text sent = [sent jihad-keep]
+CLOCK 11 s: line 20 daemon-restart
+  restart: closed card process 1100
+  restart: mojo daemon started by hand (pid 15297)
+  restart: mojo daemon serving YAP at +3 s
+  restart: mojo card on http://192.168.1.245:8077/jihad-login.html: connected at +1 s, load done at +6 s, 5 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)
+CLOCK 32 s: line 21 wait
+WAIT ok 21-text state = [user=jihad-keep pass=keep-pass-9 events=4]
+CLOCK 33 s: line 22 expect
+CHECK ok 22-file: /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mojo/profile/logins.json (582 bytes) holds [encryptedPassword]
+CLOCK 33 s: line 23 expect
+CHECK ok 23-file-lacks: /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mojo/profile/logins.json (582 bytes) lacks [keep-pass-9]
+CLOCK 33 s: line 24 expect
+CHECK ok 24-file-lacks: /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mojo/profile/logins.json (582 bytes) lacks [jihad-keep]
+CLOCK 33 s: line 25 launch
+WAIT ok 25-launch: load done
+CLOCK 36 s: line 26 wait
+WAIT ok 26-text logins = [Logins192.168.1.245:8077jihad-keep••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 37 s: line 27 tap
+  tap at 672,545 -> clickAt 673 472
+CLOCK 42 s: line 28 tap
+  tap at 661,545 -> clickAt 662 472
+CLOCK 47 s: line 29 wait
+WAIT ok 29-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 5 FAILS 0

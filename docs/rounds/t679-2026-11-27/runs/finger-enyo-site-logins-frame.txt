@@ -1,0 +1,57 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect user
+CLOCK 1 s: line 14 probe
+  probe top: filled jihad-top
+CLOCK 2 s: line 15 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 6 s: line 16 expect
+CHECK ok 16-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-1.fifo
+CLOCK 6 s: line 17 chrome
+  chrome dialog-ok tapped at 384 541
+CLOCK 8 s: line 18 expect
+CHECK ok 18-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 8 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 9 s: line 20 wait
+WAIT ok 20-text sent = [sent jihad-top]
+CLOCK 10 s: line 21 launch
+WAIT ok 21-launch: load done
+CLOCK 12 s: line 22 wait
+WAIT ok 22-text framestate = [192.168.1.245:8079 user=(empty) pass=(empty) events=0]
+CLOCK 13 s: line 23 wait
+CHECK ok 23-quiet: no line logins: filled for for 3 s
+CLOCK 17 s: line 24 launch
+WAIT ok 24-launch: load done
+CLOCK 19 s: line 25 wait
+WAIT ok 25-rect user
+CLOCK 20 s: line 26 probe
+  probe own: filled jihad-frame
+CLOCK 21 s: line 27 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 25 s: line 28 expect
+CHECK ok 28-dialog: the dialog's reply pipe stands: /var/palm/jihad/enyo/dialog-2.fifo
+CLOCK 25 s: line 29 chrome
+  chrome dialog-ok tapped at 384 541
+CLOCK 26 s: line 30 expect
+CHECK ok 30-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 27 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8079
+CLOCK 27 s: line 32 wait
+WAIT ok 32-text sent = [sent jihad-frame]
+CLOCK 28 s: line 33 launch
+WAIT ok 33-launch: load done
+CLOCK 30 s: line 34 wait
+WAIT ok 34-text framestate = [192.168.1.245:8079 user=jihad-frame pass=frame-pass-2 events=4]
+CLOCK 31 s: line 35 expect
+CHECK ok 35-text-lacks: framestate = [192.168.1.245:8079 user=jihad-frame pass=frame-pass-2 events=4] lacks [events=0]
+CLOCK 32 s: line 36 launch
+WAIT ok 36-launch: load done
+CLOCK 35 s: line 37 wait
+WAIT ok 37-text logins = [Logins192.168.1.245:8077jihad-top••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove192.168.1.245:8079jihad-frame••••••••Last used 2026-11-27ShowCopy usernameCopy passwordEditRemove]
+CLOCK 36 s: line 38 tap
+  tap at 672,727 -> clickAt 673 645
+CLOCK 39 s: line 39 tap
+  tap at 660,727 -> clickAt 661 645
+CLOCK 44 s: line 40 wait
+WAIT ok 40-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 6 FAILS 0

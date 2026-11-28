@@ -1,0 +1,33 @@
+CLOCK 0 s: line 8 wait
+WAIT ok 8-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 9 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 4 s: line 10 expect
+CHECK ok 10-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)
+CLOCK 5 s: line 11 expect
+CHECK ok 11-number: n-down = 1 (wanted 1..1)
+CLOCK 5 s: line 12 expect
+CHECK ok 12-number: n-up = 1 (wanted 1..1)
+CLOCK 6 s: line 13 pause
+  pause 1200 ms (the slow human)
+CLOCK 7 s: line 14 flash-tap
+  flash tap on stage 100,60 (showAll) at 140 182
+CLOCK 10 s: line 15 expect
+CHECK ok 15-flash-at: the movie reported down 101,60 for stage 100,60 (within 3)
+CLOCK 11 s: line 16 expect
+CHECK ok 16-number: n-down = 2 (wanted 2..2)
+CLOCK 12 s: line 17 expect
+CHECK ok 17-number: n-up = 2 (wanted 2..2)
+CLOCK 12 s: line 18 launch
+WAIT ok 18-launch: load done
+CLOCK 15 s: line 19 wait
+WAIT ok 19-text ready = [ready avm1 ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 16 s: line 20 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 18 s: line 21 expect
+CHECK ok 21-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)
+CLOCK 19 s: line 22 expect
+CHECK ok 22-number: n-down = 1 (wanted 1..1)
+CLOCK 20 s: line 23 expect
+CHECK ok 23-number: n-up = 1 (wanted 1..1)
+CHECKS 9 FAILS 0

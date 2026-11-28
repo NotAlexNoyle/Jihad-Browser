@@ -1,0 +1,39 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 13 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 268
+CLOCK 3 s: line 14 expect
+CHECK ok 14-number: n-down = 1 (wanted 1..1)
+CLOCK 4 s: line 15 wait
+WAIT ok 15-settled: the card's scroll 0 0
+CLOCK 7 s: line 16 sample
+  sample bar of 150,30,620,78: hash 60c76c31
+CLOCK 7 s: line 17 pause
+  pause 800 ms (the slow human)
+CLOCK 8 s: line 18 kernel-key
+  kernel key 30
+CLOCK 8 s: line 19 wait
+WAIT ok 19-text keydown = [keydown 65 97]
+CLOCK 9 s: line 20 expect
+CHECK ok 20-region-equal: region 150,30-620,78: colours 173 hash 60c76c31 rows 48 uniform 19 light 40-66 blue none = the sample's hash
+CLOCK 9 s: line 21 tap-at
+  tap at 650,800 -> clickAt 651 722
+CLOCK 11 s: line 22 pause
+  pause 800 ms (the slow human)
+CLOCK 12 s: line 23 chrome
+  chrome address tapped at 385 52
+CLOCK 12 s: line 24 expect
+CHECK ok 24-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 13 s: line 25 pause
+  pause 1000 ms (the slow human)
+CLOCK 14 s: line 26 kernel-key
+  kernel key 30
+CLOCK 15 s: line 27 wait
+WAIT ok 27-settled: the card's scroll 0 0
+CLOCK 17 s: line 28 expect
+CHECK ok 28-region-changed: region 150,30-620,78: colours 66 hash 2f75eb14 rows 48 uniform 19 light 40-66 blue 39-67 against the sample's hash 60c76c31
+CLOCK 17 s: line 29 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 18 s: line 30 expect
+CHECK ok 30-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 5 FAILS 0

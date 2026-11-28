@@ -219,6 +219,13 @@ fl_chrome() {
     # the padlock on an https page, and the SSL dialog of a host with a questionable certificate (measured 2026-11-05 on
     # self-signed.badssl.com: Enyo a box mid-screen, Mochi a box under the toolbar, Mojo a sheet at the bottom)
     enyo:padlock) echo 184 54;; mochi:padlock) echo 172 53;; mojo:padlock) echo 27 51;;
+    # The login offer (cavekit-login-autofill.md R1, T-682..T-684; measured 2026-11-28 on T-686's probe2 frames, an http
+    # page): the key stands where the padlock does, and its sheet hangs under the bar with Save, Never for this site and
+    # Not now one under another (Enyo's at the key's right, Mochi's and Mojo's at the bar's left)
+    enyo:login-key) echo 186 55;; mochi:login-key) echo 172 54;; mojo:login-key) echo 28 52;;
+    enyo:login-save) echo 286 184;; enyo:login-never) echo 286 226;; enyo:login-later) echo 286 268;;
+    mochi:login-save) echo 148 192;; mochi:login-never) echo 148 240;; mochi:login-later) echo 148 290;;
+    mojo:login-save) echo 148 188;; mojo:login-never) echo 148 244;; mojo:login-later) echo 148 302;;
     enyo:ssl-always) echo 293 547;; enyo:ssl-once) echo 473 547;; enyo:ssl-deny) echo 653 547;;
     mochi:ssl-deny) echo 309 270;; mochi:ssl-once) echo 442 270;; mochi:ssl-always) echo 579 270;;
     mojo:ssl-always) echo 384 880;; mojo:ssl-once) echo 384 935;; mojo:ssl-deny) echo 384 990;;
@@ -615,7 +622,7 @@ fl_hold_off() { # SEL DX DY [MS]: a long press at an offset in document px from 
 fl_chrome_tap() { # NAME: the shell's table entry; Mojo's address bar pulled back first for its entries
   local p
   p=$(fl_chrome $1) || return 1
-  case $FL_V:$1 in mojo:address|mojo:reload|mojo:padlock) fl_pull_header;; esac
+  case $FL_V:$1 in mojo:address|mojo:reload|mojo:padlock|mojo:login-key) fl_pull_header;; esac
   fl_mark; /tmp/finger tap $p; echo "  chrome $1 tapped at $p"
 }
 # a frame region still: three reads 150 ms apart with one hash, after a 200 ms floor (a Mojo popup fades and slides

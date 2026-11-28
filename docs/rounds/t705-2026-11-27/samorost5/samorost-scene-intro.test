@@ -1,0 +1,26 @@
+# T-705's question (2026-11-28), the scene as the game plays it: the intro (950x750) tapped at its middle, then at the
+# bottle on the asteroid's top, then 50 s for the rocket and the landing, after which the intro loads the scene into
+# level 0 (loadMovieNum("lyzar1.swf", 0)). The player then letterboxes the scene's own 800x660 stage in the 950x750
+# box (fitted on samorost4's pictures: 0.536 both ways, 10 px of 448 each side), so the taps are stage points of
+# 800x660 under showAll. The cableway's and the hookah's buttons tapped as in samorost-scene-direct.
+id: samorost-scene-intro
+section: Flash corpus
+item: samorost's first scene after the intro: a tap on the cableway and on the hookah starts their animations
+shells: enyo
+page: http://192.168.1.245:8097/title/samorost-intro
+kit: cavekit-flash.md R6
+wait rect m 30
+wait dialogs-ok 5
+stage-tap m 950 750 475 375
+wait dialogs-ok 5
+stage-tap m 950 750 475 120
+wait dialogs-ok 50
+shoot scene
+sample cable m@800,660:517,76,646,209
+stage-tap m 800 660 581 142
+wait differs m@800,660:517,76,646,209 cable 6
+shoot after-cable
+sample hook m@800,660:343,413,491,566
+stage-tap m 800 660 417 489
+wait differs m@800,660:343,413,491,566 hook 6
+shoot after-hook

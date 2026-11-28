@@ -1,0 +1,22 @@
+# T-705's question (2026-11-28): do samorost's scene buttons answer a tap at all? The scene (lyzar1.swf, its stage
+# 800x660, the corpus asset flash-serve answers beside /title/) played by itself in the instrumented page, no intro:
+# the cableway's button (the root's 345, 517-646 x 76-209 of the stage) and the hookah's (380 in the clip 538,
+# 343-491 x 413-566) tapped at their centres by stage point; each region is to change within six seconds (each button
+# starts a long animation). Pictures before and after each.
+id: samorost-scene-direct
+section: Flash corpus
+item: samorost's first scene played by itself: a tap on the cableway and on the hookah starts their animations
+shells: enyo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?swf=http%3A%2F%2F192.168.1.245%3A8097%2Ftitle%2Flyzar1.swf&w=640&h=528&scale=showAll
+kit: cavekit-flash.md R6
+wait rect m 30
+wait settled 15
+shoot scene
+sample cable m@800,660:517,76,646,209
+stage-tap m 800 660 581 142
+wait differs m@800,660:517,76,646,209 cable 6
+shoot after-cable
+sample hook m@800,660:343,413,491,566
+stage-tap m 800 660 417 489
+wait differs m@800,660:343,413,491,566 hook 6
+shoot after-hook

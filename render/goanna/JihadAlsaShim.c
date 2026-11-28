@@ -13,17 +13,25 @@
  *
  * HOW. This library is shipped as "libasound.so" in the daemon's library directory, which the plugin child's loader
  * searches first, so the player's first dlopen finds it. It has the device's libasound.so.2 as its DT_NEEDED: a
- * dlsym() on its handle finds the functions below here and every other one in the real library. It defines only the
- * calls that size the buffer and the start threshold, caps them, and hands them on. Nothing else of ALSA is touched.
+ * dlsym() on its handle finds the functions below here and every other one in the real library. It defines the calls
+ * that size the buffer and the start threshold (capped, below), the delay the player reads (its pictures' clock: THE
+ * DELAY THE PLAYER READS), and the write, drop and close of a stream (the sound held back while a hardware video plays:
+ * THE HARDWARE VIDEO'S LEAD), and hands each on. Nothing else of ALSA is touched.
  *
  * THE CAP: JIHAD_FLASH_ALSA_MS in the environment (the daemon's job sets nothing, so the default stands), else the
  * file /media/internal/.jihad-flash-alsa-ms (one number: a measurement's switch without a daemon restart), else 120.
  * 0 is no cap. Each capped call says so once on stderr (the daemon's log): what the player asked, what it was given.
  */
 #define _GNU_SOURCE
+#include <dirent.h>
 #include <dlfcn.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/types.h>
+#include <time.h>
+#include <unistd.h>
 
 typedef struct _snd_pcm snd_pcm_t;
 typedef struct _snd_pcm_hw_params snd_pcm_hw_params_t;
@@ -91,16 +99,18 @@ int snd_pcm_hw_params_set_buffer_size_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* 
   return r;
 }
 
-// THE DELAY THE PLAYER READS (an experiment's knob, off by default). A video's sound comes before its pictures in the
-// three shells (round 2 of docs/rounds/t584-2026-11-27: 60 ms with the spark clip, 240-255 with the H.264 one), as if
-// the pictures took longer to reach the screen than the player allows for. If the player times its pictures by the
-// sound's clock (the frames written less snd_pcm_delay's answer), an answer smaller by D brings every picture D
-// earlier against its sound; if it does not, nothing moves. JIHAD_FLASH_ALSA_DELAY_MS, else the file
-// /media/internal/.jihad-flash-alsa-delay-ms, else 0: the milliseconds taken off each answer (never below 0), read
-// again at each stream's setup (set_rate_near). The first answer and the thousandth are said, with the calls so far.
+// THE DELAY THE PLAYER READS. A video's sound comes before its pictures in the three shells (round 2 of
+// docs/rounds/t584-2026-11-27: 60 ms with the spark clip, 240-255 with the H.264 one), as if the pictures took longer
+// to reach the screen than the player allows for. The player times its pictures by the sound's clock (the frames
+// written less snd_pcm_delay's answer): an answer smaller by D brings every picture D earlier against its sound
+// (delay-ab.sh, 2026-11-28: 0, 60 and 200 ms off moved the spark clip from 64 ms early to 3 early and 99 late, the
+// H.264 clip alike, by 0.8 ms a ms until the answer reached 0). 60 ms since then: the spark clip at 3 ms, R14's bar 45
+// early and 125 late. A game's sounds are written as they come and do not read it. JIHAD_FLASH_ALSA_DELAY_MS, else the
+// file /media/internal/.jihad-flash-alsa-delay-ms, else 60: the milliseconds taken off each answer (never below 0),
+// read again at each stream's setup (set_rate_near). The first answer and the thousandth are said.
 static long delayOffUs(void) {
   if (gDelayOffUs >= 0) return gDelayOffUs;
-  long ms = 0;
+  long ms = 60;
   const char* e = getenv("JIHAD_FLASH_ALSA_DELAY_MS");
   if (e && *e) ms = atol(e);
   else {
@@ -109,6 +119,114 @@ static long delayOffUs(void) {
   }
   gDelayOffUs = ms > 0 ? ms * 1000 : 0;
   return gDelayOffUs;
+}
+
+// THE HARDWARE VIDEO'S LEAD (T-584, 2026-11-28). An H.264 movie's pictures come 170 ms later still than a spark
+// movie's (delay-ab.sh: 267 against 64 ms early with nothing off, 199 against 3 with 60 off), the clip with no
+// reordering: the time the player's hardware decoder (OMX, /dev/msm_vidc_dec) holds a picture, which the player does
+// not allow for. The answer above cannot take it: it reaches 0 at the buffer's 120 ms. So while the player's process
+// has the decoder open, its sound itself is held back: a line of LEAD silence goes first, and from then on each write
+// passes through a queue of that same length, the oldest frames to the device, the player told only of the device's
+// delay. Its pictures keep their times and its sound comes LEAD later. The line starts at the first write after the
+// decoder is seen open (looked for twice a second in /proc/self/fd: a stream begun before shows LEAD of silence once)
+// and ends with its stream (snd_pcm_drop, snd_pcm_close). One stream at a time (the player has one). The player's calls
+// on its stream come one at a time (ALSA's stream calls are not thread-safe: the player locks them itself), so the line
+// takes no lock. JIHAD_FLASH_VIDEO_LEAD_MS, else /media/internal/.jihad-flash-video-lead-ms, else 220; 0 is off.
+static long gLeadUs = -1;
+static snd_pcm_t* gLinePcm;              // the stream the line is on, or none
+static unsigned char* gLine;             // its queue: LEAD of frames, then a write's frames while it is passed on
+static size_t gLineLen, gLineCap;        // bytes
+static long long gVidcLookMs;
+static int gVidcOpen;
+
+static long leadUs(void) {
+  if (gLeadUs >= 0) return gLeadUs;
+  long ms = 220;
+  const char* e = getenv("JIHAD_FLASH_VIDEO_LEAD_MS");
+  if (e && *e) ms = atol(e);
+  else {
+    FILE* f = fopen("/media/internal/.jihad-flash-video-lead-ms", "r");
+    if (f) { long v; if (fscanf(f, "%ld", &v) == 1 && v >= 0) ms = v; fclose(f); }
+  }
+  gLeadUs = ms > 0 ? ms * 1000 : 0;
+  return gLeadUs;
+}
+
+static int vidcOpen(void) {
+  struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+  const long long now = (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+  if (gVidcLookMs && now - gVidcLookMs < 500) return gVidcOpen;
+  gVidcLookMs = now; gVidcOpen = 0;
+  DIR* d = opendir("/proc/self/fd");
+  if (!d) return 0;
+  struct dirent* e; char path[288], to[256];
+  while (!gVidcOpen && (e = readdir(d))) {
+    if (e->d_name[0] == '.') continue;
+    snprintf(path, sizeof path, "/proc/self/fd/%s", e->d_name);
+    ssize_t n = readlink(path, to, sizeof to - 1);
+    if (n > 0) { to[n] = 0; if (strstr(to, "msm_vidc_dec")) gVidcOpen = 1; }
+  }
+  closedir(d);
+  return gVidcOpen;
+}
+
+static void lineEnd(snd_pcm_t* pcm, const char* why) {
+  if (!gLinePcm || (pcm && pcm != gLinePcm)) return;
+  fprintf(stderr, "[jihad-alsa] the video's lead ended (%s)\n", why);
+  gLinePcm = NULL; gLineLen = 0;
+}
+
+static int lineRoom(size_t need) {
+  if (need <= gLineCap) return 1;
+  size_t cap = need + need / 2;
+  unsigned char* p = realloc(gLine, cap);
+  if (!p) return 0;
+  gLine = p; gLineCap = cap;
+  return 1;
+}
+
+snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n) {
+  static snd_pcm_sframes_t (*f)(snd_pcm_t*, const void*, snd_pcm_uframes_t);
+  static ssize_t (*toBytes)(snd_pcm_t*, snd_pcm_sframes_t);
+  if (!f) f = (snd_pcm_sframes_t (*)(snd_pcm_t*, const void*, snd_pcm_uframes_t))real("snd_pcm_writei");
+  if (!toBytes) toBytes = (ssize_t (*)(snd_pcm_t*, snd_pcm_sframes_t))real("snd_pcm_frames_to_bytes");
+  if (!f) return -EIO;
+  if (!gLinePcm) {
+    if (!toBytes || !n || leadUs() <= 0 || !vidcOpen()) return f(pcm, buf, n);
+    const snd_pcm_sframes_t lead = (snd_pcm_sframes_t)((unsigned long long)gLeadUs * gRate / 1000000ULL);
+    const ssize_t lb = toBytes(pcm, lead);
+    if (lb <= 0 || !lineRoom((size_t)lb)) return f(pcm, buf, n);
+    memset(gLine, 0, (size_t)lb);   // silence in every format the player uses (signed 16-bit)
+    gLineLen = (size_t)lb; gLinePcm = pcm;
+    fprintf(stderr, "[jihad-alsa] the hardware video decoder is open: the sound led by %ld ms (%ld frames at %u Hz)\n",
+            gLeadUs / 1000, (long)lead, gRate);
+  }
+  if (pcm != gLinePcm) return f(pcm, buf, n);
+  const ssize_t nb = toBytes(pcm, (snd_pcm_sframes_t)n);
+  if (nb <= 0 || !lineRoom(gLineLen + (size_t)nb)) return f(pcm, buf, n);
+  memcpy(gLine + gLineLen, buf, (size_t)nb);
+  gLineLen += (size_t)nb;
+  const snd_pcm_sframes_t k = f(pcm, gLine, n);   // the queue's oldest n frames
+  if (k < 0) { gLineLen -= (size_t)nb; return k; } // nothing taken: the player sends these again
+  const ssize_t kb = toBytes(pcm, k);
+  memmove(gLine, gLine + kb, gLineLen - (size_t)kb);
+  gLineLen -= (size_t)kb;
+  // the player's frames the device did not take (n - k) are sent again by the player: the queue keeps LEAD
+  gLineLen -= (size_t)(nb - kb);
+  return k;
+}
+
+int snd_pcm_drop(snd_pcm_t* pcm) {
+  int (*f)(snd_pcm_t*) = real("snd_pcm_drop");
+  lineEnd(pcm, "the stream dropped");
+  return f ? f(pcm) : -1;
+}
+
+int snd_pcm_close(snd_pcm_t* pcm) {
+  int (*f)(snd_pcm_t*) = real("snd_pcm_close");
+  lineEnd(pcm, "the stream closed");
+  gLeadUs = -1;   // the knob read again for the next stream
+  return f ? f(pcm) : -1;
 }
 
 int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {

@@ -4983,11 +4983,15 @@ static already_AddRefed<nsIDOMElement> jihadDeepElementAt(nsIDOMWindowUtils* top
   for (int depth = 0; depth < 4 && u; ++depth) {
     el = engine_calls::ElementAt(u, x, y);
     if (!el) return nullptr;
+    // the frame's document by its frame loader (jihadFrameDocShell), never GetContentDocument: that asks for the
+    // subject principal with no script running and the engine aborts (the daemon died at the framed image in the three
+    // shells, docs/rounds/t687-2026-11-27; the same trap as a hold on a framed field, 2026-11-16)
     nsCOMPtr<nsIDOMDocument> cd;
-    nsCOMPtr<nsIDOMHTMLIFrameElement> ifr = do_QueryInterface(el);
-    nsCOMPtr<nsIDOMHTMLFrameElement> fr = do_QueryInterface(el);
-    if (ifr) ifr->GetContentDocument(getter_AddRefs(cd));
-    else if (fr) fr->GetContentDocument(getter_AddRefs(cd));
+    {
+      nsCOMPtr<nsIDocShell> ds = jihadFrameDocShell(el);
+      nsCOMPtr<nsIContentViewer> cv; if (ds) ds->GetContentViewer(getter_AddRefs(cv));
+      if (cv) cv->GetDOMDocument(getter_AddRefs(cd));
+    }
     if (!cd) break;
     nsCOMPtr<nsIDOMClientRect> r;
     el->GetBoundingClientRect(getter_AddRefs(r));

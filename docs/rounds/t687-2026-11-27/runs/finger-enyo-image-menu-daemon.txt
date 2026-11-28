@@ -1,0 +1,94 @@
+CLOCK 0 s: line 18 wait
+WAIT ok 18-text state = [loaded]
+CLOCK 1 s: line 19 shoot
+  frame kept: /media/internal/jihad-finger/page_.last.raw
+CLOCK 1 s: line 20 inject
+  inject imageinfo 120 175
+CLOCK 2 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] inject imageinfo 120 175 -> image 2x2 image/png data=0 srclen=44 base=1 title=1 alt=1
+CLOCK 3 s: line 22 inject
+  inject imageinfo 340 175
+CLOCK 4 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] inject imageinfo 340 175 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=1
+CLOCK 4 s: line 24 inject
+  inject imageinfo 120 375
+CLOCK 5 s: line 25 wait
+WAIT ok 25-line: [jihad-bs] inject imageinfo 120 375 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=1
+CLOCK 5 s: line 26 inject
+  inject imageinfo 340 375
+CLOCK 7 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] inject imageinfo 340 375 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=0
+CLOCK 7 s: line 28 inject
+  inject imageinfo 120 575
+CLOCK 8 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] inject imageinfo 120 575 -> image 8x8 image/png data=1 srclen=418 base=1 title=0 alt=1
+CLOCK 8 s: line 30 inject
+  inject imageinfo 340 575
+CLOCK 9 s: line 31 wait
+CHECK FAIL 31-wait-line: no line inject imageinfo 340 575 -> image 200x150 image/svg.xml data=0 srclen=40 within the bound
+  frame kept: /media/internal/jihad-finger/31-wait-line_.last.raw
+CLOCK 18 s: line 32 inject
+  inject imageinfo 600 900
+CLOCK 19 s: line 33 wait
+CHECK FAIL 33-wait-line: no line inject imageinfo 600 900 -> none within the bound
+  frame kept: /media/internal/jihad-finger/33-wait-line_.last.raw
+CLOCK 28 s: line 34 inject
+  inject saveimage 120 175 /media/internal/jihad-finger
+CLOCK 30 s: line 35 wait
+CHECK FAIL 35-wait-line: no line saveImage q=-1: saved (73 bytes) within the bound
+  frame kept: /media/internal/jihad-finger/35-wait-line_.last.raw
+CLOCK 44 s: line 36 inject
+  inject saveimage 120 575 /media/internal/jihad-finger
+CLOCK 45 s: line 37 wait
+CHECK FAIL 37-wait-line: no line saveImage q=-1: saved within the bound
+  frame kept: /media/internal/jihad-finger/37-wait-line_.last.raw
+CLOCK 59 s: line 38 inject
+  inject saveimage 340 575 /media/internal/jihad-finger
+CLOCK 60 s: line 39 wait
+CHECK FAIL 39-wait-line: no line saveImage q=-1: saved (215 bytes) within the bound
+  frame kept: /media/internal/jihad-finger/39-wait-line_.last.raw
+CLOCK 74 s: line 40 inject
+  inject saveimage 120 175 /etc
+CLOCK 75 s: line 41 wait
+CHECK FAIL 41-wait-line: no line saveImage q=-1: not begun (a folder not the card.s to name) within the bound
+  frame kept: /media/internal/jihad-finger/41-wait-line_.last.raw
+CLOCK 82 s: line 42 inject
+  inject saveimage 600 900 /media/internal/jihad-finger
+CLOCK 82 s: line 43 wait
+CHECK FAIL 43-wait-line: no line saveImage q=-1: not begun (no image there) within the bound
+  frame kept: /media/internal/jihad-finger/43-wait-line_.last.raw
+CLOCK 90 s: line 44 inject
+  inject saveimage 120 175 jihad:clipboard
+CLOCK 90 s: line 45 wait
+CHECK FAIL 45-wait-line: no line copyImage q=-1: on the clipboard within the bound
+  frame kept: /media/internal/jihad-finger/45-wait-line_.last.raw
+CLOCK 98 s: line 46 probe
+CHECK FAIL 46-probe: no answer to the probe richfocus within 30 s
+  frame kept: /media/internal/jihad-finger/46-probe_.last.raw
+CLOCK 143 s: line 47 expect
+CHECK FAIL 47-probe-has: the probe's answer [] lacks [focused true]
+  frame kept: /media/internal/jihad-finger/47-probe-has_.last.raw
+CLOCK 143 s: line 48 inject
+  inject text http://192.168.1.245:8077/jihad-plain-ok.png
+CLOCK 143 s: line 49 wait
+CHECK FAIL 49-wait-line: no line paste: the copied picture into a rich editor (pasted) within the bound
+  frame kept: /media/internal/jihad-finger/49-wait-line_.last.raw
+CLOCK 151 s: line 50 wait
+CHECK FAIL 50-wait-text: paste never read paste files=1 type=image/png within the bound
+  frame kept: /media/internal/jihad-finger/50-wait-text_.last.raw
+CLOCK 231 s: line 51 wait
+CHECK FAIL 51-wait-text: richstate never read rich imgs=1 within the bound
+  frame kept: /media/internal/jihad-finger/51-wait-text_.last.raw
+CLOCK 312 s: line 52 probe
+CHECK FAIL 52-probe: no answer to the probe plainfocus within 30 s
+  frame kept: /media/internal/jihad-finger/52-probe_.last.raw
+CLOCK 357 s: line 53 expect
+CHECK FAIL 53-probe-has: the probe's answer [] lacks [focused true]
+  frame kept: /media/internal/jihad-finger/53-probe-has_.last.raw
+CLOCK 357 s: line 54 inject
+  inject text http://192.168.1.245:8077/jihad-plain-ok.png
+CLOCK 357 s: line 55 wait
+CHECK FAIL 55-wait-text: richstate never read plain=44 within the bound
+  frame kept: /media/internal/jihad-finger/55-wait-text_.last.raw
+CHECKS 16 FAILS 16
+novacom: unexpected EOF from server

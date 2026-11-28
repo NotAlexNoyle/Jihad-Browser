@@ -114,7 +114,8 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | # | script (log beside it) | what | ETA |
 |---|---|---|---|
 | done | `docs/rounds/t583-2026-11-25/after-rerun.sh`, `stock-gemcraft.sh`, `rerun-c.sh` | 0 fail; the stock gemcraft minutes had no window pictures (README section 7) | - |
-| 3 | `docs/rounds/t584-2026-11-27/round1.sh` | sync clips + piano in three shells (av-sync), twelve games' minutes with `--sound` on Enyo | 20:15 |
+| 3 | `docs/rounds/t584-2026-11-27/round1.sh` | DONE 19:53: the videos' scripts wrong (fixed), the piano 700 ms late: the player's 500 ms ALSA buffer (README) | - |
+| 3b | `docs/rounds/t584-2026-11-27/ab.sh` | after t699: the ALSA shim's A/B on Enyo (sync scripts without/with, four games with sound), the shim taken out after | +50 min |
 | 4 | `docs/rounds/t699-2026-11-27/run.sh` | flash-crash x10 Mojo + x3 Enyo, each whole daemon log kept | 21:15 |
 | 5 | `docs/rounds/enyo-launch-2026-11-27/run.sh` | the launch log with and without `framework_config.json` | 21:20 |
 | 6 | `docs/rounds/t679-2026-11-27/run.sh` | bundle push (engine 0136 + the daemon of the tree at its run: T-680, T-687, T-688, T-693's save line), the offer scripts + zoomed-in + nine site-logins | 22:30 |
@@ -130,8 +131,8 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | 16 | `docs/rounds/t594-2026-11-27/probe.sh` | the OMX probe (line-buffered, the port change followed) on today's boot | 02:40 |
 
 The battery rule: read it between jobs (40 % stop, 90 % resume); it was 100 % at 18:09.
-After job 3: regenerate the Flash suite (`flash-suite-gen.py`: indestructo-copter and alien-hominid-hw gain `known:
-T-576` from this round's baseline; held back while rounds run).
+The Flash suite regenerated after job 3 (indestructo-copter and alien-hominid-hw carry `known: T-576` from the new
+baseline). The queue after job 4 runs about 50 minutes later than its ETAs (3b inserted).
 
 **Written today on the host, not yet on the device** (each in its commit and build-site row):
 - T-584's instrument: `tools/host/av-sync.py` (self-test), `hwinput` FILE.t + HWINPUT_STOP, `fbstream -T`, `sound-record MS

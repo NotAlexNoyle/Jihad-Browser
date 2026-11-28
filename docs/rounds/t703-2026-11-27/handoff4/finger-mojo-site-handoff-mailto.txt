@@ -1,0 +1,13 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text state = [loaded]
+CLOCK 5 s: line 16 tap
+  tap at 170,203 -> clickAt 171 130
+CLOCK 10 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 10 s: line 18 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 12 s: line 19 card-back
+  the other app closed and the card tapped in the card view (the log marked)
+CLOCK 18 s: line 20 wait
+WAIT ok 20-text state = [loaded]
+CHECKS 0 FAILS 0

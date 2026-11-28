@@ -58,10 +58,17 @@ the engine's progress/URI listeners. Reference: `docs/IPC-CONTRACT.md`
 - [x] A link activated by tap/click (not only an engine content-initiated load) emits a link-clicked message with the target URL — verified by `link_test`. *(2026-08-04: a tap on a relative-href anchor logs `linkClicked -> card: http://127.0.0.1:8731/target.html` (resolved to an absolute URL) and navigates (`back=1`); `msgLinkClicked` logs at both call sites. The message is emitted at tap interception, which bypasses the engine's programmatic-load classifier (review #5 H-2). Test with `click <x> <y> <n>`: `clickid`/`dblclickid`/`clickoff` call `GoannaRenderPage::ClickAt` directly, skip the input queue, and never emit link-clicked or re-drive the navigation. The link-tap daemon crash (a synchronous nav from inside `pump()` re-entered `tick()`) was fixed 2026-07-20 by the `mInTick` re-entrancy guard, 2be6d85; context/impl/device-test-2026-07-19.md.)* *(2026-10-01, CE: `clickAt (271,545) <A> href=file:///tmp/jihad-plain.html nav=1` → `linkClicked -> card: file:///tmp/jihad-plain.html`.)*
 - [x] A content-initiated navigation (form submit, `location.href`, JS nav) is carried to completion. A GET-class nav is re-driven through the programmatic load path (the bare offscreen embedding fires its STATE_START but not a completion). A NON-GET (POST) nav is NOT re-issued — replaying the request body would double a login/checkout/search submit — but it is still ADOPTED as the tracked load so the client sees load-started, incremental progress, the completion + new location, and a repaint when the response arrives, instead of the response silently staying on the old frame. *(2026-07 Codex F-262/F-289.)*
 - [x] URL-redirect rules registered via `addUrlRedirect` are honored.
-- [ ] The system's own handoffs (`/usr/palm/command-resource-handlers.json`: `mailto:` to Email, `tel:` to the Phone and
+- [x] The system's own handoffs (`/usr/palm/command-resource-handlers.json`: `mailto:` to Email, `tel:` to the Phone and
   the rest) are registered in each shell, so such a link opens its app and the page stays *(2026-11-28: never in Enyo:
   the framework's XHR for the file is refused to an app under /media/cryptofs, "Unexpected end of input" at every
-  launch; the daemon's service now hands the file to the card, `site-handoff-mailto`; Mochi and Mojo register none)*
+  launch; the daemon's service now hands the file to the card, `site-handoff-mailto`; Mochi and Mojo register none.
+  Met the same day: the daemon's `systemRedirects` gives the list to each shell (Enyo through its framework's
+  gotSystemRedirects, Mochi and Mojo through addUrlRedirect, Mojo from its scene's setup: the widget's reconnect event
+  never comes at the first connection); a navigation to a scheme the web does not load is asked of the card's rules
+  in the docshell's ShouldLoadURI, before any channel (the content policy never saw a mailto: address: no channel
+  opens for it). `site-handoff-mailto` passes in Enyo and Mochi (docs/rounds/t703-2026-11-27/handoff3) and Mojo
+  (handoff4): 16 rules registered, "url handed off: mailto to com.palm.app.email", the load not made, the page left
+  as it was.)*
 **Dependencies:** cavekit-browser-services.md
 
 ### R7: Same-document (fragment) navigation

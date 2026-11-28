@@ -210,6 +210,49 @@ enyo.kind({
 		this._call("pageFocused", [true]);
 		this.updateViewportSize();
 		this.urlChanged();
+		this.registerSystemHandoffs();
+	},
+	// --- the system's URL handoffs (2026-11-28; cavekit-navigation-events.md R6) --------------------
+	//* mailto: to Email, tel: to the Phone and the rest, from /usr/palm/command-resource-handlers.json, which an app
+	//* under /media/cryptofs may not read (Enyo 1's own read is refused: "Unexpected end of input" at every Enyo launch).
+	//* This shell registered none. The daemon's service answers with the file (systemRedirects); each rule goes to the
+	//* engine as Enyo 1's gotSystemRedirects sends it (the browser's own app and com.palm.app.browser left out of the
+	//* commands), by the variable-method path, so the audited callBrowserAdapter set is not widened. Once per card:
+	//* the adapter keeps the rules and sends them again when it reconnects. Asked again five times 2 s apart while the
+	//* daemon has not registered its service yet.
+	registerSystemHandoffs: function(inTry) {
+		if (this._handoffsSent || !window.PalmServiceBridge) { return; }
+		var self = this, n = inTry || 0, req = new PalmServiceBridge();
+		this._handoffsReq = req;   // kept: a bridge collected before its answer never answers
+		req.onservicecallback = function(inText) {
+			self._handoffsReq = null;
+			var r = null, h, i, f, me = enyo.jihad.appId(), count = 0;
+			try { r = JSON.parse(inText); } catch (e) {}
+			h = r && r.returnValue && r.handlers;
+			if (!h) {
+				if (n < 5) { setTimeout(function() { self.registerSystemHandoffs(n + 1); }, 2000); }
+				return;
+			}
+			if (self._handoffsSent) { return; }
+			self._handoffsSent = true;
+			for (i = 0; h.redirects && (f = h.redirects[i]); i++) {
+				if (f.url && f.appId && f.appId !== me) { self._call("addUrlRedirect", [f.url, true, f.appId, 0]); count++; }
+			}
+			for (i = 0; h.commands && (f = h.commands[i]); i++) {
+				if (f.url && f.appId && f.appId !== me && f.appId !== "com.palm.app.browser") { self._call("addUrlRedirect", [f.url, true, f.appId, 1]); count++; }
+			}
+			enyo.log("[Jihad] the system's handoffs registered: " + count);
+		};
+		req.call("palm://net.riverstonerelay.jihadBrowserMochi/systemRedirects", "{}");
+	},
+	//* A handoff rule matched (the adapter's urlRedirected, inbound): the link opened by the application manager, as
+	//* Enyo 1's BrowserApp.openResource does; the engine has not loaded it.
+	urlRedirected: function(inUrl, inAppId) {
+		if (!window.PalmServiceBridge || !inUrl) { return; }
+		var req = new PalmServiceBridge();
+		this._openReq = req;
+		req.onservicecallback = enyo.bind(this, function() { this._openReq = null; });
+		req.call("palm://com.palm.applicationManager/open", JSON.stringify({target: String(inUrl)}));
 	},
 
 	// --- viewport sizing (mirrors BasicWebView.updateViewportSize) ----------

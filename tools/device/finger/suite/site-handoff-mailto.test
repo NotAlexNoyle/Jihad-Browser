@@ -2,11 +2,12 @@
 # webOS refuses an app under /media/cryptofs, so no handoff reached the engine and every launch logged "Unexpected end
 # of input, index.html:0". The daemon's own service now hands the list to the card (systemRedirects). A tap on a mailto:
 # link must open the Email app, the page staying where it is; the Email app is then closed and the card tapped again.
-# Enyo only until Mochi's and Mojo's own registration is read (neither registers the system's handoffs in its code).
+# Enyo and Mochi (Mochi registers the rules itself from the same service and opens a handed-off link by the
+# application manager); Mojo's own registration is still to be read.
 id: site-handoff-mailto
 section: Navigation
 item: A mailto: link is handed to the Email app (the system's handoff list given to the engine), the page staying where it is
-shells: enyo
+shells: enyo mochi
 prefs: jihad.compat.trace=true
 page: http://192.168.1.245:8077/jihad-handoff.html?v=1
 kit: cavekit-navigation-events.md R6

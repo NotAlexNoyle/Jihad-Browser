@@ -6,7 +6,7 @@ set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t583-2026-11-25
-until grep -q '^exit' docs/rounds/t704-2026-11-27/pvz.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t584-2026-11-27/twoshells-ab3.log 2>/dev/null; do sleep 30; done   # after the A/B inserted 2026-11-28 01:05
 echo "$(date '+%F %T') begun"
 bash tools/device/finger/flash/stock-bench.sh up > $D/stock-up-b.log 2>&1; echo "up: exit $? $(tail -1 $D/stock-up-b.log | cut -c1-120)"
 for k in 3 4; do

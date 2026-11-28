@@ -118,10 +118,21 @@ grey afterwards (to be read after the login round: the wallpaper preference and 
 
 | # | script (log beside it) | what | ETA |
 |---|---|---|---|
-| 1 | `docs/rounds/t686-2026-11-27/fills.sh` | the login fixes' first round, three shells (pushed 07:49) | 08:22 |
-| 2 | `docs/rounds/t686-2026-11-27/fills2.sh` | the daemon (8:00, the paste caret) and bundle pushed; logins, forms-offer-close, image-menu-daemon | +30 min |
-| 3 | `docs/rounds/review-2026-11-28/swap-why.sh` | flash-two-shells x2 (Enyo, Mojo) with swap in/out and iowait each second | +25 min |
-| 4 | `docs/rounds/t702-2026-11-27/bj3.sh` | bejeweled-2's new play in three shells and the stock browser, into base/ to fold | +30 min |
+| done | `docs/rounds/t686-2026-11-27/fills.sh` | 12 of 18: late and pwonly pass in three shells; the two others fixed for fills2 | - |
+| 2 | `docs/rounds/t686-2026-11-27/fills2.sh` | the daemon and bundle of 08:13 pushed (the paste caret, the ALSA shim's lead); logins, forms-offer-close, image-menu-daemon, image-menu-wallpaper (a real photo; the device's own wallpaper put back) | 09:12 |
+| 3 | `docs/rounds/review-2026-11-28/swap-why.sh` | flash-two-shells x2 (Enyo, Mojo) with swap in/out and iowait each second | 09:37 |
+| 4 | `docs/rounds/t702-2026-11-27/bj3.sh` | bejeweled-2's new play in three shells and the stock browser, into base/ to fold | 10:07 |
+| 5 | `docs/rounds/t584-2026-11-27/lead.sh` | the sync clips and apps in three shells: the delay 60 ms off, H.264's sound led 220 ms | 10:22 |
+| 6 | `docs/rounds/t704-2026-11-27/pvz2.sh` | the corpus server logging every request, pvz on Enyo, the device searched for the player's asset cache | 10:30 |
+| 7 | `docs/rounds/t686-2026-11-27/offers.sh` | the offer's four scripts in three shells (the key and sheet just measured into fingerlib) | 10:50 |
+| 8 | `docs/rounds/t703-2026-11-27/busy.sh` | engine 0137 + the daemon of 08:48 + Enyo's card JS pushed: Enyo's launch log, duck-life-4 x3, the mailto: handoff, flash-crash | 11:30 |
+
+**The wallpaper (owner, 2026-11-28):** a probe's fixed-point tap set the owner's wallpaper to a 73-byte test picture;
+19.jpg put back. "You can test setting wallpaper from jihad but use a real image": fixtures/wallpaper.sh and
+finger-run's start/end guard keep the device's own. **PGO (owner, 2026-11-28): deferred**; an engine change is built
+on the existing profile, no training: `in-container.sh --arm build/webos-oe/build-goanna-arm.sh build 4
+mozconfig.goanna-arm-pgo use`. Never `build-goanna-arm.sh build` alone: the plain objdir is from 2026-11-03 and it
+rebuilds everything (an aborted one dropped dist/bin/libxul.so, put back as the link to toolkit/library/libxul.so).
 
 **STATE AT 2026-11-27 18:55** (the morning's 13:50 state below it still holds where this does not speak).
 

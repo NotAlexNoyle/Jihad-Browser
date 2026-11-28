@@ -127,7 +127,7 @@ and password stay inside the daemon until Save.
 - [ ] No page can raise, read or answer an offer: the sheet is the shell's own, a page's script sees no event for it,
   and a script that submits a form by itself gets an offer only where a person typed or filled the password in that
   page
-- [ ] The BrowserAdapter↔BrowserServer IPC contract is byte-identical (`check-yap-contract.sh`)
+- [x] The BrowserAdapter↔BrowserServer IPC contract is byte-identical (`check-yap-contract.sh`) *(2026-11-28, T-686, at 5b5f1949: "YAP contract OK: 73 commands (incl. the 0x1600 Jihad addition), 58 messages, both sides agree"; the offer travels in messages the contract had: the daemon's word in msgActionData, the card's answer in selectPopupMenuItem)*
 **Dependencies:** R1, cavekit-ipc-contract.md, cavekit-chrome-look.md
 
 ### R5: Proven by instruments in the three interfaces

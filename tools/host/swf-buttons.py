@@ -4,12 +4,16 @@
 # swf-buttons.py XML: each DefineButton2's hit area on the stage, through the chain of sprites that places it
 # (translate and scale only; a rotated placement is flagged). Reads JPEXS's swf2xml output, as data: a game's play
 # points (tools/host/flash-games.json) taken from the movie's own buttons, not guessed from pictures (T-705, samorost).
-#   ffdec.sh -swf2xml game.swf game.xml; python3 -I tools/host/swf-buttons.py game.xml
+#   ffdec.sh -swf2xml game.swf game.xml; python3 -I tools/host/swf-buttons.py game.xml [--stage WxH]
+# --stage: the stage the movie plays in when another movie loaded it into level 0 (that one's stage stays, the loaded
+# one's at its top left: samorost's scenes play in the intro's 950x750); the fractions are of that stage.
 import sys, xml.etree.ElementTree as ET
 
 root = ET.parse(sys.argv[1]).getroot()
 dr = root.find("displayRect")
 SW, SH = int(dr.get("Xmax")) / 20.0, int(dr.get("Ymax")) / 20.0
+if "--stage" in sys.argv:
+    SW, SH = (float(v) for v in sys.argv[sys.argv.index("--stage") + 1].lower().split("x"))
 
 
 def mat(e):

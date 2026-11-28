@@ -10,6 +10,11 @@
 #                                    numbers only. A label DIR does not hold (a corpus round of the suite plays neither
 #                                    the stock browser nor the software path) is carried over from the stored file.
 #                                    --also: more minutes of the same build (reruns), for the middle only
+#   flash-baseline.py --from DIR --only ID[,ID...]
+#                                    those titles only, from DIR's labels (each label DIR holds for a title replaces the
+#                                    stored one, and its middle is taken again when DIR holds a shell's minute); every
+#                                    other title, and every label DIR does not hold, stays as stored. For a title whose
+#                                    play changed, or a stock minute read later (a round a person has read, as above)
 #   flash-baseline.py --show [ID]    what is stored
 #
 # The stock browser's minute and the software path's are in it too: they are R3's bars (game-report.py's bar_of), read
@@ -73,7 +78,7 @@ def middle(rs):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--from", dest="from_", default=""); ap.add_argument("--also", action="append", default=[]); ap.add_argument("--to", default=PATH); ap.add_argument("--show", nargs="?", const="*", default="")
+    ap = argparse.ArgumentParser(); ap.add_argument("--from", dest="from_", default=""); ap.add_argument("--also", action="append", default=[]); ap.add_argument("--to", default=PATH); ap.add_argument("--show", nargs="?", const="*", default=""); ap.add_argument("--only", default="")
     o = ap.parse_args()
     if o.from_:
         games = {}; had = set(); pool = {}
@@ -88,6 +93,21 @@ def main():
                     elif label.endswith("-hw"): pool.setdefault((id_, "mid-hw"), []).append(m)
         if not games: sys.exit("no <label>.json in " + o.from_)
         old = load(); kept = []
+        if o.only:
+            ids = [x for x in o.only.split(",") if x]
+            missing = [x for x in ids if x not in games]
+            if missing: sys.exit("not in " + o.from_ + ": " + ", ".join(missing))
+            for (id_, key), rs in pool.items():
+                m = middle(rs)
+                if m and id_ in ids: games[id_][key] = m
+            src = os.path.relpath(o.from_, ROOT)
+            for id_ in ids:
+                old["games"].setdefault(id_, {}).update(games[id_])
+                print("%s: %s from %s" % (id_, ", ".join(sorted(games[id_])), src))
+            old.setdefault("updated", []).append({"ids": ids, "from": src, "labels": sorted(set(l for i in ids for l in games[i]))})
+            json.dump(old, open(o.to, "w"), indent=1, sort_keys=True)
+            print("written: %s (%d games; %s updated)" % (os.path.relpath(o.to, ROOT), len(old["games"]), ", ".join(ids)))
+            return 0
         for label in LABELS:
             if label in had: continue
             for id_, g in old["games"].items():
@@ -102,7 +122,8 @@ def main():
         print("written: %s (%d games, from %s%s%s)" % (os.path.relpath(o.to, ROOT), len(games), src, "".join(" and " + x for x in out.get("also", [])), ("; carried over: " + ", ".join("%s from %s" % kv for kv in out["carried"].items())) if kept else ""))
         return 0
     b = load()
-    print("from", b["from"] or "(none)", "".join("; also " + x for x in b.get("also", [])), "".join("; %s carried from %s" % kv for kv in b.get("carried", {}).items()))
+    print("from", b["from"] or "(none)", "".join("; also " + x for x in b.get("also", [])), "".join("; %s carried from %s" % kv for kv in b.get("carried", {}).items()),
+          "".join("; %s (%s) from %s" % (",".join(u["ids"]), ",".join(u["labels"]), u["from"]) for u in b.get("updated", [])))
     for id_ in sorted(b["games"]):
         if o.show not in ("*", id_): continue
         g = b["games"][id_]

@@ -4,12 +4,12 @@
 # stage (950x750) a movie loaded there keeps, the scene's own 800x660 at its top left; the points were fractions of
 # 800x660 and fell right and below every button. They are the intro's stage's fractions now (swf-buttons.py --stage).
 # Enyo with a picture after every tap, then the title's script in the three shells.
-# Queued after docs/rounds/t686-2026-11-27/sweep.sh.
+# Queued after docs/rounds/t584-2026-11-27/beat6.sh (after the login sweep).
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t705-2026-11-27
-until grep -q '^exit' docs/rounds/t686-2026-11-27/sweep.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t584-2026-11-27/beat6.log 2>/dev/null; do sleep 30; done
 DS="bash build/webos-oe/dev-sh.sh"
 bat() { $DS -t 30 tools/device/battery.sh 2>&1 | tail -1; }
 echo "$(date '+%F %T') begun $(bat)"

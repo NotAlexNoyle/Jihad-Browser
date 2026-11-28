@@ -96,7 +96,7 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-28 2:05 PM New York** (the 08:10 block below holds where this does not speak).
+**STATE AT 2026-11-28 3:20 PM New York** (the 08:10 block below holds where this does not speak).
 - **T-686**: the nine site-data login scripts pass with the offer in the three shells (rewritten.sh's eight, frame3's
   site-logins-frame); **the offer is on by default** (593492f8; pushed by handoff3); login-autofill R5's third criterion
   ticked. `sweep.sh` (queued last) runs all 24 login scripts in the three shells on the default and searches every
@@ -118,12 +118,18 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 | # | script (log beside it) | what | ETA |
 |---|---|---|---|
-| 1 | `docs/rounds/t584-2026-11-27/beat3.sh` | the spark clip and the keys (Enyo) on the major-fault daemon, swap read around each | 2:10 PM |
-| 2 | `docs/rounds/t705-2026-11-27/samorost3.sh` | samorost on the scene's buttons (Enyo, a picture a tap), its script in three shells | 2:45 PM |
-| 3 | `docs/rounds/review-2026-11-28/mem.sh` | each daemon's and player's smaps every 10 s through flash-two-shells | 3:00 PM |
-| 4 | `docs/rounds/t704-2026-11-27/pvz-user2.sh` | the player's user while pvz loads; the asset cache's state | 3:05 PM |
-| 5 | `docs/rounds/t703-2026-11-27/handoff4.sh` | Mojo's card JS; site-handoff-mailto in Mojo; duck-life-4's windows with the food drag | 3:20 PM |
-| 6 | `docs/rounds/t686-2026-11-27/sweep.sh` | the 24 login scripts in three shells; the logs searched for the test passwords | 5:25 PM |
+| done | beat3, beat4, beat5 (T-584) | no swap and no major fault in a long tick; the log's writes held the main thread up to 971 ms (fixed, 7a798eef: its own thread); the rest is the main thread put off a core while the player decodes; the spark clip passes (one event 47 ms early in beat5); the keys ~140 ms late | - |
+| done | samorost3, mem, pvz-user2, handoff4 | samorost's points were in the scene's stage, not the intro's 950x750 (2621b92b); two shells froze the device 17 min (mem); Mojo's handoff passes; duck-life-4 12/12 | - |
+| 1 | `docs/rounds/t686-2026-11-27/sweep.sh` | the 24 login scripts in three shells on the offer's default; the logs searched for the test passwords | 5:20 PM |
+| 2 | `docs/rounds/t584-2026-11-27/beat6.sh` | the four sync scripts plain (no measurement switch) in Enyo: the keys near 66 or 140 | 5:40 PM |
+| 3 | `docs/rounds/t705-2026-11-27/samorost4.sh` | samorost on the buttons in the intro's stage; its script in three shells | 6:05 PM |
+| 4 | `docs/rounds/review-2026-11-28/mem2.sh` | each process's smaps every 5 s, one shell on the spark clip | 6:20 PM |
+| 5 | `docs/rounds/t704-2026-11-27/pvz-sol.sh` | the player's .sol settings (its asset cache) and uid while pvz loads | 6:25 PM |
+| 6 | `docs/rounds/t703-2026-11-27/duck-whole.sh` | duck-life-4's script in three shells | 6:50 PM |
+
+The device (3:08 PM): a second Mochi daemon left by the frozen two-shells run was stopped and both shells' prefs put
+back (`daemon-stop.sh` for Enyo; Mochi's by hand, its job having respawned). `daemon-stop.sh` no longer kills its own
+dev-sh wrapper (a86a8ace).
 
 **STATE AT 2026-11-28 08:10 AM New York** (the 11-27 queue below ran to its end at 05:49; its results are commit
 47cdb69e). The device restarted by itself at 07:45 (`lastboot=reboot`, no panic); the owner reported its wallpaper

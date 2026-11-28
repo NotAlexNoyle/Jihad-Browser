@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Jihad wallpaper</title>
+<!--
+  The image menu's Set Wallpaper with a real photograph (cavekit-image-menu.md R5; the owner, 2026-11-28: "you can test
+  setting wallpaper from jihad but use a real image"). The photograph stands where jihad-image-menu.html's #plain stands
+  (20,100 200x150), so each interface's menu opens where its finger table measured it (fingerlib.sh image-wallpaper).
+  The picture: NASA's "The Blue Marble", Apollo 17, 1972-12-07 (AS17-148-22727, images.nasa.gov), a work of the United
+  States government in the public domain, fitted to 1024x1024.
+    #earth  20,100  200x150  the photograph
+    #state  20,680           "loaded" once the photograph is in
+-->
+<style>body{margin:0;background:#fff;font:16px sans-serif} .at{position:absolute;width:200px;height:150px;margin:0;padding:0;border:0;display:block;object-fit:cover}</style></head>
+<body>
+<img id="earth" class="at" style="left:20px;top:100px" src="jihad-wallpaper-earth.jpg" alt="earth" title="earth">
+<div id="state" style="position:absolute;left:20px;top:680px">-</div>
+<script>window.addEventListener("load", function () { document.getElementById("state").textContent = "loaded"; });</script>
+</body></html>

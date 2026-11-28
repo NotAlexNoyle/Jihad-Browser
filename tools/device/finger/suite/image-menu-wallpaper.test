@@ -1,0 +1,26 @@
+# R5 (cavekit-image-menu.md): Set Wallpaper in each interface's image menu, with a real photograph (the owner,
+# 2026-11-28: "you can test setting wallpaper from jihad but use a real image"): NASA's Blue Marble on
+# jihad-wallpaper.html, standing where the touch probe's #plain stood, so each menu opens where fingerlib's
+# image-wallpaper entry measured it. The wallpaper fixture keeps the device's own wallpaper and puts it back after
+# (R7), and finger-run fails the run if any script leaves it changed. The card view's screen is kept: R5's picture of
+# the photograph behind the cards.
+id: image-menu-wallpaper
+section: Images
+item: Set Wallpaper in the image's menu makes the photograph the system's wallpaper, the card view shows it behind the cards, and the device's own wallpaper comes back after
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-wallpaper.html?v=1
+kit: cavekit-image-menu.md R5
+fixture: wallpaper
+wait text state "loaded" 20
+hold-on earth 1000
+pause 1500
+shoot-screen menu
+chrome image-wallpaper
+wait line 'saveImage q=[0-9-]*: saved' 15
+expect wallpaper jihad-wallpaper-earth 15
+card-view
+shoot-screen cardview
+card-pick 384 512
+pause 1500
+shoot-screen back

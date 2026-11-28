@@ -39,6 +39,7 @@
 #   expect CHECK ARGS...                fl_check_CHECK: scroll EY KY TOL | card-scroll KY TOL | zoom Z TOL | hit SEL |
 #                                       element-at SEL X Y | text SEL TEXT | text-has SEL TEXT | decoder ok | text-lacks SEL TEXT | url PART |
 #                                       dialog present|answered [BOUND] | keyboard up|down [BOUND] |
+#                                       wallpaper NAME [BOUND] (the system's wallpaper preference names NAME) |
 #                                       content REGION SEL [TEXT] | region-equal REGION [SAMPLE] |
 #                                       region-changed REGION [SAMPLE] | top SEL [TOL] |
 #                                       file GLOB TEXT | file-lacks GLOB TEXT (a device file; APP/... is the shell's app directory) |
@@ -102,7 +103,7 @@ _cs = importlib.util.spec_from_file_location("corpus", os.path.join(os.path.dirn
 CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "card-scroll-min": "fl_check_card_scroll_min", "zoom": "fl_check_zoom",
           "zoom-min": "fl_check_zoom_min", "zoom-max": "fl_check_zoom_max", "visible": "fl_check_visible", "stream": None, "hit": "fl_check_hit", "file": "fl_check_file", "file-lacks": "fl_check_file_lacks", "gpu-calm": "fl_check_gpu_calm", "min-height": "fl_check_min_height",
           "element-at": "fl_check_element_at", "text": "fl_check_text", "text-has": "fl_check_text_has", "text-lacks": "fl_check_text_lacks", "clipboard": "fl_check_clipboard", "url": "fl_check_url", "probe-has": "fl_check_probe_has", "probe-lacks": "fl_check_probe_lacks",
-          "dialog": "fl_check_dialog", "keyboard": "fl_check_keyboard", "content": "fl_check_content",
+          "dialog": "fl_check_dialog", "keyboard": "fl_check_keyboard", "content": "fl_check_content", "wallpaper": "fl_check_wallpaper",
           "region-equal": "fl_check_region_equal", "region-near": "fl_check_region_near", "region-changed": "fl_check_region_changed", "top": "fl_check_top",
           "flash-at": "fl_check_flash_at", "flash-drawn": "fl_check_flash_drawn", "flash-rate": "fl_check_flash_rate", "flash-rate-report": "fl_check_flash_rate_report", "flash-reacted": "fl_check_flash_reacted",
           "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "verify-outside": "fl_check_verify_outside", "sound-read": None, "av-sync": None, "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
@@ -456,6 +457,12 @@ def main():
     subprocess.run(["novacom", "put", "file:///tmp/fl-daemon-start.sh"], stdin=open(os.path.join(HERE, "daemon-start.sh"), "rb"))   # fl_daemon_restart
     report = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "shells": shells, "tests": [], "end_check": ""}
     t_start = time.time()
+    # The wallpaper as the run found it (cavekit-image-menu.md R7): a script that sets it declares fixture wallpaper and
+    # puts it back; any other change (2026-11-28: a probe's tap meant to close Mojo's image menu landed on Set Wallpaper
+    # and left the owner a 73-byte grey test picture) is put back at the run's end and fails the device check.
+    WP_READ = "luna-send -n 1 palm://com.palm.systemservice/getPreferences '{\"keys\":[\"wallpaper\"]}' 2>/dev/null | sed -n 's/^{ *\"wallpaper\": *\\({[^}]*}\\).*/\\1/p'\n"
+    wp_of = lambda out: next((l.strip() for l in reversed(out.splitlines()) if l.strip().startswith("{")), "")   # novacom may add a line of its own
+    wp0 = wp_of(devsh(WP_READ, [], 30, tmp)[1])
     fx_held = set()
     def fixtures_down(t, shell):
         # a corpus title's fixture stays up for the next corpus title of this shell that needs it too
@@ -689,9 +696,19 @@ def main():
             rec["restore"] = next((l for l in reversed(out.strip().splitlines()) if "daemons running" in l), out.strip().splitlines()[-1] if out.strip() else "(no answer)")
             rec["seconds"] = round(time.time() - t0)
             print(f"[{shell}] {t['id']}: {rec['verdict']} ({len(rec['checks'])} lines, {len(rec['kept'])} kept, {rec['seconds']} s) — {rec['restore']}")
+    wp_line = ""
+    if wp0.startswith("{"):
+        wp1 = wp_of(devsh(WP_READ, [], 30, tmp)[1])
+        if wp1 and wp1 != wp0:
+            devsh("luna-send -n 1 palm://com.palm.systemservice/setPreferences '{\"wallpaper\":" + wp0 + "}' > /dev/null 2>&1; echo put back\n", [], 30, tmp)
+            name = lambda w: (re.search(r'"wallpaperName": *"([^"]*)"', w) or re.search(r"()", "")).group(1)
+            wp_line = "DEVICE FAIL wallpaper: a script left %s; %s put back" % (name(wp1) or wp1[:80], name(wp0) or wp0[:80])
+        else:
+            wp_line = "DEVICE ok wallpaper: as the run found it"
+        print(wp_line)
     if not o.no_end_check:
         rc, out = devsh(open(os.path.join(HERE, "device-check.sh")).read(), [], 60, tmp)
-        report["end_check"] = out.strip()
+        report["end_check"] = (out.strip() + ("\n" + wp_line if wp_line else "")).strip()
         print("end-of-suite device check:\n" + "\n".join("  " + l for l in out.strip().splitlines()))
     report["seconds"] = round(time.time() - t_start)
     prev_path = os.path.join(round_dir, "finger-report.json")

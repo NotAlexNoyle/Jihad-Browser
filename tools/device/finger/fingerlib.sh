@@ -176,6 +176,11 @@ fl_chrome() {
     # Paste in the menu a hold on a field raises (measured 2026-11-16 on jihad-frame-field.html's kept frames): Enyo's
     # popup stands beside the held point, Mochi's sheet hangs under the toolbar, Mojo's popup stood right of and above the held point (294-474 across for a point at 223; one field measured)
     enyo:field-paste) echo $((FL_TX + 36)) $((FL_TY - 16));; mochi:field-paste) echo 143 193;; mojo:field-paste) echo $((FL_TX + 108)) $((FL_TY - 98));;
+    # Set Wallpaper in the menu a hold on an unlinked image raises (measured 2026-11-28 on T-693's touch probe, a hold at
+    # 120,250 on jihad-image-menu.html's #plain): Enyo's popup stands beside the held point, Set Wallpaper its fifth row;
+    # Mochi's sheet hangs under the toolbar (a one-line alt and address above its rows); Mojo's submenu is centred (no
+    # placeNear), five rows for an image alone. A linked image has more rows: measure before a test holds one.
+    enyo:image-wallpaper) echo $((FL_TX + 92)) $((FL_TY + 160));; mochi:image-wallpaper) echo 384 411;; mojo:image-wallpaper) echo 383 633;;
     # the card's dialog (a page's confirm/alert/prompt; measured 2026-11-05 on jihad-dialogs.html): Enyo a centred
     # popup, Mochi a box under the toolbar, Mojo a sheet at the bottom
     # Enyo's popup is centred and as tall as its text: its buttons counted from its last light row (fl_dialog_last)
@@ -1466,6 +1471,16 @@ fl_check_audio_renewed() { # NAME [BOUND]: every stream marked is gone within th
 }
 # The movie's life (cavekit-flash.md R10): every plugin-container of this shell, and the daemon's resident memory
 fl_plugin_pids() { local p c; for p in $(pgrep -f plugin-container 2>/dev/null); do c=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null); case "$c" in *applications/$FL_ID/*plugin-container*) echo $p;; esac; done; }
+fl_check_wallpaper() { # NAME TEXT [BOUND]: the system's wallpaper preference names TEXT (its file's name) within BOUND s
+  local n w
+  n=$(( ${3:-10} * 2 ))
+  while [ $n -gt 0 ]; do
+    w=$(luna-send -n 1 palm://com.palm.systemservice/getPreferences '{"keys":["wallpaper"]}' 2>/dev/null | sed -n 's/.*"wallpaperName": *"\([^"]*\)".*/\1/p')
+    case "$w" in *"$2"*) fl_check ok "$1" "the wallpaper is $w"; return 0;; esac
+    usleep 500000; n=$((n - 1))
+  done
+  fl_check FAIL "$1" "the wallpaper is ${w:-(none read)}, not $2, after ${3:-10} s"
+}
 fl_check_plugins() { # NAME MAX: at most MAX plugin-containers of this shell, none stopped or in a disk wait
   local n p st l=""
   n=0; for p in $(fl_plugin_pids); do st=$(sed 's/.*) //' /proc/$p/stat 2>/dev/null | cut -d' ' -f1); l="$l $p:$st"; n=$((n+1)); case "$st" in T|D|Z) n=$((n+100));; esac; done

@@ -13,6 +13,7 @@
 #   /log         every request so far (path, whether the gate's cookie came, the answer), as text
 #   /clear       empties the log
 #   /empty       204, no page: the login kit's submission that brings no page (jihad-login-script.html?mode=nopage, T-686)
+#   /download    200 with Content-Disposition: attachment, a download and no page (jihad-login-script.html?mode=download)
 #   any other    the files of this folder (render/goanna/test), so this server is also the second origin of
 #                tools/device/finger/suite/fixtures/second-origin.sh (the same port)
 # Images:
@@ -125,6 +126,12 @@ class H(BaseHTTPRequestHandler):
             self.send_response(204); self.end_headers(); return
         if p == "/empty":
             self.send_response(204); self.end_headers(); record("/empty 204"); return
+        if p == "/download":
+            body = b"A receipt the login kit's download test asked for.\n"
+            self.send_response(200); self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Disposition", 'attachment; filename="jihad-login-receipt.txt"')
+            self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+            record("/download 200 attachment"); return
         if p == "/":
             host = (self.headers.get("Host") or "192.168.1.245").split(":")[0]
             return self.answer(200, "text/html; charset=utf-8", (PAGE % {"host": host}).encode(), [("Set-Cookie", "jihadgate=1; Path=/img")])

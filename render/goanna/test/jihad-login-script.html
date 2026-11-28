@@ -14,7 +14,8 @@
        again     #go: the fields leave the page and come back 1 s later (there again: refused, nothing offered)
        late      no fields at the load; #open (20,80) adds a <form> with #user and #pass and its submit button (R2)
        pwonly    a <form> with a password field only (#pass at 20,150) and #go its submit (R2)
-       nopage    a <form> of #user and #pass whose action answers 204 with no page (http://<host>:8079/empty, R1) -->
+       nopage    a <form> of #user and #pass whose action answers 204 with no page (http://<host>:8079/empty, R1)
+       download  the same, its action a download and no page (http://<host>:8079/download: an attachment, R1) -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-login-script</title>
 <style>body{font:20px sans-serif;margin:0;background:#fff;color:#000} .at{position:absolute;left:20px;width:400px;height:50px;font-size:22px;margin:0;box-sizing:border-box}
 #state,#fill{position:absolute;left:20px;font-size:18px}</style></head>
@@ -47,10 +48,11 @@ function build() {
     });
     return;
   }
-  if (mode === "pwonly" || mode === "nopage") {
+  if (mode === "pwonly" || mode === "nopage" || mode === "download") {
     var f = document.createElement("form"); f.method = "get";
-    f.action = mode === "nopage" ? "http://" + location.hostname + ":8079/empty" : "jihad-login-ok.html";
-    fields(f, mode === "nopage"); f.appendChild(button("go", "Send", 220, "submit")); box.appendChild(f);
+    f.action = mode === "nopage" ? "http://" + location.hostname + ":8079/empty" :
+               mode === "download" ? "http://" + location.hostname + ":8079/download" : "jihad-login-ok.html";
+    fields(f, mode !== "pwonly"); f.appendChild(button("go", "Send", 220, "submit")); box.appendChild(f);
     return;
   }
   fields(box, true);

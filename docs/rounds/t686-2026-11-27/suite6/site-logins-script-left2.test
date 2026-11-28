@@ -1,0 +1,40 @@
+# A page left with a password typed and nothing pressed (cavekit-login-autofill.md R3, T-686): typed by keys on a
+# page whose script would send the login, then left by the shell's Back, offers nothing; typed again, then left by an
+# address typed into the address bar by keys and Enter, offers nothing. (site-logins-script-left leaves it through the
+# inject channel's load.) The offer's watch waits five seconds after a page is left; eight are given.
+id: site-logins-script-left2
+section: Privacy and site data
+item: A page left by Back or by an address typed into the bar, with a password typed and nothing pressed on it, offers nothing
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-ok.html?page=2
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text sent "page 2" 30
+launch http://192.168.1.245:8077/jihad-login-script.html?v=4&mode=nav
+wait text state "ready nav" 20
+tap user
+expect keyboard up 8
+type-keys backtester
+tap pass
+type-keys b4ckpass
+chrome kb-hide
+chrome back
+wait text sent "page 2" 15
+wait quiet 'login offer: the card is told "save"' 8
+launch http://192.168.1.245:8077/jihad-login-script.html?v=5&mode=nav
+wait text state "ready nav" 20
+tap user
+expect keyboard up 8
+type-keys bartester
+tap pass
+type-keys b4rpass
+chrome kb-hide
+chrome address
+expect keyboard up 8
+type-keys 192.168.1.245:8077/jihad-login-ok.html
+chrome kb-enter
+wait url jihad-login-ok.html 15
+wait quiet 'login offer: the card is told "save"' 8
+launch about:logins
+wait text logins "No logins are saved" 10

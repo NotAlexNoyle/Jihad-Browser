@@ -1232,11 +1232,18 @@ void BrowserPageGoanna::addUrlRedirect(const char* urlRe, int /*type*/,
   r->userData = userData ? userData : "";
   r->redirect = redirect;
   mRedirectRules.push_back(r);
+  // the system's handoffs reach here from the card (Enyo's addSystemRedirects; 2026-11-28 they never did: the card's
+  // read of the system's list was refused): each rule said once, its pattern and the app it names
+  fprintf(stderr, "[jihad-bs] url handoff rule %zu: %.80s -> %.60s%s\n", mRedirectRules.size(), urlRe, r->userData.c_str(),
+          redirect ? "" : " (noted, not handed off)");
 }
 
 bool BrowserPageGoanna::applyRedirectRules(const char* url) {
   for (UrlRule* r : mRedirectRules) {
     if (regexec(&r->re, url, 0, nullptr, 0) == 0) {   // matched
+      // the scheme and the app only: a mailto: or tel: address is a person's
+      const char* colon = url ? strchr(url, ':') : nullptr;
+      fprintf(stderr, "[jihad-bs] url handed off: %.*s to %.60s\n", colon ? (int)(colon - url) : 0, url ? url : "", r->userData.c_str());
       mSink.msgUrlRedirected(jihadBoundedUri(url ? url : "").c_str(), r->userData.c_str());   // R6: notify the client
       if (r->redirect) return true;   // handled externally; do not load it here
       break;

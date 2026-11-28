@@ -112,7 +112,9 @@ static long delayOffUs(void) {
 }
 
 int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {
-  int (*f)(snd_pcm_t*, snd_pcm_sframes_t*) = real("snd_pcm_delay");
+  // looked up once: the player may ask at every write (the others are asked once a stream)
+  static int (*f)(snd_pcm_t*, snd_pcm_sframes_t*);
+  if (!f) f = (int (*)(snd_pcm_t*, snd_pcm_sframes_t*))real("snd_pcm_delay");
   if (!f) return -1;
   static unsigned long calls;
   int r = f(pcm, d);

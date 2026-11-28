@@ -110,3 +110,25 @@ sound first); R14's bar is 45 early, 125 late:
 Next, `audio-probe.sh` (queued after the t679 re-run): `suite3/keys-idle.test` presses keys across quiet spells of
 3 to 15 s in Enyo, with the sound server's streams read every 250 ms (`pa-log.sh`) and the daemon's audio lines kept;
 then the same stream log over the stock bench's two sync clips.
+
+## Round 3 (2026-11-28 09:37 to 09:57, `lead.sh`): the delay 60 ms off, H.264's sound led 220 ms
+
+The shim of e9e3e446 (pushed by fills2.sh): snd_pcm_delay's answer 60 ms smaller, and while the player holds
+/dev/msm_vidc_dec its sound passes through a 220 ms queue the player is not told of. Sound after picture, ms, each
+event in order (negative: the sound first); R14's bar 45 early, 125 late, every event:
+
+| shell | spark (median) | H.264 (median) | keys (median) | piano (median) |
+|---|---|---|---|---|
+| Enyo | **-94** 5 3 2 -4 8 7 1 **-267** -24 -4 (1) | 21 33 -3 47 64 29 36 1 (31) pass | **203** 98 77 52 53 57 **126** 63 21 69 (66) | 84 112 77 95 123 pass |
+| Mochi | 26 27 -5 **-68** -6 -7 -2 -6 -1 4 -3 -20 **-59** (-5) | 51 57 62 -38 -19 48 20 4 -9 35 83 37 (36) pass | **-139** 101 64 83 20 93 80 52 71 52 (67) | **137** 101 72 114 |
+| Mojo | -12 7 -5 **-167** **-47** -2 -7 2 4 -15 -19 (-7) | 97 43 **159** **-61** 29 94 54 29 10 -34 63 (43) | 110 59 42 62 66 64 52 55 55 59 pass | 67 104 99 43 100 pass |
+
+- **The offsets are in.** The spark clip moved from 60 ms early to 1-7, the H.264 clip from 240-267 early to 31-43 late,
+  both medians well inside the bar; the keys and the piano did not move (a game's sounds do not read the delay, and
+  no decoder is open for them).
+- **What fails now is single events.** (1) The keys' FIRST press after the load in every shell (203, -139, 110): the
+  first press is the slow one (round 2: its picture 148-317 ms after the tap). (2) One spark event a run whose picture
+  came 47-267 ms after the others' timing (Enyo's ninth, Mojo's fourth, Mochi's fourth and last): a frame shown late,
+  the display's hiccup, not the sound's offset. (3) Mojo's H.264 spread (159 late, 61 early). (4) Mochi's piano 137.
+- Next: the late single pictures read in the kept frames' timing (picture-wait in the avsync files), and the first
+  press after a load.

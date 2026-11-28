@@ -33,7 +33,7 @@ for v in enyo mochi mojo; do
   case "$th" in *'"theme"'*|*'"id"'*|*'"persona"'*) case "$th" in *'null'*|*'""'*|*'"none"'*) ok "look-$v" "$th";; *) bad "look-$v" "a persona: $th";; esac;; *) ok "look-$v" "$th";; esac
 done
 gf=$(ls /tmp/threadstat.on /tmp/renice.main /tmp/jihad-owner-testing 2>/dev/null | tr '\n' ' '); [ -z "$gf" ] && ok "gate-files" "none in /tmp" || bad "gate-files" "$gf"
-ds=$(ls /tmp/dev-sh.* 2>/dev/null | grep -v "^$0$" | tr '\n' ' '); [ -z "$ds" ] && ok "device-scripts" "none left in /tmp" || bad "device-scripts" "$ds"
+ds=$(ls /tmp/dev-sh.* 2>/dev/null | grep -v -x -e "$0" -e "$0.wrap" | tr '\n' ' ');   # this script and its dev-sh wrapper (2026-11-28) are the run's own [ -z "$ds" ] && ok "device-scripts" "none left in /tmp" || bad "device-scripts" "$ds"
 # a test extension or a dialog's pipe left behind
 for v in enyo mochi mojo; do case $v in enyo) id=net.riverstonerelay.jihad-browser;; mochi) id=net.riverstonerelay.jihad-browser-mochi;; mojo) id=net.riverstonerelay.jihad-browser-mojo;; esac
   p=$(ls $A/$id/profile/extensions 2>/dev/null | grep -c '@jihad.test'); [ "$p" = 0 ] && ok "test-pads-$v" "none" || bad "test-pads-$v" "$p test extension(s) left in the profile"

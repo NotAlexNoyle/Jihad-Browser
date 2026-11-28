@@ -1,6 +1,6 @@
 ---
 created: "2026-11-23"
-last_edited: "2026-11-23"
+last_edited: "2026-11-28"
 complexity: medium
 ---
 
@@ -46,24 +46,24 @@ cavekit-site-data.md R1, R2, R5.
 **Description:** A login that went through is offered for saving by a key beside the padlock and a sheet under it;
 nothing stops the login on its way.
 **Acceptance Criteria:**
-- [ ] Submitting a login form asks nothing: the submission leaves at once, and no dialog stands over the card at any
-  time for a login
+- [x] Submitting a login form asks nothing: the submission leaves at once, and no dialog stands over the card at any
+  time for a login *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-offer-save`, no dialog 4 s after the tap and the sent page shown; the same pair in the nine site-data scripts)*
 - [ ] When the page the submission brought has loaded, a key shows beside the padlock and its sheet opens by itself,
   once: it names the site and offers **Save**, **Never for this site** and **Not now**
 - [ ] The page under the sheet works while the sheet is open (it scrolls, its links are followed); a tap on the page
   closes the sheet and the key stays
 - [ ] **Save** saves the login (username, password, the page's origin, the form's action origin): `about:logins`
   lists it and the site's form is filled at its next load; the key goes
-- [ ] **Never for this site** saves nothing and puts the site on the never-save list (cavekit-site-data.md R2); the key
-  goes, and a later login there offers nothing
-- [ ] **Not now** closes the sheet and the key stays; a tap on the key opens the sheet again
+- [x] **Never for this site** saves nothing and puts the site on the never-save list (cavekit-site-data.md R2); the key
+  goes, and a later login there offers nothing *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-offer-never`)*
+- [x] **Not now** closes the sheet and the key stays; a tap on the key opens the sheet again *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-offer-later`, the sheet opened again pictured in each shell)*
 - [ ] The key stays through further pages of the same site and goes, the login forgotten, when the card loads another
   site, when the card is closed, and when the daemon ends; a new login on the same site replaces a standing offer
 - [ ] A known username sent with another password is offered as **Update the saved password**: Save changes the saved
   login and adds none; a new username on a site that has saved logins is offered as a new login beside them
 - [ ] A login sent exactly as it is saved offers nothing (its last use is noted, which is what R2 fills by)
-- [ ] **A refused password is not offered**: when the page that follows holds the same login form again (its action
-  and its fields' names), no key shows
+- [x] **A refused password is not offered**: when the page that follows holds the same login form again (its action
+  and its fields' names), no key shows *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-offer-refused`, the offer dropped and no "save" for 6 s)*
 - [ ] The offer is the card's own: another card on the same site shows no key, and a card in the background shows its
   key when it comes to the front, the sheet not opened by itself more than once
 - [ ] A submission that brings no page (an empty answer, a download) is offered within five seconds all the same
@@ -80,8 +80,8 @@ under the username field.
   last is filled (the last one filled into a form that was then sent, or picked from the list, or saved)
 - [ ] A tap in the username field of a login form lists the site's saved usernames under it, the last used first,
   whether the field is empty or filled; letters typed narrow the list to the usernames that begin with them
-- [ ] Picking a username fills it and its password, and the page's own input events fire as if typed; that login is
-  then the one used last
+- [x] Picking a username fills it and its password, and the page's own input events fire as if typed; that login is
+  then the one used last *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-several`, the pick fills both, the page's event count moves, the next load fills the pick)*
 - [ ] The list shows usernames only, never a password or its length, and marks its rows as saved logins apart from the
   form history's values (cavekit-site-data.md R5), which follow them in the same list without a username twice
 - [ ] A form with a password field and no username field: a tap in the password field lists the usernames, and a
@@ -102,11 +102,11 @@ way.
 **Acceptance Criteria:**
 - [ ] A password a person typed (or R2 filled and the person sent by a tap or Enter) on a page that then goes to
   another page of the site with no form submitted, is offered as in R1 when that page has loaded
-- [ ] The same when the page does not load anew but changes its address (the history API) or takes its password
-  field out of the document after the tap or Enter
-- [ ] The username is the text-like field before the password field, in a form or without one
-- [ ] R1's rule for a refused password holds: the password field still there, or there again, five seconds after the
-  tap or Enter means no offer
+- [x] The same when the page does not load anew but changes its address (the history API) or takes its password
+  field out of the document after the tap or Enter *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-script-history`, `site-logins-script-remove`, after a tap)*
+- [x] The username is the text-like field before the password field, in a form or without one *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-script-nav` (no form), `site-logins-save` (a form with a text field after the password))*
+- [x] R1's rule for a refused password holds: the password field still there, or there again, five seconds after the
+  tap or Enter means no offer *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-script-refused`, `site-logins-script-again`)*
 - [ ] A password typed and then deleted, and a page left by the address bar, the back gesture or a bookmark with a
   password still typed and nothing pressed on the page, offer nothing
 - [ ] Nothing is offered twice for one login (a form submitted is R1's, not this requirement's as well)
@@ -158,6 +158,7 @@ proved the modal question are rewritten.
 - cavekit-tabbed-browsing.md (when tabs come, an offer is its page's, not its card's)
 
 ## Changelog
+- 2026-11-28: The sweep (24 login scripts, three shells, 72 runs, 0 failed) proves eight criteria: R1's first, Never, Not now and the refused password; R2's pick; R3's history API and field removed, the username's field, the refused password. The other R1-R4 criteria are partly proven or not yet scripted (the verifier's table in docs/rounds/t686-2026-11-27/criteria.md).
 - 2026-11-23: written at the owner's word, with the three decisions asked the same day (replace the modal question;
   fill the last used and list the rest; the offer stays until answered or the site is left). Nothing built yet.
 - 2026-11-28: R5's third criterion met (site-data's nine login scripts pass with the offer in the three shells); the

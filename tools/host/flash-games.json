@@ -638,25 +638,31 @@
    ]
   ],
   "input": "tap",
-  "points": [
+  "seq": [
    [
+    "tap",
     0.87,
     0.912
    ],
    [
+    "drag",
+    0.879,
+    0.768,
+    0.371,
+    0.71,
+    800
+   ],
+   [
+    "wait",
+    1
+   ],
+   [
+    "tap",
     0.5,
     0.5
-   ],
-   [
-    0.3,
-    0.6
-   ],
-   [
-    0.7,
-    0.6
    ]
   ],
-  "note": "START, the sponsor's splash (left alone it passes in ~10 s; a tap on it opens the sponsor in a new card), PLAY, then 'How fast is your computer?': SLOW (recommended); 2026-11-28 (T-703): with the hang timeouts lifted the speed test's jump ended 70-80 s after SLOW, the player's main thread at 70-80 % of a core all along, then the story ('1 year after the ban of genetically modified ducks') with CONTINUE at (0.87, 0.93) (docs/rounds/t703-2026-11-27/g). The engine now waits on a player that computes (180 s past its 45 s timeout at most) and the daemon's watchdog does not count that wait: SLOW is given 90 s, then CONTINUE, which is each window's first tap, at y 0.912: on the race screen (\"That's a strong duck you've got! Let's see how it does in a race\") the button spans y 0.878-0.915 and on the story's 0.909-0.951, and 0.93 missed the first (docs/rounds/t703-2026-11-27/duck, eleven windows standing on it). The limit dropped (it was: after its 'How fast is your computer?' screen the device's Flash 10.3 player computes for longer than a browser lets a plugin hold it: the stock browser's BrowserServer ran at ~90 % of a core for over 40 s after SLOW and was then restarted, the page loading afresh (2026-11-14, docs/rounds/t576-games-2026-11-14b/stock-duck-life-4-after-slow.jpg); here the plugin hang timeout (45 s) ends the player and the card lives)"
+  "note": "START, the sponsor's splash (left alone it passes in ~10 s; a tap on it opens the sponsor in a new card), PLAY, then 'How fast is your computer?': SLOW (recommended); 2026-11-28 (T-703): with the hang timeouts lifted the speed test's jump ended 70-80 s after SLOW, the player's main thread at 70-80 % of a core all along, then the story ('1 year after the ban of genetically modified ducks') with CONTINUE at (0.87, 0.93) (docs/rounds/t703-2026-11-27/g). The engine now waits on a player that computes (180 s past its 45 s timeout at most) and the daemon's watchdog does not count that wait: SLOW is given 90 s, then CONTINUE, which is each window's first tap, at y 0.912: on the race screen (\"That's a strong duck you've got! Let's see how it does in a race\") the button spans y 0.878-0.915 and on the story's 0.909-0.951, and 0.93 missed the first (docs/rounds/t703-2026-11-27/duck, eleven windows standing on it). handoff3's duck2 (2026-11-28): the race runs, then the tutorial's 'Here's some food. Drag it to your duck to increase its energy': each window now taps CONTINUE, drags the food (0.879, 0.768, measured in the pictures) to the duck (0.371, 0.71) over 800 ms, waits a second and taps the middle. The limit dropped (it was: after its 'How fast is your computer?' screen the device's Flash 10.3 player computes for longer than a browser lets a plugin hold it: the stock browser's BrowserServer ran at ~90 % of a core for over 40 s after SLOW and was then restarted, the page loading afresh (2026-11-14, docs/rounds/t576-games-2026-11-14b/stock-duck-life-4-after-slow.jpg); here the plugin hang timeout (45 s) ends the player and the card lives)"
  },
  "effing-meteors": {
   "extra": 25,

@@ -4,7 +4,9 @@
 # loaded"); Mojo failed with "none of the card's 0 rules": its assistant registered the rules on
 # Mojo.Event.webViewServerConnect, which the widget sends only from its reconnect timer, never at the first connection.
 # The assistant asks from setup now, again every 2 s while the service or the adapter is not up. Mojo's card JS pushed
-# (push-card-js.sh restarts LunaSysMgr), then site-handoff-mailto in Mojo and the daemon's handoff lines.
+# (push-card-js.sh restarts LunaSysMgr), then site-handoff-mailto in Mojo and the daemon's handoff lines. Then
+# duck-life-4 on Enyo with each window's picture: its play is a sequence now (CONTINUE, the food dragged to the duck,
+# a tap in the middle): duck2 reached the tutorial's 'Drag it to your duck' and stood there.
 # Queued after docs/rounds/t704-2026-11-27/pvz-user2.sh.
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
@@ -21,6 +23,7 @@ grep -E '^\[mojo\].*: (pass|fail|known|limit)' $D/handoff4.out | cut -c1-140
 T=$(mktemp); trap 'rm -f "$T"' EXIT
 printf "grep -a -E 'url handoff rule|url handoff:|url handed off|navigation to a [a-z0-9.+-]+: address' /var/palm/jihad/mojo/daemon-gpu.log | tail -n 6\n" > "$T"
 $DS -t 30 "$T" 2>&1 | grep -v '^novacom' | cut -c1-200 | sed "s/^/  mojo: /"
+python3 -I tools/device/finger/flash/game-round.py enyo $D/duck3 --winshots --label duck3 --only duck-life-4 > $D/duck3.out 2>&1; tail -1 $D/duck3.out | cut -c1-200
 bash tools/device/close-usb-alert.sh 60 | tail -1
 echo "$(date '+%F %T') ended $(bat)"
 echo "exit 0"

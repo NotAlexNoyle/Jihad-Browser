@@ -1,0 +1,26 @@
+# T-584's probe: the piano's first tap made no sound in any shell (2026-11-27, with and without the ALSA shim) though its
+# key was drawn pressed. Is the player's stream opened by that first note (and the note lost while it opens), or before?
+# The daemon's lines say when the stream opens (the watch's "raised to 100 % as it opened") and when the shim sizes it.
+# The same key twice, then another: a first note lost only to the open sounds at its second tap.
+id: piano-first
+section: Flash
+item: probe: when the piano's sound stream opens, and whether its first note sounds
+shells: enyo
+page: http://192.168.1.245:8097/title/virtual-piano
+prefs: jihad.compat.trace=true
+kit: cavekit-flash.md R14
+wait rect m 40
+wait still m 25
+wait line 'flash audio: the plugin.s stream' 1
+sound-record 20000 m
+stage-tap m 725 317 177 270
+wait line 'flash audio: the plugin.s stream' 4
+wait line 'jihad-alsa' 2
+pause 2500
+stage-tap m 725 317 177 270
+pause 2500
+stage-tap m 725 317 322 270
+wait quiet 'FATAL SIGNAL' 4
+sound-record-end
+expect sound-read onsets-min 3
+expect av-sync events-min 3

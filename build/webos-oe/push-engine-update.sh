@@ -59,6 +59,9 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 # libxul stripped straight from the build: the PGO build's is 1.3 GB unstripped, and $TMP is on the host's 16 GB tmpfs
 "$STRIP" -o "$TMP/libxul.so" "$XUL" || die "could not strip $XUL"
 cp -L "$DAEMON" "$TMP/jihad-browserserver"
+# The Flash player's ALSA buffer bounded (T-584): built beside the daemon, shipped as libasound.so (make-device-bundle.sh)
+SHIM="$(dirname "$DAEMON")/libasound-jihad.so"; [ -f "$SHIM" ] || die "no $SHIM — run build-daemon-arm.sh"
+cp -L "$SHIM" "$TMP/libasound.so"
 cp -L "$PREFS" "$TMP/goanna.js"
 # ffvpx is dlopen'd at runtime from the engine directory and is part of the engine build, so it
 # travels with libxul (see make-device-bundle.sh). FLAC has no other decoder.
@@ -85,6 +88,7 @@ AVU_MD5=$(md5sum "$TMP/libmozavutil.so" | cut -c1-32)
 AVC_MD5=$(md5sum "$TMP/libmozavcodec.so" | cut -c1-32)
 XUL_MD5=$(md5sum "$TMP/libxul.so" | cut -c1-32)
 BS_MD5=$(md5sum "$TMP/jihad-browserserver" | cut -c1-32)
+SHIM_MD5=$(md5sum "$TMP/libasound.so" | cut -c1-32)
 PREFS_MD5=$(md5sum "$TMP/goanna.js" | cut -c1-32)
 say "libxul $(du -h "$TMP/libxul.so" | cut -f1) md5=$XUL_MD5; daemon $(du -h "$TMP/jihad-browserserver" | cut -f1) md5=$BS_MD5; goanna.js md5=$PREFS_MD5"
 
@@ -137,6 +141,7 @@ for v in $VARIANTS; do
   # a half-written libxul from ever being what upstart execs.
   say "[$v] pushing jihad-browserserver"
   push_verified "$TMP/jihad-browserserver" "$HL/.jihad-browserserver.new" "$BS_MD5"
+  push_verified "$TMP/libasound.so" "$HL/.libasound.so.new" "$SHIM_MD5"
   if [ "$DAEMON_ONLY" = 0 ]; then
     say "[$v] pushing libxul.so"
     push_verified "$TMP/libxul.so" "$HL/.libxul.so.new" "$XUL_MD5"
@@ -163,6 +168,8 @@ for v in $VARIANTS; do
   fi
   novacom run file://bin/mv -- "$HL/.jihad-browserserver.new" "$HL/jihad-browserserver"
   novacom run file://bin/chmod -- 755 "$HL/jihad-browserserver"
+  novacom run file://bin/mv -- "$HL/.libasound.so.new" "$HL/libasound.so"
+  novacom run file://bin/chmod -- 755 "$HL/libasound.so"
   say "[$v] pushing this project's chrome scripts ($(echo $OWN | wc -w) files)"
   # (a variant installed before 2026-10-05 has no bundled-addons/ directory yet, nor one
   # installed before 2026-10-08 a personas/ one)

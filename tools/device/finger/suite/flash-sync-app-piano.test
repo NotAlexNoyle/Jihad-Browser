@@ -3,6 +3,7 @@
 # while the sink and the movie are recorded together; tools/host/av-sync.py times each tap's first changed picture
 # (the input's latency, the picture still before it) and its first sound, the sink's latency added. The bar is the
 # owner's of 2026-11-27, "not noticable at all": no sound more than 45 ms before its picture or 125 ms after it.
+# A tap and its pause take some 5.3 s here, so the recording is 35 s: 2026-11-27's 18 s heard three keys of six.
 id: flash-sync-app-piano
 section: Flash
 item: A Flash app's tap sound against its picture (the piano): each key's note heard within 45 ms before and 125 ms after the key is drawn pressed, the key's picture within 250 ms of the tap, with no dropout or click at the sink
@@ -11,7 +12,7 @@ page: http://192.168.1.245:8097/title/virtual-piano
 kit: cavekit-flash.md R14
 wait rect m 40
 wait still m 25
-sound-record 18000 m
+sound-record 35000 m
 stage-tap m 725 317 177 270
 pause 2500
 stage-tap m 725 317 322 270

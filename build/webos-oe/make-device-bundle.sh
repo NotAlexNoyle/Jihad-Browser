@@ -80,6 +80,13 @@ for s in libc.so.6 libm.so.6 libpthread.so.0 libdl.so.2 librt.so.1 libgcc_s.so.1
   [ -n "${done[$s]:-}" ] && continue; r=$(find_lib "$s"); [ -n "$r" ] && cp -L "$r" "$OUT/$s" && done[$s]=1
 done
 
+# The Flash player's ALSA buffer bounded (T-584, cavekit-flash.md R14): render/goanna/JihadAlsaShim.c, built by
+# build-daemon-arm.sh beside the daemon and shipped as libasound.so, the name the player dlopens first (before
+# libasound.so.2, which stays the device's own: the shim's one ALSA dependency). Its other needs are libdl and libc.
+SHIM="${SHIM:-$(dirname "$DAEMON")/libasound-jihad.so}"
+[ -f "$SHIM" ] || { echo "ERROR: no $SHIM (build-daemon-arm.sh builds it)" >&2; exit 1; }
+cp -L "$SHIM" "$OUT/libasound.so" && echo "  the Flash ALSA shim: libasound.so"
+
 # glibc name-service (NSS) + resolver modules — getaddrinfo dlopen's these at runtime
 # (they are NOT in any NEEDED list), and they must match the bundled glibc 2.23, not the
 # device's 2.8. Without them DNS fails and http:// URLs never navigate (about:blank).

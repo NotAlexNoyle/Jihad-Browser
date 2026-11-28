@@ -1327,6 +1327,9 @@ fl_check_audio_watched() { # NAME running: every reading since fl_audio_watch ru
 fl_sound_record() { # MS [REGION]
   mkdir -p $FL_KEEP; rm -f $FL_KEEP/sound.raw $FL_KEEP/sound.raw.t $FL_KEEP/sound.fin $FL_KEEP/pic.tl $FL_KEEP/sink.lat /tmp/fl-sndrec.out /tmp/fl-pic.out; : > $FL_KEEP/sound.fin
   pactl list sinks 2>/dev/null | grep -i 'name:\|state:\|latency' | sed 's/^/before /' > $FL_KEEP/sink.lat
+  # and twice while it records: before and after, the sink is often idle (no latency then), 2026-11-27's sync rounds
+  ( usleep $(( $1 * 333 )); pactl list sinks 2>/dev/null | grep -i 'name:\|state:\|latency' | sed 's/^/during /' >> $FL_KEEP/sink.lat
+    usleep $(( $1 * 333 )); pactl list sinks 2>/dev/null | grep -i 'name:\|state:\|latency' | sed 's/^/during /' >> $FL_KEEP/sink.lat ) >/dev/null 2>&1 &
   /tmp/hwinput record pcm_output.monitor $1 hwinput $FL_KEEP/sound.raw > /tmp/fl-sndrec.out 2>&1 & FL_RP=$!
   if [ -n "${2:-}" ]; then
     /tmp/fbstream /tmp/fl-pic.grids -C "$(fl_flash_region "$2")" -s $(( $1 / 1000 + 1 )) -P 1000 -T $FL_KEEP/pic.tl > /tmp/fl-pic.out 2>&1 & FL_PP=$!

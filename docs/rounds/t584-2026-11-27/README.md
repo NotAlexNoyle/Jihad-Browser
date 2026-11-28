@@ -25,3 +25,35 @@ scripts without and with it, then four games with sound for dropouts and clicks)
 **The games' minutes with sound** (`probe.out`): no dropout in any of twelve; helicopter 18 clicks (to read); onsets in
 eight. The sync games for R14's second criterion: impossible-quiz (16 paired) and a second to choose from desktop-tower-
 defense (44 onsets, its pictures 1.2 s after a tap at the median: a tower placed, then built) or fancy-pants-1.
+
+# The shim's A/B (`ab.sh`, 2026-11-27, 20:40 to 21:07, Enyo)
+
+The shim was loaded: `[jihad-alsa] the player asked a buffer of frames 32768, given 5292 (cap 120 ms)`, five players.
+The player asks 32768 frames (743 ms at 44.1 kHz), not the 500 ms the August notes had.
+
+| reading | without (`abA`) | with, 120 ms (`abB`) |
+|---|---|---|
+| piano, a key's note after its picture | 632, 764 ms | **49, 74 ms** (bar: 125) |
+| piano, the key's picture after the tap | 54-62 ms | 50-60 ms |
+| spark video, sound before picture (median) | 62 ms | 66 ms (bar: 45) |
+| H.264 video, sound before picture (median) | 233 ms | 240 ms |
+| impossible-quiz, sound after picture (median, 16) | 810 ms (round 1) | 235 ms |
+| dropouts in four games' minutes | - | 0, 0, 0, 0 |
+| clicks | helicopter 18 (round 1) | helicopter 7, the rest 0 |
+
+- **The piano is fixed by the shim.** Still only 2 of 6 events, for two reasons of the script and the player: the
+  recording was 18 s while six keys take 32 (keys 4 to 6 unread; fixed: 35 s), and the first key sounds in no run
+  (with or without the shim). `suite/piano-first.test` asks when the stream opens.
+- **The videos are not the buffer's.** The player keeps the video in step with its sound whatever the buffer (the
+  same offsets at 743 and 120 ms); the pictures come late by 62 to 66 ms (spark) and 233 to 240 ms (H.264), the H.264
+  clip with no reordering (Constrained Baseline, `max_num_reorder_frames=0`, `max_dec_frame_buffering=3`). The early
+  bar is judged without the sink's latency. Round 2 reads the stock browser's own offsets on the same clips
+  (`video-round.py --sync`) to split the player's part from ours.
+- **impossible-quiz's 235 ms** is 170 ms more than the piano's sound after a tap (109-124 ms): likely the game's own
+  (its sound starts later than its picture, or the sample begins with silence). Not a sync game for R14 on that alone.
+- The sink's latency was never read (`pcm_output read but not running`): it was read only before and after a
+  recording, when the sink is idle. `fl_sound_record` reads it twice during the recording now.
+
+Shipped: `make-device-bundle.sh` puts `libasound-jihad.so` in the bundle as `libasound.so`, and
+`push-engine-update.sh` pushes it beside the daemon (both modes). `round2.sh` (queued after t679) pushes it to the
+three shells and measures there.

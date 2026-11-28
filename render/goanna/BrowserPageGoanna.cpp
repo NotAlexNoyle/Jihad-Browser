@@ -3174,19 +3174,24 @@ static void jihadWatchFormFillView() {
 }
 
 // T-680 (cavekit-login-autofill.md R1, R4; the header says the whole of it). "jihad-login-offer" from
-// components/jihadLogins.js: its subject is the top window of the page whose card has, or has no longer, an offer to
-// save a login, its data the one word. The page that window belongs to keeps the word and tells its card from its
-// pump, never from here: this runs inside the engine's own events (a page's load, a timer).
+// components/jihadLogins.js: its data "<word> <id>", the one word and the top outer window id of the page whose card
+// has, or has no longer, an offer to save a login (found as jihad-formfill-view finds its page). Not the window as the
+// subject: a window handed over from script arrives here as its inner window (XPConnect unwraps the WindowProxy to
+// its global), which answers no mozIDOMWindowProxy (nsGlobalWindow::QueryInterface), and the first device probe found
+// every offer untold in the three shells (docs/rounds/t686-2026-11-27/probe). The page keeps the word and tells its
+// card from its pump, never from here: this runs inside the engine's own events (a page's load, a timer).
 class JihadLoginOfferWatch final : public nsIObserver {
 public:
   NS_DECL_ISUPPORTS
-  NS_IMETHOD Observe(nsISupports* aSubject, const char*, const char16_t* aData) override {
-    nsCOMPtr<mozIDOMWindowProxy> win = do_QueryInterface(aSubject);
-    const void* key = RootDocShellKeyOf(win);
+  NS_IMETHOD Observe(nsISupports*, const char*, const char16_t* aData) override {
+    if (!aData) return NS_OK;
     char word[8] = "";
-    for (size_t i = 0; aData && aData[i] && i + 1 < sizeof word; ++i) { word[i] = aData[i] < 0x80 ? (char)aData[i] : '?'; word[i + 1] = 0; }
+    size_t i = 0;
+    for (; aData[i] && aData[i] != ' ' && i + 1 < sizeof word; ++i) { word[i] = aData[i] < 0x80 ? (char)aData[i] : '?'; word[i + 1] = 0; }
+    while (aData[i] && aData[i] != ' ') ++i;   // a longer word than the three: kept short, refused by setLoginOffer
+    const uint64_t id = aData[i] == ' ' ? strtoull(NS_ConvertUTF16toUTF8(aData + i + 1).get(), nullptr, 10) : 0;
     for (BrowserPageGoanna* p : jihadLivePages())
-      if (key && p->HasDocShellKey(key)) { p->setLoginOffer(word); break; }
+      if (id && p->TopOuterWindowId() == id) { p->setLoginOffer(word); break; }
     return NS_OK;
   }
 private:

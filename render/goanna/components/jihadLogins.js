@@ -507,8 +507,10 @@ function fieldsOf(form) {
 // The site the sheet names is the one in the card's own address bar: an offer stands only while the card's page is on
 // the login's site (siteOf), and a login sent from a frame of another site than its page's is not offered.
 //
-// Between this component and the daemon (BrowserPageGoanna.cpp): the observer topic "jihad-login-offer" (the page's top
-// window, the word) out, and "jihad-login-offer-answer" (the page's top window; "save", "never" or "later") in.
+// Between this component and the daemon (BrowserPageGoanna.cpp): the observer topic "jihad-login-offer" (no subject; the
+// data "<word> <the page's top outer window id>") out, and "jihad-login-offer-answer" (the page's top window; "save",
+// "never" or "later") in. The id, not the window: a window passed from script reaches C++ as its inner window, which
+// the daemon could not take for the page's (every offer untold, docs/rounds/t686-2026-11-27/probe).
 //
 // WHEN THE CARD IS TOLD: at the load of the first document that follows the submission in the submitting window or in
 // the page's top window. That document holding the same login form again (its action, and its two fields' names) is a
@@ -656,7 +658,7 @@ var LoginOffer = {
 
   // the one thing a card learns: the word, for its own page (BrowserPageGoanna.cpp's JihadLoginOfferWatch)
   tell: function (o, word) {
-    try { let top = o.top.get(); if (top) Services.obs.notifyObservers(top, "jihad-login-offer", word); } catch (e) {}
+    try { Services.obs.notifyObservers(null, "jihad-login-offer", word + " " + o.id); } catch (e) {}
   },
 
   // The offer goes, and the login with it. A card that was told of it is told "none"; `quiet` when the card is gone.

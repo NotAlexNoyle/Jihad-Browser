@@ -1,0 +1,19 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe submit: filled offer-tester
+CLOCK 2 s: line 14 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 8 s: line 15 wait
+CHECK FAIL 15-wait-line: no line login offer: the card is told 'save' within the bound
+  frame kept: /media/internal/jihad-finger/15-wait-line_.last.raw
+CLOCK 27 s: line 16 shoot-screen
+  screen kept: /media/internal/jihad-finger/sheet_.screen.png
+CLOCK 29 s: line 17 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 29 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card answered later (no offer stands: dropped)
+CLOCK 30 s: line 19 shoot-screen
+  screen kept: /media/internal/jihad-finger/key_.screen.png
+CHECKS 1 FAILS 1
+novacom: unexpected EOF from server

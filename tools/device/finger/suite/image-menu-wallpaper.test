@@ -19,6 +19,8 @@ shoot-screen menu
 chrome image-wallpaper
 wait line 'saveImage q=[0-9-]*: saved' 15
 expect wallpaper jihad-wallpaper-earth 15
+# the card view: another app brought to the front and closed (card-view closes the app card-away opened)
+card-away com.palm.app.notes
 card-view
 shoot-screen cardview
 card-pick 384 512

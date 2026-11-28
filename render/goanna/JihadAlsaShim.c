@@ -34,6 +34,8 @@ static long gCapUs = -1;
 static unsigned gRate = 44100;       // the last rate the player asked for (set_rate_near): to turn the cap into frames
 static int gSaid[4];
 static snd_pcm_uframes_t gBufFrames;  // the buffer the device gave the last capped open (set_buffer_size_near's answer)
+typedef long snd_pcm_sframes_t;
+static long gDelayOffUs = -1;       // the delay knob, in us (delayOffUs below); -1: not read for this stream yet
 
 static long capUs(void) {
   if (gCapUs >= 0) return gCapUs;
@@ -66,6 +68,7 @@ int snd_pcm_hw_params_set_rate_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* p, unsi
   if (!f) return -1;
   int r = f(pcm, p, val, dir);
   if (r >= 0 && val && *val) gRate = *val;
+  gDelayOffUs = -1;   // a new stream: the delay knob read again (an A/B needs no new player)
   return r;
 }
 
@@ -85,6 +88,41 @@ int snd_pcm_hw_params_set_buffer_size_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* 
   if (val && cap > 0 && *val > capFrames) { snd_pcm_uframes_t asked = *val; *val = capFrames; say(1, "a buffer of frames", asked, *val); }
   int r = f(pcm, p, val);
   if (r >= 0 && val) gBufFrames = *val;
+  return r;
+}
+
+// THE DELAY THE PLAYER READS (an experiment's knob, off by default). A video's sound comes before its pictures in the
+// three shells (round 2 of docs/rounds/t584-2026-11-27: 60 ms with the spark clip, 240-255 with the H.264 one), as if
+// the pictures took longer to reach the screen than the player allows for. If the player times its pictures by the
+// sound's clock (the frames written less snd_pcm_delay's answer), an answer smaller by D brings every picture D
+// earlier against its sound; if it does not, nothing moves. JIHAD_FLASH_ALSA_DELAY_MS, else the file
+// /media/internal/.jihad-flash-alsa-delay-ms, else 0: the milliseconds taken off each answer (never below 0), read
+// again at each stream's setup (set_rate_near). The first answer and the thousandth are said, with the calls so far.
+static long delayOffUs(void) {
+  if (gDelayOffUs >= 0) return gDelayOffUs;
+  long ms = 0;
+  const char* e = getenv("JIHAD_FLASH_ALSA_DELAY_MS");
+  if (e && *e) ms = atol(e);
+  else {
+    FILE* f = fopen("/media/internal/.jihad-flash-alsa-delay-ms", "r");
+    if (f) { long v; if (fscanf(f, "%ld", &v) == 1 && v >= 0) ms = v; fclose(f); }
+  }
+  gDelayOffUs = ms > 0 ? ms * 1000 : 0;
+  return gDelayOffUs;
+}
+
+int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {
+  int (*f)(snd_pcm_t*, snd_pcm_sframes_t*) = real("snd_pcm_delay");
+  if (!f) return -1;
+  static unsigned long calls;
+  int r = f(pcm, d);
+  ++calls;
+  if (r >= 0 && d) {
+    const long asked = *d, off = (long)((unsigned long long)delayOffUs() * gRate / 1000000ULL);
+    if (off) *d = *d > off ? *d - off : 0;
+    if (calls == 1 || calls == 1000)
+      fprintf(stderr, "[jihad-alsa] the player's delay read (%lu calls): %ld frames, given %ld (%ld ms off)\n", calls, asked, *d, gDelayOffUs / 1000);
+  }
   return r;
 }
 

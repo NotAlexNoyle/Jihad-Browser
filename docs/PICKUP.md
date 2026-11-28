@@ -118,7 +118,7 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | 3b | `docs/rounds/t584-2026-11-27/ab.sh` | DONE 21:07: the shim brings the piano to 49-74 ms (632-764 without), no dropout; the videos' pictures late whatever the buffer (README) | - |
 | 4 | `docs/rounds/t699-2026-11-27/run.sh` | flash-crash x10 Mojo + x3 Enyo, each whole daemon log kept | 21:15 |
 | 5 | `docs/rounds/enyo-launch-2026-11-27/run.sh` | the launch log with and without `framework_config.json` | 21:20 |
-| 6 | `docs/rounds/t679-2026-11-27/run.sh` | bundle push (engine 0136 + the daemon of the tree at its run: T-680, T-687, T-688, T-693's save line), the offer scripts + zoomed-in + nine site-logins | 22:30 |
+| 6 | `docs/rounds/t679-2026-11-27/run.sh` | DONE 22:42: 48 runs, 6 failed: zoomed-in x3 (the bound 1.6 a guess, 1.57 got; Mojo's tap 45 px low after a pinch hid its bar: the tool fixed, e7e6424b), site-logins-master x3 (a new key store read as locked: no login ever offered to a new profile, fixed 9f642045) | - |
 | 6b | `docs/rounds/t584-2026-11-27/round2.sh` | after t679: the shim (now SHIPPED: bundle + push-engine-update) to the three shells, piano, the five-key control movie (flash-sync-app-keys: PCM/MP3 at three rates) and sync videos in three shells, first-tap probe, two games with sound in each, the stock browser's sync readings (video-round.py --sync) | +60 min |
 | 7 | `docs/rounds/t686-2026-11-27/probe.sh` | card JS of T-682..T-684 pushed, the login-offer probe (pictures to measure the sheets) | 22:50 |
 | 8 | `docs/rounds/t687-2026-11-27/run.sh` | image-menu-daemon in the three shells (Copy Image's paste included) | 23:05 |
@@ -131,6 +131,7 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | 15 | `docs/rounds/t686-2026-11-27/scripts2.sh` | eleven login scripts (R1 no page, R2 several/late/pwonly, R3 seven) | 02:30 |
 | 16 | `docs/rounds/t594-2026-11-27/probe.sh` | the OMX probe (line-buffered, the port change followed) on today's boot | 02:40 |
 | 17+ | t705 samorost, t706 levers, t701 diag, review turned, t686 secrets (in that order), then `docs/rounds/t693-2026-11-27/touch.sh` (each shell's image menu by a long press, pictured to measure), then `docs/rounds/t703-2026-11-27/measure.sh`, then `docs/rounds/enyo-launch-2026-11-27/run2.sh` (the launch error after a LunaSysMgr restart) | duck-life-4's jump timed with the hang timeout and watchdog lifted (hand daemon, 240 s) | +6 min after secrets |
+| 18 | `docs/rounds/t679-2026-11-27/rerun.sh` | after enyo-launch run2: the bundle of 9f642045 pushed (built 23:10), zoomed-in + site-logins-master + site-logins-save in three shells | +20 min after run2 |
 
 The battery rule: read it between jobs (40 % stop, 90 % resume); it was 100 % at 18:09.
 The Flash suite regenerated after job 3 (indestructo-copter and alien-hominid-hw carry `known: T-576` from the new

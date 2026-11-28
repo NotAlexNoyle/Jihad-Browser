@@ -59,10 +59,16 @@ function loginOrigin(doc) {
   } catch (e) { return ""; }
 }
 
-// The NSS key store is locked behind a master password that was not entered: no login can be read without a prompt
+// The NSS key store is locked behind a master password that was not entered: no login can be read without a prompt.
+// A store never given a password (a new profile's, before the login manager's first use: crypto-SDR.js gives it an
+// empty one then) is not locked, though NSS reads it as needing a login that is not made: asked first, before
+// anything had touched Services.logins, it said "locked" and a new profile was never offered a login (the master
+// password script's submission, all three shells, docs/rounds/t679-2026-11-27; the order before T-680 asked the
+// never-save list first, which made the store).
 function locked() {
   try {
     let token = Cc["@mozilla.org/security/pk11tokendb;1"].getService(Ci.nsIPK11TokenDB).getInternalKeyToken();
+    if (token.needsUserInit) return false;
     return token.needsLogin() && !token.isLoggedIn();
   } catch (e) { return false; }
 }

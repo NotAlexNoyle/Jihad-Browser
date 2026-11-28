@@ -59,6 +59,9 @@ function principalOf(origin) {
 function locked() {
 	try {
 		let t = Cc["@mozilla.org/security/pk11tokendb;1"].getService(Ci.nsIPK11TokenDB).getInternalKeyToken();
+		// a store never given a password (a new profile's) is not locked, though NSS reads it as needing a login
+		// (jihadLogins.js locked(), docs/rounds/t679-2026-11-27)
+		if (t.needsUserInit) { return false; }
 		return t.needsLogin() && !t.isLoggedIn();
 	} catch (e) { return false; }
 }

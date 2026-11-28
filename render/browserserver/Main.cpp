@@ -21,6 +21,7 @@
 #include <sys/stat.h>            // fstat for the runtime log cap
 #include <sys/time.h>            // gettimeofday: the timeline's "daemon main" stamp (T-555)
 #include <fcntl.h>
+#include <sys/ioctl.h>          // FIONREAD: the log pipe drained at exit
 #include <string>
 
 #include "JihadBrowserServer.h"
@@ -59,6 +60,8 @@ static JihadBrowserServer* g_server = nullptr;
 // returns and the ordinary shutdown path (EngineHost dtor -> XRE_TermEmbedding)
 // flushes everything.
 static volatile sig_atomic_t g_termSignal = 0;
+static int gJihadLogFd = 2;   // the log file itself; 2 until jihadLogThroughPipe (below, T-584)
+static void jihadLogDrain();   // the log pipe into the file before an _exit
 static void term_handler(int sig) { g_termSignal = sig; }
 
 // Seconds the engine teardown gets before we stop waiting for it. Generous enough for a
@@ -73,7 +76,7 @@ static void teardown_bailout(int sig) {
   const char* m = (sig == SIGALRM)
     ? "[jihad-bs] teardown exceeded its deadline — leaving the rest to the on-disk journals\n"
     : "[jihad-bs] storage went away mid-teardown (expected at system shutdown) — exiting\n";
-  ssize_t n = write(2, m, strlen(m)); (void)n;
+  ssize_t n = write(gJihadLogFd, m, strlen(m)); (void)n;   // the file itself: _exit drains no pipe
   _exit(0);
 }
 
@@ -211,6 +214,7 @@ static void* hangWatch(void* aLimitS) {
     if (futexChecks >= 3) {
       fprintf(stderr, "[jihad-bs] hang watchdog: the main thread has been in a futex wait with no tick for %ld s: exiting so the job restarts the daemon\n", silent / 1000);
       fflush(stderr);
+      jihadLogDrain();   // the line above is in the log pipe: into the file before the exit
       _exit(70);
     }
   }
@@ -333,6 +337,68 @@ static gboolean tick_body() {
 // 2 x cap per variant — 12 MB across three with the default cap, as the job's comment promises.
 // $JIHAD_LOG_MAX (bytes, 64 KB-16 MB) lowers the cap so the rotation can be exercised on a device
 // in a minute instead of a day.
+// ── THE LOG NEVER HOLDS A FRAME (T-584, 2026-11-28) ─────────────────────────────────────────
+// stdout and stderr were the log file itself, opened by the job's shell: every line any thread printed was a write to
+// ext3 on the eMMC, and a write waits for the journal now and then. beat4.sh caught the main thread in such waits
+// for 703 ms (generic_file_aio_write) and 971 ms (do_get_write_access) with JIHAD_TICK_LONG_MS on: a frame and a
+// sound's picture held by a log line. So stdout and stderr go into a pipe (1 MB where the kernel allows it) and one
+// thread of this daemon's own writes the pipe to the file; a printing thread only copies into the pipe, and waits
+// only if the file has fallen a whole megabyte behind. The players (plugin-container) inherit the pipe as their
+// stdout and stderr, as they inherited the file. The file is gJihadLogFd: the log's cap reads and truncates it, the
+// fatal-signal report writes to it directly (a dying process cannot wait on a thread), and at exit the pipe is
+// drained into it first. JIHAD_LOG_DIRECT=1 keeps the old way, for an A/B.
+static int gJihadLogPipeR = -1;  // the pipe's read end, the log thread's
+static void* jihadLogThread(void*) {
+  char buf[16384];
+  for (;;) {
+    ssize_t n = read(gJihadLogPipeR, buf, sizeof buf);
+    if (n < 0 && errno == EINTR) continue;
+    if (n <= 0) return nullptr;
+    for (ssize_t off = 0; off < n;) {
+      ssize_t w = write(gJihadLogFd, buf + off, (size_t)(n - off));
+      if (w < 0 && errno == EINTR) continue;
+      if (w <= 0) break;   // ENOSPC: the line is lost, as it was before
+      off += w;
+    }
+  }
+}
+static void jihadLogDrain() {   // at exit: what is still in the pipe reaches the file (half a second at most)
+  if (gJihadLogPipeR < 0) return;
+  for (int i = 0; i < 50; i++) {
+    int left = 0;
+    if (ioctl(gJihadLogPipeR, FIONREAD, &left) != 0 || left <= 0) break;
+    usleep(10000);
+  }
+  usleep(10000);   // the thread's last write
+}
+static void jihadLogThroughPipe() {
+  if (getenv("JIHAD_LOG_DIRECT") && atoi(getenv("JIHAD_LOG_DIRECT")) != 0) return;
+  struct stat st;
+  if (fstat(2, &st) != 0 || !S_ISREG(st.st_mode)) return;   // a terminal or a pipe already: nothing to wait on
+  const int file = fcntl(2, F_DUPFD_CLOEXEC, 3);
+  if (file < 0) return;
+  int p[2];
+  if (pipe(p) != 0) { close(file); return; }
+#ifndef F_SETPIPE_SZ
+#define F_SETPIPE_SZ 1031   // Linux 2.6.35 and later
+#endif
+  const int got = fcntl(p[1], F_SETPIPE_SZ, 1 << 20);
+  fcntl(p[0], F_SETFD, FD_CLOEXEC);
+  gJihadLogFd = file;
+  gJihadLogPipeR = p[0];
+  jihad::CrashFd() = file;
+  pthread_t t;
+  if (pthread_create(&t, nullptr, jihadLogThread, nullptr) != 0) {   // no thread: the file as before
+    close(p[0]); close(p[1]); gJihadLogFd = 2; gJihadLogPipeR = -1; jihad::CrashFd() = 2; close(file);
+    return;
+  }
+  pthread_detach(t);
+  fflush(stdout); fflush(stderr);
+  dup2(p[1], 1); dup2(p[1], 2); close(p[1]);
+  atexit(jihadLogDrain);
+  fprintf(stderr, "[jihad-bs] the log is written by its own thread (a pipe of %d bytes): no thread waits on the disk for a line\n", got > 0 ? got : 65536);
+}
+
 static off_t jihadLogCap() {
   long v = 2 * 1024 * 1024;
   if (const char* e = getenv("JIHAD_LOG_MAX")) {
@@ -345,10 +411,11 @@ static off_t jihadLogCap() {
 static gboolean log_cap_cb(gpointer) {
   static const off_t cap = jihadLogCap();
   struct stat st;
-  if (fstat(2, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size < cap) return TRUE;
+  if (fstat(gJihadLogFd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size < cap) return TRUE;
 
-  char path[512];
-  ssize_t n = readlink("/proc/self/fd/2", path, sizeof path - 1);
+  char path[512], fdPath[64];
+  snprintf(fdPath, sizeof fdPath, "/proc/self/fd/%d", gJihadLogFd);
+  ssize_t n = readlink(fdPath, path, sizeof path - 1);
   bool kept = false;
   if (n > 0) {
     path[n] = 0;
@@ -372,7 +439,7 @@ static gboolean log_cap_cb(gpointer) {
     if (!kept) unlink(old.c_str());            // never leave a partial generation eating /var
   }
   // Bounded matters more than kept: truncate even if the copy failed.
-  if (ftruncate(2, 0) == 0 && !(fcntl(2, F_GETFL) & O_APPEND)) lseek(2, 0, SEEK_SET);
+  if (ftruncate(gJihadLogFd, 0) == 0 && !(fcntl(gJihadLogFd, F_GETFL) & O_APPEND)) lseek(gJihadLogFd, 0, SEEK_SET);
   fprintf(stderr, "[jihad-bs] log reached %ld bytes (cap %ld) — rotated in place%s\n",
           (long)st.st_size, (long)cap, kept ? ", previous kept as .old" : ", previous NOT kept");
   return TRUE;
@@ -414,6 +481,7 @@ static void jihadWarmup(jihad::EngineHost& host) {
 
 int main(int argc, char** argv) {
   setvbuf(stdout, nullptr, _IONBF, 0);
+  jihadLogThroughPipe();   // T-584: no thread waits on the disk for a log line
   // T-555 (cavekit-lowpower-uxp.md R1): with the device rounds' timeline on, the first line is the process's own
   // start on the timeline's clock (BrowserPageGoanna.cpp jihadNowMs: wall-clock ms), so "daemon start to first
   // frame" is read from the log alone — this line to the "first painted frame" line.

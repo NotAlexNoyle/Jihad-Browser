@@ -59,7 +59,10 @@ namespace jihad {
 
 // Everything below sticks to async-signal-safe primitives (write/open/read): no
 // printf, no malloc, no locks.
-inline void CrashPuts(const char* s) { if (s) { ssize_t r = write(2, s, strlen(s)); (void)r; } }
+// The descriptor the report goes to: 2, or the log file itself once the daemon's stdout and stderr go through its log
+// writer thread's pipe (Main.cpp, jihadLogThroughPipe, 2026-11-28): a dying process's report cannot wait on a thread.
+inline int& CrashFd() { static int fd = 2; return fd; }
+inline void CrashPuts(const char* s) { if (s) { ssize_t r = write(CrashFd(), s, strlen(s)); (void)r; } }
 
 inline void CrashHex(unsigned long v) {
   char buf[2 + sizeof(unsigned long) * 2 + 1];

@@ -39,7 +39,7 @@ S=$1; M=$2; shift 2
 for c in $(grep -l '/tmp/dev-sh\.' /proc/[0-9]*/cmdline 2>/dev/null); do   # one grep over every process
   d=${c%/cmdline}; p=${d#/proc/}
   [ "$p" = "$$" ] && continue
-  f=$(tr '\0' '\n' < "$c" 2>/dev/null | grep '^/tmp/dev-sh\.' | head -1)
+  f=$(tr '\0' '\n' 2>/dev/null < "$c" | grep '^/tmp/dev-sh\.' | head -1)
   [ -n "$f" ] || continue
   [ -e "$f" ] && continue
   kill -STOP "$p" 2>/dev/null || continue

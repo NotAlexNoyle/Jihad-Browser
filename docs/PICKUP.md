@@ -96,29 +96,34 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-**STATE AT 2026-11-28 12:56 PM New York** (the 08:10 block below holds where this does not speak).
-- **T-686, the offer's rewrite of the site-data login scripts** (bff6626f): eight of nine pass in the three shells
-  (`rewritten.sh`). site-logins-frame failed in all three on a port, not the offer: `jihad-image-server.py` held 8079
-  and answered the frame's page "not here". It now serves `render/goanna/test` for any other path, and
-  `fixtures/second-origin.sh` takes a server on 8079 only when the login page answers 200. **jihad.logins.offer goes
-  on by default once `frame2.sh` passes**: the three `boolPref(PREF_OFFER, false)` in `jihadLogins.js` and a packaged
-  pref; then one sweep of every login script (site-data's nine, login-autofill's fifteen) in three shells, without
-  the pref in the scripts, ticks cavekit-login-autofill's criteria.
-- **Handoffs**: Mojo's framework names the event `Mojo.Event.webViewUrlRedirect` = 'mojo-webview-url-redirect', with
-  `{url, appId}`; main-assistant.js listens for it (handoff2.sh read it; Mojo's card JS pushed).
-- **T-584**: the medians are inside R14's bar; the single events are not. The beat's whole-frame paint is 63-251 ms
-  with 44 ms of the main thread's CPU (a wait); `beat2.sh` reruns the spark clip and the keys with the GPU timeline.
+**STATE AT 2026-11-28 2:05 PM New York** (the 08:10 block below holds where this does not speak).
+- **T-686**: the nine site-data login scripts pass with the offer in the three shells (rewritten.sh's eight, frame3's
+  site-logins-frame); **the offer is on by default** (593492f8; pushed by handoff3); login-autofill R5's third criterion
+  ticked. `sweep.sh` (queued last) runs all 24 login scripts in the three shells on the default and searches every
+  daemon log and the system log for the test passwords (R5's last criterion).
+- **Handoffs** (cavekit-navigation-events R6): UXP asks the content policy only when a channel opens, and mailto: gets
+  none (no external handler: NS_ERROR_UNKNOWN_PROTOCOL); PageChrome answers nsIWebBrowserChrome3::ShouldLoadURI now
+  (4511c3c3). Enyo and Mochi pass (handoff3). Mojo had 0 rules: the widget's webViewServerConnect comes only on a
+  reconnect; the assistant registers from setup now (5cbda81b), `handoff4.sh` pushes and tests it.
+- **The device's lost connections (1:13-1:34 PM)** were our own scripts: a dropped novacom link leaves its device
+  script running, and the leftover wait loops took the load to 10 ("device not responding" for every round after).
+  dev-sh.sh pushes `dev-sh-wrap.sh` with each script now (92a2d815): the host's abandoned scripts end, and each has a
+  device-side ceiling. Memory: `jihad-device-orphan-scripts.md`.
+- **T-584**: beat2's keys run waited 0.5-2.2 s in "paint" with 2-3 ms of CPU, the device 6 h up with 198 MB in swap;
+  the long-tick line now carries the main thread's major faults and no idle gaps (1ccc2b24); `beat3.sh` reruns it.
+- **T-703**: duck-life-4's race runs (CONTINUE at y 0.912); its play drags the food to the duck now (b7f1f672).
+- **T-705**: samorost's play is the scene's nine buttons, read from lyzar1.swf (`tools/host/swf-buttons.py`).
+- **R10**: behind-ab gave no A/B (the first lost connection); `mem.sh` samples each daemon's smaps through a
+  two-shells run (`tools/device/mem-anatomy.sh`).
 
 | # | script (log beside it) | what | ETA |
 |---|---|---|---|
-| done | `docs/rounds/t703-2026-11-27/handoff2.sh` | mailto: "Unknown Protocol" in three shells (no channel, so no content policy: 4511c3c3 asks in ShouldLoadURI); duck-life-4 stood on the race screen (CONTINUE at y 0.912 now) | - |
-| done | `docs/rounds/t705-2026-11-27/explore2.sh` | the intro plays through; the grid hit no button (620866b4: the scene's buttons from the SWF) | - |
-| 3 | `docs/rounds/review-2026-11-28/behind-ab.sh` | flash-two-shells with the background flush off, on, off, on | 2:10 PM |
-| 4 | `docs/rounds/t704-2026-11-27/pvz-user.sh` | the player's user while pvz loads; the asset cache's state | 2:20 PM |
-| 5 | `docs/rounds/t686-2026-11-27/frame2.sh` | site-logins-frame in three shells (the shared 8079) | 2:40 PM |
-| 6 | `docs/rounds/t584-2026-11-27/beat2.sh` | the spark clip and the keys (Enyo), long ticks and the GPU timeline | 2:55 PM |
-| 7 | `docs/rounds/t703-2026-11-27/handoff3.sh` | the daemon of 1:15 PM pushed; site-handoff-mailto in three shells with the daemon's handoff lines; duck-life-4's windows | 3:25 PM |
-| 8 | `docs/rounds/t705-2026-11-27/samorost3.sh` | samorost on the scene's buttons (Enyo, a picture a tap), then its script in three shells | 4:05 PM |
+| 1 | `docs/rounds/t584-2026-11-27/beat3.sh` | the spark clip and the keys (Enyo) on the major-fault daemon, swap read around each | 2:10 PM |
+| 2 | `docs/rounds/t705-2026-11-27/samorost3.sh` | samorost on the scene's buttons (Enyo, a picture a tap), its script in three shells | 2:45 PM |
+| 3 | `docs/rounds/review-2026-11-28/mem.sh` | each daemon's and player's smaps every 10 s through flash-two-shells | 3:00 PM |
+| 4 | `docs/rounds/t704-2026-11-27/pvz-user2.sh` | the player's user while pvz loads; the asset cache's state | 3:05 PM |
+| 5 | `docs/rounds/t703-2026-11-27/handoff4.sh` | Mojo's card JS; site-handoff-mailto in Mojo; duck-life-4's windows with the food drag | 3:20 PM |
+| 6 | `docs/rounds/t686-2026-11-27/sweep.sh` | the 24 login scripts in three shells; the logs searched for the test passwords | 5:25 PM |
 
 **STATE AT 2026-11-28 08:10 AM New York** (the 11-27 queue below ran to its end at 05:49; its results are commit
 47cdb69e). The device restarted by itself at 07:45 (`lastboot=reboot`, no panic); the owner reported its wallpaper

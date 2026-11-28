@@ -96,6 +96,28 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-11-28 12:56 PM New York** (the 08:10 block below holds where this does not speak).
+- **T-686, the offer's rewrite of the site-data login scripts** (bff6626f): eight of nine pass in the three shells
+  (`rewritten.sh`). site-logins-frame failed in all three on a port, not the offer: `jihad-image-server.py` held 8079
+  and answered the frame's page "not here". It now serves `render/goanna/test` for any other path, and
+  `fixtures/second-origin.sh` takes a server on 8079 only when the login page answers 200. **jihad.logins.offer goes
+  on by default once `frame2.sh` passes**: the three `boolPref(PREF_OFFER, false)` in `jihadLogins.js` and a packaged
+  pref; then one sweep of every login script (site-data's nine, login-autofill's fifteen) in three shells, without
+  the pref in the scripts, ticks cavekit-login-autofill's criteria.
+- **Handoffs**: Mojo's framework names the event `Mojo.Event.webViewUrlRedirect` = 'mojo-webview-url-redirect', with
+  `{url, appId}`; main-assistant.js listens for it (handoff2.sh read it; Mojo's card JS pushed).
+- **T-584**: the medians are inside R14's bar; the single events are not. The beat's whole-frame paint is 63-251 ms
+  with 44 ms of the main thread's CPU (a wait); `beat2.sh` reruns the spark clip and the keys with the GPU timeline.
+
+| # | script (log beside it) | what | ETA |
+|---|---|---|---|
+| 1 | `docs/rounds/t703-2026-11-27/handoff2.sh` | site-handoff-mailto in three shells; duck-life-4's window pictures | 1:20 PM |
+| 2 | `docs/rounds/t705-2026-11-27/explore2.sh` | samorost's first scene: a 5x5 grid of taps, a picture after each | 1:35 PM |
+| 3 | `docs/rounds/review-2026-11-28/behind-ab.sh` | flash-two-shells with the background flush off, on, off, on | 2:10 PM |
+| 4 | `docs/rounds/t704-2026-11-27/pvz-user.sh` | the player's user while pvz loads; the asset cache's state | 2:20 PM |
+| 5 | `docs/rounds/t686-2026-11-27/frame2.sh` | site-logins-frame in three shells (the shared 8079) | 2:40 PM |
+| 6 | `docs/rounds/t584-2026-11-27/beat2.sh` | the spark clip and the keys (Enyo), long ticks and the GPU timeline | 2:55 PM |
+
 **STATE AT 2026-11-28 08:10 AM New York** (the 11-27 queue below ran to its end at 05:49; its results are commit
 47cdb69e). The device restarted by itself at 07:45 (`lastboot=reboot`, no panic); the owner reported its wallpaper
 grey afterwards (to be read after the login round: the wallpaper preference and its file).

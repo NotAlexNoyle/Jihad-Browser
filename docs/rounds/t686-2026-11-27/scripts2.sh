@@ -9,6 +9,9 @@ cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 D=docs/rounds/t686-2026-11-27
 until grep -q '^exit' docs/rounds/t693-2026-11-27/kinds.log 2>/dev/null; do sleep 30; done
 echo "$(date '+%F %T') begun $(bash build/webos-oe/dev-sh.sh -t 30 tools/device/battery.sh 2>&1 | tail -1)"
+# the daemon and bundle of c66cf108 first (built 23:52): the offer reaches its card (the first probe found every offer
+# untold, docs/rounds/t686-2026-11-27/probe), and a new profile's key store is no longer read as locked (9f642045)
+build/webos-oe/push-engine-update.sh --daemon-only enyo mochi mojo > $D/push-scripts2.log 2>&1; echo "$(date '+%F %T') push: exit $? $(tail -1 $D/push-scripts2.log | cut -c1-160)"
 if ! ss -ltn 2>/dev/null | grep -q ':8079 '; then
   setsid nohup python3 -I render/goanna/test/jihad-image-server.py 8079 /tmp/jihad-image-server.log >/dev/null 2>&1 < /dev/null &
   sleep 3

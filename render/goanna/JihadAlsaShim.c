@@ -33,6 +33,7 @@ typedef unsigned long snd_pcm_uframes_t;
 static long gCapUs = -1;
 static unsigned gRate = 44100;       // the last rate the player asked for (set_rate_near): to turn the cap into frames
 static int gSaid[4];
+static snd_pcm_uframes_t gBufFrames;  // the buffer the device gave the last capped open (set_buffer_size_near's answer)
 
 static long capUs(void) {
   if (gCapUs >= 0) return gCapUs;
@@ -82,7 +83,9 @@ int snd_pcm_hw_params_set_buffer_size_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* 
   long cap = capUs();
   snd_pcm_uframes_t capFrames = (snd_pcm_uframes_t)((unsigned long long)cap * gRate / 1000000ULL);
   if (val && cap > 0 && *val > capFrames) { snd_pcm_uframes_t asked = *val; *val = capFrames; say(1, "a buffer of frames", asked, *val); }
-  return f(pcm, p, val);
+  int r = f(pcm, p, val);
+  if (r >= 0 && val) gBufFrames = *val;
+  return r;
 }
 
 // a start threshold above the buffer would never start the stream; one at the old buffer's size starts it only full
@@ -91,6 +94,9 @@ int snd_pcm_sw_params_set_start_threshold(snd_pcm_t* pcm, snd_pcm_sw_params_t* p
   if (!f) return -1;
   long cap = capUs();
   snd_pcm_uframes_t capFrames = (snd_pcm_uframes_t)((unsigned long long)cap * gRate / 1000000ULL);
+  // and never above the buffer the device gave: "near" may give less than the cap, and a threshold over the buffer
+  // never starts the stream by itself
+  if (gBufFrames && capFrames > gBufFrames) capFrames = gBufFrames;
   if (cap > 0 && val > capFrames) { say(2, "a start threshold of frames", val, capFrames); val = capFrames; }
   return f(pcm, p, val);
 }

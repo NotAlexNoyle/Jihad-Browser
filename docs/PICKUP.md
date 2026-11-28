@@ -130,6 +130,7 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | 14 | `docs/rounds/t693-2026-11-27/kinds.sh` | image-menu-kinds (8079's kinds page) in three shells, the server's log read | 00:50 |
 | 15 | `docs/rounds/t686-2026-11-27/scripts2.sh` | eleven login scripts (R1 no page, R2 several/late/pwonly, R3 seven) | 02:30 |
 | 16 | `docs/rounds/t594-2026-11-27/probe.sh` | the OMX probe (line-buffered, the port change followed) on today's boot | 02:40 |
+| 17+ | t705 samorost, t706 levers, t701 diag, review turned, t686 secrets (in that order), then `docs/rounds/t703-2026-11-27/measure.sh` | duck-life-4's jump timed with the hang timeout and watchdog lifted (hand daemon, 240 s) | +6 min after secrets |
 
 The battery rule: read it between jobs (40 % stop, 90 % resume); it was 100 % at 18:09.
 The Flash suite regenerated after job 3 (indestructo-copter and alien-hominid-hw carry `known: T-576` from the new

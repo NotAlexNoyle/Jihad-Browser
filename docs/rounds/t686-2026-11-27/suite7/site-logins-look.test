@@ -1,0 +1,50 @@
+# The key and the sheet in each interface's look (cavekit-login-autofill.md R4, T-686): under a Persona (Carbon Light,
+# installed from a file in about:personas and worn) the offer's sheet and then the key alone are pictured; on an https
+# page (the test pages over TLS on :8443, a certificate made for the run and accepted once) the key stands beside the
+# padlock, pictured with the sheet and alone. Judged by the pictures; the runner puts the profile's prefs back after
+# the run (the Persona taken off with them).
+id: site-logins-look
+section: Privacy and site data
+item: The key and its sheet under a Persona, and the key beside the padlock on an https page, in each interface's look
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: about:personas
+kit: cavekit-login-autofill.md R4
+fixture: site-data-clean persona-file tls-login
+wait rect 'sel:#mine .card' 30
+tap from-file
+wait rect 'sel:#files button' 8
+tap 'sel:#files button'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+launch http://192.168.1.245:8077/jihad-login.html?v=15&to=ok
+wait rect user 30
+probe one '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("looktester","l00k-pass-2")'
+tap go
+wait text sent "sent looktester" 15
+wait line 'login offer: the card is told "save"' 10
+wait settled 4
+shoot sheet-persona
+chrome login-later
+wait line 'login offer: the card answered later' 6
+wait settled 4
+shoot key-persona
+inject url https://192.168.1.245:8443/jihad-login.html?v=16&to=ok
+expect dialog present 30
+chrome ssl-once
+expect dialog answered 8
+wait rect user 30
+probe two '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("tlstester","t1s-pass-3")'
+tap go
+wait text sent "sent tlstester" 15
+wait line 'login offer: the card is told "save"' 10
+wait settled 4
+shoot sheet-padlock
+chrome login-later
+wait line 'login offer: the card answered later' 6
+wait settled 4
+shoot key-padlock
+launch about:logins
+wait text logins "No logins are saved" 10

@@ -1,0 +1,43 @@
+# The sheet's answers within a finger's reach (cavekit-login-autofill.md R4, T-686). Portrait, the keyboard up: with
+# the sheet open the address field is tapped (the keyboard comes up, the address being edited), pictured (the sheet
+# is not over the address's text), and Not now is tapped on the sheet with the keyboard still up. Landscape: the
+# device turned, a login sent, the sheet that opens by itself pictured on the screen (the chrome's places in landscape
+# are measured from it before a finger answers there) and answered through the inject channel; turned back.
+id: site-logins-reach
+section: Privacy and site data
+item: The sheet's answers by finger with the keyboard up, the address being edited not covered; the sheet in landscape pictured
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=17&to=ok
+kit: cavekit-login-autofill.md R4
+fixture: site-data-clean
+wait rect user 30
+probe one '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("reachtester","r3ach-pass")'
+tap go
+wait text sent "sent reachtester" 15
+wait line 'login offer: the card is told "save"' 10
+wait settled 4
+chrome address
+expect keyboard up 8
+wait settled 4
+shoot-screen sheet-keyboard
+chrome login-later
+wait line 'login offer: the card answered later' 6
+chrome kb-hide
+expect keyboard down 8
+launch http://192.168.1.245:8077/jihad-login.html?v=18&to=ok
+wait rect user 20
+turn left
+wait line 'emitGeometry.* win=1024x' 12
+probe two '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("reachtester","r3ach-pass-2")'
+tap go
+wait text sent "sent reachtester" 15
+wait line 'login offer: the card is told "save"' 10
+wait settled 4
+shoot-screen sheet-landscape
+inject popupsel jihad-login-offer 2
+wait line 'logins: the card.s offer: not now' 6
+turn up
+wait settled 6
+launch about:logins
+wait text logins "No logins are saved" 10

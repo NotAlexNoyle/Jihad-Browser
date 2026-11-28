@@ -96,6 +96,7 @@ MainAssistant.prototype.setup = function () {
 	this.bindHandlers();
 	this.bindFindHandlers();
 	this.listen();
+	this.registerSystemHandoffs();   // mailto:, tel:, ... to their apps (the widget's reconnect event never comes at the first connect)
 	this.subscribeNotifications();
 	// After the scene renders and the menu widget exists.
 	// Command-row geometry probe: OFF by default. It was a diagnostic for the row rendering
@@ -2337,25 +2338,42 @@ MainAssistant.prototype.handleServerDisconnect = function () {
 //* no handoff was registered. The daemon's service answers with the file (systemRedirects); each rule goes to the
 //* widget's addUrlRedirect as the widget's own addSystemRedirects sends it (this app and com.palm.app.browser left out
 //* of the commands). Once per card: the adapter keeps the rules and sends them again when it reconnects.
-MainAssistant.prototype.registerSystemHandoffs = function () {
-	if (this._handoffsAsked) { return; }
-	this._handoffsAsked = true;
-	var self = this;
+//* Asked from setup (2026-11-28, handoff3.sh: "none of the card's 0 rules" in Mojo, Enyo and Mochi handing off): the
+//* widget sends webViewServerConnect only from its reconnect timer, never at the first connection, so a card that
+//* never lost its daemon never registered a rule. The daemon's service may not answer yet at setup, and the widget's
+//* adapter (the plugin element) may not take a call yet: either is asked again 2 s later, ten times at most. Rules
+//* added before the adapter reaches the daemon are not lost: it keeps them and sends them at every connect.
+MainAssistant.prototype.registerSystemHandoffs = function (inTry) {
+	if (this._handoffsAsked || (this._handoffsPending && !inTry)) { return; }
+	this._handoffsPending = true;
+	var self = this, n0 = inTry || 0;
+	var again = function (why) {
+		if (n0 < 10) { setTimeout(function () { self.registerSystemHandoffs(n0 + 1); }, 2000); }
+		else { self._handoffsPending = false; Mojo.Log.error("[Jihad] the system's handoffs were not registered: " + why); }
+	};
 	this.controller.serviceRequest("palm://net.riverstonerelay.jihadBrowserMojo", {
 		method: "systemRedirects",
 		parameters: {},
 		onSuccess: function (r) {
 			var h = r && r.handlers, view = self.controller.get(self.WEB_VIEW_ID), me = Mojo.appInfo && Mojo.appInfo.id, i, f, n = 0;
-			if (!h || !view || !view.mojo || !view.mojo.addUrlRedirect) { return; }
-			for (i = 0; h.redirects && (f = h.redirects[i]); i++) {
-				if (f.url && f.appId && f.appId !== me) { view.mojo.addUrlRedirect(f.url, true, f.appId, 0); n++; }
+			if (!h) { again("no list"); return; }
+			if (!view || !view.mojo || !view.mojo.addUrlRedirect) { again("no widget"); return; }
+			try {
+				for (i = 0; h.redirects && (f = h.redirects[i]); i++) {
+					if (f.url && f.appId && f.appId !== me) { view.mojo.addUrlRedirect(f.url, true, f.appId, 0); n++; }
+				}
+				for (i = 0; h.commands && (f = h.commands[i]); i++) {
+					if (f.url && f.appId && f.appId !== me && f.appId !== "com.palm.app.browser") { view.mojo.addUrlRedirect(f.url, true, f.appId, 1); n++; }
+				}
+			} catch (e) {
+				// the adapter not up yet: the rules it took are kept by it, and the next try adds them again once (a
+				// rule the daemon has twice matches the same; the card is told once)
+				again("the adapter: " + e); return;
 			}
-			for (i = 0; h.commands && (f = h.commands[i]); i++) {
-				if (f.url && f.appId && f.appId !== me && f.appId !== "com.palm.app.browser") { view.mojo.addUrlRedirect(f.url, true, f.appId, 1); n++; }
-			}
+			self._handoffsAsked = true; self._handoffsPending = false;
 			Mojo.Log.info("[Jihad] the system's handoffs registered: " + n);
 		},
-		onFailure: function () { self._handoffsAsked = false; }   // asked again at the next connect
+		onFailure: function (e) { again("the service: " + (e && e.errorText)); }
 	});
 };
 

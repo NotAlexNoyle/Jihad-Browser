@@ -5,18 +5,20 @@ id: site-logins-sandbox
 section: Privacy and site data
 item: A sandboxed frame of a site with a saved login is not filled, though it has the site's address
 shells: enyo mochi mojo
-prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true
-page: http://192.168.1.245:8077/jihad-login.html
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?to=ok
 kit: cavekit-site-data.md R1
 fixture: site-data-clean
 wait rect user 30
 probe save '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-tester","sandbox-pass-1")'
 tap go
-expect dialog present 8
-chrome dialog-ok
-expect dialog answered 8
-wait line 'logins: remembered for http://192.168.1.245:8077' 6
+expect dialog none 4
 wait text sent "sent jihad-tester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
 # the framed page with a query of its own: an engine cache holding the page from before its cookie writes were guarded
 # would serve a script that stops in the sandbox before it reports
 launch http://192.168.1.245:8077/jihad-login-frame.html?frame=http%3A%2F%2F192.168.1.245%3A8077%2Fjihad-login.html%3Fsandboxed%3D1&sandbox=1

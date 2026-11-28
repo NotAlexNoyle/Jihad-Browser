@@ -1,0 +1,37 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe submit: filled offer-tester
+CLOCK 2 s: line 14 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 6 s: line 15 wait
+WAIT ok 15-text sent = [sent offer-tester]
+CLOCK 9 s: line 16 wait
+WAIT ok 16-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 9 s: line 17 chrome
+  chrome login-later tapped at 148 290
+CLOCK 10 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card answered later
+CLOCK 10 s: line 19 tap
+  tap at 382,237 -> clickAt 383 159
+CLOCK 14 s: line 20 wait
+WAIT ok 20-text sent = [page 2]
+CLOCK 15 s: line 21 wait
+CHECK ok 21-quiet: no line login offer: the card is told 'none' for 4 s
+CLOCK 19 s: line 22 chrome
+  chrome login-key tapped at 172 54
+CLOCK 20 s: line 23 wait
+WAIT ok 23-settled: the card's scroll 0 0
+CLOCK 24 s: line 24 shoot
+  frame kept: /media/internal/jihad-finger/sheet-again_.last.raw
+CLOCK 24 s: line 25 chrome
+  chrome login-later tapped at 148 290
+CLOCK 25 s: line 26 wait
+WAIT ok 26-line: [jihad-bs] login offer: the card answered later
+CLOCK 25 s: line 27 launch
+WAIT ok 27-launch: load done
+CLOCK 27 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 27 s: line 29 wait
+WAIT ok 29-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 1 FAILS 0

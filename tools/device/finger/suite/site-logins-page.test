@@ -7,25 +7,29 @@ id: site-logins-page
 section: Privacy and site data
 item: about:logins lists the saved logins; a filter narrows them; a site's name opens the site; Show and Hide a password; Copy username and password to the clipboard; Edit a username and password; Remove one and Remove all, each after a confirm
 shells: enyo mochi mojo
-prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true
-page: http://192.168.1.245:8077/jihad-login.html
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?to=ok
 kit: cavekit-site-data.md R2
 fixture: site-data-clean
 wait rect user 30
 probe first '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-alpha","alpha-pass-5")'
 tap go
-expect dialog present 8
-chrome dialog-ok
-expect dialog answered 8
+expect dialog none 4
 wait text sent "sent jihad-alpha" 15
-launch http://192.168.1.245:8077/jihad-login.html
+wait line 'login offer: the card is told "save"' 10
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?to=ok
 probe second '(function(){var u=document.getElementById("user");u.value="";return "cleared";})()'
 probe second-submit '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-beta","beta-pass-6")'
 tap go
-expect dialog present 8
-chrome dialog-ok
-expect dialog answered 8
+expect dialog none 4
 wait text sent "sent jihad-beta" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'login offer: the card is told "none"' 6
 launch about:logins
 wait text logins "jihad-alpha" 10
 expect text-has logins "jihad-beta"

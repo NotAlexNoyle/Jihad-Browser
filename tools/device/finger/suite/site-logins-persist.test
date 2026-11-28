@@ -5,18 +5,20 @@ id: site-logins-persist
 section: Privacy and site data
 item: A saved login is filled again after the daemon restarts; it is kept in the shell's own profile (logins.json), its username and password encrypted
 shells: enyo mochi mojo
-prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true
-page: http://192.168.1.245:8077/jihad-login.html
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?to=ok
 kit: cavekit-site-data.md R1
 fixture: site-data-clean
 wait rect user 30
 probe keep '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-keep","keep-pass-9")'
 tap go
-expect dialog present 8
-chrome dialog-ok
-expect dialog answered 8
-wait line 'logins: remembered for http://192.168.1.245:8077' 6
+expect dialog none 4
 wait text sent "sent jihad-keep" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
 daemon-restart http://192.168.1.245:8077/jihad-login.html
 wait text state "user=jihad-keep pass=keep-pass-9" 20
 expect file APP/profile/logins.json encryptedPassword

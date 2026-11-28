@@ -3,10 +3,10 @@
 # never-save list in about:logins is not asked about, and removed from it is asked again.
 id: site-logins-switches
 section: Privacy and site data
-item: Remember logins off asks nothing; Fill in logins off fills nothing; a site on the never-save list (added in about:logins) is not asked about, and asked again once removed
+item: Remember logins off offers nothing; Fill in logins off fills nothing; a site on the never-save list (added in about:logins) is not offered, and offered again once removed
 shells: enyo mochi mojo
-prefs: jihad.compat.trace=true signon.rememberSignons=false signon.autofillForms=true
-page: http://192.168.1.245:8077/jihad-login.html
+prefs: jihad.compat.trace=true signon.rememberSignons=false signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?to=ok
 kit: cavekit-site-data.md R1
 fixture: site-data-clean
 wait rect user 30
@@ -14,14 +14,17 @@ probe off '(function(u,p){document.getElementById("user").value=u;document.getEl
 tap go
 wait text sent "sent jihad-off" 15
 expect dialog none 5
+wait quiet 'login offer: the card is told "save"' 5
 setpref b signon.rememberSignons true
-launch http://192.168.1.245:8077/jihad-login.html
+launch http://192.168.1.245:8077/jihad-login.html?to=ok
 probe on '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-tester","fill-me-3")'
 tap go
-expect dialog present 8
-chrome dialog-ok
-expect dialog answered 8
+expect dialog none 4
 wait text sent "sent jihad-tester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'login offer: the card is told "none"' 6
 setpref b signon.autofillForms false
 launch http://192.168.1.245:8077/jihad-login.html
 wait text state "user=(empty) pass=(empty)" 10
@@ -32,11 +35,12 @@ tap 'sel:.never-add'
 type http://192.168.1.245:8077
 tap 'sel:.never-add-btn'
 wait text never "192.168.1.245:8077" 6
-launch http://192.168.1.245:8077/jihad-login.html
+launch http://192.168.1.245:8077/jihad-login.html?to=ok
 probe never '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-other","other-4")'
 tap go
 wait text sent "sent jihad-other" 15
 expect dialog none 5
+wait quiet 'login offer: the card is told "save"' 5
 launch about:logins
 wait text never "192.168.1.245:8077" 10
 tap 'sel:.never-row[data-site="192.168.1.245:8077"] .never-remove'

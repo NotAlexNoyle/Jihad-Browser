@@ -1,0 +1,25 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe submit: filled offer-tester
+CLOCK 3 s: line 14 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 7 s: line 15 wait
+WAIT ok 15-text sent = [sent offer-tester]
+CLOCK 8 s: line 16 wait
+WAIT ok 16-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer dropped (the same form again: a refused login)
+CLOCK 9 s: line 17 wait
+CHECK ok 17-quiet: no line login offer: the card is told for 6 s
+CLOCK 15 s: line 18 launch
+WAIT ok 18-launch: load done
+CLOCK 17 s: line 19 wait
+WAIT ok 19-rect user
+CLOCK 18 s: line 20 probe
+  probe submit: sent by script offer-tester
+CLOCK 20 s: line 21 wait
+WAIT ok 21-text sent = [sent offer-tester]
+CLOCK 21 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 logins: a form no person sent, its password typed by none: not offered for http://192.168.1.245:8077
+CLOCK 21 s: line 23 wait
+CHECK ok 23-quiet: no line login offer: the card is told for 6 s
+CHECKS 2 FAILS 0

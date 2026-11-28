@@ -15,5 +15,8 @@
 <div id="sent">-</div>
 <script>
 if (/[?&]new1=/.test(location.search)) { document.getElementById("sent").textContent = "sent change"; }
+// ?to=ok (2026-11-28): the change sent to jihad-login-ok.html, a page with no login form, so the offer reads it as gone
+// through (a page that holds the same form again is a refused password, and offers nothing)
+if (/[?&]to=ok/.test(location.search)) { document.getElementById("f").action = "jihad-login-ok.html"; }
 </script>
 </body></html>

@@ -13,6 +13,6 @@
 <div class="tall"></div>
 <script>
 var m = /[?&]user=([^&]*)/.exec(location.search);
-document.getElementById("sent").textContent = m ? "sent " + decodeURIComponent(m[1]) : (/page=2/.test(location.search) ? "page 2" : "-");
+document.getElementById("sent").textContent = m ? "sent " + decodeURIComponent(m[1]) : (/[?&]new1=/.test(location.search) ? "sent change" : (/page=2/.test(location.search) ? "page 2" : "-"));
 </script>
 </body></html>

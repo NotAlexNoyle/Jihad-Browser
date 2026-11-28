@@ -5,27 +5,31 @@ id: site-logins-change
 section: Privacy and site data
 item: A password changed on a form with no username field updates the site's one saved login, adds none, and the login form is filled with the new password
 shells: enyo mochi mojo
-prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true
-page: http://192.168.1.245:8077/jihad-login.html
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?to=ok
 kit: cavekit-site-data.md R1
 fixture: site-data-clean
 wait rect user 30
 probe save '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;document.getElementById("note").value="hello jihad";return "filled "+u;})("jihad-tester","old-pass-1")'
 tap go
-expect dialog present 8
-chrome dialog-ok
-expect dialog answered 8
-wait line 'logins: remembered for http://192.168.1.245:8077' 6
+expect dialog none 4
 wait text sent "sent jihad-tester" 15
-launch http://192.168.1.245:8077/jihad-login-change.html
+wait line 'login offer: the card is told "save"' 10
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login-change.html?to=ok
 wait rect old 30
 probe change '(function(){document.getElementById("old").value="old-pass-1";document.getElementById("new1").value="new-pass-2";document.getElementById("new2").value="new-pass-2";return "filled";})()'
 tap go
-expect dialog present 8
-chrome dialog-ok
-expect dialog answered 8
-wait line 'logins: updated for http://192.168.1.245:8077' 6
+expect dialog none 4
 wait text sent "sent change" 15
+wait line 'login offer: the card is told "update"' 10
+chrome login-save
+wait line 'login offer: the card answered save' 6
+wait line 'logins: updated for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
 launch http://192.168.1.245:8077/jihad-login.html
 wait text state "user=jihad-tester pass=new-pass-2" 10
 launch about:logins

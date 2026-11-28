@@ -16,7 +16,8 @@
  *     padlock with Save, Never for this site and Not now (LoginOffer, below: cavekit-login-autofill.md R1, T-680; the
  *     owner, 2026-11-23). Until then the card was asked by a modal question before the submission left, and nobody
  *     knew yet whether the password was right.
- *   FILL: at each page's DOMContentLoaded (and again at its load, for forms a script adds late), every form with one
+ *   FILL: at each page's DOMContentLoaded, again at its load, and as a script adds a password field later
+ *     (watchPasswordsAdded), every form with one
  *     password field whose fields are empty gets the saved login of the page's own origin (a frame: the frame's), when
  *     there is exactly one, or the one whose username the page already shows. The page's input and change events fire,
  *     so a script that watches the fields sees the values as if typed.
@@ -143,6 +144,7 @@ const XHTML_NS = "http://www.w3.org/1999/xhtml";
 var Offer = {
   cur: null,          // the list on the screen (show() says what it holds)
   seq: 0,             // a search answered after a later one, or after the list was closed, is dropped
+  redrawing: false,   // a list taken away by a resize, to be drawn again by its field (resized)
   zoom: new Map(),    // a page's render zoom by its top window's outer id (the daemon's "jihad-render-zoom")
 
   eligible: function (f) {
@@ -308,8 +310,10 @@ var Offer = {
     }
     let anon = tdoc.insertAnonymousContent(box);
     let c = this.cur = { field: f, name: name, typed: typed, top: p.top, tdoc: tdoc, topId: topId, anon: anon, left: left, topPx: topPx, W: W, H: H, RM: RM,
-                         values: values, picks: picks, lg: lg, fx: p.x, fy: p.y, shownAt: Date.now(),
-                         gone: ev => this.close(false, ev && ev.type), watch: 0, stale: 0 };
+                         values: values, picks: picks, lg: lg, byTap: !!byTap, fx: p.x, fy: p.y, shownAt: Date.now(),
+                         vw: p.top.innerWidth, vh: p.top.innerHeight,
+                         gone: ev => { if (ev && ev.type === "resize") this.resized(c); else this.close(false, ev && ev.type); },
+                         watch: 0, stale: 0 };
     try {
       // every property of the page's that the list could inherit is put back first (`all`), so the picture is the one
       // the hit test in tap() assumes whatever the page's styles (a vertical writing mode, a transparent text fill);
@@ -331,9 +335,10 @@ var Offer = {
         anon.setTextContentForElement("jff-x" + i, saved ? "" : "\u00d7");
       }
     } catch (e) { this.close(); throw e; }
-    // it stands by a field at rest: any scroll (the page's, a frame's, a box's) and any resize takes it away, in the
-    // system group, where a page's listener cannot stop the event first; and four times a second the field is looked
-    // at again (gone from its document with no blur, moved by a script, its value changed by one)
+    // it stands by a field at rest: any scroll (the page's, a frame's, a box's) takes it away, in the system group,
+    // where a page's listener cannot stop the event first, and a resize has it go or drawn again (resized); and four
+    // times a second the field is looked at again (gone from its document with no blur, moved by a script, its value
+    // changed by one). A login form's field (lg) is offered whatever its form history: a password field never has one
     try {
       Services.els.addSystemEventListener(c.top, "resize", c.gone, false);
       Services.els.addSystemEventListener(c.top, "scroll", c.gone, true);
@@ -345,7 +350,7 @@ var Offer = {
       // (a value just typed is on its way here as a new list: only one that stays different for two looks closes this)
       let ok = false;
       try {
-        let q = this.eligible(f) ? this.place(f) : null;
+        let q = (c.lg ? f.ownerDocument.activeElement === f : this.eligible(f)) ? this.place(f) : null;
         ok = !!q && Math.abs(q.x - c.fx) < 1.5 && Math.abs(q.y - c.fy) < 1.5;
         if (ok && String(f.value || "") !== typed) ok = ++c.stale < 2; else c.stale = 0;
       } catch (e) { ok = false; }
@@ -358,13 +363,43 @@ var Offer = {
           " list " + left + "," + topPx + " " + W + "x" + total + " rows of " + H + " within " + [p.b.x0, p.b.y0, p.b.x1, p.b.y1].map(Math.round).join(",") + " zoom " + z);
   },
 
+  // The view's size changed under a list. Taller alone is the keyboard going down: the list goes with it (R5). Shorter
+  // is the keyboard rising (a tap's focus brings it up just after a login form's list is drawn), and another width a
+  // turn: the field may stand elsewhere now, so the list goes and is drawn again by it once the size has held for a
+  // quarter second (2.5 s at most), the field still focused and nothing else asked since. A close meanwhile (the
+  // daemon's word that the keyboard went down, a press elsewhere) is logged as the list's (close).
+  resized: function (c) {
+    if (this.cur !== c) return;
+    let w = -1, h = -1;
+    try { w = c.top.innerWidth; h = c.top.innerHeight; } catch (e) {}
+    if (w === c.vw && h > c.vh) { this.close(false, "resize"); return; }
+    this.close(true);
+    this.redrawing = true;
+    let seq = this.seq, f = c.field, top = c.top, byTap = c.byTap, looks = 0, last = "";
+    let look = () => {
+      if (seq !== this.seq || this.cur) { if (seq !== this.seq) this.redrawing = false; return; }
+      let size = "";
+      try { size = f.ownerDocument.activeElement === f ? top.innerWidth + "x" + top.innerHeight : ""; } catch (e) {}
+      if (!size) { this.redrawing = false; log("form data offered: the list closed (resize)"); return; }
+      if (size !== last && ++looks < 10) { last = size; setTimeout(look, 250); return; }
+      this.redrawing = false;
+      log("form data offered: the view resized (" + size + "): the list drawn again");
+      try { this.suggest(f, byTap); } catch (e) { this.close(); }
+    };
+    setTimeout(look, 250);
+  },
+
   // `redraw`: the list is about to be drawn again (said only when it goes for good). A search not yet answered is
   // dropped either way.
   close: function (redraw, why) {
     this.seq++;
     let c = this.cur;
     this.cur = null;
-    if (!c) return;
+    if (!c) {
+      // a list taken away to be drawn again after a resize (resized) goes for good now
+      if (this.redrawing && !redraw) { this.redrawing = false; log("form data offered: the list closed" + (why ? " (" + why + ")" : "")); }
+      return;
+    }
     if (c.watch) clearInterval(c.watch);
     try {
       Services.els.removeSystemEventListener(c.top, "resize", c.gone, false);
@@ -440,11 +475,13 @@ var Offer = {
       notePersonTyped(subject);
       try { this.suggest(subject); } catch (e) { this.close(); }
     } else if (topic === "jihad-formfill-tap") {
-      // every press and tap of a finger on a page passes here, list or no list: LoginOffer keeps when (personSent)
+      // every press and tap of a finger on a page passes here, list or no list: LoginOffer keeps when (personSent).
+      // One on the list is a pick, not a press on the page (the 2026-11-28 round: a pick of one saved login started
+      // ScriptLogins' watch, which read the other login the pick replaced and noted its use after the pick's)
       try {
         let q = subject.QueryInterface(Ci.nsISupportsString), m = /^(?:probe|tap) (\d+) /.exec(q.data);
-        if (m) { LoginOffer.acted.set(m[1], Date.now()); ScriptLogins.onAct(m[1]); }
         this.tap(q);
+        if (m && q.data === "0") { LoginOffer.acted.set(m[1], Date.now()); ScriptLogins.onAct(m[1]); }
       } catch (e) {}
     } else if (topic === "jihad-formfill-close") {
       if (data === "enter") { let id = outerId(subject); if (id) { LoginOffer.acted.set(id, Date.now()); ScriptLogins.onAct(id); } }
@@ -945,6 +982,7 @@ JihadLogins.prototype = {
       if (win === win.top) win.addEventListener("pageshow", ev => { if (ev.persisted) { try { LoginOffer.onDocument(doc, true); } catch (e) {} } }, false);
     } catch (e) { log("offer: " + (e && e.name)); }
     if (!loginOrigin(doc)) return;
+    watchPasswordsAdded(win);
     let fill = () => { try { this._fill(doc); } catch (e) { log("fill: " + e); } };
     // every password field seen (isSecretField): at the page's load, and at each focus or typing, in the system group
     let seen = ev => notePassword(ev.target);
@@ -1122,6 +1160,33 @@ function fillForm(doc, form) {
   gPersonPassword.add(doc);   // a password filled in here is a person's as a typed one is (LoginOffer, R4)
   gLastPw.set(doc, f.pw);
   log("filled for " + hostname + (fit.length > 1 ? " (the one used last of " + fit.length + ")" : ""));
+}
+
+// A LOGIN FORM A PAGE'S SCRIPT ADDS AFTER THE LOAD (a sign-in sheet a button opens: cavekit-login-autofill.md R2) is
+// filled like one there from the start. The engine tells a password field's arrival (DOMFormHasPassword on its form,
+// DOMInputPasswordAdded on the field) to the chrome alone: the card's window root, which every frame of the card
+// shares (this embedding's docshell has no chrome event handler: each top window makes its own root). One listener
+// per root. During the parse the DOMContentLoaded and load passes fill (the page's script may yet set the fields).
+const gRoots = new WeakSet();
+function watchPasswordsAdded(win) {
+  let root = null;
+  try { root = win.top.windowRoot; } catch (e) {}
+  if (!root || gRoots.has(root)) return;
+  gRoots.add(root);
+  let on = ev => { try { passwordAdded(ev.target); } catch (e) { log("fill: " + e); } };
+  try {
+    Services.els.addSystemEventListener(root, "DOMFormHasPassword", on, false);
+    Services.els.addSystemEventListener(root, "DOMInputPasswordAdded", on, false);
+  } catch (e) { log("fill: no watch of the fields a script adds (" + (e && e.name) + ")"); }
+}
+
+function passwordAdded(t) {
+  if (!t) return;
+  let form = t.localName === "form" ? t : t.form, doc = t.ownerDocument;
+  if (t.localName === "input") notePassword(t);
+  else if (form) Array.prototype.forEach.call(form.querySelectorAll("input[type=password]"), notePassword);
+  if (!form || !doc || doc.readyState === "loading" || !loginOrigin(doc)) return;
+  fillForm(doc, form);
 }
 
 function lastUsedOf(l) {

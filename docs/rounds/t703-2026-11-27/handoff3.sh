@@ -7,12 +7,12 @@
 # scheme and what the card's rules did ("navigation to a mailto: address: ..."; "url handoff: none of the card's N rules
 # took ...": N 0 is the card's list never reaching the daemon). Then duck-life-4 with each window's picture: CONTINUE
 # tapped at y 0.912 (the race screen's button spans 0.878-0.915; 0.93 missed it eleven windows running).
-# Queued after docs/rounds/t584-2026-11-27/beat2.sh.
+# Queued after docs/rounds/t686-2026-11-27/frame3.sh (which follows beat2.sh).
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
 . build/webos-oe/host-path.sh
 D=docs/rounds/t703-2026-11-27
-until grep -q '^exit' docs/rounds/t584-2026-11-27/beat2.log 2>/dev/null; do sleep 30; done
+until grep -q '^exit' docs/rounds/t686-2026-11-27/frame3.log 2>/dev/null; do sleep 30; done
 DS="bash build/webos-oe/dev-sh.sh"
 bat() { $DS -t 30 tools/device/battery.sh 2>&1 | tail -1; }
 echo "$(date '+%F %T') begun $(bat)"

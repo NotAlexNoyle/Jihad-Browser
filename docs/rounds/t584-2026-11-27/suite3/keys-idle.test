@@ -1,0 +1,31 @@
+# T-584's probe: the first sound after a quiet spell. The piano's first note never sounds and the keys movie's first
+# press came 259-426 ms after its tap where the rest came 60-110 ms (round 2, the three shells); impossible-quiz, whose
+# taps are about ten seconds apart, has every sound 200-300 ms after its tap. Is the player's stream closed in a quiet
+# spell and opened again at 0 % (the audio policy's for a process it does not know) until the daemon's watch raises it?
+# The script presses key 0 after the load, again after 15 s of quiet, twice 3 s apart, and key 2 after 12 s more; the
+# daemon's audio lines and a reading of the sound server's streams every 250 ms (audio-probe.sh) say what the stream did.
+id: keys-idle
+section: Flash
+item: probe: the player's stream across quiet spells, and the first sound after each
+shells: enyo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=1&quiet=1&swf=jihad-sync-keys.swf&w=600&h=300
+prefs: jihad.compat.trace=true
+kit: cavekit-flash.md R14
+wait rect m 30
+wait still m 15
+show-log 'flash audio'
+show-log 'jihad-alsa'
+sound-record 50000 m
+stage-tap m 600 300 62 150
+pause 15000
+stage-tap m 600 300 62 150
+pause 3000
+stage-tap m 600 300 62 150
+pause 12000
+stage-tap m 600 300 298 150
+wait quiet 'FATAL SIGNAL' 4
+show-log 'flash audio'
+show-log 'jihad-alsa'
+sound-record-end
+expect sound-read onsets-min 4
+expect av-sync events-min 4

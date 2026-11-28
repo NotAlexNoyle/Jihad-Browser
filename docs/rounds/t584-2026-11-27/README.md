@@ -73,3 +73,40 @@ does after Flash. The piano's 24 sounds are MP3 at 22.05 kHz. Why the quiz's sou
 piano's after the same kind of tap is open: the sample rate (a resampler's block), the lead silence (if the device's
 player does not skip SeekSamples), or the game. To be told apart by a fixture SWF of the piano's kind with one sound
 at each rate and a known zero lead.
+
+## Round 2 (2026-11-27 22:42 to 23:39, `round2.sh`, read 23:45)
+
+The shim reached the three shells (md5 4b6af90d… in each, the host's). Sound after its picture, ms (negative: the
+sound first); R14's bar is 45 early, 125 late:
+
+| shell | keys (10) median, min..max | piano (5-6) | spark video | H.264 video | impossible-quiz (16) |
+|---|---|---|---|---|---|
+| Enyo | 78, 19..109 | 90, 48..122 | -61, -68..-31 | -244, -317..-214 | 221 |
+| Mochi | 63, 36..105 | 107, 75..132 | -64, -176..-38 | -255, -275..-221 | 214 |
+| Mojo | 68, -149..278 | 105, 62..115 | -60, -230..-54 | -237, -267..-206 | 225 |
+
+- **The keys answer the format question: no key is slower.** PCM and MP3, 44.1, 22.05 and 11.025 kHz all sound
+  19-109 ms after their key (Enyo); the MP3 keys carry 1105 samples of decoder lead (100 ms at 11.025 kHz) and show
+  none of it: the device's player skips SeekSamples. Neither the rate nor the codec is impossible-quiz's 220 ms.
+- **The first press after the load is the slow one, in every shell:** its picture 148-317 ms after the tap (the rest
+  40-60) and its sound 259-426 ms (the rest 90-150). Mojo's two outliers are a late first sound (278) and a late
+  picture (297.5, the sound then reads 149 early). The piano's first note is never heard in any shell; its second,
+  15 s later in the probe, came 190 ms after its tap. `suite/piano-first.test` waited for a line that is written only
+  when a stream opens, and none opened after its mark: the stream was open already, or never reopened.
+- **impossible-quiz is not a clean sync title.** Read from its SWF: 603 buttons, 70 with sounds, 62 of those on the
+  press, and 33 of those draw no down state of their own (their down and over states are the up state). The picture
+  paired with a tap is then whatever the press leads to, not a press state. The sound starts 200-340 ms after the tap
+  while the picture changes 45-80 ms after it, in each shell alike. Its decoded sounds begin where their SeekSamples
+  end (375 has 24 ms more). Open: the sound may wait for the frame that the press's script builds.
+- **Videos:** the same as in round 1 and the A/B: the spark clip's sound 60 ms early, the H.264 clip's 240-255 ms early,
+  in each shell.
+- **Games with sound:** no clicks; dropouts 0, except one in Mojo's desktop-tower-defense minute. desktop-tower-defense
+  makes no sound on a tap (0 paired), so it is no sync title.
+- **The stock browser was silent:** peak 0 on both sync clips and both games, though its movie played (the spark clip:
+  870 frames, 22 fps, 16 dropped). No stock offset was read. Its quiz picture came 589 ms after a tap (ours 53-57).
+  The stock bench runs the stock browser under its own app id; webOS's audio policy opens a stream from a process it
+  does not know at 0 % (T-614), and the stock bench may be one.
+
+Next, `audio-probe.sh` (queued after the t679 re-run): `suite3/keys-idle.test` presses keys across quiet spells of
+3 to 15 s in Enyo, with the sound server's streams read every 250 ms (`pa-log.sh`) and the daemon's audio lines kept;
+then the same stream log over the stock bench's two sync clips.

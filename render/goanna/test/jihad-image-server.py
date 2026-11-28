@@ -13,6 +13,8 @@
 #   /log         every request so far (path, whether the gate's cookie came, the answer), as text
 #   /clear       empties the log
 #   /empty       204, no page: the login kit's submission that brings no page (jihad-login-script.html?mode=nopage, T-686)
+#   any other    the files of this folder (render/goanna/test), so this server is also the second origin of
+#                tools/device/finger/suite/fixtures/second-origin.sh (the same port)
 # Images:
 #   /img/plain.png           a 64x48 PNG
 #   /img/gated.png           200 with the cookie jihadgate=1, else 403: saved from what the engine already loaded,
@@ -23,9 +25,11 @@
 #   /img/..%2F..%2F.hidden.png  an address whose file name would leave the folder and hide the file
 #   /img/frame.html          a page for the other-origin frame (served from this port, the kinds page from 8077 frames
 #                            it, or the page here frames 8077's): an <img> of plain.png at its top left
-import sys, io, time, threading
+import sys, io, os, time, threading, mimetypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse
+from urllib.parse import urlparse, unquote
+
+HERE = os.path.realpath(os.path.dirname(os.path.abspath(__file__)))
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8079
 LOGFILE = sys.argv[2] if len(sys.argv) > 2 else None
@@ -132,6 +136,15 @@ class H(BaseHTTPRequestHandler):
             ctype, body = PICS[name]
             extra = [("Content-Disposition", 'inline; filename="../../.jihad-evil.png"')] if name == "hostile.png" else []
             return self.answer(200, ctype, body, extra)
+        # Any other path: the test pages of this folder, as the second-origin fixture's static server gives them (both
+        # want port 8079: a login form in a frame of another origin, cavekit-site-data.md R1). Never outside the folder.
+        f = os.path.realpath(os.path.join(HERE, unquote(p).lstrip("/")))
+        if f.startswith(HERE + os.sep) and os.path.isfile(f):
+            with open(f, "rb") as fh: body = fh.read()
+            ctype = mimetypes.guess_type(f)[0] or "application/octet-stream"
+            if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"): ctype += "; charset=utf-8"
+            self.send_response(200); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body); record("%s 200 (file)" % self.path); return
         self.answer(404, "text/plain", b"not here")
 
 

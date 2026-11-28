@@ -5238,6 +5238,26 @@ static bool jihadPasteHeldImage(nsIWebBrowser* wb, const char* text) {
   nsCOMPtr<nsIInterfaceRequestor> ir = do_QueryInterface(fw);
   nsCOMPtr<nsIDocShell> ds; if (ir) ir->GetInterface(NS_GET_IID(nsIDocShell), getter_AddRefs(ds));
   nsCOMPtr<nsIInterfaceRequestor> dsr = do_QueryInterface(ds);
+  // The caret inside the focused editor first (2026-11-28, image-menu-daemon in three shells: no paste event, no <img>).
+  // A contentEditable element focused by a script gets no caret of its own (the editor places one only for a document
+  // in design mode: EditorBase::InitializeSelection), so the selection stayed where it was, the paste event went to that
+  // place's element and the editor refused to insert outside its editing host. A person's tap puts the caret there; the
+  // focus alone now does too, at the editor's end, where a paste into a focused editor is expected.
+  if (he) {
+    bool editable = false; he->GetIsContentEditable(&editable);
+    nsCOMPtr<nsINode> host = do_QueryInterface(fe);
+    nsCOMPtr<nsISelectionDisplay> disp; if (dsr) dsr->GetInterface(NS_GET_IID(nsISelectionDisplay), getter_AddRefs(disp));
+    nsCOMPtr<nsISelectionController> ctl = do_QueryInterface(disp);
+    nsCOMPtr<nsISelection> sel; if (ctl) ctl->GetSelection(nsISelectionController::SELECTION_NORMAL, getter_AddRefs(sel));
+    nsCOMPtr<nsIDOMNode> focusNode; if (sel) sel->GetFocusNode(getter_AddRefs(focusNode));
+    nsCOMPtr<nsINode> at = do_QueryInterface(focusNode);
+    bool inside = false;
+    for (nsINode* n = at; n && !inside; n = n->GetParentNode()) inside = n == host;
+    if (editable && host && sel && !inside) {
+      sel->Collapse(fe, (int32_t)host->GetChildCount());
+      fprintf(stderr, "[jihad-bs] paste: the caret put at the focused editor's end (the selection stood outside it)\n");
+    }
+  }
   nsCOMPtr<nsICommandManager> cm; if (dsr) dsr->GetInterface(NS_GET_IID(nsICommandManager), getter_AddRefs(cm));
   nsCOMPtr<nsIClipboard> cb = do_GetService("@mozilla.org/widget/clipboard;1");
   nsCOMPtr<nsITransferable> t = do_CreateInstance("@mozilla.org/widget/transferable;1");

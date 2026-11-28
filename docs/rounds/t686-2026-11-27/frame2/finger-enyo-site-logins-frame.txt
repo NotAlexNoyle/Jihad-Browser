@@ -1,0 +1,12 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect user
+CLOCK 0 s: line 14 probe
+  probe top: filled jihad-top
+CLOCK 1 s: line 15 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 10 s: line 16 expect
+CHECK ok 16-dialog: no dialog within 4 s
+CLOCK 18 s: line 17 wait
+
+novacomd socket was closed prematurely
+novacom: unexpected EOF from server

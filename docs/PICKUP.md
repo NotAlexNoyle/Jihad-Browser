@@ -121,20 +121,21 @@ servers: 8097, 8077, 8079), and start the first unfinished one again):**
 | 6 | `docs/rounds/t679-2026-11-27/run.sh` | DONE 22:42: 48 runs, 6 failed: zoomed-in x3 (the bound 1.6 a guess, 1.57 got; Mojo's tap 45 px low after a pinch hid its bar: the tool fixed, e7e6424b), site-logins-master x3 (a new key store read as locked: no login ever offered to a new profile, fixed 9f642045) | - |
 | 6b | `docs/rounds/t584-2026-11-27/round2.sh` | DONE 23:39 (README "Round 2"): no key format slower (SeekSamples skipped); the first press slow and the piano's first note lost in every shell; quiz not a clean sync title; videos unchanged; the STOCK BENCH WAS SILENT (no stock offset) | - |
 | 7 | `docs/rounds/t686-2026-11-27/probe.sh` | DONE 23:48: the offer held, never told (the window subject reached C++ as its inner window): fixed c66cf108 | - |
-| 8 | `docs/rounds/t687-2026-11-27/run.sh` | image-menu-daemon in the three shells (Copy Image's paste included) | 23:05 |
+| 8 | `docs/rounds/t687-2026-11-27/run.sh` | DONE 00:10: the daemon aborted at the framed image in every shell (GetContentDocument's subject principal): fixed eacdc138 | - |
 | 9 | `docs/rounds/review-2026-11-27/adapter2.sh` | the adapter of J-016 pushed, the card scripts and keyboard-arbitration again | 23:30 |
 | 10 | `docs/rounds/t689-2026-11-27/probe.sh` | does a file saved into /media/internal reach the media index | 23:35 |
 | 11 | `docs/rounds/t704-2026-11-27/pvz.sh` | the corpus server restarted (its asset fallback), plants-vs-zombies on Enyo | 23:45 |
 | 12 | `docs/rounds/t583-2026-11-25/stock-gemcraft-b.sh` | the stock browser's gemcraft twice WITH each window's picture | 00:05 |
 | 13 | `docs/rounds/t702-2026-11-27/bj2.sh` | bejeweled-2's new play: winshots, three shells, the stock minute | 00:35 |
 | 14 | `docs/rounds/t693-2026-11-27/kinds.sh` | image-menu-kinds (8079's kinds page) in three shells, the server's log read | 00:50 |
-| 15 | `docs/rounds/t686-2026-11-27/scripts2.sh` | FIRST pushes the 23:52 daemon + bundle (c66cf108 offer told, 9f642045 new key store, 841f2745 shim delay knob, off), then eleven login scripts (R1 no page, R2 several/late/pwonly, R3 seven) | 02:30 |
+| 15 | `docs/rounds/t686-2026-11-27/scripts2.sh` | FIRST pushes the current out-arm daemon (00:15: eacdc138 framed image) + bundle (c66cf108 offer told, 9f642045 new key store, 841f2745 shim delay knob, off), then eleven login scripts (R1 no page, R2 several/late/pwonly, R3 seven) | 02:30 |
 | 16 | `docs/rounds/t594-2026-11-27/probe.sh` | the OMX probe (line-buffered, the port change followed) on today's boot | 02:40 |
 | 17+ | t705 samorost, t706 levers, t701 diag, review turned, t686 secrets (in that order), then `docs/rounds/t693-2026-11-27/touch.sh` (each shell's image menu by a long press, pictured to measure), then `docs/rounds/t703-2026-11-27/measure.sh`, then `docs/rounds/enyo-launch-2026-11-27/run2.sh` (the launch error after a LunaSysMgr restart) | duck-life-4's jump timed with the hang timeout and watchdog lifted (hand daemon, 240 s) | +6 min after secrets |
 | 18 | `docs/rounds/t679-2026-11-27/rerun.sh` | after enyo-launch run2: the bundle of 9f642045 pushed (built 23:10), zoomed-in + site-logins-master + site-logins-save in three shells | +20 min after run2 |
 | 19 | `docs/rounds/t584-2026-11-27/audio-probe.sh` | after the t679 re-run: keys across quiet spells in Enyo with the sound server's streams logged every 250 ms + the daemon's audio lines; the stock bench's sync clips with the same log (why silent) | +10 min |
 | 20 | `docs/rounds/t584-2026-11-27/delay-ab.sh` | the sync clips in Enyo with 0, 60, 200 ms off snd_pcm_delay: does the player time its pictures by it | +12 min |
 | 21 | `docs/rounds/t686-2026-11-27/probe2.sh` | the offer's sheet and key pictured again, three shells | +6 min |
+| 22 | `docs/rounds/t687-2026-11-27/run2.sh` | image-menu-daemon again, three shells (eacdc138, pushed by scripts2) | +8 min |
 
 The battery rule: read it between jobs (40 % stop, 90 % resume); it was 100 % at 18:09.
 The Flash suite regenerated after job 3 (indestructo-copter and alien-hominid-hw carry `known: T-576` from the new

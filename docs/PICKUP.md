@@ -96,6 +96,37 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-11-28 5:30 PM New York** (the 3:20 PM block below holds where this does not speak).
+- **T-686, the sweep** (3:17-5:02 PM): the 24 login scripts pass in the three shells, 72 runs, 0 failed. Its log
+  search found site-logins-switches' GET logins in every daemon log (the whole address logged): the daemon now logs an
+  address without its query, fragment or user part (`jihad::LogUri`, 32901c0c). The search saw little: the 2 MB cap
+  keeps about one script, so `logs2.sh` searches after every run. A verifier mapped the scripts to login-autofill
+  R1-R4 (`docs/rounds/t686-2026-11-27/criteria.md`): 8 proven and ticked (a00e094e), R4.5's contract check run and
+  ticked (8a4bf026), the rest partly or not.
+- **Two behaviour fixes** from that map (8975811d): a tap in a filled login form no longer fills a password the person
+  took out (the tap fills only a form the fill never saw); the key goes when the daemon ends (each shell drops it at
+  the view's disconnect). The private-context clauses cannot be exercised: the embedding has no private window
+  (autostart reaches only windows the engine's window services make).
+- **suite6** (16 scripts, 5b5f1949 and 777dd696): the gaps that need no new instrument. Left for a later batch: R4.1
+  (https with a padlock, a Persona), R4.2 (keyboard up, landscape: the chrome points are portrait only), R3.5's
+  bookmark, R3.1's R2-filled case (no formless fill).
+- **T-584, beat6**: on the plain scripts the keys are 142 ms late (66 this morning), the piano 165 (95): the switches
+  were not it. Both app sounds moved ~70 ms; the videos did not (the player times pictures by its sound delay).
+  `beat7.sh` reads PulseAudio's latency lines, restarts the device and measures on a fresh one.
+
+| # | script (log beside it) | what | ETA |
+|---|---|---|---|
+| done | sweep, beat6 | above | - |
+| 1 | `docs/rounds/t705-2026-11-27/samorost4.sh` | samorost on the intro's stage (first line: 2 of 12 reacted) | 6:05 PM |
+| 2 | `docs/rounds/review-2026-11-28/mem2.sh` | each process's smaps every 5 s, one shell on the spark clip | 6:20 PM |
+| 3 | `docs/rounds/t704-2026-11-27/pvz-sol.sh` | the player's .sol settings (its asset cache) and uid while pvz loads | 6:25 PM |
+| 4 | `docs/rounds/t703-2026-11-27/duck-whole.sh` | duck-life-4's script in three shells | 6:50 PM |
+| 5 | `docs/rounds/t686-2026-11-27/logs2.sh` | the LogUri daemon and the component pushed; each login script in Enyo, the logs searched after each | 7:50 PM |
+| 6 | `docs/rounds/t584-2026-11-27/beat7.sh` | PulseAudio's lines; the device restarted; the four sync scripts | 8:20 PM |
+| 7 | `docs/rounds/t686-2026-11-27/suite6.sh` | the cards' fix pushed; suite6's 16 scripts in three shells, the logs searched after each | 9:50 PM |
+
+After beat7's restart the device charges at 500 mA until the USB cable is replugged (suite6 stops below 45 %).
+
 **STATE AT 2026-11-28 3:20 PM New York** (the 08:10 block below holds where this does not speak).
 - **T-686**: the nine site-data login scripts pass with the offer in the three shells (rewritten.sh's eight, frame3's
   site-logins-frame); **the offer is on by default** (593492f8; pushed by handoff3); login-autofill R5's third criterion

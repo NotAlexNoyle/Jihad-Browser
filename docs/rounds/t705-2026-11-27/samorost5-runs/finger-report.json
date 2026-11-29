@@ -1,0 +1,59 @@
+{
+ "date": "2026-11-28T23:41:22",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "samorost-scene-direct",
+   "kit": "cavekit-flash.md R6",
+   "item": "samorost's first scene played by itself: a tap on the cableway and on the hookah starts their animations",
+   "section": "Flash corpus",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-rect m",
+    "WAIT ok 13-settled: the card's scroll 0 0",
+    "WAIT ok 17-differs m@800,660:517,76,646,209",
+    "WAIT ok 21-differs m@800,660:343,413,491,566"
+   ],
+   "kept": [
+    "kept/enyo-samorost-scene-direct-scene_.jpg",
+    "kept/enyo-samorost-scene-direct-after-cable_.jpg",
+    "kept/enyo-samorost-scene-direct-after-hook_.jpg"
+   ],
+   "seconds": 83,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-flash-instr.html?swf=http%3A%2F%2F192.168.1.245%3A8097%2Ftitle%2Flyzar1.swf&w=640&h=528&scale=showAll: connected at +2 s, load done at +9 s, 10 content fra",
+   "restore": "enyo: (14195/653534289) jihad (start) running, process 12734; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "samorost-scene-intro",
+   "kit": "cavekit-flash.md R6",
+   "item": "samorost's first scene after the intro: a tap on the cableway and on the hookah starts their animations",
+   "section": "Flash corpus",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 12-rect m",
+    "WAIT ok 13-dialogs-ok",
+    "WAIT ok 15-dialogs-ok",
+    "WAIT ok 17-dialogs-ok",
+    "CHECK FAIL 21-wait-differs: m@800,660:517,76,646,209 still shows the sample cable after the bound",
+    "WAIT ok 25-differs m@800,660:343,413,491,566"
+   ],
+   "kept": [
+    "kept/enyo-samorost-scene-intro-scene_.jpg",
+    "kept/enyo-samorost-scene-intro-21-wait-differs_.jpg",
+    "kept/enyo-samorost-scene-intro-after-cable_.jpg",
+    "kept/enyo-samorost-scene-intro-after-hook_.jpg"
+   ],
+   "seconds": 247,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8097/title/samorost-intro: connected at +2 s, load done at +8 s, 5 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHA",
+   "restore": "enyo: (14442/615928760) jihad (start) running, process 22233; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (14443/986600167) jihad (start) running, process 22233\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (14449/333717500) jihad-mochi (start) running, process 7844\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (14453/830747573) jihad-mojo (start) running, process 4109\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 351
+}

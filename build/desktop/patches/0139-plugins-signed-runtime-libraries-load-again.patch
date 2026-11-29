@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Sun, 29 Nov 2026 00:06:33 -0500
+Subject: [PATCH] plugins: Adobe's signed runtime libraries load on the
+ device's Flash again
+
+The webOS Flash 10.3 player verifies a signed runtime library (.swz) with
+the device's OpenSSL 0.9.8 against the root it carries, "Macromedia Flash
+Certificate Authority", which expired on 2015-06-13. Since then no signed
+library verifies and a title that loads one stays white (plants-vs-zombies:
+Text Layout 2.0.0.232), the stock browser alike. Adobe's current copies
+chain to that root through "Flash Player Asset Cache CA" (2007-2027), are
+SHA-1/RSA-2048, and their inner SWF matches the digest the title names.
+
+plugin-container now interposes X509_STORE_new: a store the player makes
+(its caller is libflashplayer.so, never libssl or libcurl) gets a verify
+callback that lets an expired or not-yet-valid certificate pass and
+nothing else; the signature, the chain to the player's own root, the
+purpose and the library's digest are still checked. Each pass is a line
+on stderr. Written only when the fresh store reads as 0.9.8's.
+
+Jihad-Browser build site T-704; docs/rounds/t704-2026-11-27.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MpagfLxo8qUPdeXMUwCB5Z
+---
+ ipc/app/moz.build                   |  3 +
+ ipc/contentproc/JihadFlashRslTime.c | 88 +++++++++++++++++++++++++++++
+ 2 files changed, 91 insertions(+)
+ create mode 100644 ipc/contentproc/JihadFlashRslTime.c
+
+diff --git a/ipc/app/moz.build b/ipc/app/moz.build
+index a5e5174f8a..8f4d623608 100644
+--- a/ipc/app/moz.build
++++ b/ipc/app/moz.build
+@@ -14,6 +14,9 @@ SOURCES += [
+     # global scope, which the program image heads, and ipc/app is where the program is linked
+     # (ipc/contentproc only produces an archive this link does not use).
+     '../contentproc/JihadPmLogSem.c',
++    # JihadFlashRslTime.c: the player's certificate store does not hold an expired certificate against Adobe's signed
++    # runtime libraries (its root expired in 2015); every other check stands. In the program image for the same reason.
++    '../contentproc/JihadFlashRslTime.c',
+     'MozillaRuntimeMain.cpp',
+ ]
+ 
+diff --git a/ipc/contentproc/JihadFlashRslTime.c b/ipc/contentproc/JihadFlashRslTime.c
+new file mode 100644
+index 0000000000..a2c66e53fb
+--- /dev/null
++++ b/ipc/contentproc/JihadFlashRslTime.c
+@@ -0,0 +1,88 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++/*
++ * Jihad Browser: the device's Flash player and Adobe's signed runtime libraries (T-704).
++ *
++ * The webOS Flash 10.3 player keeps Adobe's signed runtime libraries (.swz: the Flex framework, the Text Layout
++ * Framework) in its asset cache only once their PKCS#7 signature verifies against the root it carries: "Macromedia
++ * Flash Certificate Authority", valid 2005-06-15 to 2015-06-13. It verifies with the device's OpenSSL 0.9.8
++ * (X509_STORE_new, X509_STORE_add_cert, PKCS7_verify), which checks every certificate's dates against the clock. Since
++ * June 2015 no signed library verifies on any webOS device: Adobe's own copies are signed by "Adobe RSL Re-signing
++ * August 2025" under "Flash Player Asset Cache CA" (2007-2027) under that root, and the root has expired. A title that
++ * loads one (plants-vs-zombies: Text Layout 2.0.0.232) stays white, the stock browser alike.
++ *
++ * Here: a store the PLAYER makes (its caller is libflashplayer.so; never libssl's or libcurl's, whose TLS keeps every
++ * check) is given a verify callback that lets two errors pass and no other: a certificate expired, or not yet valid.
++ * The signature over the library, the chain up to the player's own root, the purpose, and the library's SHA-256 digest
++ * that the loading movie names (checked by the player apart) are all still checked. Each error let pass is one line on
++ * stderr. It must live in the program image, as JihadPmLogSem.c does: the dlopened player resolves its PLT against the
++ * global scope, which the program heads.
++ *
++ * OpenSSL 0.9.8's X509_STORE has no setter for its callback (X509_STORE_set_verify_cb_func is a macro over the field):
++ * the field is written at its 0.9.8 place (cache, objs, get_cert_methods, param, verify, verify_cb), and only when a
++ * fresh store reads as 0.9.8 makes it (param set, verify and verify_cb empty).
++ */
++
++#define _GNU_SOURCE
++#include <dlfcn.h>
++#include <stdio.h>
++#include <string.h>
++
++typedef struct jihad_x509_store_ctx jihad_x509_store_ctx;
++typedef int (*jihad_verify_cb)(int ok, jihad_x509_store_ctx* ctx);
++
++struct jihad_x509_store_098 {
++  int cache;
++  void* objs;
++  void* get_cert_methods;
++  void* param;
++  int (*verify)(jihad_x509_store_ctx*);
++  jihad_verify_cb verify_cb;
++};
++
++enum { JIHAD_X509_V_ERR_CERT_NOT_YET_VALID = 9, JIHAD_X509_V_ERR_CERT_HAS_EXPIRED = 10 };
++
++static int jihad_rsl_verify_cb(int ok, jihad_x509_store_ctx* ctx)
++{
++  static int (*get_error)(jihad_x509_store_ctx*);
++  static int (*get_depth)(jihad_x509_store_ctx*);
++  if (!get_error) get_error = (int (*)(jihad_x509_store_ctx*))dlsym(RTLD_DEFAULT, "X509_STORE_CTX_get_error");
++  if (!get_depth) get_depth = (int (*)(jihad_x509_store_ctx*))dlsym(RTLD_DEFAULT, "X509_STORE_CTX_get_error_depth");
++  if (ok || !get_error) return ok;
++  const int e = get_error(ctx), d = get_depth ? get_depth(ctx) : -1;
++  if (e == JIHAD_X509_V_ERR_CERT_HAS_EXPIRED || e == JIHAD_X509_V_ERR_CERT_NOT_YET_VALID) {
++    fprintf(stderr, "[jihad-rsl] a signed library's certificate at depth %d is %s: its dates not held against it\n", d,
++            e == JIHAD_X509_V_ERR_CERT_HAS_EXPIRED ? "expired" : "not yet valid");
++    return 1;
++  }
++  fprintf(stderr, "[jihad-rsl] a signed library's certificate at depth %d refused (OpenSSL verify error %d)\n", d, e);
++  return ok;
++}
++
++static int jihad_called_by_player(const void* ret)
++{
++  Dl_info info;
++  if (!ret || !dladdr(ret, &info) || !info.dli_fname) return 0;
++  return strstr(info.dli_fname, "libflashplayer") != NULL;
++}
++
++__attribute__((visibility("default")))
++void* X509_STORE_new(void)
++{
++  static void* (*real_new)(void);
++  if (!real_new) real_new = (void* (*)(void))dlsym(RTLD_NEXT, "X509_STORE_new");
++  if (!real_new) return NULL;
++  void* s = real_new();
++  if (s && jihad_called_by_player(__builtin_return_address(0))) {
++    struct jihad_x509_store_098* st = (struct jihad_x509_store_098*)s;
++    if (st->param && !st->verify && !st->verify_cb) {
++      st->verify_cb = jihad_rsl_verify_cb;
++      fprintf(stderr, "[jihad-rsl] the player's certificate store: an expired certificate is not held against a signed library\n");
++    } else {
++      fprintf(stderr, "[jihad-rsl] the player's certificate store is not OpenSSL 0.9.8's: left as it is\n");
++    }
++  }
++  return s;
++}
+-- 
+2.56.1
+

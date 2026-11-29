@@ -1,0 +1,48 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 1 s: line 13 wait
+  mem 20:43:22 daemon 13931: VmSize 703060 VmRSS 127940 VmSwap 0 
+  mem 20:43:22 daemon 7844: VmSize 363888 VmRSS 34844 VmSwap 0 
+  mem 20:43:22 daemon 4109: VmSize 362864 VmRSS 34844 VmSwap 0 
+  mem 20:43:22 device: MemFree 90252 SwapFree 515380 
+  0 dialog(s) answered OK in 5 s
+WAIT ok 13-dialogs-ok
+CLOCK 6 s: line 14 stage-tap
+  tap on stage 475,375 at 384 385
+CLOCK 8 s: line 15 wait
+  mem 20:43:29 daemon 13931: VmSize 704884 VmRSS 125868 VmSwap 0 
+  mem 20:43:29 daemon 7844: VmSize 363888 VmRSS 34844 VmSwap 0 
+  mem 20:43:29 daemon 4109: VmSize 362864 VmRSS 34844 VmSwap 0 
+  mem 20:43:29 device: MemFree 114828 SwapFree 515380 
+  0 dialog(s) answered OK in 5 s
+WAIT ok 15-dialogs-ok
+CLOCK 13 s: line 16 stage-tap
+  tap on stage 475,120 at 384 179
+CLOCK 15 s: line 17 wait
+  mem 20:43:36 daemon 13931: VmSize 710356 VmRSS 127696 VmSwap 0 
+  mem 20:43:36 daemon 7844: VmSize 363888 VmRSS 34844 VmSwap 0 
+  mem 20:43:36 daemon 4109: VmSize 362864 VmRSS 34844 VmSwap 0 
+  mem 20:43:36 device: MemFree 114704 SwapFree 515380 
+  0 dialog(s) answered OK in 50 s
+WAIT ok 17-dialogs-ok
+CLOCK 65 s: line 18 shoot
+  frame kept: /media/internal/jihad-finger/scene_.last.raw
+CLOCK 65 s: line 19 sample
+  sample cable of m@800,660:517,76,646,209: hash 42a23fc4
+CLOCK 74 s: line 20 stage-tap
+  tap on stage 581,142 at 550 212
+CLOCK 76 s: line 21 wait
+CHECK FAIL 21-wait-differs: m@800,660:517,76,646,209 still shows the sample cable after the bound
+  frame kept: /media/internal/jihad-finger/21-wait-differs_.last.raw
+CLOCK 173 s: line 22 shoot
+  frame kept: /media/internal/jihad-finger/after-cable_.last.raw
+CLOCK 173 s: line 23 sample
+  sample hook of m@800,660:343,413,491,566: hash daf1b49c
+CLOCK 182 s: line 24 stage-tap
+  tap on stage 417,489 at 400 531
+CLOCK 184 s: line 25 wait
+WAIT ok 25-differs m@800,660:343,413,491,566
+CLOCK 187 s: line 26 shoot
+  frame kept: /media/internal/jihad-finger/after-hook_.last.raw
+CHECKS 1 FAILS 1
+novacom: unexpected EOF from server

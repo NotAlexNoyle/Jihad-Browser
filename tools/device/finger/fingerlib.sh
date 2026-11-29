@@ -313,7 +313,15 @@ fl_wait_quiet() {
   FL_B=$b0; FL_BO=$bo0; rm -f /tmp/fl-quiet.new
   return 0
 }
-fl_inject() { umask 077; echo "$1" > $FL_INJ; }
+# one command at a time: the daemon reads the file whole, then removes it; a command written over one not yet taken
+# lost it (2026-11-29, site-logins-two-cards in Mojo: `inject target first` overwritten by the next wait's gettext
+# before the daemon's tick, so the readers stayed on the newest card). The previous one is waited for (3 s at most:
+# no daemon takes it), and the file appears whole (written beside it, then renamed).
+fl_inject() {
+  local n=30
+  while [ -e $FL_INJ ] && [ $n -gt 0 ]; do usleep 100000; n=$((n-1)); done
+  umask 077; echo "$1" > $FL_INJ.new && mv -f $FL_INJ.new $FL_INJ
+}
 # a command and its answer line (the mark set first)
 fl_ask() { fl_mark; fl_inject "$1"; fl_wait "$2" ${3:-5}; }
 

@@ -536,7 +536,7 @@ def main():
             if "CRASH-BEGIN" in out:       # the daemon's fatal report, kept whole beside the round's texts
                 open(os.path.join(round_dir, f"crash-{shell}-{t['id']}-{int(time.time())}.txt"), "w").write(out[out.index("CRASH-BEGIN"):].split("CRASH-END")[0])
             if "FATAL" in out or not start_line:
-                rec["verdict"] = "fail"; rec["note"] = "the daemon did not start: " + out.strip().splitlines()[-1][:160]
+                rec["verdict"] = "fail"; rec["note"] = "the daemon did not start: " + (out.strip().splitlines()[-1][:160] if out.strip() else "no answer from the device within the bound")
             else:
                 body = "chmod +x /tmp/fbstream /tmp/finger /tmp/hwinput 2>/dev/null\n" + lib + f"fl_init {shell}\n" + compile_steps(t, shell) + "fl_summary\n"
                 bound = script_bound(t)

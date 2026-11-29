@@ -1,0 +1,35 @@
+# The offer with the keyboard up, and its first opening unseen by the page (cavekit-login-autofill.md R4, T-686): a
+# login typed on the keyboard and sent by its Enter key to an address that answers with no page (204: the page stays,
+# its password field keeps the focus and the keyboard stays up); the page's events are watched from just after the
+# Enter. The sheet opens by itself within five seconds over the keyboard: pictured whole (the screen, the keyboard in
+# it), the page saw no event and no change while it opened; answered Not now by a finger with the keyboard up; the
+# page saw nothing as it closed either. (The verifier's R4.2 and R4.4 gaps, 2026-11-29: until now the key's tap put
+# the keyboard down in every shell, and the event watch began after the first opening.)
+id: site-logins-offer-keyboard
+section: Privacy and site data
+item: The offer's sheet opens by itself over the keyboard and is answered by a finger with the keyboard up; the page sees no event as it opens and closes
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=2&mode=nopage
+kit: cavekit-login-autofill.md R4
+fixture: site-data-clean
+wait text state "ready nopage" 30
+tap user
+expect keyboard up 8
+type-keys keyboardtester
+tap pass
+type-keys k3yb0ard-pass
+chrome kb-enter
+probe watch '(function(){window.__n=0;window.__t=[];["focus","blur","focusin","focusout","input","change","keydown","keyup","keypress","click","mousedown","mouseup","touchstart","touchend","resize","scroll","visibilitychange","pagehide","pageshow","popstate","hashchange","contextmenu","select"].forEach(function(t){window.addEventListener(t,function(){window.__n++;window.__t.push(t)},true)});window.__c=document.getElementsByTagName("*").length;window.__bh=document.body.scrollHeight;return "watching, focus on " + (document.activeElement ? document.activeElement.id : "-")})()'
+wait line 'login offer: the card is told "save"' 6
+wait settled 4
+expect keyboard up 4
+shoot-screen sheet-keyboard
+probe open '"events " + window.__n + " [" + window.__t.join(",") + "], elements " + (document.getElementsByTagName("*").length === window.__c ? "same" : "changed") + ", body " + (document.body.scrollHeight === window.__bh ? "same" : "changed")'
+expect probe-has "events 0 [], elements same, body same"
+chrome login-later
+wait line 'login offer: the card answered later' 6
+probe closed '"events " + window.__n + " [" + window.__t.join(",") + "], elements " + (document.getElementsByTagName("*").length === window.__c ? "same" : "changed")'
+expect probe-has "events 0 [], elements same"
+launch about:logins
+wait text logins "No logins are saved" 10

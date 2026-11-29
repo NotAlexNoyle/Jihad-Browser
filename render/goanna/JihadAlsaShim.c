@@ -26,6 +26,7 @@
 #include <dirent.h>
 #include <dlfcn.h>
 #include <errno.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -216,24 +217,89 @@ static snd_pcm_sframes_t writeiInner(snd_pcm_t* pcm, const void* buf, snd_pcm_uf
   return k;
 }
 
-// THE FIRST SOUND'S COST (T-584, 2026-11-29): a new player's first sound comes 230-470 ms after its key, the later ones
-// 90-150 (beat8: its stream appears in the sound server only at that first sound). Where the time goes, said once a
-// stream: the open, the setup (hw_params), the prepare, and the first write (when, and how long it held the player).
+// THE FIRST SOUND'S COST (T-584, 2026-11-29): a new player's first sound came 230-470 ms after its key, the later ones
+// 90-150 (beat8: its stream appears in the sound server only at that first sound). Timed here (first.sh): the player
+// opens its PCM ("flash", playback, non-blocking) at its first sound, and that open takes 160 ms (the pulse plugin
+// connecting to the sound server); the setup and the first write 2-14 ms. So the PCM is OPENED AHEAD: when this library
+// is loaded (the player loads it as it starts), and again after the player closes a stream, a thread opens the same PCM
+// the same way, and the player's open is handed that handle. An open of another name or mode, or one while none is
+// ready, is the real open (one still being opened ahead is waited for first: libasound's opens never overlap here). The
+// open makes no stream in the sound server (the pulse plugin makes it at the prepare): only a connection waits.
+// JIHAD_FLASH_ALSA_PREOPEN, else /media/internal/.jihad-flash-alsa-preopen, else 1; 0 is off. Said once a stream: the
+// open, the setup (hw_params), the prepare and the first write (when, and how long it held the player).
 static long long nowMs(void) {
   struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
   return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
-static long long gOpenMs;
+static long long gOpenMs, gLoadMs;
 static int gFirstWrite, gSaidSetup, gSaidPrepare;
+
+#define PRE_NAME "flash"
+#define PRE_MODE 1                       // SND_PCM_NONBLOCK, as the player opens it
+static pthread_mutex_t gPreLock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t gPreCond = PTHREAD_COND_INITIALIZER;
+static int gPreOpening;                  // a thread is opening one now
+static snd_pcm_t* gPrePcm;               // one opened ahead, not yet handed over
+static long long gPreReadyMs;
+
+static int preOn(void) {
+  static int on = -1;
+  if (on >= 0) return on;
+  on = 1;
+  const char* e = getenv("JIHAD_FLASH_ALSA_PREOPEN");
+  if (e && *e) on = atoi(e) != 0;
+  else {
+    FILE* f = fopen("/media/internal/.jihad-flash-alsa-preopen", "r");
+    if (f) { int v; if (fscanf(f, "%d", &v) == 1) on = v != 0; fclose(f); }
+  }
+  return on;
+}
+
+static void* preOpen(void* arg) {
+  (void)arg;
+  int (*f)(snd_pcm_t**, const char*, int, int) = (int (*)(snd_pcm_t**, const char*, int, int))real("snd_pcm_open");
+  snd_pcm_t* p = NULL;
+  const long long t = nowMs();
+  const int r = f ? f(&p, PRE_NAME, 0, PRE_MODE) : -1;
+  pthread_mutex_lock(&gPreLock);
+  gPrePcm = r >= 0 ? p : NULL; gPreOpening = 0; gPreReadyMs = nowMs();
+  pthread_cond_broadcast(&gPreCond);
+  pthread_mutex_unlock(&gPreLock);
+  fprintf(stderr, "[jihad-alsa] %s opened ahead in %lld ms (result %d)\n", PRE_NAME, gPreReadyMs - t, r);
+  return NULL;
+}
+
+static void preStart(void) {
+  if (!preOn()) return;
+  pthread_mutex_lock(&gPreLock);
+  if (!gPreOpening && !gPrePcm) {
+    pthread_t th;
+    gPreOpening = 1;
+    if (pthread_create(&th, NULL, preOpen, NULL) == 0) pthread_detach(th);
+    else gPreOpening = 0;
+  }
+  pthread_mutex_unlock(&gPreLock);
+}
+
+__attribute__((constructor)) static void shimLoaded(void) { gLoadMs = nowMs(); preStart(); }
 
 int snd_pcm_open(snd_pcm_t** pcm, const char* name, int stream, int mode) {
   int (*f)(snd_pcm_t**, const char*, int, int) = real("snd_pcm_open");
   if (!f) return -1;
   const long long t = nowMs();
-  const int r = f(pcm, name, stream, mode);
+  snd_pcm_t* take = NULL;
+  pthread_mutex_lock(&gPreLock);
+  while (gPreOpening) pthread_cond_wait(&gPreCond, &gPreLock);
+  if (gPrePcm && stream == 0 && name && !strcmp(name, PRE_NAME) && mode == PRE_MODE) { take = gPrePcm; gPrePcm = NULL; }
+  pthread_mutex_unlock(&gPreLock);
+  int r;
+  if (take) { *pcm = take; r = 0; }
+  else r = f(pcm, name, stream, mode);
   if (stream == 0) {   // SND_PCM_STREAM_PLAYBACK
     gOpenMs = nowMs(); gFirstWrite = 1; gSaidSetup = gSaidPrepare = 0;
-    fprintf(stderr, "[jihad-alsa] the player opened %s for playback in %lld ms (mode %d, result %d)\n", name ? name : "(null)", gOpenMs - t, mode, r);
+    if (take) fprintf(stderr, "[jihad-alsa] the player opened %s for playback in %lld ms: the one opened ahead (%lld ms after this library loaded, ready %lld ms before)\n",
+                      name, gOpenMs - t, t - gLoadMs, t - gPreReadyMs);
+    else fprintf(stderr, "[jihad-alsa] the player opened %s for playback in %lld ms (mode %d, result %d)\n", name ? name : "(null)", gOpenMs - t, mode, r);
   }
   return r;
 }
@@ -276,7 +342,9 @@ int snd_pcm_close(snd_pcm_t* pcm) {
   int (*f)(snd_pcm_t*) = real("snd_pcm_close");
   lineEnd(pcm, "the stream closed");
   gLeadUs = -1;   // the knob read again for the next stream
-  return f ? f(pcm) : -1;
+  const int r = f ? f(pcm) : -1;
+  preStart();     // the player's next stream finds one opened ahead too
+  return r;
 }
 
 int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {

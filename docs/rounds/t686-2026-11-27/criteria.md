@@ -13,7 +13,8 @@ line. Found and fixed on the way: a dead weak reference failed a page's web-comp
 kernel deadlocked on cpu1's cpufreq files (6f491f2e); inject commands overwrote each other (9cfc8e06). **Then 28
 proven, 4 partly; keyboard.sh (2:30 PM, site-logins-offer-keyboard in the three shells) closed R4.2 and R4.4: now 30
 proven, 2 partly (R3.5 a bookmark, R4.1 the owner's question), 0 not proven. The owner (3:20 PM): the sheet is themed
-per interface, not per Persona: R4.1 proven, 31 of 32; R3.5's bookmark script (bookmark.sh) running.**
+per interface, not per Persona: R4.1 proven, 31 of 32. bookmark.sh (3:11-3:22 PM): site-logins-script-bookmark passes in the three shells (Mojo's lists
+given palm-header's spacer first, d6fc71e9): R3.5 proven. **All 32 of R1-R4 proven; R4.5 ticked by its contract check.**
 
 | # | Verdict | Scripts | Missing |
 |---|---|---|---|
@@ -43,7 +44,7 @@ per interface, not per Persona: R4.1 proven, 31 of 32; R3.5's bookmark script (b
 | R3.2 history API, field removed | proven | script-history, script-remove | |
 | R3.3 the username's field | proven | script-nav, save | |
 | R3.4 refused: field there at 5 s | proven | script-refused, script-again | |
-| R3.5 deleted; left by bar, back, bookmark | partly | script-deleted; script-left2 16-24 (Back), 27-38 (address typed, Enter) | a bookmark |
+| R3.5 deleted; left by bar, back, bookmark | proven (bookmark.sh) | script-deleted; script-left2 16-24 (Back), 27-38 (address typed, Enter); script-bookmark (2026-11-29: page 3 bookmarked from the share menu, a login typed and nothing pressed, the list's first row tapped: page 3 loads, nothing told in 8 s), the three shells; the lists pictured | |
 | R3.6 nothing offered twice | proven (closing sweep) | sent-as-saved (changed: the first offer answered Not now, then no telling at all for 8 s; Save by the key after), the three shells | |
 | R4.1 each shell's look; the key where the padlock would be | proven (the owner, 2026-11-29) | look 22-48, four frames a shell (the key and sheet under a Persona; https: the padlock, the key beside it); offer-open's and offer-save's http frames | (the owner: the sheet is themed per interface, not per Persona; under a Persona the bar changes and the sheet keeps the interface's look, as the frames show) |
 | R4.2 answers by finger, keyboard up, portrait and landscape; the address text not covered | proven (keyboard.sh) | offer-save 20, offer-never 17, offer-later 17; reach 22-25 frame `sheet-address`, 30-36, the landscape sheet answered by finger; offer-keyboard (2026-11-29): a login sent by Enter, the sheet opening by itself over the focused field, the screen pictured in the three shells: the keyboard is down whenever the sheet stands | (the keyboard-up clause cannot arise: the keyboard is down while the sheet stands, the key's tap leaves it down, a tap in a field is a tap on the page and closes the sheet: reach, offer-open, offer-keyboard) |

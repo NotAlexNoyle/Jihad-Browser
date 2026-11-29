@@ -109,8 +109,8 @@ way.
 - [x] The username is the text-like field before the password field, in a form or without one *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-script-nav` (no form), `site-logins-save` (a form with a text field after the password))*
 - [x] R1's rule for a refused password holds: the password field still there, or there again, five seconds after the
   tap or Enter means no offer *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-script-refused`, `site-logins-script-again`)*
-- [ ] A password typed and then deleted, and a page left by the address bar, the back gesture or a bookmark with a
-  password still typed and nothing pressed on the page, offer nothing
+- [x] A password typed and then deleted, and a page left by the address bar, the back gesture or a bookmark with a
+  password still typed and nothing pressed on the page, offer nothing *(2026-11-29, T-686: script-deleted; script-left2 (the shell's Back; an address typed into the bar, Enter); script-bookmark (a bookmark added from the share menu, the list's first row tapped); the three shells; nothing offered in eight seconds each time; docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] Nothing is offered twice for one login (a form submitted is R1's, not this requirement's as well) *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: sent-as-saved (the first offer left standing, nothing told again in 8 s); docs/rounds/t686-2026-11-27/criteria.md)*
 **Dependencies:** R1
 
@@ -145,8 +145,11 @@ proved the modal question are rewritten.
   password-only form, a submission that brings no page *(2026-11-29, T-686: render/goanna/test/jihad-login.html (accepted,
   refused, the sheet's pages) and jihad-login-script.html's modes nav, formnav, history, remove, refuse, again, late,
   pwonly, nopage and download, served by the test pages' server; each used by the closing sweep's scripts)*
-- [ ] A finger script per criterion of R1 to R4 passes in the three interfaces, the key and the sheet judged by what
-  is on the screen (a kept frame of each interface's sheet) and the saved state by `about:logins`
+- [x] A finger script per criterion of R1 to R4 passes in the three interfaces, the key and the sheet judged by what
+  is on the screen (a kept frame of each interface's sheet) and the saved state by `about:logins` *(2026-11-29, T-686:
+  the 41 site-logins scripts of the finger suite; the closing sweep (39 scripts, 117 of 117), keyboard.sh
+  (site-logins-offer-keyboard) and bookmark.sh (site-logins-script-bookmark) in Enyo, Mochi and Mojo; each criterion's
+  scripts, lines and frames in docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] cavekit-site-data.md's login scripts (`site-logins-save`, `site-logins-refuse-update`, `site-logins-switches`,
   `site-logins-change`, `site-logins-frame`, `site-logins-persist`, `site-logins-sandbox`, `site-logins-master`) pass
   with the offer in the modal question's place, and that kit's R1 names this kit for how a login is asked about

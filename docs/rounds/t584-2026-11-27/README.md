@@ -179,4 +179,7 @@ setup 6-10 ms, the first write 9-14 ms after the open, holding the player 2-3 ms
 and again after each close, and hands that handle to the player's open (another name or mode: the real open). The
 open makes no stream (the pulse plugin makes it at the prepare), so nothing sounds or is zeroed by the policy early.
 **ahead.sh** (Enyo): "flash opened ahead in 66 ms"; the player's open 0 ms, 9.6 s after the library loaded; first key
-**121 ms** of sound (offset 29), the rest 96-166; run 1 passes.
+**121 ms** of sound (offset 29), the rest 96-166; run 2 likewise (opened ahead in 67 ms, the player's open 0 ms
+9.3 s after the load; first key 144 ms of sound, offset 45; the rest 73-150). Both runs pass: the first key failed in
+every run before. After the player's close the next one is opened ahead in 6 ms. Mochi and Mojo get the shim with the
+T-686 closing sweep's push; their keys and the other sync titles are read after it.

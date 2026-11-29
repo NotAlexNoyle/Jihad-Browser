@@ -1,0 +1,41 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 1 s: line 15 probe
+  probe one: filled filltester
+CLOCK 2 s: line 16 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 7 s: line 17 wait
+WAIT ok 17-text sent = [sent filltester]
+CLOCK 9 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 9 s: line 19 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 10 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 10 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 10 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 13 s: line 23 wait
+WAIT ok 23-text state = [ready formnav]
+CLOCK 14 s: line 24 wait
+WAIT ok 24-text fill = [user=filltester pass=set]
+CLOCK 15 s: line 25 tap
+  tap at 220,323 -> clickAt 221 245
+CLOCK 20 s: line 26 wait
+WAIT ok 26-text sent = [sent filltester]
+CLOCK 21 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] js-console (no source):0:0 logins: a saved login sent by a script as saved on http://192.168.1.245:8077: its use noted
+CLOCK 22 s: line 28 wait
+CHECK ok 28-quiet: no line login offer: the card is told 'save' for 6 s
+CLOCK 28 s: line 29 launch
+WAIT ok 29-launch: load done
+CLOCK 30 s: line 30 wait
+WAIT ok 30-text logins = [Logins192.168.1.245:8077filltester••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 32 s: line 31 tap
+  tap at 676,549 -> clickAt 677 471
+CLOCK 37 s: line 32 tap
+  tap at 665,549 -> clickAt 666 471
+CLOCK 42 s: line 33 wait
+WAIT ok 33-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 1 FAILS 0

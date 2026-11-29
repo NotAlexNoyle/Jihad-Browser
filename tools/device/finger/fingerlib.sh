@@ -227,7 +227,9 @@ fl_chrome() {
     mochi:login-save) echo 148 192;; mochi:login-never) echo 148 240;; mochi:login-later) echo 148 290;;
     mojo:login-save) echo 148 188;; mojo:login-never) echo 148 244;; mojo:login-later) echo 148 302;;
     enyo:ssl-always) echo 293 547;; enyo:ssl-once) echo 473 547;; enyo:ssl-deny) echo 653 547;;
-    mochi:ssl-deny) echo 309 270;; mochi:ssl-once) echo 442 270;; mochi:ssl-always) echo 579 270;;
+    # Mochi's certificate dialog grows with its message: two lines put its buttons at y 228-268 (an IP host, 2026-11-29),
+    # three at 250-290 (self-signed.badssl.com, 2026-11-05); 259 is inside both
+    mochi:ssl-deny) echo 309 259;; mochi:ssl-once) echo 442 259;; mochi:ssl-always) echo 579 259;;
     mojo:ssl-always) echo 384 880;; mojo:ssl-once) echo 384 935;; mojo:ssl-deny) echo 384 990;;
     # the proxy's login dialog (measured 2026-11-05): Enyo's centres in what the keyboard leaves, so these are its places
     # with the keyboard down (its script drops the keyboard between fields); Mojo's sheet comes up with the keyboard up

@@ -1,0 +1,83 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:#mine .card
+CLOCK 1 s: line 15 tap
+  tap at 106,500 -> clickAt 107 1902
+CLOCK 9 s: line 16 wait
+WAIT ok 16-rect sel:#files button
+CLOCK 10 s: line 17 tap
+  tap at 382,560 -> clickAt 383 1962
+CLOCK 14 s: line 18 expect
+CHECK ok 18-dialog: the dialog's reply pipe stands: /var/palm/jihad/mochi/dialog-1.fifo
+CLOCK 15 s: line 19 chrome
+  chrome dialog-ok tapped at 612 214
+CLOCK 16 s: line 20 expect
+CHECK ok 20-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 16 s: line 21 wait
+WAIT ok 21-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 17 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 20 s: line 23 wait
+WAIT ok 23-rect user
+CLOCK 21 s: line 24 probe
+  probe one: filled looktester
+CLOCK 22 s: line 25 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 26 s: line 26 wait
+WAIT ok 26-text sent = [sent looktester]
+CLOCK 28 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 28 s: line 28 wait
+WAIT ok 28-settled: the card's scroll 0 0
+CLOCK 31 s: line 29 shoot
+  frame kept: /media/internal/jihad-finger/sheet-persona_.last.raw
+CLOCK 32 s: line 30 chrome
+  chrome login-later tapped at 148 290
+CLOCK 33 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] login offer: the card answered later
+CLOCK 33 s: line 32 wait
+WAIT ok 32-settled: the card's scroll 0 0
+CLOCK 36 s: line 33 shoot
+  frame kept: /media/internal/jihad-finger/key-persona_.last.raw
+CLOCK 37 s: line 34 inject
+  inject url https://192.168.1.245:8443/jihad-login.html?v=16&to=ok
+CLOCK 38 s: line 35 expect
+CHECK ok 35-dialog: the dialog's reply pipe stands: /var/palm/jihad/mochi/dialog-2.fifo
+CLOCK 38 s: line 36 chrome
+  chrome ssl-once tapped at 442 270
+CLOCK 39 s: line 37 expect
+CHECK FAIL 37-dialog: no 'dialog .* -> ' in the daemon log within 8 s
+  frame kept: /media/internal/jihad-finger/37-dialog_.last.raw
+CLOCK 52 s: line 38 wait
+CHECK FAIL 38-wait-rect: no element user with a size within the bound
+  frame kept: /media/internal/jihad-finger/38-wait-rect_.last.raw
+CLOCK 178 s: line 39 probe
+  probe two: threw TypeError: document.getElementById(...) is null
+CLOCK 180 s: line 40 tap
+  tap at 0,78: no clickAt
+CHECK FAIL 40-tap: the tap on go reached no clickAt
+  frame kept: /media/internal/jihad-finger/40-tap_.last.raw
+CLOCK 195 s: line 41 wait
+CHECK FAIL 41-wait-text: sent never read sent tlstester within the bound
+  frame kept: /media/internal/jihad-finger/41-wait-text_.last.raw
+CLOCK 242 s: line 42 wait
+CHECK FAIL 42-wait-line: no line login offer: the card is told 'save' within the bound
+  frame kept: /media/internal/jihad-finger/42-wait-line_.last.raw
+CLOCK 260 s: line 43 wait
+WAIT ok 43-settled: the card's scroll 0 0
+CLOCK 264 s: line 44 shoot
+  frame kept: /media/internal/jihad-finger/sheet-padlock_.last.raw
+CLOCK 264 s: line 45 chrome
+  chrome login-later tapped at 148 290
+CLOCK 265 s: line 46 wait
+CHECK FAIL 46-wait-line: no line login offer: the card answered later within the bound
+  frame kept: /media/internal/jihad-finger/46-wait-line_.last.raw
+CLOCK 276 s: line 47 wait
+WAIT ok 47-settled: the card's scroll 0 0
+CLOCK 280 s: line 48 shoot
+  frame kept: /media/internal/jihad-finger/key-padlock_.last.raw
+CLOCK 280 s: line 49 launch
+WAIT ok 49-launch: load done
+CLOCK 283 s: line 50 wait
+WAIT ok 50-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 9 FAILS 6
+novacom: unexpected EOF from server

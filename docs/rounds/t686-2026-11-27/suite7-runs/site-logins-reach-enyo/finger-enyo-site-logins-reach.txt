@@ -1,0 +1,63 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 1 s: line 15 probe
+  probe one: filled reachtester
+CLOCK 2 s: line 16 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 6 s: line 17 wait
+WAIT ok 17-text sent = [sent reachtester]
+CLOCK 8 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 8 s: line 19 wait
+WAIT ok 19-settled: the card's scroll 0 0
+CLOCK 11 s: line 20 chrome
+  chrome address tapped at 385 52
+CLOCK 12 s: line 21 expect
+CHECK ok 21-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 13 s: line 22 wait
+WAIT ok 22-settled: the card's scroll 0 0
+CLOCK 15 s: line 23 shoot-screen
+  screen kept: /media/internal/jihad-finger/sheet-keyboard_.screen.png
+CLOCK 17 s: line 24 chrome
+  chrome login-later tapped at 286 268
+CLOCK 18 s: line 25 wait
+CHECK FAIL 25-wait-line: no line login offer: the card answered later within the bound
+  frame kept: /media/internal/jihad-finger/25-wait-line_.last.raw
+CLOCK 27 s: line 26 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 28 s: line 27 expect
+CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 29 s: line 28 launch
+WAIT ok 28-launch: load done
+CLOCK 31 s: line 29 wait
+WAIT ok 29-rect user
+CLOCK 32 s: line 30 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 33 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] emitGeometry contentSize=1024x686 win=1024x686 mZoom=1.3333
+CLOCK 34 s: line 32 probe
+  probe two: filled reachtester
+CLOCK 35 s: line 33 tap
+  tap at 388,560 -> clickAt 464 307
+CLOCK 40 s: line 34 wait
+WAIT ok 34-text sent = [sent reachtester]
+CLOCK 41 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 41 s: line 36 wait
+WAIT ok 36-settled: the card's scroll 0 0
+CLOCK 45 s: line 37 shoot-screen
+  screen kept: /media/internal/jihad-finger/sheet-landscape_.screen.png
+CLOCK 46 s: line 38 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 47 s: line 39 wait
+WAIT ok 39-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)
+CLOCK 47 s: line 40 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 47 s: line 41 wait
+WAIT ok 41-settled: the card's scroll 0 0
+CLOCK 51 s: line 42 launch
+WAIT ok 42-launch: load done
+CLOCK 53 s: line 43 wait
+WAIT ok 43-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 3 FAILS 1
+novacom: unexpected EOF from server

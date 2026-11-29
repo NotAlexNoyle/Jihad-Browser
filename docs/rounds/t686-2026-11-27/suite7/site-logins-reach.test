@@ -1,6 +1,8 @@
 # The sheet's answers within a finger's reach (cavekit-login-autofill.md R4, T-686). Portrait, the keyboard up: with
-# the sheet open the address field is tapped (the keyboard comes up, the address being edited), pictured (the sheet
-# is not over the address's text), and Not now is tapped on the sheet with the keyboard still up. Landscape: the
+# the sheet open the address field is tapped (the keyboard comes up, the address being edited) and pictured (the sheet
+# is not over the address's text: Mochi keeps it open beside, Enyo and Mojo close it); then on another page of the site
+# (the key stands) a field is tapped, the keyboard comes up, the key opens the sheet, pictured, and Not now is tapped
+# on it. Landscape: the
 # device turned, a login sent, the sheet that opens by itself pictured on the screen (the chrome's places in landscape
 # are measured from it before a finger answers there) and answered through the inject channel; turned back.
 id: site-logins-reach
@@ -20,13 +22,20 @@ wait settled 4
 chrome address
 expect keyboard up 8
 wait settled 4
-shoot-screen sheet-keyboard
-chrome login-later
-wait line 'login offer: the card answered later' 6
+shoot-screen sheet-address
 chrome kb-hide
 expect keyboard down 8
 launch http://192.168.1.245:8077/jihad-login.html?v=18&to=ok
 wait rect user 20
+tap user
+expect keyboard up 8
+chrome login-key
+wait settled 4
+shoot-screen sheet-keyboard
+chrome login-later
+wait line 'login offer: the card answered later' 6
+chrome kb-hide
+wait settled 4
 turn left
 wait line 'emitGeometry.* win=1024x' 12
 probe two '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("reachtester","r3ach-pass-2")'

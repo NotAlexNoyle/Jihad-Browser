@@ -521,6 +521,7 @@ MainAssistant.prototype.bindHandlers = function () {
 	this.handleServerConnect = this.handleServerConnect.bind(this);
 	this.handleUrlRedirect = this.handleUrlRedirect.bind(this);
 	this.handleAddressTap = this.handleAddressTap.bind(this);
+	this.handleAddressDown = this.handleAddressDown.bind(this);
 	this.handleAddressSubmit = this.handleAddressSubmit.bind(this);
 	this.handleRetry = this.handleRetry.bind(this);
 	this.handleReloadTap = this.handleReloadTap.bind(this);
@@ -563,6 +564,7 @@ MainAssistant.prototype.listen = function () {
 		Mojo.Event.listen(view, events[i][0], events[i][1]);
 	}
 	Mojo.Event.listen(this.controller.get(this.ADDRESS_ID), Mojo.Event.tap, this.handleAddressTap, true);
+	this.controller.get(this.ADDRESS_ID).addEventListener("mousedown", this.handleAddressDown, true);
 	// T-684: the offer's answers, and a finger put down on the page closes its sheet (the page takes the touch as well)
 	this.loginSheetSave = this.answerLoginOffer.bind(this, 0);
 	this.loginSheetNever = this.answerLoginOffer.bind(this, 1);
@@ -605,6 +607,7 @@ MainAssistant.prototype.cardActivated = function (on) {
 //* scene returns {url} for the entry the user tapped.
 MainAssistant.prototype.activate = function (result) {
 	this.cardInFront = true;
+	this.urlKeyboard();
 	this.openLoginSheetOnce();   // T-684: an offer told while the card was behind
 	this.subscribeMediaKeys();
 	this.setupScreenLock();
@@ -1282,20 +1285,48 @@ MainAssistant.prototype.updateLock = function () {
 //* page was served with, instead of starting an edit. Asked of this browser's own daemon,
 //* which answers this variant's own card only; pageFocused first, because the question goes
 //* over Luna and cannot say which card is asking.
-MainAssistant.prototype.handleAddressTap = function (event) {
-	var field = this.controller.get(this.ADDRESS_ID), down = event && event.down, rect, x;
-	if ((!this.secure && !this.loginOffer) || !field || !down || down.pageX === undefined) {
-		return;
+//* The address field asks the system keyboard for its address layout (a "/" and ".com" on the first layer), as the Enyo
+//* and Mochi address inputs do (inputType "url"): the TextField widget renders a plain text input, and the layout follows
+//* the input's type. Without it a "/" was on the symbols layer only (site-logins-script-left2, Mojo, 2026-11-28: the
+//* letters' layer put a space where the address layout has "/", and the address was searched for).
+MainAssistant.prototype.urlKeyboard = function () {
+	var field = this.controller.get(this.ADDRESS_ID), input = field && field.querySelector("input");
+	if (input && input.type !== "url") {
+		try { input.type = "url"; } catch (e) {}
 	}
-	rect = field.getBoundingClientRect();
-	x = down.pageX - rect.left;
+};
+
+//* Which of the field's badges stands under a page x: "key", "lock" or "" (the text).
+MainAssistant.prototype.addressBadgeAt = function (pageX) {
+	var field = this.controller.get(this.ADDRESS_ID), x;
+	if ((!this.secure && !this.loginOffer) || !field || pageX === undefined) {
+		return "";
+	}
+	x = pageX - field.getBoundingClientRect().left;
 	// T-684: the key stands after the padlock (40 px further) or alone at the left edge
 	if (this.loginOffer && x >= (this.secure ? 40 : 0) && x <= (this.secure ? 72 : 40)) {
+		return "key";
+	}
+	return this.secure && x <= 40 ? "lock" : "";
+};
+
+//* A finger put down on the key or the padlock does not start an edit: the field's own mousedown would focus it, the
+//* keyboard come up and the page under it be resized (site-logins-page-blind, Mojo, 2026-11-28: the page saw two
+//* resize events as the sheet opened and closed). The tap that follows still comes (only the default is prevented).
+MainAssistant.prototype.handleAddressDown = function (event) {
+	if (this.addressBadgeAt(event && event.pageX)) {
+		event.preventDefault();
+	}
+};
+
+MainAssistant.prototype.handleAddressTap = function (event) {
+	var down = event && event.down, badge = this.addressBadgeAt(down && down.pageX);
+	if (badge === "key") {
 		event.stop();
 		this.openLoginSheet();
 		return;
 	}
-	if (!this.secure || x > 40) {
+	if (badge !== "lock") {
 		return;
 	}
 	event.stop();
@@ -1787,6 +1818,7 @@ MainAssistant.prototype.cleanup = function () {
 		Mojo.Event.stopListening(view, events[i][0], events[i][1]);
 	}
 	Mojo.Event.stopListening(this.controller.get(this.ADDRESS_ID), Mojo.Event.tap, this.handleAddressTap, true);
+	this.controller.get(this.ADDRESS_ID).removeEventListener("mousedown", this.handleAddressDown, true);
 	Mojo.Event.stopListening(this.controller.get(this.ADDRESS_ID), Mojo.Event.propertyChange,
 		this.handleAddressSubmit);
 	Mojo.Event.stopListening(this.controller.get(this.RETRY_ID), Mojo.Event.tap, this.handleRetry);

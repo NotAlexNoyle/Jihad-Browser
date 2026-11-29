@@ -1,0 +1,57 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text sent = [page 2]
+CLOCK 1 s: line 14 launch
+WAIT ok 14-launch: load done
+CLOCK 3 s: line 15 wait
+WAIT ok 15-text state = [ready nav]
+CLOCK 4 s: line 16 tap
+  tap at 220,187 -> clickAt 221 105
+CLOCK 8 s: line 17 expect
+CHECK ok 17-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 9 s: line 18 type-keys
+  typed [backtester] on the keyboard
+CLOCK 12 s: line 19 tap
+  tap at 220,257 -> clickAt 221 175
+CLOCK 16 s: line 20 type-keys
+  typed [b4ckpass] on the keyboard
+CLOCK 18 s: line 21 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 19 s: line 22 chrome
+  chrome back tapped at 30 52
+CLOCK 20 s: line 23 wait
+WAIT ok 23-text sent = [page 2]
+CLOCK 22 s: line 24 wait
+CHECK ok 24-quiet: no line login offer: the card is told 'save' for 8 s
+CLOCK 30 s: line 25 launch
+WAIT ok 25-launch: load done
+CLOCK 33 s: line 26 wait
+WAIT ok 26-text state = [ready nav]
+CLOCK 34 s: line 27 tap
+  tap at 220,187 -> clickAt 221 105
+CLOCK 39 s: line 28 expect
+CHECK ok 28-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 40 s: line 29 type-keys
+  typed [bartester] on the keyboard
+CLOCK 43 s: line 30 tap
+  tap at 220,257 -> clickAt 221 175
+CLOCK 47 s: line 31 type-keys
+  typed [b4rpass] on the keyboard
+CLOCK 49 s: line 32 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 50 s: line 33 chrome
+  chrome address tapped at 385 52
+CLOCK 51 s: line 34 expect
+CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 52 s: line 35 type-keys
+  typed [192.168.1.245:8077/jihad-login-ok.html] on the keyboard
+CLOCK 63 s: line 36 chrome
+  chrome kb-enter tapped at 715 873
+CLOCK 64 s: line 37 wait
+WAIT ok 37-url: http://192.168.1.245:8077/jihad-login-ok.html
+CLOCK 66 s: line 38 wait
+CHECK ok 38-quiet: no line login offer: the card is told 'save' for 8 s
+CLOCK 76 s: line 39 launch
+WAIT ok 39-launch: load done
+CLOCK 78 s: line 40 wait
+WAIT ok 40-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 5 FAILS 0

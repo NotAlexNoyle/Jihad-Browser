@@ -1,0 +1,67 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 1 s: line 15 probe
+  probe one: filled endstester
+CLOCK 2 s: line 16 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 7 s: line 17 wait
+WAIT ok 17-text sent = [sent endstester]
+CLOCK 10 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 10 s: line 19 chrome
+  chrome login-later tapped at 148 302
+CLOCK 10 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] login offer: the card answered later
+CLOCK 11 s: line 21 wait
+WAIT ok 21-settled: the card's scroll 0 0
+CLOCK 14 s: line 22 shoot
+  frame kept: /media/internal/jihad-finger/key-standing_.last.raw
+CLOCK 14 s: line 23 daemon-restart
+  restart: closed card process 1055
+  restart: mojo daemon started by hand (pid 5709)
+  restart: mojo daemon serving YAP at +3 s
+  restart: mojo card on http://192.168.1.245:8077/jihad-login-ok.html?page=2: connected at +1 s, load done at +6 s, 5 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)
+CLOCK 38 s: line 24 wait
+WAIT ok 24-text sent = [page 2]
+CLOCK 39 s: line 25 wait
+CHECK ok 25-quiet: no line login offer: the card is told 'save' for 4 s
+CLOCK 43 s: line 26 wait
+WAIT ok 26-settled: the card's scroll 0 0
+CLOCK 47 s: line 27 shoot
+  frame kept: /media/internal/jihad-finger/after-daemon_.last.raw
+CLOCK 48 s: line 28 launch
+WAIT ok 28-launch: load done
+CLOCK 50 s: line 29 wait
+WAIT ok 29-rect user
+CLOCK 51 s: line 30 probe
+  probe two: filled endstester
+CLOCK 52 s: line 31 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 57 s: line 32 wait
+WAIT ok 32-text sent = [sent endstester]
+CLOCK 58 s: line 33 wait
+WAIT ok 33-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 59 s: line 34 chrome
+  chrome login-later tapped at 148 302
+CLOCK 60 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] login offer: the card answered later
+CLOCK 60 s: line 36 card-close
+  the card closed (1 process(es))
+CLOCK 61 s: line 37 wait
+WAIT ok 37-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer dropped (its window closed)
+CLOCK 61 s: line 38 card-open
+  card-open: a new card (process 1057 )
+WAIT ok 38-card-open: load done
+CLOCK 67 s: line 39 wait
+WAIT ok 39-text sent = [page 2]
+CLOCK 68 s: line 40 wait
+CHECK ok 40-quiet: no line login offer: the card is told 'save' for 4 s
+CLOCK 74 s: line 41 wait
+WAIT ok 41-settled: the card's scroll 0 0
+CLOCK 78 s: line 42 shoot
+  frame kept: /media/internal/jihad-finger/after-card_.last.raw
+CLOCK 78 s: line 43 launch
+WAIT ok 43-launch: load done
+CLOCK 80 s: line 44 wait
+WAIT ok 44-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 2 FAILS 0

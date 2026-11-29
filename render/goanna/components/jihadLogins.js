@@ -834,6 +834,9 @@ JihadLogins.prototype = {
         t.logoutSimple();
         log("test: master password set, the store locked: " + locked());
       } else {
+        // the store may be locked (set and never entered: site-logins-offer-locked, 2026-11-28): the token is logged in
+        // with the password first, or the change fails and the store stays locked for the rest of the run
+        try { if (t.needsLogin() && !t.isLoggedIn()) t.checkPassword(m[2]); } catch (e) {}
         t.changePassword(m[2], "");
         log("test: master password taken off: " + !t.needsLogin());
       }

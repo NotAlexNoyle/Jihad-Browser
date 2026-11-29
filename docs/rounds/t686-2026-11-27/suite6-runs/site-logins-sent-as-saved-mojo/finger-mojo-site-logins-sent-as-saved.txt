@@ -1,0 +1,73 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect user
+CLOCK 1 s: line 14 tap
+  tap at 351,202 -> clickAt 352 129
+CLOCK 3 s: line 15 expect
+CHECK ok 15-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 3 s: line 16 type-keys
+  typed [twicetester] on the keyboard
+CLOCK 7 s: line 17 tap
+  tap at 351,262 -> clickAt 352 189
+CLOCK 9 s: line 18 type-keys
+  typed [tw1cepass] on the keyboard
+CLOCK 11 s: line 19 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 14 s: line 20 wait
+WAIT ok 20-text sent = [sent twicetester]
+CLOCK 15 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 15 s: line 22 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 16 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 16 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 16 s: line 25 wait
+CHECK ok 25-quiet: no line login offer: the card is told 'save' for 8 s
+CLOCK 24 s: line 26 launch
+WAIT ok 26-launch: load done
+CLOCK 26 s: line 27 wait
+WAIT ok 27-text state = [user=twicetester pass=tw1cepass events=4]
+CLOCK 26 s: line 28 probe
+  probe savebeta: filled betauser
+CLOCK 27 s: line 29 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 30 s: line 30 wait
+WAIT ok 30-text sent = [sent betauser]
+CLOCK 31 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 31 s: line 32 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 31 s: line 33 wait
+WAIT ok 33-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 32 s: line 34 wait
+WAIT ok 34-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 32 s: line 35 launch
+WAIT ok 35-launch: load done
+CLOCK 33 s: line 36 wait
+WAIT ok 36-text state = [user=betauser pass=beta2pass events=4]
+CLOCK 34 s: line 37 probe
+  probe sendfirst: filled twicetester
+CLOCK 34 s: line 38 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 37 s: line 39 wait
+WAIT ok 39-text sent = [sent twicetester]
+CLOCK 38 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] js-console (no source):0:0 logins: a saved login sent as saved on http://192.168.1.245:8077: its use noted
+CLOCK 38 s: line 41 wait
+CHECK ok 41-quiet: no line login offer: the card is told 'save' for 6 s
+CLOCK 44 s: line 42 launch
+WAIT ok 42-launch: load done
+CLOCK 46 s: line 43 wait
+WAIT ok 43-text state = [user=twicetester pass=tw1cepass events=4]
+CLOCK 46 s: line 44 launch
+WAIT ok 44-launch: load done
+CLOCK 48 s: line 45 wait
+WAIT ok 45-text logins = [Logins192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077twicetester••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 48 s: line 46 tap
+  tap at 672,718 -> clickAt 673 645
+CLOCK 51 s: line 47 tap
+  tap at 661,718 -> clickAt 662 645
+CLOCK 53 s: line 48 wait
+WAIT ok 48-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 3 FAILS 0

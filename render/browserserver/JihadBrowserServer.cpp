@@ -452,7 +452,10 @@ void JihadBrowserServer::processInjectFile() {
     }
   }
   jihad::BrowserPageGoanna* p = mInjectFocus ? pageFor(mFocusProxy) : nullptr;
-  if (!p && mInjectFirst && !mConnectOrder.empty()) p = pageFor(mConnectOrder.front());
+  // the oldest card that has a page: a connection made before its page (or one that never gets one) is passed over,
+  // or the verbs fell to the newest card (site-logins-two-cards, 2026-11-28: the first card's text read from the second)
+  if (!p && mInjectFirst)
+    for (YapProxy* c : mConnectOrder) if ((p = pageFor(c)) != nullptr) break;
   if (!p) p = pageFor(mLastProxy);
   if (!p) { printf("[jihad-bs] inject: no page\n"); return; }
   for (auto& c : cmds) {

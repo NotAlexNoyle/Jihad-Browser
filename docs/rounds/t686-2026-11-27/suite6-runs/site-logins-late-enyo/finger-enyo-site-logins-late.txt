@@ -1,0 +1,47 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe savelateuser: filled lateuser
+CLOCK 1 s: line 14 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 4 s: line 15 wait
+WAIT ok 15-text sent = [sent lateuser]
+CLOCK 6 s: line 16 wait
+WAIT ok 16-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 6 s: line 17 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 6 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 7 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 7 s: line 20 launch
+WAIT ok 20-launch: load done
+CLOCK 9 s: line 21 wait
+WAIT ok 21-text state = [ready late]
+CLOCK 9 s: line 22 tap
+  tap at 220,187 -> clickAt 221 105
+CLOCK 11 s: line 23 wait
+WAIT ok 23-text state = [form added]
+CLOCK 12 s: line 24 wait
+WAIT ok 24-text fill = [user=lateuser pass=set]
+CLOCK 12 s: line 25 tap
+  tap at 220,187 -> clickAt 221 105
+CLOCK 15 s: line 26 expect
+CHECK ok 26-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 15 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 1 under a field, 1 of them saved logins
+CLOCK 15 s: line 28 wait
+WAIT ok 28-settled: the card's scroll 0 0
+CLOCK 17 s: line 29 shoot
+  frame kept: /media/internal/jihad-finger/listed_.last.raw
+CLOCK 17 s: line 30 launch
+WAIT ok 30-launch: load done
+CLOCK 20 s: line 31 wait
+WAIT ok 31-text logins = [Logins192.168.1.245:8077lateuser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 20 s: line 32 tap
+  tap at 626,465 -> clickAt 627 383
+CLOCK 22 s: line 33 tap
+  tap at 633,483 -> clickAt 634 401
+CLOCK 25 s: line 34 wait
+WAIT ok 34-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 1 FAILS 0

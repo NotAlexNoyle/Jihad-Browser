@@ -1,0 +1,69 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect user
+CLOCK 1 s: line 14 probe
+  probe one: filled blindtester
+CLOCK 2 s: line 15 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 4 s: line 16 wait
+WAIT ok 16-text sent = [sent blindtester]
+CLOCK 7 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 7 s: line 18 chrome
+  chrome login-later tapped at 148 290
+CLOCK 7 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card answered later
+CLOCK 7 s: line 20 wait
+WAIT ok 20-settled: the card's scroll 0 0
+CLOCK 9 s: line 21 probe
+  probe watch: watching
+CLOCK 10 s: line 22 chrome
+  chrome login-key tapped at 172 54
+CLOCK 10 s: line 23 wait
+WAIT ok 23-settled: the card's scroll 0 0
+CLOCK 13 s: line 24 shoot
+  frame kept: /media/internal/jihad-finger/sheet-by-key_.last.raw
+CLOCK 13 s: line 25 probe
+  probe open: events 0 [], elements same, height same
+CLOCK 14 s: line 26 expect
+CHECK ok 26-probe-has: the probe's answer holds [events 0 [], elements same, height same]
+CLOCK 14 s: line 27 chrome
+  chrome login-later tapped at 148 290
+CLOCK 14 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] login offer: the card answered later
+CLOCK 15 s: line 29 probe
+  probe closed: events 0 [], elements same
+CLOCK 16 s: line 30 expect
+CHECK ok 30-probe-has: the probe's answer holds [events 0 [], elements same]
+CLOCK 16 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 17 s: line 32 wait
+WAIT ok 32-rect user
+CLOCK 17 s: line 33 probe
+  probe clear: cleared
+CLOCK 18 s: line 34 tap
+  tap at 351,207 -> clickAt 352 129
+CLOCK 21 s: line 35 expect
+CHECK ok 35-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 21 s: line 36 type-keys
+  typed [selftester] on the keyboard
+CLOCK 24 s: line 37 tap
+  tap at 351,267 -> clickAt 352 189
+CLOCK 26 s: line 38 type-keys
+  typed [s3lfpass9] on the keyboard
+CLOCK 29 s: line 39 probe
+  probe later: the page sends in 3 s
+CLOCK 31 s: line 40 wait
+WAIT ok 40-text sent = [sent selftester]
+CLOCK 34 s: line 41 wait
+WAIT ok 41-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 35 s: line 42 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 35 s: line 43 wait
+WAIT ok 43-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)
+CLOCK 35 s: line 44 launch
+WAIT ok 44-launch: load done
+CLOCK 36 s: line 45 wait
+WAIT ok 45-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 37 s: line 46 wait
+WAIT ok 46-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 3 FAILS 0

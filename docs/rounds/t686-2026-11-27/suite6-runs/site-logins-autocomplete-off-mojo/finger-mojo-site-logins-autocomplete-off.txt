@@ -1,0 +1,92 @@
+CLOCK 0 s: line 13 wait
+CHECK FAIL 13-wait-rect: no element user with a size within the bound
+  frame kept: /media/internal/jihad-finger/13-wait-rect_.last.raw
+CLOCK 75 s: line 14 probe
+CHECK FAIL 14-probe: no answer to the probe savealpha within 30 s
+  frame kept: /media/internal/jihad-finger/14-probe_.last.raw
+CLOCK 128 s: line 15 tap
+  tap at 0,73: no clickAt
+CHECK FAIL 15-tap: the tap on go reached no clickAt
+  frame kept: /media/internal/jihad-finger/15-tap_.last.raw
+CLOCK 142 s: line 16 wait
+CHECK FAIL 16-wait-text: sent never read sent alphauser within the bound
+  frame kept: /media/internal/jihad-finger/16-wait-text_.last.raw
+CLOCK 184 s: line 17 wait
+CHECK FAIL 17-wait-line: no line login offer: the card is told 'save' within the bound
+  frame kept: /media/internal/jihad-finger/17-wait-line_.last.raw
+CLOCK 201 s: line 18 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 201 s: line 19 wait
+CHECK FAIL 19-wait-line: no line logins: remembered for http://192.168.1.245:8077 within the bound
+  frame kept: /media/internal/jihad-finger/19-wait-line_.last.raw
+CLOCK 211 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 211 s: line 21 launch
+WAIT ok 21-launch: load done
+CLOCK 214 s: line 22 wait
+WAIT ok 22-rect user
+CLOCK 215 s: line 23 probe
+  probe zeta: filled zeta-visitor
+CLOCK 216 s: line 24 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 220 s: line 25 wait
+WAIT ok 25-text sent = [sent zeta-visitor]
+CLOCK 221 s: line 26 wait
+WAIT ok 26-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 221 s: line 27 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 222 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)
+CLOCK 222 s: line 29 launch
+WAIT ok 29-launch: load done
+CLOCK 224 s: line 30 wait
+CHECK FAIL 30-wait-text: state never read user=alphauser pass=alpha1pass within the bound
+  frame kept: /media/internal/jihad-finger/30-wait-text_.last.raw
+CLOCK 252 s: line 31 probe
+  probe empty: emptied
+CLOCK 253 s: line 32 tap
+  tap at 351,202 -> clickAt 352 129
+CLOCK 257 s: line 33 expect
+CHECK ok 33-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 258 s: line 34 wait
+CHECK FAIL 34-wait-line: no line form data offered: 1 under a field, 1 of them saved logins within the bound
+  frame kept: /media/internal/jihad-finger/34-wait-line_.last.raw
+CLOCK 277 s: line 35 wait
+WAIT ok 35-settled: the card's scroll 0 0
+CLOCK 280 s: line 36 shoot
+  frame kept: /media/internal/jihad-finger/listed-ac-off_.last.raw
+CLOCK 280 s: line 37 launch
+WAIT ok 37-launch: load done
+CLOCK 282 s: line 38 wait
+CHECK FAIL 38-wait-text: state never read user=alphauser pass=alpha1pass within the bound
+  frame kept: /media/internal/jihad-finger/38-wait-text_.last.raw
+CLOCK 311 s: line 39 probe
+  probe empty2: emptied
+CLOCK 312 s: line 40 tap
+  tap at 351,202 -> clickAt 352 129
+CLOCK 316 s: line 41 expect
+CHECK ok 41-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 317 s: line 42 wait
+CHECK FAIL 42-wait-line: no line form data offered: 2 under a field, 1 of them saved logins within the bound
+  frame kept: /media/internal/jihad-finger/42-wait-line_.last.raw
+CLOCK 336 s: line 43 wait
+WAIT ok 43-settled: the card's scroll 0 0
+CLOCK 339 s: line 44 shoot
+  frame kept: /media/internal/jihad-finger/listed-ac-on_.last.raw
+CLOCK 340 s: line 45 launch
+WAIT ok 45-launch: load done
+CLOCK 342 s: line 46 wait
+CHECK FAIL 46-wait-text: logins never read alphauser within the bound
+  frame kept: /media/internal/jihad-finger/46-wait-text_.last.raw
+CLOCK 370 s: line 47 tap
+  tap at 0,73: no clickAt
+CHECK FAIL 47-tap: the tap on sel:#remove-all reached no clickAt
+  frame kept: /media/internal/jihad-finger/47-tap_.last.raw
+CLOCK 386 s: line 48 tap
+  tap at 0,73: no clickAt
+CHECK FAIL 48-tap: the tap on sel:#remove-all reached no clickAt
+  frame kept: /media/internal/jihad-finger/48-tap_.last.raw
+CLOCK 401 s: line 49 wait
+WAIT ok 49-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 15 FAILS 13
+novacom: unexpected EOF from server

@@ -1,0 +1,59 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text sent = [page 2]
+CLOCK 0 s: line 14 launch
+WAIT ok 14-launch: load done
+CLOCK 1 s: line 15 wait
+WAIT ok 15-text state = [ready nav]
+CLOCK 2 s: line 16 tap
+  tap at 220,178 -> clickAt 221 105
+CLOCK 4 s: line 17 expect
+CHECK ok 17-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 4 s: line 18 type-keys
+  typed [backtester] on the keyboard
+CLOCK 7 s: line 19 tap
+  tap at 220,248 -> clickAt 221 175
+CLOCK 9 s: line 20 type-keys
+  typed [b4ckpass] on the keyboard
+CLOCK 12 s: line 21 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 12 s: line 22 chrome
+  chrome back tapped at 222 983
+CLOCK 13 s: line 23 wait
+WAIT ok 23-text sent = [page 2]
+CLOCK 14 s: line 24 wait
+CHECK ok 24-quiet: no line login offer: the card is told 'save' for 8 s
+CLOCK 22 s: line 25 launch
+WAIT ok 25-launch: load done
+CLOCK 24 s: line 26 wait
+WAIT ok 26-text state = [ready nav]
+CLOCK 25 s: line 27 tap
+  tap at 220,178 -> clickAt 221 105
+CLOCK 27 s: line 28 expect
+CHECK ok 28-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 27 s: line 29 type-keys
+  typed [bartester] on the keyboard
+CLOCK 30 s: line 30 tap
+  tap at 220,248 -> clickAt 221 175
+CLOCK 32 s: line 31 type-keys
+  typed [b4rpass] on the keyboard
+CLOCK 34 s: line 32 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 34 s: line 33 chrome
+  chrome address tapped at 385 51
+CLOCK 38 s: line 34 expect
+CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 38 s: line 35 type-keys
+  typed [192.168.1.245:8077/jihad-login-ok.html] on the keyboard
+CLOCK 50 s: line 36 chrome
+  chrome kb-enter tapped at 715 873
+CLOCK 50 s: line 37 wait
+CHECK FAIL 37-wait-url: the URL [https://lite.duckduckgo.com/lite/?<44 bytes>] never held jihad-login-ok.html
+  frame kept: /media/internal/jihad-finger/37-wait-url_.last.raw
+CLOCK 72 s: line 38 wait
+CHECK ok 38-quiet: no line login offer: the card is told 'save' for 8 s
+CLOCK 80 s: line 39 launch
+WAIT ok 39-launch: load done
+CLOCK 81 s: line 40 wait
+WAIT ok 40-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 6 FAILS 1
+novacom: unexpected EOF from server

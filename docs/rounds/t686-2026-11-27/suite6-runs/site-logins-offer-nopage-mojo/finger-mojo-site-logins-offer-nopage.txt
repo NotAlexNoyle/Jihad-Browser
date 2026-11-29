@@ -1,0 +1,21 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-text state = [ready nopage]
+CLOCK 2 s: line 13 tap
+  tap at 220,178 -> clickAt 221 105
+CLOCK 7 s: line 14 expect
+CHECK ok 14-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 8 s: line 15 type-keys
+  typed [nopagetester] on the keyboard
+CLOCK 12 s: line 16 tap
+  tap at 220,248 -> clickAt 221 175
+CLOCK 17 s: line 17 type-keys
+  typed [n0page11] on the keyboard
+CLOCK 19 s: line 18 tap
+  tap at 220,318 -> clickAt 221 245
+CLOCK 24 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 28 s: line 20 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 29 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)
+CHECKS 1 FAILS 0

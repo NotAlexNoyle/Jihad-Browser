@@ -1,0 +1,68 @@
+{
+ "date": "2026-11-28T22:27:50",
+ "shells": [
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mojo",
+   "id": "site-logins-autocomplete-off",
+   "kit": "cavekit-login-autofill.md R2",
+   "item": "A username field marked autocomplete=off is still filled with the saved login, and its list offers the saved username without the form history",
+   "section": "Privacy and site data",
+   "verdict": "fail",
+   "checks": [
+    "CHECK FAIL 13-wait-rect: no element user with a size within the bound",
+    "CHECK FAIL 14-probe: no answer to the probe savealpha within 30 s",
+    "CHECK FAIL 15-tap: the tap on go reached no clickAt",
+    "CHECK FAIL 16-wait-text: sent never read sent alphauser within the bound",
+    "CHECK FAIL 17-wait-line: no line login offer: the card is told 'save' within the bound",
+    "CHECK FAIL 19-wait-line: no line logins: remembered for http://192.168.1.245:8077 within the bound",
+    "WAIT ok 20-line: [jihad-bs] login offer: the card is told \"none\"",
+    "WAIT ok 21-launch: load done",
+    "WAIT ok 22-rect user",
+    "WAIT ok 25-text sent = [sent zeta-visitor]",
+    "WAIT ok 26-line: [jihad-bs] login offer: the card is told \"save\"",
+    "WAIT ok 28-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)",
+    "WAIT ok 29-launch: load done",
+    "CHECK FAIL 30-wait-text: state never read user=alphauser pass=alpha1pass within the bound",
+    "CHECK ok 33-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)",
+    "CHECK FAIL 34-wait-line: no line form data offered: 1 under a field, 1 of them saved logins within the bound",
+    "WAIT ok 35-settled: the card's scroll 0 0",
+    "WAIT ok 37-launch: load done",
+    "CHECK FAIL 38-wait-text: state never read user=alphauser pass=alpha1pass within the bound",
+    "CHECK ok 41-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)",
+    "CHECK FAIL 42-wait-line: no line form data offered: 2 under a field, 1 of them saved logins within the bound",
+    "WAIT ok 43-settled: the card's scroll 0 0",
+    "WAIT ok 45-launch: load done",
+    "CHECK FAIL 46-wait-text: logins never read alphauser within the bound",
+    "CHECK FAIL 47-tap: the tap on sel:#remove-all reached no clickAt",
+    "CHECK FAIL 48-tap: the tap on sel:#remove-all reached no clickAt",
+    "WAIT ok 49-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings \u2192 Security \u2192 Passwords).]"
+   ],
+   "kept": [
+    "kept/mojo-site-logins-autocomplete-off-13-wait-rect_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-14-probe_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-15-tap_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-16-wait-text_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-17-wait-line_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-19-wait-line_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-30-wait-text_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-34-wait-line_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-listed-ac-off_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-38-wait-text_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-42-wait-line_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-listed-ac-on_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-46-wait-text_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-47-tap_.jpg",
+    "kept/mojo-site-logins-autocomplete-off-48-tap_.jpg"
+   ],
+   "seconds": 459,
+   "note": "site data: up (mojo):",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-login.html?v=2&to=ok: connected at +1 s, load done at +13 s, 4 content frames at +14 s; the GPU path, frames off the main thread (the express lane) (the jo",
+   "restore": "mojo: (10160/82235220) jihad-mojo (start) running, process 4094; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (10161/401916108) jihad (start) running, process 19336\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (10165/79355218) jihad-mochi (start) running, process 7844\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (10170/354115662) jihad-mojo (start) running, process 4094\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 477
+}

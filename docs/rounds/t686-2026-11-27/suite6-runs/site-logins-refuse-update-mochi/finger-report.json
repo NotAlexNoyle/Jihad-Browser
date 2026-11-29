@@ -1,0 +1,55 @@
+{
+ "date": "2026-11-28T21:55:57",
+ "shells": [
+  "mochi"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "site-logins-refuse-update",
+   "kit": "cavekit-site-data.md R1",
+   "item": "Not now on the offer saves nothing; a known username with a new password is offered as an update, and Save changes the saved password",
+   "section": "Privacy and site data",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 13-rect user",
+    "CHECK ok 16-dialog: no dialog within 4 s",
+    "WAIT ok 17-text sent = [sent jihad-refused]",
+    "WAIT ok 18-line: [jihad-bs] login offer: the card is told \"save\"",
+    "WAIT ok 20-line: [jihad-bs] login offer: the card answered later",
+    "WAIT ok 21-launch: load done",
+    "WAIT ok 22-text state = [user=(empty) pass=(empty) events=0]",
+    "CHECK ok 25-dialog: no dialog within 4 s",
+    "WAIT ok 26-text sent = [sent jihad-tester]",
+    "WAIT ok 27-line: [jihad-bs] login offer: the card is told \"save\"",
+    "WAIT ok 29-line: [jihad-bs] login offer: the card answered save",
+    "WAIT ok 30-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077",
+    "WAIT ok 31-line: [jihad-bs] login offer: the card is told \"none\"",
+    "WAIT ok 32-launch: load done",
+    "WAIT ok 33-text state = [user=jihad-tester pass=old-pass-1 events=4]",
+    "CHECK ok 36-dialog: no dialog within 4 s",
+    "WAIT ok 37-text sent = [sent jihad-tester]",
+    "WAIT ok 38-line: [jihad-bs] login offer: the card is told \"update\"",
+    "WAIT ok 39-settled: the card's scroll 0 0",
+    "WAIT ok 42-line: [jihad-bs] login offer: the card answered save",
+    "WAIT ok 43-line: [jihad-bs] js-console (no source):0:0 logins: updated for http://192.168.1.245:8077",
+    "WAIT ok 44-line: [jihad-bs] login offer: the card is told \"none\"",
+    "WAIT ok 45-launch: load done",
+    "WAIT ok 46-text state = [user=jihad-tester pass=new-pass-2 events=4]",
+    "WAIT ok 47-launch: load done",
+    "WAIT ok 48-text logins = [Logins192.168.1.245:8077jihad-tester\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]",
+    "CHECK ok 49-text-lacks: logins = [Logins192.168.1.245:8077jihad-tester\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove] lacks [jihad-refused]",
+    "WAIT ok 52-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings \u2192 Security \u2192 Passwords).]"
+   ],
+   "kept": [
+    "kept/mochi-site-logins-refuse-update-update-sheet_.jpg"
+   ],
+   "seconds": 93,
+   "note": "site data: up (mochi):",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-login.html?to=ok: connected at +3 s, load done at +8 s, 4 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (07880/491696254) jihad-mochi (start) running, process 22781; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (07881/985211512) jihad (start) running, process 19336\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (07887/888560696) jihad-mochi (start) running, process 22781\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (07891/831309140) jihad-mojo (start) running, process 3742\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE FAIL cards-mojo: 1 card(s) of net.riverstonerelay.jihad-browser-mojo still open\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE FAIL overall: 2% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\n\nnovacom: unexpected EOF from server\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 113
+}

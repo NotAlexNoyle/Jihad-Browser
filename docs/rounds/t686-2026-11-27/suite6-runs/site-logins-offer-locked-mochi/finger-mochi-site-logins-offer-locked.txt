@@ -1,0 +1,50 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-rect user
+CLOCK 1 s: line 17 setpref
+  the pref jihad.test.masterPassword set to set:jihad-master-1
+CLOCK 2 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] js-console (no source):0:0 logins: test: master password set, the store locked: true
+CLOCK 2 s: line 19 probe
+  probe locked: filled lockedtester
+CLOCK 2 s: line 20 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 5 s: line 21 wait
+WAIT ok 21-text sent = [sent lockedtester]
+CLOCK 7 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 logins: the master password was not entered: nothing offered for http://192.168.1.245:8077
+CLOCK 7 s: line 23 wait
+CHECK ok 23-quiet: no line login offer: the card is told 'save' for 5 s
+CLOCK 13 s: line 24 setpref
+  the pref jihad.test.masterPassword set to clear:jihad-master-1
+CLOCK 13 s: line 25 wait
+CHECK FAIL 25-wait-line: no line test: master password taken off: true within the bound
+  frame kept: /media/internal/jihad-finger/25-wait-line_.last.raw
+CLOCK 23 s: line 26 launch
+WAIT ok 26-launch: load done
+CLOCK 25 s: line 27 wait
+WAIT ok 27-text framestate = [192.168.1.245:8077 user=(empty) pass=(empty) events=0]
+CLOCK 26 s: line 28 tap-off
+  tap at 140,335 -> clickAt 141 257
+CLOCK 28 s: line 29 expect
+CHECK ok 29-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 28 s: line 30 type-keys
+  typed [sandtester] on the keyboard
+CLOCK 31 s: line 31 tap-off
+  tap at 140,401 -> clickAt 141 323
+CLOCK 33 s: line 32 type-keys
+  typed [s4ndpass] on the keyboard
+CLOCK 36 s: line 33 tap-off
+  tap at 140,531 -> clickAt 141 453
+CLOCK 39 s: line 34 wait
+WAIT ok 34-line: [jihad-bs] js-console (no source):0:0 logins: a form submitted on http://192.168.1.245:8077/jihad-login.html
+CLOCK 39 s: line 35 wait
+CHECK ok 35-quiet: no line login offer: the card is told 'save' for 6 s
+CLOCK 46 s: line 36 wait
+CHECK ok 36-quiet: no line logins: a login held for the card for 1 s
+CLOCK 47 s: line 37 launch
+WAIT ok 37-launch: load done
+CLOCK 48 s: line 38 wait
+CHECK FAIL 38-wait-text: logins never read No logins are saved within the bound
+  frame kept: /media/internal/jihad-finger/38-wait-text_.last.raw
+CHECKS 6 FAILS 2
+novacom: unexpected EOF from server

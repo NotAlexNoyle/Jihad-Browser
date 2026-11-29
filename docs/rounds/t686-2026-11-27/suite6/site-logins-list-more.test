@@ -1,8 +1,9 @@
 # The list under the username field, more of it (cavekit-login-autofill.md R2, T-686). Two logins saved (alphauser,
-# then betauser) and a third username sent and not saved (zeta-visitor: Not now), so the field's form history holds
-# all three. With "Fill in logins automatically" off nothing is filled at the load, and a tap in the empty field lists
-# betauser and alphauser (the last used first), then zeta-visitor from the form history: three rows, no username twice
-# (the form history holds alphauser and betauser too). While the list stands the page sees nothing of it: no event
+# then betauser) and a third username sent and not saved (zeta-visitor: Not now, answered on the card's sheet), so the
+# field's form history holds all three. With "Fill in logins automatically" off nothing is filled at the load, and a
+# tap in the empty field lists betauser and alphauser (the last used first): a tap lists the saved usernames only, the
+# form history follows them as letters are typed (site-logins-autocomplete-off has that list). While the list stands
+# the page sees nothing of it (its height read once the keyboard is up, the view's own resize apart): no event
 # reaches the page, its document does not grow, and a page's script that sends keys to the field (ArrowDown, Enter)
 # takes no row. A typed "a" narrows the list to alphauser; a finger's pick fills both fields.
 id: site-logins-list-more
@@ -36,17 +37,17 @@ probe zeta '(function(u,p){document.getElementById("user").value=u;document.getE
 tap go
 wait text sent "sent zeta-visitor" 15
 wait line 'login offer: the card is told "save"' 10
-inject popupsel jihad-login-offer 2
-wait line 'logins: the card.s offer: not now' 6
+chrome login-later
+wait line 'login offer: the card answered later' 6
 launch http://192.168.1.245:8077/jihad-login.html?v=5
 wait text state "user=(empty) pass=(empty)" 10
 probe watch '(function(){window.__n=0;["focus","blur","focusin","focusout","input","change","keydown","keyup","keypress","click","mousedown","mouseup","touchstart","touchend","resize","scroll","select","compositionstart"].forEach(function(t){window.addEventListener(t,function(){window.__n++},true)});window.__h=document.documentElement.scrollHeight;window.__c=document.getElementsByTagName("*").length;return "watching"})()'
 tap user
 expect keyboard up 8
-wait line 'form data offered: 3 under a field, 2 of them saved logins' 10
+wait line 'form data offered: 2 under a field, 2 of them saved logins' 10
 wait settled 4
 shoot listed
-probe mid '(window.__n0 = window.__n, "events by the tap " + window.__n)'
+probe mid '(window.__n0 = window.__n, window.__h = document.documentElement.scrollHeight, "events by the tap " + window.__n)'
 probe keys '(function(){var f=document.getElementById("user");[["ArrowDown",40],["Enter",13]].forEach(function(k){f.dispatchEvent(new KeyboardEvent("keydown",{key:k[0],keyCode:k[1],bubbles:true}))});return "sent two keys"})()'
 wait quiet 'form data offered: .*taken' 4
 probe seen '"events since " + (window.__n - window.__n0) + ", elements " + (document.getElementsByTagName("*").length === window.__c ? "same" : "changed") + ", height " + (document.documentElement.scrollHeight === window.__h ? "same" : "changed") + ", field [" + document.getElementById("user").value + "]"'

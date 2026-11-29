@@ -1,0 +1,109 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-rect user
+CLOCK 1 s: line 17 probe
+  probe savealpha: filled alphauser
+CLOCK 1 s: line 18 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 3 s: line 19 wait
+WAIT ok 19-text sent = [sent alphauser]
+CLOCK 5 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 5 s: line 21 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 5 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 5 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 6 s: line 24 launch
+WAIT ok 24-launch: load done
+CLOCK 7 s: line 25 wait
+WAIT ok 25-rect user
+CLOCK 8 s: line 26 probe
+  probe savebeta: filled betauser
+CLOCK 9 s: line 27 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 11 s: line 28 wait
+WAIT ok 28-text sent = [sent betauser]
+CLOCK 12 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 13 s: line 30 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 13 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 13 s: line 32 wait
+WAIT ok 32-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 13 s: line 33 launch
+WAIT ok 33-launch: load done
+CLOCK 15 s: line 34 wait
+WAIT ok 34-rect user
+CLOCK 15 s: line 35 probe
+  probe zeta: filled zeta-visitor
+CLOCK 16 s: line 36 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 18 s: line 37 wait
+WAIT ok 37-text sent = [sent zeta-visitor]
+CLOCK 20 s: line 38 wait
+WAIT ok 38-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 20 s: line 39 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 20 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)
+CLOCK 21 s: line 41 launch
+WAIT ok 41-launch: load done
+CLOCK 22 s: line 42 wait
+WAIT ok 42-text state = [user=(empty) pass=(empty) events=0]
+CLOCK 24 s: line 43 probe
+  probe watch: watching
+CLOCK 24 s: line 44 tap
+  tap at 351,211: no clickAt
+CHECK FAIL 44-tap: the tap on user reached no clickAt
+  frame kept: /media/internal/jihad-finger/44-tap_.last.raw
+CLOCK 33 s: line 45 expect
+CHECK FAIL 45-keyboard: the keyboard is not up within 8 s (its last reading: focused 1 wanted, 0 read)
+  frame kept: /media/internal/jihad-finger/45-keyboard_.last.raw
+CLOCK 46 s: line 46 wait
+CHECK FAIL 46-wait-line: no line form data offered: 3 under a field, 2 of them saved logins within the bound
+  frame kept: /media/internal/jihad-finger/46-wait-line_.last.raw
+CLOCK 63 s: line 47 wait
+WAIT ok 47-settled: the card's scroll 0 0
+CLOCK 64 s: line 48 shoot
+  frame kept: /media/internal/jihad-finger/listed_.last.raw
+CLOCK 65 s: line 49 probe
+  probe mid: events by the tap 0
+CLOCK 66 s: line 50 probe
+  probe keys: sent two keys
+CLOCK 67 s: line 51 wait
+CHECK ok 51-quiet: no line form data offered: .*taken for 4 s
+CLOCK 72 s: line 52 probe
+  probe seen: events since 2, elements same, height same, field []
+CLOCK 73 s: line 53 expect
+CHECK ok 53-probe-has: the probe's answer holds [events since 2, elements same, height same, field []]
+CLOCK 73 s: line 54 type-keys
+  typed [a] on the keyboard
+CLOCK 73 s: line 55 wait
+CHECK FAIL 55-wait-line: no line form data offered: 1 under a field, 1 of them saved logins within the bound
+  frame kept: /media/internal/jihad-finger/55-wait-line_.last.raw
+CLOCK 84 s: line 56 wait
+WAIT ok 56-settled: the card's scroll 0 0
+CLOCK 87 s: line 57 shoot
+  frame kept: /media/internal/jihad-finger/narrowed_.last.raw
+CLOCK 87 s: line 58 tap-off
+  tap at 220,259 -> clickAt 221 177
+CLOCK 91 s: line 59 wait
+CHECK FAIL 59-wait-line: no line form data offered: a saved login taken within the bound
+  frame kept: /media/internal/jihad-finger/59-wait-line_.last.raw
+CLOCK 102 s: line 60 wait
+CHECK FAIL 60-wait-text: state never read user=alphauser pass=alpha1pass within the bound
+  frame kept: /media/internal/jihad-finger/60-wait-text_.last.raw
+CLOCK 115 s: line 61 launch
+WAIT ok 61-launch: load done
+CLOCK 118 s: line 62 wait
+WAIT ok 62-text logins = [Logins192.168.1.245:8077alphauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 118 s: line 63 tap
+  tap at 668,727 -> clickAt 669 645
+CLOCK 121 s: line 64 tap
+  tap at 656,727 -> clickAt 657 645
+CLOCK 123 s: line 65 wait
+WAIT ok 65-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 8 FAILS 6
+novacom: unexpected EOF from server

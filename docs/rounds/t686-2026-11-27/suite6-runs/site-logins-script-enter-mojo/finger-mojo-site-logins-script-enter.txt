@@ -1,0 +1,44 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-text state = [ready nav]
+CLOCK 1 s: line 13 tap
+  tap at 220,178 -> clickAt 221 105
+CLOCK 3 s: line 14 expect
+CHECK ok 14-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 3 s: line 15 type-keys
+  typed [entertester] on the keyboard
+CLOCK 6 s: line 16 tap
+  tap at 220,248 -> clickAt 221 175
+CLOCK 8 s: line 17 type-keys
+  typed [3nterpass] on the keyboard
+CLOCK 10 s: line 18 chrome
+  chrome kb-enter tapped at 715 873
+CLOCK 11 s: line 19 wait
+CHECK FAIL 19-wait-text: sent never read sent entertester within the bound
+  frame kept: /media/internal/jihad-finger/19-wait-text_.last.raw
+CLOCK 39 s: line 20 wait
+CHECK FAIL 20-wait-line: no line login offer: the card is told 'save' within the bound
+  frame kept: /media/internal/jihad-finger/20-wait-line_.last.raw
+CLOCK 56 s: line 21 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 56 s: line 22 wait
+CHECK FAIL 22-wait-line: no line logins: remembered for http://192.168.1.245:8077 within the bound
+  frame kept: /media/internal/jihad-finger/22-wait-line_.last.raw
+CLOCK 66 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 66 s: line 24 launch
+WAIT ok 24-launch: load done
+CLOCK 68 s: line 25 wait
+CHECK FAIL 25-wait-text: logins never read entertester within the bound
+  frame kept: /media/internal/jihad-finger/25-wait-text_.last.raw
+CLOCK 87 s: line 26 tap
+  tap at 0,73: no clickAt
+CHECK FAIL 26-tap: the tap on sel:#remove-all reached no clickAt
+  frame kept: /media/internal/jihad-finger/26-tap_.last.raw
+CLOCK 98 s: line 27 tap
+  tap at 0,73: no clickAt
+CHECK FAIL 27-tap: the tap on sel:#remove-all reached no clickAt
+  frame kept: /media/internal/jihad-finger/27-tap_.last.raw
+CLOCK 110 s: line 28 wait
+WAIT ok 28-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 7 FAILS 6
+novacom: unexpected EOF from server

@@ -1,0 +1,49 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 0 s: line 15 probe
+  probe first: filled cardtester
+CLOCK 1 s: line 16 tap
+  tap at 348,379 -> clickAt 349 306
+CLOCK 4 s: line 17 wait
+WAIT ok 17-text sent = [sent cardtester]
+CLOCK 6 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 7 s: line 19 chrome
+  chrome login-later tapped at 148 302
+CLOCK 7 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] login offer: the card answered later
+CLOCK 7 s: line 21 card-second
+  card-second: a second card on http://192.168.1.245:8077/jihad-login-ok.html?page=2
+WAIT ok 21-card-second: load done
+CLOCK 11 s: line 22 wait
+WAIT ok 22-text sent = [page 2]
+CLOCK 12 s: line 23 wait
+CHECK ok 23-quiet: no line login offer: the card is told for 4 s
+CLOCK 17 s: line 24 wait
+WAIT ok 24-settled: the card's scroll 0 0
+CLOCK 18 s: line 25 shoot
+  frame kept: /media/internal/jihad-finger/second-card_.last.raw
+CLOCK 19 s: line 26 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 20 s: line 27 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 27 s: line 28 card-pick
+  the card at 186,450 tapped in the card view (the log marked)
+CLOCK 27 s: line 29 inject
+  inject target first
+CLOCK 28 s: line 30 wait
+CHECK FAIL 30-wait-text: sent never read sent cardtester within the bound
+  frame kept: /media/internal/jihad-finger/30-wait-text_.last.raw
+CLOCK 50 s: line 31 wait
+WAIT ok 31-settled: the card's scroll 0 0
+CLOCK 52 s: line 32 shoot
+  frame kept: /media/internal/jihad-finger/first-again_.last.raw
+CLOCK 52 s: line 33 launch
+WAIT ok 33-launch: load done
+CLOCK 54 s: line 34 wait
+WAIT ok 34-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 54 s: line 35 wait
+CHECK FAIL 35-wait-text: logins never read No logins are saved within the bound
+  frame kept: /media/internal/jihad-finger/35-wait-text_.last.raw
+CHECKS 3 FAILS 2
+novacom: unexpected EOF from server

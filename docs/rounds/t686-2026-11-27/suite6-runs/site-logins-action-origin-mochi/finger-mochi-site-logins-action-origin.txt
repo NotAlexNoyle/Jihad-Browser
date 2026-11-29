@@ -1,0 +1,37 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect user
+CLOCK 1 s: line 14 probe
+  probe other: filled actiontester
+CLOCK 3 s: line 15 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 7 s: line 16 wait
+WAIT ok 16-text sent = [sent actiontester]
+CLOCK 10 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 10 s: line 18 chrome
+  chrome login-save tapped at 148 192
+CLOCK 11 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card answered save
+CLOCK 11 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 11 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 11 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 14 s: line 23 wait
+WAIT ok 23-text state = [user=actiontester pass=act10n-pass events=4]
+CLOCK 15 s: line 24 launch
+WAIT ok 24-launch: load done
+CLOCK 17 s: line 25 wait
+WAIT ok 25-text logins = [Logins192.168.1.245:8077actiontester••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 18 s: line 26 expect
+CHECK ok 26-file: /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mochi/profile/logins.json (582 bytes) holds ["hostname":"http://192.168.1.245:8077"]
+CLOCK 18 s: line 27 expect
+CHECK ok 27-file: /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mochi/profile/logins.json (582 bytes) holds ["formSubmitURL":"http://192.168.1.245:8079"]
+CLOCK 18 s: line 28 tap
+  tap at 676,549 -> clickAt 677 471
+CLOCK 23 s: line 29 tap
+  tap at 665,549 -> clickAt 666 471
+CLOCK 28 s: line 30 wait
+WAIT ok 30-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 2 FAILS 0

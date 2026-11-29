@@ -1,0 +1,56 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect user
+CLOCK 1 s: line 15 probe
+  probe submit: filled open-tester
+CLOCK 2 s: line 16 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 4 s: line 17 wait
+WAIT ok 17-text sent = [sent open-tester]
+CLOCK 7 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 7 s: line 19 wait
+WAIT ok 19-settled: the card's scroll 0 0
+CLOCK 9 s: line 20 shoot
+  frame kept: /media/internal/jihad-finger/sheet_.last.raw
+CLOCK 9 s: line 21 drag
+CLOCK 13 s: line 22 probe
+  probe scrolled: moved to 500
+CLOCK 14 s: line 23 expect
+CHECK ok 23-probe-has: the probe's answer holds [moved to ]
+CLOCK 14 s: line 24 shoot
+  frame kept: /media/internal/jihad-finger/scrolled_.last.raw
+CLOCK 15 s: line 25 probe
+  probe back: back at 0
+CLOCK 15 s: line 26 wait
+WAIT ok 26-settled: the card's scroll 0 0
+CLOCK 18 s: line 27 tap
+  tap at 382,684 -> clickAt 383 606
+CLOCK 20 s: line 28 wait
+WAIT ok 28-text sent = [page 3]
+CLOCK 21 s: line 29 wait
+CHECK ok 29-quiet: no line login offer: the card is told 'none' for 4 s
+CLOCK 25 s: line 30 wait
+WAIT ok 30-settled: the card's scroll 0 0
+CLOCK 27 s: line 31 shoot
+  frame kept: /media/internal/jihad-finger/key-after-link_.last.raw
+CLOCK 27 s: line 32 chrome
+  chrome login-key tapped at 172 54
+CLOCK 28 s: line 33 wait
+WAIT ok 33-settled: the card's scroll 0 0
+CLOCK 30 s: line 34 shoot
+  frame kept: /media/internal/jihad-finger/sheet-by-key_.last.raw
+CLOCK 30 s: line 35 dismiss
+  a tap to dismiss at 600,800
+CLOCK 31 s: line 36 wait
+WAIT ok 36-settled: the card's scroll 0 0
+CLOCK 33 s: line 37 wait
+CHECK ok 37-quiet: no line login offer: the card is told 'none' for 3 s
+CLOCK 37 s: line 38 shoot
+  frame kept: /media/internal/jihad-finger/key-after-tap_.last.raw
+CLOCK 37 s: line 39 launch
+WAIT ok 39-launch: load done
+CLOCK 39 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 39 s: line 41 wait
+WAIT ok 41-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 3 FAILS 0

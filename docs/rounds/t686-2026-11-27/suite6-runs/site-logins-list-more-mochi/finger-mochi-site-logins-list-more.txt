@@ -1,0 +1,104 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-rect user
+CLOCK 1 s: line 17 probe
+  probe savealpha: filled alphauser
+CLOCK 3 s: line 18 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 8 s: line 19 wait
+WAIT ok 19-text sent = [sent alphauser]
+CLOCK 10 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 10 s: line 21 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 11 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 12 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 12 s: line 24 launch
+WAIT ok 24-launch: load done
+CLOCK 14 s: line 25 wait
+WAIT ok 25-rect user
+CLOCK 15 s: line 26 probe
+  probe savebeta: filled betauser
+CLOCK 16 s: line 27 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 22 s: line 28 wait
+WAIT ok 28-text sent = [sent betauser]
+CLOCK 24 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 24 s: line 30 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 25 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 25 s: line 32 wait
+WAIT ok 32-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 25 s: line 33 launch
+WAIT ok 33-launch: load done
+CLOCK 27 s: line 34 wait
+WAIT ok 34-rect user
+CLOCK 28 s: line 35 probe
+  probe zeta: filled zeta-visitor
+CLOCK 30 s: line 36 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 36 s: line 37 wait
+WAIT ok 37-text sent = [sent zeta-visitor]
+CLOCK 37 s: line 38 wait
+WAIT ok 38-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 37 s: line 39 inject
+  inject popupsel jihad-login-offer 2
+CLOCK 38 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] js-console (no source):0:0 logins: the card's offer: not now (it stands)
+CLOCK 39 s: line 41 launch
+WAIT ok 41-launch: load done
+CLOCK 41 s: line 42 wait
+WAIT ok 42-text state = [user=(empty) pass=(empty) events=0]
+CLOCK 42 s: line 43 probe
+  probe watch: watching
+CLOCK 44 s: line 44 tap
+  tap at 351,207 -> clickAt 352 129
+CLOCK 50 s: line 45 expect
+CHECK ok 45-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 51 s: line 46 wait
+CHECK FAIL 46-wait-line: no line form data offered: 3 under a field, 2 of them saved logins within the bound
+  frame kept: /media/internal/jihad-finger/46-wait-line_.last.raw
+CLOCK 69 s: line 47 wait
+WAIT ok 47-settled: the card's scroll 0 0
+CLOCK 73 s: line 48 shoot
+  frame kept: /media/internal/jihad-finger/listed_.last.raw
+CLOCK 73 s: line 49 probe
+  probe mid: events by the tap 3
+CLOCK 75 s: line 50 probe
+  probe keys: sent two keys
+CLOCK 77 s: line 51 wait
+CHECK ok 51-quiet: no line form data offered: .*taken for 4 s
+CLOCK 83 s: line 52 probe
+  probe seen: events since 2, elements same, height changed, field []
+CLOCK 85 s: line 53 expect
+CHECK FAIL 53-probe-has: the probe's answer [events since 2, elements same, height changed, field []] lacks [events since 2, elements same, height same, field []]
+  frame kept: /media/internal/jihad-finger/53-probe-has_.last.raw
+CLOCK 85 s: line 54 type-keys
+  typed [a] on the keyboard
+CLOCK 86 s: line 55 wait
+WAIT ok 55-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 1 under a field, 1 of them saved logins
+CLOCK 86 s: line 56 wait
+WAIT ok 56-settled: the card's scroll 0 0
+CLOCK 91 s: line 57 shoot
+  frame kept: /media/internal/jihad-finger/narrowed_.last.raw
+CLOCK 91 s: line 58 tap-off
+  tap at 220,255 -> clickAt 221 177
+CLOCK 94 s: line 59 wait
+WAIT ok 59-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: a saved login taken
+CLOCK 94 s: line 60 wait
+WAIT ok 60-text state = [user=alphauser pass=alpha1pass events=5]
+CLOCK 95 s: line 61 launch
+WAIT ok 61-launch: load done
+CLOCK 98 s: line 62 wait
+WAIT ok 62-text logins = [Logins192.168.1.245:8077alphauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 98 s: line 63 tap
+  tap at 676,722 -> clickAt 677 644
+CLOCK 100 s: line 64 tap
+  tap at 665,722 -> clickAt 666 644
+CLOCK 102 s: line 65 wait
+WAIT ok 65-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 4 FAILS 2
+novacom: unexpected EOF from server

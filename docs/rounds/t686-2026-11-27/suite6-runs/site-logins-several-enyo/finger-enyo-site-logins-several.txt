@@ -1,0 +1,82 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect user
+CLOCK 1 s: line 16 probe
+  probe savealphauser: filled alphauser
+CLOCK 2 s: line 17 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 6 s: line 18 wait
+WAIT ok 18-text sent = [sent alphauser]
+CLOCK 9 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 9 s: line 20 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 10 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 10 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 10 s: line 23 launch
+WAIT ok 23-launch: load done
+CLOCK 13 s: line 24 wait
+WAIT ok 24-rect user
+CLOCK 14 s: line 25 probe
+  probe savebetauser: filled betauser
+CLOCK 15 s: line 26 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 20 s: line 27 wait
+WAIT ok 27-text sent = [sent betauser]
+CLOCK 21 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 22 s: line 29 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 22 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 23 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 23 s: line 32 launch
+WAIT ok 32-launch: load done
+CLOCK 25 s: line 33 wait
+WAIT ok 33-text state = [user=betauser pass=beta2pass events=4]
+CLOCK 26 s: line 34 tap
+  tap at 351,211 -> clickAt 352 129
+CLOCK 31 s: line 35 expect
+CHECK ok 35-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 32 s: line 36 wait
+WAIT ok 36-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 2 under a field, 2 of them saved logins
+CLOCK 32 s: line 37 shoot
+  frame kept: /media/internal/jihad-finger/offered_.last.raw
+CLOCK 33 s: line 38 wait
+WAIT ok 38-settled: the card's scroll 0 0
+CLOCK 36 s: line 39 shoot
+  frame kept: /media/internal/jihad-finger/offered-settled_.last.raw
+CLOCK 37 s: line 40 show-log
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 661x54 list 20,158 661x90 rows of 44 within 0,0,768,942 zoom 1
+  log: [jihad-bs] js-console (no source):0:0 logins: form data offered: geometry field 20,102 661x54 list 20,158 661x90 rows of 44 within 0,0,768,651 zoom 1
+CLOCK 37 s: line 41 pause
+  pause 500 ms (the slow human)
+CLOCK 37 s: line 42 tap-off
+  tap at 220,301 -> clickAt 221 219
+CLOCK 42 s: line 43 wait
+WAIT ok 43-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: a saved login taken
+CLOCK 42 s: line 44 wait
+WAIT ok 44-text state = [user=alphauser pass=alpha1pass events=8]
+CLOCK 44 s: line 45 launch
+WAIT ok 45-launch: load done
+CLOCK 46 s: line 46 wait
+WAIT ok 46-text state = [user=alphauser pass=alpha1pass events=4]
+CLOCK 47 s: line 47 launch
+WAIT ok 47-launch: load done
+CLOCK 49 s: line 48 wait
+WAIT ok 48-text logins = [Logins192.168.1.245:8077alphauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 50 s: line 49 tap
+  tap at 626,465 -> clickAt 627 383
+CLOCK 54 s: line 50 tap
+  tap at 633,483 -> clickAt 634 401
+CLOCK 59 s: line 51 wait
+WAIT ok 51-text logins = [Logins192.168.1.245:8077betauser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 60 s: line 52 tap
+  tap at 626,465 -> clickAt 627 383
+CLOCK 64 s: line 53 tap
+  tap at 633,483 -> clickAt 634 401
+CLOCK 69 s: line 54 wait
+WAIT ok 54-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 1 FAILS 0

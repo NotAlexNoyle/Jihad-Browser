@@ -49,6 +49,11 @@ const YT_HOSTS = ["youtube.com", "youtube-nocookie.com"];   // trace mode only: 
 function log(s) { try { Services.console.logStringMessage("compat: " + s); } catch (e) {} }
 function boolPref(n, d) { try { return Services.prefs.getBoolPref(n); } catch (e) { return d; } }
 function charPref(n, d) { try { return Services.prefs.getCharPref(n); } catch (e) { return d; } }
+// A top window kept by a weak reference, or null when it is gone or closed. Reading the reference of a window whose
+// compartment was cut away throws (NS_ERROR_XPC_BAD_CONVERT_NATIVE, site-logins-switches 2026-11-29: about:logins
+// loaded in the card between two pages), and an unguarded read made the next page's whole shim install fail, its probe
+// with it.
+function liveTop(ref) { try { let w = ref.get(); return w && !w.closed ? w : null; } catch (e) { return null; } }
 
 // The agent sheet: what the UA stylesheet of a browser with popover and inert carries, for the
 // shims below (the engine has neither attribute). Agent level, as in those browsers, so a page's
@@ -582,8 +587,8 @@ JihadWebCompat.prototype = {
         // inject channel's `setpref s jihad.compat.probe <base64>`. The inject channel's javascript: URL is refused
         // without a word by a page's Content-Security-Policy (YouTube's, 2026-11-08); this sandbox is not.
         if (this._trace && this._probe) {
-          this._tops = this._tops.filter(t => { let w = t.ref.get(); return w && !w.closed; });
-          for (let t of this._tops) this._runProbe(t.ref.get(), t.host);
+          this._tops = this._tops.filter(t => liveTop(t.ref));
+          for (let t of this._tops) { let w = liveTop(t.ref); if (w) this._runProbe(w, t.host); }
         }
       }
       else if (data === PREF_YT_LITE) this._ytLite = boolPref(PREF_YT_LITE, true);
@@ -617,9 +622,9 @@ JihadWebCompat.prototype = {
         if (win === win.top) {
           // one entry per window: a tab's window is the same object from one page to the next, and listed once per
           // page it ran the next probe once per page — three form submissions for one (site-logins-switches, 2026-11-18)
-          this._tops = this._tops.filter(t => { let w = t.ref.get(); return w && !w.closed && w !== win; });
+          this._tops = this._tops.filter(t => { let w = liveTop(t.ref); return w && w !== win; });
           this._tops.push({ref: Cu.getWeakReference(win), host: host});
-          if (this._tops.length > 16) this._tops = this._tops.filter(t => { let w = t.ref.get(); return w && !w.closed; });
+          if (this._tops.length > 16) this._tops = this._tops.filter(t => liveTop(t.ref));
           if (this._probe) {
             let self = this;
             setTimeout(function () { self._runProbe(win, host); }, (function () { try { return Services.prefs.getIntPref(PREF_PROBE_MS); } catch (e) { return 25000; } })());

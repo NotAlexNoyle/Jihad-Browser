@@ -69,7 +69,8 @@ nothing stops the login on its way.
 - [ ] A submission that brings no page (an empty answer, a download) is offered within five seconds all the same
 - [ ] With Settings' "Remember logins for sites" off, for a site on the never-save list, with a master password set
   and not entered, in a private context and for a document without an origin of its own, no key shows
-  (cavekit-site-data.md R1's rules, unchanged)
+  (cavekit-site-data.md R1's rules, unchanged). (A private context: this browser has no private mode yet; the engine's
+  own flag is asked before anything is offered, so one that comes is covered, as cavekit-site-data.md R5 words it.)
 **Dependencies:** cavekit-site-data.md R1, R2; cavekit-ui-shell.md R8
 
 ### R2: A site's saved logins fill its form, and the others are a tap away
@@ -91,7 +92,8 @@ under the username field.
   like one that was there from the start
 - [ ] The rules of the fill stand: a frame of another origin only with its own origin's logins, a document without an
   origin never, a private context never, a field marked `autocomplete=off` is still filled (as desktop browsers do
-  for logins) but its form history is not offered
+  for logins) but its form history is not offered. (A private context: no private mode yet; the engine's flag is asked
+  before a fill, as above.)
 - [ ] The list is the form history's list in every way a page could tell (cavekit-site-data.md R5): no event, no
   growth of the document, only a finger's tap takes a row
 **Dependencies:** R1 (what "used last" means), cavekit-site-data.md R1, R5

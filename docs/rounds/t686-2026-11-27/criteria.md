@@ -20,7 +20,7 @@ set aside. (First reading, 2026-11-28, the sweep alone: 9 proven with R4.3, 18 p
 | R1.10 refused password | proven | offer-refused | |
 | R1.11 the card's own offer, other card, background card | proven | two-cards (fix3) 21-25, frame `second-card`; 26-32, frame `first-again` | |
 | R1.12 no page: offered within 5 s | proven | offer-nopage 13-19 (204); offer-download 13-20 (attachment) | (the 5 s is the wait's, begun 2-5 s after the tap; the code's timer is 4 s; the "no page came" line could say its ms) |
-| R1.13 no key: switch off, never list, master locked, private, no origin | partly | switches 13-17, 38-43; offer-never 20-26; offer-locked 17-23 (master locked), 26-36 (sandboxed frame) | a private context: the browser has none (jihadLogins.js guards it); the kit's wording |
+| R1.13 no key: switch off, never list, master locked, private, no origin | partly | switches 13-17, 38-43; offer-never 20-26; offer-locked 17-23 (master locked), 26-36 (sandboxed frame) | a private context: the browser has none (jihadLogins.js guards it); the kit now words it as cavekit-site-data.md R5 does (2026-11-29) |
 | R2.1 one filled; several, the last used | proven | save 19-27; several 32-33, 42-46; sent-as-saved 35-43; script-filled 24-27 | |
 | R2.2 tap lists, last used first, empty or filled, letters narrow | proven | several 34-39 and frame; list-more 43-49 frame `listed`, 55-58 frame `narrowed`; autocomplete-off 33-36 | |
 | R2.3 pick fills, events, last used | proven | several | |
@@ -28,7 +28,7 @@ set aside. (First reading, 2026-11-28, the sweep alone: 9 proven with R4.3, 18 p
 | R2.5 password-only: tap lists, pick fills | partly | pwonly 19-30; Enyo on the current build (`refill.sh`, 8:16 AM): frame `offered` shows the emptied field and the list ("pass=(empty)"), the pick fills it (30); the fill's one line came at the load | Mochi and Mojo on the current build (the sweep's frames, 11-28, show the tap filling the emptied field again: gone since) |
 | R2.6 fill switch off: nothing filled, list offered | proven | list-more 42-49, 59-61; switches 28-30 | |
 | R2.7 form added after the load filled and listed | proven | late 20-29, frame `listed` | |
-| R2.8 fill rules | partly | frame, sandbox (sweep); autocomplete-off 31-32, 34-41 against 45-52, both frames | a private context (as R1.13) |
+| R2.8 fill rules | partly | frame, sandbox (sweep); autocomplete-off 31-32, 34-41 against 45-52, both frames | a private context (as R1.13; the kit worded alike) |
 | R2.9 the list unseen by a page | partly | list-more 44-54, 59-61 | growth: 50 reads the height again with the list up, so 54 compares the list with itself; a page's click or touch at a row's place not tried |
 | R3.1 typed, the page goes on: offered | partly | script-nav; script-enter 13-20; script-filled 22-28 | filled and sent by Enter |
 | R3.2 history API, field removed | proven | script-history, script-remove | |

@@ -159,3 +159,24 @@ latency lines are not in the system log (64 of its lines before the restart, non
 default log level). The charger came back at 1400 mA after this restart (287 mA in). `beat8.sh` (queued after
 suite7) reads the sink's configured latency and range and the player's stream's latencies live through the keys
 script at ~4 h up, then restarts and reads them fresh.
+
+## The sound server holds no growth; the first sound was the PCM's open (2026-11-29, `beat8.sh`, `first.sh`, `ahead.sh`)
+
+**beat8** (12:05-12:53 AM, Enyo; `pa-lat.sh` read every stream and sink twice a second): at ~5 h up the keys read
+23 -25 89 77 97 91 86 87 31 57 (median 86); the player's stream's buffer latency median 56.6 ms (p90 103), the sink's
+26.9 ms. Restarted: 381 72 66 46 83 74 68 65 39 47 (median 68), buffer 59.9 ms, sink 26.1 ms. The sound server's
+latencies are the same at 5 h and fresh: the 142 ms of beat6 (9 h up) was not reproduced and is not the server's.
+
+**The first key.** Neither the sink waking (keys-idle, r3probe: keys after 3, 12 and 15 s of quiet came alike) nor the
+device's age: in both beat8 halves the first key's SOUND came late (470 ms fresh, 228 at 5 h, against 90-150 for the
+rest; at 5 h its picture was late as well, so the offset hid it). The stream log shows the player's stream appearing in
+the sound server within a second of the first tap: the player opens its PCM at its first sound. **first.sh** (8:08 AM,
+the shim timing each step once a stream): the player opens "flash" (playback, non-blocking) in **159-160 ms**; the
+setup 6-10 ms, the first write 9-14 ms after the open, holding the player 2-3 ms. First keys 273 and 260 ms of sound.
+
+**The PCM opened ahead** (shim built 8:20 AM, commit c9ac7089; `JIHAD_FLASH_ALSA_PREOPEN` or
+`/media/internal/.jihad-flash-alsa-preopen`, default on): the shim opens "flash" the same way when the player loads it
+and again after each close, and hands that handle to the player's open (another name or mode: the real open). The
+open makes no stream (the pulse plugin makes it at the prepare), so nothing sounds or is zeroed by the policy early.
+**ahead.sh** (Enyo): "flash opened ahead in 66 ms"; the player's open 0 ms, 9.6 s after the library loaded; first key
+**121 ms** of sound (offset 29), the rest 96-166; run 1 passes.

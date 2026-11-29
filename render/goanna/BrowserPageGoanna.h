@@ -210,6 +210,8 @@ public:
   // against the origin the download service reports so a download's messages go
   // to the card that STARTED it, not to whichever card connected last.
   const void* docShellKey() const { return mPage ? mPage->DocShellKey() : nullptr; }
+  // DEBUG ONLY: the inject channel's readers (gettext, rect, the chrome probes) act on this card's page
+  void debugTarget() const { if (mPage) DebugTarget(mPage); }
   void returnBuffer(int sharedBufferKey);  // YAP: returnBuffer (adapter freed it)
   // T-515, the express lane (JihadFrameLock.h, BrowserPageGoanna.cpp): the card's scroll and zoom
   // (the want lock held by the caller) and its returned buffers (the frame lock held) as the YAP

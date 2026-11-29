@@ -458,6 +458,7 @@ void JihadBrowserServer::processInjectFile() {
     for (YapProxy* c : mConnectOrder) if ((p = pageFor(c)) != nullptr) break;
   if (!p) p = pageFor(mLastProxy);
   if (!p) { printf("[jihad-bs] inject: no page\n"); return; }
+  p->debugTarget();   // the readers (gettext, rect, the chrome probes) read the card chosen here, not the newest
   for (auto& c : cmds) {
     int x=0, y=0, n=1, a=0, b=0;
     char buf[1600] = {0};

@@ -98,6 +98,11 @@ std::string DebugGetTitle();
 // success and does nothing), and guessing coordinates resolves to `<null>` and tells you
 // nothing about why.
 std::string DebugElementRect(const char* elementId);
+// DEBUG ONLY: the page the Debug* readers act on from now on: the daemon's inject target, set before each batch of
+// commands (site-logins-two-cards, 2026-11-29: after `inject target first` the readers still read the last-created
+// page, the second card's text for the first's). A page made later takes it again; a page that goes gives it up.
+class GoannaRenderPage;
+void DebugTarget(GoannaRenderPage* page);
 
 // DEBUG ONLY: write a pref from the inject channel. `type` is 'b', 'i' or 's'.
 //

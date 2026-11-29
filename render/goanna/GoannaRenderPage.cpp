@@ -878,6 +878,8 @@ std::string DebugGetTitle() {
   return page ? page->GetTitle() : std::string();
 }
 
+void DebugTarget(GoannaRenderPage* page) { if (page) sDebugLastPage = page; }
+
 
 // Forward declarations (defined below) so Resize/SetZoom can resolve the content docShell.
 static already_AddRefed<nsIDocShell> GetDocShell(nsIWebBrowser* wb);

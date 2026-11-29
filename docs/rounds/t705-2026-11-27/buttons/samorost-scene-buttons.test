@@ -1,0 +1,64 @@
+# T-705's question (2026-11-29): which of the first scene's nine buttons answer after the intro. samorost5 (2026-11-28):
+# loaded alone the scene answers (samorost-scene-direct); after the intro the hookah (clip 538) answered and the
+# cableway (345) did not, and the stock browser's minute reacted in 1 of 12 windows: the player's own handling of a
+# scene loaded into level 0. Here every button read from lyzar1.swf (centres of their hit areas on its 800x660 stage,
+# under the letterbox samorost4's pictures fitted) is tapped in turn, a square of 100 px around it sampled first and
+# waited on: the ones that answer are the play's points.
+id: samorost-scene-buttons
+section: Flash corpus
+item: samorost's first scene after the intro: which of its nine buttons start their animation
+shells: enyo
+page: http://192.168.1.245:8097/title/samorost-intro
+kit: cavekit-flash.md R6
+wait rect m 30
+wait dialogs-ok 5
+stage-tap m 950 750 475 375
+wait dialogs-ok 5
+stage-tap m 950 750 475 120
+wait dialogs-ok 50
+shoot scene
+sample b87 m@800,660:165,184,265,284
+stage-tap m 800 660 215 234
+wait differs m@800,660:165,184,265,284 b87 6
+shoot after-87
+wait still m@800,660:165,184,265,284 5
+sample b140 m@800,660:95,99,195,199
+stage-tap m 800 660 145 149
+wait differs m@800,660:95,99,195,199 b140 6
+shoot after-140
+wait still m@800,660:95,99,195,199 5
+sample b180 m@800,660:373,208,473,308
+stage-tap m 800 660 423 258
+wait differs m@800,660:373,208,473,308 b180 6
+shoot after-180
+wait still m@800,660:373,208,473,308 5
+sample b220 m@800,660:645,47,745,147
+stage-tap m 800 660 695 97
+wait differs m@800,660:645,47,745,147 b220 6
+shoot after-220
+wait still m@800,660:645,47,745,147 5
+sample b269 m@800,660:709,296,800,396
+stage-tap m 800 660 759 346
+wait differs m@800,660:709,296,800,396 b269 6
+shoot after-269
+wait still m@800,660:709,296,800,396 5
+sample b315 m@800,660:104,23,204,123
+stage-tap m 800 660 154 73
+wait differs m@800,660:104,23,204,123 b315 6
+shoot after-315
+wait still m@800,660:104,23,204,123 5
+sample b324 m@800,660:404,40,504,140
+stage-tap m 800 660 454 90
+wait differs m@800,660:404,40,504,140 b324 6
+shoot after-324
+wait still m@800,660:404,40,504,140 5
+sample b538 m@800,660:367,439,467,539
+stage-tap m 800 660 417 489
+wait differs m@800,660:367,439,467,539 b538 6
+shoot after-538
+wait still m@800,660:367,439,467,539 5
+sample b345 m@800,660:532,93,632,193
+stage-tap m 800 660 582 143
+wait differs m@800,660:532,93,632,193 b345 6
+shoot after-345
+wait still m@800,660:532,93,632,193 5

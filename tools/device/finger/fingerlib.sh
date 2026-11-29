@@ -226,6 +226,9 @@ fl_chrome() {
     enyo:login-save) echo 286 184;; enyo:login-never) echo 286 226;; enyo:login-later) echo 286 268;;
     mochi:login-save) echo 148 192;; mochi:login-never) echo 148 240;; mochi:login-later) echo 148 290;;
     mojo:login-save) echo 148 188;; mojo:login-never) echo 148 244;; mojo:login-later) echo 148 302;;
+    # the sheet's Not now with the device turned left, in the panel's upright pixels (the finger's), read off
+    # site-logins-reach's sheet-landscape screen frames (suite7b, 2026-11-29): the button's middle in each shell
+    enyo:login-later-left) echo 268 738;; mochi:login-later-left) echo 289 876;; mojo:login-later-left) echo 302 878;;
     enyo:ssl-always) echo 293 547;; enyo:ssl-once) echo 473 547;; enyo:ssl-deny) echo 653 547;;
     # Mochi's certificate dialog grows with its message: two lines put its buttons at y 228-268 (an IP host, 2026-11-29),
     # three at 250-290 (self-signed.badssl.com, 2026-11-05); 259 is inside both

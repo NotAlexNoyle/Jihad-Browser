@@ -1,0 +1,50 @@
+# No page raises, reads or answers an offer (cavekit-login-autofill.md R4, T-686). An offer standing (Not now): while
+# the key opens the sheet and Not now closes it, the page under it gets no event of any kind a page can listen for and
+# its document does not change. And the positive half of R4's rule: a page's script that sends a form by itself, three
+# seconds after a person typed the password into it (no press of the page's button), is offered.
+id: site-logins-page-blind
+section: Privacy and site data
+item: A page gets no event while the offer's sheet opens and closes; a form a page's script sends with a password a person typed is offered
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=13&to=ok
+kit: cavekit-login-autofill.md R4
+fixture: site-data-clean
+wait rect user 30
+probe one '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("blindtester","bl1nd-pass")'
+tap go
+wait text sent "sent blindtester" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-later
+wait line 'login offer: the card answered later' 6
+wait settled 4
+probe watch '(function(){window.__n=0;window.__t=[];["focus","blur","focusin","focusout","input","change","keydown","keyup","keypress","click","mousedown","mouseup","touchstart","touchend","resize","scroll","visibilitychange","pagehide","pageshow","popstate","hashchange","contextmenu","select"].forEach(function(t){window.addEventListener(t,function(){window.__n++;window.__t.push(t)},true)});window.__c=document.getElementsByTagName("*").length;window.__h=document.documentElement.scrollHeight;return "watching"})()'
+chrome login-key
+wait settled 4
+shoot sheet-by-key
+probe open '"events " + window.__n + " [" + window.__t.join(",") + "], elements " + (document.getElementsByTagName("*").length === window.__c ? "same" : "changed") + ", height " + (document.documentElement.scrollHeight === window.__h ? "same" : "changed")'
+expect probe-has "events 0 [], elements same, height same"
+# the page's own presses where the sheet stands (its rows under the bar, at the left): the sheet is the browser's, so
+# nothing is answered (the counts set back to 0 after, for the closed sheet's reading)
+probe press '(function(){var k=0;[[150,60],[150,120],[150,180]].forEach(function(p){var t=document.elementFromPoint(p[0],p[1])||document.body;["mousedown","mouseup","click"].forEach(function(n){t.dispatchEvent(new MouseEvent(n,{bubbles:true,cancelable:true,clientX:p[0],clientY:p[1]}));k++});["touchstart","touchend"].forEach(function(n){t.dispatchEvent(new Event(n,{bubbles:true}));k++})});window.__n=0;window.__t=[];return "pressed under the sheet " + k + " times"})()'
+wait quiet 'login offer: the card answered\|logins: remembered' 3
+chrome login-later
+wait line 'login offer: the card answered later' 6
+probe closed '"events " + window.__n + " [" + window.__t.join(",") + "], elements " + (document.getElementsByTagName("*").length === window.__c ? "same" : "changed")'
+expect probe-has "events 0 [], elements same"
+launch http://192.168.1.245:8077/jihad-login.html?v=14&to=ok
+wait rect user 20
+probe clear '(document.getElementById("user").value = "", document.getElementById("pass").value = "", "cleared")'
+tap user
+expect keyboard up 8
+type-keys selftester
+tap pass
+type-keys s3lfpass9
+probe later '(setTimeout(function(){document.getElementById("f").submit()}, 3000), "the page sends in 3 s")'
+wait text sent "sent selftester" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 2
+wait line 'logins: the card.s offer: not now' 6
+launch about:logins
+wait line 'login offer: the card is told "none"' 10
+wait text logins "No logins are saved" 10

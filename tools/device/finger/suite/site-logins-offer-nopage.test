@@ -1,3 +1,4 @@
+# suite6 (2026-11-28, T-686): the bound is the kit's five seconds (it was 6).
 # R1: a login form whose submission brings no page (its action answers 204: jihad-image-server.py's /empty, port
 # 8079, which the round starts) is offered within five seconds all the same; Not now.
 id: site-logins-offer-nopage
@@ -15,6 +16,6 @@ type-keys nopagetester
 tap pass
 type-keys n0page11
 tap go
-wait line 'login offer: the card is told "save"' 6
+wait line 'login offer: the card is told "save"' 5
 inject popupsel jihad-login-offer 2
 wait line 'logins: the card.s offer: not now' 6

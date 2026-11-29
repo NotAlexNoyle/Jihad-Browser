@@ -1,0 +1,57 @@
+# A username field marked autocomplete=off (cavekit-login-autofill.md R2, T-686): a saved login still fills it, as
+# desktop browsers do for logins, and its list offers the saved username but not the field's form history; the same
+# form without the mark lists the form history after the saved username. alphauser is saved; alpha-visitor is sent and
+# not saved (Not now, answered on the card's sheet), so the field's form history holds it. A tap lists the saved
+# usernames only; a typed "a" lists what begins with it: alphauser alone under the marked field, alphauser and then
+# alpha-visitor under the other.
+id: site-logins-autocomplete-off
+section: Privacy and site data
+item: A username field marked autocomplete=off is still filled with the saved login, and its list offers the saved username without the form history
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+kit: cavekit-login-autofill.md R2
+fixture: site-data-clean
+wait rect user 30
+probe savealpha '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("alphauser","alpha1pass")'
+tap go
+wait text sent "sent alphauser" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+wait rect user 20
+probe zeta '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("alpha-visitor","zeta-pass-1")'
+tap go
+wait text sent "sent alpha-visitor" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-later
+wait line 'login offer: the card answered later' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=11&ac=off
+wait text state "user=alphauser pass=alpha1pass" 10
+probe empty '(document.getElementById("user").value = "", "emptied")'
+tap user
+expect keyboard up 8
+wait line 'form data offered: 1 under a field, 1 of them saved logins' 10
+mark
+type-keys a
+wait line 'form data offered: 1 under a field, 1 of them saved logins' 6
+wait settled 4
+shoot listed-ac-off
+launch http://192.168.1.245:8077/jihad-login.html?v=12
+wait text state "user=alphauser pass=alpha1pass" 10
+probe empty2 '(document.getElementById("user").value = "", "emptied")'
+tap user
+expect keyboard up 8
+wait line 'form data offered: 1 under a field, 1 of them saved logins' 10
+mark
+type-keys a
+wait line 'form data offered: 2 under a field, 1 of them saved logins' 6
+wait settled 4
+shoot listed-ac-on
+launch about:logins
+wait text logins "alphauser" 10
+tap 'sel:#remove-all'
+tap 'sel:#remove-all'
+wait text logins "No logins are saved" 6

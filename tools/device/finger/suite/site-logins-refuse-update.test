@@ -1,3 +1,4 @@
+# suite6 (2026-11-28, T-686): the update's sheet pictured (R1: offered as Update the saved password).
 # Not saved, then updated (cavekit-site-data.md R1, T-661; by the offer since 2026-11-28): Not now saves nothing
 # (about:logins stays empty, the form is not filled); a saved login submitted again with a new password is offered as
 # an update, and Save changes what is filled.
@@ -35,6 +36,8 @@ tap go
 expect dialog none 4
 wait text sent "sent jihad-tester" 15
 wait line 'login offer: the card is told "update"' 10
+wait settled 4
+shoot update-sheet
 chrome login-save
 wait line 'login offer: the card answered save' 6
 wait line 'logins: updated for http://192.168.1.245:8077' 6

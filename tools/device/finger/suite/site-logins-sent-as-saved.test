@@ -1,0 +1,54 @@
+# A login sent as it is saved (cavekit-login-autofill.md R1, R2, R3; T-686): a login typed by keys and sent by its
+# form is offered once (the form's submission is R1's; R3's watch of a typed password on a page that is left adds no
+# second offer) and Save keeps it; a second login saved after it is the one filled; the first sent again exactly as it
+# is saved offers nothing and its use is noted, so it is the one filled at the next load.
+id: site-logins-sent-as-saved
+section: Privacy and site data
+item: A typed login sent by its form is offered once; a login sent exactly as saved offers nothing and its use is noted, and the one sent last is filled
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean
+wait rect user 30
+tap user
+expect keyboard up 8
+type-keys twicetester
+tap pass
+type-keys tw1cepass
+tap go
+wait text sent "sent twicetester" 15
+wait line 'login offer: the card is told "save"' 10
+# offered once: the offer left standing (Not now), nothing told again in 8 s (R3's watch of the typed password on the
+# page left adds no second offer; answered Save at once, a second look would be "saved already" and tell nothing anyway)
+chrome login-later
+wait line 'login offer: the card answered later' 6
+wait quiet 'login offer: the card is told' 8
+chrome login-key
+wait settled 4
+chrome login-save
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+wait text state "user=twicetester pass=tw1cepass" 10
+probe savebeta '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("betauser","beta2pass")'
+tap go
+wait text sent "sent betauser" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+wait text state "user=betauser pass=beta2pass" 10
+probe sendfirst '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("twicetester","tw1cepass")'
+tap go
+wait text sent "sent twicetester" 15
+wait line 'logins: a saved login sent as saved on http://192.168.1.245:8077: its use noted' 6
+wait quiet 'login offer: the card is told "\(save\|update\)"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+wait text state "user=twicetester pass=tw1cepass" 10
+launch about:logins
+wait text logins "betauser" 10
+tap 'sel:#remove-all'
+tap 'sel:#remove-all'
+wait text logins "No logins are saved" 6

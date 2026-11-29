@@ -1,3 +1,4 @@
+# suite6 (2026-11-28, T-686): the late form's username field listed too (R2: filled and listed like one there from the start).
 # R2: a login form a page's script adds after the load (a sign-in sheet opened by a button) is filled like one there
 # from the start (jihad-login-script.html?mode=late).
 id: site-logins-late
@@ -21,6 +22,11 @@ wait text state "ready late" 20
 tap open
 wait text state "form added" 6
 wait text fill "user=lateuser pass=set" 8
+tap user
+expect keyboard up 8
+wait line 'form data offered: 1 under a field, 1 of them saved logins' 10
+wait settled 4
+shoot listed
 launch about:logins
 wait text logins "lateuser" 10
 tap 'sel:.login-row[data-user="lateuser"] .login-remove'

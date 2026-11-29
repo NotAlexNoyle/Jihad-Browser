@@ -1,0 +1,73 @@
+# The list under the username field, more of it (cavekit-login-autofill.md R2, T-686). Two logins saved (alphauser,
+# then betauser) and a third username sent and not saved (zeta-visitor: Not now, answered on the card's sheet), so the
+# field's form history holds all three. With "Fill in logins automatically" off nothing is filled at the load, and a
+# tap in the empty field lists betauser and alphauser (the last used first): a tap lists the saved usernames only, the
+# form history follows them as letters are typed (site-logins-autocomplete-off has that list). While the list stands
+# the page sees nothing of it (its height read once the keyboard is up, the view's own resize apart): no event
+# reaches the page, its document does not grow, and a page's script that sends keys to the field (ArrowDown, Enter)
+# takes no row. A typed "a" narrows the list to alphauser; a finger's pick fills both fields.
+id: site-logins-list-more
+section: Privacy and site data
+item: With the fill off, a tap in the empty username field lists the saved usernames, the last used first, then the form history without a username twice; the page sees nothing of the list and its script takes no row; a typed letter narrows it
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=false jihad.logins.offer=true browser.formfill.enable=true
+page: http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+kit: cavekit-login-autofill.md R2
+fixture: site-data-clean
+wait rect user 30
+probe savealpha '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("alphauser","alpha1pass")'
+tap go
+wait text sent "sent alphauser" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+wait rect user 20
+probe savebeta '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("betauser","beta2pass")'
+tap go
+wait text sent "sent betauser" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=2&to=ok
+wait rect user 20
+probe zeta '(function(u,p){document.getElementById("user").value=u;document.getElementById("pass").value=p;return "filled "+u;})("zeta-visitor","zeta-pass-1")'
+tap go
+wait text sent "sent zeta-visitor" 15
+wait line 'login offer: the card is told "save"' 10
+chrome login-later
+wait line 'login offer: the card answered later' 6
+launch http://192.168.1.245:8077/jihad-login.html?v=5
+wait text state "user=(empty) pass=(empty)" 10
+probe watch '(function(){window.__n=0;["focus","blur","focusin","focusout","input","change","keydown","keyup","keypress","click","mousedown","mouseup","touchstart","touchend","resize","scroll","select","compositionstart"].forEach(function(t){window.addEventListener(t,function(){window.__n++},true)});window.__h=document.documentElement.scrollHeight;window.__bh=document.body.scrollHeight;window.__c=document.getElementsByTagName("*").length;return "watching"})()'
+tap user
+expect keyboard up 8
+wait line 'form data offered: 2 under a field, 2 of them saved logins' 10
+wait settled 4
+shoot listed
+probe mid '(window.__n0 = window.__n, window.__h = document.documentElement.scrollHeight, "events by the tap " + window.__n)'
+probe keys '(function(){var f=document.getElementById("user");[["ArrowDown",40],["Enter",13]].forEach(function(k){f.dispatchEvent(new KeyboardEvent("keydown",{key:k[0],keyCode:k[1],bubbles:true}))});return "sent two keys"})()'
+wait quiet 'form data offered: .*taken' 4
+probe seen '"events since " + (window.__n - window.__n0) + ", elements " + (document.getElementsByTagName("*").length === window.__c ? "same" : "changed") + ", height " + (document.documentElement.scrollHeight === window.__h ? "same" : "changed") + ", body " + (document.body.scrollHeight === window.__bh ? "same" : "changed") + ", field [" + document.getElementById("user").value + "]"'
+expect probe-has "events since 2, elements same, height same, body same, field []"
+# the page's own press at a row's place (the list is the browser's, not the page's: nothing is taken); the body's
+# height read before the tap (44) and now: the list added nothing to the page (the view's own height changes with the
+# keyboard, so the root's is read again at 50)
+probe press '(function(){var f=document.getElementById("user"),r=f.getBoundingClientRect(),x=r.left+40,y=r.bottom+22,t=document.elementFromPoint(x,y)||document.body;["mousedown","mouseup","click"].forEach(function(n){t.dispatchEvent(new MouseEvent(n,{bubbles:true,cancelable:true,clientX:x,clientY:y}))});["touchstart","touchend"].forEach(function(n){t.dispatchEvent(new Event(n,{bubbles:true}))});return "pressed at the row, on " + t.localName})()'
+wait quiet 'form data offered: .*taken' 4
+probe after '"field [" + document.getElementById("user").value + "]"'
+expect probe-has "field []"
+type-keys a
+wait line 'form data offered: 1 under a field, 1 of them saved logins' 6
+wait settled 4
+shoot narrowed
+tap-off user 200 75
+wait line 'form data offered: a saved login taken' 6
+wait text state "user=alphauser pass=alpha1pass" 6
+launch about:logins
+wait text logins "alphauser" 10
+tap 'sel:#remove-all'
+tap 'sel:#remove-all'
+wait text logins "No logins are saved" 6

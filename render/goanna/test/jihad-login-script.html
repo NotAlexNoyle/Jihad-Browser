@@ -54,6 +54,8 @@ function build() {
     var f = document.createElement("form"); f.action = "jihad-login-ok.html"; f.method = "get";
     fields(f, true); var go = button("go", "Sign in", 220); f.appendChild(go); box.appendChild(f);
     go.addEventListener("click", send);
+    // and Enter in the password field, as nav's (two fields and no submit button: the engine submits nothing itself)
+    document.getElementById("pass").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } });
     return;
   }
   if (mode === "pwonly" || mode === "nopage" || mode === "download") {

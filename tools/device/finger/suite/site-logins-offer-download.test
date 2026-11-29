@@ -1,0 +1,25 @@
+# A login whose submission brings a download and no page (cavekit-login-autofill.md R1, T-686): typed by keys into a
+# form whose action answers an attachment (jihad-login-script.html?mode=download, http://<host>:8079/download), sent
+# by a tap on its button; the offer comes within five seconds all the same, and Not now leaves nothing saved.
+id: site-logins-offer-download
+section: Privacy and site data
+item: A login submitted to an address that answers with a download and no page is offered within five seconds
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=1&mode=download
+kit: cavekit-login-autofill.md R1
+fixture: site-data-clean second-origin
+wait text state "ready download" 30
+tap user
+expect keyboard up 8
+type-keys dltester
+tap pass
+type-keys d0wnl0ad7
+tap go
+wait line 'login offer: the card is told "save"' 5
+show-log 'jihad-dl'
+inject popupsel jihad-login-offer 2
+wait line 'logins: the card.s offer: not now' 6
+launch about:logins
+wait line 'login offer: the card is told "none"' 10
+wait text logins "No logins are saved" 10

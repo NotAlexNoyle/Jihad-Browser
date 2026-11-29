@@ -1,0 +1,28 @@
+# A login a page's script sends at Enter (cavekit-login-autofill.md R3, T-686): typed by keys, sent by the keyboard's
+# Enter in the password field (the page's keydown handler sends; no form), and the page goes to another page of the
+# site; the offer comes when that page has loaded, and Save keeps it.
+id: site-logins-script-enter
+section: Privacy and site data
+item: A password typed and sent by Enter to a page's script (no form submitted) that then goes to another page of the site is offered when that page has loaded
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-script.html?v=2&mode=nav
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text state "ready nav" 30
+tap user
+expect keyboard up 8
+type-keys entertester
+tap pass
+type-keys 3nterpass
+chrome kb-enter
+wait text sent "sent entertester" 15
+wait line 'login offer: the card is told "save"' 10
+inject popupsel jihad-login-offer 0
+wait line 'logins: remembered for http://192.168.1.245:8077' 6
+wait line 'login offer: the card is told "none"' 6
+launch about:logins
+wait text logins "entertester" 10
+tap 'sel:#remove-all'
+tap 'sel:#remove-all'
+wait text logins "No logins are saved" 6

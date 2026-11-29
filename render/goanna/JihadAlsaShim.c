@@ -305,7 +305,12 @@ int snd_pcm_open(snd_pcm_t** pcm, const char* name, int stream, int mode) {
   long long readyMs = 0;
   pthread_mutex_lock(&gPreLock);
   while (gPreOpening) pthread_cond_wait(&gPreCond, &gPreLock);
-  if (gPrePcm && flash && mode == PRE_MODE) {
+  // not while the player's hardware video decoder is open: a video's sound begun 160 ms sooner than the player's own
+  // open allows unsettled its pictures' timing against the decoder (h264ab.sh, Enyo, 2026-11-29: the H.264 clip with the
+  // handle handed over swung -257 to +205 ms in five runs of five; with the real open 1-95 and one first-event -115).
+  // The handle opened ahead stays for the next open.
+  const int video = flash && gPrePcm && vidcOpen();
+  if (gPrePcm && flash && mode == PRE_MODE && !video) {
     readyMs = gPreReadyMs;
     if (t - readyMs <= PRE_MAX_AGE_MS) take = gPrePcm; else stale = gPrePcm;
     gPrePcm = NULL;
@@ -328,7 +333,8 @@ int snd_pcm_open(snd_pcm_t** pcm, const char* name, int stream, int mode) {
     if (take) fprintf(stderr, "[jihad-alsa] the player opened %s for playback in %lld ms: the one opened ahead (%lld ms after this library loaded, ready %lld ms before)\n",
                       name, gOpenMs - t, t - gLoadMs, t - readyMs);
     else fprintf(stderr, "[jihad-alsa] the player opened %s for playback in %lld ms (mode %d%s)\n", name, gOpenMs - t, mode,
-                 stale ? "; the one opened ahead had waited too long and was closed" : "");
+                 stale ? "; the one opened ahead had waited too long and was closed"
+                       : video ? "; the hardware video decoder is open: the real open, the one opened ahead kept" : "");
   } else if (stream == 0) {
     fprintf(stderr, "[jihad-alsa] the player opened %s for playback: result %d in %lld ms\n", name ? name : "(null)", r, nowMs() - t);
   }

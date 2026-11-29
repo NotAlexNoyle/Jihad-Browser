@@ -25,7 +25,7 @@ set aside. (First reading, 2026-11-28, the sweep alone: 9 proven with R4.3, 18 p
 | R2.2 tap lists, last used first, empty or filled, letters narrow | proven | several 34-39 and frame; list-more 43-49 frame `listed`, 55-58 frame `narrowed`; autocomplete-off 33-36 | |
 | R2.3 pick fills, events, last used | proven | several | |
 | R2.4 usernames only, marked, form history after, no username twice | proven | frames: several `offered-settled`, list-more `listed`, autocomplete-off `listed-ac-on`; autocomplete-off 47-52 | |
-| R2.5 password-only: tap lists, pick fills | partly | pwonly 19-30 (sweep) | the frame `offered` (26, before the pick at 28) already shows the password and "pass=set" in the three shells: the tap filled the emptied field again (a bug against jihadLogins.js's own rule; `refill.sh`), so 30 does not show the pick filling it |
+| R2.5 password-only: tap lists, pick fills | partly | pwonly 19-30; Enyo on the current build (`refill.sh`, 8:16 AM): frame `offered` shows the emptied field and the list ("pass=(empty)"), the pick fills it (30); the fill's one line came at the load | Mochi and Mojo on the current build (the sweep's frames, 11-28, show the tap filling the emptied field again: gone since) |
 | R2.6 fill switch off: nothing filled, list offered | proven | list-more 42-49, 59-61; switches 28-30 | |
 | R2.7 form added after the load filled and listed | proven | late 20-29, frame `listed` | |
 | R2.8 fill rules | partly | frame, sandbox (sweep); autocomplete-off 31-32, 34-41 against 45-52, both frames | a private context (as R1.13) |
@@ -46,7 +46,7 @@ set aside. (First reading, 2026-11-28, the sweep alone: 9 proven with R4.3, 18 p
 
 1. R1.3: offer-open taps `far` straight after `shoot sheet`; the drag after a `chrome login-key`; `dismiss` at a place no
    keyboard covers (600 400); Mojo again on fix3's card.
-2. R2.5: first the refill bug (`refill.sh`); then pwonly with two logins, the one not filled picked, `#pass` read.
+2. R2.5: the refill is gone on the current build (`refill.sh`); the closing sweep's pwonly in Mochi and Mojo closes it.
 3. R2.9: list-more keeps line 44's height apart from line 50's; a probe sends mousedown, mouseup and click at a row's place,
    then `wait quiet '...taken' 4`.
 4. R3.1: script-filled sends a second time by `chrome kb-enter` (the page's formnav mode needs nav's keydown listener).

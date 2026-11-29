@@ -27,7 +27,9 @@ type-keys x
 wait line 'form data offered: 2 under a field' 10
 chrome kb-enter
 wait line 'form data offered: the list closed' 8
-expect url r=6
+# the page not left: its own address read (the daemon's log cuts an address's query since T-686's log fix)
+probe where 'location.search'
+expect probe-has r=6
 launch http://192.168.1.245:8077/jihad-form-offer.html?v=3&r=4
 wait rect q 15
 # a tap elsewhere
@@ -66,11 +68,13 @@ tap-off q 200 117
 wait line 'form data offered: one taken' 6
 wait text state "city=(empty) q=webos card=(empty) solo=(empty) inputs=1 changes=1 ptr=0 grew=0" 6
 expect text sent "-"
-expect url r=5
+probe where 'location.search'
+expect probe-has r=5
 # a long press on a row: no contextmenu for the link under it, nothing taken
 type-keys <<<
 wait line 'form data offered: 2 under a field' 10
 probe zero3 'zero()'
 hold-off q 200 117 1200
 wait text state "q=we card=(empty) solo=(empty) inputs=0 changes=0 ptr=0 grew=0" 6
-expect url r=5
+probe where 'location.search'
+expect probe-has r=5

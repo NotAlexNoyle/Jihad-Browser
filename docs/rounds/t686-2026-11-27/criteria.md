@@ -6,11 +6,19 @@ script, transcript and kept picture against each criterion (ran nothing). Script
 the script's own; "frame" is a kept picture read in the three shells. **Proven: 21. Partly: 11. Not proven: 0.** R4.5
 set aside. (First reading, 2026-11-28, the sweep alone: 9 proven with R4.3, 18 partly, 6 not proven.)
 
+**The closing sweep (2026-11-29, `close.sh`, `close2.sh`, `rerun3.sh`): the 39 login scripts pass in the three shells,
+117 of 117** (Enyo's and Mochi's on the 8:24 AM build, Mojo's and three re-runs on the 11:39 AM one: the compat fix,
+the cpu0-only clock hold, the reviewed shim), every daemon log searched after each run: no test login in a browser
+line. Found and fixed on the way: a dead weak reference failed a page's web-compat shims (5401b230); the device's
+kernel deadlocked on cpu1's cpufreq files (6f491f2e); inject commands overwrote each other (9cfc8e06). **Now: 28
+proven, 4 partly (R3.5 a bookmark, R4.1 the owner's question, R4.2 the keyboard up, R4.4 the first opening watched),
+0 not proven.**
+
 | # | Verdict | Scripts | Missing |
 |---|---|---|---|
 | R1.1 asks nothing | proven | offer-save 15-17, the nine site-data scripts; refuse-update 16, 25, 36 | |
 | R1.2 key and sheet, once, names the site, three answers | proven | offer-save 17-19; offer-open 18-20, frame `sheet`. Once: offer-open 27-31, frame `key-after-link`; two-cards 26-32, frame `first-again` | |
-| R1.3 page works under the sheet; a tap closes it | partly | offer-open 21-23 (scrolled), 27-28, 32-38, five frames | (a) a link followed with the sheet open: Mochi only (in Enyo and Mojo the drag at 21 closed the sheet first); (b) Mojo: frame `key-after-tap` shows the sheet open and "o" typed in the address: 35's tap fell on the keyboard the key's tap raised. That run predates fix3's card and was not repeated |
+| R1.3 page works under the sheet; a tap closes it | proven (closing sweep) | offer-open (changed: the link first with the sheet open; the drag under the sheet the key opened again; a tap at 600,400), the three shells; Mojo's six frames read: the sheet, page 3 with the key alone, the sheet by the key with no edit or keyboard, the page scrolled, the sheet again, the key alone after the tap | |
 | R1.4 Save saves, listed, filled, key goes | proven | offer-save 20-27; action-origin 18-27 (Save by finger; hostname :8077, formSubmitURL :8079 at 26-27; listed 25; filled 23); several frame `offered-settled` | |
 | R1.5 Never | proven | offer-never | |
 | R1.6 Not now, key reopens | proven | offer-later; page-blind 22-28 (Mojo on fix3's card) | |
@@ -20,26 +28,26 @@ set aside. (First reading, 2026-11-28, the sweep alone: 9 proven with R4.3, 18 p
 | R1.10 refused password | proven | offer-refused | |
 | R1.11 the card's own offer, other card, background card | proven | two-cards (fix3) 21-25, frame `second-card`; 26-32, frame `first-again` | |
 | R1.12 no page: offered within 5 s | proven | offer-nopage 13-19 (204); offer-download 13-20 (attachment) | (the 5 s is the wait's, begun 2-5 s after the tap; the code's timer is 4 s; the "no page came" line could say its ms) |
-| R1.13 no key: switch off, never list, master locked, private, no origin | partly | switches 13-17, 38-43; offer-never 20-26; offer-locked 17-23 (master locked), 26-36 (sandboxed frame) | a private context: the browser has none (jihadLogins.js guards it); the kit now words it as cavekit-site-data.md R5 does (2026-11-29) |
+| R1.13 no key: switch off, never list, master locked, private, no origin | proven (closing sweep) | switches 13-17, 38-43; offer-never 20-26; offer-locked 17-23 (master locked), 26-36 (sandboxed frame) | (the private context worded as cavekit-site-data.md R5 does: no private mode yet, the engine's flag asked) |
 | R2.1 one filled; several, the last used | proven | save 19-27; several 32-33, 42-46; sent-as-saved 35-43; script-filled 24-27 | |
 | R2.2 tap lists, last used first, empty or filled, letters narrow | proven | several 34-39 and frame; list-more 43-49 frame `listed`, 55-58 frame `narrowed`; autocomplete-off 33-36 | |
 | R2.3 pick fills, events, last used | proven | several | |
 | R2.4 usernames only, marked, form history after, no username twice | proven | frames: several `offered-settled`, list-more `listed`, autocomplete-off `listed-ac-on`; autocomplete-off 47-52 | |
-| R2.5 password-only: tap lists, pick fills | partly | pwonly 19-30; Enyo on the current build (`refill.sh`, 8:16 AM): frame `offered` shows the emptied field and the list ("pass=(empty)"), the pick fills it (30); the fill's one line came at the load | Mochi and Mojo on the current build (the sweep's frames, 11-28, show the tap filling the emptied field again: gone since) |
+| R2.5 password-only: tap lists, pick fills | proven (closing sweep) | pwonly 19-30, the three shells on one build: Enyo's and Mochi's frame `offered` show the emptied field and the list ("pass=(empty)"), the pick by the row's place fills it (30); the fill's one line came at the load | (Mojo's frame was kept at the keyboard's resize, before the list was drawn, as several's once was: the list's line and the pick by its place stand; pwonly now pictures again once settled) |
 | R2.6 fill switch off: nothing filled, list offered | proven | list-more 42-49, 59-61; switches 28-30 | |
 | R2.7 form added after the load filled and listed | proven | late 20-29, frame `listed` | |
-| R2.8 fill rules | partly | frame, sandbox (sweep); autocomplete-off 31-32, 34-41 against 45-52, both frames | a private context (as R1.13; the kit worded alike) |
-| R2.9 the list unseen by a page | partly | list-more 44-54, 59-61 | growth: 50 reads the height again with the list up, so 54 compares the list with itself; a page's click or touch at a row's place not tried |
-| R3.1 typed, the page goes on: offered | partly | script-nav; script-enter 13-20; script-filled 22-28 | filled and sent by Enter |
+| R2.8 fill rules | proven (closing sweep) | frame, sandbox; autocomplete-off 31-32, 34-41 against 45-52, both frames | (the private context worded as R1.13) |
+| R2.9 the list unseen by a page | proven (closing sweep) | list-more (changed: the body's height before the tap and with the list up; the page's own mousedown, mouseup, click, touchstart and touchend at a row's place take nothing), the three shells | (the events of the tap itself, the focus and the press, are the page's own) |
+| R3.1 typed, the page goes on: offered | proven (closing sweep) | script-nav; script-enter 13-20; script-filled (changed: the filled login sent by a tap and again by Enter in the password field, its use noted both times), the three shells | |
 | R3.2 history API, field removed | proven | script-history, script-remove | |
 | R3.3 the username's field | proven | script-nav, save | |
 | R3.4 refused: field there at 5 s | proven | script-refused, script-again | |
 | R3.5 deleted; left by bar, back, bookmark | partly | script-deleted; script-left2 16-24 (Back), 27-38 (address typed, Enter) | a bookmark |
-| R3.6 nothing offered twice | partly | sent-as-saved 14-25 | the 8 s quiet follows Save, when a second look tells nothing anyway (R1.9's rule) |
+| R3.6 nothing offered twice | proven (closing sweep) | sent-as-saved (changed: the first offer answered Not now, then no telling at all for 8 s; Save by the key after), the three shells | |
 | R4.1 each shell's look; the key where the padlock would be | partly | look 22-48, four frames a shell; offer-open's http frames | under a Persona the bar changes, the sheet does not: whether the sheet takes the Persona's colours is the owner's to say |
-| R4.2 answers by finger, keyboard up, portrait and landscape; the address text not covered | partly | offer-save 20, offer-never 17, offer-later 17; reach 22-25 frame `sheet-address`, 30-36, 39-46 frame `sheet-landscape` | landscape answered by inject (47); keyboard up: in Enyo and Mochi the key's tap puts the keyboard down (frame `sheet-keyboard`), Mojo's frame predates fix3 |
-| R4.3 in no log or Luna message | **proven** (logs2, 7:45 PM, 11-28) | logs2.sh | a leak found after logs2 (the download handoff's line) was mended in suite6b and searched clean; the round scripts printed only non-zero counts, so Mojo's clean searches show no line: the closing sweep prints every file's count |
-| R4.4 no page raises, reads or answers | partly | offer-refused 18-23; page-blind 31-41, 21-30 | no step has a page send events at the sheet's place; the sheet's first opening is not watched |
+| R4.2 answers by finger, keyboard up, portrait and landscape; the address text not covered | partly | offer-save 20, offer-never 17, offer-later 17; reach 22-25 frame `sheet-address`, 30-36, the landscape sheet answered by finger (changed: `chrome login-later-left`, the three shells) | keyboard up: in each shell the key's tap leaves the keyboard down (Mojo's since 90a604ed); a sheet that opens by itself over a focused field, pictured with the keyboard, answered by finger |
+| R4.3 in no log or Luna message | **proven** (logs2, 7:45 PM, 11-28; closing sweep) | logs2.sh; the closing sweep searched every daemon log after each of its 117 runs and printed each file's count: 0 browser lines with a test login in the three shells' logs (Mojo's printed) | |
+| R4.4 no page raises, reads or answers | partly | offer-refused 18-23; page-blind 31-41, 21-30, and (changed) the page's own presses at three places where the sheet stands answer nothing, the three shells | the sheet's first opening by itself is not watched (the watch set after Not now) |
 | R4.5 the IPC contract | aside | | `build/webos-oe/check-yap-contract.sh` |
 
 ## Gaps, each with the smallest change (the verifier's)

@@ -24,6 +24,9 @@ tap pass
 expect keyboard up 8
 wait line 'form data offered: 1 under a field, 1 of them saved logins' 10
 shoot offered
+# again once the view has settled: Mojo's first frame was kept at the keyboard's resize, before the list was drawn
+wait settled 4
+shoot offered-settled
 pause 500
 tap-off pass 200 73
 wait line 'form data offered: a saved login taken' 6

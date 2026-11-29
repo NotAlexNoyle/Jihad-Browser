@@ -48,62 +48,62 @@ nothing stops the login on its way.
 **Acceptance Criteria:**
 - [x] Submitting a login form asks nothing: the submission leaves at once, and no dialog stands over the card at any
   time for a login *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-offer-save`, no dialog 4 s after the tap and the sent page shown; the same pair in the nine site-data scripts)*
-- [ ] When the page the submission brought has loaded, a key shows beside the padlock and its sheet opens by itself,
-  once: it names the site and offers **Save**, **Never for this site** and **Not now**
-- [ ] The page under the sheet works while the sheet is open (it scrolls, its links are followed); a tap on the page
-  closes the sheet and the key stays
-- [ ] **Save** saves the login (username, password, the page's origin, the form's action origin): `about:logins`
-  lists it and the site's form is filled at its next load; the key goes
+- [x] When the page the submission brought has loaded, a key shows beside the padlock and its sheet opens by itself,
+  once: it names the site and offers **Save**, **Never for this site** and **Not now** *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: offer-save 17-19, offer-open 18-20 and 27-31 (the sheet once), two-cards; docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] The page under the sheet works while the sheet is open (it scrolls, its links are followed); a tap on the page
+  closes the sheet and the key stays *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: offer-open: the link followed with the sheet open, the page scrolled under it, a tap closing it, the key staying; Mojo's frames read; docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] **Save** saves the login (username, password, the page's origin, the form's action origin): `about:logins`
+  lists it and the site's form is filled at its next load; the key goes *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: offer-save 20-27, action-origin 18-27 (the form's action origin kept and filled by), several; docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] **Never for this site** saves nothing and puts the site on the never-save list (cavekit-site-data.md R2); the key
   goes, and a later login there offers nothing *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-offer-never`)*
 - [x] **Not now** closes the sheet and the key stays; a tap on the key opens the sheet again *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-offer-later`, the sheet opened again pictured in each shell)*
-- [ ] The key stays through further pages of the same site and goes, the login forgotten, when the card loads another
-  site, when the card is closed, and when the daemon ends; a new login on the same site replaces a standing offer
-- [ ] A known username sent with another password is offered as **Update the saved password**: Save changes the saved
-  login and adds none; a new username on a site that has saved logins is offered as a new login beside them
-- [ ] A login sent exactly as it is saved offers nothing (its last use is noted, which is what R2 fills by)
+- [x] The key stays through further pages of the same site and goes, the login forgotten, when the card loads another
+  site, when the card is closed, and when the daemon ends; a new login on the same site replaces a standing offer *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: offer-later, offer-open, offer-ends (the card closed, the daemon ended), refuse-update; docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] A known username sent with another password is offered as **Update the saved password**: Save changes the saved
+  login and adds none; a new username on a site that has saved logins is offered as a new login beside them *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: refuse-update 38-46 (the update sheet pictured), several, sent-as-saved; docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] A login sent exactly as it is saved offers nothing (its last use is noted, which is what R2 fills by) *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: sent-as-saved 37-43 (its use noted, nothing told); docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] **A refused password is not offered**: when the page that follows holds the same login form again (its action
   and its fields' names), no key shows *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-offer-refused`, the offer dropped and no "save" for 6 s)*
-- [ ] The offer is the card's own: another card on the same site shows no key, and a card in the background shows its
-  key when it comes to the front, the sheet not opened by itself more than once
-- [ ] A submission that brings no page (an empty answer, a download) is offered within five seconds all the same
-- [ ] With Settings' "Remember logins for sites" off, for a site on the never-save list, with a master password set
+- [x] The offer is the card's own: another card on the same site shows no key, and a card in the background shows its
+  key when it comes to the front, the sheet not opened by itself more than once *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: two-cards (inject commands one at a time, 9cfc8e06); docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] A submission that brings no page (an empty answer, a download) is offered within five seconds all the same *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: offer-nopage (204), offer-download (an attachment); docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] With Settings' "Remember logins for sites" off, for a site on the never-save list, with a master password set
   and not entered, in a private context and for a document without an origin of its own, no key shows
   (cavekit-site-data.md R1's rules, unchanged). (A private context: this browser has no private mode yet; the engine's
-  own flag is asked before anything is offered, so one that comes is covered, as cavekit-site-data.md R5 words it.)
+  own flag is asked before anything is offered, so one that comes is covered, as cavekit-site-data.md R5 words it.) *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: switches, offer-never, offer-locked (master locked; a sandboxed frame); the private context worded above; docs/rounds/t686-2026-11-27/criteria.md)*
 **Dependencies:** cavekit-site-data.md R1, R2; cavekit-ui-shell.md R8
 
 ### R2: A site's saved logins fill its form, and the others are a tap away
 **Description:** The login used last is filled when the form appears; every other saved login for the site is listed
 under the username field.
 **Acceptance Criteria:**
-- [ ] With one saved login the form is filled as it is today (cavekit-site-data.md R1); with several, the one used
-  last is filled (the last one filled into a form that was then sent, or picked from the list, or saved)
-- [ ] A tap in the username field of a login form lists the site's saved usernames under it, the last used first,
-  whether the field is empty or filled; letters typed narrow the list to the usernames that begin with them
+- [x] With one saved login the form is filled as it is today (cavekit-site-data.md R1); with several, the one used
+  last is filled (the last one filled into a form that was then sent, or picked from the list, or saved) *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: save, several, sent-as-saved, script-filled; docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] A tap in the username field of a login form lists the site's saved usernames under it, the last used first,
+  whether the field is empty or filled; letters typed narrow the list to the usernames that begin with them *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: several, list-more (the empty field; letters narrowing), autocomplete-off; docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] Picking a username fills it and its password, and the page's own input events fire as if typed; that login is
   then the one used last *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-several`, the pick fills both, the page's event count moves, the next load fills the pick)*
-- [ ] The list shows usernames only, never a password or its length, and marks its rows as saved logins apart from the
-  form history's values (cavekit-site-data.md R5), which follow them in the same list without a username twice
-- [ ] A form with a password field and no username field: a tap in the password field lists the usernames, and a
-  pick fills the password
-- [ ] With "Fill in logins automatically" off nothing is filled at the load, and the list is offered all the same
-- [ ] A login form that a page's script adds after the load (a sign-in sheet opened by a button) is filled and listed
-  like one that was there from the start
-- [ ] The rules of the fill stand: a frame of another origin only with its own origin's logins, a document without an
+- [x] The list shows usernames only, never a password or its length, and marks its rows as saved logins apart from the
+  form history's values (cavekit-site-data.md R5), which follow them in the same list without a username twice *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: several, list-more, autocomplete-off (the rows and their marks pictured); docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] A form with a password field and no username field: a tap in the password field lists the usernames, and a
+  pick fills the password *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: pwonly (the emptied field listed, the pick filling it); docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] With "Fill in logins automatically" off nothing is filled at the load, and the list is offered all the same *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: list-more, switches; docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] A login form that a page's script adds after the load (a sign-in sheet opened by a button) is filled and listed
+  like one that was there from the start *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: late (filled and listed); docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] The rules of the fill stand: a frame of another origin only with its own origin's logins, a document without an
   origin never, a private context never, a field marked `autocomplete=off` is still filled (as desktop browsers do
   for logins) but its form history is not offered. (A private context: no private mode yet; the engine's flag is asked
-  before a fill, as above.)
-- [ ] The list is the form history's list in every way a page could tell (cavekit-site-data.md R5): no event, no
-  growth of the document, only a finger's tap takes a row
+  before a fill, as above.) *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: frame, sandbox, autocomplete-off; the private context worded above; docs/rounds/t686-2026-11-27/criteria.md)*
+- [x] The list is the form history's list in every way a page could tell (cavekit-site-data.md R5): no event, no
+  growth of the document, only a finger's tap takes a row *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: list-more: no element, event or height of the page's; the page's own press at a row takes nothing; docs/rounds/t686-2026-11-27/criteria.md)*
 **Dependencies:** R1 (what "used last" means), cavekit-site-data.md R1, R5
 
 ### R3: A login sent without a form's submission is offered too
 **Description:** Many sites send the login from a script and never submit a form. Those logins are offered the same
 way.
 **Acceptance Criteria:**
-- [ ] A password a person typed (or R2 filled and the person sent by a tap or Enter) on a page that then goes to
-  another page of the site with no form submitted, is offered as in R1 when that page has loaded
+- [x] A password a person typed (or R2 filled and the person sent by a tap or Enter) on a page that then goes to
+  another page of the site with no form submitted, is offered as in R1 when that page has loaded *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: script-nav, script-enter (Enter, no form), script-filled (filled, sent by a tap and by Enter); docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] The same when the page does not load anew but changes its address (the history API) or takes its password
   field out of the document after the tap or Enter *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-script-history`, `site-logins-script-remove`, after a tap)*
 - [x] The username is the text-like field before the password field, in a form or without one *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-script-nav` (no form), `site-logins-save` (a form with a text field after the password))*
@@ -111,7 +111,7 @@ way.
   tap or Enter means no offer *(2026-11-28, T-686, the sweep: docs/rounds/t686-2026-11-27/sweep, 72 runs in Enyo, Mochi and Mojo, 0 failed: `site-logins-script-refused`, `site-logins-script-again`)*
 - [ ] A password typed and then deleted, and a page left by the address bar, the back gesture or a bookmark with a
   password still typed and nothing pressed on the page, offer nothing
-- [ ] Nothing is offered twice for one login (a form submitted is R1's, not this requirement's as well)
+- [x] Nothing is offered twice for one login (a form submitted is R1's, not this requirement's as well) *(2026-11-29, T-686: the closing sweep, the 39 login scripts in the three shells, 117 of 117: sent-as-saved (the first offer left standing, nothing told again in 8 s); docs/rounds/t686-2026-11-27/criteria.md)*
 **Dependencies:** R1
 
 ### R4: In all three interfaces, and nothing of a login where it does not belong
@@ -136,9 +136,11 @@ and password stay inside the daemon until Save.
 **Description:** Every criterion above has a finger script that passes in Enyo, Mochi and Mojo, and the scripts that
 proved the modal question are rewritten.
 **Acceptance Criteria:**
-- [ ] Test pages exist for: a login that is accepted, one that is refused (the form again), a login sent by a script
+- [x] Test pages exist for: a login that is accepted, one that is refused (the form again), a login sent by a script
   that then goes to another page, one that changes the address and removes the form, a form added after the load, a
-  password-only form, a submission that brings no page
+  password-only form, a submission that brings no page *(2026-11-29, T-686: render/goanna/test/jihad-login.html (accepted,
+  refused, the sheet's pages) and jihad-login-script.html's modes nav, formnav, history, remove, refuse, again, late,
+  pwonly, nopage and download, served by the test pages' server; each used by the closing sweep's scripts)*
 - [ ] A finger script per criterion of R1 to R4 passes in the three interfaces, the key and the sheet judged by what
   is on the screen (a kept frame of each interface's sheet) and the saved state by `about:logins`
 - [x] cavekit-site-data.md's login scripts (`site-logins-save`, `site-logins-refuse-update`, `site-logins-switches`,
@@ -148,7 +150,11 @@ proved the modal question are rewritten.
   `about:logins` read), pass in Enyo, Mochi and Mojo: docs/rounds/t686-2026-11-27/rewritten (eight, 11:52 AM-12:50 PM)
   and frame3 (`site-logins-frame`, 1:41-1:47 PM; its first run failed on the test servers' shared port 8079, not on
   the offer). site-data R1 names this kit. The offer is on by default since (593492f8).)*
-- [ ] The log and the Luna channel are searched for the test logins' usernames and passwords after the round: none
+- [x] The log and the Luna channel are searched for the test logins' usernames and passwords after the round: none
+  *(2026-11-29, T-686: logs2 (11-28: each login script in Enyo, the daemon's log and the system log searched after each
+  run) and the closing sweep (the 39 login scripts in the three shells, every daemon log searched after each of the 117
+  runs, each file's count printed): no test login in a browser line; the daemon tells the card one word of an offer,
+  never a login (msgActionData over YAP), so the card's Luna channel carries none)*
 **Dependencies:** R1, R2, R3, R4, cavekit-finger-testing.md
 
 ## Cross-references

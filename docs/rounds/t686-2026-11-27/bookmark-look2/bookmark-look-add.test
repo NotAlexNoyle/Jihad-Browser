@@ -1,0 +1,21 @@
+# T-686 R3.5's bookmark (2026-11-29): "Add Bookmark" from the share menu on a page of the test site, pictured after
+# (a dialog to confirm?), then the bookmarks list pictured (where the new one stands). The bookmark is left in the
+# shell's store (the R3.5 script removes its own).
+id: bookmark-look-add
+section: Privacy and site data
+item: probe: a bookmark added from the share menu, and the bookmarks list after it
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-login-ok.html?page=2
+kit: cavekit-login-autofill.md R3
+wait text sent "page 2" 30
+wait settled 4
+chrome share
+wait settled 4
+chrome bm-add
+wait settled 4
+shoot-screen after-add
+chrome history
+wait settled 4
+chrome bm-menu
+wait settled 4
+shoot-screen bm-list

@@ -30,19 +30,19 @@ Claude-Session: https://claude.ai/code/session_01MpagfLxo8qUPdeXMUwCB5Z
  create mode 100644 ipc/contentproc/JihadFlashRslTime.c
 
 diff --git a/ipc/app/moz.build b/ipc/app/moz.build
-index a5e5174f8a..8f4d623608 100644
+index a5e5174f8a..04279e81aa 100644
 --- a/ipc/app/moz.build
 +++ b/ipc/app/moz.build
-@@ -14,6 +14,9 @@ SOURCES += [
+@@ -13,6 +13,9 @@ SOURCES += [
+     # returns. It has to be in THIS directory: a dlopened plugin resolves its PLT against the
      # global scope, which the program image heads, and ipc/app is where the program is linked
      # (ipc/contentproc only produces an archive this link does not use).
-     '../contentproc/JihadPmLogSem.c',
 +    # JihadFlashRslTime.c: the player's certificate store does not hold an expired certificate against Adobe's signed
 +    # runtime libraries (its root expired in 2015); every other check stands. In the program image for the same reason.
 +    '../contentproc/JihadFlashRslTime.c',
+     '../contentproc/JihadPmLogSem.c',
      'MozillaRuntimeMain.cpp',
  ]
- 
 diff --git a/ipc/contentproc/JihadFlashRslTime.c b/ipc/contentproc/JihadFlashRslTime.c
 new file mode 100644
 index 0000000000..a2c66e53fb

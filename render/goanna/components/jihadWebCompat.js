@@ -653,7 +653,7 @@ JihadWebCompat.prototype = {
         for (let n of names) this._installed.set(n, (this._installed.get(n) || 0) + 1);
         if (this._documents <= 3 || this._trace) log(uri.asciiHost + ": " + (names.length ? names.join(", ") : "nothing needed"));
       }
-    } catch (e) { log("shims failed on " + uri.spec.slice(0, 100) + ": " + e); }
+    } catch (e) { log("shims failed on " + String(uri.spec).replace(/[?#].*$/, "").replace(/^([a-z][a-z0-9+.-]*:\/\/)[^\/@]*@/i, "$1").slice(0, 100) + ": " + e); }
   },
 
   // the probe: a diagnosis script from the pref (base64), in a top document; what it returns is logged (page-controlled

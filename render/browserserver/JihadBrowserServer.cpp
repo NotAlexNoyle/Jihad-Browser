@@ -241,7 +241,7 @@ void JihadBrowserServer::OnDownload(jihad::DownloadOrigin origin, const char* ur
   // Log whether the ORIGIN matched, not just that something was routed: on the
   // device the log is the only way to tell a correct attribution from a fallback.
   printf("[jihad-bs] download handoff mime=%s url=%s origin=%p (%s)\n",
-         mimeType ? mimeType : "", url ? url : "", origin,
+         mimeType ? mimeType : "", jihad::LogUri(url).c_str(), origin,
          (origin && p && p->docShellKey() == origin) ? "originating card" : "fallback");
   if (p)
     p->emitMimeHandoff(mimeType ? mimeType : "", url ? url : "");
@@ -279,7 +279,7 @@ void JihadBrowserServer::OnDownloadFinished(jihad::DownloadOrigin origin, const 
 }
 void JihadBrowserServer::OnDownloadError(jihad::DownloadOrigin origin, const char* url,
                                          const char* errorMsg) {
-  printf("[jihad-bs] download error %s: %s\n", url ? url : "", errorMsg ? errorMsg : "");
+  printf("[jihad-bs] download error %s: %s\n", jihad::LogUri(url).c_str(), errorMsg ? errorMsg : "");
   if (auto* p = pageForDownload(origin))
     p->emitDownloadError(url ? url : "", errorMsg ? errorMsg : "");
   else
@@ -1337,7 +1337,7 @@ void JihadBrowserServer::asyncCmdCancelDownload(YapProxy* proxy, const char* url
     case jihad::CancelOutcome::AlreadyTerminated: what = "already finished/failed"; break;
     case jihad::CancelOutcome::Unknown:           break;
   }
-  printf("[jihad-bs] cancelDownload %s -> %s\n", url ? url : "(all)", what);
+  printf("[jihad-bs] cancelDownload %s -> %s\n", url ? jihad::LogUri(url).c_str() : "(all)", what);
 }
 
 void JihadBrowserServer::asyncCmdInterrogateClicks(YapProxy* proxy, bool enable)

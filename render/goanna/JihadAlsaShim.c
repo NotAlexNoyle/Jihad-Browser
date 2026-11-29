@@ -185,7 +185,7 @@ static int lineRoom(size_t need) {
   return 1;
 }
 
-snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n) {
+static snd_pcm_sframes_t writeiInner(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n) {
   static snd_pcm_sframes_t (*f)(snd_pcm_t*, const void*, snd_pcm_uframes_t);
   static ssize_t (*toBytes)(snd_pcm_t*, snd_pcm_sframes_t);
   if (!f) f = (snd_pcm_sframes_t (*)(snd_pcm_t*, const void*, snd_pcm_uframes_t))real("snd_pcm_writei");
@@ -214,6 +214,56 @@ snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t* pcm, const void* buf, snd_pcm_uframe
   // the player's frames the device did not take (n - k) are sent again by the player: the queue keeps LEAD
   gLineLen -= (size_t)(nb - kb);
   return k;
+}
+
+// THE FIRST SOUND'S COST (T-584, 2026-11-29): a new player's first sound comes 230-470 ms after its key, the later ones
+// 90-150 (beat8: its stream appears in the sound server only at that first sound). Where the time goes, said once a
+// stream: the open, the setup (hw_params), the prepare, and the first write (when, and how long it held the player).
+static long long nowMs(void) {
+  struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+  return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+static long long gOpenMs;
+static int gFirstWrite, gSaidSetup, gSaidPrepare;
+
+int snd_pcm_open(snd_pcm_t** pcm, const char* name, int stream, int mode) {
+  int (*f)(snd_pcm_t**, const char*, int, int) = real("snd_pcm_open");
+  if (!f) return -1;
+  const long long t = nowMs();
+  const int r = f(pcm, name, stream, mode);
+  if (stream == 0) {   // SND_PCM_STREAM_PLAYBACK
+    gOpenMs = nowMs(); gFirstWrite = 1; gSaidSetup = gSaidPrepare = 0;
+    fprintf(stderr, "[jihad-alsa] the player opened %s for playback in %lld ms (mode %d, result %d)\n", name ? name : "(null)", gOpenMs - t, mode, r);
+  }
+  return r;
+}
+
+int snd_pcm_hw_params(snd_pcm_t* pcm, snd_pcm_hw_params_t* p) {
+  int (*f)(snd_pcm_t*, snd_pcm_hw_params_t*) = real("snd_pcm_hw_params");
+  if (!f) return -1;
+  const long long t = nowMs();
+  const int r = f(pcm, p);
+  if (!gSaidSetup++) fprintf(stderr, "[jihad-alsa] its setup took %lld ms, %lld ms after the open (result %d)\n", nowMs() - t, t - gOpenMs, r);
+  return r;
+}
+
+int snd_pcm_prepare(snd_pcm_t* pcm) {
+  int (*f)(snd_pcm_t*) = real("snd_pcm_prepare");
+  if (!f) return -1;
+  const long long t = nowMs();
+  const int r = f(pcm);
+  if (!gSaidPrepare++) fprintf(stderr, "[jihad-alsa] its prepare took %lld ms, %lld ms after the open (result %d)\n", nowMs() - t, t - gOpenMs, r);
+  return r;
+}
+
+snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n) {
+  if (!gFirstWrite) return writeiInner(pcm, buf, n);
+  gFirstWrite = 0;
+  const long long t = nowMs();
+  const snd_pcm_sframes_t r = writeiInner(pcm, buf, n);
+  fprintf(stderr, "[jihad-alsa] its first write came %lld ms after the open and held the player %lld ms (%lu frames, result %ld)\n",
+          t - gOpenMs, nowMs() - t, (unsigned long)n, (long)r);
+  return r;
 }
 
 int snd_pcm_drop(snd_pcm_t* pcm) {

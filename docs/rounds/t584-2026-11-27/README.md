@@ -143,3 +143,19 @@ CPU, at the load (one of 1563 ms) and now and then after (the engine's own work:
 player's frames come over IPC on the main thread, so either holds the movie's picture. Next (performance, main thread):
 what the pump's long ticks are (a profile of the engine's collections at a movie's start), and the beat's whole-frame
 paint off the movie's way (the lane kept open while the normal path draws). The medians stand in the bar.
+
+## The app sounds' growth is the device's state (2026-11-28, `beat6.sh`, `beat7.sh`, Enyo)
+
+| reading (sound after picture, ms) | 9:37 AM, 2 h up (`lead`) | 5:03 PM, 9 h up (`beat6`) | 7:47 PM, 2 min after a restart (`beat7`) |
+|---|---|---|---|
+| keys | 21-126 (median 66) | 104-168 (142) | 60-108 (86); the first key 269 |
+| piano | - | 156-174 (165) | 55-99 (76) |
+| H.264 clip | - | -61 to 62 (4) | -5 to 107 (37) |
+| spark clip | - | -12 to 21 (0) | -22 to 4 (-1) |
+
+The restart took the app sounds back, so the growth is a state of the device that builds with use, not a change of
+ours. The keys failed only on the first key (269 ms against the 125 bar: the sink waking from idle). The sound server's
+latency lines are not in the system log (64 of its lines before the restart, none on latency or underruns: its
+default log level). The charger came back at 1400 mA after this restart (287 mA in). `beat8.sh` (queued after
+suite7) reads the sink's configured latency and range and the player's stream's latencies live through the keys
+script at ~4 h up, then restarts and reads them fresh.

@@ -16,7 +16,8 @@
 #     form history follows as letters are typed): answered on the sheet, the counts and a typed letter fixed; list-more's
 #     height read once the keyboard is up.
 # The engine, daemon and components pushed to the three shells, the Mojo card, then the seven scripts and
-# offer-download (the handoff's line) in the three shells, every log searched after each. Queued after
+# offer-download (the handoff's line) in the three shells, every log searched after each, and the suite's Enter in a
+# form with a submit button (site-forms-offer-close). Queued after
 # docs/rounds/t584-2026-11-27/beat8.sh.
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
@@ -50,6 +51,13 @@ for s in enyo mochi mojo; do
     grep -h -a -E 'enter: |inject: commands go' $D/suite6b-runs/$id-$s/finger-*-daemon-tail.txt 2>/dev/null | cut -c1-160 | head -3 | sed 's/^/    /'
     $DS -t 120 $T/search.sh 2>&1 | grep -v '^novacom' | grep -E 'LEAK|[1-9][0-9]* browser lines' | grep -v 'compat: probe' | sed 's/^/    /'
   done
+  # Enter's change touches every form: the suite's own Enter in a form with a submit button (the engine's implicit
+  # submission clicks it) must still send the form
+  id=site-forms-offer-close
+  python3 -I -B tools/device/finger/finger-run.py --shells $s --round $D/suite6b-runs/$id-$s --clock --only $id > $D/suite6b-runs/$id-$s.out 2>&1
+  echo "[$s] $id: $(grep -E '^\[(enyo|mochi|mojo)\].*: (pass|fail|known|limit)' $D/suite6b-runs/$id-$s.out | sed 's/^[^:]*: //' | cut -c1-60)"
+  grep -h -E 'CHECK FAIL|DEVICE FAIL' $D/suite6b-runs/$id-$s/finger-*.txt 2>/dev/null | cut -c1-220 | head -3 | sed 's/^/    /'
+  grep -h -a -E 'enter: ' $D/suite6b-runs/$id-$s/finger-*-daemon-tail.txt 2>/dev/null | cut -c1-160 | head -3 | sed 's/^/    /'
 done
 bash tools/device/close-usb-alert.sh 60 | tail -1
 echo "$(date '+%F %T') ended $(bat)"

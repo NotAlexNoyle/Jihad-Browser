@@ -1,0 +1,13 @@
+# T-686 R3.5's bookmark (2026-11-29): a picture of each shell's share menu or panel over a page, for the places of "Add
+# Bookmark" and of the bookmarks list's first row (no answer chosen; the run's end closes the card).
+id: bookmark-look-share
+section: Privacy and site data
+item: probe: the share menu's or panel's look in each shell
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-login-ok.html?page=2
+kit: cavekit-login-autofill.md R3
+wait text sent "page 2" 30
+wait settled 4
+chrome share
+wait settled 4
+shoot-screen share-open

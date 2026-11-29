@@ -207,3 +207,16 @@ ms, each event; R14's bar 45 early, 125 late:
 - **Enyo's H.264** went ~150 ms later from its ninth event and stayed (no dropout; the shim's lead begun at the stream's
   start and ended only at its drop: `sync4/enyo-daemon-after-h264.log`). Mochi and Mojo had no step. `h264x.sh` runs
   it twice in Enyo with the sound server's latencies read beside it.
+
+## The H.264 clip and the PCM opened ahead (2026-11-29, `h264x.sh`, `h264ab.sh`, `h264v.sh`)
+
+Enyo's H.264 clip with the handle handed over swung in five runs of five: sync4 (22..73 then 186-205), h264x
+(-205..-1; -160..31; the sound server's latencies steady beside them: buffer median 70 ms, sink 24), h264ab's two on
+(-128..99; -257 then a drift to 152). With the real open (h264ab's two off): 1..95 pass; one first-event -115. A
+video's sound begun 160 ms sooner than the player's own open allows unsettles its pictures against the hardware
+decoder. **The shim (cbec38da) makes the real open while the player's hardware decoder is open** (the handle opened
+ahead kept for the next open). h264v (2:55-3:10 PM): Enyo H.264 38 71 **-100** 40 **-74** 47 57 21 85; -39 109 -41 -9
+-17 36 21 -27 8 pass; 52 53 -7 54 -21 60 51 49 pass; Mochi 24 **-102** 22 45 67 27 42 **128** 16 -30 **-48** 76 104;
+Mojo 69 15 35 73 30 30 22 122 36 40 98 96 pass: no step or drift; what fails is single events (late pictures, the main
+thread's long ticks). The real open took 7-25 ms now (the sound server warm), not 160. Enyo's keys on the fast path:
+-20 94 87 34 25 37 61 85 104 78 pass (the handle opened ahead 9.6 s before).

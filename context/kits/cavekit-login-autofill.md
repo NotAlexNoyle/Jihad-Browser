@@ -118,9 +118,13 @@ way.
 **Description:** The key and its sheet exist in Enyo, Mochi and Mojo in each one's own look, and a login's username
 and password stay inside the daemon until Save.
 **Acceptance Criteria:**
-- [ ] Enyo, Mochi and Mojo each show the key beside the padlock and the sheet under it, in that interface's own
-  controls and its Persona's colours (cavekit-chrome-look.md); on a page with no padlock (plain http) the key stands
-  where the padlock would
+- [x] Enyo, Mochi and Mojo each show the key beside the padlock and the sheet under it, in that interface's own
+  controls and look (the sheet is themed per interface, not per Persona: the owner, 2026-11-29; the bar keeps its
+  Persona's colours, cavekit-chrome-look.md); on a page with no padlock (plain http) the key stands where the padlock
+  would *(2026-11-29, T-686: site-logins-look in the three shells, four frames each: the key and the sheet under the
+  Carbon Light Persona (the bar themed, the sheet in the interface's own look) and on an https page (the padlock, the
+  key beside it, the sheet under them); offer-open's and offer-save's http frames (the key at the field's start); the
+  closing sweep, 117 of 117; docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] The sheet's three answers are each reachable with a finger at the keyboard up and down, in portrait and
   landscape, and the sheet never covers the address field's text while it is being edited *(2026-11-29, T-686: site-logins-offer-keyboard (a login sent by Enter; the sheet opening by itself over the focused field, the screen pictured: the keyboard is down whenever the sheet stands, so its answers never meet a keyboard; a tap in a field closes the sheet, R1.3), reach (the address being edited; the landscape sheet answered by a finger); the three shells; docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] An offer's username and password are held in the daemon's memory only, are dropped when the offer goes, and are

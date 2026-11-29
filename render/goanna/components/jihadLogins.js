@@ -214,7 +214,7 @@ var Offer = {
     if (!t || Date.now() - t > 1500) return;
     // only a form the fill never looked at (one the engine did not tell of): a password a person took out of a form that
     // was filled is not put back by their tap in it (they are about to type another, or pick one from the list)
-    if (!gFillSeen.has(f.form)) { try { fillForm(f.ownerDocument, f.form); } catch (e) {} }
+    if (!gFillSeen.has(f.form)) { try { fillForm(f.ownerDocument, f.form, "a tap"); } catch (e) {} }
     this.suggest(f, true);
   },
 
@@ -1007,7 +1007,7 @@ JihadLogins.prototype = {
 
   _fill: function (doc) {
     let forms = doc.forms;
-    for (let i = 0; forms && i < forms.length; i++) fillForm(doc, forms[i]);
+    for (let i = 0; forms && i < forms.length; i++) fillForm(doc, forms[i], "the load");
   }
 };
 
@@ -1141,7 +1141,8 @@ function passwordThere(doc, name) {
 // adds later, when a person's tap puts the focus in it (Offer.onFocus).
 // the forms the fill has looked at, filled or not (onFocus fills only a form not among them)
 const gFillSeen = new WeakSet();
-function fillForm(doc, form) {
+// `why`: which pass filled, said in the log line (the sweep's pwonly frame: a password emptied came back at a tap)
+function fillForm(doc, form, why) {
   if (form) gFillSeen.add(form);
   if (!boolPref("signon.autofillForms", true) || !boolPref("signon.rememberSignons", true)) return;
   let hostname = loginOrigin(doc);
@@ -1167,7 +1168,7 @@ function fillForm(doc, form) {
   put(f.pw, l.password);
   gPersonPassword.add(doc);   // a password filled in here is a person's as a typed one is (LoginOffer, R4)
   gLastPw.set(doc, f.pw);
-  log("filled for " + hostname + (fit.length > 1 ? " (the one used last of " + fit.length + ")" : ""));
+  log("filled for " + hostname + " by " + (why || "?") + (fit.length > 1 ? " (the one used last of " + fit.length + ")" : ""));
 }
 
 // A LOGIN FORM A PAGE'S SCRIPT ADDS AFTER THE LOAD (a sign-in sheet a button opens: cavekit-login-autofill.md R2) is
@@ -1194,7 +1195,7 @@ function passwordAdded(t) {
   if (t.localName === "input") notePassword(t);
   else if (form) Array.prototype.forEach.call(form.querySelectorAll("input[type=password]"), notePassword);
   if (!form || !doc || doc.readyState === "loading" || !loginOrigin(doc)) return;
-  fillForm(doc, form);
+  fillForm(doc, form, "a password field added");
 }
 
 function lastUsedOf(l) {

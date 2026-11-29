@@ -124,7 +124,7 @@ target line (both webOS 3.0.5 and CE 3.1.0).
   11:39 AM + daemon-only pushes 2:55 PM), Mojo's card JS and views of d6fc71e9. Test bookmarks of
   jihad-login-ok.html?page=2/3 are in each shell's list. Host servers up: 8077 (render/goanna/test), 8079
   (jihad-image-server.py), 8097 (flash-serve.py). The last round, `keyboard2.sh` (site-logins-offer-keyboard with its
-  corrected check), was running at the handoff: read `docs/rounds/t686-2026-11-27/keyboard2.log`.
+  corrected check), passed in the three shells (3:32 PM); the device is idle, the USB alert closed.
 - **Repo:** main at the handoff commit after a6f931f3, 314 commits ahead of Gitea's origin/main: the owner pushes
   (Gitea only). The third_party/uxp gitlink bump is the owner's: never commit it.
 - **NEXT (oldest first; finish, then optimise):** Tier 100, the image's menu (T-687..T-693: the daemon's half and

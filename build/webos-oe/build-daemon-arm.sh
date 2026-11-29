@@ -63,7 +63,7 @@ echo "== [ARM] the Flash player's ALSA shim (libasound-jihad.so, shipped as liba
 mkdir -p /out/alsa-stub && echo 'void jihad_alsa_stub(void) {}' > /out/alsa-stub/stub.c
 $CC -shared -fPIC -o /out/alsa-stub/libasound.so.2 -Wl,-soname,libasound.so.2 /out/alsa-stub/stub.c || exit 17
 $CC -std=gnu99 -shared -fPIC -Os -g0 $ARMFLAGS -Wl,-soname,libasound.so -o /out/libasound-jihad.so "$R/goanna/JihadAlsaShim.c" \
-    -Wl,--no-as-needed /out/alsa-stub/libasound.so.2 -ldl -lpthread || exit 17
+    -Wl,-z,nodelete -Wl,--no-as-needed /out/alsa-stub/libasound.so.2 -ldl -lpthread || exit 17
 
 echo "== [ARM] JihadBrowserServer + Main =="
 $CXX $CXXFLAGS $YAPINC $GLIB -c "$BS/JihadBrowserServer.cpp" -o /out/arm-JihadBrowserServer.o || exit 15

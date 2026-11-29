@@ -1,7 +1,7 @@
 #!/bin/bash
 # T-584, the four sync scripts in the three shells with the PCM opened ahead (2026-11-29). ahead.sh (Enyo, keys twice):
 # the first key's sound 121 and 144 ms after the tap where it was 260-470, both runs passing. The T-686 closing sweep
-# pushes the shim (c9ac7089) to Mochi and Mojo. Here: keys, piano, the spark clip and the H.264 clip in each shell, each
+# pushed the first shim (c9ac7089) to Mochi and Mojo; this pushes the reviewed one. Here: keys, piano, the spark clip and the H.264 clip in each shell, each
 # event's picture and sound read, and the shim's lines. Queued after docs/rounds/t686-2026-11-27/close.sh.
 set -u
 cd /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser
@@ -12,6 +12,10 @@ DS="bash build/webos-oe/dev-sh.sh"
 bat() { $DS -t 30 tools/device/battery.sh 2>&1 | tail -1; }
 pct() { bat | sed -n 's/^battery: \([0-9]*\) %.*/\1/p'; }
 echo "$(date '+%F %T') begun $(bat)"
+# the shim as reviewed (2026-11-29, 8:32 AM: a handle opened ahead not handed over after 120 s; a new one only after the
+# player's "flash" stream closes; no overlap with a real open; -z nodelete): pushed to the three shells first
+build/webos-oe/push-engine-update.sh --daemon-only enyo mochi mojo > $D/sync4-push.log 2>&1; echo "$(date '+%F %T') daemon + shim push: exit $? $(tail -1 $D/sync4-push.log | cut -c1-120)"
+bash tools/device/close-usb-alert.sh 60 | tail -1
 T=$(mktemp); trap 'rm -f "$T"' EXIT
 mkdir -p $D/sync4
 for s in enyo mochi mojo; do

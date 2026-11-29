@@ -183,3 +183,27 @@ open makes no stream (the pulse plugin makes it at the prepare), so nothing soun
 9.3 s after the load; first key 144 ms of sound, offset 45; the rest 73-150). Both runs pass: the first key failed in
 every run before. After the player's close the next one is opened ahead in 6 ms. Mochi and Mojo get the shim with the
 T-686 closing sweep's push; their keys and the other sync titles are read after it.
+
+## sync4: the four sync scripts, three shells, the PCM opened ahead (2026-11-29, 1:20-1:45 PM)
+
+The reviewed shim (bb1f03d3: a handle older than 120 s not handed over, a new one only after the "flash" stream
+closes, no overlap with a real open) and the daemon of 6f491f2e (the clock hold on cpu0 alone). Sound after picture,
+ms, each event; R14's bar 45 early, 125 late:
+
+| shell | keys | piano | spark | H.264 |
+|---|---|---|---|---|
+| Enyo | 91 31 63 42 43 71 55 54 56 64 pass | - 107 - 115 115 104 pass | -6 -7 0 5 **-64** 8 **-79** 0 0 -2 1 | 22 25 51 -13 62 18 36 73 **186 205 193** |
+| Mochi | **-383** 94 87 112 59 56 80 57 37 79 | - 104 88 104 86 70 | **-152** -7 3 0 -4 **-78** -1 0 -7 -14 3 -2 | **-68** 49 89 **-102** -39 10 46 48 2 49 80 |
+| Mojo | -40 47 54 55 73 66 73 88 24 51 pass | - 71 104 112 87 72 pass | -2 **-63** 1 2 1 4 4 2 -8 -7 -24 | 20 37 14 45 18 22 63 25 pass |
+
+- **The first sound is in time in every shell:** the first key's sound 110 (Mochi), 111 (Mojo), 201 ms after its tap
+  with its picture at 109 (Enyo, offset 91): the player's open 0 ms each time, the handle opened ahead 0.2-8.6 s
+  before. Mochi's keys fail on the first key's PICTURE (493 ms after the tap; sound 110): round 2's "first press after
+  a load is slow", now the first key's only fault.
+- **The piano's first note** has no sound paired in any shell (picture 98, 413, 180 ms): round 1's "the first note
+  never sounds", still open (the PCM is open; what the player does with its first note is to be read).
+- **Single late pictures** in the clips (spark: two in Enyo and Mochi, one in Mojo; Mochi's H.264 two): the main
+  thread's long ticks (the late single pictures section above). The medians stand inside the bar.
+- **Enyo's H.264** went ~150 ms later from its ninth event and stayed (no dropout; the shim's lead begun at the stream's
+  start and ended only at its drop: `sync4/enyo-daemon-after-h264.log`). Mochi and Mojo had no step. `h264x.sh` runs
+  it twice in Enyo with the sound server's latencies read beside it.

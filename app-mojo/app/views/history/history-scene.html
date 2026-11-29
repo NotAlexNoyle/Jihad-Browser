@@ -3,6 +3,8 @@
 <!-- Jihad Browser (Mojo) — history scene: the visited-page list + a clear button. -->
 <div id="jihad-history" class="jihad-history">
 	<div class="jihad-history-header palm-header">History</div>
+	<!-- palm-header is fixed at the top: the spacer keeps the first row out from under it (2026-11-29: the newest bookmark was hidden) -->
+	<div class="palm-header-spacer"></div>
 	<div x-mojo-element="List" id="jihad-history-list" class="jihad-history-list"></div>
 	<div class="jihad-history-actions">
 		<div x-mojo-element="Button" id="jihad-history-clear" class="jihad-history-clear"></div>

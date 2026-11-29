@@ -1,0 +1,38 @@
+# A page left by a bookmark with a password typed and nothing pressed (cavekit-login-autofill.md R3, T-686; R3.5's last
+# way of leaving, the verifier's gap 2026-11-29): page 3 of the site bookmarked from the share menu ("Add Bookmark");
+# a login typed by keys on a page whose script would send it, nothing pressed; the bookmarks list opened from the
+# history button and its first row (the newest) tapped: page 3 loads and nothing is offered in eight seconds (the
+# offer's watch waits five after a page is left). The bookmark stays in the shell's list (the same address each run).
+id: site-logins-script-bookmark
+section: Privacy and site data
+item: A page left by a bookmark, with a password typed and nothing pressed on it, offers nothing
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true signon.rememberSignons=true signon.autofillForms=true jihad.logins.offer=true
+page: http://192.168.1.245:8077/jihad-login-ok.html?page=3
+kit: cavekit-login-autofill.md R3
+fixture: site-data-clean
+wait text sent "page 3" 30
+wait settled 4
+chrome share
+wait settled 4
+chrome bm-add
+wait settled 4
+launch http://192.168.1.245:8077/jihad-login-script.html?v=6&mode=nav
+wait text state "ready nav" 20
+tap user
+expect keyboard up 8
+type-keys marktester
+tap pass
+type-keys m4rkpass
+chrome kb-hide
+wait settled 4
+chrome history
+wait settled 4
+chrome bm-menu
+wait settled 4
+shoot-screen bm-list
+chrome bm-row1
+wait text sent "page 3" 15
+wait quiet 'login offer: the card is told "save"' 8
+launch about:logins
+wait text logins "No logins are saved" 10

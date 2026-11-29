@@ -3,5 +3,7 @@
 <!-- Jihad Browser (Mojo) — bookmarks scene: the bookmark list (swipe a row to delete it). -->
 <div id="jihad-bookmarks" class="jihad-history">
 	<div class="jihad-history-header palm-header">Bookmarks</div>
+	<!-- palm-header is fixed at the top: the spacer keeps the first row out from under it (2026-11-29: the newest bookmark was hidden) -->
+	<div class="palm-header-spacer"></div>
 	<div x-mojo-element="List" id="jihad-bookmarks-list" class="jihad-history-list"></div>
 </div>

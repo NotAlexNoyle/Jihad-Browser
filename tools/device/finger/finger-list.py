@@ -42,11 +42,14 @@ def main():
             try: other = json.load(open(rp))
             except Exception: continue
             for r in other.get("tests", []):
-                day = str(r.get("rerun") or other.get("date", ""))[:10]
+                # ordered by the whole stamp, shown by its day: two runs of one day went to whichever report the glob
+                # found first (2026-11-29: a failed run kept over the same afternoon's passing one)
+                stamp = str(r.get("rerun") or other.get("date", ""))
+                day = stamp[:10]
                 k = (r.get("id"), r.get("shell"))
-                if k in later and later[k][0] >= day: continue
-                later[k] = (day, dict(r, carried_from=os.path.relpath(os.path.dirname(rp), os.path.join(ROOT, "docs", "rounds")) + " " + day))
-        for (tid, sh), (day, r) in later.items():
+                if k in later and later[k][0] >= stamp: continue
+                later[k] = (stamp, dict(r, carried_from=os.path.relpath(os.path.dirname(rp), os.path.join(ROOT, "docs", "rounds")) + " " + day))
+        for (tid, sh), (stamp, r) in later.items():
             if sh not in verdicts.get(tid, {}): verdicts.setdefault(tid, {})[sh] = r
     tests = [fr.parse(p) for p in sorted(glob.glob(os.path.join(HERE, "suite", "*.test")))]
     by_section = {}

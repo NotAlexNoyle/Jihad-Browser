@@ -160,4 +160,5 @@ autoplay switch). This kit covers the device's headroom against any page, and Yo
 - cavekit-content-blocking.md (the blocker whose trace R2 uses)
 
 ## Changelog
+- 2026-11-29: the web-compat component reads the top windows it keeps for its probe through a guard: a weak reference whose compartment was cut away threw (NS_ERROR_XPC_BAD_CONVERT_NATIVE) and failed the next page's whole shim install (5401b230; found by site-logins-switches after about:logins).
 - 2026-11-07: created from the owner's two requests of the day; R1's priority criterion reworded from the measurement

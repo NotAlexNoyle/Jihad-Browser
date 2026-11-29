@@ -36,7 +36,7 @@ and touches nothing else.
 <!-- progress:start -->
 ## Status
 
-**`█████████████████░░░` 85 % done** (everything but tabs, which are on hold).
+**`█████████████████░░░` 88 % done** (everything but tabs, which are on hold).
 
 | Area | Progress | What it covers |
 |---|---|---|
@@ -50,7 +50,7 @@ and touches nothing else.
 | Add-ons and Personas | `███████████████████░` 96 % | XPI add-ons, plugins, Personas, the add-on site |
 | Flash, finished | `████████████████░░░░` 84 % | the device's own Flash Player proven on real games, apps and videos in every shell |
 | Eaglercraft | `██░░░░░░░░░░░░░░░░░░` 14 % | Minecraft's web port: loads, plays by touch, keeps a world, joins a server |
-| Privacy and security | `██████████████░░░░░░` 72 % | the ad and tracker blocker, proxies, certificates, saved logins and site data |
+| Privacy and security | `███████████████████░` 97 % | the ad and tracker blocker, proxies, certificates, saved logins and site data |
 | Building and updating | `███████████████████░` 95 % | one repository builds every package; engine updates; the SDK; licences |
 | Tabs | `░░░░░░░░░░░░░░░░░░░░` held | groundwork only, held by the owner's decision |
 
@@ -100,6 +100,12 @@ all three; each keeps its own profile, add-ons, Personas, history and bookmarks.
 - **Saved logins and site data**: passwords saved and filled, behind an optional master password, in
   `about:logins`; each site's cookies, storage and form history in `about:data`; what you typed in
   a field before is offered under it as you type.
+- **The offer to save a password beside the padlock**, after the login went through, as desktop
+  browsers do it: a key by the padlock and a small sheet (Save, Never for this site, Not now) in
+  each interface's own look, no question at the submission; a known username with a new password
+  offered as an update; a site's saved accounts listed under its username field, the one used last
+  filled; logins a page's script sends without a form offered too. No login is ever written to a
+  log.
 - **Find on Page** in every interface: found as you type, "3 of 12", Next and Previous going round,
   matches inside text fields and frames, and Ctrl+F on a Bluetooth keyboard.
 - **Bot checks**: a site that turns Firefox 52 away is retried once as a current Firefox and
@@ -121,8 +127,6 @@ In the order they are being done; the requirements are in `context/kits/`, the d
 - **Flash, the rest**: video on busy pages, sound across cards, twenty open-and-close cycles, a
   movie under pan, pinch and rotation.
 - **Eaglercraft** (Minecraft's web port): starts, not yet playable.
-- **The offer to save a password beside the padlock**, after the login went through, as desktop
-  browsers do it, with a site's other accounts listed under the username field.
 - **YouTube acceleration**: H.264 video through the TouchPad's hardware decoder, 480p without
   dropped frames, and lighter YouTube pages.
 - **One image menu in every interface**: Copy Image, Copy Image Address, Copy To Photos and Set

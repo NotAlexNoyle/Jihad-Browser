@@ -147,6 +147,7 @@ the queue).
 - cavekit-modern-web.md — sites' behaviour under the levers
 
 ## Changelog
+- 2026-11-29: R2's clock hold holds cpu0's frequency floor alone: cpu1 is hot-plugged (the daemon brings it on line for a gesture, the system takes it off) and a read or write of its cpufreq files while it goes off line deadlocked the kernel (every Luna call in D state in get_online_cpus; only a restart clears it). `JIHAD_CLOCK_HOLD_CPU1=1` holds both again, for a measurement only (6f491f2e). The Flash boost (the governor's own tunables) is unchanged. Whether cpu1's floor was worth its speed is to be measured with the optimisation rows.
 - 2026-11-10: the owner's calls: reduced motion on with a setting, lazy images not carried, -O2 after PGO. Chain 4 on the clean profile: the helper pool kept (R2), omni.ja and the lean engine not taken (R5), the VP9 path chosen (R4, patch 0093), the memory prefs' first round (R3); Skia's A/B found unmeasured.
 - 2026-11-09 (evening): the lever chain measured every R2-R5 lever against a control of its hour (§5); the PREF levers' controls carried the lever (the spike stop stripped no pref): those rows void, re-measured; R6's stock note met.
 - 2026-11-09: R1 met (T-555, the baseline script and five runs); the rest-time main thread finding added as T-604 under R2.

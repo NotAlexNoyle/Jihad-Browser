@@ -148,6 +148,7 @@ Reference: `app-mojo/README.md`, `docs/IPC-CONTRACT.md`, the Mojo framework docs
   R8 install footprint), cavekit-licensing-branding.md
 
 ## Changelog
+- 2026-11-29: the list scenes (Bookmarks, History, Downloads, Print) carry palm-header's spacer: the header is fixed at the top and their first row, the newest entry, stood under it (d6fc71e9). The address field's key and padlock listen on its parent's capture: the TextField's own capture tap listener had focused the field first, so the key's tap raised the keyboard (90a604ed).
 - 2026-11-09: R2's failed-load criterion re-verified with the T-600 panel.
 - 2026-11-07: sweep; long evidence notes shortened, history moved verbatim to `archive/mojo-ui-history.md`.
 - 2026-10-08: R6 — taps land where drawn (one click per tap, header-aware device blit, no second zoom division) `[x]`; first-paint hold capped at 1 s `[~]` pending the owner's finger.

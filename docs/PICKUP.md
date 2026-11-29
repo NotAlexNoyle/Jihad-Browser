@@ -96,6 +96,43 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-11-29 3:45 PM New York — HANDOFF for the next agent (`/ck:resume`; the prompt is
+`.cavekit/handoff-2026-11-29/next-agent-prompt.md`).** The blocks below hold where this does not speak.
+
+- **Done today:** Tier 99 (cavekit-login-autofill.md, T-680..T-686): all 37 criteria ticked on the device in the three
+  shells (`docs/rounds/t686-2026-11-27/criteria.md`; the closing sweep 117 of 117; 41 login scripts in the finger
+  suite). T-704 (pvz: engine 0139, the signed library verifies; the corpus copy is incomplete, a limit). T-705
+  (samorost: the scene comes and takes taps; its reaction a limit, the stock browser alike). The owner: the login sheet
+  is themed per interface, never per Persona (memory jihad-owner-decisions-2026-11-29).
+- **T-584 (in progress):** the first sound after a tap fixed (the ALSA shim opens the player's PCM ahead, cbec38da: not
+  while the hardware video decoder is open). Open: the first picture after a load (Mochi 413-493 ms), the piano's
+  silent first note (all shells), single late pictures in the clips. `docs/rounds/t584-2026-11-27/README.md`.
+- **Fixed along the way (each proven on the device):** Enter reaches a page's key handlers (engine 0138 + HandleEnter);
+  the inject readers follow `inject target` (9bca6894); Mojo's key and padlock taps start no edit (90a604ed); a dead
+  weak reference failed a page's web-compat shims (5401b230); Mojo's list scenes hid their newest row (d6fc71e9: the
+  palm-header spacer); `fl_inject` one command at a time (9cfc8e06); the USB alert closer bounded (a8f67633).
+- **TRAP, new (cost a device restart):** never read or write cpu1's cpufreq files (`/sys/devices/system/cpu/cpu1/cpufreq/`):
+  cpu1 is hot-plugged and a touch there while it goes off line deadlocks the kernel (every Luna call in D state in
+  `get_online_cpus`; the symptom: the USB alert closer's screenshot never answers, then "the daemon did not start").
+  Only `sync; sync; reboot -f` clears it. The daemon's clock hold and every tool now touch cpu0 alone (6f491f2e).
+- **TRAP:** `setsid nohup bash X.sh & echo $!` prints setsid's pid, not the script's: read it from `ps -eo pid,args`
+  before a kill, and check one instance runs after a restart (memory jihad-queued-scripts-never-edit-running).
+- **TRAP:** `push-card-js.sh mojo <html views>` reports "FAIL: card did not prove reload" (its stamp is written into
+  JS only); the files are pushed (md5 ok) and LunaSysMgr restarted: the views load.
+- **Device (3:45 PM):** restarted 11:36 AM (the deadlock), charger 1400 mA, battery 100 %. The three shells run engine
+  0139 (uxp 37d7485fdf, patches 0001-0139), the daemon, components and shim of the working tree at a6f931f3 (bundle
+  11:39 AM + daemon-only pushes 2:55 PM), Mojo's card JS and views of d6fc71e9. Test bookmarks of
+  jihad-login-ok.html?page=2/3 are in each shell's list. Host servers up: 8077 (render/goanna/test), 8079
+  (jihad-image-server.py), 8097 (flash-serve.py). The last round, `keyboard2.sh` (site-logins-offer-keyboard with its
+  corrected check), was running at the handoff: read `docs/rounds/t686-2026-11-27/keyboard2.log`.
+- **Repo:** main at the handoff commit after a6f931f3, 314 commits ahead of Gitea's origin/main: the owner pushes
+  (Gitea only). The third_party/uxp gitlink bump is the owner's: never commit it.
+- **NEXT (oldest first; finish, then optimise):** Tier 100, the image's menu (T-687..T-693: the daemon's half and
+  Copy Image proven in image-menu-daemon; to do: each shell's menu by touch, measured from `docs/rounds/t693-2026-11-27/touch`,
+  Copy To Photos and Set Wallpaper (T-689), the kinds; then T-694 is BLOCKED on a stock 3.0.5 / LuneOS device); then
+  Tier 101 (YouTube acceleration, T-695..T-698) and Tier 97 (Eaglercraft, T-666..T-671); T-584's three open items;
+  T-583, T-699, T-706, T-655 in progress. T-576 stays open (the owner, 2026-11-28).
+
 **STATE AT 2026-11-29 8:30 AM New York** (the blocks below hold where this does not speak).
 - **T-686**: suite6b (12:53-2:48 AM) and fix3 (7:14-7:49 AM): every one of the 19 new login scripts passes in the three
   shells. Fixed on the way: Enter reaches a page's key handlers (engine 0138, the daemon's HandleEnter); the inject

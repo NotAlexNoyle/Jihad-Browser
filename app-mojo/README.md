@@ -92,6 +92,7 @@ paths used here exists in the adapter.
 | `app/models/jihad-history.js` | This variant's history store (card-local, capped, de-duplicated). |
 | `app/views/main/main-scene.html` | The `main` scene view template. |
 | `app/views/history/*.html` | The `history` scene, list container, row and empty templates. |
+| `app/views/{bookmarks,history,downloads,print}/*-scene.html` | Each list scene's fixed `palm-header` with its `palm-header-spacer` after it (without it the first row, the newest entry, stands under the header). |
 | `images/menu-icon-*.png` | Command-menu icons the framework has no glyph for (32×64 sprites). |
 
 ## UI

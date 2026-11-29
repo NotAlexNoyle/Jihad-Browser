@@ -138,3 +138,5 @@ a tool is built or learned until they do, and the item's verdict is an instrumen
 - 2026-11-05: R5 met and R4's lint criterion (T-564): the script form and the runner `finger-run.py`.
 - 2026-11-16 (later): R7's tools work in the three shells (T-653 done): the sink read through libpulse-simple, the muted route, the volume alert, the launch from Notes, the turn, the smoothness bars; reviewed by ck:inspector, its findings fixed.
 - 2026-11-16: R7 rewritten by the owner's word: no owner-driven finger tests; the comparison round (T-566) withdrawn, the four person's items become tools' (T-653).
+- 2026-11-29: the inject channel's readers (gettext, rect, the chrome probes) follow `inject target` (9bca6894); `fl_inject` sends one command at a time, the previous one taken first and the file written whole (9cfc8e06); the USB alert closer's device calls bounded to 30 s (a8f67633); finger-run says a daemon start with no answer instead of crashing (4be1b522); the finger tools touch cpu0's cpufreq files alone (6f491f2e); chrome points for the landscape sheet (`login-later-left`) and bookmarks (`bm-add`, `bm-menu`, `bm-row1`).
+

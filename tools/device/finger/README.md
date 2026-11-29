@@ -130,7 +130,10 @@ channel and the `[jihad-gpu]` log on `daemon-gpu.log`; `daemon-stop.sh <shell> [
 strips the run's prefs). Its header lists every function; the shape:
 
 - **Oracles, never an eye.** `fl_rect`, `fl_text`, `fl_pref`, `fl_zoom`, `fl_url`, `fl_card_scroll` read the inject
-  channel's answers and the daemon log; `fl_check_keyboard` reads the window server's syslog (`IME: Window got focus
+  channel's answers and the daemon log (the channel takes one command at a time: `fl_inject` waits for the daemon to
+  take the last one and writes the next whole, 2026-11-29; its readers act on the card `inject target first|last|focus`
+  chose; the daemon logs an address without its query, so a check of a query reads the page's own `location.search` by a
+  probe); `fl_check_keyboard` reads the window server's syslog (`IME: Window got focus
   change in sysmgr <app id> focused: 1|0`); `fl_check_dialog` the daemon's `dialog …: card picked up` / `dialog … ->`
   lines; the frame checks (`fl_check_content`, `fl_sample` + `fl_check_region_equal` / `_changed`) read the shown page
   through `fbstream -Q X0,Y0,X1,Y1` (one shot: distinct colours, an order-sensitive hash, one-colour rows). Content is

@@ -96,6 +96,31 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-11-29 8:30 AM New York** (the blocks below hold where this does not speak).
+- **T-686**: suite6b (12:53-2:48 AM) and fix3 (7:14-7:49 AM): every one of the 19 new login scripts passes in the three
+  shells. Fixed on the way: Enter reaches a page's key handlers (engine 0138, the daemon's HandleEnter); the inject
+  channel's readers follow `inject target` (9bca6894: gettext had read the newest page); Mojo's key and padlock
+  listeners sit on the field's parent (90a604ed: the TextField focused the field first); offer-close reads the page's
+  own address (the log cuts queries). A verifier read R1-R4 again (`criteria.md`): **21 proven, 11 partly, 0 not
+  proven**; its gaps and their script changes are in criteria.md; six changed, the 39 login scripts moved into the
+  finger suite (81cab088). The kit words the private context as site-data's does. Owner question open: under a
+  Persona the bar changes colour, the login sheet does not; should it?
+- **T-704 DONE** (8bf6d13a): engine 0139 lets the Flash player's own certificate store take Adobe's expired 2015 root
+  for its signed libraries; pvz's menu draws (the stock browser stays white); its Adventure needs
+  images/interface/background1.jpg, which archive.org's copy never held: a limit of the corpus file.
+- **T-584**: beat8: the sound server's latency does not grow with uptime. The first key's lateness was the player
+  opening its PCM at its first sound (160 ms, first.sh); the shim now opens it ahead (c9ac7089): Enyo's keys pass
+  twice, first key 121 and 144 ms (was 260-470). README section "The sound server holds no growth".
+- mojo-address-typing: its nav-paint order check fails now and then (DuckDuckGo Lite done 66 ms before the first
+  paint): flaky by its premise on a small page, not looked at further yet.
+
+| # | script (log beside it) | what | ETA |
+|---|---|---|---|
+| 1 | `docs/rounds/t686-2026-11-27/close.sh` | one build: the 39 login scripts in the three shells, every log's count printed | ~1:00 PM |
+| 2 | `docs/rounds/t584-2026-11-27/sync4.sh` | the four sync scripts in the three shells with the PCM opened ahead | ~1:45 PM |
+
+Next after them: tick criteria from close.sh; T-705 (samorost's play points after the intro).
+
 **STATE AT 2026-11-28 5:30 PM New York** (the 3:20 PM block below holds where this does not speak).
 - **T-686, the sweep** (3:17-5:02 PM): the 24 login scripts pass in the three shells, 72 runs, 0 failed. Its log
   search found site-logins-switches' GET logins in every daemon log (the whole address logged): the daemon now logs an

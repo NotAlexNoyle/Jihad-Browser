@@ -7046,7 +7046,9 @@ bool BrowserPageGoanna::xPoll(int64_t now) {
   if (jihadTimelineOn()) {
     // T-515 device rounds: the clocks the frame was made at
     char f0[16] = "?", f1[16] = "?";
-    for (int c = 0; c < 2; ++c) {
+    // cpu0's alone: cpu1's cpufreq files read while it goes off line deadlock this kernel (2026-11-29; see the clock hold)
+    strcpy(f1, "not read");
+    for (int c = 0; c < 1; ++c) {
       char p[80]; snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpufreq/scaling_cur_freq", c);
       FILE* f = fopen(p, "r");
       if (f) { char* d = c ? f1 : f0; if (!fgets(d, 16, f)) strcpy(d, "?"); d[strcspn(d, "\n")] = 0; fclose(f); }

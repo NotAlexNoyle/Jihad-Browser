@@ -16,7 +16,10 @@ i=0; while [ $i -lt 30 ] && ! gone; do sleep 1; i=$((i+1)); done
 if ! gone; then echo "the hand-started daemon outlived SIGTERM by 30 s: SIGKILL"; killall_hl -9; i=0; while [ $i -lt 5 ] && ! gone; do sleep 1; i=$((i+1)); done; fi
 if ! gone; then echo "ERROR: the hand-started daemon is still running; the profile and the upstart job are left as they are"; exit 1; fi
 # a daemon killed by hand leaves the clock floor at the top: put it back
-for c in 0 1; do d=/sys/devices/system/cpu/cpu$c/cpufreq; [ -d $d ] && cat $d/cpuinfo_min_freq > $d/scaling_min_freq 2>/dev/null; done
+# cpu0's floor only: cpu1 is hot-plugged, and a write to its cpufreq files while it goes off line deadlocks this kernel
+# (2026-11-29, the closing sweep: this line's cat stuck in sysfs_addrm_finish, every luna-send in get_online_cpus, a
+# restart the only way out); the daemon holds cpu0's floor alone since then
+d=/sys/devices/system/cpu/cpu0/cpufreq; [ -d $d ] && cat $d/cpuinfo_min_freq > $d/scaling_min_freq 2>/dev/null
 # the run's own settings go before the upstart daemon starts (one that starts on them saves them back)
 sed -i '/jihad.viewport.followOverflow/d' "$PREFS" 2>/dev/null
 # the prefs a run added (PREF= words)

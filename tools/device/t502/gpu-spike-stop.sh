@@ -29,7 +29,10 @@ if ! gone; then
 fi
 gone || echo "WARNING: a hand daemon is still running: the prefs it holds may come back"
 # a daemon killed by hand leaves the clock floor at the top: put it back
-for c in 0 1; do d=/sys/devices/system/cpu/cpu$c/cpufreq; [ -d $d ] && cat $d/cpuinfo_min_freq > $d/scaling_min_freq 2>/dev/null; done
+# cpu0's floor only: cpu1 is hot-plugged, and a write to its cpufreq files while it goes off line deadlocks this kernel
+# (2026-11-29, the closing sweep: this line's cat stuck in sysfs_addrm_finish, every luna-send in get_online_cpus, a
+# restart the only way out); the daemon holds cpu0's floor alone since then
+d=/sys/devices/system/cpu/cpu0/cpufreq; [ -d $d ] && cat $d/cpuinfo_min_freq > $d/scaling_min_freq 2>/dev/null
 sed -i '/jihad.viewport.followOverflow/d' $APP/profile/prefs.js 2>/dev/null
 # the run's PREF= lines stripped and the lines they replaced put back (gpu-spike-start.sh); GPREF= words: the bundle's
 # goanna.js put back (2026-11-09: neither was done, and every lever's pref stayed for the runs after it)

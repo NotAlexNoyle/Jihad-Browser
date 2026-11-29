@@ -848,7 +848,13 @@ private:
       }
       fprintf(stderr, "[jihad-bs] clock hold: /dev/ondemandtcl0 not usable (%s), the sysfs floor instead\n", strerror(errno));
     }
-    for (int c = 0; c < 2; c++) {
+    // cpu0's floor alone (2026-11-29): cpu1 is hot-plugged (this daemon brings it on line for a gesture, the system
+    // takes it off), and a read or write of its cpufreq files while it goes off line deadlocks this kernel: the closing
+    // sweep's device ended with every Luna call in get_online_cpus, a restart the only way out. cpu0 never goes off
+    // line. JIHAD_CLOCK_HOLD_CPU1=1 holds cpu1's floor as before (a measurement's switch, at that risk).
+    static const bool sCpu1 = getenv("JIHAD_CLOCK_HOLD_CPU1") && !strcmp(getenv("JIHAD_CLOCK_HOLD_CPU1"), "1");
+    mCpu1 = sCpu1;
+    for (int c = 0; c < (mCpu1 ? 2 : 1); c++) {
       char p[96]; snprintf(p, sizeof(p), "/sys/devices/system/cpu/cpu%d/cpufreq/scaling_min_freq", c);
       std::string orig;
       if (readFile(p, &orig)) { mMinPath[c] = p; mOrigMin[c] = orig; }
@@ -868,8 +874,8 @@ private:
     // the write is tried once here: a daemon that may not write sysfs stays quiet about it
     if (!writeFile(mMinPath[0], mOrigMin[0])) { mDisabled = true; fprintf(stderr, "[jihad-bs] clock hold: sysfs not writable (%s), off\n", strerror(errno)); return; }
     std::string gov; readFile("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor", &gov);
-    fprintf(stderr, "[jihad-bs] clock hold on: the floor goes to %s kHz while the engine has work (governor %s, floor %s kHz otherwise)\n",
-            mTop.c_str(), gov.c_str(), mOrigMin[0].c_str());
+    fprintf(stderr, "[jihad-bs] clock hold on: the floor goes to %s kHz while the engine has work (governor %s, floor %s kHz otherwise; %s)\n",
+            mTop.c_str(), gov.c_str(), mOrigMin[0].c_str(), mCpu1 ? "both cores" : "cpu0 alone");
   }
   void set(bool hold) {
     static const bool sTimeline = getenv("JIHAD_GPU_TIMELINE") != nullptr;   // T-515 device rounds
@@ -886,6 +892,7 @@ private:
     // cpu1 is hot-plugged by this kernel (its cpufreq directory comes and goes with it), so its
     // path is tried at every change rather than once at the probe; a missing file is not an error
     for (int c = 0; c < 2; c++) {
+      if (c == 1 && !mCpu1) continue;
       if (c == 1 && mMinPath[1].empty()) {
         std::string orig;
         if (readFile("/sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq", &orig)) { mMinPath[1] = "/sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq"; mOrigMin[1] = orig; }
@@ -902,7 +909,7 @@ private:
     long us = (t1.tv_sec - t0.tv_sec) * 1000000L + (t1.tv_nsec - t0.tv_nsec) / 1000;
     fprintf(stderr, "[jihad-bs] clock hold: %s in %ld us\n", hold ? "held" : "released", us);
   }
-  bool mProbed = false, mDisabled = false, mHeld = false;
+  bool mProbed = false, mDisabled = false, mHeld = false, mCpu1 = false;
   int mHolds = 0, mTickleFd = -1;
   int64_t mLastBusyMs = 0;
   std::string mTop, mMinPath[2], mOrigMin[2];

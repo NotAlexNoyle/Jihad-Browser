@@ -26,7 +26,10 @@ for p in /proc/[0-9]*; do case "$(tr '\0' ' ' 2>/dev/null < $p/cmdline)" in *jih
 i=0; while [ $i -lt 30 ] && ! gone; do sleep 1; i=$((i+1)); done
 if ! gone; then for p in /proc/[0-9]*; do case "$(tr '\0' ' ' 2>/dev/null < $p/cmdline)" in *jihad-browserserver*"$HL"*) kill -9 ${p#/proc/} 2>/dev/null;; esac; done; sleep 2; fi
 gone || { echo "ERROR: the $V hand daemon is still running; the profile and the job are left as they are"; exit 1; }
-for c in 0 1; do d=/sys/devices/system/cpu/cpu$c/cpufreq; [ -d $d ] && cat $d/cpuinfo_min_freq > $d/scaling_min_freq 2>/dev/null; done
+# cpu0's floor only: cpu1 is hot-plugged, and a write to its cpufreq files while it goes off line deadlocks this kernel
+# (2026-11-29, the closing sweep: this line's cat stuck in sysfs_addrm_finish, every luna-send in get_online_cpus, a
+# restart the only way out); the daemon holds cpu0's floor alone since then
+d=/sys/devices/system/cpu/cpu0/cpufreq; [ -d $d ] && cat $d/cpuinfo_min_freq > $d/scaling_min_freq 2>/dev/null
 PREFS=$APP/profile/prefs.js
 # the profile's prefs as daemon-start.sh found them, whole (the daemon is gone: nothing writes them back)
 if [ -s /tmp/fl-prefs-before-$V ]; then cp /tmp/fl-prefs-before-$V "$PREFS" && echo "prefs.js put back as found" && rm -f /tmp/fl-prefs-before-$V

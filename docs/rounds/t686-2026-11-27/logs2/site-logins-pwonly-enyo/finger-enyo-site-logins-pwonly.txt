@@ -1,0 +1,51 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect user
+CLOCK 1 s: line 12 probe
+  probe savepwuser: filled pwuser
+CLOCK 1 s: line 13 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 3 s: line 14 wait
+WAIT ok 14-text sent = [sent pwuser]
+CLOCK 5 s: line 15 wait
+WAIT ok 15-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 6 s: line 16 inject
+  inject popupsel jihad-login-offer 0
+CLOCK 6 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 6 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 6 s: line 19 launch
+WAIT ok 19-launch: load done
+CLOCK 8 s: line 20 wait
+WAIT ok 20-text state = [ready pwonly]
+CLOCK 8 s: line 21 probe
+  probe empty: emptied
+CLOCK 9 s: line 22 wait
+WAIT ok 22-text fill = [user=(none) pass=(empty)]
+CLOCK 10 s: line 23 tap
+  tap at 220,257 -> clickAt 221 175
+CLOCK 12 s: line 24 expect
+CHECK ok 24-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 12 s: line 25 wait
+WAIT ok 25-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 1 under a field, 1 of them saved logins
+CLOCK 12 s: line 26 shoot
+  frame kept: /media/internal/jihad-finger/offered_.last.raw
+CLOCK 13 s: line 27 pause
+  pause 500 ms (the slow human)
+CLOCK 13 s: line 28 tap-off
+  tap at 220,305 -> clickAt 221 223
+CLOCK 16 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: a saved login taken
+CLOCK 16 s: line 30 wait
+WAIT ok 30-text fill = [user=(none) pass=set]
+CLOCK 16 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 18 s: line 32 wait
+WAIT ok 32-text logins = [Logins192.168.1.245:8077pwuser••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 19 s: line 33 tap
+  tap at 626,465 -> clickAt 627 383
+CLOCK 21 s: line 34 tap
+  tap at 633,483 -> clickAt 634 401
+CLOCK 23 s: line 35 wait
+WAIT ok 35-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 1 FAILS 0

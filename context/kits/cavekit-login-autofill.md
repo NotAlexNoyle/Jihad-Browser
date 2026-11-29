@@ -121,9 +121,9 @@ and password stay inside the daemon until Save.
   where the padlock would
 - [ ] The sheet's three answers are each reachable with a finger at the keyboard up and down, in portrait and
   landscape, and the sheet never covers the address field's text while it is being edited
-- [ ] An offer's username and password are held in the daemon's memory only, are dropped when the offer goes, and are
+- [x] An offer's username and password are held in the daemon's memory only, are dropped when the offer goes, and are
   in no log (the daemon's, the system's, a shell's console) and in no message on the variant's Luna channel: the card
-  learns that an offer stands, its kind (save or update) and no more
+  learns that an offer stands, its kind (save or update) and no more *(2026-11-28, T-686, docs/rounds/t686-2026-11-27/logs2.log, 5:57-7:45 PM: on the daemon with the logged addresses cut (`jihad::LogUri`, 57edab79), the 24 login scripts in Enyo and the GET logins (`site-logins-switches`) in Enyo, Mochi and Mojo, 26 runs passed; after each run every daemon log and its kept copy searched for each of the scripts' 56 usernames and passwords, then the system log (where the shells' consoles go): the system log 0 lines; the daemons' only lines the test's own probe echoing what it typed (`jihad.compat.trace`, a test pref) and the inject channel's reads of the page, none the browser's. The wire carries a word only: msgActionData "save"/"update"/"none" on the card's own socket, the answer a number in selectPopupMenuItem (components/jihadLogins.js, THE WIRE); the login stays in LoginOffer, dropped with it)*
 - [ ] No page can raise, read or answer an offer: the sheet is the shell's own, a page's script sees no event for it,
   and a script that submits a form by itself gets an offer only where a person typed or filled the password in that
   page
@@ -158,6 +158,7 @@ proved the modal question are rewritten.
 - cavekit-tabbed-browsing.md (when tabs come, an offer is its page's, not its card's)
 
 ## Changelog
+- 2026-11-28 evening: logs2 (26 runs, every log searched after each) proves R4.3: no login in any log or on the wire.
 - 2026-11-28: The sweep (24 login scripts, three shells, 72 runs, 0 failed) proves eight criteria: R1's first, Never, Not now and the refused password; R2's pick; R3's history API and field removed, the username's field, the refused password. The other R1-R4 criteria are partly proven or not yet scripted (the verifier's table in docs/rounds/t686-2026-11-27/criteria.md).
 - 2026-11-23: written at the owner's word, with the three decisions asked the same day (replace the modal question;
   fill the last used and list the rest; the offer stays until answered or the site is left). Nothing built yet.

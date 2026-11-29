@@ -2,7 +2,7 @@
 
 The sweep: 24 login scripts in Enyo, Mochi and Mojo, 72 runs, 0 failed (3:17-5:02 PM, `sweep.log`). A verifier read
 each script and transcript against each criterion (ran nothing). Script ids without `site-logins-`; lines are the
-script's own. Proven: 8. Partly: 18. Not proven: 6. Pending: 1 (R4.3, `logs2.sh`).
+script's own. Proven: 8. Partly: 18. Not proven: 6. Pending: 1 (R4.3, `logs2.sh`). R4.3 proven by logs2 (7:45 PM): 26 runs passed, every log searched after each, no login in the browser's lines or the system log.
 
 | # | Verdict | Scripts | Missing |
 |---|---|---|---|
@@ -36,7 +36,7 @@ script's own. Proven: 8. Partly: 18. Not proven: 6. Pending: 1 (R4.3, `logs2.sh`
 | R3.6 nothing offered twice | not proven | | no quiet wait for a second offer |
 | R4.1 each shell's look; the key where the padlock would be | partly | offer-save, offer-later pictures (http, default look) | https with a padlock; a Persona |
 | R4.2 answers by finger, keyboard up, portrait and landscape; the address text not covered | partly | offer-save, offer-never, offer-later | keyboard up; landscape; the address field being edited |
-| R4.3 in no log or Luna message | pending | logs2.sh | (the daemon tells the card a word only: BrowserPageGoanna.cpp, msgActionData over YAP) |
+| R4.3 in no log or Luna message | **proven** (logs2, 7:45 PM) | logs2.sh: 24 scripts in Enyo, switches in the three | (the daemon tells the card a word only: BrowserPageGoanna.cpp, msgActionData over YAP) |
 | R4.4 no page raises, reads or answers | partly | offer-refused 18-23 | a page sees no event; cannot read or answer; a script's submission where a person typed is offered |
 | R4.5 the IPC contract | not proven here | | `build/webos-oe/check-yap-contract.sh` not run in this round |
 

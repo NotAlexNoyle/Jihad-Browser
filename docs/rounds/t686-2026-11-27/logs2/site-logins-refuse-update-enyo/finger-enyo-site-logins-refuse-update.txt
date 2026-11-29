@@ -1,0 +1,77 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe refuse: filled jihad-refused
+CLOCK 1 s: line 14 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 3 s: line 15 expect
+CHECK ok 15-dialog: no dialog within 4 s
+CLOCK 7 s: line 16 wait
+WAIT ok 16-text sent = [sent jihad-refused]
+CLOCK 8 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 8 s: line 18 chrome
+  chrome login-later tapped at 286 268
+CLOCK 8 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card answered later
+CLOCK 8 s: line 20 launch
+WAIT ok 20-launch: load done
+CLOCK 10 s: line 21 wait
+WAIT ok 21-text state = [user=(empty) pass=(empty) events=0]
+CLOCK 12 s: line 22 probe
+  probe save: filled jihad-tester
+CLOCK 12 s: line 23 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 15 s: line 24 expect
+CHECK ok 24-dialog: no dialog within 4 s
+CLOCK 19 s: line 25 wait
+WAIT ok 25-text sent = [sent jihad-tester]
+CLOCK 20 s: line 26 wait
+WAIT ok 26-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 20 s: line 27 chrome
+  chrome login-save tapped at 286 184
+CLOCK 20 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] login offer: the card answered save
+CLOCK 20 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 20 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 20 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 22 s: line 32 wait
+WAIT ok 32-text state = [user=jihad-tester pass=old-pass-1 events=4]
+CLOCK 22 s: line 33 probe
+  probe change: filled jihad-tester
+CLOCK 23 s: line 34 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 25 s: line 35 expect
+CHECK ok 35-dialog: no dialog within 4 s
+CLOCK 29 s: line 36 wait
+WAIT ok 36-text sent = [sent jihad-tester]
+CLOCK 29 s: line 37 wait
+WAIT ok 37-line: [jihad-bs] login offer: the card is told "update"
+CLOCK 29 s: line 38 chrome
+  chrome login-save tapped at 286 184
+CLOCK 30 s: line 39 wait
+WAIT ok 39-line: [jihad-bs] login offer: the card answered save
+CLOCK 30 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] js-console (no source):0:0 logins: updated for http://192.168.1.245:8077
+CLOCK 30 s: line 41 wait
+WAIT ok 41-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 30 s: line 42 launch
+WAIT ok 42-launch: load done
+CLOCK 32 s: line 43 wait
+WAIT ok 43-text state = [user=jihad-tester pass=new-pass-2 events=4]
+CLOCK 32 s: line 44 launch
+WAIT ok 44-launch: load done
+CLOCK 34 s: line 45 wait
+WAIT ok 45-text logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 35 s: line 46 expect
+CHECK ok 46-text-lacks: logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove] lacks [jihad-refused]
+CLOCK 35 s: line 47 tap
+  tap at 672,554 -> clickAt 673 472
+CLOCK 37 s: line 48 tap
+  tap at 660,554 -> clickAt 661 472
+CLOCK 39 s: line 49 wait
+WAIT ok 49-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 4 FAILS 0

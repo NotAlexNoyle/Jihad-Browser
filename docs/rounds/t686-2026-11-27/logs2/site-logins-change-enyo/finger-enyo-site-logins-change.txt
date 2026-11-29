@@ -1,0 +1,59 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe save: filled jihad-tester
+CLOCK 2 s: line 14 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 6 s: line 15 expect
+CHECK ok 15-dialog: no dialog within 4 s
+CLOCK 10 s: line 16 wait
+WAIT ok 16-text sent = [sent jihad-tester]
+CLOCK 11 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 11 s: line 18 chrome
+  chrome login-save tapped at 286 184
+CLOCK 12 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] login offer: the card answered save
+CLOCK 12 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 logins: remembered for http://192.168.1.245:8077
+CLOCK 12 s: line 21 wait
+WAIT ok 21-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 12 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 15 s: line 23 wait
+WAIT ok 23-rect old
+CLOCK 16 s: line 24 probe
+  probe change: filled
+CLOCK 17 s: line 25 tap
+  tap at 348,388 -> clickAt 349 306
+CLOCK 22 s: line 26 expect
+CHECK ok 26-dialog: no dialog within 4 s
+CLOCK 25 s: line 27 wait
+WAIT ok 27-text sent = [sent change]
+CLOCK 27 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] login offer: the card is told "update"
+CLOCK 27 s: line 29 chrome
+  chrome login-save tapped at 286 184
+CLOCK 27 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] login offer: the card answered save
+CLOCK 28 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] js-console (no source):0:0 logins: updated for http://192.168.1.245:8077
+CLOCK 28 s: line 32 wait
+WAIT ok 32-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 28 s: line 33 launch
+WAIT ok 33-launch: load done
+CLOCK 30 s: line 34 wait
+WAIT ok 34-text state = [user=jihad-tester pass=new-pass-2 events=4]
+CLOCK 31 s: line 35 launch
+WAIT ok 35-launch: load done
+CLOCK 33 s: line 36 wait
+WAIT ok 36-text logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove]
+CLOCK 34 s: line 37 expect
+CHECK ok 37-text-lacks: logins = [Logins192.168.1.245:8077jihad-tester••••••••Last used 2026-11-28ShowCopy usernameCopy passwordEditRemove] lacks [old-pass-1]
+CLOCK 36 s: line 38 tap
+  tap at 672,554 -> clickAt 673 472
+CLOCK 40 s: line 39 tap
+  tap at 660,554 -> clickAt 661 472
+CLOCK 44 s: line 40 wait
+WAIT ok 40-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 3 FAILS 0

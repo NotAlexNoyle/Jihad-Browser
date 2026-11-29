@@ -1,0 +1,78 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect user
+CLOCK 1 s: line 13 probe
+  probe off: filled jihad-off
+CLOCK 2 s: line 14 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 6 s: line 15 wait
+WAIT ok 15-text sent = [sent jihad-off]
+CLOCK 8 s: line 16 expect
+CHECK ok 16-dialog: no dialog within 5 s
+CLOCK 13 s: line 17 wait
+CHECK ok 17-quiet: no line login offer: the card is told 'save' for 5 s
+CLOCK 18 s: line 18 setpref
+  the pref signon.rememberSignons set to true
+CLOCK 19 s: line 19 launch
+WAIT ok 19-launch: load done
+CLOCK 21 s: line 20 probe
+  probe on: filled jihad-tester
+CLOCK 22 s: line 21 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 26 s: line 22 expect
+CHECK ok 22-dialog: no dialog within 4 s
+CLOCK 30 s: line 23 wait
+WAIT ok 23-text sent = [sent jihad-tester]
+CLOCK 31 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] login offer: the card is told "save"
+CLOCK 31 s: line 25 chrome
+  chrome login-save tapped at 148 192
+CLOCK 32 s: line 26 wait
+WAIT ok 26-line: [jihad-bs] login offer: the card answered save
+CLOCK 32 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] login offer: the card is told "none"
+CLOCK 32 s: line 28 setpref
+  the pref signon.autofillForms set to false
+CLOCK 32 s: line 29 launch
+WAIT ok 29-launch: load done
+CLOCK 34 s: line 30 wait
+WAIT ok 30-text state = [user=(empty) pass=(empty) events=0]
+CLOCK 35 s: line 31 setpref
+  the pref signon.autofillForms set to true
+CLOCK 36 s: line 32 launch
+WAIT ok 32-launch: load done
+CLOCK 38 s: line 33 wait
+WAIT ok 33-rect sel:.never-add
+CLOCK 38 s: line 34 tap
+  tap at 200,720 -> clickAt 201 642
+CLOCK 42 s: line 35 type
+CLOCK 43 s: line 36 tap
+  tap at 419,621 -> clickAt 420 642
+CLOCK 51 s: line 37 wait
+WAIT ok 37-text never = [Never save logins for192.168.1.245:8077RemoveAdd]
+CLOCK 52 s: line 38 launch
+WAIT ok 38-launch: load done
+CLOCK 53 s: line 39 probe
+  probe never: filled jihad-other
+CLOCK 54 s: line 40 tap
+  tap at 348,384 -> clickAt 349 306
+CLOCK 59 s: line 41 wait
+WAIT ok 41-text sent = [sent jihad-other]
+CLOCK 59 s: line 42 expect
+CHECK ok 42-dialog: no dialog within 5 s
+CLOCK 64 s: line 43 wait
+CHECK ok 43-quiet: no line login offer: the card is told 'save' for 5 s
+CLOCK 71 s: line 44 launch
+WAIT ok 44-launch: load done
+CLOCK 72 s: line 45 wait
+WAIT ok 45-text never = [Never save logins for192.168.1.245:8077RemoveAdd]
+CLOCK 73 s: line 46 tap
+  tap at 677,668 -> clickAt 678 590
+CLOCK 77 s: line 47 wait
+WAIT ok 47-text never = [Never save logins forNo site. A site added here is never asked about.Add]
+CLOCK 78 s: line 48 tap
+  tap at 676,549 -> clickAt 677 471
+CLOCK 82 s: line 49 tap
+  tap at 665,549 -> clickAt 666 471
+CLOCK 86 s: line 50 wait
+WAIT ok 50-text logins = [LoginsNo logins are saved. When you sign in to a site, the browser asks whether to remember the login (Settings → Security → Passwords).]
+CHECKS 5 FAILS 0

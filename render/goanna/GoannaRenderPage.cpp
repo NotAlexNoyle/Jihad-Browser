@@ -2062,6 +2062,21 @@ void GoannaRenderPage::EditKey(int action) {
 // implicit form submission — click the form's submit control (so onclick/onsubmit + validation run)
 // or, if none, submit the form directly. This NAVIGATES, so it must only run from the guarded pump()
 // loop (BrowserPageGoanna defers Enter there), never synchronously from the YAP key callback (F-219).
+// Whether a 'submit' reached a form while a key was dispatched (the engine's own implicit submission of an Enter
+// keypress in a one-line field, HTMLInputElement::MaybeSubmitForm), and whether the page's onsubmit cancelled it.
+class SubmitSeen final : public nsIDOMEventListener {
+public:
+  NS_DECL_ISUPPORTS
+  NS_IMETHOD HandleEvent(nsIDOMEvent* aEvent) override { mSaw = true; mEvent = aEvent; return NS_OK; }
+  bool Saw() const { return mSaw; }
+  bool Cancelled() const { bool p = false; if (mEvent) mEvent->GetDefaultPrevented(&p); return p; }
+private:
+  ~SubmitSeen() {}
+  bool mSaw = false;
+  nsCOMPtr<nsIDOMEvent> mEvent;
+};
+NS_IMPL_ISUPPORTS(SubmitSeen, nsIDOMEventListener)
+
 bool GoannaRenderPage::HandleEnter() {
   if (!mChrome || !mChrome->mFocusedEditable) return false;
   NotifyChrome("jihad-formfill-close", "enter");   // Enter is not a choice from the offered form values: the list goes
@@ -2092,12 +2107,55 @@ bool GoannaRenderPage::HandleEnter() {
   }
   nsCOMPtr<nsIDOMHTMLInputElement> in = do_QueryInterface(el);
   if (!in) return false;
+  // The page sees the key first here too (T-686, 2026-11-28: a sign-in page whose script sends on an Enter keydown in
+  // its password field, with no form, saw no key at all; nor did a search box or a chat line that does the same). A
+  // page that cancels the keydown or the keypress has taken the key: no change, no submission, as in a browser.
+  const bool down = KeyEvent("keydown", 13, 0, 0, true);
+  if (!down) {
+    KeyEvent("keyup", 13, 0, 0, true);
+    fprintf(stderr, "[jihad-bs] enter: the page took the key in its field (keydown)\n");
+    return false;
+  }
+  if (!mChrome || !mChrome->mFocusedEditable) return true;   // the handler moved focus / navigated
   // Enter commits the field: `change` first, whether or not there is a form to submit (a search
   // box or a settings field with no form saves on exactly this).
   FlushPendingChangeEvent(true);
   if (!mChrome || !mChrome->mFocusedEditable) return true;   // the handler moved focus / navigated
   nsCOMPtr<nsIDOMHTMLFormElement> form; in->GetForm(getter_AddRefs(form));
+  // The keypress: the engine's own default of it is the implicit submission (its form's default button clicked, or
+  // the form submitted). A 'submit' seen while it ran is that submission, done or cancelled by the page; none seen
+  // (no form, or the engine's default did not run in this embedding) leaves it to FireFormSubmit below, as before.
+  // The engine's implicit submission clicks the form's default button first (its onclick runs, and may cancel): a
+  // click seen with no submit after it is either that cancel (nothing more is done) or a default the offscreen
+  // embedding does not run (FireFormSubmit's comment), which FireFormSubmit then does.
+  RefPtr<SubmitSeen> seen = new SubmitSeen(), clicked = new SubmitSeen();
+  nsCOMPtr<nsIDOMEventTarget> ftgt = do_QueryInterface(form);
+  if (ftgt) {
+    ftgt->AddEventListener(NS_LITERAL_STRING("submit"), seen, true);
+    ftgt->AddEventListener(NS_LITERAL_STRING("click"), clicked, true);
+  }
+  const bool press = KeyEvent("keypress", 13, 0, 0, true);
+  if (ftgt) {
+    ftgt->RemoveEventListener(NS_LITERAL_STRING("submit"), seen, true);
+    ftgt->RemoveEventListener(NS_LITERAL_STRING("click"), clicked, true);
+  }
+  KeyEvent("keyup", 13, 0, 0, true);
+  if (!press) {
+    fprintf(stderr, "[jihad-bs] enter: the page took the key in its field (keypress)\n");
+    return false;
+  }
+  if (seen->Saw()) {
+    fprintf(stderr, "[jihad-bs] enter: the engine submitted the form (%s)\n", seen->Cancelled() ? "cancelled by the page" : "sent");
+    if (!seen->Cancelled() && mChrome) mChrome->mFocusedEditable = nullptr;
+    return true;
+  }
+  if (clicked->Saw() && clicked->Cancelled()) {
+    fprintf(stderr, "[jihad-bs] enter: the form's default button clicked, its click cancelled by the page\n");
+    return true;
+  }
+  if (!mChrome || !mChrome->mFocusedEditable) return true;   // the handler moved focus / navigated
   if (!form) return false;
+  if (clicked->Saw()) fprintf(stderr, "[jihad-bs] enter: the form's default button clicked, no submit followed: submitted here\n");
   // Implicit form submission: validate (honoring novalidate), fire the cancelable 'submit' event so
   // onsubmit runs + can preventDefault, then submit — all crash-safe (FireFormSubmit). Clear the edit
   // target only if a submission was actually ISSUED (a nav is starting): a genuine submit must not be
@@ -4878,7 +4936,9 @@ bool GoannaRenderPage::KeyEvent(const char* type, int keyCode, int charCode, int
   // same day), and a game's Ctrl (17, a common fire key) is worth more than a glyph in a field.
   if (jihad_plugin_key_char) jihad_plugin_key_char(domChar, (keyCode >= 0xE000 || keyCode == 0x80) ? keyCode : 0);
   if (strcmp(type, "keypress") == 0) engine_calls::KeyEvent(u, t, domChar ? 0 : domKey, domChar, mods, &ret);
-  else                               engine_calls::KeyEvent(u, t, domKey, 0, mods, &ret);
+  // the character goes with a keydown and a keyup too: it names the key (KeyboardEvent.key, engine patch 0138; the
+  // engine keeps mCharCode 0 for them all the same)
+  else                               engine_calls::KeyEvent(u, t, domKey, domChar, mods, &ret);
   if (jihad_plugin_key_char) jihad_plugin_key_char(0, 0);
   return ret;   // the default action was taken (nobody cancelled it)
 }

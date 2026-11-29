@@ -563,8 +563,12 @@ MainAssistant.prototype.listen = function () {
 	for (var i = 0; i < events.length; i++) {
 		Mojo.Event.listen(view, events[i][0], events[i][1]);
 	}
-	Mojo.Event.listen(this.controller.get(this.ADDRESS_ID), Mojo.Event.tap, this.handleAddressTap, true);
-	this.controller.get(this.ADDRESS_ID).addEventListener("mousedown", this.handleAddressDown, true);
+	// on the field's parent, in its capture: the TextField's own capture tap listener on the field itself was set up
+	// first and focuses the field before a listener there runs (site-logins-page-blind, Mojo, 2026-11-29: the key's tap
+	// still started an edit and the keyboard resized the page); the parent's capture runs before both
+	this.addressHost = this.controller.get(this.ADDRESS_ID).parentNode;
+	Mojo.Event.listen(this.addressHost, Mojo.Event.tap, this.handleAddressTap, true);
+	this.addressHost.addEventListener("mousedown", this.handleAddressDown, true);
 	// T-684: the offer's answers, and a finger put down on the page closes its sheet (the page takes the touch as well)
 	this.loginSheetSave = this.answerLoginOffer.bind(this, 0);
 	this.loginSheetNever = this.answerLoginOffer.bind(this, 1);
@@ -1296,10 +1300,10 @@ MainAssistant.prototype.urlKeyboard = function () {
 	}
 };
 
-//* Which of the field's badges stands under a page x: "key", "lock" or "" (the text).
-MainAssistant.prototype.addressBadgeAt = function (pageX) {
+//* Which of the field's badges stands under a page x: "key", "lock" or "" (the text, or a target outside the field).
+MainAssistant.prototype.addressBadgeAt = function (pageX, target) {
 	var field = this.controller.get(this.ADDRESS_ID), x;
-	if ((!this.secure && !this.loginOffer) || !field || pageX === undefined) {
+	if ((!this.secure && !this.loginOffer) || !field || pageX === undefined || (target && !field.contains(target))) {
 		return "";
 	}
 	x = pageX - field.getBoundingClientRect().left;
@@ -1314,13 +1318,13 @@ MainAssistant.prototype.addressBadgeAt = function (pageX) {
 //* keyboard come up and the page under it be resized (site-logins-page-blind, Mojo, 2026-11-28: the page saw two
 //* resize events as the sheet opened and closed). The tap that follows still comes (only the default is prevented).
 MainAssistant.prototype.handleAddressDown = function (event) {
-	if (this.addressBadgeAt(event && event.pageX)) {
+	if (this.addressBadgeAt(event && event.pageX, event && event.target)) {
 		event.preventDefault();
 	}
 };
 
 MainAssistant.prototype.handleAddressTap = function (event) {
-	var down = event && event.down, badge = this.addressBadgeAt(down && down.pageX);
+	var down = event && event.down, badge = this.addressBadgeAt(down && down.pageX, event && event.target);
 	if (badge === "key") {
 		event.stop();
 		this.openLoginSheet();
@@ -1817,8 +1821,10 @@ MainAssistant.prototype.cleanup = function () {
 	for (var i = 0; i < events.length; i++) {
 		Mojo.Event.stopListening(view, events[i][0], events[i][1]);
 	}
-	Mojo.Event.stopListening(this.controller.get(this.ADDRESS_ID), Mojo.Event.tap, this.handleAddressTap, true);
-	this.controller.get(this.ADDRESS_ID).removeEventListener("mousedown", this.handleAddressDown, true);
+	if (this.addressHost) {
+		Mojo.Event.stopListening(this.addressHost, Mojo.Event.tap, this.handleAddressTap, true);
+		this.addressHost.removeEventListener("mousedown", this.handleAddressDown, true);
+	}
 	Mojo.Event.stopListening(this.controller.get(this.ADDRESS_ID), Mojo.Event.propertyChange,
 		this.handleAddressSubmit);
 	Mojo.Event.stopListening(this.controller.get(this.RETRY_ID), Mojo.Event.tap, this.handleRetry);

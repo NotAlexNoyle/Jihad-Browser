@@ -121,14 +121,14 @@ and password stay inside the daemon until Save.
 - [ ] Enyo, Mochi and Mojo each show the key beside the padlock and the sheet under it, in that interface's own
   controls and its Persona's colours (cavekit-chrome-look.md); on a page with no padlock (plain http) the key stands
   where the padlock would
-- [ ] The sheet's three answers are each reachable with a finger at the keyboard up and down, in portrait and
-  landscape, and the sheet never covers the address field's text while it is being edited
+- [x] The sheet's three answers are each reachable with a finger at the keyboard up and down, in portrait and
+  landscape, and the sheet never covers the address field's text while it is being edited *(2026-11-29, T-686: site-logins-offer-keyboard (a login sent by Enter; the sheet opening by itself over the focused field, the screen pictured: the keyboard is down whenever the sheet stands, so its answers never meet a keyboard; a tap in a field closes the sheet, R1.3), reach (the address being edited; the landscape sheet answered by a finger); the three shells; docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] An offer's username and password are held in the daemon's memory only, are dropped when the offer goes, and are
   in no log (the daemon's, the system's, a shell's console) and in no message on the variant's Luna channel: the card
   learns that an offer stands, its kind (save or update) and no more *(2026-11-28, T-686, docs/rounds/t686-2026-11-27/logs2.log, 5:57-7:45 PM: on the daemon with the logged addresses cut (`jihad::LogUri`, 57edab79), the 24 login scripts in Enyo and the GET logins (`site-logins-switches`) in Enyo, Mochi and Mojo, 26 runs passed; after each run every daemon log and its kept copy searched for each of the scripts' 56 usernames and passwords, then the system log (where the shells' consoles go): the system log 0 lines; the daemons' only lines the test's own probe echoing what it typed (`jihad.compat.trace`, a test pref) and the inject channel's reads of the page, none the browser's. The wire carries a word only: msgActionData "save"/"update"/"none" on the card's own socket, the answer a number in selectPopupMenuItem (components/jihadLogins.js, THE WIRE); the login stays in LoginOffer, dropped with it)*
-- [ ] No page can raise, read or answer an offer: the sheet is the shell's own, a page's script sees no event for it,
+- [x] No page can raise, read or answer an offer: the sheet is the shell's own, a page's script sees no event for it,
   and a script that submits a form by itself gets an offer only where a person typed or filled the password in that
-  page
+  page *(2026-11-29, T-686: page-blind (the page's own presses where the sheet stands answer nothing), offer-keyboard (the page's events watched from before the sheet's first opening: none as it opened and closed, nothing changed); the three shells; docs/rounds/t686-2026-11-27/criteria.md)*
 - [x] The BrowserAdapter↔BrowserServer IPC contract is byte-identical (`check-yap-contract.sh`) *(2026-11-28, T-686, at 5b5f1949: "YAP contract OK: 73 commands (incl. the 0x1600 Jihad addition), 58 messages, both sides agree"; the offer travels in messages the contract had: the daemon's word in msgActionData, the card's answer in selectPopupMenuItem)*
 **Dependencies:** R1, cavekit-ipc-contract.md, cavekit-chrome-look.md
 

@@ -10,9 +10,9 @@ set aside. (First reading, 2026-11-28, the sweep alone: 9 proven with R4.3, 18 p
 117 of 117** (Enyo's and Mochi's on the 8:24 AM build, Mojo's and three re-runs on the 11:39 AM one: the compat fix,
 the cpu0-only clock hold, the reviewed shim), every daemon log searched after each run: no test login in a browser
 line. Found and fixed on the way: a dead weak reference failed a page's web-compat shims (5401b230); the device's
-kernel deadlocked on cpu1's cpufreq files (6f491f2e); inject commands overwrote each other (9cfc8e06). **Now: 28
-proven, 4 partly (R3.5 a bookmark, R4.1 the owner's question, R4.2 the keyboard up, R4.4 the first opening watched),
-0 not proven.**
+kernel deadlocked on cpu1's cpufreq files (6f491f2e); inject commands overwrote each other (9cfc8e06). **Then 28
+proven, 4 partly; keyboard.sh (2:30 PM, site-logins-offer-keyboard in the three shells) closed R4.2 and R4.4: now 30
+proven, 2 partly (R3.5 a bookmark, R4.1 the owner's question), 0 not proven.**
 
 | # | Verdict | Scripts | Missing |
 |---|---|---|---|
@@ -45,9 +45,9 @@ proven, 4 partly (R3.5 a bookmark, R4.1 the owner's question, R4.2 the keyboard 
 | R3.5 deleted; left by bar, back, bookmark | partly | script-deleted; script-left2 16-24 (Back), 27-38 (address typed, Enter) | a bookmark |
 | R3.6 nothing offered twice | proven (closing sweep) | sent-as-saved (changed: the first offer answered Not now, then no telling at all for 8 s; Save by the key after), the three shells | |
 | R4.1 each shell's look; the key where the padlock would be | partly | look 22-48, four frames a shell; offer-open's http frames | under a Persona the bar changes, the sheet does not: whether the sheet takes the Persona's colours is the owner's to say |
-| R4.2 answers by finger, keyboard up, portrait and landscape; the address text not covered | partly | offer-save 20, offer-never 17, offer-later 17; reach 22-25 frame `sheet-address`, 30-36, the landscape sheet answered by finger (changed: `chrome login-later-left`, the three shells) | keyboard up: in each shell the key's tap leaves the keyboard down (Mojo's since 90a604ed); a sheet that opens by itself over a focused field, pictured with the keyboard, answered by finger |
+| R4.2 answers by finger, keyboard up, portrait and landscape; the address text not covered | proven (keyboard.sh) | offer-save 20, offer-never 17, offer-later 17; reach 22-25 frame `sheet-address`, 30-36, the landscape sheet answered by finger; offer-keyboard (2026-11-29): a login sent by Enter, the sheet opening by itself over the focused field, the screen pictured in the three shells: the keyboard is down whenever the sheet stands | (the keyboard-up clause cannot arise: the keyboard is down while the sheet stands, the key's tap leaves it down, a tap in a field is a tap on the page and closes the sheet: reach, offer-open, offer-keyboard) |
 | R4.3 in no log or Luna message | **proven** (logs2, 7:45 PM, 11-28; closing sweep) | logs2.sh; the closing sweep searched every daemon log after each of its 117 runs and printed each file's count: 0 browser lines with a test login in the three shells' logs (Mojo's printed) | |
-| R4.4 no page raises, reads or answers | partly | offer-refused 18-23; page-blind 31-41, 21-30, and (changed) the page's own presses at three places where the sheet stands answer nothing, the three shells | the sheet's first opening by itself is not watched (the watch set after Not now) |
+| R4.4 no page raises, reads or answers | proven (keyboard.sh) | offer-refused 18-23; page-blind (the page's presses at the sheet's places answer nothing); offer-keyboard: the page's events watched from the Enter on, before the sheet's first opening by itself: none as it opened and closed, no element or height changed, the three shells | |
 | R4.5 the IPC contract | aside | | `build/webos-oe/check-yap-contract.sh` |
 
 ## Gaps, each with the smallest change (the verifier's)

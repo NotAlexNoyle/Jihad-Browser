@@ -15,29 +15,30 @@
 // HP's isis-browser original. The changes are this repository's git history for this file.
 
 enyo.setClipboard = function(inText) {
-	var n = document.createElement("textarea");
-	n.style.cssText = "position: absolute; height: 0px; width: 0px;";
-	n.value = inText;
-	document.body.appendChild(n);
-	n.select();
-	document.execCommand("cut");
-	document.body.removeChild(n);
+	enyo.jihadSetClipboard(inText);
 }
 
 //* Put inText on the clipboard and say whether that worked (enyo.setClipboard above does the
 //* same and does not say).
+//* The textarea's selection is a focused field to the system, which raised the keyboard for it and
+//* left it up over the word that says what was copied (a toast at the window's bottom; by the kept
+//* frames of 2026-11-30, after Copy Image and Copy Image Address). The keyboard is held away for
+//* the moment of the cut, as jihadGetClipboard below holds it for the paste.
 enyo.jihadSetClipboard = function(inText) {
 	var n = document.createElement("textarea"), ok = false;
 	n.style.cssText = "position: absolute; height: 0px; width: 0px;";
 	n.value = inText;
 	document.body.appendChild(n);
+	try { enyo.keyboard.suspend(); } catch (e) {}
 	try {
 		n.select();
 		ok = document.execCommand("cut") !== false;
 	} catch (e) {
 		ok = false;
 	}
+	try { n.blur(); } catch (e) {}
 	document.body.removeChild(n);
+	try { enyo.keyboard.resume(); } catch (e) {}
 	return ok;
 };
 

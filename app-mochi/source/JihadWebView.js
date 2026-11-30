@@ -224,7 +224,7 @@ enyo.kind({
 		if (this._handoffsSent || !window.PalmServiceBridge) { return; }
 		var self = this, n = inTry || 0, req = new PalmServiceBridge();
 		this._handoffsReq = req;   // kept: a bridge collected before its answer never answers
-		req.onservicecallback = function(inText) {
+		this._handoffsCallback = req.onservicecallback = function(inText) {   // the function kept too: JihadServices.js, keepCallback
 			self._handoffsReq = null;
 			var r = null, h, i, f, me = enyo.jihad.appId(), count = 0;
 			try { r = JSON.parse(inText); } catch (e) {}
@@ -251,7 +251,7 @@ enyo.kind({
 		if (!window.PalmServiceBridge || !inUrl) { return; }
 		var req = new PalmServiceBridge();
 		this._openReq = req;
-		req.onservicecallback = enyo.bind(this, function() { this._openReq = null; });
+		this._openCallback = req.onservicecallback = enyo.bind(this, function() { this._openReq = null; });
 		req.call("palm://com.palm.applicationManager/open", JSON.stringify({target: String(inUrl)}));
 	},
 
@@ -493,8 +493,10 @@ enyo.kind({
 		var link = inInfo.isLink ? (inInfo.linkUrl || "") : "";
 		var image = inInfo.isImage ? (inInfo.imageUrl || "") : "";
 		if (!link && !image) {
-			// The hit test's document point too (T-526): a paste from the hold menu clicks there first.
-			this.doPageHold({pageX: inEvent.pageX, pageY: inEvent.pageY, docX: inInfo.x, docY: inInfo.y});
+			// (a link or image whose page listens for holds comes here too, its flags false and its addresses kept: T-691)
+			this.doPageHold({pageX: inEvent.pageX, pageY: inEvent.pageY,
+				linkUrl: String(inInfo.linkUrl || ""), linkText: String(inInfo.linkText || ""),
+				imageUrl: String(inInfo.imageUrl || ""), altText: String(inInfo.altText || "")});
 			return false;
 		}
 		this.doHold({

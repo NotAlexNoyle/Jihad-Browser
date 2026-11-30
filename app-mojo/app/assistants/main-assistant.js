@@ -802,6 +802,11 @@ MainAssistant.prototype.adoptViewportModel = function () {
 		var link = info.isLink ? String(info.linkUrl || "") : "";
 		var image = info.isImage ? String(info.imageUrl || "") : "";
 		if (!link && !image) {
+			// where the hold was, for a link or image whose page has the hold first (T-692: handlePageHold)
+			// (its flags false and its addresses kept in the hit test's answer)
+			self.passedHold = {at: Date.now(), x: Math.round(event.pageX || 0), y: Math.round(event.pageY || 0),
+				linkUrl: String(info.linkUrl || ""), linkText: String(info.linkText || ""),
+				imageUrl: String(info.imageUrl || ""), altText: String(info.altText || "")};
 			return false;
 		}
 		// the hold's point in the view's own pixels (the adapter's event: the document point times the zoom less the
@@ -1404,6 +1409,18 @@ MainAssistant.prototype.handlePageHold = function (text) {
 	}
 	try { s = JSON.parse(text); } catch (e) { s = null; }
 	s = s || {};
+	// T-692: a link or image whose page listens for holds had its event first and left it alone: the hold menu the
+	// card would have raised at once (cavekit-image-menu.md R1)
+	// taken once, and only for four seconds after this card passed its hold on (as the other two shells: a notice
+	// names no card)
+	var ph = this.passedHold || {};
+	this.passedHold = null;
+	if (!ph.at || Date.now() - ph.at > 4000) { ph = {}; }
+	if (s.hit && (ph.linkUrl || ph.imageUrl)) {
+		this.showHoldMenu({linkUrl: ph.linkUrl || "", linkText: ph.linkText || "", imageUrl: ph.imageUrl || "", altText: ph.altText || "",
+			x: ph.x || 0, y: ph.y || 0});
+		return;
+	}
 	if (s.editable) {
 		// A field that takes no edits (read-only, disabled) is for copying only.
 		if (!s.readOnly) {
@@ -1464,7 +1481,12 @@ MainAssistant.prototype.handleHoldChoice = function (command) {
 	var held = this.held || {}, url;
 	if (command === "hold-open" || command === "hold-open-image") {
 		// Web addresses only, as window.open is: a page's file: or data: link must not reach a new card.
-		url = command === "hold-open" ? held.linkUrl : held.imageUrl;
+		url = String((command === "hold-open" ? held.linkUrl : held.imageUrl) || "");
+		// the hit test cuts an address at 4096 bytes: one of that length is not whole and is not opened
+		if (url.length >= 4096) {
+			JihadToast.show("info", $L("This address is too long to open in a new card."));
+			return;
+		}
 		if (!/^(https?|ftp):/i.test(url)) {
 			JihadToast.show("info", $L("Only web addresses open in a new card."));
 			return;
@@ -1482,11 +1504,12 @@ MainAssistant.prototype.handleHoldChoice = function (command) {
 	} else if (command === "hold-copy-picture") {
 		this.copyPicture(held);
 	} else if (command === "hold-save-image") {
-		this.saveHeldImage(held, "/media/internal", $L("The image could not be saved to Photos."), function () {
-			JihadToast.show("info", $L("Saved to Photos"));
+		this.saveHeldImage(held, "/media/internal", $L("The image could not be saved to Photos"), function () {
+			// where it went, in the Photos app's own terms: the media index's album for the top of the media storage
+			JihadToast.show("info", $L("Saved to Photos, in the album Miscellaneous"), true);
 		});
 	} else if (command === "hold-wallpaper") {
-		this.saveHeldImage(held, "/media/internal", $L("The wallpaper could not be set."), this.setWallpaperFrom.bind(this));
+		this.saveHeldImage(held, "jihad:wallpaper", $L("The wallpaper could not be set"), this.setWallpaperFrom.bind(this));
 	} else if (command === "hold-share") {
 		this.controller.serviceRequest("palm://com.palm.applicationManager", {
 			method: "launch",
@@ -1514,24 +1537,26 @@ MainAssistant.prototype.adapterCall = function (method, args) {
 //* none; a data: address over 4096 characters refused with a word (cavekit-image-menu.md R3).
 MainAssistant.prototype.copyImageAddress = function (held) {
 	var self = this, done = false;
+	// the hold's own address only when whole: the hit test cuts one at 4096 bytes
+	var whole = function (u) { u = String(u || ""); return u.length >= 4096 ? "" : u; };
 	var copy = function (src) {
 		if (done) { return; }
 		done = true;
 		src = String(src || "");
-		if (!src) { JihadToast.show("info", $L("No image address was found there.")); return; }
-		if (/^data:/i.test(src) && src.length > 4096) { JihadToast.show("info", $L("This image's address is too long to copy; use Copy Image instead.")); return; }
+		if (!src) { JihadToast.show("info", $L("No image address was found there."), true); return; }
+		if (src.length > 4096) { JihadToast.show("info", $L("This image's address is too long to copy; use Copy Image instead."), true); return; }
 		try {
 			self.controller.stageController.setClipboard(src, false);
-			JihadToast.show("info", $L("Image address copied"));
+			JihadToast.show("info", $L("Image address copied"), true);
 		} catch (e) {
-			JihadToast.show("info", $L("The image's address could not be copied."));
+			JihadToast.show("info", $L("The image's address could not be copied."), true);
 		}
 	};
-	if (!this.adapterCall("getImageInfoAtPoint", [held.x, held.y, function (info) { copy(info && info.success && info.src ? info.src : held.imageUrl); }])) {
-		copy(held.imageUrl);
+	if (!this.adapterCall("getImageInfoAtPoint", [held.x, held.y, function (info) { copy(info && info.success && info.src ? info.src : whole(held.imageUrl)); }])) {
+		copy(whole(held.imageUrl));
 		return;
 	}
-	setTimeout(function () { copy(held.imageUrl); }, 3000);
+	setTimeout(function () { copy(whole(held.imageUrl)); }, 3000);
 };
 
 //* T-688: the picture onto the engine's clipboard, its address as the system's text (see the Enyo shell's copyImageClick).
@@ -1541,9 +1566,9 @@ MainAssistant.prototype.copyPicture = function (held) {
 		if (done) { return; }
 		done = true;
 		if (ok && src) {
-			try { self.controller.stageController.setClipboard(String(src), false); JihadToast.show("info", $L("Image copied")); return; } catch (e) {}
+			try { self.controller.stageController.setClipboard(String(src), false); JihadToast.show("info", $L("Image copied"), true); return; } catch (e) {}
 		}
-		JihadToast.show("info", $L("The image could not be copied") + (!ok && src ? ": " + src + "." : "."));
+		JihadToast.show("info", $L("The image could not be copied") + (!ok && src ? ": " + src + "." : "."), true);
 	};
 	if (!this.adapterCall("saveImageAtPoint", [held.x, held.y, "jihad:clipboard", ended])) { ended(false, ""); return; }
 	setTimeout(function () { ended(false, ""); }, 5000);
@@ -1552,31 +1577,48 @@ MainAssistant.prototype.copyPicture = function (held) {
 //* The image saved by the daemon from what the engine loaded into DIR, its path to `then`; a failure said.
 MainAssistant.prototype.saveHeldImage = function (held, dir, failWord, then) {
 	var done = false;
-	var fail = function () { if (!done) { done = true; JihadToast.show("info", failWord); } };
+	// why, as the daemon tells it in the answer's path (the storage full or not there, the image gone): T-689
+	var fail = function (why) { if (!done) { done = true; JihadToast.show("info", failWord + (why ? ": " + why + "." : "."), true); } };
+	var self = this;
 	if (!this.adapterCall("saveImageAtPoint", [held.x, held.y, dir, function (ok, path) {
-		if (done) { return; }
-		if (!ok || !path) { fail(); return; }
+		if (done) {
+			// an answer after the deadline is not lost: a wallpaper's scratch file is ended, a saved file said
+			if (ok && path) { if (dir === "jihad:wallpaper") { self.adapterCall("saveImageAtPoint", [0, 0, "jihad:done:" + path, function () {}]); } else { then(path); } }
+			return;
+		}
+		if (!ok || !path) { fail(ok ? "" : path); return; }
 		done = true;
 		then(path);
-	}])) { fail(); return; }
-	setTimeout(fail, 20000);
+	}])) { fail(""); return; }
+	setTimeout(function () { fail(""); }, 60000);
 };
 
 //* The system's own wallpaper import, then its preference (as the Enyo and Mochi shells set it).
+//* T-689: `path` is the daemon's scratch file ("jihad:wallpaper"); "jihad:done:" has the daemon remove it once the
+//* system has its own copy or has refused it.
 MainAssistant.prototype.setWallpaperFrom = function (path) {
-	var c = this.controller;
+	var c = this.controller, self = this, ended = false;
+	var end = function (word) {
+		if (ended) { return; }   // one word, one end: the system's answer or the half minute, whichever is first
+		ended = true;
+		self.adapterCall("saveImageAtPoint", [0, 0, "jihad:done:" + path, function () {}]);
+		JihadToast.show("info", word, true);
+	};
+	var refused = $L("The wallpaper could not be set: the system could not use this image.");
+	setTimeout(function () { end(refused); }, 30000);
 	c.serviceRequest("palm://com.palm.systemservice", {
 		method: "wallpaper/importWallpaper",
-		parameters: {target: path, scale: 1.0},
+		parameters: {target: path},   // no scale: the whole picture fitted to the screen, as the system's own Photos app asks
 		onSuccess: function (r) {
+			if (!r || !r.wallpaper) { end(refused); return; }
 			c.serviceRequest("palm://com.palm.systemservice", {
 				method: "setPreferences",
 				parameters: {wallpaper: r.wallpaper},
-				onSuccess: function () { JihadToast.show("info", $L("Wallpaper set")); },
-				onFailure: function () { JihadToast.show("info", $L("The wallpaper could not be set.")); }
+				onSuccess: function () { end($L("Wallpaper set")); },
+				onFailure: function () { end(refused); }
 			});
 		},
-		onFailure: function () { JihadToast.show("info", $L("The wallpaper could not be set.")); }
+		onFailure: function () { end(refused); }
 	});
 };
 

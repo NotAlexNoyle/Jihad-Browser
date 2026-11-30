@@ -65,6 +65,17 @@ enyo.jihad = enyo.jihad || {};
 
 	// Keep in-flight bridges referenced so the native side isn't GC'd mid-call.
 	var pending = [];
+	// ... and each bridge's callback with it (T-691, 2026-11-30: Mochi's card stopped hearing its daemon's notices
+	// now and then, the daemon's log saying "pushed" and the card's nothing, no failed reply: once in three starts).
+	var callbacks = [];
+	function keepCallback(bridge, fn) {
+		bridge.onservicecallback = fn;
+		bridge.jihadCallback = fn;
+		callbacks.push(fn);
+		if (callbacks.length > 64) { callbacks.shift(); }   // one-shot calls: the last 64 are in flight at most
+		return fn;
+	}
+	scope.keepCallback = keepCallback;
 
 	//* Low-level Luna call. `uri` is a full palm://service/method URI; `params`
 	//* is a plain object (JSON-encoded here); `onResult(response)` receives the
@@ -76,7 +87,11 @@ enyo.jihad = enyo.jihad || {};
 		}
 		var bridge = new PalmServiceBridge();
 		pending.push(bridge);
-		bridge.onservicecallback = function(payload) {
+		// The function is kept on the bridge's own JS object too (keepCallback): the native bridge does not hold
+		// its callback for the collector (Enyo 1 says so of its own: "bridge does not properly reference the bound
+		// method, so we store a local reference to prevent GC", PalmService.js), and a function nothing else names
+		// is collected: the answer, or every later notice of a subscription, then goes nowhere, with no error.
+		keepCallback(bridge, function(payload) {
 			var resp;
 			try {
 				resp = enyo.json.parse(payload);
@@ -86,7 +101,7 @@ enyo.jihad = enyo.jihad || {};
 			var i = enyo.indexOf(bridge, pending);
 			if (i >= 0) { pending.splice(i, 1); }
 			if (onResult) { onResult(resp); }
-		};
+		});
 		bridge.call(uri, enyo.json.stringify(params || {}));
 		return bridge;
 	}
@@ -94,6 +109,7 @@ enyo.jihad = enyo.jihad || {};
 
 	// Kept forever on purpose — a subscription bridge that is collected stops delivering.
 	var subscriptions = [];
+	var subscriptionCallbacks = [];
 
 	//* Low-level Luna SUBSCRIPTION. Same shape as lunaCall, with the two differences that make
 	//* a subscription work at all: `subscribe:true` goes on the request, and the bridge is
@@ -104,26 +120,63 @@ enyo.jihad = enyo.jihad || {};
 	//*
 	//* There is no unsubscribe: the only subscriber in this shell lives for the life of the
 	//* card, and the hub drops the subscription when the card goes away.
-	function lunaSubscribe(uri, params, onResult) {
+	//* `again` (T-691): a refused or failed subscription is asked for again, as Enyo 1's `resubscribe` and Mojo's do
+	//* (PalmService.Request.failure: any reply with an errorCode or returnValue false). Without it this card heard
+	//* nothing more from its daemon once the daemon had been started again, or when the card asked before the
+	//* daemon's service was up: no hold menu on a page's field, no word after a copy (image-menu-page-hold and
+	//* mochi-paste, 2026-11-30: "notify: page-hold ... (pushed)" and no sheet). After 2 s the first fifteen times,
+	//* then every 10 s (Enyo 1's delay). The reply that fails is passed on too.
+	function lunaSubscribe(uri, params, onResult, again) {
 		if (typeof PalmServiceBridge === "undefined") {
 			if (onResult) { onResult({returnValue: false, offline: true}); }
 			return null;
 		}
-		var bridge = new PalmServiceBridge();
-		subscriptions.push(bridge);
-		bridge.onservicecallback = function(payload) {
-			var resp;
-			try {
-				resp = enyo.json.parse(payload);
-			} catch (e) {
-				resp = {returnValue: false, parseError: true};
-			}
-			if (onResult) { onResult(resp); }
+		var tries = 0, timer = null;
+		var open = function() {
+			var bridge = new PalmServiceBridge();
+			timer = null;
+			subscriptions.push(bridge);
+			var cb = function(payload) {
+				var resp, at, wait;
+				try {
+					resp = enyo.json.parse(payload);
+				} catch (e) {
+					resp = {returnValue: false, parseError: true};
+				}
+				if (again && resp && !resp.parseError && (resp.errorCode || resp.returnValue === false) && !timer) {
+					at = subscriptions.indexOf(bridge);
+					if (at >= 0) { subscriptions.splice(at, 1); }
+					try { bridge.cancel(); } catch (e2) {}
+					tries++;
+					// 2 s the first fifteen times, 10 s the next thirty (five minutes), then once a minute; said the
+					// first three times and every thirtieth after (a daemon gone for a day is not a line every 10 s)
+					wait = tries <= 15 ? 2 : (tries <= 45 ? 10 : 60);
+					if (tries <= 3 || tries % 30 === 0) { enyo.log("[subscribe] a subscription failed, asked again in " + wait + " s (try " + tries + ")"); }
+					timer = setTimeout(open, wait * 1000);
+				} else if (!again && resp && !resp.parseError && (resp.completed === true || resp.aborted === true || resp.errorCode || resp.returnValue === false)) {
+					// a subscription with an end (a download's): at its last reply the bridge and its callback go
+					at = subscriptions.indexOf(bridge);
+					if (at >= 0) { subscriptions.splice(at, 1); }
+					at = subscriptionCallbacks.indexOf(cb);
+					if (at >= 0) { subscriptionCallbacks.splice(at, 1); }
+					try { bridge.cancel(); } catch (e3) {}
+					try { bridge.jihadCallback = null; } catch (e4) {}
+				} else if (resp && resp.subscribed) {
+					if (tries) { enyo.log("[subscribe] subscribed again after " + tries + " tries"); }
+					tries = 0;
+				}
+				if (onResult) { onResult(resp); }
+			};
+			bridge.onservicecallback = cb;
+			bridge.jihadCallback = cb;
+			subscriptionCallbacks.push(cb);   // for the life of the card, as the bridge is
+			if (subscriptionCallbacks.length > 32) { subscriptionCallbacks.shift(); }   // a subscription asked for again and again
+			var p = params || {};
+			p.subscribe = true;
+			bridge.call(uri, enyo.json.stringify(p));
+			return bridge;
 		};
-		var p = params || {};
-		p.subscribe = true;
-		bridge.call(uri, enyo.json.stringify(p));
-		return bridge;
+		return open();
 	}
 	scope.lunaSubscribe = lunaSubscribe;
 
@@ -236,16 +289,21 @@ enyo.jihad = enyo.jihad || {};
 	//* Put `text` on the clipboard: a throwaway textarea and the cut command, which is what
 	//* enyo.dom.setClipboard does in Enyo 1. Returns false where the command is unavailable.
 	scope.setClipboard = function(text) {
-		var ok = false, ta = null;
+		var ok = false, ta = null, manual = false;
 		try {
 			ta = document.createElement("textarea");
 			ta.style.position = "absolute"; ta.style.left = "-2000px"; ta.style.top = "0";
 			ta.value = String(text);
 			document.body.appendChild(ta);
+			// the selection is a focused field to the system, which raised the keyboard for it and left it up
+			// (kept frames, 2026-11-30): held away for the moment of the cut
+			try { window.PalmSystem.setManualKeyboardEnabled(true); manual = true; } catch (e1) {}
 			ta.select();
 			ok = document.execCommand("cut");
 		} catch (e) { ok = false; }
+		try { if (ta) { ta.blur(); } } catch (e2) {}
 		if (ta && ta.parentNode) { ta.parentNode.removeChild(ta); }
+		if (manual) { try { window.PalmSystem.setManualKeyboardEnabled(false); } catch (e3) {} }
 		return ok;
 	};
 

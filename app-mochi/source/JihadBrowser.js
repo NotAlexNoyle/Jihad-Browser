@@ -470,7 +470,7 @@ enyo.kind({
 		if (typeof PalmServiceBridge === "undefined") { return; }
 		var self = this, bridge = new PalmServiceBridge();
 		this._mediaKeysBridge = bridge;   // referenced, or the native side is collected mid-subscription
-		bridge.onservicecallback = function(msg) {
+		this._mediaKeysCallback = bridge.onservicecallback = function(msg) {   // the function kept too: JihadServices.js, keepCallback
 			var r = null;
 			try { r = JSON.parse(msg); } catch (e) { r = null; }
 			self.gotMediaKey(r);
@@ -489,8 +489,8 @@ enyo.kind({
 	clearCache:   function() { new PalmServiceBridge().call('palm://net.riverstonerelay.jihadBrowserMochi/clearCache', '{}'); },
 
 	//* The daemon's NON-BLOCKING message channel (cavekit-gre-widgets.md R5). One subscription
-	//* on the SAME per-variant service as the two calls above, opened at create() and left open
-	//* for the life of the card; each pushed line becomes a transient toast. Nothing is added
+	//* on the SAME per-variant service as the two calls above, opened at create() and kept open
+	//* for the life of the card (opened again when it fails); each pushed line becomes a transient toast. Nothing is added
 	//* to the frozen YAP or callBrowserAdapter surfaces by this — Luna is a separate channel.
 	subscribeNotifications: function() {
 		enyo.jihad.lunaSubscribe(
@@ -533,7 +533,7 @@ enyo.kind({
 				if (resp.category === "page-copy-empty" && !this.takeCopyAsked()) { return; }
 				if ((resp.category === "page-cut" || resp.category === "page-cut-refused") && !this.takeCutAsked()) { return; }
 				enyo.jihad.toast(resp.category, resp.text);
-			}));
+			}), true);   // asked for again when it fails: the daemon may be started after the card, or again under it
 	},
 
 	// --- address bar --------------------------------------------------------
@@ -1122,8 +1122,11 @@ enyo.kind({
 		}
 		this.$.sheet.setShowing(true);
 		this.$.sheetItems.render();
+		this._sheetAt = Date.now();
+		enyo.log("[hold] sheet opened, " + items.length + " entries");
 	},
 	sheetDismiss: function() {
+		enyo.log("[hold] sheet dismissed " + (Date.now() - (this._sheetAt || 0)) + " ms after it opened");
 		this.$.sheet.setShowing(false);
 		return true;
 	},
@@ -1222,8 +1225,9 @@ enyo.kind({
 	//* hears that, so only the one waiting for it opens a menu.
 	pageHoldPending: function(inSender, inEvent) {
 		this._pageHold = Date.now();
-		// Where the finger was held, in the page's own coordinates (the hit test's), for pagePaste.
-		this._holdDoc = (inEvent && typeof inEvent.docX === "number") ? {x: inEvent.docX, y: inEvent.docY} : null;
+		// ... and in the view's own pixels, for a link or image whose page had the hold first (T-691)
+		this._holdView = inEvent ? {x: inEvent.pageX || 0, y: inEvent.pageY || 0,
+			linkUrl: inEvent.linkUrl || "", linkText: inEvent.linkText || "", imageUrl: inEvent.imageUrl || "", altText: inEvent.altText || ""} : {x: 0, y: 0};
 		return true;
 	},
 	//* The engine's answer: {editable, selected}. What a desktop browser offers on a
@@ -1313,10 +1317,24 @@ enyo.kind({
 	},
 	pageHold: function(text) {
 		var at = this._pageHold, s = null, items = [];
+		enyo.log("[hold] page-hold answer, " + (at ? (Date.now() - at) + " ms after the hold was passed on" : "no hold passed on"));
 		this._pageHold = 0;
-		if (!at || Date.now() - at > 4000 || (window.PalmSystem && window.PalmSystem.isActivated === false)) { return; }
+		if (!at || Date.now() - at > 4000 || (window.PalmSystem && window.PalmSystem.isActivated === false)) {
+			// why an answer raised no menu (no address, no text of the page: the reason alone)
+			enyo.log("[hold] page-hold answer not taken: " + (!at ? "no hold passed on" : (Date.now() - at > 4000 ? "older than 4 s (" + (Date.now() - at) + " ms)" : "card not active")));
+			return;
+		}
 		try { s = enyo.json.parse(text); } catch (e) { s = null; }
 		s = s || {};
+		if (s.hit && !((this._holdView || {}).linkUrl || (this._holdView || {}).imageUrl)) { enyo.log("[hold] page-hold answer says a link or image, none remembered"); }
+		// T-691: a link or image whose page listens for holds had its event first and left it alone: the hold menu the
+		// card would have raised at once (cavekit-image-menu.md R1)
+		var hv = this._holdView || {};
+		if (s.hit && (hv.linkUrl || hv.imageUrl)) {
+			this.showHoldMenu(this, {linkUrl: hv.linkUrl || "", linkText: hv.linkText || "", imageUrl: hv.imageUrl || "", altText: hv.altText || "",
+				pageX: hv.x || 0, pageY: hv.y || 0});
+			return;
+		}
 		if (s.editable) {
 			// A field that takes no edits (read-only, disabled) is for copying only.
 			if (!s.readOnly) { items.push({label: "Paste", action: "pagePaste"}); }
@@ -1398,27 +1416,27 @@ enyo.kind({
 	//* Another app decides what is on the clipboard, so its size is bounded here; and one
 	//* message to the engine holds 16 KB, so the text goes in pieces (enyo.jihad.pasteChunks).
 	pagePaste: function() {
-		var view = this.$.view, at = this._holdDoc;
+		var view = this.$.view;
 		enyo.jihad.getClipboard(function(text) {
-			var parts, i, send;
+			var parts, i;
 			enyo.log("[JIHAD-CLIP] paste read " + (text ? text.length : 0) + " chars");
 			if (!text) { enyo.jihad.toast("info", "The clipboard is empty."); return; }
 			if (text.length > 262144) { enyo.jihad.toast("info", "The clipboard holds too much text to paste here."); return; }
 			parts = enyo.jihad.pasteChunks(String(text));
-			send = function() { for (i = 0; i < parts.length; i++) { view.callBrowserAdapter("insertStringAtCursor", [parts[i]]); } };
-			// The sheet that offered Paste took the plugin's focus and the engine's field lost its own with
-			// it (the emulated finger, 2026-10-24: the daemon logged `engine editorFocused=0` right after
-			// the hold, and an insert with no focused editable goes nowhere). A click where the finger was
-			// held gives the field its focus back — what the hold itself does for an unfocused field —
-			// and the text follows once that click has run (the daemon runs clicks from its pump).
-			if (at) { view.callBrowserAdapter("clickAt", [at.x, at.y, 1]); setTimeout(send, 300); }
-			else { send(); }
+			// The sheet that offered Paste took the plugin's focus and the engine's field lost its own with it (the
+			// emulated finger, 2026-10-24: `engine editorFocused=0` right after the hold). The daemon keeps the field
+			// the hold was on and gives it its focus back when text arrives with no field focused (T-691). Until
+			// 2026-11-30 this card clicked where the finger had been held instead: the keyboard goes down with the
+			// sheet, the page scrolls, and with a field low on a page the click landed on what stood there by then.
+			for (i = 0; i < parts.length; i++) { view.callBrowserAdapter("insertStringAtCursor", [parts[i]]); }
 		});
 	},
 	//* Web addresses only, as window.open is: the new card opens the link as a typed address
 	//* would, so a page's file: or data: link must not get there by a long-press.
 	holdOpenInNewCard: function(e) {
 		var url = String((e && e.linkUrl) || "");
+		// the hit test cuts an address at 4096 bytes: one of that length is not whole and is not opened
+		if (url.length >= 4096) { enyo.jihad.toast("info", "This address is too long to open in a new card."); return; }
 		if (!/^(https?|ftp):/i.test(url)) { enyo.jihad.toast("info", "Only web addresses open in a new card."); return; }
 		this.openCard({url: url});
 	},
@@ -1435,31 +1453,43 @@ enyo.kind({
 	//* picture to share), its path handed to `then`; a failure said here.
 	fetchImage: function(e, then, dir, failWord) {
 		var p = this.holdPoint(e), done = false;
-		var fail = function() { if (!done) { done = true; enyo.jihad.toast("info", failWord || "The image could not be saved."); } };
-		this.$.view.saveImageAtPoint(p.x, p.y, dir || "/media/internal", function(ok, path) {
+		// why, as the daemon tells it in the answer's path (the storage full or not there, the image gone): T-689
+		var fail = function(why) {
 			if (done) { return; }
-			if (!ok || !path) { fail(); return; }
+			done = true;
+			enyo.jihad.toast("info", String(failWord || "The image could not be saved.").replace(/\.$/, "") + (why ? ": " + why + "." : "."), true);
+		};
+		var view = this.$.view;
+		view.saveImageAtPoint(p.x, p.y, dir || "/media/internal", function(ok, path) {
+			if (done) {
+				// an answer after the deadline is not lost: a wallpaper's scratch file is ended, a saved file said
+				if (ok && path) { if (dir === "jihad:wallpaper") { view.saveImageAtPoint(0, 0, "jihad:done:" + path, function() {}); } else { then(path); } }
+				return;
+			}
+			if (!ok || !path) { fail(ok ? "" : path); return; }
 			done = true;
 			then(path);
 		});
-		setTimeout(fail, 20000);   // a daemon that does not answer (one older than T-687): said, not silence
+		setTimeout(function() { fail(""); }, 60000);   // a daemon that does not answer: said, not silence
 	},
 	//* T-691 (cavekit-image-menu.md R3): the address of the source shown (srcset and <picture> chosen), the hold's own
 	//* address only when the daemon gives none; a data: address over 4096 characters refused with a word.
 	holdCopyImageAddress: function(e) {
 		var p = this.holdPoint(e), self = this, done = false;
+		// the hold's own address only when whole: the hit test cuts one at 4096 bytes
+		var whole = function(u) { u = String(u || ""); return u.length >= 4096 ? "" : u; };
 		var copy = function(src) {
 			if (done) { return; }
 			done = true;
 			src = String(src || "");
-			if (!src) { enyo.jihad.toast("info", "No image address was found there."); return; }
-			if (/^data:/i.test(src) && src.length > 4096) { enyo.jihad.toast("info", "This image's address is too long to copy; use Copy Image instead."); return; }
-			enyo.jihad.toast("info", enyo.jihad.setClipboard(src) ? "Image address copied" : "The image's address could not be copied.");
+			if (!src) { enyo.jihad.toast("info", "No image address was found there.", true); return; }
+			if (src.length > 4096) { enyo.jihad.toast("info", "This image's address is too long to copy; use Copy Image instead.", true); return; }
+			enyo.jihad.toast("info", enyo.jihad.setClipboard(src) ? "Image address copied" : "The image's address could not be copied.", true);
 		};
 		this.$.view.getImageInfoAtPoint(p.x, p.y, function(info) {
-			copy(info && info.success && info.src ? info.src : e.imageUrl);
+			copy(info && info.success && info.src ? info.src : whole(e.imageUrl));
 		});
-		setTimeout(function() { copy(e.imageUrl); }, 3000);
+		setTimeout(function() { copy(whole(e.imageUrl)); }, 3000);
 	},
 	//* T-688: the picture onto the engine's clipboard, its address as the system's text (see the Enyo shell's copyImageClick)
 	holdCopyImage: function(e) {
@@ -1467,14 +1497,15 @@ enyo.kind({
 		this.$.view.saveImageAtPoint(p.x, p.y, "jihad:clipboard", function(ok, src) {
 			if (done) { return; }
 			done = true;
-			if (ok && src && enyo.jihad.setClipboard(String(src))) { enyo.jihad.toast("info", "Image copied"); }
-			else { enyo.jihad.toast("info", "The image could not be copied" + (!ok && src ? ": " + src + "." : ".")); }
+			if (ok && src && enyo.jihad.setClipboard(String(src))) { enyo.jihad.toast("info", "Image copied", true); }
+			else { enyo.jihad.toast("info", "The image could not be copied" + (!ok && src ? ": " + src + "." : "."), true); }
 		});
-		setTimeout(function() { if (!done) { done = true; enyo.jihad.toast("info", "The image could not be copied."); } }, 5000);
+		setTimeout(function() { if (!done) { done = true; enyo.jihad.toast("info", "The image could not be copied.", true); } }, 5000);
 	},
 	holdSaveImage: function(e) {
 		this.fetchImage(e, function(path) {
-			enyo.jihad.toast("info", "Saved to Photos");
+			// where it went, in the Photos app's own terms: the media index's album for the top of the media storage
+			enyo.jihad.toast("info", "Saved to Photos, in the album Miscellaneous", true);
 		}, "/media/internal", "The image could not be saved to Photos.");
 	},
 	holdShareImage: function(e) {
@@ -1484,18 +1515,29 @@ enyo.kind({
 				enyo.bind(self, "shareLaunched", "Email"));
 		}, "/tmp", "The image could not be shared.");
 	},
+	//* T-689 (cavekit-image-menu.md R5): the daemon's scratch file ("jihad:wallpaper") is what the system's import reads,
+	//* and "jihad:done:" has the daemon remove it once the system has its own copy or has refused it
 	holdSetWallpaper: function(e) {
+		var view = this.$.view;
 		this.fetchImage(e, function(path) {
+			var ended = false;
+			var end = function(word) {
+				if (ended) { return; }   // one word, one end: the system's answer or the half minute, whichever is first
+				ended = true;
+				view.saveImageAtPoint(0, 0, "jihad:done:" + path, function() {});
+				enyo.jihad.toast("info", word, true);
+			};
+			setTimeout(function() { end("The wallpaper could not be set: the system could not use this image."); }, 30000);
 			enyo.jihad.importWallpaper(path, function(resp) {
 				if (!resp || resp.returnValue === false || !resp.wallpaper) {
-					enyo.jihad.toast("info", "The wallpaper could not be set.");
+					end("The wallpaper could not be set: the system could not use this image.");
 					return;
 				}
 				enyo.jihad.setSystemPreferences({wallpaper: resp.wallpaper}, function(r2) {
-					enyo.jihad.toast("info", (r2 && r2.returnValue !== false) ? "Wallpaper set" : "The wallpaper could not be set.");
+					end((r2 && r2.returnValue !== false) ? "Wallpaper set" : "The wallpaper could not be set: the system could not use this image.");
 				});
 			});
-		}, "/media/internal", "The wallpaper could not be set.");
+		}, "jihad:wallpaper", "The wallpaper could not be set.");
 	},
 	//* Toolbar menu button opens the overflow menu.
 	doBookmarks: function() { this.openMenuWith("library"); },

@@ -86,11 +86,16 @@ var JihadToast = (function () {
 
 	//* Show one line. A newer message REPLACES the one on screen and restarts the clock rather
 	//* than queueing: these are status lines and the newest is the one that matters.
-	function show(category, text) {
+	function show(category, text, word) {
 		if (!text || !win) { return; }
 		var n = build();
 		if (!n) { return; }
 		clearTimers();
+		// An image entry's word goes to the card's log as well ("[word] TEXT"), the finger suite's proof that the
+		// entry ended with a word (cavekit-image-menu.md R1): only when the caller says so (`word` true), which
+		// the image entries' handlers alone do. Their words are this card's own and the daemon's fixed reasons;
+		// no other toast is logged (a download's or an add-on's name, a notice of the daemon's: never by its text).
+		if (word === true) { try { Mojo.Log.error("[word] " + String(text)); } catch (e) {} }
 		// textContent, never innerHTML: the text can carry an add-on name that came out of a
 		// downloaded install.rdf, i.e. from the web.
 		n.textContent = String(text);

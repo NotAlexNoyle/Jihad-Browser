@@ -574,7 +574,10 @@ enyo.kind({
 		// field focused) and reports what it found as a "page-hold" notification, which is
 		// when the menu opens — see pageHold. Several cards share one daemon and all of them
 		// hear that report, so only the card that is waiting for one acts on it.
-		this._pageHold = {left: inEvent.pageX, top: inEvent.pageY, at: Date.now()};
+		// (a link or image whose page listens for holds comes here too, its flags false and its addresses kept: T-690)
+		this._pageHold = {left: inEvent.pageX, top: inEvent.pageY, at: Date.now(), hit: {
+			linkUrl: String(inTapInfo.linkUrl || ""), linkText: String(inTapInfo.linkText || ""),
+			imageUrl: String(inTapInfo.imageUrl || ""), altText: String(inTapInfo.altText || ""), title: String(inTapInfo.title || "")}};
 	},
 	//* The engine's answer to a long-press this card passed on: {editable, selected}. The
 	//* answer is broadcast to every card of this browser and names no card, so it is taken
@@ -589,6 +592,14 @@ enyo.kind({
 		}
 		try { s = enyo.json.parse(inText); } catch (e) { s = null; }
 		s = s || {};
+		// T-690: a link or image whose page listens for holds had its event first and left it alone: the menu the card
+		// would have raised at once (cavekit-image-menu.md R1)
+		if (s.hit && h.hit && (h.hit.linkUrl || h.hit.imageUrl)) {
+			h.hit.isLink = !!h.hit.linkUrl;
+			h.hit.isImage = !!h.hit.imageUrl;
+			this.$.context.openAtTap({pageX: h.left, pageY: h.top}, h.hit);
+			return;
+		}
 		this.$.context.openForPage({left: h.left, top: h.top}, {
 			editable: !!s.editable, readOnly: !!s.readOnly, selected: !!s.selected,
 			canGoBack: !!this.canGoBack, canGoForward: !!this.canGoForward
@@ -737,6 +748,12 @@ enyo.kind({
 	// address (an <img>'s src attribute) only when the daemon has no answer. A data: address longer than
 	// IMAGE_ADDRESS_MAX is not copied.
 	IMAGE_ADDRESS_MAX: 4096,
+	//* The hold's own address when it is whole: the hit test gives an address up to 4096 bytes and cuts a longer
+	//* one there, so one of that length or more is taken for incomplete and is not copied, opened or shared.
+	wholeHoldAddress: function(inUrl) {
+		var u = String(inUrl || "");
+		return u.length >= this.IMAGE_ADDRESS_MAX ? "" : u;
+	},
 	copyImageAddressClick: function(inTapInfo, inPosition) {
 		var self = this, done = false;
 		var copy = function(inSrc) {
@@ -744,20 +761,20 @@ enyo.kind({
 			done = true;
 			var src = String(inSrc || "");
 			if (!src) {
-				enyo.jihadToast.show("info", $L("No image address was found there."));
-			} else if (/^data:/i.test(src) && src.length > self.IMAGE_ADDRESS_MAX) {
-				enyo.jihadToast.show("info", $L("This image's address is too long to copy; use Copy Image instead."));
+				enyo.jihadToast.show("info", $L("No image address was found there."), true);
+			} else if (src.length > self.IMAGE_ADDRESS_MAX) {
+				enyo.jihadToast.show("info", $L("This image's address is too long to copy; use Copy Image instead."), true);
 			} else if (enyo.jihadSetClipboard(src)) {
-				enyo.jihadToast.show("info", $L("Image address copied"));
+				enyo.jihadToast.show("info", $L("Image address copied"), true);
 			} else {
-				enyo.jihadToast.show("info", $L("The image's address could not be copied."));
+				enyo.jihadToast.show("info", $L("The image's address could not be copied."), true);
 			}
 		};
 		this.viewCall("getImageInfoAtPoint", [inPosition.left, inPosition.top, function(inInfo) {
-			copy(inInfo && inInfo.success && inInfo.src ? inInfo.src : (inTapInfo && inTapInfo.imageUrl));
+			copy(inInfo && inInfo.success && inInfo.src ? inInfo.src : self.wholeHoldAddress(inTapInfo && inTapInfo.imageUrl));
 		}]);
 		// a daemon that does not answer (one older than T-687) leaves the hold's own address
-		setTimeout(function() { copy(inTapInfo && inTapInfo.imageUrl); }, 3000);
+		setTimeout(function() { copy(self.wholeHoldAddress(inTapInfo && inTapInfo.imageUrl)); }, 3000);
 	},
 	// T-688 (cavekit-image-menu.md R2): the daemon puts the frame shown on the engine's clipboard and answers with the
 	// image's address, which goes on the system's clipboard as text (another app, a plain field and the address bar
@@ -768,24 +785,79 @@ enyo.kind({
 			if (done) { return; }
 			done = true;
 			if (inOk && inSrc && enyo.jihadSetClipboard(String(inSrc))) {
-				enyo.jihadToast.show("info", $L("Image copied"));
+				enyo.jihadToast.show("info", $L("Image copied"), true);
 			} else {
-				enyo.jihadToast.show("info", $L("The image could not be copied") + (inOk ? "." : (inSrc ? ": " + inSrc + "." : ".")));
+				enyo.jihadToast.show("info", $L("The image could not be copied") + (inOk ? "." : (inSrc ? ": " + inSrc + "." : ".")), true);
 			}
 		}]);
-		setTimeout(function() { if (!done) { done = true; enyo.jihadToast.show("info", $L("The image could not be copied.")); } }, 5000);
+		setTimeout(function() { if (!done) { done = true; enyo.jihadToast.show("info", $L("The image could not be copied."), true); } }, 5000);
+	},
+	// T-689/T-690: one save of the held image by the daemon, with its end said once. A failure's answer carries why
+	// (the storage full or not there, the image gone). A daemon that has not answered in a minute is said so; an
+	// answer that still comes after that is not lost: a saved photo is said, a wallpaper's scratch file is ended (the
+	// reviews of 2026-11-30).
+	imageSave: function(inPosition, inDir, inFailWord, inThen) {
+		var self = this, done = false;
+		this.viewCall("saveImageAtPoint", [inPosition.left, inPosition.top, inDir, function(inOk, inPath) {
+			if (done) {
+				if (inOk && inPath) {
+					if (inDir === "jihad:wallpaper") { self.viewCall("saveImageAtPoint", [0, 0, "jihad:done:" + inPath, function() {}]); }
+					else { inThen(inPath); }
+				}
+				return;
+			}
+			done = true;
+			if (inOk && inPath) { inThen(inPath); }
+			else { enyo.jihadToast.show("info", self.imageFailWord(inFailWord, inOk ? "" : inPath), true); }
+		}]);
+		setTimeout(function() { if (!done) { done = true; enyo.jihadToast.show("info", self.imageFailWord(inFailWord, ""), true); } }, 60000);
 	},
 	copyToPhotosClick: function(inTapInfo, inPosition) {
-		this.viewCall("saveImageAtPoint", [inPosition.left, inPosition.top, "/media/internal",
-			enyo.hitch(this, "finishCopyToPhotos", inTapInfo)]);
+		this.imageSave(inPosition, "/media/internal", $L("The image could not be saved to Photos"), function() {
+			// where it went, in the Photos app's own terms (R4): the media index puts a file at the top of the media
+			// storage into its album "Miscellaneous" (read on the device, 2026-11-29: com.palm.media.image.album:1)
+			enyo.jihadToast.show("info", $L("Saved to Photos, in the album Miscellaneous"), true);
+		});
 	},
 	shareImageClick: function(inTapInfo, inPosition) {
 		this.viewCall("saveImageAtPoint", [inPosition.left, inPosition.top, "/tmp",
 			enyo.hitch(this, "finishShareImage", inTapInfo)]);
 	},
+	// T-689 (cavekit-image-menu.md R5): the daemon writes the image into its own scratch folder ("jihad:wallpaper"), the
+	// system's import makes its own copy of it, and "jihad:done:" has the daemon remove the scratch file: nothing of the
+	// browser's is left on the media storage, whether the wallpaper was set or refused. Each wallpaper on its way is
+	// kept by its own scratch path (two set one after the other do not take each other's), and one the system has not
+	// answered for in half a minute is ended with a word.
+	WALLPAPER_REFUSED: "The wallpaper could not be set: the system could not use this image.",
 	setWallpaperClick: function(inTapInfo, inPosition) {
-		this.viewCall("saveImageAtPoint", [inPosition.left, inPosition.top, "/media/internal",
-			enyo.hitch(this, "finishSetWallpaper", inTapInfo)]);
+		this.imageSave(inPosition, "jihad:wallpaper", $L("The wallpaper could not be set"), enyo.bind(this, "startWallpaper"));
+	},
+	startWallpaper: function(inPath) {
+		var self = this;
+		this.wallpaperOps = this.wallpaperOps || {};
+		this.wallpaperOps[inPath] = setTimeout(function() { self.endWallpaper(inPath, $L(self.WALLPAPER_REFUSED)); }, 30000);
+		// no scale: the system fits the whole picture to the screen, as its own Photos app asks (with a scale and
+		// no focus the 3.0.5 service crops a large picture at its own size)
+		this.$.importWallpaperService.call({target: inPath});
+	},
+	// the wallpaper a service's answer belongs to: the request's own (its import's target, or the path put on the
+	// preference's request), else the oldest still on its way
+	wallpaperOf: function(inRequest) {
+		var p = inRequest && (inRequest.jihadScratch || (inRequest.params && inRequest.params.target)), k;
+		if (p && this.wallpaperOps && this.wallpaperOps[p]) { return p; }
+		for (k in (this.wallpaperOps || {})) { return k; }
+		return null;
+	},
+	endWallpaper: function(inPath, inWord) {
+		if (!inPath || !this.wallpaperOps || !this.wallpaperOps[inPath]) { return; }   // ended already: one word
+		clearTimeout(this.wallpaperOps[inPath]);
+		delete this.wallpaperOps[inPath];
+		this.viewCall("saveImageAtPoint", [0, 0, "jihad:done:" + inPath, function() {}]);
+		enyo.jihadToast.show("info", inWord, true);
+	},
+	// why a save failed, as the daemon tells it (the storage full or not there, the image gone), after the card's words
+	imageFailWord: function(inWord, inWhy) {
+		return inWord + (inWhy ? ": " + inWhy + "." : ".");
 	},
 	openDialog: function(inTitle, inMessage) {
 		this.$.dialog.validateComponents();
@@ -793,21 +865,13 @@ enyo.kind({
 		this.$.dialogMessage.setContent(inMessage);
 		this.$.dialog.openPopup();
 	},
-	finishCopyToPhotos: function(inTapInfo, inSuccess, inPath) {
-		var params = enyo.json.stringify({dontLaunch:true});
-		if (inSuccess) {
-			enyo.windows.addBannerMessage($L("Saved to Photos"),params);
-		} else {
-			// why, where the card can tell (T-690: never silence): the storage while the device is a USB drive
-			enyo.windows.addBannerMessage($L("The image could not be saved to Photos"),params);
-		}
-	},
 	finishShareImage: function(inTapInfo, inSuccess, inPath) {
 		if (inSuccess) {
-			var url = inTapInfo.imageUrl;
-			var defaultTitle = url.indexOf("data:") >= 0 ? $L("Picture Link") : $L("Picture at ") + url;
+			// an address the hit test cut is no link to send: the picture goes as the attachment alone
+			var url = this.wholeHoldAddress(inTapInfo.imageUrl);
+			var defaultTitle = (!url || url.indexOf("data:") >= 0) ? $L("Picture Link") : $L("Picture at ") + url;
 			var title = inTapInfo.title || inTapInfo.altText || defaultTitle;
-			var msg = $L("Here's a picture I think you'll like: <a href='{$src}'>{$title}</a>");
+			var msg = url ? $L("Here's a picture I think you'll like: <a href='{$src}'>{$title}</a>") : $L("Here's a picture I think you'll like.");
 			msg = enyo.macroize(msg, {src: url, title: title});
 			var s = url.lastIndexOf("/") + 1;
 			var params = {
@@ -821,22 +885,18 @@ enyo.kind({
 			enyo.windows.addBannerMessage($L("Error Sharing Image"),p);
 		}
 	},
-	finishSetWallpaper: function(inTapInfo, inSuccess, inPath) {
-		if (inSuccess) {
-			this.$.importWallpaperService.call({target: inPath, scale: 1.0});
-		} else {
-			var p = enyo.json.stringify({dontLaunch:true});
-			enyo.windows.addBannerMessage($L("The wallpaper could not be set"),p);
-		}
+	importedWallpaper: function(inSender, inResponse, inRequest) {
+		var path = this.wallpaperOf(inRequest), r;
+		if (!inResponse || !inResponse.wallpaper) { this.endWallpaper(path, $L(this.WALLPAPER_REFUSED)); return; }
+		r = this.$.setWallpaperService.call({wallpaper: inResponse.wallpaper});
+		if (r) { r.jihadScratch = path; }
 	},
-	importedWallpaper: function(inSender, inResponse) {
-		this.$.setWallpaperService.call({wallpaper: inResponse.wallpaper});
+	wallpaperSet: function(inSender, inResponse, inRequest) {
+		this.endWallpaper(this.wallpaperOf(inRequest), $L("Wallpaper set"));
 	},
-	wallpaperSet: function() {
-		enyo.jihadToast.show("info", $L("Wallpaper set"));
-	},
-	wallpaperError: function(inSender, inResponse) {
-		this.openDialog($L("Error"), $L("Failed to set wallpaper"));
+	// the system refused the picture (not one its import reads) or the preference: the wallpaper stays as it was
+	wallpaperError: function(inSender, inResponse, inRequest) {
+		this.endWallpaper(this.wallpaperOf(inRequest), $L(this.WALLPAPER_REFUSED));
 	},
 	goBack: function() {
 		if (this.canGoBack) {

@@ -1,0 +1,50 @@
+# R4's and R5's failures (cavekit-image-menu.md): each told with its reason, nothing left behind, the daemon up.
+# The daemon's half through its inject channel (what a card's entry asks), into the image-mounts fixture's volumes: a
+# volume that runs out of room in the middle of the photograph, one that lacks room for its last part only (written
+# when the file is closed), one with no room at all, one that cannot be written
+# (as the media volume's mount point while the device is a USB drive). By touch: Copy To Photos on a blob: image whose
+# page has revoked its address (the image shown still, no longer to be had), and Set Wallpaper on an SVG, which the
+# system's import refuses: the word kept as a frame, the wallpaper as it was, the daemon's scratch file removed.
+id: image-menu-fail
+section: Images
+item: A save that cannot be made says why and leaves nothing: the storage full (mid-file and before the first byte), the storage not writable, the image no longer to be had (by touch, Copy To Photos); Set Wallpaper on an image the system refuses leaves the wallpaper as it was, says so, and its scratch file is removed
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-one.html?k=earth
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R4
+fixture: image-mounts wallpaper photos
+wait text state "loaded" 20
+inject saveimage 120 175 /media/internal/jihad-fl-mounts/full
+wait line 'saveImage q=-1: failed, nothing left (the storage is full)' 15
+expect no-file '/media/internal/jihad-fl-mounts/full/*'
+inject saveimage 120 175 /media/internal/jihad-fl-mounts/tail
+wait line 'saveImage q=-1: failed, nothing left (the storage is full)' 15
+expect no-file '/media/internal/jihad-fl-mounts/tail/*'
+inject saveimage 120 175 /media/internal/jihad-fl-mounts/full0
+wait line 'saveImage q=-1: not begun (the storage is full)' 5
+inject saveimage 120 175 /media/internal/jihad-fl-mounts/ro
+wait line 'saveImage q=-1: not begun (the storage is not available)' 5
+inject saveimage 120 175 /media/internal/jihad-fl-mounts/none
+wait line 'saveImage q=-1: not begun (the storage is not available)' 5
+launch http://192.168.1.245:8077/jihad-image-one.html?k=gone
+wait text note "gone: the blob's address revoked" 20
+hold-on img 1000
+pause 1500
+chrome image-photos
+wait line 'saveImage q=[0-9]*: \(not begun\|failed, nothing left\) (the image is no longer available)' 15
+wait word 'The image could not be saved to Photos: the image is no longer available\.' 10
+shoot-screen gone-word
+expect no-file '/media/internal/image*.png' 2
+launch http://192.168.1.245:8077/jihad-image-one.html?k=pic
+wait text state "loaded" 20
+hold-on img 1000
+pause 1500
+chrome image-wallpaper
+wait line 'saveImage q=[0-9]*: saved (215 bytes) in the folder asked, shown, a name of 23 characters, for the wallpaper' 15
+wait line "saveImage q=[0-9]*: the wallpaper's scratch file removed" 20
+wait word 'The wallpaper could not be set: the system could not use this image\.' 20
+shoot-screen refused-word
+expect wallpaper-kept now
+expect no-file '/media/internal/.jihad-scratch/*' 5
+inject imageinfo 120 175
+wait line 'inject imageinfo 120 175 -> image 200x150 image/svg.xml' 5

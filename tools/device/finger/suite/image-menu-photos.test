@@ -1,0 +1,28 @@
+# R4 (cavekit-image-menu.md), by touch in each interface: Copy To Photos with a real photograph (jihad-wallpaper-earth.jpg,
+# 172847 bytes). The file is at the top of the media storage in the bytes the server sent (its md5), under the image's
+# own name; the system's media index lists it in the album the word to the person names (Miscellaneous: the frame kept);
+# a second copy is a second file. The photos fixture removes what the script saved and waits for the index to drop it.
+id: image-menu-photos
+section: Images
+item: Copy To Photos in the image's menu, by touch: the photograph's file is on the media storage in the bytes the server sent, the media index (what the Photos app lists) has it in the album Miscellaneous, which the word to the person names, and a second copy is a second file
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-one.html?k=earth
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R4
+fixture: photos
+wait text state "loaded" 20
+hold-on img 1000
+pause 1500
+shoot-screen menu
+chrome image-photos
+wait line 'saveImage q=[0-9]*: saved (172847 bytes) in the folder asked, shown, a name of 25 characters' 15
+wait word 'Saved to Photos, in the album Miscellaneous' 10
+shoot-screen word
+expect file-sum /media/internal/jihad-wallpaper-earth.jpg adac5265f677cd5e32125e2caed376c8
+expect photos jihad-wallpaper-earth.jpg Miscellaneous 90
+hold-on img 1000
+pause 1500
+chrome image-photos
+wait line 'saveImage q=[0-9]*: saved (172847 bytes) in the folder asked, shown, a name of 27 characters' 15
+expect file-sum /media/internal/jihad-wallpaper-earth-2.jpg adac5265f677cd5e32125e2caed376c8
+expect photos jihad-wallpaper-earth-2.jpg Miscellaneous 90

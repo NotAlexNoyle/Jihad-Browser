@@ -21,6 +21,7 @@
 #   /img/gated.png           200 with the cookie jihadgate=1, else 403: saved from what the engine already loaded,
 #                            a save that asks again without the page's cookies gets nothing
 #   /img/anim.gif            three frames, 300 ms each (saved as the GIF the server sent, not a frame of it)
+#   /img/slow.gif            two frames: red for 300 ms, then blue for ten minutes, no loop (the frame shown is the second)
 #   /img/large.png           6000x4000 (drawn small on the page)
 #   /img/hostile.png         its Content-Disposition names ../../.jihad-evil.png
 #   /img/..%2F..%2F.hidden.png  an address whose file name would leave the folder and hide the file
@@ -61,6 +62,13 @@ def pictures():
         ImageDraw.Draw(f).rectangle((4 + 16 * i, 12, 19 + 16 * i, 35), fill=1); frames.append(f)
     b = io.BytesIO(); frames[0].save(b, "GIF", save_all=True, append_images=frames[1:], duration=300, loop=0)
     out["anim.gif"] = ("image/gif", b.getvalue())
+    # two frames, the first red for 300 ms, the second blue and staying (no loop): what stands on the screen after the
+    # first second is the second frame, which is what Copy Image must take (cavekit-image-menu.md R2)
+    frames = []
+    for c in [(220, 40, 40), (40, 80, 220)]:
+        f = Image.new("P", (64, 48)); f.putpalette([*c] + [0] * 765); frames.append(f)
+    b = io.BytesIO(); frames[0].save(b, "GIF", save_all=True, append_images=frames[1:], duration=[300, 600000])
+    out["slow.gif"] = ("image/gif", b.getvalue())
     im = Image.new("RGB", (6000, 4000), (30, 30, 30)); d = ImageDraw.Draw(im)
     for k in range(0, 6000, 500): d.rectangle((k, 0, k + 249, 3999), fill=(60 + k // 40, 90, 140))
     out["large.png"] = ("image/png", png(im))

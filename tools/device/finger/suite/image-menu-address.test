@@ -1,0 +1,42 @@
+# R3 (cavekit-image-menu.md), by touch in each interface: Copy Image Address. On a <picture> the address copied is the
+# source shown (jihad-im-bee.svg), not the <img>'s own src (jihad-im-a.svg), whole (the page names it relatively); on
+# an <img> with a srcset the same. A data: address longer than the bound (4096 characters) is not copied: the clipboard
+# keeps what it held and the person is told to use Copy Image (the frame kept).
+id: image-menu-address
+section: Images
+item: Copy Image Address in the image's menu, by touch: the system clipboard holds the absolute address of the source shown (a picture's chosen source, a srcset's), and a data: address over 4096 characters is refused with a word, the clipboard as it was
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-one.html?k=pic
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R3
+wait text state "loaded" 20
+clipboard-set before-the-copy
+hold-on img 1000
+pause 1500
+shoot-screen menu
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (200x150 image/svg.xml)' 8
+expect clipboard http://192.168.1.245:8077/jihad-im-bee.svg
+wait word 'Image address copied' 5
+shoot-screen word
+launch http://192.168.1.245:8077/jihad-image-one.html?k=srcset
+wait text state "loaded" 20
+clipboard-set before-the-copy
+hold-on img 1000
+pause 1500
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (200x150 image/svg.xml)' 8
+expect clipboard http://192.168.1.245:8077/jihad-im-bee.svg
+wait word 'Image address copied' 5
+launch http://192.168.1.245:8077/jihad-image-one.html?k=datalong
+wait text state "loaded" 20
+clipboard-set before-the-long-one
+hold-on img 1000
+pause 1500
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (200x150 image/svg.xml)' 8
+shoot-screen too-long
+wait word 'This image.s address is too long to copy; use Copy Image instead\.' 5
+expect clipboard before-the-long-one
+dwell 2000
+expect clipboard before-the-long-one

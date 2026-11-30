@@ -1,0 +1,40 @@
+# R2 and R3 (cavekit-image-menu.md), by touch in each interface, on a data: image whose address (24224 characters) is
+# past what one message of the card's channel holds (16 KB): Copy Image Address refuses it with its word and the
+# clipboard keeps what it held; Copy Image copies the picture, and Paste in a rich editor puts it in. Until 2026-11-30
+# the daemon's answers carried the whole address, which went out empty: the address entry then copied the first 512
+# characters and said "Image address copied", and Copy Image said the picture could not be copied.
+id: image-menu-data-long
+section: Images
+item: On a data: image of some 24000 characters, Copy Image Address is refused with its word (the clipboard unchanged) and Copy Image copies the picture: Paste in a rich editor puts it in
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-one.html?k=datahuge
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R3
+wait text state "loaded" 20
+clipboard-set before-the-huge-one
+hold-on img 1000
+pause 1500
+shoot-screen menu
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (200x150 image/svg.xml)' 8
+wait word 'This image.s address is too long to copy; use Copy Image instead\.' 5
+shoot-screen too-long
+expect clipboard before-the-huge-one
+hold-on img 1000
+pause 1500
+chrome image-copy
+wait line 'copyImage q=[0-9]*: on the clipboard' 8
+wait word 'Image copied' 5
+shoot-screen copied
+expect keyboard down 6
+tap rich
+expect keyboard up 8
+hold-on rich 1500
+wait line 'hold at .* editable=1' 6
+chrome field-paste
+wait line 'paste: the copied picture into a rich editor (pasted)' 8
+wait text paste "paste files=1 type=image/png" 5
+wait text richstate "rich imgs=1 text=0 plain=0" 5
+shoot-screen pasted
+chrome kb-hide
+expect keyboard down 8

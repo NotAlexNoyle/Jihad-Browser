@@ -24,6 +24,8 @@
 #   card-view | card-pick X Y           the card view (card-away's other app closed) | a tap on a card there (screen px)
 #   shell other|own                     the verbs turned to the other shell's daemon (fixture: other-shell) and back
 #   wait load|painted|zoom|settled [BOUND]      a mark with a bound (a wait that times out is a FAILED check)
+#   wait word TEXT [BOUND]              the card's own word since the last gesture: an image entry's toast, which each card
+#                                       logs as "[word] TEXT" (the system's log, this interface's card's lines only)
 #   wait rect SEL [BOUND] | wait line PATTERN [BOUND] | wait still REGION [BOUND] | wait changed REGION [BOUND] |
 #   wait text SEL TEXT [BOUND]
 #   calibrate SEL [TOL]                 the page-top calibration tap (the round stops on a disagreement)
@@ -40,6 +42,9 @@
 #                                       element-at SEL X Y | text SEL TEXT | text-has SEL TEXT | decoder ok | text-lacks SEL TEXT | url PART |
 #                                       dialog present|answered [BOUND] | keyboard up|down [BOUND] |
 #                                       wallpaper NAME [BOUND] (the system's wallpaper preference names NAME) |
+#                                       wallpaper-kept now|file (the fixture's kept wallpaper is the system's still | its file is there) |
+#                                       photos FILE ALBUM|absent [BOUND] (the media index lists /media/internal/FILE in ALBUM, or no longer) |
+#                                       file-sum PATH MD5 | no-file GLOB [BOUND] |
 #                                       content REGION SEL [TEXT] | region-equal REGION [SAMPLE] |
 #                                       region-changed REGION [SAMPLE] | top SEL [TOL] |
 #                                       file GLOB TEXT | file-lacks GLOB TEXT (a device file; APP/... is the shell's app directory) |
@@ -54,6 +59,7 @@
 #   sample NAME REGION                  a region's hash remembered for region-equal / region-changed
 #   shoot NAME                          the shown page kept whatever the verdict (for a picture a kit note cites)
 #   shoot-screen NAME                   the screen by the system's screenshot service, kept (the card view is in it)
+#   sysmgr-restart                      the system's UI (LunaSysMgr) restarted: every card closed, the daemon left running; the USB alert closed
 #   item: TEXT / section: NAME          the docs/FINGER-TESTS.md entry this script is (finger-list.py regenerates the list)
 #   fixture: NAME ...                   suite/fixtures/NAME.sh up SHELL before the daemon starts, down SHELL after it stops
 #   tap-off SEL DX DY                   a tap at an offset inside an element (a field in a frame); dwell MS between a check
@@ -96,14 +102,14 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEVSH = os.path.join(ROOT, "build", "webos-oe", "dev-sh.sh")
 REFS = os.path.join(os.environ.get("JIHAD_FLASH_CACHE", os.path.expanduser("~/.cache/jihad-flash")), "refs")   # a movie's screens (cavekit-flash R2)
 SHELLS = ["enyo", "mochi", "mojo"]
-GESTURES = {"card-close", "card-second", "card-view", "card-pick", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart"}
+GESTURES = {"sysmgr-restart", "card-close", "card-second", "card-view", "card-pick", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart"}
 UNMARKED = {"kernel-key", "kernel-chord", "chrome", "dismiss", "touch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pinch", "type-keys", "key-hold"}       # no mark of their own: a wait must follow before an expect
-WAITING_EXPECTS = {"clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "sound-read", "av-sync", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio"}            # these expects wait with a bound themselves
+WAITING_EXPECTS = {"photos", "no-file", "clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "sound-read", "av-sync", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio"}            # these expects wait with a bound themselves
 _cs = importlib.util.spec_from_file_location("corpus", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flash", "corpus.py")); CORPUS = importlib.util.module_from_spec(_cs); _cs.loader.exec_module(CORPUS)
 CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "card-scroll-min": "fl_check_card_scroll_min", "zoom": "fl_check_zoom",
           "zoom-min": "fl_check_zoom_min", "zoom-max": "fl_check_zoom_max", "visible": "fl_check_visible", "stream": None, "hit": "fl_check_hit", "file": "fl_check_file", "file-lacks": "fl_check_file_lacks", "gpu-calm": "fl_check_gpu_calm", "min-height": "fl_check_min_height",
           "element-at": "fl_check_element_at", "text": "fl_check_text", "text-has": "fl_check_text_has", "text-lacks": "fl_check_text_lacks", "clipboard": "fl_check_clipboard", "url": "fl_check_url", "probe-has": "fl_check_probe_has", "probe-lacks": "fl_check_probe_lacks",
-          "dialog": "fl_check_dialog", "keyboard": "fl_check_keyboard", "content": "fl_check_content", "wallpaper": "fl_check_wallpaper",
+          "dialog": "fl_check_dialog", "keyboard": "fl_check_keyboard", "content": "fl_check_content", "wallpaper": "fl_check_wallpaper", "photos": "fl_check_photos", "file-sum": "fl_check_file_sum", "no-file": "fl_check_no_file", "wallpaper-kept": "fl_check_wallpaper_kept",
           "region-equal": "fl_check_region_equal", "region-near": "fl_check_region_near", "region-changed": "fl_check_region_changed", "top": "fl_check_top",
           "flash-at": "fl_check_flash_at", "flash-drawn": "fl_check_flash_drawn", "flash-rate": "fl_check_flash_rate", "flash-rate-report": "fl_check_flash_rate_report", "flash-reacted": "fl_check_flash_reacted",
           "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "verify-outside": "fl_check_verify_outside", "sound-read": None, "av-sync": None, "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
@@ -127,11 +133,11 @@ def split_args(rest):
         else: cur += c
     if cur: out.append(cur)
     return out
-ARITY = {"turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "sound-record": (1, 2), "sound-record-end": (0, 0), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "shoot-screen": (1, 1), "measure": (1, 1),
+ARITY = {"sysmgr-restart": (0, 0), "turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "sound-record": (1, 2), "sound-record-end": (0, 0), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "shoot-screen": (1, 1), "measure": (1, 1),
          "hold-on": (1, 2), "hold-off": (3, 4), "stage-tap": (5, 5), "stage-drag": (7, 8), "touch": (1, 1), "key-hold": (1, 2), "drag": (4, 5), "drag-off": (5, 6), "drag-slow": (4, 4), "drag-jitter": (4, 5), "drag-paused": (4, 6), "flick": (4, 5), "pinch": (4, 5), "hold": (2, 3), "dtap": (2, 4),
          "key": (1, 1), "launch": (1, 2), "card-open": (1, 2), "card-second": (1, 2), "shell": (1, 1), "card-view": (0, 0), "card-pick": (2, 2), "pause": (1, 1), "daemon-restart": (1, 1), "stream-start": (0, 9), "stream-stop": (0, 0),
          "header-away": (0, 0), "kernel-key": (1, 1), "kernel-chord": (2, 2), "flash-tap": (6, 6), "flash-control": (2, 2), "plugin-signal": (1, 1), "sig-save": (2, 2), "probe": (2, 2)}
-EXPECT_ARITY = {"above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3), "decoder": (1, 1), "flash-el": (4, 4), "lock": (1, 2), "flash-behind": (3, 3), "flash-rate-report": (2, 2), "flash-at": (2, 3), "flash-drawn": (2, 2), "flash-rate": (4, 4), "flash-reacted": (3, 3), "plugin": (0, 2), "audio": (1, 2), "screen": (3, 4), "scroll": (3, 3), "card-scroll": (2, 2), "card-scroll-min": (1, 1), "zoom": (2, 2), "zoom-min": (1, 1), "zoom-max": (1, 1), "visible": (1, 1), "stream": (2, 2),
+EXPECT_ARITY = {"photos": (2, 3), "file-sum": (2, 2), "no-file": (1, 2), "wallpaper-kept": (1, 1), "above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3), "decoder": (1, 1), "flash-el": (4, 4), "lock": (1, 2), "flash-behind": (3, 3), "flash-rate-report": (2, 2), "flash-at": (2, 3), "flash-drawn": (2, 2), "flash-rate": (4, 4), "flash-reacted": (3, 3), "plugin": (0, 2), "audio": (1, 2), "screen": (3, 4), "scroll": (3, 3), "card-scroll": (2, 2), "card-scroll-min": (1, 1), "zoom": (2, 2), "zoom-min": (1, 1), "zoom-max": (1, 1), "visible": (1, 1), "stream": (2, 2),
                 "hit": (1, 1), "file": (2, 2), "file-lacks": (2, 2), "gpu-calm": (0, 0), "min-height": (2, 2), "element-at": (3, 3), "text": (2, 2), "text-has": (2, 2), "text-lacks": (2, 2), "clipboard": (1, 1),
                 "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "memory-left": (1, 1), "verify-outside": (1, 1), "sound-read": (2, 2), "av-sync": (2, 2), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
 
@@ -165,7 +171,7 @@ def lint(tests):
             if verb in ("sleep", "usleep"):
                 errs.append(f"{t['id']}:{n}: `{verb}` is not a verb of the form (wait on a mark)")
             elif verb == "wait":
-                if not a or a[0] not in ("load", "painted", "zoom", "settled", "rect", "rect-ok", "dialogs-ok", "gone", "line", "still", "changed", "content", "differs", "text", "url", "pref", "log", "quiet"):
+                if not a or a[0] not in ("load", "painted", "zoom", "settled", "rect", "rect-ok", "dialogs-ok", "gone", "line", "still", "changed", "content", "differs", "text", "url", "pref", "log", "quiet", "word"):
                     errs.append(f"{t['id']}:{n}: wait needs a mark: load|painted|zoom|settled|rect SEL|gone SEL|line PATTERN|still REGION|changed REGION|differs REGION SAMPLE|text SEL TEXT|url PART|pref T NAME TEXT|quiet PATTERN SECS")
                 pending = None
             elif verb in GESTURES:
@@ -256,6 +262,8 @@ def compile_steps(t, shell=None):
                 out.append(f'fl_wait_differs {q[1]} {q[2]} {a[3] if len(a) > 3 else 5} && echo "WAIT ok {n}-differs {m[1]}" || fl_check FAIL "{n}-wait-differs" "{m[1]} still shows the sample {m[2]} after the bound"')
             elif mark == "line":
                 out.append(f'l=$(fl_wait {q[1]} {b or 5}) && echo "WAIT ok {n}-line: $l" || fl_check FAIL "{n}-wait-line" "no line {m[1]} within the bound"')
+            elif mark == "word":
+                out.append(f'fl_wait_word {q[1]} {b or 5} >/dev/null && echo "WAIT ok {n}-word: the card said [{m[1]}]" || fl_check FAIL "{n}-wait-word" "the card never said {m[1]} within the bound"')
             elif mark == "quiet":
                 out.append(f'fl_mark; l=$(fl_wait_quiet {q[1]} {b or 10}) && fl_check ok "{n}-quiet" "no line {m[1]} for {b or 10} s" || fl_check FAIL "{n}-wait-quiet" "the line came: $l"')
             elif mark == "still":
@@ -315,6 +323,7 @@ def compile_steps(t, shell=None):
         elif verb == "card-away": out.append(f"fl_card_away {q[0]}")
         elif verb == "card-back": out.append("fl_card_back")
         elif verb == "card-view": out.append("fl_card_view")
+        elif verb == "sysmgr-restart": out.append("fl_sysmgr_restart")
         elif verb == "shell": out.append(f"fl_shell {q[0]} || fl_check FAIL \"{name}\" \"no daemon of the {a[0]} shell to speak to\"")
         elif verb == "card-pick": out.append(f"fl_card_pick {q[0]} {q[1]}")
         elif verb == "card-second":

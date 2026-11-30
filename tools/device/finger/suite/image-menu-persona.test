@@ -1,0 +1,31 @@
+# R1 (cavekit-image-menu.md: "the menu is each interface's own control in that interface's own look ... a Persona does
+# not colour it"), by touch in each interface with a Persona worn (the test Persona, installed from its file as
+# site-logins-look does): the image's menu comes, pictured (the frame kept: the interface's own control, the Persona's
+# colours on the browser's bars only), and its entry works and says its word.
+id: image-menu-persona
+section: Images
+item: With a Persona worn the image's menu is still each interface's own control (pictured), and Copy Image Address there copies the address and says so
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: about:personas
+kit: cavekit-image-menu.md R1
+fixture: persona-file
+wait rect 'sel:#mine .card' 30
+tap from-file
+wait rect 'sel:#files button' 8
+tap 'sel:#files button'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+launch http://192.168.1.245:8077/jihad-image-one.html?k=plain
+wait text state "loaded" 20
+clipboard-set before-the-persona
+hold-on img 1000
+pause 1500
+shoot-screen menu-persona
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-plain-ok.png
+wait word 'Image address copied' 5
+shoot-screen word-persona

@@ -1,0 +1,22 @@
+# R5 (cavekit-image-menu.md): the wallpaper set from the image's menu "stays after a restart of the system's UI and
+# after the browser is closed". Set Wallpaper by touch with the photograph (the owner, 2026-11-28: a real image), then
+# the system's UI restarted (every card closed with it, the browser's too): the system's preference still names the
+# photograph, and the screen after the restart is kept. The wallpaper fixture puts the device's own back.
+id: image-menu-wallpaper-stays
+section: Images
+item: The wallpaper set from the image's menu is still the system's after the system's UI is restarted and the browser's card is closed with it
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-wallpaper.html?v=1
+kit: cavekit-image-menu.md R5
+fixture: wallpaper
+wait text state "loaded" 20
+hold-on earth 1000
+pause 1500
+chrome image-wallpaper
+wait line 'saveImage q=[0-9]*: saved (172847 bytes) in the folder asked, shown, a name of 32 characters, for the wallpaper' 15
+expect wallpaper jihad-wallpaper-earth 15
+wait line "saveImage q=[0-9]*: the wallpaper's scratch file removed" 20
+sysmgr-restart
+expect wallpaper jihad-wallpaper-earth 15
+shoot-screen after-restart

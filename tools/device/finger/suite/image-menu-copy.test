@@ -1,0 +1,55 @@
+# R2 (cavekit-image-menu.md), by touch in each interface: Copy Image in the menu a hold on an image raises. The picture
+# goes onto the browser's clipboard and its address onto the system's as text (read from the card WebKit's shared
+# clipboard file, which the address bar, a plain field and every other webOS app paste from); the word to the person
+# is kept as a frame. Then Paste in the rich editor's own hold menu puts the picture in (the page's paste event holds a
+# PNG file), Paste in the plain field gives the address, and after another app's text copy the same Paste gives that
+# text and no picture.
+id: image-menu-copy
+section: Images
+item: Copy Image in the image's menu, by touch: the address is the system clipboard's text, Paste in a rich editor puts the picture in (the page's paste event has a PNG file), Paste in a plain field gives the address, and a later text copy replaces the picture
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-one.html?k=plain
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R2
+wait text state "loaded" 20
+clipboard-set before-the-copy
+hold-on img 1000
+pause 1500
+shoot-screen menu
+chrome image-copy
+wait line 'copyImage q=[0-9]*: on the clipboard' 8
+expect clipboard http://192.168.1.245:8077/jihad-plain-ok.png
+wait word 'Image copied' 5
+shoot-screen word
+# the rich editor: a tap puts the caret in and brings the keyboard, then its own hold menu's Paste
+tap rich
+expect keyboard up 8
+hold-on rich 1500
+wait line 'hold at .* editable=1' 6
+shoot-screen rich-menu
+chrome field-paste
+wait line 'paste: the copied picture into a rich editor (pasted)' 8
+wait text paste "paste files=1 type=image/png" 5
+wait text richstate "rich imgs=1 text=0 plain=0" 5
+show-log 'paste\|insertString\|clickAt\|editorFocused\|hold'
+shoot-screen pasted
+# the plain field: the same Paste is the address as text
+tap plain2
+expect keyboard up 8
+hold-on plain2 1500
+wait line 'hold at .* editable=1' 6
+chrome field-paste
+wait text richstate "rich imgs=1 text=0 plain=44" 8
+# another app copies text: Paste in the rich editor is that text, never the older picture (the hold selects what
+# stands in the editor, so the text takes the first picture's place: the editor's own rule)
+clipboard-set later-words
+tap rich
+expect keyboard up 8
+hold-on rich 1500
+wait line 'hold at .* editable=1' 6
+chrome field-paste
+wait text richtext "text[later-words]" 8
+show-log 'paste\|insertString\|clickAt\|editorFocused\|hold'
+expect text-lacks paste "files=2"
+chrome kb-hide
+expect keyboard down 8

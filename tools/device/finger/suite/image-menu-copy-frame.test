@@ -1,0 +1,27 @@
+# R2 (cavekit-image-menu.md): "an animated image is copied as the frame shown". A GIF of two frames, red for 300 ms and
+# then blue and staying (the image server's /img/slow.gif): two seconds after it loaded the blue frame stands. Copy
+# Image by touch, Paste in the rich editor: the page draws the pasted PNG and reads its middle pixel, which is the
+# blue frame's (40,80,220), not the first frame's red (the engine's own encoder takes the first frame: the Codex
+# review of 2026-11-30).
+id: image-menu-copy-frame
+section: Images
+item: Copy Image on an animated image copies the frame shown, not its first: the picture pasted into a rich editor has the second frame's colour
+shells: enyo mochi mojo
+page: http://192.168.1.245:8079/jihad-image-one.html?k=slowgif
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R2
+wait text note "slow: second frame" 30
+hold-on img 1000
+pause 1500
+chrome image-copy
+wait line 'copyImage q=[0-9]*: on the clipboard' 8
+expect clipboard http://192.168.1.245:8079/img/slow.gif
+tap rich
+expect keyboard up 8
+hold-on rich 1500
+wait line 'hold at .* editable=1' 6
+chrome field-paste
+wait line 'paste: the copied picture into a rich editor (pasted)' 8
+wait text pastepx "px=40,80,220 64x48" 8
+chrome kb-hide
+expect keyboard down 8

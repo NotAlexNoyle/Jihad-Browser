@@ -1,0 +1,23 @@
+# R5 (cavekit-image-menu.md) for a picture the system's wallpaper import does not read (webOS 3.0.5: "must be PNG or
+# JPG"): Set Wallpaper on an animated GIF, by touch. The daemon hands the system a PNG of the frame shown (its scratch
+# file's name ends .png), the system's preference names it, and the scratch file is removed. On the image server's
+# kinds page (#anim at 240,300; the hold at 340,375 of the document). The wallpaper fixture puts the device's own back.
+id: image-menu-wallpaper-gif
+section: Images
+item: Set Wallpaper on an animated GIF, which the system's import does not read: the frame shown goes to the system as a PNG and is the wallpaper, the scratch file removed
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8079/?v=3
+kit: cavekit-image-menu.md R5
+fixture: wallpaper
+wait text state "loaded" 30
+hold-on anim 1000
+pause 1500
+shoot-screen menu
+chrome image-wallpaper
+wait line 'saveImage q=[0-9]*: saved ([0-9]* bytes) in the folder asked, shown, a name of 15 characters, for the wallpaper' 15
+expect wallpaper anim- 15
+wait line "saveImage q=[0-9]*: the wallpaper's scratch file removed" 20
+shoot-screen word
+expect file /media/internal/.wallpapers/anim-*.png PNG
+expect no-file '/media/internal/.jihad-scratch/*' 5

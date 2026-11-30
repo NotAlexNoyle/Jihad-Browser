@@ -10,7 +10,7 @@
 # a second file (its name two characters longer: plain-2.png and on).
 id: image-menu-kinds
 section: Images
-item: The image under a point is found and saved for a linked image, a blob: image, a cookie-gated image (from what the engine loaded), an animated GIF (its bytes, not a frame), a very large image, an image in a frame of another origin, and images whose server or address names a file outside the folder or hidden (made safe); a second copy is a second file
+item: The image under a point is found and saved for a linked image, a blob: image, a cookie-gated image (from what the engine loaded), an animated GIF (its bytes, not a frame), a very large image, an image in a frame of another origin, and images whose server or address names a file outside the folder or hidden (made safe); a second copy is a second file; Copy Image takes a blob: image, the gated one and an animated one, and refuses the 6000x4000 one with its reason, the daemon staying up
 shells: enyo mochi mojo
 page: http://192.168.1.245:8079/?v=1
 prefs: jihad.compat.trace=true
@@ -51,3 +51,16 @@ inject saveimage 120 775 /media/internal/jihad-finger
 wait line 'saveImage q=-1: saved (364 bytes) in the folder asked, shown' 10
 inject saveimage 340 775 /media/internal/jihad-finger
 wait line 'saveImage q=-1: saved (364 bytes) in the folder asked, shown' 10
+# Copy Image over the kinds (R2): a blob: image and the cookie-gated one from what the engine loaded, the animated GIF
+# as the frame shown, the 6000x4000 one refused with its reason (too large to hold a second time) and the daemon up
+# after it (the next question answered)
+inject saveimage 340 175 jihad:clipboard
+wait line 'copyImage q=-1: on the clipboard' 5
+inject saveimage 120 375 jihad:clipboard
+wait line 'copyImage q=-1: on the clipboard' 5
+inject saveimage 340 375 jihad:clipboard
+wait line 'copyImage q=-1: on the clipboard' 5
+inject saveimage 120 575 jihad:clipboard
+wait line 'copyImage q=-1: the image is too large to copy' 10
+inject imageinfo 120 175
+wait line 'inject imageinfo 120 175 -> image 64x48 image/png data=0 srclen=39' 5

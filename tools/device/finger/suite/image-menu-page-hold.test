@@ -1,0 +1,49 @@
+# R1 (cavekit-image-menu.md: "a page that handles the hold itself gets no second menu") and R7 ("a page's script can
+# raise no menu, gets no event for an entry"), by touch in each interface.
+#   handled: the image's page takes contextmenu and prevents its default: it gets the event (its own count), and no
+#            menu of the card's comes (the frame kept, the region under the finger as it was)
+#   heard:   the page only listens: it gets the event, leaves it alone, and the card's image menu comes after it; Copy
+#            Image Address there works
+#   synth:   a script fires contextmenu, mouse, mousehold and touch events at the image twice a second: no menu comes
+#            and the daemon is asked for no image, nothing is saved or copied (the clipboard as it was)
+id: image-menu-page-hold
+section: Images
+item: An image whose page handles the hold itself (contextmenu, preventDefault) gets the page's event and no menu of the card's; one whose page only listens gets the event and then the card's image menu; a page's own script firing hold, mouse and touch events at an image raises no menu, saves and copies nothing
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-one.html?k=handled
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R1
+wait text state "loaded" 20
+# the region where each interface's menu would stand, beside the photograph (a photograph drawn small is drawn again
+# finer after the first touch: its own pixels are not the same before and after, T-715)
+wait still 230,100,756,600 6
+sample page 230,100,756,600
+hold-on img 1000
+wait line 'hold: the page handled the contextmenu event itself, no menu' 8
+wait text note "handled contextmenu=1" 5
+# what the daemon saw of the hold (a miss then says where it stopped: no hold at all, or a hold and no event)
+show-log 'hold at\|hold:\|notify\|hitTest'
+shoot-screen handled
+expect region-equal 230,100,756,600 page
+launch http://192.168.1.245:8077/jihad-image-one.html?k=heard
+wait text state "loaded" 20
+clipboard-set before-the-copy
+hold-on img 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+wait text note "heard contextmenu=1" 5
+show-log 'hold\|notify\|page-hold'
+pause 1500
+shoot-screen heard-menu
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (1024x1024 image/jpeg)' 8
+expect clipboard http://192.168.1.245:8077/jihad-wallpaper-earth.jpg
+launch http://192.168.1.245:8077/jihad-image-one.html?k=synth
+wait text state "loaded" 20
+clipboard-set before-the-script
+wait still 230,100,756,600 6
+sample page 230,100,756,600
+wait text note "synth running" 10
+wait quiet 'imageInfo q=\|saveImage q=\|copyImage q=\|page-hold\|hold at ' 6
+expect region-equal 230,100,756,600 page
+shoot-screen synth
+expect clipboard before-the-script

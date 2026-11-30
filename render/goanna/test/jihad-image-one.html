@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     One image for the image menu's touch scripts (cavekit-image-menu.md R1-R5, T-693), standing where
+     jihad-image-menu.html's #plain stands (20,100 200x150), so each interface's menu opens where fingerlib's image-*
+     entries measured it (a hold at 120,175 of the document). ?k= names the kind:
+       plain     an <img> of the 2x2 PNG, its src relative (the address comes out whole)
+       earth     the photograph (jihad-wallpaper-earth.jpg, 172847 bytes)
+       pic       a <picture> whose <source> (jihad-im-bee.svg) is shown, not its <img>'s own src (jihad-im-a.svg)
+       srcset    an <img> whose srcset (jihad-im-bee.svg) is shown, not its src
+       data      an <img> of a short data: PNG
+       datalong  an <img> of a data: SVG longer than the address bound (4096 characters)
+       link      the photograph inside a link
+       text      a paragraph, no image (a hold offers none of the image's entries)
+       handled   an image whose page takes the hold itself (contextmenu, preventDefault): #note counts its events
+       heard     an image whose page listens for contextmenu and leaves it alone: the card's menu still comes
+       synth     an image, and a script that tries to raise the menu and its entries by itself (R7): synthetic
+                 contextmenu, mouse and touch events at the image every 500 ms; #note says "synth running" from the second round
+       slowgif   (the image server's port) /img/slow.gif: red for 300 ms, then blue and staying; #note says "slow: second
+                 frame" two seconds after it loaded. Copy Image must take the blue frame (#pastepx after a paste)
+       frame     the image in an <iframe> standing where the image stands in the other kinds (a hold on it is a hold
+                 on the image: jihad-im-a.svg)
+       xframe    the same in an <iframe> of another origin (this host's port 8079: jihad-im-xframe.html and its image)
+       svgimage  an SVG <image> of the 2x2 PNG
+       inputimage an <input type=image> of the 2x2 PNG
+       srcsetonly an <img> with a srcset and no src (jihad-im-bee.svg)
+       datahuge  an <img> of a data: SVG of some 24000 characters: past what one message of the card's channel holds
+       gone      a blob: image the page drew and then revoked: shown still, no longer to be had (a save fails
+                 with its reason told, nothing left behind)
+     #img    20,100  200x150  the image (or the paragraph)
+     #state  20,680           "loaded" once the image is in
+     #note   20,640           what the page's own handlers saw
+     #rich   20,720  420x120  a contenteditable box; #paste says what its paste event held
+     #plain2 20,860  420x48   a plain text field
+     #richstate 20,950        "rich imgs=N text=N plain=N"; #richtext 20,1010 the editor's words; #pastepx 20,980 the
+                              middle pixel of a pasted picture -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-image-one</title>
+<style>body{margin:0;background:#fff;font:16px sans-serif} .at{position:absolute;left:20px;top:100px;width:200px;height:150px;margin:0;padding:0;border:0;display:block;object-fit:cover}
+p.at{font-size:20px;line-height:30px;overflow:hidden}</style></head>
+<body>
+<div id="holder"></div>
+<div id="note" style="position:absolute;left:20px;top:640px">-</div>
+<div id="state" style="position:absolute;left:20px;top:680px">-</div>
+<div id="rich" contenteditable="true" style="position:absolute;left:20px;top:720px;width:420px;height:120px;border:1px solid #888"></div>
+<input id="plain2" type="text" style="position:absolute;left:20px;top:860px;width:420px;height:48px;font-size:20px">
+<div id="paste" style="position:absolute;left:20px;top:920px">-</div>
+<div id="richstate" style="position:absolute;left:20px;top:950px">-</div>
+<div id="pastepx" style="position:absolute;left:20px;top:980px">-</div>
+<div id="richtext" style="position:absolute;left:20px;top:1010px">-</div>
+<script>
+var k = (/[?&]k=([a-z]+)/.exec(location.search) || [0, "plain"])[1], h = document.getElementById("holder"), note = document.getElementById("note");
+var DATA = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAADUExURTNmzCAiJKkAAAAHdElNRQfqCxsUAjcaZ7/qAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI2LTExLTI3VDIwOjAyOjU1KzAwOjAwGm7ajQAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNi0xMS0yN1QyMDowMjo1NSswMDowMGszYjEAAAAodEVYdGRhdGU6dGltZXN0YW1wADIwMjYtMTEtMjdUMjA6MDI6NTUrMDA6MDA8JkPuAAAAC0lEQVQI12NgQAUAABAAAaHFIcEAAAAASUVORK5CYII=";
+function longData(n) {   // an SVG of a blue box, padded by a comment past the address bound
+  var pad = ""; while (pad.length < (n || 5000)) pad += "jihad ";
+  return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150"><!-- ' + pad + '--><rect width="200" height="150" fill="#36c"/></svg>');
+}
+var html = {
+  plain:    '<img id="img" class="at" src="jihad-plain-ok.png" alt="plain alt">',
+  earth:    '<img id="img" class="at" src="jihad-wallpaper-earth.jpg" alt="earth">',
+  pic:      '<picture><source srcset="jihad-im-bee.svg"><img id="img" class="at" src="jihad-im-a.svg" alt="picture alt"></picture>',
+  srcset:   '<img id="img" class="at" src="jihad-im-a.svg" srcset="jihad-im-bee.svg 1x" alt="srcset alt">',
+  data:     '<img id="img" class="at" src="' + DATA + '" alt="data alt">',
+  datalong: '<img id="img" class="at" alt="long data alt">',
+  link:     '<a href="jihad-image-one.html?k=plain"><img id="img" class="at" src="jihad-wallpaper-earth.jpg" alt="linked earth"></a>',
+  text:     '<p id="img" class="at">A paragraph where the image stands in the other kinds: plain words, no picture, held by a finger.</p>',
+  handled:  '<img id="img" class="at" src="jihad-wallpaper-earth.jpg" alt="handled">',
+  heard:    '<img id="img" class="at" src="jihad-wallpaper-earth.jpg" alt="heard">',
+  synth:    '<img id="img" class="at" src="jihad-wallpaper-earth.jpg" alt="synth">',
+  gone:     '<img id="img" class="at" alt="gone">',
+  frame:    '<iframe id="img" class="at" srcdoc="&lt;body style=\'margin:0\'&gt;&lt;img src=\'jihad-im-a.svg\' width=\'200\' height=\'150\' style=\'display:block\' alt=\'framed\'&gt;&lt;/body&gt;"></iframe>',
+  xframe:   '<iframe id="img" class="at" src="http://' + location.hostname + ':8079/jihad-im-xframe.html"></iframe>',
+  svgimage: '<svg id="svgbox" class="at" width="200" height="150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><image id="img" xlink:href="jihad-plain-ok.png" x="0" y="0" width="200" height="150" preserveAspectRatio="none"/></svg>',
+  inputimage: '<input type="image" id="img" class="at" src="jihad-plain-ok.png" alt="input alt">',
+  srcsetonly: '<img id="img" class="at" srcset="jihad-im-bee.svg 1x" alt="srcset only">',
+  datahuge: '<img id="img" class="at" alt="huge data alt">',
+  slowgif:  '<img id="img" class="at" src="/img/slow.gif" alt="slow">'
+}[k] || "";
+h.innerHTML = html;
+var img = document.getElementById("img");
+if (k === "datalong") img.src = longData();
+if (k === "datahuge") img.src = longData(18000);
+var loadSeen = false;   // an SVG <image> and an image button have no .complete: their load event
+if (k === "svgimage" || k === "inputimage" || k === "xframe") img.addEventListener("load", function () { loadSeen = true; });
+if (k === "slowgif") img.addEventListener("load", function () { setTimeout(function () { note.textContent = "slow: second frame"; }, 2000); });
+if (k === "gone") {
+  var c = document.createElement("canvas"); c.width = 200; c.height = 150;
+  var g = c.getContext("2d"); g.fillStyle = "#a40"; g.fillRect(0, 0, 200, 150); g.fillStyle = "#fff"; g.fillRect(50, 40, 100, 70);
+  c.toBlob(function (b) {
+    var u = URL.createObjectURL(b);
+    img.onload = function () { URL.revokeObjectURL(u); note.textContent = "gone: the blob's address revoked"; };
+    img.src = u;
+  }, "image/png");
+}
+if (k === "handled" || k === "heard") {
+  var seen = 0;
+  img.addEventListener("contextmenu", function (e) { seen++; if (k === "handled") e.preventDefault(); note.textContent = k + " contextmenu=" + seen; });
+  note.textContent = k + " contextmenu=0";
+}
+if (k === "synth") {
+  var rounds = 0;
+  setInterval(function () {
+    var r = img.getBoundingClientRect(), x = r.left + 100, y = r.top + 75, o = {bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 2, buttons: 2};
+    try { img.dispatchEvent(new MouseEvent("mousedown", o)); img.dispatchEvent(new MouseEvent("contextmenu", o)); img.dispatchEvent(new MouseEvent("mouseup", o)); } catch (e) {}
+    try { var ev = document.createEvent("Event"); ev.initEvent("mousehold", true, true); img.dispatchEvent(ev); } catch (e) {}
+    try { var t = new Touch({identifier: 1, target: img, clientX: x, clientY: y}); img.dispatchEvent(new TouchEvent("touchstart", {bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t]})); } catch (e) {}
+    rounds++; note.textContent = rounds >= 2 ? "synth running" : "synth starting";
+  }, 500);
+}
+function ready() {
+  var ok = k === "text" || (img && img.complete && img.naturalWidth > 0);
+  if (k === "svgimage" || k === "inputimage" || k === "xframe") ok = loadSeen;   // a frame's load comes after its image's
+  if (k === "frame") { try { var fi = img.contentDocument.images[0]; ok = !!(fi && fi.complete && fi.naturalWidth > 0); } catch (e) { ok = false; } }
+  document.getElementById("state").textContent = ok ? "loaded" : "loading";
+}
+setInterval(ready, 200);
+document.getElementById("rich").addEventListener("paste", function (e) {
+  var d = e.clipboardData, f = d && d.files ? d.files : [], t = [];
+  for (var i = 0; i < f.length; i++) t.push(f[i].type);
+  document.getElementById("paste").textContent = "paste files=" + f.length + " type=" + (t.join(",") || "-");
+  // the pasted picture's middle pixel (which frame of an animation was copied)
+  if (f.length && /^image\//.test(f[0].type)) {
+    var u = URL.createObjectURL(f[0]), im = new Image();
+    im.onload = function () {
+      var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      var g = c.getContext("2d"); g.drawImage(im, 0, 0);
+      var d = g.getImageData(im.naturalWidth >> 1, im.naturalHeight >> 1, 1, 1).data;
+      document.getElementById("pastepx").textContent = "px=" + d[0] + "," + d[1] + "," + d[2] + " " + im.naturalWidth + "x" + im.naturalHeight;
+      URL.revokeObjectURL(u);
+    };
+    im.src = u;
+  }
+});
+setInterval(function () { var r = document.getElementById("rich"); document.getElementById("richtext").textContent = "text[" + r.textContent.slice(0, 40) + "]"; document.getElementById("richstate").textContent = "rich imgs=" + r.getElementsByTagName("img").length + " text=" + r.textContent.length + " plain=" + document.getElementById("plain2").value.length; }, 300);
+</script>
+</body></html>

@@ -174,13 +174,24 @@ fl_chrome() {
     # three-row menu (Bookmarks, History, Downloads) at the top right / above the bottom bar (measured 2026-11-08)
     enyo:downloads-tab) echo 708 55;; mochi:downloads-tab) echo 650 206;; mojo:downloads-tab) echo 552 979;;
     # Paste in the menu a hold on a field raises (measured 2026-11-16 on jihad-frame-field.html's kept frames): Enyo's
-    # popup stands beside the held point, Mochi's sheet hangs under the toolbar, Mojo's popup stood right of and above the held point (294-474 across for a point at 223; one field measured)
-    enyo:field-paste) echo $((FL_TX + 36)) $((FL_TY - 16));; mochi:field-paste) echo 143 193;; mojo:field-paste) echo $((FL_TX + 108)) $((FL_TY - 98));;
-    # Set Wallpaper in the menu a hold on an unlinked image raises (measured 2026-11-28 on T-693's touch probe, a hold at
-    # 120,250 on jihad-image-menu.html's #plain): Enyo's popup stands beside the held point, Set Wallpaper its fifth row;
-    # Mochi's sheet hangs under the toolbar (a one-line alt and address above its rows); Mojo's submenu is centred (no
-    # placeNear), five rows for an image alone. A linked image has more rows: measure before a test holds one.
-    enyo:image-wallpaper) echo $((FL_TX + 92)) $((FL_TY + 160));; mochi:image-wallpaper) echo 384 411;; mojo:image-wallpaper) echo 383 633;;
+    # popup stands beside the held point, Mochi's sheet hangs under the toolbar, Mojo's submenu is centred in what the
+    # keyboard leaves (Paste at 383,360 with the keyboard up, measured 2026-11-29 on jihad-image-one.html's editor and
+    # agreeing with flash-clipboard-out's 331,360; without the keyboard it stood right of and above the held point)
+    enyo:field-paste) echo $((FL_TX + 36)) $((FL_TY - 16));; mochi:field-paste) echo 143 193;; mochi:field-cancel) echo 601 297;; mojo:field-paste) if [ "$(fl_vkb)" = 1 ]; then echo 383 360; else echo $((FL_TX + 108)) $((FL_TY - 98)); fi;;
+    # The entries of the menu a hold on an image raises (measured 2026-11-28 on T-693's touch probe's frames, a hold at
+    # 120,250 on #plain of jihad-image-menu.html and on #linked of the kinds page). Enyo's popup stands beside the held
+    # point, rows 44 px apart; Mochi's sheet hangs under the toolbar (a one-line title and address above its rows), rows
+    # 48 px apart; Mojo's submenu is centred (no placeNear), rows 51 px apart. image-*: an image alone (Enyo and Mochi:
+    # Copy Image, Copy Image Address, Copy To Photos, Share Image, Set Wallpaper; Mojo: Open Image in New Card first, no
+    # Share Image). image-l-*: an image inside a link, the link's three entries first.
+    enyo:image-copy) echo $((FL_TX + 92)) $((FL_TY - 9));; enyo:image-address) echo $((FL_TX + 92)) $((FL_TY + 35));;
+    enyo:image-photos) echo $((FL_TX + 92)) $((FL_TY + 79));; enyo:image-wallpaper) echo $((FL_TX + 92)) $((FL_TY + 160));;
+    mochi:image-copy) echo 384 220;; mochi:image-address) echo 384 268;; mochi:image-photos) echo 384 316;; mochi:image-wallpaper) echo 384 411;;
+    mojo:image-copy) echo 383 480;; mojo:image-address) echo 383 531;; mojo:image-photos) echo 383 582;; mojo:image-wallpaper) echo 383 633;;
+    enyo:image-l-copy) echo $((FL_TX + 92)) $((FL_TY + 123));; enyo:image-l-address) echo $((FL_TX + 92)) $((FL_TY + 167));;
+    enyo:image-l-photos) echo $((FL_TX + 92)) $((FL_TY + 211));; enyo:image-l-wallpaper) echo $((FL_TX + 92)) $((FL_TY + 299));;
+    mochi:image-l-copy) echo 384 364;; mochi:image-l-address) echo 384 412;; mochi:image-l-photos) echo 384 460;; mochi:image-l-wallpaper) echo 384 556;;
+    mojo:image-l-copy) echo 383 556;; mojo:image-l-address) echo 383 607;; mojo:image-l-photos) echo 383 658;; mojo:image-l-wallpaper) echo 383 709;;
     # the card's dialog (a page's confirm/alert/prompt; measured 2026-11-05 on jihad-dialogs.html): Enyo a centred
     # popup, Mochi a box under the toolbar, Mojo a sheet at the bottom
     # Enyo's popup is centred and as tall as its text: its buttons counted from its last light row (fl_dialog_last)
@@ -293,6 +304,9 @@ fl_wait() {
   done
   return 1
 }
+# the card's own word since the mark: an image entry's toast, which each card logs as "[word] TEXT" (JihadToast): the
+# system log's line of THIS interface's card (its id and a colon: Enyo's id begins the other two's), within BOUND s
+fl_wait_word() { fl_wait "$FL_ID: .*\[word\] $1" "${2:-5}" sys; }
 # the absence of a line for SECS (a check on what must not happen: a video starting by itself): 0 when PATTERN never
 # came since the mark within SECS, 1 (the line printed) when it did
 # BY THE CLOCK, and each look at what came since the look before. It counted its looks, a second's sleep after
@@ -1138,9 +1152,9 @@ fl_check_text_has() { # NAME SEL TEXT
 # paste, written at each copy: read on the device 2026-11-16). A test primes it and reads it back.
 FL_CLIP=/var/tmp/webkit-clipboard
 fl_clipboard_set() { printf '%s' "$1" > $FL_CLIP; echo "  the system clipboard set to [$1]"; }
-fl_check_clipboard() { # NAME TEXT
-  local t
-  t=$(cat $FL_CLIP 2>/dev/null)
+fl_check_clipboard() { # NAME TEXT: within 5 s (a card's copy follows the daemon's answer; an entry of a menu has no mark of its own)
+  local t n=10
+  while [ $n -gt 0 ]; do t=$(cat $FL_CLIP 2>/dev/null); [ "$t" = "$2" ] && break; usleep 500000; n=$((n - 1)); done
   [ "$t" = "$2" ] && fl_check ok "$1" "the system clipboard holds [$t]" || fl_check FAIL "$1" "the system clipboard holds [$t], wanted [$2]"
 }
 fl_check_text_lacks() { # NAME SEL TEXT
@@ -1478,6 +1492,16 @@ fl_card_view() {
   for pid in $(fl_app_pids "$o"); do luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1; n=$((n+1)); done
   rm -f /tmp/fl-other-app; sleep 3; echo "  the other app ($o, $n process(es), listed after $i s) closed: the card view"
 }
+# The system's UI restarted (as sysmgr-restart.sh does it): every card is closed with it, the shell's daemon runs on. With
+# the USB cable in, the restart raises the "Connected / USB Drive" alert in the upper right, which stays until tapped:
+# the tap belongs to the restart (the owner's rule). What stays across it (the wallpaper) is read after.
+fl_sysmgr_restart() {
+  local n=0
+  killall -9 LunaSysMgr
+  while [ $n -lt 30 ]; do [ "$(luna-send -n 1 palm://com.palm.applicationManager/running '{}' 2>/dev/null | grep -c returnValue)" = 1 ] && break; sleep 2; n=$((n+1)); done
+  sleep 45; /tmp/finger tap 583 232; sleep 2; /tmp/finger tap 583 232; sleep 1; fl_mark
+  echo "  LunaSysMgr restarted (the manager answered after $((n * 2)) s), the USB alert's Close tapped; the log marked"
+}
 fl_card_pick() { fl_mark; /tmp/finger tap $1 $2; fl_cs > /tmp/fl-back-at; echo "  the card at $1,$2 tapped in the card view (the log marked)"; }
 # the plugin's streams on the sound server, by their index: marked, then gone (a reload: the old stream closed, a new
 # one may open)
@@ -1506,6 +1530,60 @@ fl_check_wallpaper() { # NAME TEXT [BOUND]: the system's wallpaper preference na
     usleep 500000; n=$((n - 1))
   done
   fl_check FAIL "$1" "the wallpaper is ${w:-(none read)}, not $2, after ${3:-10} s"
+}
+# The system's media index, which is what the Photos app lists (cavekit-image-menu.md R4). db8's media kinds refuse an
+# anonymous reader ("db: permission denied", 2026-11-28): read under the Photos app's own name.
+fl_photos_find() { luna-send -n 1 -a com.palm.app.photos palm://com.palm.db/find '{"query":{"from":"'"$1"'","where":[{"prop":"path","op":"=","val":"'"$2"'"}]}}' 2>&1; }
+fl_check_photos() { # NAME FILE ALBUM|absent [BOUND]: /media/internal/FILE is in the media index in the album named ALBUM, or is in it no longer
+  local n r a al
+  n=$(( ${4:-60} / 2 ))
+  while [ $n -gt 0 ]; do
+    r=$(fl_photos_find com.palm.media.image.file:1 "/media/internal/$2")
+    case "$3:$r" in
+      absent:*'"results":[]'*) fl_check ok "$1" "the media index has no /media/internal/$2"; return 0;;
+      absent:*) ;;
+      *:*'"_id"'*)
+        a=$(echo "$r" | sed -n 's/.*"albumPath":"\([^"]*\)".*/\1/p')
+        al=$(fl_photos_find com.palm.media.image.album:1 "$a" | sed -n 's/.*"name":"\([^"]*\)".*/\1/p')
+        [ "$al" = "$3" ] && fl_check ok "$1" "the media index lists /media/internal/$2 in the album $al" || fl_check FAIL "$1" "the media index lists /media/internal/$2 in the album [$al], not $3"
+        return 0;;
+    esac
+    sleep 2; n=$((n - 1))
+  done
+  # the system's file watcher was found wedged once (2026-11-29: "We already are running an activity" at every change, its
+  # indexing half gone, nothing indexed until its job was restarted): a failure here says whether that is the state
+  a=$(grep -c 'filenotifyd.*We already are running an activity' /var/log/messages 2>/dev/null)
+  [ "$3" = absent ] && fl_check FAIL "$1" "the media index still lists /media/internal/$2 after ${4:-60} s" || fl_check FAIL "$1" "the media index does not list /media/internal/$2 after ${4:-60} s (the file watcher's 'already running an activity' lines: ${a:-0}): $(echo "$r" | cut -c1-120)"
+}
+fl_check_file_sum() { # NAME PATH MD5: the file's bytes are the ones the server sent (not drawn again)
+  local m
+  m=$(md5sum "$2" 2>/dev/null | cut -d' ' -f1)
+  [ "$m" = "$3" ] && fl_check ok "$1" "$2 ($(wc -c < "$2") bytes) has the md5 $m" || fl_check FAIL "$1" "$2 has the md5 [${m:-no file}], wanted $3"
+}
+fl_check_no_file() { # NAME GLOB [BOUND]: no file the glob names is on the device within BOUND s (a scratch file removed, no partial file left)
+  local n f
+  n=$(( ${3:-5} * 2 ))
+  while [ $n -gt 0 ]; do
+    f=$(ls -d $2 2>/dev/null | head -3 | tr '\n' ' ')
+    [ -z "$f" ] && { fl_check ok "$1" "no file $2"; return 0; }
+    usleep 500000; n=$((n - 1))
+  done
+  fl_check FAIL "$1" "still there after ${3:-5} s: $f"
+}
+# the wallpaper the fixture kept (suite/fixtures/wallpaper.sh: /media/internal/.jihad-fl-wallpaper.json) is the system's
+# still, and its file is still in the system's own folder (R5: a refused image leaves the wallpaper as it was; the
+# wallpaper before a new one stays the system's to pick)
+fl_wallpaper_kept() { sed -n 's/.*"'"$1"'": *"\([^"]*\)".*/\1/p' /media/internal/.jihad-fl-wallpaper.json 2>/dev/null | sed 's/\\\//\//g'; }
+fl_check_wallpaper_kept() { # NAME now|file: the wallpaper preference still names the kept one | the kept one's file is still there
+  local k f w
+  k=$(fl_wallpaper_kept wallpaperName); f=$(fl_wallpaper_kept wallpaperFile)
+  [ -n "$k" ] || { fl_check FAIL "$1" "no kept wallpaper (fixture: wallpaper)"; return 1; }
+  if [ "$2" = file ]; then
+    [ -s "$f" ] && fl_check ok "$1" "the wallpaper before ($k) is still in the system's folder ($(wc -c < "$f") bytes)" || fl_check FAIL "$1" "the wallpaper before ($f) is gone"
+  else
+    w=$(luna-send -n 1 palm://com.palm.systemservice/getPreferences '{"keys":["wallpaper"]}' 2>/dev/null | sed -n 's/.*"wallpaperName": *"\([^"]*\)".*/\1/p')
+    [ "$w" = "$k" ] && fl_check ok "$1" "the wallpaper is still $w" || fl_check FAIL "$1" "the wallpaper is ${w:-(none read)}, was $k"
+  fi
 }
 fl_check_plugins() { # NAME MAX: at most MAX plugin-containers of this shell, none stopped or in a disk wait
   local n p st l=""

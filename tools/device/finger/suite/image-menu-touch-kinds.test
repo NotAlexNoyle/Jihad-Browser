@@ -1,0 +1,67 @@
+# R1 (cavekit-image-menu.md: "the image under the finger is found for an <img> with srcset or inside <picture>, an
+# image in a frame, an SVG <image>, and an <input type=image>"), by touch in each interface: a hold on each of five
+# kinds (a frame of the page's origin and one of another) raises the image's menu, and Copy Image Address there copies that image's own address. Until 2026-11-30 the
+# hit test that decides the menu knew an <img> with a src in the top document only: these four raised none.
+# After each copy the keyboard is down (the card's clipboard write raised it over the word that says what was copied).
+id: image-menu-touch-kinds
+section: Images
+item: A hold on an image in a frame of the page's origin and of another, on an SVG image, on an image button and on an image with a srcset alone raises the image's menu in each interface, and Copy Image Address there copies that image's address; no keyboard rises for the copy
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-one.html?k=frame
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R1
+wait text state "loaded" 20
+clipboard-set before-the-frame
+hold-on img 1000
+pause 1500
+shoot-screen frame-menu
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-im-a.svg
+wait word 'Image address copied' 5
+expect keyboard down 6
+shoot-screen frame-word
+launch http://192.168.1.245:8077/jihad-image-one.html?k=xframe
+wait text state "loaded" 20
+clipboard-set before-the-other-frame
+hold-on img 1000
+pause 1500
+shoot-screen xframe-menu
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8079/jihad-im-a.svg
+wait word 'Image address copied' 5
+expect keyboard down 6
+launch http://192.168.1.245:8077/jihad-image-one.html?k=svgimage
+wait text state "loaded" 20
+clipboard-set before-the-svg
+hold-on img 1000
+pause 1500
+shoot-screen svg-menu
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-plain-ok.png
+wait word 'Image address copied' 5
+expect keyboard down 6
+launch http://192.168.1.245:8077/jihad-image-one.html?k=inputimage
+wait text state "loaded" 20
+clipboard-set before-the-button
+hold-on img 1000
+pause 1500
+shoot-screen button-menu
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-plain-ok.png
+wait word 'Image address copied' 5
+expect keyboard down 6
+launch http://192.168.1.245:8077/jihad-image-one.html?k=srcsetonly
+wait text state "loaded" 20
+clipboard-set before-the-srcset
+hold-on img 1000
+pause 1500
+shoot-screen srcset-menu
+chrome image-address
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-im-bee.svg
+wait word 'Image address copied' 5
+expect keyboard down 6

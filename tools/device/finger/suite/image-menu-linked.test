@@ -1,0 +1,26 @@
+# R1 (cavekit-image-menu.md), by touch in each interface: an image inside a link offers the link's entries and the
+# image's (the frame kept), and the image's entries act on the image: Copy Image Address gives the image's address,
+# not the link's. A hold on plain words offers none of the image's entries (the frame kept; the daemon is asked for no
+# image). On the photograph inside a link.
+id: image-menu-linked
+section: Images
+item: An image inside a link offers the link's entries and the image's four, and Copy Image Address there gives the image's address, not the link's; a hold on plain words offers none of the image's entries
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-image-one.html?k=link
+prefs: jihad.compat.trace=true
+kit: cavekit-image-menu.md R1
+wait text state "loaded" 20
+clipboard-set before-the-copy
+hold-on img 1000
+pause 1500
+shoot-screen linked-menu
+chrome image-l-address
+wait line 'imageInfo q=[0-9]*: an image (1024x1024 image/jpeg)' 8
+expect clipboard http://192.168.1.245:8077/jihad-wallpaper-earth.jpg
+launch http://192.168.1.245:8077/jihad-image-one.html?k=text
+wait text state "loaded" 20
+hold-on img 1000
+wait line 'hold at [0-9]*,[0-9]* editable=0' 8
+pause 1500
+shoot-screen words-menu
+wait quiet 'imageInfo q=\|saveImage q=\|copyImage q=' 3

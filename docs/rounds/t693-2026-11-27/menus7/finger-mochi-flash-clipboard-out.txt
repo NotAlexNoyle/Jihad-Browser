@@ -1,0 +1,39 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-text ready = [ready text ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 1 s: line 17 clipboard-set
+  the system clipboard set to [jihad-prime-41]
+CLOCK 1 s: line 18 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 378
+CLOCK 5 s: line 19 wait
+WAIT ok 19-text clip = [clip set]
+CLOCK 7 s: line 20 expect
+CHECK ok 20-clipboard: the system clipboard holds [jihad-prime-41]
+CLOCK 7 s: line 21 tap
+  tap at 223,463 -> clickAt 224 385
+CLOCK 12 s: line 22 expect
+CHECK ok 22-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 13 s: line 23 hold-on
+  hold on pf at 223 463
+CLOCK 18 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] hold at 224,385 editable=1 wasFocused=1
+CLOCK 19 s: line 25 shoot
+  frame kept: /media/internal/jihad-finger/menu_.last.raw
+CLOCK 19 s: line 26 chrome
+  chrome field-paste tapped at 143 193
+CLOCK 20 s: line 27 wait
+WAIT ok 27-text pfv = [pf jihad-prime-41]
+CLOCK 22 s: line 28 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 23 s: line 29 expect
+CHECK ok 29-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 25 s: line 30 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 378
+CLOCK 29 s: line 31 wait
+WAIT ok 31-text file = [file browse false]
+CLOCK 30 s: line 32 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 378
+CLOCK 34 s: line 33 wait
+WAIT ok 33-text file = [file download false]
+CLOCK 36 s: line 34 wait
+CHECK ok 34-quiet: no line jihad-dl\|dialog  for 4 s
+CHECKS 4 FAILS 0

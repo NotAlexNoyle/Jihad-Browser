@@ -1,0 +1,65 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 1 s: line 14 clipboard-set
+  the system clipboard set to [before-the-huge-one]
+CLOCK 1 s: line 15 hold-on
+  hold on img at 120 248
+CLOCK 5 s: line 16 pause
+  pause 1500 ms (the slow human)
+CLOCK 7 s: line 17 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 8 s: line 18 chrome
+  chrome image-address tapped at 383 531
+CLOCK 9 s: line 19 wait
+CHECK FAIL 19-wait-line: no line imageInfo q=[0-9]*: an image (200x150 image/svg.xml) within the bound
+  frame kept: /media/internal/jihad-finger/19-wait-line_.last.raw
+CLOCK 25 s: line 20 wait
+CHECK FAIL 20-wait-word: the card never said address is too long to copy; use Copy Image instead within the bound
+  frame kept: /media/internal/jihad-finger/20-wait-word_.last.raw
+CLOCK 49 s: line 21 shoot-screen
+  screen kept: /media/internal/jihad-finger/too-long_.screen.png
+CLOCK 50 s: line 22 expect
+CHECK ok 22-clipboard: the system clipboard holds [before-the-huge-one]
+CLOCK 50 s: line 23 hold-on
+  hold on img at 120 248
+CLOCK 55 s: line 24 pause
+  pause 1500 ms (the slow human)
+CLOCK 56 s: line 25 chrome
+  chrome image-copy tapped at 383 480
+CLOCK 57 s: line 26 wait
+CHECK FAIL 26-wait-line: no line copyImage q=[0-9]*: on the clipboard within the bound
+  frame kept: /media/internal/jihad-finger/26-wait-line_.last.raw
+CLOCK 73 s: line 27 wait
+CHECK FAIL 27-wait-word: the card never said Image copied within the bound
+  frame kept: /media/internal/jihad-finger/27-wait-word_.last.raw
+CLOCK 98 s: line 28 shoot-screen
+  screen kept: /media/internal/jihad-finger/copied_.screen.png
+CLOCK 99 s: line 29 expect
+CHECK ok 29-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 100 s: line 30 tap
+  tap at 231,854 -> clickAt 232 781
+CLOCK 104 s: line 31 expect
+CHECK ok 31-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 105 s: line 32 hold-on
+  hold on rich at 231 485
+CLOCK 116 s: line 33 wait
+WAIT ok 33-line: [jihad-bs] hold at 232,457 editable=1 wasFocused=1
+CLOCK 116 s: line 34 chrome
+  chrome field-paste tapped at 383 360
+CLOCK 118 s: line 35 wait
+CHECK FAIL 35-wait-line: no line paste: the copied picture into a rich editor (pasted) within the bound
+  frame kept: /media/internal/jihad-finger/35-wait-line_.last.raw
+CLOCK 138 s: line 36 wait
+CHECK FAIL 36-wait-text: paste never read paste files=1 type=image/png within the bound
+  frame kept: /media/internal/jihad-finger/36-wait-text_.last.raw
+CLOCK 156 s: line 37 wait
+CHECK FAIL 37-wait-text: richstate never read rich imgs=1 text=0 plain=0 within the bound
+  frame kept: /media/internal/jihad-finger/37-wait-text_.last.raw
+CLOCK 173 s: line 38 shoot-screen
+  screen kept: /media/internal/jihad-finger/pasted_.screen.png
+CLOCK 175 s: line 39 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 176 s: line 40 expect
+CHECK ok 40-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CHECKS 11 FAILS 7
+novacom: unexpected EOF from server

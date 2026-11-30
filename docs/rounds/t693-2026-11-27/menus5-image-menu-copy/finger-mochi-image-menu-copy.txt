@@ -1,0 +1,103 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text state = [loaded]
+CLOCK 1 s: line 15 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 1 s: line 16 hold-on
+  hold on img at 120 253
+CLOCK 3 s: line 17 pause
+  pause 1500 ms (the slow human)
+CLOCK 5 s: line 18 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 6 s: line 19 chrome
+  chrome image-copy tapped at 384 220
+CLOCK 6 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] copyImage q=1: on the clipboard
+CLOCK 7 s: line 21 expect
+CHECK ok 21-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]
+CLOCK 7 s: line 22 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 8 s: line 24 tap
+  tap at 231,485 -> clickAt 232 781
+CLOCK 13 s: line 25 expect
+CHECK ok 25-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 13 s: line 26 hold-on
+  hold on rich at 231 485
+CLOCK 19 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] hold at 232,407 editable=1 wasFocused=1
+CLOCK 19 s: line 28 shoot-screen
+  screen kept: /media/internal/jihad-finger/rich-menu_.screen.png
+CLOCK 20 s: line 29 chrome
+  chrome field-paste tapped at 143 193
+CLOCK 21 s: line 30 wait
+CHECK FAIL 30-wait-line: no line paste: the copied picture into a rich editor (pasted) within the bound
+  frame kept: /media/internal/jihad-finger/30-wait-line_.last.raw
+CLOCK 36 s: line 31 wait
+CHECK FAIL 31-wait-text: paste never read paste files=1 type=image/png within the bound
+  frame kept: /media/internal/jihad-finger/31-wait-text_.last.raw
+CLOCK 46 s: line 32 wait
+CHECK FAIL 32-wait-text: richstate never read rich imgs=1 text=0 plain=0 within the bound
+  frame kept: /media/internal/jihad-finger/32-wait-text_.last.raw
+CLOCK 56 s: line 33 show-log
+  log: [jihad-bs] engine editorFocused=0
+  log: [jihad-bs] clickAt x=232 y=864 n=1
+  log: [jihad-bs] clickAt 232,781 n=1 (doc 232,864)
+  log: [jihad-bs] clickAt (232,781) <INPUT> href=- nav=0
+  log: [jihad-bs] editorFocused=1 fieldType=0
+  log: [jihad-gpu] second frame not started: no slot 0, adapter holds it 33, no buffer 0, too small 0, start failed 0
+  log: [jihad-gpu] second frame not started: no slot 0, adapter holds it 34, no buffer 0, too small 0, start failed 0
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+  log: [jihad-bs] inject gettext #paste = [-]
+CLOCK 56 s: line 34 shoot-screen
+  screen kept: /media/internal/jihad-finger/pasted_.screen.png
+CLOCK 58 s: line 36 tap
+  tap at 233,591 -> clickAt 234 887
+CLOCK 62 s: line 37 expect
+CHECK ok 37-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 62 s: line 38 hold-on
+  hold on plain2 at 233 591
+CLOCK 66 s: line 39 wait
+WAIT ok 39-line: [jihad-bs] hold at 234,513 editable=1 wasFocused=1
+CLOCK 66 s: line 40 chrome
+  chrome field-paste tapped at 143 193
+CLOCK 66 s: line 41 wait
+CHECK FAIL 41-wait-text: richstate never read rich imgs=1 text=0 plain=44 within the bound
+  frame kept: /media/internal/jihad-finger/41-wait-text_.last.raw
+CLOCK 84 s: line 44 clipboard-set
+  the system clipboard set to [later-words]
+CLOCK 84 s: line 45 tap
+  tap at 231,776 -> clickAt 232 781
+CLOCK 87 s: line 46 expect
+CHECK ok 46-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 87 s: line 47 hold-on
+  hold on rich at 231 485
+CLOCK 93 s: line 48 wait
+WAIT ok 48-line: [jihad-bs] hold at 232,407 editable=1 wasFocused=1
+CLOCK 93 s: line 49 chrome
+  chrome field-paste tapped at 143 193
+CLOCK 93 s: line 50 wait
+CHECK FAIL 50-wait-text: richtext never read text[later-words] within the bound
+  frame kept: /media/internal/jihad-finger/50-wait-text_.last.raw
+CLOCK 111 s: line 51 show-log
+  log: [jihad-bs] engine editorFocused=0
+  log: [jihad-gpu] second frame not started: no slot 0, adapter holds it 47, no buffer 0, too small 0, start failed 0
+  log: [jihad-bs] clickAt x=232 y=864 n=1
+  log: [jihad-bs] clickAt 232,781 n=1 (doc 232,864)
+  log: [jihad-bs] clickAt (232,781) <INPUT> href=- nav=0
+  log: [jihad-bs] editorFocused=1 fieldType=0
+  log: [jihad-gpu] second frame not started: no slot 0, adapter holds it 51, no buffer 0, too small 0, start failed 0
+CLOCK 112 s: line 52 expect
+CHECK ok 52-text-lacks: paste = [-] lacks [files=2]
+CLOCK 112 s: line 53 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 113 s: line 54 expect
+CHECK ok 54-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 11 FAILS 5
+novacom: unexpected EOF from server

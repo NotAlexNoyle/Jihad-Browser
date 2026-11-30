@@ -1,0 +1,23 @@
+CLOCK 0 s: line 7 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 297 landed on document y 279)
+CLOCK 4 s: line 8 tap
+  tap at 247,176 -> clickAt 316 125
+CLOCK 8 s: line 9 expect
+CHECK ok 9-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 9 s: line 10 expect
+CHECK ok 10-visible: area on the screen at 9,156-484,196 (the reach ends at 600, keyboard 1)
+CLOCK 12 s: line 11 tap-at
+  tap at 384,100 -> clickAt 491 28
+CLOCK 13 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 14 s: line 13 launch
+WAIT ok 13-launch: load done
+CLOCK 16 s: line 14 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 109 landed on document y 31)
+CLOCK 25 s: line 15 tap
+  tap at 269,297 -> clickAt 270 219
+CLOCK 29 s: line 16 expect
+CHECK ok 16-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 30 s: line 17 expect
+CHECK ok 17-visible: field on the screen at 16,280-522,315 (the reach ends at 600, keyboard 1)
+CHECKS 5 FAILS 0

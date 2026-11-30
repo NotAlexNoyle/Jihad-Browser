@@ -1,0 +1,23 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-rect page-title
+CLOCK 1 s: line 8 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 117 landed on document y 35)
+CLOCK 10 s: line 9 tap
+  tap at 254,199 -> clickAt 255 117
+CLOCK 15 s: line 10 wait
+WAIT ok 10-rect sel:button.pane-tab.on[data-pane='content']
+CLOCK 16 s: line 11 tap
+  tap at 576,591 -> clickAt 577 1895
+CLOCK 26 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 27 s: line 13 type-keys
+  typed [x] on the keyboard
+CLOCK 28 s: line 14 chrome
+  chrome kb-enter tapped at 715 873
+CLOCK 28 s: line 15 wait
+WAIT ok 15-pref browser.display.background_color = [#FFFFFFx]
+CLOCK 30 s: line 16 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 31 s: line 17 expect
+CHECK ok 17-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CHECKS 2 FAILS 0

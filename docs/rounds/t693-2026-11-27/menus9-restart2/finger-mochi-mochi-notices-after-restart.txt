@@ -1,0 +1,34 @@
+CLOCK 0 s: line 12 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 297 landed on document y 279)
+CLOCK 4 s: line 13 daemon-restart
+  restart: closed card process 1023
+  restart: mochi daemon started by hand (pid 19617)
+  restart: mochi daemon serving YAP at +3 s
+  restart: mochi card on http://192.168.1.245:8077/jihad-input-echo.html: connected at +2 s, load done at +8 s, 9 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)
+CLOCK 30 s: line 14 wait
+WAIT ok 14-rect plain
+CLOCK 31 s: line 15 wait
+WAIT ok 15-still 100,100,668,420
+CLOCK 32 s: line 16 tap
+  tap at 247,139 -> clickAt 316 77
+CLOCK 35 s: line 17 expect
+CHECK ok 17-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 36 s: line 18 sample
+  sample page of 100,100,668,420: hash 7e35caf5
+CLOCK 36 s: line 19 hold-on
+  hold on plain at 247 139
+CLOCK 41 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] notify: page-hold: {"editable":true,"readOnly":false,"selected":false} (pushed)
+CLOCK 41 s: line 21 wait
+WAIT ok 21-differs 100,100,668,420
+CLOCK 41 s: line 22 shoot
+  frame kept: /media/internal/jihad-finger/sheet-after-restart_.last.raw
+CLOCK 41 s: line 23 chrome
+  chrome field-cancel tapped at 601 297
+CLOCK 42 s: line 24 wait
+WAIT ok 24-still 100,100,668,420
+CLOCK 43 s: line 25 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 44 s: line 26 expect
+CHECK ok 26-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 2 FAILS 0

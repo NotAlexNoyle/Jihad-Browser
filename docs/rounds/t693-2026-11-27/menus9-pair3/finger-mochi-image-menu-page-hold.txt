@@ -1,0 +1,67 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-text state = [loaded]
+CLOCK 1 s: line 19 wait
+WAIT ok 19-still 230,100,756,600
+CLOCK 2 s: line 20 sample
+  sample page of 230,100,756,600: hash 8ccbf15d
+CLOCK 2 s: line 21 hold-on
+  hold on img at 120 253
+CLOCK 5 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 page: hold: the page handled the contextmenu event itself, no menu
+CLOCK 5 s: line 23 wait
+WAIT ok 23-text note = [handled contextmenu=1]
+CLOCK 5 s: line 25 show-log
+  log: [jihad-bs] hitTest q=0 at 121,175 -> {"isNull":false,"x":121,"y":175,"isLink":false,"isImage":false,"editable":false,"element":"IMG","imageUrl":"http://192.168.1.245:8077/jihad-wallpaper-earth.jpg","altText":"handled"}
+  log: [jihad-bs] hold at 121,175 editable=0 wasFocused=0 (a link or image the page listens for holds on)
+  log: [jihad-bs] js-console (no source):0:0 page: hold: the page handled the contextmenu event itself, no menu
+CLOCK 6 s: line 26 shoot-screen
+  screen kept: /media/internal/jihad-finger/handled_.screen.png
+CLOCK 7 s: line 27 expect
+CHECK ok 27-region-equal: region 230,100-756,600: colours 1 hash 8ccbf15d rows 500 uniform 500 light 100-599 blue none = the sample's hash
+CLOCK 7 s: line 28 launch
+WAIT ok 28-launch: load done
+CLOCK 9 s: line 29 wait
+WAIT ok 29-text state = [loaded]
+CLOCK 10 s: line 30 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 10 s: line 31 hold-on
+  hold on img at 120 253
+CLOCK 13 s: line 32 wait
+WAIT ok 32-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 13 s: line 33 wait
+WAIT ok 33-text note = [heard contextmenu=1]
+CLOCK 14 s: line 34 show-log
+  log: [jihad-bs] hold at 121,175 editable=0 wasFocused=0 (a link or image the page listens for holds on)
+  log: [jihad-bs] notify: page-hold: {"editable":false,"readOnly":false,"selected":false,"hit":true} (pushed)
+  log: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 14 s: line 35 pause
+  pause 1500 ms (the slow human)
+CLOCK 15 s: line 36 shoot-screen
+  screen kept: /media/internal/jihad-finger/heard-menu_.screen.png
+CLOCK 17 s: line 37 chrome
+  chrome image-address tapped at 384 268
+CLOCK 17 s: line 38 wait
+WAIT ok 38-line: [jihad-bs] imageInfo q=2: an image (1024x1024 image/jpeg)
+CLOCK 17 s: line 39 expect
+CHECK ok 39-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-wallpaper-earth.jpg]
+CLOCK 17 s: line 40 launch
+WAIT ok 40-launch: load done
+CLOCK 19 s: line 41 wait
+WAIT ok 41-text state = [loaded]
+CLOCK 20 s: line 42 clipboard-set
+  the system clipboard set to [before-the-script]
+CLOCK 20 s: line 43 wait
+WAIT ok 43-still 230,100,756,600
+CLOCK 21 s: line 44 sample
+  sample page of 230,100,756,600: hash 8ccbf15d
+CLOCK 21 s: line 45 wait
+WAIT ok 45-text note = [synth running]
+CLOCK 22 s: line 46 wait
+CHECK ok 46-quiet: no line imageInfo q=\|saveImage q=\|copyImage q=\|page-hold\|hold at  for 6 s
+CLOCK 28 s: line 47 expect
+CHECK ok 47-region-equal: region 230,100-756,600: colours 1 hash 8ccbf15d rows 500 uniform 500 light 100-599 blue none = the sample's hash
+CLOCK 28 s: line 48 shoot-screen
+  screen kept: /media/internal/jihad-finger/synth_.screen.png
+CLOCK 30 s: line 49 expect
+CHECK ok 49-clipboard: the system clipboard holds [before-the-script]
+CHECKS 5 FAILS 0

@@ -1,0 +1,77 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text state = [loaded]
+CLOCK 1 s: line 15 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 1 s: line 16 hold-on
+  hold on img at 120 248
+CLOCK 7 s: line 17 pause
+  pause 1500 ms (the slow human)
+CLOCK 8 s: line 18 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 10 s: line 19 chrome
+  chrome image-copy tapped at 383 480
+CLOCK 11 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] copyImage q=3: on the clipboard
+CLOCK 11 s: line 21 expect
+CHECK ok 21-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]
+CLOCK 11 s: line 22 wait
+WAIT ok 22-word: the card said [Image copied]
+CLOCK 12 s: line 23 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 13 s: line 25 tap
+  tap at 231,854 -> clickAt 232 781
+CLOCK 18 s: line 26 expect
+CHECK ok 26-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 20 s: line 27 hold-on
+  hold on rich at 231 485
+CLOCK 31 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] hold at 232,457 editable=1 wasFocused=1
+CLOCK 31 s: line 29 shoot-screen
+  screen kept: /media/internal/jihad-finger/rich-menu_.screen.png
+CLOCK 33 s: line 30 chrome
+  chrome field-paste tapped at 383 360
+CLOCK 35 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)
+CLOCK 35 s: line 32 wait
+WAIT ok 32-text paste = [paste files=1 type=image/png]
+CLOCK 37 s: line 33 wait
+WAIT ok 33-text richstate = [rich imgs=1 text=0 plain=0]
+CLOCK 38 s: line 34 show-log
+  log: [jihad-bs] paste: the copied picture into a rich editor (pasted)
+  log: [jihad-bs] inject gettext #paste = [paste files=1 type=image/png]
+CLOCK 38 s: line 35 shoot-screen
+  screen kept: /media/internal/jihad-finger/pasted_.screen.png
+CLOCK 39 s: line 37 tap
+  tap at 233,591 -> clickAt 234 887
+CLOCK 45 s: line 38 expect
+CHECK ok 38-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 46 s: line 39 hold-on
+  hold on plain2 at 233 591
+CLOCK 53 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] hold at 234,563 editable=1 wasFocused=1
+CLOCK 53 s: line 41 chrome
+  chrome field-paste tapped at 383 360
+CLOCK 55 s: line 42 wait
+WAIT ok 42-text richstate = [rich imgs=1 text=0 plain=44]
+CLOCK 56 s: line 45 clipboard-set
+  the system clipboard set to [later-words]
+CLOCK 56 s: line 46 tap
+  tap at 231,485 -> clickAt 232 781
+CLOCK 62 s: line 47 expect
+CHECK ok 47-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 63 s: line 48 hold-on
+  hold on rich at 231 485
+CLOCK 70 s: line 49 wait
+WAIT ok 49-line: [jihad-bs] hold at 232,457 editable=1 wasFocused=1
+CLOCK 71 s: line 50 chrome
+  chrome field-paste tapped at 383 360
+CLOCK 73 s: line 51 wait
+WAIT ok 51-text richtext = [text[later-words]]
+CLOCK 74 s: line 52 show-log
+CLOCK 74 s: line 53 expect
+CHECK ok 53-text-lacks: paste = [paste files=1 type=image/png] lacks [files=2]
+CLOCK 75 s: line 54 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 77 s: line 55 expect
+CHECK ok 55-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CHECKS 6 FAILS 0

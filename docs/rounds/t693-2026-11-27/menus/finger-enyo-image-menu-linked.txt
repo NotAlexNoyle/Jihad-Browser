@@ -1,0 +1,31 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-text state = [loaded]
+CLOCK 1 s: line 13 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 1 s: line 14 hold-on
+  hold on img at 120 257
+CLOCK 6 s: line 15 pause
+  pause 1500 ms (the slow human)
+CLOCK 8 s: line 16 shoot-screen
+  screen kept: /media/internal/jihad-finger/linked-menu_.screen.png
+CLOCK 9 s: line 17 chrome
+  chrome image-l-address tapped at 212 424
+CLOCK 10 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] imageInfo q=1: an image (1024x1024 image/jpeg)
+CLOCK 10 s: line 19 expect
+CHECK ok 19-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-wallpaper-earth.jpg]
+CLOCK 10 s: line 20 launch
+WAIT ok 20-launch: load done
+CLOCK 13 s: line 21 wait
+WAIT ok 21-text state = [loaded]
+CLOCK 14 s: line 22 hold-on
+  hold on img at 120 257
+CLOCK 18 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] hold at 121,175 editable=0 wasFocused=0
+CLOCK 18 s: line 24 pause
+  pause 1500 ms (the slow human)
+CLOCK 20 s: line 25 shoot-screen
+  screen kept: /media/internal/jihad-finger/words-menu_.screen.png
+CLOCK 22 s: line 26 wait
+CHECK ok 26-quiet: no line imageInfo q=\|saveImage q=\|copyImage q= for 3 s
+CHECKS 2 FAILS 0

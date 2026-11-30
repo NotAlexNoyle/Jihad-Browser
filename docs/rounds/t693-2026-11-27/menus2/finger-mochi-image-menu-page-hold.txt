@@ -1,0 +1,62 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-text state = [loaded]
+CLOCK 1 s: line 17 wait
+WAIT ok 17-still 0,100,756,600
+CLOCK 2 s: line 18 sample
+  sample page of 0,100,756,600: hash d8263b45
+CLOCK 3 s: line 19 hold-on
+  hold on img at 120 253
+CLOCK 8 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] js-console (no source):0:0 page: hold: the page handled the contextmenu event itself, no menu
+CLOCK 9 s: line 21 wait
+WAIT ok 21-text note = [handled contextmenu=1]
+CLOCK 10 s: line 22 shoot-screen
+  screen kept: /media/internal/jihad-finger/handled_.screen.png
+CLOCK 11 s: line 23 expect
+CHECK ok 23-region-equal: region 0,100-756,600: colours 3476 hash d8263b45 rows 500 uniform 350 light 100-599 blue none = the sample's hash
+CLOCK 11 s: line 24 launch
+WAIT ok 24-launch: load done
+CLOCK 15 s: line 25 wait
+WAIT ok 25-text state = [loaded]
+CLOCK 16 s: line 26 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 16 s: line 27 hold-on
+  hold on img at 120 253
+CLOCK 22 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 22 s: line 29 wait
+WAIT ok 29-text note = [heard contextmenu=1]
+CLOCK 23 s: line 30 pause
+  pause 1500 ms (the slow human)
+CLOCK 25 s: line 31 shoot-screen
+  screen kept: /media/internal/jihad-finger/heard-menu_.screen.png
+CLOCK 26 s: line 32 chrome
+  chrome image-address tapped at 384 268
+CLOCK 27 s: line 33 wait
+CHECK FAIL 33-wait-line: no line imageInfo q=[0-9]*: an image (1024x1024 image/jpeg) within the bound
+  frame kept: /media/internal/jihad-finger/33-wait-line_.last.raw
+CLOCK 43 s: line 34 expect
+CHECK FAIL 34-clipboard: the system clipboard holds [before-the-copy], wanted [http://192.168.1.245:8077/jihad-wallpaper-earth.jpg]
+  frame kept: /media/internal/jihad-finger/34-clipboard_.last.raw
+CLOCK 48 s: line 35 launch
+WAIT ok 35-launch: load done
+CLOCK 51 s: line 36 wait
+WAIT ok 36-text state = [loaded]
+CLOCK 52 s: line 37 clipboard-set
+  the system clipboard set to [before-the-script]
+CLOCK 52 s: line 38 wait
+WAIT ok 38-still 0,100,756,600
+CLOCK 53 s: line 39 sample
+  sample page of 0,100,756,600: hash d8263b45
+CLOCK 54 s: line 40 wait
+WAIT ok 40-text note = [synth running]
+CLOCK 55 s: line 41 wait
+CHECK ok 41-quiet: no line imageInfo q=\|saveImage q=\|copyImage q=\|page-hold\|hold at  for 6 s
+CLOCK 62 s: line 42 expect
+CHECK ok 42-region-equal: region 0,100-756,600: colours 3476 hash d8263b45 rows 500 uniform 350 light 100-599 blue none = the sample's hash
+CLOCK 62 s: line 43 shoot-screen
+  screen kept: /media/internal/jihad-finger/synth_.screen.png
+CLOCK 64 s: line 44 expect
+CHECK ok 44-clipboard: the system clipboard holds [before-the-script]
+CHECKS 6 FAILS 2
+novacom: unexpected EOF from server

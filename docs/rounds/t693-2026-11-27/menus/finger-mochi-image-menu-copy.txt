@@ -1,0 +1,47 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text state = [loaded]
+CLOCK 1 s: line 15 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 1 s: line 16 hold-on
+  hold on img at 120 253
+CLOCK 6 s: line 17 pause
+  pause 1500 ms (the slow human)
+CLOCK 7 s: line 18 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 8 s: line 19 chrome
+  chrome image-copy tapped at 384 220
+CLOCK 9 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] copyImage q=1: on the clipboard
+CLOCK 10 s: line 21 expect
+CHECK ok 21-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]
+CLOCK 10 s: line 22 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 11 s: line 24 hold-on
+  hold on rich at 231 545
+CLOCK 22 s: line 25 pause
+  pause 1500 ms (the slow human)
+CLOCK 24 s: line 26 shoot-screen
+  screen kept: /media/internal/jihad-finger/rich-menu_.screen.png
+CLOCK 25 s: line 27 chrome
+  chrome field-paste tapped at 143 193
+CLOCK 26 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)
+CLOCK 27 s: line 29 wait
+WAIT ok 29-text paste = [paste files=1 type=image/png]
+CLOCK 28 s: line 30 wait
+WAIT ok 30-text richstate = [rich imgs=1 text=0 plain=0]
+CLOCK 29 s: line 31 shoot-screen
+  screen kept: /media/internal/jihad-finger/pasted_.screen.png
+CLOCK 31 s: line 33 clipboard-set
+  the system clipboard set to [later-words]
+CLOCK 31 s: line 34 hold-on
+  hold on rich at 231 545
+CLOCK 40 s: line 35 pause
+  pause 1500 ms (the slow human)
+CLOCK 41 s: line 36 chrome
+  chrome field-paste tapped at 143 193
+CLOCK 43 s: line 37 wait
+CHECK FAIL 37-wait-text: richstate never read rich imgs=1 text=11 plain=0 within the bound
+  frame kept: /media/internal/jihad-finger/37-wait-text_.last.raw
+CHECKS 2 FAILS 1
+novacom: unexpected EOF from server

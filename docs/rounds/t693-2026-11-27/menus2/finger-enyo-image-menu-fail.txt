@@ -1,0 +1,61 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text state = [loaded]
+CLOCK 0 s: line 16 inject
+  inject saveimage 120 175 /media/internal/jihad-fl-mounts/full
+CLOCK 0 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] saveImage q=-1: failed, nothing left (the storage is full)
+CLOCK 0 s: line 18 expect
+CHECK ok 18-no-file: no file /media/internal/jihad-fl-mounts/full/*
+CLOCK 0 s: line 19 inject
+  inject saveimage 120 175 /media/internal/jihad-fl-mounts/full0
+CLOCK 0 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] saveImage q=-1: not begun (the storage is full)
+CLOCK 1 s: line 21 inject
+  inject saveimage 120 175 /media/internal/jihad-fl-mounts/ro
+CLOCK 1 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] saveImage q=-1: not begun (the storage is not available)
+CLOCK 1 s: line 23 inject
+  inject saveimage 120 175 /media/internal/jihad-fl-mounts/none
+CLOCK 1 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] saveImage q=-1: not begun (the storage is not available)
+CLOCK 1 s: line 25 launch
+WAIT ok 25-launch: load done
+CLOCK 3 s: line 26 wait
+WAIT ok 26-text note = [gone: the blob's address revoked]
+CLOCK 4 s: line 27 hold-on
+  hold on img at 120 257
+CLOCK 7 s: line 28 pause
+  pause 1500 ms (the slow human)
+CLOCK 8 s: line 29 chrome
+  chrome image-photos tapped at 212 336
+CLOCK 9 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] saveImage q=1: not begun (the image is no longer available)
+CLOCK 9 s: line 31 shoot-screen
+  screen kept: /media/internal/jihad-finger/gone-word_.screen.png
+CLOCK 11 s: line 32 expect
+CHECK ok 32-no-file: no file /media/internal/image*.png
+CLOCK 11 s: line 33 launch
+WAIT ok 33-launch: load done
+CLOCK 14 s: line 34 wait
+WAIT ok 34-text state = [loaded]
+CLOCK 14 s: line 35 hold-on
+  hold on img at 120 257
+CLOCK 17 s: line 36 pause
+  pause 1500 ms (the slow human)
+CLOCK 19 s: line 37 chrome
+  chrome image-wallpaper tapped at 212 417
+CLOCK 19 s: line 38 wait
+WAIT ok 38-line: [jihad-bs] saveImage q=3: saved (215 bytes) in the folder asked, shown, a name of 23 characters, for the wallpaper
+CLOCK 20 s: line 39 wait
+WAIT ok 39-line: [jihad-bs] saveImage q=4: the wallpaper's scratch file removed
+CLOCK 20 s: line 40 shoot-screen
+  screen kept: /media/internal/jihad-finger/refused-word_.screen.png
+CLOCK 21 s: line 41 expect
+CHECK ok 41-wallpaper-kept: the wallpaper is still 19.jpg
+CLOCK 22 s: line 42 expect
+CHECK ok 42-no-file: no file /media/internal/.jihad-scratch/*
+CLOCK 22 s: line 43 inject
+  inject imageinfo 120 175
+CLOCK 22 s: line 44 wait
+WAIT ok 44-line: [jihad-bs] inject imageinfo 120 175 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=1
+CHECKS 4 FAILS 0

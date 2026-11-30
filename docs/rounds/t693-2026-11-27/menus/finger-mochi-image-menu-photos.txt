@@ -1,0 +1,31 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 1 s: line 14 hold-on
+  hold on img at 120 253
+CLOCK 7 s: line 15 pause
+  pause 1500 ms (the slow human)
+CLOCK 9 s: line 16 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 10 s: line 17 chrome
+  chrome image-photos tapped at 384 316
+CLOCK 11 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] saveImage q=1: saved (172847 bytes) in the folder asked, shown, a name of 25 characters
+CLOCK 12 s: line 19 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 13 s: line 20 expect
+CHECK ok 20-file-sum: /media/internal/jihad-wallpaper-earth.jpg (172847 bytes) has the md5 adac5265f677cd5e32125e2caed376c8
+CLOCK 13 s: line 21 expect
+CHECK ok 21-photos: the media index lists /media/internal/jihad-wallpaper-earth.jpg in the album Miscellaneous
+CLOCK 14 s: line 22 hold-on
+  hold on img at 120 253
+CLOCK 20 s: line 23 pause
+  pause 1500 ms (the slow human)
+CLOCK 22 s: line 24 chrome
+  chrome image-photos tapped at 384 316
+CLOCK 23 s: line 25 wait
+WAIT ok 25-line: [jihad-bs] saveImage q=3: saved (172847 bytes) in the folder asked, shown, a name of 27 characters
+CLOCK 24 s: line 26 expect
+CHECK ok 26-file-sum: /media/internal/jihad-wallpaper-earth-2.jpg (172847 bytes) has the md5 adac5265f677cd5e32125e2caed376c8
+CLOCK 24 s: line 27 expect
+CHECK ok 27-photos: the media index lists /media/internal/jihad-wallpaper-earth-2.jpg in the album Miscellaneous
+CHECKS 4 FAILS 0

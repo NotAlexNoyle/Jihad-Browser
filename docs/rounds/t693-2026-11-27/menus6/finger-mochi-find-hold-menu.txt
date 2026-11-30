@@ -1,0 +1,37 @@
+CLOCK 0 s: line 9 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 129 landed on document y 51)
+CLOCK 6 s: line 10 sample
+  sample before-hold of 0,100,500,500: hash b0e137d2
+CLOCK 6 s: line 11 hold-on
+  hold on p1 at 382 192
+CLOCK 12 s: line 12 wait
+WAIT ok 12-line: [jihad-bs] notify: page-hold: {"editable":false,"readOnly":false,"selected":false} (pushed)
+CLOCK 12 s: line 13 wait
+CHECK FAIL 13-wait-differs: 0,100,500,500 still shows the sample before-hold after the bound
+  frame kept: /media/internal/jihad-finger/13-wait-differs_.last.raw
+CLOCK 21 s: line 14 wait
+WAIT ok 14-still 0,100,500,500
+CLOCK 22 s: line 15 chrome
+  chrome hold-find tapped at 384 364
+CLOCK 23 s: line 16 expect
+CHECK FAIL 16-keyboard: the keyboard is not up within 8 s (its last reading: focused 1 wanted, 0 read)
+  frame kept: /media/internal/jihad-finger/16-keyboard_.last.raw
+CLOCK 59 s: line 17 type-keys
+  typed [zebra] on the keyboard
+CLOCK 61 s: line 18 wait
+CHECK FAIL 18-wait-line: no line find .5 bytes. -> 1 within the bound
+  frame kept: /media/internal/jihad-finger/18-wait-line_.last.raw
+CLOCK 79 s: line 19 wait
+CHECK FAIL 19-wait-line: no line find-result: {'index':1,'total':6 within the bound
+  frame kept: /media/internal/jihad-finger/19-wait-line_.last.raw
+CLOCK 99 s: line 20 mark
+  the log marked
+CLOCK 100 s: line 21 chrome
+  chrome find-done tapped at 732 98
+CLOCK 101 s: line 22 wait
+CHECK FAIL 22-wait-line: no line find: cleared within the bound
+  frame kept: /media/internal/jihad-finger/22-wait-line_.last.raw
+CLOCK 115 s: line 23 expect
+CHECK ok 23-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 6 FAILS 5
+novacom: unexpected EOF from server

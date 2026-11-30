@@ -1,0 +1,568 @@
+{
+ "date": "2026-11-30T10:28:11",
+ "shells": [
+  "mochi"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "find-hold-menu",
+   "kit": "cavekit-find-on-page.md R1",
+   "item": "A hold on a page's text, then the menu's Find on Page: the find bar opens with the keyboard up, and \"zebra\" typed is found 1 of 6",
+   "section": "Find on page",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 129 landed on document y 51)",
+    "WAIT ok 12-line: [jihad-bs] notify: page-hold: {\"editable\":false,\"readOnly\":false,\"selected\":false} (pushed)",
+    "WAIT ok 13-differs 0,100,500,500",
+    "WAIT ok 14-still 0,100,500,500",
+    "CHECK ok 16-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 18-line: [jihad-bs] find (5 bytes) -> 1",
+    "WAIT ok 19-line: [jihad-bs] notify: find-result: {\"index\":1,\"total\":6,\"more\":false,\"wrapped\":false} (pushed)",
+    "WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 page: find: cleared",
+    "CHECK ok 23-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)"
+   ],
+   "kept": [],
+   "seconds": 66,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-find.html: connected at +1 s, load done at +7 s, 5 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GP",
+   "restore": "mochi: (82337/32785832) jihad-mochi (start) running, process 27458; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "flash-clipboard-out",
+   "kit": "cavekit-flash.md R7",
+   "item": "A movie's System.setClipboard runs and leaves the system clipboard as it was (the player's clipboard is its own, in the stock browser too): Paste in a page field beside the movie gives the text copied before; FileReference.browse and .download answer false in this player and start nothing",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 16-text ready = [ready text ver=WEB 10,3,185,65 stage=400x300]",
+    "WAIT ok 19-text clip = [clip set]",
+    "CHECK ok 20-clipboard: the system clipboard holds [jihad-prime-41]",
+    "CHECK ok 22-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 24-line: [jihad-bs] hold at 224,385 editable=1 wasFocused=1",
+    "WAIT ok 27-text pfv = [pf jihad-prime-41]",
+    "CHECK ok 29-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 31-text file = [file browse false]",
+    "WAIT ok 33-text file = [file download false]",
+    "CHECK ok 34-quiet: no line jihad-dl\\|dialog  for 4 s"
+   ],
+   "kept": [
+    "kept/mochi-flash-clipboard-out-menu_.jpg"
+   ],
+   "seconds": 86,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?movie=text&clip=1: connected at +1 s, load done at +9 s, 15 content frames at +9 s; the GPU path, frames off the main thread (the express",
+   "restore": "mochi: (82423/84340778) jihad-mochi (start) running, process 31670; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "frame-field-hold",
+   "kit": "cavekit-ui-shell.md R7",
+   "item": "A hold on a field inside a frame (jihad-frame-field.html): the daemon and the page's commands both call it editable (the editing menu, not the page's), the field takes the focus and the keyboard comes up; a hold on the frame's plain text stays the page's",
+   "section": "Keyboard and text",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 9-rect f",
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 147 landed on document y 88)",
+    "WAIT ok 12-line: [jihad-bs] hold at 77,336 editable=0 wasFocused=0",
+    "WAIT ok 13-line: [jihad-bs] js-console (no source):0:0 page: hold: editable=false readOnly=false selected=true",
+    "WAIT ok 15-still f",
+    "WAIT ok 18-line: [jihad-bs] hold at 117,396 editable=1 wasFocused=0",
+    "WAIT ok 19-line: [jihad-bs] js-console (no source):0:0 page: hold: editable=true readOnly=false selected=false",
+    "WAIT ok 22-line: [jihad-bs] notify: page-hold: {\"editable\":true,\"readOnly\":false,\"selected\":false} (pushed)",
+    "WAIT ok 23-differs f",
+    "CHECK ok 24-region-changed: region 13,319-756,524: colours 218 hash c90db968 rows 205 uniform 0 light none blue none against the sample's hash 22936c02",
+    "CHECK ok 25-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "CHECK ok 30-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "CHECK ok 32-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 34-line: [jihad-bs] hold at 117,396 editable=1 wasFocused=1",
+    "WAIT ok 35-line: [jihad-bs] js-console (no source):0:0 page: hold: editable=true readOnly=false selected=false"
+   ],
+   "kept": [
+    "kept/mochi-frame-field-hold-field-menu_.jpg"
+   ],
+   "seconds": 90,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-frame-field.html: connected at +1 s, load done at +7 s, 7 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (82513/40492909) jihad-mochi (start) running, process 3957; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-address",
+   "kit": "cavekit-image-menu.md R3",
+   "item": "Copy Image Address in the image's menu, by touch: the system clipboard holds the absolute address of the source shown (a picture's chosen source, a srcset's), and a data: address over 4096 characters is refused with a word, the clipboard as it was",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-text state = [loaded]",
+    "WAIT ok 18-line: [jihad-bs] imageInfo q=1: an image (200x150 image/svg+xml)",
+    "CHECK ok 19-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-im-bee.svg]",
+    "WAIT ok 21-launch: load done",
+    "WAIT ok 22-text state = [loaded]",
+    "WAIT ok 27-line: [jihad-bs] imageInfo q=3: an image (200x150 image/svg+xml)",
+    "CHECK ok 28-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-im-bee.svg]",
+    "WAIT ok 29-launch: load done",
+    "WAIT ok 30-text state = [loaded]",
+    "WAIT ok 35-line: [jihad-bs] imageInfo q=5: an image (200x150 image/svg+xml)",
+    "CHECK ok 37-clipboard: the system clipboard holds [before-the-long-one]",
+    "CHECK ok 39-clipboard: the system clipboard holds [before-the-long-one]"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-address-menu_-screen.jpg",
+    "kept/mochi-image-menu-address-word_-screen.jpg",
+    "kept/mochi-image-menu-address-too-long_-screen.jpg"
+   ],
+   "seconds": 85,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-one.html?k=pic: connected at +1 s, load done at +6 s, 14 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the jo",
+   "restore": "mochi: (82597/788570374) jihad-mochi (start) running, process 7690; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-copy-frame",
+   "kit": "cavekit-image-menu.md R2",
+   "item": "Copy Image on an animated image copies the frame shown, not its first: the picture pasted into a rich editor has the second frame's colour",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 13-text note = [slow: second frame]",
+    "WAIT ok 17-line: [jihad-bs] copyImage q=1: on the clipboard",
+    "CHECK ok 18-clipboard: the system clipboard holds [http://192.168.1.245:8079/img/slow.gif]",
+    "CHECK ok 20-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 22-line: [jihad-bs] hold at 232,407 editable=1 wasFocused=1",
+    "WAIT ok 24-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)",
+    "WAIT ok 25-text pastepx = [px=40,80,220 64x48]",
+    "CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)"
+   ],
+   "kept": [],
+   "seconds": 79,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8079/jihad-image-one.html?k=slowgif: connected at +1 s, load done at +6 s, 6 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the",
+   "restore": "mochi: (82677/4595839) jihad-mochi (start) running, process 11497; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-copy",
+   "kit": "cavekit-image-menu.md R2",
+   "item": "Copy Image in the image's menu, by touch: the address is the system clipboard's text, Paste in a rich editor puts the picture in (the page's paste event has a PNG file), Paste in a plain field gives the address, and a later text copy replaces the picture",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 14-text state = [loaded]",
+    "WAIT ok 20-line: [jihad-bs] copyImage q=1: on the clipboard",
+    "CHECK ok 21-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]",
+    "CHECK ok 25-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 27-line: [jihad-bs] hold at 232,407 editable=1 wasFocused=1",
+    "WAIT ok 30-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)",
+    "WAIT ok 31-text paste = [paste files=1 type=image/png]",
+    "WAIT ok 32-text richstate = [rich imgs=1 text=0 plain=0]",
+    "CHECK ok 37-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 39-line: [jihad-bs] hold at 234,513 editable=1 wasFocused=1",
+    "WAIT ok 41-text richstate = [rich imgs=1 text=0 plain=44]",
+    "CHECK ok 46-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 48-line: [jihad-bs] hold at 232,506 editable=1 wasFocused=1",
+    "WAIT ok 50-text richtext = [text[later-words]]",
+    "CHECK ok 52-text-lacks: paste = [paste files=1 type=image/png] lacks [files=2]",
+    "CHECK ok 54-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-copy-menu_-screen.jpg",
+    "kept/mochi-image-menu-copy-word_-screen.jpg",
+    "kept/mochi-image-menu-copy-rich-menu_-screen.jpg",
+    "kept/mochi-image-menu-copy-pasted_-screen.jpg"
+   ],
+   "seconds": 123,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-one.html?k=plain: connected at +1 s, load done at +7 s, 4 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the j",
+   "restore": "mochi: (82799/626781298) jihad-mochi (start) running, process 16121; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-daemon",
+   "kit": "cavekit-image-menu.md R4",
+   "item": "The image under a point is found for each kind (an img, a picture's chosen source, an input image, an SVG image, a data: image, an image in a frame) and saved from what the engine loaded; a folder not the card's is refused; Copy Image's picture is pasted into a rich editor (the page's paste event has it as a PNG file) and its address into a plain field",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 18-text state = [loaded]",
+    "WAIT ok 21-line: [jihad-bs] inject imageinfo 120 175 -> image 2x2 image/png data=0 srclen=44 base=1 title=1 alt=1",
+    "WAIT ok 23-line: [jihad-bs] inject imageinfo 340 175 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=1",
+    "WAIT ok 25-line: [jihad-bs] inject imageinfo 120 375 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=1",
+    "WAIT ok 27-line: [jihad-bs] inject imageinfo 340 375 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=0",
+    "WAIT ok 29-line: [jihad-bs] inject imageinfo 120 575 -> image 8x8 image/png data=1 srclen=418 base=1 title=0 alt=1",
+    "WAIT ok 31-line: [jihad-bs] inject imageinfo 340 575 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=0",
+    "WAIT ok 33-line: [jihad-bs] inject imageinfo 600 900 -> none 0x0  data=0 srclen=0 base=0 title=0 alt=0",
+    "WAIT ok 35-line: [jihad-bs] saveImage q=-1: saved (73 bytes) in the folder asked, shown, a name of 18 characters",
+    "WAIT ok 37-line: [jihad-bs] saveImage q=-1: saved (296 bytes) in the folder asked, shown, a name of 9 characters",
+    "WAIT ok 39-line: [jihad-bs] saveImage q=-1: saved (215 bytes) in the folder asked, shown, a name of 14 characters",
+    "WAIT ok 41-line: [jihad-bs] saveImage q=-1: not begun (a folder not the card's to name)",
+    "WAIT ok 43-line: [jihad-bs] saveImage q=-1: not begun (no image there)",
+    "WAIT ok 45-line: [jihad-bs] copyImage q=-1: on the clipboard",
+    "CHECK ok 47-probe-has: the probe's answer holds [focused true]",
+    "WAIT ok 49-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)",
+    "WAIT ok 50-text paste = [paste files=1 type=image/png]",
+    "WAIT ok 51-text richstate = [rich imgs=1 text=0 plain=0]",
+    "CHECK ok 53-probe-has: the probe's answer holds [focused true]",
+    "WAIT ok 55-text richstate = [rich imgs=1 text=0 plain=44]"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-daemon-page_.jpg"
+   ],
+   "seconds": 77,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-menu.html?v=2: connected at +2 s, load done at +7 s, 8 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job'",
+   "restore": "mochi: (82876/824088394) jihad-mochi (start) running, process 19732; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-fail",
+   "kit": "cavekit-image-menu.md R4",
+   "item": "A save that cannot be made says why and leaves nothing: the storage full (mid-file and before the first byte), the storage not writable, the image no longer to be had (by touch, Copy To Photos); Set Wallpaper on an image the system refuses leaves the wallpaper as it was, says so, and its scratch file is removed",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 16-text state = [loaded]",
+    "WAIT ok 18-line: [jihad-bs] saveImage q=-1: failed, nothing left (the storage is full)",
+    "CHECK ok 19-no-file: no file /media/internal/jihad-fl-mounts/full/*",
+    "WAIT ok 21-line: [jihad-bs] saveImage q=-1: failed, nothing left (the storage is full)",
+    "CHECK ok 22-no-file: no file /media/internal/jihad-fl-mounts/tail/*",
+    "WAIT ok 24-line: [jihad-bs] saveImage q=-1: not begun (the storage is full)",
+    "WAIT ok 26-line: [jihad-bs] saveImage q=-1: not begun (the storage is not available)",
+    "WAIT ok 28-line: [jihad-bs] saveImage q=-1: not begun (the storage is not available)",
+    "WAIT ok 29-launch: load done",
+    "WAIT ok 30-text note = [gone: the blob's address revoked]",
+    "WAIT ok 34-line: [jihad-bs] saveImage q=1: not begun (the image is no longer available)",
+    "CHECK ok 36-no-file: no file /media/internal/image*.png",
+    "WAIT ok 37-launch: load done",
+    "WAIT ok 38-text state = [loaded]",
+    "WAIT ok 42-line: [jihad-bs] saveImage q=3: saved (215 bytes) in the folder asked, shown, a name of 23 characters, for the wallpaper",
+    "WAIT ok 43-line: [jihad-bs] saveImage q=4: the wallpaper's scratch file removed",
+    "CHECK ok 45-wallpaper-kept: the wallpaper is still 19.jpg",
+    "CHECK ok 46-no-file: no file /media/internal/.jihad-scratch/*",
+    "WAIT ok 48-line: [jihad-bs] inject imageinfo 120 175 -> image 200x150 image/svg+xml data=0 srclen=42 base=1 title=0 alt=1"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-fail-gone-word_-screen.jpg",
+    "kept/mochi-image-menu-fail-refused-word_-screen.jpg"
+   ],
+   "seconds": 93,
+   "note": "image mounts: 4 of 4 mounted, full0 has 0 KB free wallpaper kept: { \"wallpaperName\": \"19.jpg\", \"wallpaperFile\": \"\\/media\\/internal\\/.wallpapers\\/19.jpg\", \"wallpaperThumbFile\": \"\\/media\\/ photos: 0 of the scripts' own pictures at the top of the media storage before the run; the system's file watcher is working",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-one.html?k=earth: connected at +2 s, load done at +8 s, 8 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the j",
+   "restore": "mochi: (82967/477729117) jihad-mochi (start) running, process 23829; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-kinds",
+   "kit": "cavekit-image-menu.md R4",
+   "item": "The image under a point is found and saved for a linked image, a blob: image, a cookie-gated image (from what the engine loaded), an animated GIF (its bytes, not a frame), a very large image, an image in a frame of another origin, and images whose server or address names a file outside the folder or hidden (made safe); a second copy is a second file; Copy Image takes a blob: image, the gated one and an animated one, and refuses the 6000x4000 one with its reason, the daemon staying up",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 18-text state = [loaded]",
+    "WAIT ok 21-line: [jihad-bs] inject imageinfo 120 175 -> image 64x48 image/png data=0 srclen=39 base=1 title=0 alt=1",
+    "WAIT ok 23-line: [jihad-bs] inject imageinfo 340 175 -> image 32x24 image/png data=0 srclen=67 base=1 title=0 alt=1",
+    "WAIT ok 25-line: [jihad-bs] inject imageinfo 120 375 -> image 64x48 image/png data=0 srclen=39 base=1 title=0 alt=1",
+    "WAIT ok 27-line: [jihad-bs] inject imageinfo 340 375 -> image 64x48 image/gif data=0 srclen=38 base=1 title=0 alt=1",
+    "WAIT ok 29-line: [jihad-bs] inject imageinfo 120 575 -> image 6000x4000 image/png data=0 srclen=39 base=1 title=0 alt=1",
+    "WAIT ok 31-line: [jihad-bs] inject imageinfo 340 575 -> image 200x150 image/svg+xml data=0 srclen=40 base=1 title=0 alt=0",
+    "WAIT ok 33-line: [jihad-bs] inject imageinfo 120 775 -> image 64x48 image/png data=0 srclen=41 base=1 title=0 alt=1",
+    "WAIT ok 35-line: [jihad-bs] inject imageinfo 340 775 -> image 64x48 image/png data=0 srclen=51 base=1 title=0 alt=1",
+    "WAIT ok 37-line: [jihad-bs] saveImage q=-1: saved (174 bytes) in the folder asked, shown, a name of 9 characters",
+    "WAIT ok 39-line: [jihad-bs] saveImage q=-1: saved (174 bytes) in the folder asked, shown, a name of 11 characters",
+    "WAIT ok 41-line: [jihad-bs] saveImage q=-1: saved (106 bytes) in the folder asked, shown, a name of 9 characters",
+    "WAIT ok 43-line: [jihad-bs] saveImage q=-1: saved (313 bytes) in the folder asked, shown, a name of 9 characters",
+    "WAIT ok 45-line: [jihad-bs] saveImage q=-1: saved (561 bytes) in the folder asked, shown, a name of 8 characters",
+    "WAIT ok 47-line: [jihad-bs] saveImage q=-1: saved (79895 bytes) in the folder asked, shown, a name of 9 characters",
+    "WAIT ok 49-line: [jihad-bs] saveImage q=-1: saved (215 bytes) in the folder asked, shown, a name of 14 characters",
+    "WAIT ok 51-line: [jihad-bs] saveImage q=-1: saved (364 bytes) in the folder asked, shown, a name of 11 characters",
+    "WAIT ok 53-line: [jihad-bs] saveImage q=-1: saved (364 bytes) in the folder asked, shown, a name of 19 characters",
+    "WAIT ok 58-line: [jihad-bs] copyImage q=-1: on the clipboard",
+    "WAIT ok 60-line: [jihad-bs] copyImage q=-1: on the clipboard",
+    "WAIT ok 62-line: [jihad-bs] copyImage q=-1: on the clipboard",
+    "WAIT ok 64-line: [jihad-bs] copyImage q=-1: the image is too large to copy",
+    "WAIT ok 66-line: [jihad-bs] inject imageinfo 120 175 -> image 64x48 image/png data=0 srclen=39 base=1 title=0 alt=1"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-kinds-page_.jpg"
+   ],
+   "seconds": 77,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8079/?v=1: connected at +1 s, load done at +7 s, 15 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSIT",
+   "restore": "mochi: (83047/551945843) jihad-mochi (start) running, process 27794; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-linked",
+   "kit": "cavekit-image-menu.md R1",
+   "item": "An image inside a link offers the link's entries and the image's four, and Copy Image Address there gives the image's address, not the link's; a hold on plain words offers none of the image's entries",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-text state = [loaded]",
+    "WAIT ok 18-line: [jihad-bs] imageInfo q=1: an image (1024x1024 image/jpeg)",
+    "CHECK ok 19-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-wallpaper-earth.jpg]",
+    "WAIT ok 20-launch: load done",
+    "WAIT ok 21-text state = [loaded]",
+    "WAIT ok 23-line: [jihad-bs] hold at 121,175 editable=0 wasFocused=0",
+    "CHECK ok 26-quiet: no line imageInfo q=\\|saveImage q=\\|copyImage q= for 3 s"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-linked-linked-menu_-screen.jpg",
+    "kept/mochi-image-menu-linked-words-menu_-screen.jpg"
+   ],
+   "seconds": 86,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-one.html?k=link: connected at +1 s, load done at +7 s, 10 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the j",
+   "restore": "mochi: (83133/111298715) jihad-mochi (start) running, process 31420; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-page-hold",
+   "kit": "cavekit-image-menu.md R1",
+   "item": "An image whose page handles the hold itself (contextmenu, preventDefault) gets the page's event and no menu of the card's; one whose page only listens gets the event and then the card's image menu; a page's own script firing hold, mouse and touch events at an image raises no menu, saves and copies nothing",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 16-text state = [loaded]",
+    "WAIT ok 19-still 230,100,756,600",
+    "WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 page: hold: the page handled the contextmenu event itself, no menu",
+    "WAIT ok 23-text note = [handled contextmenu=1]",
+    "CHECK ok 27-region-equal: region 230,100-756,600: colours 1 hash 8ccbf15d rows 500 uniform 500 light 100-599 blue none = the sample's hash",
+    "WAIT ok 28-launch: load done",
+    "WAIT ok 29-text state = [loaded]",
+    "WAIT ok 32-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image",
+    "WAIT ok 33-text note = [heard contextmenu=1]",
+    "WAIT ok 38-line: [jihad-bs] imageInfo q=2: an image (1024x1024 image/jpeg)",
+    "CHECK ok 39-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-wallpaper-earth.jpg]",
+    "WAIT ok 40-launch: load done",
+    "WAIT ok 41-text state = [loaded]",
+    "WAIT ok 43-still 230,100,756,600",
+    "WAIT ok 45-text note = [synth running]",
+    "CHECK ok 46-quiet: no line imageInfo q=\\|saveImage q=\\|copyImage q=\\|page-hold\\|hold at  for 6 s",
+    "CHECK ok 47-region-equal: region 230,100-756,600: colours 1 hash 8ccbf15d rows 500 uniform 500 light 100-599 blue none = the sample's hash",
+    "CHECK ok 49-clipboard: the system clipboard holds [before-the-script]"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-page-hold-handled_-screen.jpg",
+    "kept/mochi-image-menu-page-hold-heard-menu_-screen.jpg",
+    "kept/mochi-image-menu-page-hold-synth_-screen.jpg"
+   ],
+   "seconds": 94,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-one.html?k=handled: connected at +2 s, load done at +7 s, 4 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the",
+   "restore": "mochi: (83226/907666696) jihad-mochi (start) running, process 3048; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-photos",
+   "kit": "cavekit-image-menu.md R4",
+   "item": "Copy To Photos in the image's menu, by touch: the photograph's file is on the media storage in the bytes the server sent, the media index (what the Photos app lists) has it in the album Miscellaneous, which the word to the person names, and a second copy is a second file",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 13-text state = [loaded]",
+    "WAIT ok 18-line: [jihad-bs] saveImage q=1: saved (172847 bytes) in the folder asked, shown, a name of 25 characters",
+    "CHECK ok 20-file-sum: /media/internal/jihad-wallpaper-earth.jpg (172847 bytes) has the md5 adac5265f677cd5e32125e2caed376c8",
+    "CHECK ok 21-photos: the media index lists /media/internal/jihad-wallpaper-earth.jpg in the album Miscellaneous",
+    "WAIT ok 25-line: [jihad-bs] saveImage q=3: saved (172847 bytes) in the folder asked, shown, a name of 27 characters",
+    "CHECK ok 26-file-sum: /media/internal/jihad-wallpaper-earth-2.jpg (172847 bytes) has the md5 adac5265f677cd5e32125e2caed376c8",
+    "CHECK ok 27-photos: the media index lists /media/internal/jihad-wallpaper-earth-2.jpg in the album Miscellaneous"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-photos-menu_-screen.jpg",
+    "kept/mochi-image-menu-photos-word_-screen.jpg"
+   ],
+   "seconds": 85,
+   "note": "photos: 0 of the scripts' own pictures at the top of the media storage before the run; the system's file watcher is working",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-one.html?k=earth: connected at +1 s, load done at +7 s, 16 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the ",
+   "restore": "mochi: (83307/408558533) jihad-mochi (start) running, process 6632; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-wallpaper-gif",
+   "kit": "cavekit-image-menu.md R5",
+   "item": "Set Wallpaper on an animated GIF, which the system's import does not read: the frame shown goes to the system as a PNG and is the wallpaper, the scratch file removed",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 13-text state = [loaded]",
+    "WAIT ok 18-line: [jihad-bs] saveImage q=1: saved (172 bytes) in the folder asked, shown, a name of 15 characters, for the wallpaper",
+    "CHECK ok 19-wallpaper: the wallpaper is anim-22b232.png",
+    "WAIT ok 20-line: [jihad-bs] saveImage q=2: the wallpaper's scratch file removed",
+    "CHECK ok 22-file: /media/internal/.wallpapers/anim-22b232.png (172 bytes) holds [PNG]",
+    "CHECK ok 23-no-file: no file /media/internal/.jihad-scratch/*"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-wallpaper-gif-menu_-screen.jpg",
+    "kept/mochi-image-menu-wallpaper-gif-word_-screen.jpg"
+   ],
+   "seconds": 65,
+   "note": "wallpaper kept: { \"wallpaperName\": \"19.jpg\", \"wallpaperFile\": \"\\/media\\/internal\\/.wallpapers\\/19.jpg\", \"wallpaperThumbFile\": \"\\/media\\/",
+   "start": "mochi card on http://192.168.1.245:8079/?v=3: connected at +1 s, load done at +7 s, 18 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSIT",
+   "restore": "mochi: (83375/723846816) jihad-mochi (start) running, process 10167; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-wallpaper-stays",
+   "kit": "cavekit-image-menu.md R5",
+   "item": "The wallpaper set from the image's menu is still the system's after the system's UI is restarted and the browser's card is closed with it",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 13-text state = [loaded]",
+    "WAIT ok 17-line: [jihad-bs] saveImage q=1: saved (172847 bytes) in the folder asked, shown, a name of 32 characters, for the wallpaper",
+    "CHECK ok 18-wallpaper: the wallpaper is jihad-wallpaper-earth-238813.jpg",
+    "WAIT ok 19-line: [jihad-bs] saveImage q=2: the wallpaper's scratch file removed",
+    "CHECK ok 21-wallpaper: the wallpaper is jihad-wallpaper-earth-238813.jpg"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-wallpaper-stays-after-restart_-screen.jpg"
+   ],
+   "seconds": 109,
+   "note": "wallpaper kept: { \"wallpaperName\": \"19.jpg\", \"wallpaperFile\": \"\\/media\\/internal\\/.wallpapers\\/19.jpg\", \"wallpaperThumbFile\": \"\\/media\\/",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-wallpaper.html?v=1: connected at +1 s, load done at +6 s, 11 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job'",
+   "restore": "mochi: (83485/129660869) jihad-mochi (start) running, process 14429; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "image-menu-wallpaper",
+   "kit": "cavekit-image-menu.md R5",
+   "item": "Set Wallpaper in the image's menu makes the photograph the system's wallpaper, the card view shows it behind the cards, and the device's own wallpaper comes back after",
+   "section": "Images",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 15-text state = [loaded]",
+    "WAIT ok 20-line: [jihad-bs] saveImage q=1: saved (172847 bytes) in the folder asked, shown, a name of 32 characters, for the wallpaper",
+    "CHECK ok 21-wallpaper: the wallpaper is jihad-wallpaper-earth-254ffb.jpg",
+    "WAIT ok 23-line: [jihad-bs] saveImage q=2: the wallpaper's scratch file removed",
+    "CHECK ok 25-no-file: no file /media/internal/.jihad-scratch/*",
+    "CHECK ok 26-wallpaper-kept: the wallpaper before (19.jpg) is still in the system's folder (272905 bytes)"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-wallpaper-menu_-screen.jpg",
+    "kept/mochi-image-menu-wallpaper-word_-screen.jpg",
+    "kept/mochi-image-menu-wallpaper-cardview_-screen.jpg",
+    "kept/mochi-image-menu-wallpaper-back_-screen.jpg"
+   ],
+   "seconds": 75,
+   "note": "wallpaper kept: { \"wallpaperName\": \"19.jpg\", \"wallpaperFile\": \"\\/media\\/internal\\/.wallpapers\\/19.jpg\", \"wallpaperThumbFile\": \"\\/media\\/",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-wallpaper.html?v=1: connected at +3 s, load done at +8 s, 9 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's",
+   "restore": "mochi: (83559/601623373) jihad-mochi (start) running, process 18176; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "keyboard-fields",
+   "kit": "cavekit-input-bridging.md R2",
+   "item": "Tap a field on several pages in one session: the keyboard comes up every time and the page does not jump away from the field (the field stays within reach above the keyboard)",
+   "section": "Keyboard and text",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 297 landed on document y 279)",
+    "CHECK ok 9-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "CHECK ok 10-visible: area on the screen at 9,156-484,196 (the reach ends at 600, keyboard 1)",
+    "CHECK ok 12-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 13-launch: load done",
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 109 landed on document y 31)",
+    "CHECK ok 16-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "CHECK ok 17-visible: field on the screen at 16,280-522,315 (the reach ends at 600, keyboard 1)"
+   ],
+   "kept": [],
+   "seconds": 71,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-input-echo.html: connected at +2 s, load done at +8 s, 10 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (83631/350267952) jihad-mochi (start) running, process 22230; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "long-press-menu",
+   "kit": "cavekit-ui-shell.md R7",
+   "item": "Hold on a link: the long-press menu comes up over the page (the frame changes where it stands) and a tap outside takes it away; a plain tap on the link is unaffected (it navigates)",
+   "section": "Chrome, menus and dialogs",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 109 landed on document y 31)",
+    "WAIT ok 10-differs 0,300,756,900",
+    "WAIT ok 12-still 0,300,756,900",
+    "WAIT ok 14-load",
+    "CHECK ok 15-url: load done uri=http://192.168.1.245:8077/jihad-long-static.html"
+   ],
+   "kept": [],
+   "seconds": 65,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +7 s, 5 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (83695/866884828) jihad-mochi (start) running, process 25881; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "long-press-text-field",
+   "kit": "cavekit-ui-shell.md R7",
+   "item": "Hold on text and on a field: the daemon sees a hold (editable 0, then 1) and the card's menu comes up over the page; a tap outside takes it away and a plain tap afterwards is unaffected",
+   "section": "Chrome, menus and dialogs",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 109 landed on document y 31)",
+    "WAIT ok 10-differs 0,100,756,600",
+    "WAIT ok 13-still 0,100,756,600",
+    "WAIT ok 15-line: [jihad-bs] hold at 270,219 editable=1 wasFocused=0",
+    "WAIT ok 18-still 0,100,400,240",
+    "WAIT ok 20-load",
+    "CHECK ok 21-url: load done uri=http://192.168.1.245:8077/jihad-long-static.html"
+   ],
+   "kept": [
+    "kept/mochi-long-press-text-field-hold-text_.jpg",
+    "kept/mochi-long-press-text-field-hold-field_.jpg"
+   ],
+   "seconds": 70,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-card-events.html: connected at +1 s, load done at +7 s, 9 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's J",
+   "restore": "mochi: (83766/426562296) jihad-mochi (start) running, process 29813; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "mochi-paste",
+   "kit": "cavekit-mochi-ui.md R2",
+   "item": "Mochi: with the keyboard up over a page field, a hold on the field offers Paste in the card's sheet (the frame kept), and Paste puts the clipboard's text in that field: the daemon gives the field the hold was on its focus back (the sheet took it), no click at a remembered point",
+   "section": "Keyboard and text",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 297 landed on document y 279)",
+    "CHECK ok 10-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 13-differs 100,100,668,420",
+    "WAIT ok 16-line: [jihad-bs] insert: the field the hold was on, focused again",
+    "WAIT ok 17-still 100,100,668,420",
+    "CHECK ok 18-text-has: echo = [plain n=1 c=0 last=[mochi-paste-words] value=[mochi-paste-words] area n=0 c=0 last=[] value=[] ctl n=0 c=0 last=[] state=[] value=[] num n=0 c=0 last=[] value=[] focus=plain keydowns=0] holds [value=[mochi-paste-words]]",
+    "CHECK ok 20-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)"
+   ],
+   "kept": [
+    "kept/mochi-mochi-paste-mochi-field-sheet_.jpg"
+   ],
+   "seconds": 69,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-input-echo.html: connected at +3 s, load done at +9 s, 7 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mochi: (83835/306735171) jihad-mochi (start) running, process 999; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "typing-caret",
+   "kit": "cavekit-input-bridging.md R2",
+   "item": "Type in a page's field on the system keyboard: the characters land (the page's readout), the caret is there; holding Backspace repeats (the field empties)",
+   "section": "Keyboard and text",
+   "verdict": "pass",
+   "checks": [
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 297 landed on document y 279)",
+    "CHECK ok 9-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 11-text echo = [plain n=6 c=0 last=[abcdef] value=[abcdef] area n=0 c=0 last=[] value=[] ctl n=0 c=0 last=[] state=[] value=[] num n=0 c=0 last=[] value=[] focus=plain keydowns=0]",
+    "WAIT ok 13-text echo = [plain n=12 c=0 last=[] value=[] area n=0 c=0 last=[] value=[] ctl n=0 c=0 last=[] state=[] value=[] num n=0 c=0 last=[] value=[] focus=plain keydowns=0]",
+    "CHECK ok 15-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)"
+   ],
+   "kept": [],
+   "seconds": 67,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-input-echo.html: connected at +1 s, load done at +7 s, 8 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JI",
+   "restore": "mochi: (83902/255838121) jihad-mochi (start) running, process 4649; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (83904/159321380) jihad (start) running, process 29910\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (83909/140444639) jihad-mochi (start) running, process 4649\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (83914/944841822) jihad-mojo (start) running, process 9063\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 1% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 1654
+}

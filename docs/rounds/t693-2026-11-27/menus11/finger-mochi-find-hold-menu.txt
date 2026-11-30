@@ -1,0 +1,31 @@
+CLOCK 0 s: line 9 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 129 landed on document y 51)
+CLOCK 5 s: line 10 sample
+  sample before-hold of 0,100,500,500: hash b0e137d2
+CLOCK 5 s: line 11 hold-on
+  hold on p1 at 382 192
+CLOCK 11 s: line 12 wait
+WAIT ok 12-line: [jihad-bs] notify: page-hold: {"editable":false,"readOnly":false,"selected":false} (pushed)
+CLOCK 11 s: line 13 wait
+WAIT ok 13-differs 0,100,500,500
+CLOCK 11 s: line 14 wait
+WAIT ok 14-still 0,100,500,500
+CLOCK 12 s: line 15 chrome
+  chrome hold-find tapped at 384 364
+CLOCK 13 s: line 16 expect
+CHECK ok 16-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 14 s: line 17 type-keys
+  typed [zebra] on the keyboard
+CLOCK 16 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] find (5 bytes) -> 1
+CLOCK 17 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] notify: find-result: {"index":1,"total":6,"more":false,"wrapped":false} (pushed)
+CLOCK 17 s: line 20 mark
+  the log marked
+CLOCK 17 s: line 21 chrome
+  chrome find-done tapped at 732 98
+CLOCK 18 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 page: find: cleared
+CLOCK 19 s: line 23 expect
+CHECK ok 23-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 2 FAILS 0

@@ -1,0 +1,31 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text note = [slow: second frame]
+CLOCK 1 s: line 14 hold-on
+  hold on img at 120 248
+CLOCK 4 s: line 15 pause
+  pause 1500 ms (the slow human)
+CLOCK 6 s: line 16 chrome
+  chrome image-copy tapped at 383 480
+CLOCK 6 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] copyImage q=3: on the clipboard
+CLOCK 6 s: line 18 expect
+CHECK ok 18-clipboard: the system clipboard holds [http://192.168.1.245:8079/img/slow.gif]
+CLOCK 6 s: line 19 tap
+  tap at 231,854 -> clickAt 232 781
+CLOCK 10 s: line 20 expect
+CHECK ok 20-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 10 s: line 21 hold-on
+  hold on rich at 231 485
+CLOCK 18 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] hold at 232,457 editable=1 wasFocused=1
+CLOCK 18 s: line 23 chrome
+  chrome field-paste tapped at 383 360
+CLOCK 19 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)
+CLOCK 19 s: line 25 wait
+WAIT ok 25-text pastepx = [px=40,80,220 64x48]
+CLOCK 20 s: line 26 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 21 s: line 27 expect
+CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CHECKS 3 FAILS 0

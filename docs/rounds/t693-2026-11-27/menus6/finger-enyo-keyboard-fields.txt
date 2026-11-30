@@ -1,0 +1,23 @@
+CLOCK 0 s: line 7 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 301 landed on document y 279)
+CLOCK 5 s: line 8 tap
+  tap at 247,180 -> clickAt 316 125
+CLOCK 9 s: line 9 expect
+CHECK ok 9-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 10 s: line 10 expect
+CHECK ok 10-visible: area on the screen at 9,160-484,200 (the reach ends at 600, keyboard 1)
+CLOCK 13 s: line 11 tap-at
+  tap at 384,100 -> clickAt 491 22
+CLOCK 14 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 15 s: line 13 launch
+WAIT ok 13-launch: load done
+CLOCK 17 s: line 14 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 113 landed on document y 31)
+CLOCK 27 s: line 15 tap
+  tap at 269,301 -> clickAt 270 219
+CLOCK 32 s: line 16 expect
+CHECK ok 16-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 33 s: line 17 expect
+CHECK ok 17-visible: field on the screen at 16,284-522,319 (the reach ends at 600, keyboard 1)
+CHECKS 5 FAILS 0

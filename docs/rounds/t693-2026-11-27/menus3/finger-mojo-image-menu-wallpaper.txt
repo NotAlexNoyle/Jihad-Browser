@@ -1,0 +1,35 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text state = [loaded]
+CLOCK 1 s: line 16 hold-on
+  hold on earth at 120 248
+CLOCK 6 s: line 17 pause
+  pause 1500 ms (the slow human)
+CLOCK 8 s: line 18 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 10 s: line 19 chrome
+  chrome image-wallpaper tapped at 383 633
+CLOCK 11 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] saveImage q=3: saved (172847 bytes) in the folder asked, shown, a name of 32 characters, for the wallpaper
+CLOCK 12 s: line 21 expect
+CHECK ok 21-wallpaper: the wallpaper is jihad-wallpaper-earth-df242c.jpg
+CLOCK 12 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] saveImage q=4: the wallpaper's scratch file removed
+CLOCK 12 s: line 24 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 14 s: line 25 expect
+CHECK ok 25-no-file: no file /media/internal/.jihad-scratch/*
+CLOCK 14 s: line 26 expect
+CHECK ok 26-wallpaper-kept: the wallpaper before (19.jpg) is still in the system's folder (272905 bytes)
+CLOCK 14 s: line 28 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 15 s: line 29 card-view
+  the other app (com.palm.app.notes, 1 process(es), listed after 0 s) closed: the card view
+CLOCK 20 s: line 30 shoot-screen
+  screen kept: /media/internal/jihad-finger/cardview_.screen.png
+CLOCK 22 s: line 31 card-pick
+  the card at 384,512 tapped in the card view (the log marked)
+CLOCK 23 s: line 32 pause
+  pause 1500 ms (the slow human)
+CLOCK 24 s: line 33 shoot-screen
+  screen kept: /media/internal/jihad-finger/back_.screen.png
+CHECKS 3 FAILS 0

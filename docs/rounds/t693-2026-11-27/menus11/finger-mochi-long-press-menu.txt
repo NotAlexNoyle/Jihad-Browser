@@ -1,0 +1,19 @@
+CLOCK 0 s: line 7 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 109 landed on document y 31)
+CLOCK 8 s: line 8 sample
+  sample page of 0,300,756,900: hash 4ddc5582
+CLOCK 8 s: line 9 hold-on
+  hold on away at 202 417
+CLOCK 14 s: line 10 wait
+WAIT ok 10-differs 0,300,756,900
+CLOCK 14 s: line 11 dismiss
+  a tap to dismiss at 640,960
+CLOCK 15 s: line 12 wait
+WAIT ok 12-still 0,300,756,900
+CLOCK 16 s: line 13 tap
+  tap at 202,417 -> clickAt 203 339
+CLOCK 20 s: line 14 wait
+WAIT ok 14-load
+CLOCK 22 s: line 15 expect
+CHECK ok 15-url: load done uri=http://192.168.1.245:8077/jihad-long-static.html
+CHECKS 1 FAILS 0

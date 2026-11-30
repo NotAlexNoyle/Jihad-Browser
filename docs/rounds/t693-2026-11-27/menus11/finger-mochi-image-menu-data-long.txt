@@ -1,0 +1,57 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 1 s: line 14 clipboard-set
+  the system clipboard set to [before-the-huge-one]
+CLOCK 1 s: line 15 hold-on
+  hold on img at 120 253
+CLOCK 3 s: line 16 pause
+  pause 1500 ms (the slow human)
+CLOCK 4 s: line 17 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 6 s: line 18 chrome
+  chrome image-address tapped at 384 268
+CLOCK 6 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] imageInfo q=1: an image (200x150 image/svg+xml)
+CLOCK 6 s: line 20 wait
+WAIT ok 20-word: the card said [This image.s address is too long to copy; use Copy Image instead\.]
+CLOCK 6 s: line 21 shoot-screen
+  screen kept: /media/internal/jihad-finger/too-long_.screen.png
+CLOCK 8 s: line 22 expect
+CHECK ok 22-clipboard: the system clipboard holds [before-the-huge-one]
+CLOCK 8 s: line 23 hold-on
+  hold on img at 120 253
+CLOCK 11 s: line 24 pause
+  pause 1500 ms (the slow human)
+CLOCK 12 s: line 25 chrome
+  chrome image-copy tapped at 384 220
+CLOCK 13 s: line 26 wait
+WAIT ok 26-line: [jihad-bs] copyImage q=3: on the clipboard
+CLOCK 13 s: line 27 wait
+WAIT ok 27-word: the card said [Image copied]
+CLOCK 13 s: line 28 shoot-screen
+  screen kept: /media/internal/jihad-finger/copied_.screen.png
+CLOCK 14 s: line 29 expect
+CHECK ok 29-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 15 s: line 30 tap
+  tap at 231,859 -> clickAt 232 781
+CLOCK 17 s: line 31 expect
+CHECK ok 31-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 18 s: line 32 hold-on
+  hold on rich at 231 485
+CLOCK 23 s: line 33 wait
+WAIT ok 33-line: [jihad-bs] hold at 232,407 editable=1 wasFocused=1
+CLOCK 24 s: line 34 chrome
+  chrome field-paste tapped at 143 193
+CLOCK 24 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] paste: the copied picture into a rich editor (pasted)
+CLOCK 25 s: line 36 wait
+WAIT ok 36-text paste = [paste files=1 type=image/png]
+CLOCK 26 s: line 37 wait
+WAIT ok 37-text richstate = [rich imgs=1 text=0 plain=0]
+CLOCK 26 s: line 38 shoot-screen
+  screen kept: /media/internal/jihad-finger/pasted_.screen.png
+CLOCK 27 s: line 39 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 28 s: line 40 expect
+CHECK ok 40-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 4 FAILS 0

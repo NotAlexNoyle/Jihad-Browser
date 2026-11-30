@@ -1,0 +1,50 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text state = [loaded]
+CLOCK 1 s: line 15 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 1 s: line 16 hold-on
+  hold on img at 120 248
+CLOCK 7 s: line 17 pause
+  pause 1500 ms (the slow human)
+CLOCK 8 s: line 18 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 10 s: line 19 chrome
+  chrome image-copy tapped at 383 480
+CLOCK 11 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] copyImage q=3: on the clipboard
+CLOCK 11 s: line 21 expect
+CHECK ok 21-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]
+CLOCK 11 s: line 22 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 13 s: line 24 hold-on
+  hold on rich at 231 854
+CLOCK 19 s: line 25 pause
+  pause 1500 ms (the slow human)
+CLOCK 20 s: line 26 shoot-screen
+  screen kept: /media/internal/jihad-finger/rich-menu_.screen.png
+CLOCK 22 s: line 27 chrome
+  chrome field-paste tapped at 339 756
+CLOCK 23 s: line 28 wait
+CHECK FAIL 28-wait-line: no line paste: the copied picture into a rich editor (pasted) within the bound
+  frame kept: /media/internal/jihad-finger/28-wait-line_.last.raw
+CLOCK 38 s: line 29 wait
+CHECK FAIL 29-wait-text: paste never read paste files=1 type=image/png within the bound
+  frame kept: /media/internal/jihad-finger/29-wait-text_.last.raw
+CLOCK 58 s: line 30 wait
+CHECK FAIL 30-wait-text: richstate never read rich imgs=1 text=0 plain=0 within the bound
+  frame kept: /media/internal/jihad-finger/30-wait-text_.last.raw
+CLOCK 68 s: line 31 shoot-screen
+  screen kept: /media/internal/jihad-finger/pasted_.screen.png
+CLOCK 69 s: line 33 clipboard-set
+  the system clipboard set to [later-words]
+CLOCK 69 s: line 34 hold-on
+  hold on rich at 231 701
+CLOCK 72 s: line 35 pause
+  pause 1500 ms (the slow human)
+CLOCK 73 s: line 36 chrome
+  chrome field-paste tapped at 339 603
+CLOCK 74 s: line 37 wait
+CHECK FAIL 37-wait-text: richstate never read rich imgs=1 text=11 plain=0 within the bound
+  frame kept: /media/internal/jihad-finger/37-wait-text_.last.raw
+CHECKS 5 FAILS 4
+novacom: unexpected EOF from server

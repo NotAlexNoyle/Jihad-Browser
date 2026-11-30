@@ -1,0 +1,26 @@
+# Mochi's card and its daemon's notices (cavekit-gre-widgets.md R5): the card subscribes to them once, and until
+# 2026-11-30 never again, so a daemon started again under an open card (after a crash, an engine update) was no longer
+# heard: no sheet at a hold on a field, no word after a copy, no count from Find. Enyo's and Mojo's subscriptions have
+# their frameworks' `resubscribe`. Here the daemon is stopped and started again under the card; a hold on the page's
+# field must still raise the card's sheet (its notice arrives), and the card's log says whether it had to ask again.
+id: mochi-notices-after-restart
+section: Keyboard and text
+item: Mochi: with its daemon stopped and started again under the open card, the card still hears the daemon: a hold on a page field raises the sheet
+shells: mochi
+page: http://192.168.1.245:8077/jihad-input-echo.html
+kit: cavekit-gre-widgets.md R5
+calibrate echo
+daemon-restart http://192.168.1.245:8077/jihad-input-echo.html
+wait rect plain 30
+wait still 100,100,668,420 6
+tap plain
+expect keyboard up 8
+sample page 100,100,668,420
+hold-on plain 1500
+wait line 'notify: page-hold: .* (pushed)' 6
+wait differs 100,100,668,420 page 5
+shoot sheet-after-restart
+chrome field-cancel
+wait still 100,100,668,420 4
+chrome kb-hide
+expect keyboard down 8

@@ -1,0 +1,39 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect sel:#mine .card
+CLOCK 1 s: line 14 tap
+  tap at 112,455 -> clickAt 113 1903
+CLOCK 9 s: line 15 wait
+WAIT ok 15-rect sel:#files button
+CLOCK 11 s: line 16 tap
+  tap at 382,517 -> clickAt 383 1965
+CLOCK 15 s: line 17 expect
+CHECK ok 17-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-1.fifo
+CLOCK 16 s: line 18 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 17 s: line 19 expect
+CHECK ok 19-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 17 s: line 20 wait
+WAIT ok 20-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 19 s: line 21 launch
+WAIT ok 21-launch: load done
+CLOCK 22 s: line 22 wait
+WAIT ok 22-text state = [loaded]
+CLOCK 23 s: line 23 clipboard-set
+  the system clipboard set to [before-the-persona]
+CLOCK 23 s: line 24 hold-on
+  hold on img at 120 248
+CLOCK 28 s: line 25 pause
+  pause 1500 ms (the slow human)
+CLOCK 30 s: line 26 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu-persona_.screen.png
+CLOCK 31 s: line 27 chrome
+  chrome image-address tapped at 383 531
+CLOCK 32 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] imageInfo q=5: an image (2x2 image/png)
+CLOCK 32 s: line 29 expect
+CHECK ok 29-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]
+CLOCK 32 s: line 30 wait
+WAIT ok 30-word: the card said [Image address copied]
+CLOCK 33 s: line 31 shoot-screen
+  screen kept: /media/internal/jihad-finger/word-persona_.screen.png
+CHECKS 3 FAILS 0

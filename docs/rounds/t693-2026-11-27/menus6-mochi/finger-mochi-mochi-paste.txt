@@ -1,0 +1,25 @@
+CLOCK 0 s: line 7 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 297 landed on document y 279)
+CLOCK 3 s: line 8 tap
+  tap at 247,139 -> clickAt 316 77
+CLOCK 6 s: line 9 expect
+CHECK ok 9-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 7 s: line 10 sample
+  sample page of 100,100,668,420: hash 7e35caf5
+CLOCK 7 s: line 11 hold-on
+  hold on plain at 247 139
+CLOCK 12 s: line 12 wait
+CHECK FAIL 12-wait-differs: 100,100,668,420 still shows the sample page after the bound
+  frame kept: /media/internal/jihad-finger/12-wait-differs_.last.raw
+CLOCK 20 s: line 13 shoot
+  frame kept: /media/internal/jihad-finger/mochi-field-sheet_.last.raw
+CLOCK 20 s: line 14 chrome
+  chrome field-cancel tapped at 601 297
+CLOCK 21 s: line 15 wait
+WAIT ok 15-still 100,100,668,420
+CLOCK 22 s: line 16 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 23 s: line 17 expect
+CHECK ok 17-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 3 FAILS 1
+novacom: unexpected EOF from server

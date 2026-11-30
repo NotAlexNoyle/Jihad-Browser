@@ -1,0 +1,63 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-text state = [loaded]
+CLOCK 1 s: line 13 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 1 s: line 14 hold-on
+  hold on img at 120 257
+CLOCK 7 s: line 15 pause
+  pause 1500 ms (the slow human)
+CLOCK 9 s: line 16 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 10 s: line 17 chrome
+  chrome image-address tapped at 212 292
+CLOCK 11 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] imageInfo q=1: an image (200x150 image/svg+xml)
+CLOCK 11 s: line 19 expect
+CHECK ok 19-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-im-bee.svg]
+CLOCK 11 s: line 20 wait
+WAIT ok 20-word: the card said [Image address copied]
+CLOCK 12 s: line 21 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 13 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 16 s: line 23 wait
+WAIT ok 23-text state = [loaded]
+CLOCK 17 s: line 24 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 17 s: line 25 hold-on
+  hold on img at 120 257
+CLOCK 23 s: line 26 pause
+  pause 1500 ms (the slow human)
+CLOCK 24 s: line 27 chrome
+  chrome image-address tapped at 212 292
+CLOCK 25 s: line 28 wait
+WAIT ok 28-line: [jihad-bs] imageInfo q=3: an image (200x150 image/svg+xml)
+CLOCK 26 s: line 29 expect
+CHECK ok 29-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-im-bee.svg]
+CLOCK 26 s: line 30 wait
+WAIT ok 30-word: the card said [Image address copied]
+CLOCK 27 s: line 31 launch
+WAIT ok 31-launch: load done
+CLOCK 29 s: line 32 wait
+WAIT ok 32-text state = [loaded]
+CLOCK 30 s: line 33 clipboard-set
+  the system clipboard set to [before-the-long-one]
+CLOCK 30 s: line 34 hold-on
+  hold on img at 120 257
+CLOCK 36 s: line 35 pause
+  pause 1500 ms (the slow human)
+CLOCK 38 s: line 36 chrome
+  chrome image-address tapped at 212 292
+CLOCK 39 s: line 37 wait
+WAIT ok 37-line: [jihad-bs] imageInfo q=5: an image (200x150 image/svg+xml)
+CLOCK 39 s: line 38 shoot-screen
+  screen kept: /media/internal/jihad-finger/too-long_.screen.png
+CLOCK 41 s: line 39 wait
+WAIT ok 39-word: the card said [This image.s address is too long to copy; use Copy Image instead\.]
+CLOCK 42 s: line 40 expect
+CHECK ok 40-clipboard: the system clipboard holds [before-the-long-one]
+CLOCK 42 s: line 41 dwell
+  dwell 2000 ms (does it still hold?)
+CLOCK 44 s: line 42 expect
+CHECK ok 42-clipboard: the system clipboard holds [before-the-long-one]
+CHECKS 4 FAILS 0

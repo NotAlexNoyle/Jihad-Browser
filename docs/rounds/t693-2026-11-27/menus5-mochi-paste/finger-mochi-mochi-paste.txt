@@ -1,0 +1,23 @@
+CLOCK 0 s: line 7 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 297 landed on document y 279)
+CLOCK 2 s: line 8 tap
+  tap at 247,139 -> clickAt 316 77
+CLOCK 4 s: line 9 expect
+CHECK ok 9-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 4 s: line 10 sample
+  sample page of 100,100,668,420: hash 3b8f6f94
+CLOCK 4 s: line 11 hold-on
+  hold on plain at 247 139
+CLOCK 7 s: line 12 wait
+WAIT ok 12-differs 100,100,668,420
+CLOCK 7 s: line 13 shoot
+  frame kept: /media/internal/jihad-finger/mochi-field-sheet_.last.raw
+CLOCK 8 s: line 14 chrome
+  chrome dialog-cancel tapped at 523 193
+CLOCK 13 s: line 15 wait
+WAIT ok 15-still 100,100,668,420
+CLOCK 14 s: line 16 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 14 s: line 17 expect
+CHECK ok 17-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 2 FAILS 0

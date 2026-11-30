@@ -1,0 +1,21 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 0 s: line 14 hold-on
+  hold on earth at 120 253
+CLOCK 3 s: line 15 pause
+  pause 1500 ms (the slow human)
+CLOCK 4 s: line 16 chrome
+  chrome image-wallpaper tapped at 384 411
+CLOCK 5 s: line 17 wait
+WAIT ok 17-line: [jihad-bs] saveImage q=1: saved (172847 bytes) in the folder asked, shown, a name of 32 characters, for the wallpaper
+CLOCK 5 s: line 18 expect
+CHECK ok 18-wallpaper: the wallpaper is jihad-wallpaper-earth-238813.jpg
+CLOCK 5 s: line 19 wait
+WAIT ok 19-line: [jihad-bs] saveImage q=2: the wallpaper's scratch file removed
+CLOCK 5 s: line 20 sysmgr-restart
+  LunaSysMgr restarted (the manager answered after 0 s), the USB alert's Close tapped; the log marked
+CLOCK 55 s: line 21 expect
+CHECK ok 21-wallpaper: the wallpaper is jihad-wallpaper-earth-238813.jpg
+CLOCK 55 s: line 22 shoot-screen
+  screen kept: /media/internal/jihad-finger/after-restart_.screen.png
+CHECKS 2 FAILS 0

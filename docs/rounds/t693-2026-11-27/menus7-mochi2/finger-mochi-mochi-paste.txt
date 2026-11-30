@@ -1,0 +1,33 @@
+CLOCK 0 s: line 7 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 297 landed on document y 279)
+CLOCK 5 s: line 8 clipboard-set
+  the system clipboard set to [mochi-paste-words]
+CLOCK 5 s: line 9 tap
+  tap at 247,139 -> clickAt 316 77
+CLOCK 11 s: line 10 expect
+CHECK ok 10-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 12 s: line 11 sample
+  sample page of 100,100,668,420: hash 7e35caf5
+CLOCK 12 s: line 12 hold-on
+  hold on plain at 247 139
+CLOCK 18 s: line 13 wait
+CHECK FAIL 13-wait-differs: 100,100,668,420 still shows the sample page after the bound
+  frame kept: /media/internal/jihad-finger/13-wait-differs_.last.raw
+CLOCK 26 s: line 14 shoot
+  frame kept: /media/internal/jihad-finger/mochi-field-sheet_.last.raw
+CLOCK 27 s: line 15 chrome
+  chrome field-paste tapped at 143 193
+CLOCK 27 s: line 16 wait
+CHECK FAIL 16-wait-line: no line insert: the field the hold was on, focused again within the bound
+  frame kept: /media/internal/jihad-finger/16-wait-line_.last.raw
+CLOCK 41 s: line 17 wait
+WAIT ok 17-still 100,100,668,420
+CLOCK 42 s: line 18 expect
+CHECK FAIL 18-text-has: echo = [plain n=0 c=0 last=[] value=[] area n=0 c=0 last=[] value=[] ctl n=0 c=0 last=[] state=[] value=[] num n=0 c=0 last=[] value=[] focus=area keydowns=0] lacks [value=[mochi-paste-words]]
+  frame kept: /media/internal/jihad-finger/18-text-has_.last.raw
+CLOCK 43 s: line 19 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 44 s: line 20 expect
+CHECK ok 20-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 5 FAILS 3
+novacom: unexpected EOF from server

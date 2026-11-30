@@ -1,0 +1,23 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 1 s: line 14 hold-on
+  hold on anim at 340 453
+CLOCK 4 s: line 15 pause
+  pause 1500 ms (the slow human)
+CLOCK 6 s: line 16 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 7 s: line 17 chrome
+  chrome image-wallpaper tapped at 384 411
+CLOCK 8 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] saveImage q=1: saved (172 bytes) in the folder asked, shown, a name of 15 characters, for the wallpaper
+CLOCK 8 s: line 19 expect
+CHECK ok 19-wallpaper: the wallpaper is anim-d22580.png
+CLOCK 8 s: line 20 wait
+WAIT ok 20-line: [jihad-bs] saveImage q=2: the wallpaper's scratch file removed
+CLOCK 9 s: line 21 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 10 s: line 22 expect
+CHECK ok 22-file: /media/internal/.wallpapers/anim-d22580.png (172 bytes) holds [PNG]
+CLOCK 10 s: line 23 expect
+CHECK ok 23-no-file: no file /media/internal/.jihad-scratch/*
+CHECKS 3 FAILS 0

@@ -96,6 +96,54 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-11-30 2:45 PM New York** (the blocks below hold where this does not speak).
+
+- **The order of work (the owner, 2026-11-30):** Tier 100 (the image hold menu) -> T-584's open items (the owner keeps
+  T-584 open until no single picture is late: the main loop's busy spells are worked NOW, an exception to "finish, then
+  optimise" for these hitches only) -> Tier 101 (YouTube acceleration, T-695..T-698) -> T-583, T-699, T-706, T-655,
+  T-715, T-717 -> Tier 102 (email and phone links, T-707..T-714; kit `cavekit-email-phone-links.md`, commit 11e4f5e3)
+  -> Tier 97 (Eaglercraft, T-666..T-671: "defer eaglercraft until after email + phone"). Commits: the agent commits
+  (one a step, explicit paths, unsigned, never the `third_party/uxp` gitlink, the trailer `Co-Authored-By` only), the
+  owner pushes. Copy To Photos' word stays as it is when the system's indexer hangs.
+- **Tier 100 (cavekit-image-menu.md, T-687..T-693): DONE on webOS CE 3.1.0, 29 of the kit's 33 criteria ticked (R6's four wait for a stock 3.0.5 and a LuneOS device). The last sweep: round 11, 64 runs in the three shells, none failing, and round 12 (a Persona worn), 3 of 3; one verifier pass (four defects found and fixed) and one Codex review of the fixes (nine findings, each fixed).** `docs/rounds/t693-2026-11-27/README.md` is the record:
+  the scripts, twelve rounds, what was wrong and what was done, the verifier's pass and the one review of each piece.
+  T-694 (webOS 3.0.5 and LuneOS) waits for the devices.
+- **Traps of this work, none discoverable from the source:**
+  - **A fixture deleted files that were not its own (2026-11-29):** "remove every file a kept list does not name",
+    the list tested with `grep -x`, which the device's BusyBox 1.17.3 lacks. Lost for good: `hud1.png`, `hud2.png` at
+    the top of the media storage (the wallpapers were imported again). A cleanup removes only the names its script
+    makes; run a new device line by hand first; a round that touches media lists the folders before and after.
+  - **`filenotifyd` hangs** (T-716, the system's): its helper adopts an activity and never ends it, and nothing new
+    under `/media/internal` is indexed until `initctl stop filenotifyd; initctl start filenotifyd`. The photos fixture
+    reads the state and restarts it. Hidden files and folders are ignored by the watcher.
+  - **`PalmServiceBridge` does not keep `onservicecallback` alive:** a card that holds the bridge and not the
+    function goes deaf when the collector runs (Mochi, once in five runs). Keep the function (`JihadServices.js`
+    `keepCallback`).
+  - **The adapter's `clickAt` takes VIEW pixels** (it adds its scroll, divides by the zoom); a point remembered before
+    the keyboard moved the page is another place after. The daemon keeps the ELEMENT a hold was on instead.
+  - **The adapter checks the hit test's answer against its own schema (`additionalProperties:false`):** one new field
+    in the JSON and the whole answer is empty to the card (every hold raises the page's menu). Its strings have no
+    length bound there; the daemon sends addresses whole up to 4096 bytes.
+  - **A YAP string that does not fit a message (16 KB) goes out EMPTY**, the fields after it in place: bound every
+    string a page can lengthen (a `data:` address).
+  - **A card's clipboard write (a hidden textarea's cut) raises the keyboard** unless the keyboard is held manual for
+    that moment (Enyo `enyo.keyboard.suspend/resume`, Mochi `PalmSystem.setManualKeyboardEnabled`).
+  - **The finger suite reads its scripts and `fingerlib.sh` once, when `finger-run.py` starts**; a queued round
+    starts a new one per call. Edit the suite only between calls; never a round's own script while bash runs it.
+  - **`wait word TEXT`** (new): the card's log line "[word] TEXT" of this interface's card, TEXT from the word's
+    first character. Only the image entries' toasts are logged (their callers pass `true`); never log a toast by
+    its text.
+- **T-584, where it stands:** the piano's first note is silent though its key is drawn pressed, the same key's second
+  press sounds; it is not the sound's format (the control movie's MP3 key pressed first sounds, `probe6`). The piano
+  opens its sound stream at its load, the control movie at its first key. Queued behind Tier 100's rounds, each with
+  its log beside it in `docs/rounds/t584-2026-11-27/`: `probe7.sh` (the sound shim's trace, `JihadAlsaShim.c` THE
+  TRACE: what the player writes each half second), `late.sh` (each late single picture against the main thread's long
+  ticks, the lane's beats and the collections; the long-tick and lane lines carry the wall clock now), `firstpic.sh`
+  (Mochi's first picture after a load), `group.sh` (the main thread in a CPU group of its own, `/dev/cpuacct/UX/JIHAD`
+  at 1000, 2500, 5000 shares, against REST/DAEMONS and UX/APP: the long ticks are the thread standing runnable with a
+  few ms of work, its group past its share).
+- **The device:** the three shells run the daemon of this state (build of 12:43 PM) and its cards; the wallpaper is `19.jpg`, the wallpaper folder and the media storage as found; battery 100 % on the host's USB. The T-584 rounds named above run chained after 2:35 PM (each ends with the USB alert looked for).
+
 **STATE AT 2026-11-29 3:45 PM New York — HANDOFF for the next agent (`/ck:resume`; the prompt is
 `.cavekit/handoff-2026-11-29/next-agent-prompt.md`).** The blocks below hold where this does not speak.
 

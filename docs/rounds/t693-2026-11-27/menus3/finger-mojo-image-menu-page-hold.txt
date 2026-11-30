@@ -1,0 +1,63 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-text state = [loaded]
+CLOCK 1 s: line 19 wait
+WAIT ok 19-still 230,100,756,600
+CLOCK 2 s: line 20 sample
+  sample page of 230,100,756,600: hash 8ccbf15d
+CLOCK 2 s: line 21 hold-on
+  hold on img at 120 248
+CLOCK 8 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] js-console (no source):0:0 page: hold: the page handled the contextmenu event itself, no menu
+CLOCK 8 s: line 23 wait
+WAIT ok 23-text note = [handled contextmenu=1]
+CLOCK 9 s: line 24 shoot-screen
+  screen kept: /media/internal/jihad-finger/handled_.screen.png
+CLOCK 10 s: line 25 expect
+CHECK ok 25-region-equal: region 230,100-756,600: colours 1 hash 8ccbf15d rows 500 uniform 500 light 100-599 blue none = the sample's hash
+CLOCK 10 s: line 26 launch
+WAIT ok 26-launch: load done
+CLOCK 13 s: line 27 wait
+WAIT ok 27-text state = [loaded]
+CLOCK 14 s: line 28 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 14 s: line 29 hold-on
+  hold on img at 120 248
+CLOCK 18 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 18 s: line 31 wait
+WAIT ok 31-text note = [heard contextmenu=1]
+CLOCK 19 s: line 32 show-log
+  log: [jihad-bs] hold at 121,175 editable=0 wasFocused=0 (a link or image the page listens for holds on)
+  log: [jihad-bs] notify: page-hold: {"editable":false,"readOnly":false,"selected":false,"hit":true} (pushed)
+  log: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 19 s: line 33 pause
+  pause 1500 ms (the slow human)
+CLOCK 21 s: line 34 shoot-screen
+  screen kept: /media/internal/jihad-finger/heard-menu_.screen.png
+CLOCK 22 s: line 35 chrome
+  chrome image-address tapped at 383 531
+CLOCK 23 s: line 36 wait
+WAIT ok 36-line: [jihad-bs] imageInfo q=6: an image (1024x1024 image/jpeg)
+CLOCK 24 s: line 37 expect
+CHECK ok 37-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-wallpaper-earth.jpg]
+CLOCK 24 s: line 38 launch
+WAIT ok 38-launch: load done
+CLOCK 26 s: line 39 wait
+WAIT ok 39-text state = [loaded]
+CLOCK 27 s: line 40 clipboard-set
+  the system clipboard set to [before-the-script]
+CLOCK 27 s: line 41 wait
+WAIT ok 41-still 230,100,756,600
+CLOCK 28 s: line 42 sample
+  sample page of 230,100,756,600: hash 8ccbf15d
+CLOCK 29 s: line 43 wait
+WAIT ok 43-text note = [synth running]
+CLOCK 30 s: line 44 wait
+CHECK ok 44-quiet: no line imageInfo q=\|saveImage q=\|copyImage q=\|page-hold\|hold at  for 6 s
+CLOCK 36 s: line 45 expect
+CHECK ok 45-region-equal: region 230,100-756,600: colours 1 hash 8ccbf15d rows 500 uniform 500 light 100-599 blue none = the sample's hash
+CLOCK 37 s: line 46 shoot-screen
+  screen kept: /media/internal/jihad-finger/synth_.screen.png
+CLOCK 38 s: line 47 expect
+CHECK ok 47-clipboard: the system clipboard holds [before-the-script]
+CHECKS 5 FAILS 0

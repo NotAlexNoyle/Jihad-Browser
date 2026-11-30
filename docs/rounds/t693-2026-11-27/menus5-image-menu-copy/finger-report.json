@@ -1,0 +1,51 @@
+{
+ "date": "2026-11-30T07:25:28",
+ "shells": [
+  "mochi"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "image-menu-copy",
+   "kit": "cavekit-image-menu.md R2",
+   "item": "Copy Image in the image's menu, by touch: the address is the system clipboard's text, Paste in a rich editor puts the picture in (the page's paste event has a PNG file), Paste in a plain field gives the address, and a later text copy replaces the picture",
+   "section": "Images",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 14-text state = [loaded]",
+    "WAIT ok 20-line: [jihad-bs] copyImage q=1: on the clipboard",
+    "CHECK ok 21-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]",
+    "CHECK ok 25-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 27-line: [jihad-bs] hold at 232,407 editable=1 wasFocused=1",
+    "CHECK FAIL 30-wait-line: no line paste: the copied picture into a rich editor (pasted) within the bound",
+    "CHECK FAIL 31-wait-text: paste never read paste files=1 type=image/png within the bound",
+    "CHECK FAIL 32-wait-text: richstate never read rich imgs=1 text=0 plain=0 within the bound",
+    "CHECK ok 37-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 39-line: [jihad-bs] hold at 234,513 editable=1 wasFocused=1",
+    "CHECK FAIL 41-wait-text: richstate never read rich imgs=1 text=0 plain=44 within the bound",
+    "CHECK ok 46-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 48-line: [jihad-bs] hold at 232,407 editable=1 wasFocused=1",
+    "CHECK FAIL 50-wait-text: richtext never read text[later-words] within the bound",
+    "CHECK ok 52-text-lacks: paste = [-] lacks [files=2]",
+    "CHECK ok 54-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)"
+   ],
+   "kept": [
+    "kept/mochi-image-menu-copy-menu_-screen.jpg",
+    "kept/mochi-image-menu-copy-word_-screen.jpg",
+    "kept/mochi-image-menu-copy-rich-menu_-screen.jpg",
+    "kept/mochi-image-menu-copy-30-wait-line_.jpg",
+    "kept/mochi-image-menu-copy-31-wait-text_.jpg",
+    "kept/mochi-image-menu-copy-32-wait-text_.jpg",
+    "kept/mochi-image-menu-copy-pasted_-screen.jpg",
+    "kept/mochi-image-menu-copy-41-wait-text_.jpg",
+    "kept/mochi-image-menu-copy-50-wait-text_.jpg"
+   ],
+   "seconds": 161,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-image-one.html?k=plain: connected at +1 s, load done at +6 s, 3 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the j",
+   "restore": "mochi: (71468/386119493) jihad-mochi (start) running, process 22143; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (71469/963520975) jihad (start) running, process 19236\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (71474/676266603) jihad-mochi (start) running, process 22143\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (71480/160825269) jihad-mojo (start) running, process 26845\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 1% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 183
+}

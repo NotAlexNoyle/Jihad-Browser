@@ -1,0 +1,34 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 1 s: line 14 hold-on
+  hold on img at 120 248
+CLOCK 3 s: line 15 pause
+  pause 1500 ms (the slow human)
+CLOCK 5 s: line 16 shoot-screen
+  screen kept: /media/internal/jihad-finger/menu_.screen.png
+CLOCK 6 s: line 17 chrome
+  chrome image-photos tapped at 383 582
+CLOCK 7 s: line 18 wait
+WAIT ok 18-line: [jihad-bs] saveImage q=3: saved (172847 bytes) in the folder asked, shown, a name of 25 characters
+CLOCK 7 s: line 19 shoot-screen
+  screen kept: /media/internal/jihad-finger/word_.screen.png
+CLOCK 9 s: line 20 expect
+CHECK ok 20-file-sum: /media/internal/jihad-wallpaper-earth.jpg (172847 bytes) has the md5 adac5265f677cd5e32125e2caed376c8
+CLOCK 9 s: line 21 expect
+CHECK FAIL 21-photos: the media index does not list /media/internal/jihad-wallpaper-earth.jpg after 90 s: {"returnValue":true,"results":[]}
+  frame kept: /media/internal/jihad-finger/21-photos_.last.raw
+CLOCK 115 s: line 22 hold-on
+  hold on img at 120 248
+CLOCK 119 s: line 23 pause
+  pause 1500 ms (the slow human)
+CLOCK 120 s: line 24 chrome
+  chrome image-photos tapped at 383 582
+CLOCK 121 s: line 25 wait
+WAIT ok 25-line: [jihad-bs] saveImage q=7: saved (172847 bytes) in the folder asked, shown, a name of 27 characters
+CLOCK 121 s: line 26 expect
+CHECK ok 26-file-sum: /media/internal/jihad-wallpaper-earth-2.jpg (172847 bytes) has the md5 adac5265f677cd5e32125e2caed376c8
+CLOCK 121 s: line 27 expect
+CHECK FAIL 27-photos: the media index does not list /media/internal/jihad-wallpaper-earth-2.jpg after 90 s: {"returnValue":true,"results":[]}
+  frame kept: /media/internal/jihad-finger/27-photos_.last.raw
+CHECKS 4 FAILS 2
+novacom: unexpected EOF from server

@@ -1,0 +1,189 @@
+---
+created: "2026-11-30"
+last_edited: "2026-11-30"
+complexity: medium
+---
+
+# Cavekit: Email and Phone Links (Copy Email Address, Copy Phone Number, `mailto:`, `tel:`, `sms:`)
+
+## Scope
+The owner, 2026-11-30: **"new kit: copy email address. plus support mailto urls"**.
+
+Where it stands (read in the source and the rounds, 2026-11-30):
+- A tap on a `mailto:` link is handed to the system's Email app in the three interfaces, the page staying where it is
+  (cavekit-navigation-events.md R6, proven 2026-11-28). Whether the message's recipients, subject and body arrive in
+  the Email app has not been looked at.
+- A hold on such a link raises the web link's menu: Open in New Card (refused for it), Share Link, and a copy of the
+  whole `mailto:` string. Nothing copies the address alone.
+- A `mailto:` typed in the address bar, one a page's script opens, one in a frame, and one that asks for a new card
+  are unproven. `tel:` and `sms:` links are in the same handoff list and have never been tested.
+
+**The owner's three answers, 2026-11-30 (asked the same day):**
+1. A hold on an email link offers **"Send Email + Copy Email Address"** and nothing else: the web link's entries are
+   left out for it.
+2. **"Phone links too"**: `tel:` and `sms:` links are in this kit, with Copy Phone Number.
+3. A page's script that opens a `mailto:` with no tap: **"Always open Email"**, as the stock browser does. No notice
+   and no rule about a finger.
+
+The menu is the hold menu the image's entries stand in (cavekit-image-menu.md R1): each interface's own control in
+that interface's own look, never a worn Persona's colours (the owner, 2026-11-29 and 2026-11-30).
+
+**Out of scope:** an address or a number that is plain text and no link (the text selection's Copy has it); making
+links of addresses found in text; a web mail site as the handler of `mailto:`; choosing the mail account or the
+sending app; attaching a file; any other scheme the system hands off (a store's, an app's, a map's), which keep
+today's menu and handoff; placing a call or sending a text itself (the system's apps do, this kit ends at the
+handoff); webOS 3.0.5 and LuneOS on real devices (the bench is one TouchPad on webOS CE 3.1.0; the handoff list is
+each system's own).
+
+Reference: cavekit-navigation-events.md R6 (the system's handoff list and how a navigation reaches it),
+cavekit-ui-shell.md R7 (the long-press menu), cavekit-image-menu.md R1 (the same menu, an image inside a link),
+cavekit-mochi-ui.md R2 and cavekit-mojo-ui.md R6 (each interface's hold menu), RFC 6068 (`mailto:`), RFC 3966 (`tel:`), RFC 5724 (`sms:`).
+
+## Requirements
+
+### R1: The menu of an email link and of a phone link, in each interface's own look
+**Description:** A hold on an email link or a phone link offers that link's own two entries, the same in Enyo, Mochi
+and Mojo, in that interface's own menu.
+**Acceptance Criteria:**
+- [ ] A hold on an email link (`mailto:`) raises that interface's own menu with **Send Email** and **Copy Email
+  Address**, under those names in the three interfaces, and none of the web link's entries (no Open in New Card, no
+  Share Link, no copy of the whole link)
+- [ ] A hold on a `tel:` link offers **Call** and **Copy Phone Number**; a hold on an `sms:` link offers **Send
+  Message** and **Copy Phone Number**; none of the web link's entries
+- [ ] The menu is each interface's own control in that interface's own look (Enyo's popup menu, Mochi's sheet, Mojo's
+  submenu), not one menu drawn alike in all three; a worn Persona colours the bar and not this menu
+- [ ] An image inside an email link or a phone link offers that link's two entries and the image's four (Copy Image,
+  Copy Image Address, Copy To Photos, Set Wallpaper: cavekit-image-menu.md R1)
+- [ ] A hold on a web link offers what it offered before this kit, unchanged
+- [ ] A page that handles the hold itself gets no second menu (cavekit-ui-shell.md R7's rule)
+- [ ] Send Email, Call and Send Message do what a tap on the link does (R4, R6); each entry ends with the app opened
+  or a word to the person, never silence, and never a menu that stays up or a card that stops answering
+**Dependencies:** cavekit-ui-shell.md R7, cavekit-image-menu.md R1, cavekit-mochi-ui.md, cavekit-mojo-ui.md
+
+### R2: Copy Email Address
+**Description:** The address a person would type is copied, and nothing else of the link.
+**Acceptance Criteria:**
+- [ ] After Copy Email Address the system clipboard holds the link's address as text, without the scheme and without
+  the link's fields (no `mailto:`, no `?subject=`, no body): Paste gives it in the address bar, in a page's field and
+  in another webOS app
+- [ ] Percent-escapes are undone as UTF-8 (`%40` is `@`, an escaped non-ASCII name comes out as written), a `+`
+  stays a `+` (`user+tag@example.com` is copied so), and blanks around an address are dropped
+- [ ] A recipient written with a name (`Name <a@b.c>`, escaped in the link) is copied as its address alone
+- [ ] A link with several recipients gives them all, in the link's order, separated by a comma and a space; the
+  recipients are told apart at the link's own commas before any escape is undone (an escaped comma belongs to its
+  address); recipients the link names only in a `to` field are among them, the field's name in any case (`?To=`);
+  `cc` and `bcc` recipients are not
+- [ ] A link with no recipient at all (only a subject or a body) copies nothing, leaves the clipboard as it was, and
+  says so
+- [ ] Nothing but addresses reaches the clipboard: a recipient holding an escaped line break or another control
+  character is left out and the others are copied; when none is left, nothing is copied, the clipboard stays as it
+  was, and the person is told
+- [ ] An address list longer than the clipboard's bound (4096 characters, cavekit-image-menu.md R3) is not copied and
+  the person is told
+- [ ] The person is told when it is copied ("Email address copied")
+**Dependencies:** R1, cavekit-ui-shell.md R7 (the card's copy to the system clipboard)
+
+### R3: Copy Phone Number
+**Description:** The number is copied as the link writes it.
+**Acceptance Criteria:**
+- [ ] After Copy Phone Number on a `tel:` link the system clipboard holds the number as the link writes it (its `+`,
+  digits and separators), without the scheme and without the link's parameters (what follows a `;`), percent-escapes
+  undone
+- [ ] On an `sms:` link it holds the number, without the scheme, without the message's body and without a number's
+  parameters; several numbers come out all, separated by a comma and a space
+- [ ] A link with no number (`tel:`, `tel://`, `sms:?body=`, `sms:?&body=`) copies nothing, leaves the clipboard as it
+  was, and says so; a number holding an escaped control character is left out as R2 has it for an address
+- [ ] Numbers longer together than the clipboard's bound (4096 characters) are not copied and the person is told
+- [ ] The person is told when it is copied ("Phone number copied")
+**Dependencies:** R1, cavekit-ui-shell.md R7 (the card's copy to the system clipboard)
+
+### R4: `mailto:` opens the system's Email app, from every way in
+**Description:** Wherever a `mailto:` address comes from, the system's Email app opens to write that message and the
+browser's page stays as it was.
+**Acceptance Criteria:**
+- [ ] A tap on a `mailto:` link opens the Email app and the page stays where it is (cavekit-navigation-events.md R6:
+  met there, kept proven here)
+- [ ] A `mailto:` address typed or pasted in the address bar and entered opens the Email app: the page shown stays,
+  the address bar goes back to the page's address, no error page comes and no search is made of it
+- [ ] A page's script that goes to a `mailto:` address (an assignment to its location, a window it opens) and a form
+  whose action is one open the Email app, with a tap or without one (the owner, 2026-11-30: "Always open Email"); the
+  page stays
+- [ ] A `mailto:` link inside a frame, of the page's origin or another, opens the Email app; the page and the frame
+  stay
+- [ ] A `mailto:` that asks for a new card (a link's target, a script's new window) opens the Email app and leaves no
+  empty card behind
+- [ ] A server's redirect to a `mailto:` address opens the Email app; the page the person was on stays
+- [ ] A `mailto:` address never becomes the card's address or title, an entry of the history, a top site or a
+  thumbnail
+**Dependencies:** cavekit-navigation-events.md R6, cavekit-ui-shell.md
+
+### R5: The message arrives whole, and nothing else does
+**Description:** What the link says about the message is in the Email app's new message; what it says about anything
+else is dropped.
+**Acceptance Criteria:**
+- [ ] The Email app's new message has the link's recipients in To, and its `cc`, `bcc`, `subject` and `body` fields
+  in their places (a field's name in any case: `?Subject=`), each with its percent-escapes undone as UTF-8 and a `+`
+  left a `+`; a body's line breaks are kept
+- [ ] Several recipients, in the address part and in `to`, `cc` and `bcc` fields, each arrive
+- [ ] A bare `mailto:` with no address opens an empty new message
+- [ ] A field that is none of those five is dropped: no field of a link attaches a file, names a sender or an
+  account, or does anything but fill To, Cc, Bcc, Subject and Body
+- [ ] A link with a very long body opens the message with the body whole or cut at a bound written in the kit when
+  built; the browser and its daemon stay up
+**Dependencies:** R4
+
+### R6: Phone links open the system's own apps
+**Description:** A `tel:` link and an `sms:` link reach the app the system gives them.
+**Acceptance Criteria:**
+- [ ] A tap on a `tel:` link opens the system's app for calls and hands it the link's number; a tap on an `sms:` link
+  opens the system's messaging app and hands it the link's number, and the link's body as the message's text; the
+  page stays. What the system's app then shows of them is the system's: the criterion is the app opened and the
+  number and body handed to it
+- [ ] The same from the address bar, from a page's script, from a form, from a frame, from a link that asks for a new
+  card (no empty card left) and from a server's redirect, as R4 has it for `mailto:`
+- [ ] A `tel:` or `sms:` address never becomes the card's address or title or an entry of the history
+**Dependencies:** cavekit-navigation-events.md R6
+
+### R7: Told, private, inside the contract, proven by instruments
+**Description:** A failure is said, a person's address stays out of the logs, the frozen IPC is untouched, and every
+criterion is a script's.
+**Acceptance Criteria:**
+- [ ] When the system has no app for the scheme, or the app cannot be opened, the person is told so; the page stays
+  and nothing hangs
+- [ ] No log of the browser or its daemon holds an email address, a phone number, a subject or a body of such a link:
+  the scheme and the app it went to, nothing more. The lines that name a tapped link's whole address today (the tap's
+  and the link-clicked line) are among them
+- [ ] R5 and R6 are judged by an instrument a script reads outside the browser's logs (what the system's app was
+  launched with, or the draft it keeps, removed after), named in the kit when built: never by a log line of the
+  browser's that would hold the address or the text
+- [ ] A page gets no event for a menu entry, and no page's script can put anything on the clipboard through these
+  entries
+- [ ] The BrowserAdapter↔BrowserServer IPC contract is byte-identical (`check-yap-contract.sh`)
+- [ ] Test pages exist for: an email link with every field; one with several recipients; one with escaped and
+  non-ASCII parts; one with no recipient; one with a hostile field and an escaped line break; a `mailto:` from a
+  script without a tap, from a form, in a frame of another origin, with a new-card target, and behind a server's
+  redirect; a `+` in an address, a field named in capitals and a recipient written with a name; a `tel:` link with
+  parameters; an `sms:` link with a body and one with several numbers; the links with no number (`tel://`,
+  `sms:?body=`); each of those kinds around an image
+- [ ] A finger script per criterion of R1 to R6 passes in Enyo, Mochi and Mojo on webOS CE 3.1.0, with a kept frame
+  of each interface's menu for an email link and for a phone link and of the Email app's new message; a round leaves
+  no draft in the Email app and the clipboard's text as a later script expects it
+**Dependencies:** R1 to R6, cavekit-ipc-contract.md, cavekit-finger-testing.md
+
+## Cross-references
+- cavekit-navigation-events.md R6 (the system's handoff list; a tapped `mailto:` link met there)
+- cavekit-ui-shell.md R7 (the long-press menu and the page that handles its own hold)
+- cavekit-image-menu.md R1, R3 (the same menu; an image inside a link; the clipboard's bound)
+- cavekit-mochi-ui.md R2, cavekit-mojo-ui.md R6 (each interface's hold menu)
+- cavekit-ui-shell.md R7 also holds the card's Copy and Paste (the system clipboard's text)
+- cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
+
+## Changelog
+- 2026-11-30: written at the owner's word ("new kit: copy email address. plus support mailto urls"), with three
+  answers asked the same day (the email link's menu is Send Email and Copy Email Address only; phone links too; a
+  script's `mailto:` always opens Email). Nothing built yet beyond the tapped link's handoff of 2026-11-28.
+- 2026-11-30 (later): the reviewer's reading taken in: a `+` stays a `+`, field names in any case, recipients told
+  apart before escapes are undone, a recipient with a control character left out (not the whole copy refused), a
+  named recipient copied as its address, the phone links' no-number forms and bound, R5 and R6 judged by an
+  instrument outside the browser's logs, the tap's own log lines in R7's scope; the clipboard's kit is
+  cavekit-ui-shell.md R7.

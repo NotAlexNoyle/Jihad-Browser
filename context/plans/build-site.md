@@ -490,6 +490,26 @@ Owner: "continue implementing everything you can using cavekit 3.1 with codex ad
 | T-363 | Review round 8 (inspector; Codex out of credits until Oct 7 1:53 AM) and fixes; re-run Codex on the range when credits return | cavekit-addons-extensions.md | addons R7/R10; mojo R6 | T-355,T-356,T-357,T-358,T-359,T-360,T-361,T-362 | no | M |
 | T-364 | [OWNER] Finger: Mojo pinch, the circles' menus, the in-field reload; Flash game feel | cavekit-mojo-ui.md | mojo R6; addons R7 | T-363 | yes | S |
 
+## Tier 102 — Email and phone links (2026-11-30; cavekit-email-phone-links.md)
+
+The owner, 2026-11-30: "new kit: copy email address. plus support mailto urls", and three answers the same day: a hold
+on an email link offers Send Email and Copy Email Address only; phone links (`tel:`, `sms:`) too, with Copy Phone
+Number; a page's script that opens a `mailto:` with no tap always opens Email. A tapped `mailto:` link is handed to the
+Email app already (cavekit-navigation-events.md R6, 2026-11-28). First what a held link is (its kind and its parts,
+read once in one place), then the three menus, then every way in, then the message's fields, then the phone links,
+then the pages and scripts.
+
+| ID | Task | Kit | Reqs | Depends | Parallel | Size | Status |
+|----|------|-----|------|---------|----------|------|--------|
+| T-707 | A held link's kind and parts, read once in one place: an email link's recipients (the address part and `to` fields, in order, escapes undone as UTF-8, blanks dropped, control characters never passed) and its `cc`, `bcc`, `subject` and `body`; a `tel:` link's number without its parameters; an `sms:` link's numbers and body; the clipboard's bound; what the hit test tells the card for such a link | cavekit-email-phone-links.md | R2, R3, R5 | — | no | M | PENDING |
+| T-708 | Enyo's menu for an email link (Send Email, Copy Email Address) and a phone link (Call or Send Message, Copy Phone Number) in its popup, the web link's entries left out for them, an image inside such a link with the image's entries too, each entry's word to the person | cavekit-email-phone-links.md | R1, R2, R3 | T-707 | yes | S | PENDING |
+| T-709 | Mochi's menu for an email link and a phone link: the same in its sheet | cavekit-email-phone-links.md | R1, R2, R3 | T-707 | yes | S | PENDING |
+| T-710 | Mojo's menu for an email link and a phone link: the same in its submenu | cavekit-email-phone-links.md | R1, R2, R3 | T-707 | yes | S | PENDING |
+| T-711 | `mailto:` from every way in: typed or pasted in the address bar (the bar back at the page's address, no error page, no search), a page's script and a form with or without a tap, a frame of the page's origin and of another, a new-card target and a script's new window (no empty card left), a server's redirect; never the card's address or title, the history, a top site or a thumbnail | cavekit-email-phone-links.md | R4 | — | yes | M | PENDING |
+| T-712 | The message whole in the Email app's new message: how the system's Email app takes recipients, Cc, Bcc, Subject and Body (read in its source and on the device), each field decoded, line breaks kept, several recipients, a bare `mailto:`, every other field dropped (no attachment, sender or account from a link), the long body's bound written in the kit | cavekit-email-phone-links.md | R5 | T-707, T-711 | no | M | PENDING |
+| T-713 | Phone links: `tel:` to the system's app for calls with the number, `sms:` to the messaging app with the number and the body, from a tap, the address bar, a script, a frame and a new-card target; never the card's address, title or history; a system with no app for the scheme, or an app that cannot be opened, told | cavekit-email-phone-links.md | R6, R7 | T-711 | yes | M | PENDING |
+| T-714 | Test pages (an email link with every field, several recipients, escaped and non-ASCII parts, no recipient, a hostile field and an escaped line break, from a script without a tap, a form, another origin's frame, a new-card target, a redirect; a `tel:` link with parameters; `sms:` links with a body and with several numbers; each around an image) and the finger scripts for R1-R6 in Enyo, Mochi and Mojo on webOS CE 3.1.0: kept frames of each menu and of the Email app's new message, no draft left in the Email app, the logs read for an address, a number, a subject or a body, the contract check; then the kit ticked with a verifier pass | cavekit-email-phone-links.md | R7 | T-708..T-713 | no | L | PENDING |
+
 ## Tier 101 — YouTube acceleration (2026-11-23; cavekit-youtube-acceleration.md)
 
 The owner, 2026-11-23: "new kit: youtube acceleration", and two answers the same day: hardware video decoding and the

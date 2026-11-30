@@ -249,6 +249,7 @@ static int gRealOpening;                 // real opens in flight (the player's)
 static snd_pcm_t* gPrePcm;               // one opened ahead, not yet handed over
 static snd_pcm_t* gFlashPcm;             // the player's "flash" playback stream (handed over or really opened)
 static long long gPreReadyMs;
+static void traceCall(snd_pcm_t* pcm, const char* what, int r);   // THE TRACE, below
 
 static int preOn(void) {
   static int on = -1;
@@ -335,6 +336,7 @@ int snd_pcm_open(snd_pcm_t** pcm, const char* name, int stream, int mode) {
     else fprintf(stderr, "[jihad-alsa] the player opened %s for playback in %lld ms (mode %d%s)\n", name, gOpenMs - t, mode,
                  stale ? "; the one opened ahead had waited too long and was closed"
                        : video ? "; the hardware video decoder is open: the real open, the one opened ahead kept" : "");
+    traceCall(*pcm, "open", r);
   } else if (stream == 0) {
     fprintf(stderr, "[jihad-alsa] the player opened %s for playback: result %d in %lld ms\n", name ? name : "(null)", r, nowMs() - t);
   }
@@ -356,23 +358,72 @@ int snd_pcm_prepare(snd_pcm_t* pcm) {
   const long long t = nowMs();
   const int r = f(pcm);
   if (!gSaidPrepare++) fprintf(stderr, "[jihad-alsa] its prepare took %lld ms, %lld ms after the open (result %d)\n", nowMs() - t, t - gOpenMs, r);
+  traceCall(pcm, "prepare", r);
   return r;
 }
 
+// THE TRACE (a measurement's switch, off unless asked: JIHAD_FLASH_ALSA_TRACE in the environment, else the file
+// /media/internal/.jihad-flash-alsa-trace holding 1). What the player hands the "flash" stream, each half second it
+// writes in: the writes, their frames, the loudest sample (signed 16-bit) and the last write's result; and each
+// prepare, drop and close with its time. It answers "did the player make the sound" apart from "was the sound heard"
+// (T-584: the piano's first note). Times are ms after this library loaded.
+static int traceOn(void) {
+  static int on = -1;
+  if (on >= 0) return on;
+  on = 0;
+  const char* e = getenv("JIHAD_FLASH_ALSA_TRACE");
+  if (e && *e) on = atoi(e) != 0;
+  else {
+    FILE* f = fopen("/media/internal/.jihad-flash-alsa-trace", "r");
+    if (f) { int v; if (fscanf(f, "%d", &v) == 1) on = v != 0; fclose(f); }
+  }
+  return on;
+}
+static long long gTraceWinMs; static unsigned long gTraceWrites, gTraceFrames; static int gTracePeak; static long gTraceLast;
+// the window so far, said: when the next one begins, and before a drop or a close (a short sound's only window)
+static void traceFlush(void) {
+  if (!gTraceWrites) return;
+  fprintf(stderr, "[jihad-alsa] trace +%lld ms: %lu writes, %lu frames taken, loudest %d, last result %ld\n",
+          gTraceWinMs - gLoadMs, gTraceWrites, gTraceFrames, gTracePeak, gTraceLast);
+  gTraceWrites = gTraceFrames = 0; gTracePeak = 0;
+}
+static void traceCall(snd_pcm_t* pcm, const char* what, int r) {
+  if (traceOn() && pcm && pcm == gFlashPcm) { traceFlush(); fprintf(stderr, "[jihad-alsa] trace +%lld ms: %s (result %d)\n", nowMs() - gLoadMs, what, r); }
+}
+static void traceWrite(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n, snd_pcm_sframes_t r) {
+  static ssize_t (*toBytes)(snd_pcm_t*, snd_pcm_sframes_t);
+  if (pcm != gFlashPcm) return;
+  if (!toBytes) toBytes = (ssize_t (*)(snd_pcm_t*, snd_pcm_sframes_t))real("snd_pcm_frames_to_bytes");
+  const long long t = nowMs();
+  if (gTraceWrites && t - gTraceWinMs >= 500) traceFlush();
+  if (!gTraceWrites) gTraceWinMs = t;
+  const ssize_t bytes = toBytes && buf ? toBytes(pcm, (snd_pcm_sframes_t)n) : 0;
+  const short* sm = (const short*)buf;
+  for (ssize_t i = 0; i < bytes / 2; ++i) { const int v = sm[i] < 0 ? -(int)sm[i] : sm[i]; if (v > gTracePeak) gTracePeak = v; }
+  ++gTraceWrites; gTraceFrames += r > 0 ? (unsigned long)r : 0; gTraceLast = (long)r;
+}
+
 snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n) {
-  if (!gFirstWrite) return writeiInner(pcm, buf, n);
+  if (!gFirstWrite) {
+    const snd_pcm_sframes_t w = writeiInner(pcm, buf, n);
+    if (traceOn()) traceWrite(pcm, buf, n, w);
+    return w;
+  }
   gFirstWrite = 0;
   const long long t = nowMs();
   const snd_pcm_sframes_t r = writeiInner(pcm, buf, n);
   fprintf(stderr, "[jihad-alsa] its first write came %lld ms after the open and held the player %lld ms (%lu frames, result %ld)\n",
           t - gOpenMs, nowMs() - t, (unsigned long)n, (long)r);
+  if (traceOn()) traceWrite(pcm, buf, n, r);
   return r;
 }
 
 int snd_pcm_drop(snd_pcm_t* pcm) {
   int (*f)(snd_pcm_t*) = real("snd_pcm_drop");
   lineEnd(pcm, "the stream dropped");
-  return f ? f(pcm) : -1;
+  const int r = f ? f(pcm) : -1;
+  traceCall(pcm, "drop", r);
+  return r;
 }
 
 int snd_pcm_close(snd_pcm_t* pcm) {
@@ -380,6 +431,7 @@ int snd_pcm_close(snd_pcm_t* pcm) {
   lineEnd(pcm, "the stream closed");
   gLeadUs = -1;   // the knob read again for the next stream
   const int r = f ? f(pcm) : -1;
+  traceCall(pcm, "close", r);   // the handle only compared, never used
   if (pcm && pcm == gFlashPcm) { gFlashPcm = NULL; preStart(); }   // its next "flash" stream finds one opened ahead too
   return r;
 }

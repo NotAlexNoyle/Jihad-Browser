@@ -842,10 +842,19 @@ private:
   // could tear the page down under us (Codex F-219). A QUEUE, not a single slot, so several presses
   // between pump ticks aren't dropped (Codex F-241); see the PEA_* constants in the .cpp.
   std::vector<int>   mPendingEditActions;
+  std::vector<std::string> mPendingInserts;   // T-691: text waiting for the pump to focus the field a hold was on
   struct PendingPageCmd { std::string cmd; int queryNum; unsigned navGen; };
   std::vector<PendingPageCmd> mPendingPageCmds;        // drained in the guarded pump
   // Hand one command to the component NOW (pump only). True if it handed text to the card.
   bool runPageCommand(const char* cmd, const std::string& extraJson = std::string());
+  // T-690: the last hit test's link or image, withheld because the page listens for contextmenu there
+  // a page's own number: an answer that comes late goes to the page that asked, never to a later page the allocator
+  // put at the same address (the Codex review of 2026-11-30, F2)
+  static uint64_t nextSerial() { static uint64_t n = 0; return ++n; }
+  const uint64_t mSerial = nextSerial();
+  bool mWithheldHit = false;      // ... its document point, which the hold that follows names again (holdAt)
+  int mWithheldX = 0, mWithheldY = 0;
+  bool mHoldWithheld = false;     // the queued hold is that hit test's
   // Queued raw mouse events (F-9). mouseEvent()/holdAt() are YAP socket callbacks with no
   // page-lifetime protection, exactly like clickAt: a mousedown/mouseup/contextmenu runs page JS
   // (onmousedown -> location/document.open) that can tear the document down mid-callback, after

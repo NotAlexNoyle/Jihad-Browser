@@ -374,7 +374,12 @@ public:
   // gesture on this round-trip (asyncCmdHitTest -> msgHitTestResponse -> card eventFired ->
   // asyncCmdHoldAt), so this must always produce a valid document — on any miss it emits
   // {"isNull":true,...}.
-  void HitTestAt(int x, int y, std::string* json);
+  // `withheld` (T-690, cavekit-image-menu.md R1 "a page that handles the hold itself gets no second menu"): when the
+  // link or image stands where the page listens for contextmenu, the answer says isLink and isImage false (so the card
+  // passes the hold on and the page gets its event first) while keeping the addresses, which the card remembers; true
+  // goes here, and the page-hold notice then says only that the card's own menu is due (no address in a notice: they
+  // go out on the public bus).
+  void HitTestAt(int x, int y, std::string* json, bool* withheld = nullptr);
   // T-687 (cavekit-image-menu.md R1-R5): the image under VIEWPORT (x,y), through frames: an <img> (the source it shows,
   // srcset and <picture> chosen), an <input type=image>, an SVG <image>. What isis's getImageInfoAtPoint answered: the
   // document's base address, the image's absolute address, its title and alt, its size in image pixels and its type.
@@ -384,7 +389,12 @@ public:
   // and a blob: address too) into DIR under a name made from it that leaves nothing of DIR's overwritten. `done` runs
   // on the main thread once the file is whole (true, its path) or has failed (false, nothing left). False at once when
   // there is no image there or it could not be begun.
-  bool SaveImageAt(int x, int y, const std::string& dir, std::function<void(bool, const std::string&)> done);
+  // A failure's string is why, in words for the person; `why` says the same when it could not be begun.
+  // `forWallpaper` (T-689): a name no earlier file of the folder or of the system's wallpaper folder has (the system's
+  // import names its copy by the file's name and removes an older wallpaper of that name first), and a picture that
+  // is neither JPEG nor PNG (the two the system's import reads on every system) written as a PNG of the frame shown.
+  bool SaveImageAt(int x, int y, const std::string& dir, std::function<void(bool, const std::string&)> done, std::string* why = nullptr,
+                   bool forWallpaper = false);
   // T-688 (cavekit-image-menu.md R2): the image under VIEWPORT (x,y) held as the frame shown, in PNG, for the paste of
   // its address into a rich editor (put on EngineHost's JihadClipboard for that paste only), its address into `src`
   // (the card puts it on the system's clipboard as text).
@@ -398,6 +408,11 @@ public:
   // and if so is it already the one typing goes to? (A hold on a field that is not focused
   // focuses it first, as a right-click does on a desktop, so Paste has somewhere to go.)
   bool EditableAt(int x, int y, bool* isFocused, bool* readOnly);
+  // T-691: the field EditableAt just answered for is kept as the one a hold was on (InsertText gives it its focus back)
+  void KeepHeldEditable();
+  void DropHeldEditable();
+  bool HeldEditableWaits();   // text may be queued for it: no field focused, a hold on one within the last minute
+  void FocusHeldEditable();   // from the pump only: runs the page's focus handlers
 
   // <select> dropdown -> card-native popup (Atlas msgPopupMenuShow/selectPopupMenuItem model,
   // impl-menupopup-2026-08-02.md). BuildSelectPopup (called from ClickAt when a dropdown

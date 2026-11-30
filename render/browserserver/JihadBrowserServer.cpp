@@ -1097,9 +1097,10 @@ void JihadBrowserServer::tick() {
         for (size_t i = 0; i < v.size() && i < 4; i++) { if (i) seen += ", "; seen += v[i].second + " x" + std::to_string(v[i].first); }
       }
       fprintf(stderr, "[jihad-bs] long tick: %ld ms, cpu %ld ms, on the run queue %ld ms, switches %ld waited %ld put off, major faults %ld, "
-                      "pump %ld ms, paint %ld ms, the loop's gap before it %ld ms; seen every 10 ms: %s\n",
+                      "pump %ld ms, paint %ld ms, the loop's gap before it %ld ms; seen every 10 ms: %s; ended at %lld (the wall clock, ms)\n",
               (long)(tickT1 - tickT0), (long)cpu, rqMs, ruOk ? ru.ru_nvcsw - longVcs0 : -1L, ruOk ? ru.ru_nivcsw - longIcs0 : -1L, maj,
-              (long)pumpMs, (long)paintMs, (long)(sLongPrevEnd ? tickT0 - sLongPrevEnd : 0), seen.empty() ? "-" : seen.c_str());
+              (long)pumpMs, (long)paintMs, (long)(sLongPrevEnd ? tickT0 - sLongPrevEnd : 0), seen.empty() ? "-" : seen.c_str(),
+              ([]() { struct timeval tv; gettimeofday(&tv, nullptr); return (long long)tv.tv_sec * 1000 + tv.tv_usec / 1000; })());
     }
     sLongPrevEnd = tickT1;
     sLongPrevBusy = mTickBusy;
@@ -1511,7 +1512,19 @@ void JihadBrowserServer::asyncCmdGetImageInfoAtPoint(YapProxy* proxy, int32_t qu
   const bool ok = p && p->imageInfo(pointX, pointY, &info);
   // the address is the page's to name and goes to the card only, never to the log (F-163's rule: where a person goes)
   fprintf(stderr, "[jihad-bs] imageInfo q=%d: %s (%dx%d %s)\n", queryNum, ok ? "an image" : "none", info.width, info.height, info.mime.c_str());
-  msgGetImageInfoAtPointResponse(proxy, queryNum, ok, info.baseUri.c_str(), info.src.c_str(), info.title.c_str(), info.alt.c_str(),
+  // A message holds 16 KB and a string that does not fit goes out EMPTY (YapPacket): each of these is bounded here.
+  // An address past the clipboard's bound (4096 characters, cavekit-image-menu.md R3) goes cut one character past it,
+  // so the card knows by its length that it is too long to copy: sent whole, a data: image's address of 20 KB arrived
+  // empty and the card copied the hold's own address instead, cut at 512 characters, and said "Image address copied"
+  // (the verifier, 2026-11-30).
+  auto cut = [](const std::string& v, size_t max) {
+    if (v.size() <= max) return v;
+    size_t n = max;
+    while (n > 0 && ((unsigned char)v[n] & 0xC0) == 0x80) --n;
+    return v.substr(0, n);
+  };
+  const std::string base = cut(info.baseUri, 2048), src = cut(info.src, 4097), title = cut(info.title, 1024), alt = cut(info.alt, 1024);
+  msgGetImageInfoAtPointResponse(proxy, queryNum, ok, base.c_str(), src.c_str(), title.c_str(), alt.c_str(),
                                  info.width, info.height, info.mime.c_str());
 }
 
@@ -1624,7 +1637,17 @@ void JihadBrowserServer::asyncCmdHitTest(YapProxy* proxy, int32_t queryNum, int3
   std::string json;
   if (auto* p = pageFor(proxy)) p->hitTest(cx, cy, &json);
   if (json.empty()) json = "{\"isNull\":true}";
-  fprintf(stderr, "[jihad-bs] hitTest q=%d at %d,%d -> %s\n", queryNum, cx, cy, json.c_str());
+  // The answer's flags and its element's tag, never its link's or image's address or words (F-163's rule: where a
+  // person goes stays out of the log; until 2026-11-30 this line printed the whole answer at every hold: the review).
+  {
+    auto has = [&json](const char* k) { return json.find(k) != std::string::npos; };
+    std::string tag;
+    const size_t e = json.find("\"element\":\"");
+    if (e != std::string::npos) { const size_t q = json.find('"', e + 11); if (q != std::string::npos) tag = json.substr(e + 11, std::min<size_t>(q - e - 11, 32)); }
+    fprintf(stderr, "[jihad-bs] hitTest q=%d at %d,%d -> %s%s%s%s <%s> (%zu bytes)\n", queryNum, cx, cy,
+            has("\"isNull\":true") ? "nothing" : "an element", has("\"isLink\":true") ? ", a link" : "", has("\"isImage\":true") ? ", an image" : "",
+            has("\"editable\":true") ? ", editable" : "", tag.c_str(), json.size());
+  }
   msgHitTestResponse(proxy, queryNum, json.c_str());
 }
 

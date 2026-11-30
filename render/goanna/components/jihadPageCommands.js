@@ -772,6 +772,14 @@ JihadPageCommands.prototype = {
           log("hold: the page handled the contextmenu event itself, no menu");
           return;
         }
+        // T-690: a link or image the hit test withheld because the page listens for contextmenu there. The page left
+        // the event alone: the card's own menu for it (no word selected under the finger, no editing commands).
+        // The notice carries a flag and no address (notices go out on the public bus): the card kept the hit test's.
+        if (req.hit) {
+          notify("page-hold", JSON.stringify({editable: false, readOnly: false, selected: false, hit: true}));
+          log("hold: the page left its contextmenu event alone, the card's menu for the link or image");
+          return;
+        }
         let x = Number(req.x) || 0, y = Number(req.y) || 0;
         // The editing commands act on the FOCUSED field. If the page kept the press from
         // focusing the field it landed on (a custom editor that cancels mousedown), that is

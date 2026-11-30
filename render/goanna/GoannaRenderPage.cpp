@@ -49,9 +49,12 @@
 #include "nsIObserverService.h"     // NotifyChrome: hand a page to a bundled JS component
 #include "nsISupportsPrimitives.h"   // FormFillTap: the question and its answer in one nsISupportsString
 #include "imgIEncoder.h"            // PNG out of a frame (bookmark thumbnails)
+#include "mozilla/gfx/2D.h"         // T-688: the frame an image shows (SourceSurface), for Copy Image and a wallpaper's PNG
 #include "nsComponentManagerUtils.h" // do_CreateInstance
 #include "nsIInputStream.h"
 #include <sys/stat.h>               // chmod
+#include <sys/statvfs.h>            // T-689: room left after an image's save
+#include <fcntl.h>                  // T-689: the wallpaper's scratch file made before the persist opens it
 #include <unistd.h>                 // access
 #include "nsIWindowProvider.h"      // window.open -> a new card (PageChrome::ProvideWindow)
 #include "nsIChannel.h"
@@ -108,6 +111,8 @@
 // nsIDocument complete before nsIPresShell.h: since UXP RB_20261006 (constructable style sheets) the
 // StyleSheet.h it pulls in holds a RefPtr<nsIDocument> with inline users.
 #include "nsIDocument.h"
+#include "nsIEventListenerService.h"   // T-690: does the page listen for contextmenu where a link or image is held
+#include "nsIDOMEventTarget.h"
 #include "nsIPresShell.h"            // FlushPendingNotifications(Flush_Layout), ResizeReflow
 #include "nsIDOMXULDocument.h"       // T-527: GpuRootless
 #include "nsIContentViewer.h"
@@ -268,6 +273,16 @@ public:
   nsCOMPtr<nsIX509Cert> mCertCert;   // the untrusted server cert (for override)
   nsCOMPtr<nsIDOMElement> mFocusedEditable;  // last-tapped editable, marked for InsertText DOM mutation
   nsCOMPtr<nsIDOMElement> mPendingInputEl;   // element that was edited + needs an 'input' event (F-266)
+  // T-691: the field a finger's hold was on. A card's own menu for it (Mochi's sheet) takes the plugin's focus and the
+  // field loses its own; text inserted while no field has the focus (that menu's Paste) goes to this field, given its
+  // focus back first. A point would not do: between the hold and the menu's tap the keyboard goes down and the page
+  // scrolls (image-menu-copy on Mochi, 2026-11-30: the click meant for the editor landed on the field under it).
+  // Kept for a minute at most; dropped at the next click anywhere, at a hold on anything else, at a new load, and when
+  // it is no longer in a shown document or no longer takes edits. The focus is given from the pump only
+  // (FocusHeldEditable: it runs the page's focus handlers), never from the socket callback an insert arrives on.
+  nsCOMPtr<nsIWeakReference> mEditableAt;     // EditableAt's last answer
+  nsCOMPtr<nsIWeakReference> mHeldEditable;   // ... kept by KeepHeldEditable (a hold's)
+  int64_t mHeldEditableMs = 0;
   // The field whose VALUE this daemon has edited since it took focus, and what the value was before
   // the first of those edits. Every edit here goes through the value setter, which the engine treats
   // as a script write: it moves the control's own "value at focus" along with it, so the engine never
@@ -2686,6 +2701,7 @@ void GoannaRenderPage::BeginLoad() {
   mChrome->mCertHost.Truncate();
   mChrome->mCertCert = nullptr;
   mChrome->mFocusedEditable = nullptr;   // the marked field belongs to the old document
+  mChrome->mHeldEditable = nullptr;      // and the one a hold was on (T-691)
 }
 
 bool GoannaRenderPage::LoadUrl(const char* url, const char* referrer, uint32_t referrerPolicy, bool fromPage) {
@@ -4059,6 +4075,7 @@ static void jihadLinkReferrer(nsIDOMElement* anchor, std::string* referrer, uint
 
 void GoannaRenderPage::ClickAt(int x, int y, int numClicks) {
   if (!mChrome) return;
+  mChrome->mHeldEditable = nullptr;   // T-691: a click anywhere ends what the hold before it kept
   mChrome->mUserInteracted = true;   // Atlas autofocus gate: a real tap unlocks VKB raises
   // The offered form values first (FormFillTap), before ActivateContent (MouseEvent says why): a tap on one is not a
   // tap on the page under it. The field keeps the
@@ -4740,6 +4757,7 @@ bool GoannaRenderPage::ClearEditorFocus() {
   mEditorFocusDirty = false;   // any pending change is superseded by the navigation
   if (mChrome) {
     mChrome->mFocusedEditable = nullptr;   // the field is no longer the type target
+    mChrome->mHeldEditable = nullptr;      // nor is the one a hold was on (T-691)
     mChrome->mEngineFocusEvent = false;    // pending engine focus/blur belongs to the old page
     mChrome->mEngineFocusIsText = false;
   }
@@ -5039,7 +5057,33 @@ static void jihadJsonEscape(const nsAString& in, std::string* out, size_t maxLen
   }
 }
 
-void GoannaRenderPage::HitTestAt(int x, int y, std::string* json) {
+// Does the page listen for contextmenu anywhere a hold on this element would reach: the element, its ancestors, the
+// document, the window? Such a page may have a menu of its own for it (preventDefault), which only the event tells.
+static bool jihadPageListensForHold(nsIDOMElement* el) {
+  // by the engine's listener service (XPCOM: this program reaches no internal symbol of the engine's library)
+  nsCOMPtr<nsIEventListenerService> els = do_GetService("@mozilla.org/eventlistenerservice;1");
+  if (!els || !el) return false;
+  const nsString type = NS_LITERAL_STRING("contextmenu");
+  nsCOMPtr<nsIDOMNode> node = do_QueryInterface(el);
+  for (int depth = 0; node && depth < 512; ++depth) {       // the document is the root element's parent
+    nsCOMPtr<nsIDOMEventTarget> t = do_QueryInterface(node);
+    bool has = false;
+    if (t && NS_SUCCEEDED(els->HasListenersFor(t, type, &has)) && has) return true;
+    nsCOMPtr<nsIDOMNode> p; node->GetParentNode(getter_AddRefs(p)); node = p;
+  }
+  nsCOMPtr<nsIDOMDocument> doc;
+  el->GetOwnerDocument(getter_AddRefs(doc));
+  nsCOMPtr<mozIDOMWindowProxy> w;
+  if (doc) doc->GetDefaultView(getter_AddRefs(w));
+  nsCOMPtr<nsIDOMEventTarget> wt = do_QueryInterface(w);
+  bool has = false;
+  return wt && NS_SUCCEEDED(els->HasListenersFor(wt, type, &has)) && has;
+}
+
+static already_AddRefed<nsIDOMElement> jihadDeepElementAt(nsIDOMWindowUtils* top, float x, float y);   // below
+
+void GoannaRenderPage::HitTestAt(int x, int y, std::string* json, bool* withheld) {
+  if (withheld) *withheld = false;
   char head[96];
   snprintf(head, sizeof head, "{\"isNull\":true,\"x\":%d,\"y\":%d}", x, y);
   *json = head;                                  // the safe default: nothing at the point
@@ -5051,22 +5095,42 @@ void GoannaRenderPage::HitTestAt(int x, int y, std::string* json) {
   nsAutoString tag; el->GetTagName(tag);
   // Nearest <a href> / <img> ancestors — the press usually lands on inline content inside
   // them (same walk as clickAt; depth cap is a cycle guard).
+  // The link and the image are looked for from the element the daemon's own image commands find (jihadImageNodeAt):
+  // a frame at the point entered, and an image by its loading content, which an <img> (with a src or with a srcset
+  // alone), an <input type=image> and an SVG <image> share and which knows the source shown. Until 2026-11-30 this
+  // walk began at the top document's element and knew an <img> by its src attribute only: a hold on a framed image,
+  // an SVG <image>, an image button or a srcset-only <img> raised no image menu in any interface, while the daemon's
+  // commands would have answered for each (the verifier, cavekit-image-menu.md R1's fourth criterion).
   nsAutoString href, linkText, imgSrc, imgAlt;
-  nsCOMPtr<nsIDOMNode> node = do_QueryInterface(el);
+  nsCOMPtr<nsIDOMElement> deep = jihadDeepElementAt(u, (float)x, (float)y);
+  if (!deep) deep = el;
+  nsCOMPtr<nsIDOMNode> node = do_QueryInterface(deep);
+  bool imgLooked = false;
   for (int depth = 0; node && depth < 256; ++depth) {
     if (href.IsEmpty()) {
       nsCOMPtr<nsIDOMHTMLAnchorElement> a = do_QueryInterface(node);
       if (a) { a->GetHref(href); node->GetTextContent(linkText); }
     }
-    if (imgSrc.IsEmpty()) {
-      nsCOMPtr<nsIDOMHTMLImageElement> im = do_QueryInterface(node);
-      if (im) { im->GetSrc(imgSrc); im->GetAlt(imgAlt); }
+    if (imgSrc.IsEmpty() && depth < 3) {   // the element or one of its two nearest ancestors, as jihadImageNodeAt
+      nsCOMPtr<nsIImageLoadingContent> ilc = do_QueryInterface(node);
+      nsCOMPtr<nsIURI> uri;
+      if (ilc && NS_SUCCEEDED(ilc->GetCurrentURI(getter_AddRefs(uri))) && uri) {
+        nsAutoCString spec; uri->GetSpec(spec);
+        CopyUTF8toUTF16(spec, imgSrc);
+        nsCOMPtr<nsIDOMElement> ie = do_QueryInterface(node);
+        if (ie) ie->GetAttribute(NS_LITERAL_STRING("alt"), imgAlt);
+      }
     }
-    if (!href.IsEmpty() && !imgSrc.IsEmpty()) break;
+    if (depth >= 2) imgLooked = true;
+    if (!href.IsEmpty() && (!imgSrc.IsEmpty() || imgLooked)) break;
     nsCOMPtr<nsIDOMNode> p; node->GetParentNode(getter_AddRefs(p)); node = p;
   }
   // Editable: tag-based, same spirit as the clickAt VKB classifier (INPUT/TEXTAREA).
   bool editable = tag.LowerCaseEqualsLiteral("input") || tag.LowerCaseEqualsLiteral("textarea");
+  if (editable) {   // an image button is an image to a hold, not a field
+    nsAutoString type; el->GetAttribute(NS_LITERAL_STRING("type"), type);
+    if (type.LowerCaseEqualsLiteral("image")) editable = false;
+  }
   std::string t;
   jihadJsonEscape(tag, &t, 32);
   char buf[160];
@@ -5075,11 +5139,27 @@ void GoannaRenderPage::HitTestAt(int x, int y, std::string* json) {
            editable ? "true" : "false");
   std::string out(buf);
   out += t; out += "\"";
-  if (!href.IsEmpty())    { out += ",\"linkUrl\":\"";  jihadJsonEscape(href, &out, 512);    out += "\""; }
+  // The two addresses whole up to 4096 bytes (the clipboard's bound, cavekit-image-menu.md R3; the answer stays far
+  // inside a message's 16 KB): they were cut at 512 and the cards opened, shared and copied the cut ones as if whole
+  // (a signed address of a content network is longer; the review of 2026-11-30). One cut even so is 4096 bytes
+  // long, and a card takes an address of that length for incomplete. No field says so: the adapter checks this
+  // answer against its own schema, which allows no field it does not name, and an answer it rejects is an empty one
+  // (round 11's first run: with "imageUrlCut" in it a hold on a long data: image raised the page's menu).
+  const size_t kHoldAddressMax = 4096;
+  if (!href.IsEmpty())    { out += ",\"linkUrl\":\"";  jihadJsonEscape(href, &out, kHoldAddressMax);   out += "\""; }
   if (!linkText.IsEmpty()){ out += ",\"linkText\":\""; jihadJsonEscape(linkText, &out, 256); out += "\""; }
-  if (!imgSrc.IsEmpty())  { out += ",\"imageUrl\":\""; jihadJsonEscape(imgSrc, &out, 512);  out += "\""; }
+  if (!imgSrc.IsEmpty())  { out += ",\"imageUrl\":\""; jihadJsonEscape(imgSrc, &out, kHoldAddressMax); out += "\""; }
   if (!imgAlt.IsEmpty())  { out += ",\"altText\":\"";  jihadJsonEscape(imgAlt, &out, 256);  out += "\""; }
   out += "}";
+  if (withheld && (!href.IsEmpty() || !imgSrc.IsEmpty()) && jihadPageListensForHold(deep)) {
+    // the page's own turn first: the same answer with isLink and isImage false (the addresses stay in it for the card
+    // to keep), so no card claims the hold and it is passed on
+    *withheld = true;
+    snprintf(buf, sizeof buf, "{\"isNull\":false,\"x\":%d,\"y\":%d,\"isLink\":false,\"isImage\":false,\"editable\":%s,\"element\":\"",
+             x, y, editable ? "true" : "false");
+    const size_t tail = out.find("\"element\":\"");
+    if (tail != std::string::npos) out = std::string(buf) + out.substr(tail + 11);
+  }
   *json = out;
 }
 
@@ -5192,8 +5272,56 @@ static std::string jihadImageFileName(nsIURI* uri, const std::string& mime) {
   for (const auto& k : kTypes) if (mime == k.mime) ext = k.ext;
   const size_t dot = clean.rfind('.');
   if (dot == std::string::npos || dot == 0 || clean.size() - dot > 6) clean += ext.empty() ? ".img" : ext;
+  else if (!ext.empty()) {
+    // a name that ends in another type's extension (a JPEG served as photo.php) takes its own type's: the media index
+    // and the wallpaper import go by the name's end (the review of 2026-11-30, F-009)
+    std::string have = clean.substr(dot);
+    for (char& c : have) c = (char)tolower((unsigned char)c);
+    const bool same = have == ext || (mime == "image/jpeg" && have == ".jpeg") || (mime == "image/svg+xml" && have == ".svgz");
+    if (!same) clean = clean.substr(0, dot) + ext;
+  }
   return clean;
 }
+
+static const size_t kJihadImageAddressMax = 4096;   // cavekit-image-menu.md R3: the clipboard's bound for an address
+static const int64_t kJihadCopyImageMaxBytes = 16 * 1024 * 1024;   // the frame decoded, held a second time
+
+// The frame an image shows NOW, as PNG bytes (cavekit-image-menu.md R2: "an animated image is copied as the frame
+// shown"). The engine's own tool (imgITools::EncodeImage) takes an animation's FIRST frame whatever is on the screen
+// (the Codex review of 2026-11-30, F9); this takes the container's current frame and gives its pixels to the PNG
+// encoder. A frame with no alpha of its own (a JPEG's, an opaque GIF's) has an unused fourth byte: made opaque here,
+// or the encoder would read it as transparency.
+static bool jihadEncodeShownFrame(imgIContainer* img, std::string* out) {
+  using namespace mozilla::gfx;
+  RefPtr<SourceSurface> frame = img->GetFrame(imgIContainer::FRAME_CURRENT, imgIContainer::FLAG_SYNC_DECODE);
+  if (!frame) return false;
+  RefPtr<DataSourceSurface> data = frame->GetDataSurface();
+  if (!data) return false;
+  const SurfaceFormat fmt = data->GetFormat();
+  if (fmt != SurfaceFormat::B8G8R8A8 && fmt != SurfaceFormat::B8G8R8X8) return false;
+  const IntSize size = data->GetSize();
+  DataSourceSurface::MappedSurface map;
+  if (size.width <= 0 || size.height <= 0 || !data->Map(DataSourceSurface::MapType::READ, &map)) return false;
+  std::string px;
+  px.resize((size_t)size.width * 4 * (size_t)size.height);
+  for (int y = 0; y < size.height; ++y) {
+    const uint8_t* src = map.mData + (size_t)y * map.mStride;
+    uint8_t* dst = (uint8_t*)&px[(size_t)y * size.width * 4];
+    memcpy(dst, src, (size_t)size.width * 4);
+    if (fmt == SurfaceFormat::B8G8R8X8) for (int x = 0; x < size.width; ++x) dst[x * 4 + 3] = 0xff;
+  }
+  data->Unmap();
+  nsCOMPtr<imgIEncoder> enc = do_CreateInstance("@mozilla.org/image/encoder;2?type=image/png");
+  if (!enc || NS_FAILED(enc->InitFromData((const uint8_t*)px.data(), (uint32_t)px.size(), (uint32_t)size.width, (uint32_t)size.height,
+                                          (uint32_t)size.width * 4, imgIEncoder::INPUT_FORMAT_HOSTARGB, EmptyString()))) return false;
+  nsCOMPtr<nsIInputStream> in = do_QueryInterface(enc);
+  if (!in) return false;
+  out->clear();
+  char buf[16384]; uint32_t got = 0;
+  while (NS_SUCCEEDED(in->Read(buf, sizeof buf, &got)) && got > 0) out->append(buf, got);
+  return !out->empty();
+}
+static long long jihadWallMs() { struct timeval tv; gettimeofday(&tv, nullptr); return (long long)tv.tv_sec * 1000 + tv.tv_usec / 1000; }
 
 // The persist's end, on the main thread: the file whole, or nothing left.
 class JihadImageSave final : public nsIWebProgressListener {
@@ -5201,8 +5329,16 @@ public:
   NS_DECL_ISUPPORTS
   JihadImageSave(nsIWebBrowserPersist* p, const std::string& path, std::function<void(bool, const std::string&)> done)
     : mPersist(p), mPath(path), mDone(std::move(done)) {}
-  NS_IMETHOD OnStateChange(nsIWebProgress*, nsIRequest*, uint32_t aFlags, nsresult aStatus) override {
-    if (!(aFlags & nsIWebProgressListener::STATE_STOP) || !(aFlags & nsIWebProgressListener::STATE_IS_NETWORK) || !mDone) return NS_OK;
+  // The persist may end inside SaveURI itself (a file it cannot open: its EndDownload runs this listener before SaveURI
+  // returns its failure). Until SaveURI has returned, an end is kept, not answered: a failed SaveURI is answered by
+  // its caller alone (one answer a question, the review of 2026-11-30, F-008), a begun one answers here.
+  void Arm() {
+    mArmed = true;
+    if (mEnded && mDone) { auto done = std::move(mDone); mDone = nullptr; done(mEndedOk, mEndedOk ? mPath : mEndedWhy); }
+  }
+  void Disarm() { mDone = nullptr; }
+  NS_IMETHOD OnStateChange(nsIWebProgress*, nsIRequest* aRequest, uint32_t aFlags, nsresult aStatus) override {
+    if (!(aFlags & nsIWebProgressListener::STATE_STOP) || !(aFlags & nsIWebProgressListener::STATE_IS_NETWORK) || !mDone || mEnded) return NS_OK;
     // The persist's reference may be this object's last. The cycle (this -> mPersist -> this) was broken here once, by
     // SetProgressListener(nullptr): that deleted this object in the middle of this call, and the answer read its freed
     // path (the daemon died at 0xe5e5e5e5 at its first save on the device, docs/rounds/t689-2026-11-27). Now this
@@ -5212,42 +5348,113 @@ public:
     RefPtr<JihadImageSave> grip(this);
     struct stat st;
     const std::string path = mPath;
-    const bool ok = NS_SUCCEEDED(aStatus) && stat(path.c_str(), &st) == 0 && st.st_size > 0;
+    // an answer that is not the image (the copy gone from the cache and the server refusing a second request: 403, 404)
+    // is not saved as if it were: the persist writes whatever body comes (T-689, cavekit-image-menu.md R4 "the image gone")
+    bool refused = false, encoded = false;
+    nsCOMPtr<nsIHttpChannel> http = do_QueryInterface(aRequest);
+    if (http) {
+      bool good = true; if (NS_SUCCEEDED(http->GetRequestSucceeded(&good)) && !good) refused = true;
+      nsAutoCString enc;
+      encoded = NS_SUCCEEDED(http->GetResponseHeader(NS_LITERAL_CSTRING("Content-Encoding"), enc)) && !enc.IsEmpty();
+    }
+    // A file shorter than what was sent is not a saved one (the review of 2026-11-30, F-001): the persist writes through
+    // a 32 KB buffer whose last part goes out when the stream is closed, and a close that fails for want of room tells
+    // nobody. The stream is closed by now (the persist drops its output before this notice). The length is the
+    // channel's, where the body was not sent encoded (the file then holds the decoded bytes, of another length).
+    int64_t want = -1;
+    nsCOMPtr<nsIChannel> ch = do_QueryInterface(aRequest);
+    if (ch && !encoded) ch->GetContentLength(&want);
+    const bool have = stat(path.c_str(), &st) == 0;
+    const bool cut = have && want > 0 && (int64_t)st.st_size != want;
+    struct statvfs vf;
+    const size_t slash = path.rfind('/');
+    const bool noRoom = slash != std::string::npos && statvfs(path.substr(0, slash).c_str(), &vf) == 0 && vf.f_bavail == 0;
+    const bool ok = !refused && NS_SUCCEEDED(aStatus) && NS_SUCCEEDED(mWriteStatus) && have && st.st_size > 0 && !cut;
     if (!ok) unlink(path.c_str());
     else chmod(path.c_str(), 0644);
+    // why not, for the person (the card says it after its own words): the persist's error notice names a full or a
+    // read-only storage (OnStatusChange, before its end); a file cut short, or nothing written with no room left, is a
+    // full storage too; anything else is the image no longer to be had
+    const char* why = "the image is no longer available";
+    if (mWriteStatus == NS_ERROR_FILE_DISK_FULL || mWriteStatus == NS_ERROR_FILE_NO_DEVICE_SPACE || cut || (!refused && noRoom)) why = "the storage is full";
+    else if (mWriteStatus == NS_ERROR_FILE_READ_ONLY || mWriteStatus == NS_ERROR_FILE_ACCESS_DENIED) why = "the storage is not available";
+    mEnded = true; mEndedOk = ok; mEndedWhy = why;
+    if (!mArmed) return NS_OK;
     auto done = std::move(mDone);
     mDone = nullptr;
-    done(ok, ok ? path : std::string());
+    done(ok, ok ? path : std::string(why));
     return NS_OK;
   }
   NS_IMETHOD OnProgressChange(nsIWebProgress*, nsIRequest*, int32_t, int32_t, int32_t, int32_t) override { return NS_OK; }
   NS_IMETHOD OnLocationChange(nsIWebProgress*, nsIRequest*, nsIURI*, uint32_t) override { return NS_OK; }
-  NS_IMETHOD OnStatusChange(nsIWebProgress*, nsIRequest*, nsresult, const char16_t*) override { return NS_OK; }
+  NS_IMETHOD OnStatusChange(nsIWebProgress*, nsIRequest*, nsresult aStatus, const char16_t*) override {
+    if (NS_FAILED(aStatus) && NS_SUCCEEDED(mWriteStatus)) mWriteStatus = aStatus;   // the persist's SendErrorStatusChange
+    return NS_OK;
+  }
   NS_IMETHOD OnSecurityChange(nsIWebProgress*, nsIRequest*, uint32_t) override { return NS_OK; }
 private:
   ~JihadImageSave() {}
   nsCOMPtr<nsIWebBrowserPersist> mPersist;
   std::string mPath;
+  nsresult mWriteStatus = NS_OK;
+  bool mArmed = false, mEnded = false, mEndedOk = false;
+  std::string mEndedWhy;
   std::function<void(bool, const std::string&)> mDone;
 };
 NS_IMPL_ISUPPORTS(JihadImageSave, nsIWebProgressListener)
 
-bool GoannaRenderPage::SaveImageAt(int x, int y, const std::string& dir, std::function<void(bool, const std::string&)> done) {
+bool GoannaRenderPage::SaveImageAt(int x, int y, const std::string& dir, std::function<void(bool, const std::string&)> done, std::string* why,
+                                   bool forWallpaper) {
+  if (why) *why = "no image there";
   if (!mChrome || !mChrome->mBrowser || dir.empty()) return false;
   nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
   if (!u) return false;
   nsCOMPtr<nsIDOMElement> el; nsCOMPtr<nsIImageLoadingContent> ilc; nsCOMPtr<nsIURI> uri;
   if (!jihadImageNodeAt(u, x, y, &el, &ilc, &uri)) return false;
+  // from here on there is an image, and what fails is the way to its bytes (a blob: address its page has revoked)
+  if (why) *why = "the image is no longer available";
   std::string mime;
   nsCOMPtr<imgIRequest> req;
   ilc->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST, getter_AddRefs(req));
   if (req) { char* m = nullptr; if (NS_SUCCEEDED(req->GetMimeType(&m)) && m) { mime = m; free(m); } }
   // a name of its own: "-2", "-3"... before the extension while one by that name is there (a second copy is a second file)
-  std::string base = jihadImageFileName(uri, mime), path = dir + "/" + base;
-  const size_t dot = base.rfind('.');
+  std::string base = jihadImageFileName(uri, mime);
+  size_t dot = base.rfind('.');
+  // For the wallpaper: only JPEG and PNG are read by every system's import (webOS 3.0.5's "must be PNG or JPG"); any
+  // other picture with pixels of its own (GIF, WebP, BMP, an icon) goes as a PNG of the frame shown. An SVG has no
+  // pixels of its own to make a wallpaper of: it goes as it is and the system says no.
+  const bool convert = forWallpaper && mime != "image/jpeg" && mime != "image/png" && mime != "image/svg+xml";
+  if (convert) { base = base.substr(0, dot) + ".png"; dot = base.rfind('.'); }
+  if (forWallpaper) {
+    // ... and a name the system's wallpaper folder has not seen: its import names its copy by this file's name, removes
+    // an older wallpaper of that name first, and the system does not draw again a wallpaper whose file name is the one
+    // it has (two pictures both called image.png, a data: and a blob: one)
+    char tag[16];
+    snprintf(tag, sizeof tag, "-%06llx", (unsigned long long)(jihadWallMs() & 0xffffff));
+    base = base.substr(0, dot) + tag + base.substr(dot);
+    dot = base.rfind('.');
+  }
+  std::string path = dir + "/" + base;
   for (int k = 2; access(path.c_str(), F_OK) == 0 && k < 1000; ++k)
     path = dir + "/" + base.substr(0, dot) + "-" + std::to_string(k) + base.substr(dot);
   if (access(path.c_str(), F_OK) == 0) return false;
+  if (convert) {
+    nsCOMPtr<imgIContainer> img;
+    if (!req || NS_FAILED(req->GetImage(getter_AddRefs(img))) || !img) return false;
+    int32_t w = 0, h = 0;
+    img->GetWidth(&w); img->GetHeight(&h);
+    if (w <= 0 || h <= 0) return false;
+    if ((int64_t)w * h * 4 > kJihadCopyImageMaxBytes) { if (why) *why = "the image is too large"; return false; }
+    std::string png;
+    if (!jihadEncodeShownFrame(img, &png)) return false;
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) { if (why) *why = "the storage is not available"; return false; }
+    const bool wrote = fwrite(png.data(), 1, png.size(), f) == png.size();
+    if (fclose(f) != 0 || !wrote) { unlink(path.c_str()); if (why) *why = "the storage is full"; return false; }
+    chmod(path.c_str(), 0644);
+    done(true, path);
+    return true;
+  }
   nsCOMPtr<nsIFile> file = do_CreateInstance("@mozilla.org/file/local;1");
   if (!file || NS_FAILED(file->InitWithNativePath(nsDependentCString(path.c_str())))) return false;
   // the page's document: the referrer, and its load context (its cookies, private or not)
@@ -5268,10 +5475,18 @@ bool GoannaRenderPage::SaveImageAt(int x, int y, const std::string& dir, std::fu
   persist->SetPersistFlags(nsIWebBrowserPersist::PERSIST_FLAGS_FROM_CACHE |
                            nsIWebBrowserPersist::PERSIST_FLAGS_CLEANUP_ON_FAILURE |
                            nsIWebBrowserPersist::PERSIST_FLAGS_DONT_CHANGE_FILENAMES);
+  if (forWallpaper) {
+    // the scratch file there before the persist opens it: the folder is then never empty while a save is on its way,
+    // so another shell's daemon ending its own wallpaper cannot remove the folder under this one (the review, F-005)
+    const int fd = open(path.c_str(), O_CREAT | O_EXCL | O_WRONLY | O_NOFOLLOW, 0644);
+    if (fd < 0) { if (why) *why = errno == ENOSPC ? "the storage is full" : "the storage is not available"; return false; }
+    close(fd);
+  }
   RefPtr<JihadImageSave> l = new JihadImageSave(persist, path, std::move(done));
   persist->SetProgressListener(l);
   nsresult rv = persist->SaveURI(uri, nullptr, referrer, /* referrer policy: the default */ 0, nullptr, nullptr, file, lc);
-  if (NS_FAILED(rv)) { persist->SetProgressListener(nullptr); unlink(path.c_str()); return false; }
+  if (NS_FAILED(rv)) { l->Disarm(); persist->SetProgressListener(nullptr); unlink(path.c_str()); return false; }
+  l->Arm();
   return true;
 }
 
@@ -5283,7 +5498,6 @@ static std::string gJihadHeldImageSrc;
 // that paste and taken off after it, so no other paste of the engine's (a hardware keyboard's Ctrl+V) ever brings back
 // a picture older than the clipboard's text
 static std::string gJihadHeldImagePng;
-static const int64_t kJihadCopyImageMaxBytes = 16 * 1024 * 1024;   // the frame decoded, held a second time
 
 bool GoannaRenderPage::CopyImageAt(int x, int y, std::string* src, std::string* why) {
   *why = "no image there";
@@ -5300,21 +5514,31 @@ bool GoannaRenderPage::CopyImageAt(int x, int y, std::string* src, std::string* 
   img->GetWidth(&w); img->GetHeight(&h);
   if (w <= 0 || h <= 0) { *why = "the image has no size"; return false; }
   if ((int64_t)w * h * 4 > kJihadCopyImageMaxBytes) { *why = "the image is too large to copy"; return false; }
-  nsCOMPtr<imgITools> tools = do_GetService("@mozilla.org/image/tools;1");
-  nsCOMPtr<nsIInputStream> png;
-  if (!tools || NS_FAILED(tools->EncodeImage(img, NS_LITERAL_CSTRING("image/png"), EmptyString(), getter_AddRefs(png))) || !png) {
-    *why = "the image could not be drawn"; return false;
-  }
   nsCOMPtr<nsIClipboard> cb = do_GetService("@mozilla.org/widget/clipboard;1");
   if (!cb) { *why = "no clipboard"; return false; }
   std::string bytes;
-  char buf[16384]; uint32_t got = 0;
-  while (NS_SUCCEEDED(png->Read(buf, sizeof buf, &got)) && got > 0) bytes.append(buf, got);
-  if (bytes.empty()) { *why = "the image could not be drawn"; return false; }
+  if (!jihadEncodeShownFrame(img, &bytes)) { *why = "the image could not be drawn"; return false; }
   gJihadHeldImagePng.swap(bytes);
   nsAutoCString spec; uri->GetSpec(spec);
-  gJihadHeldImageSrc = spec.get();
-  *src = spec.get();
+  // The card's text for this picture: a data: image's address can be megabytes, the card's channel holds 16 KB a
+  // message and sends a string that does not fit EMPTY, and the card then said "The image could not be copied" of a
+  // picture that was (the verifier, 2026-11-30). What the card pastes back is matched against the same text.
+  // An address of another scheme goes whole while a message holds it (12000 bytes, as a paste's pieces): it IS the
+  // clipboard's text (R2). A data: address past the bound, and any past 12000, is cut short of the bound and ends in
+  // "#" and sixteen hex digits of a hash of the whole: two pictures whose addresses begin alike (two exports of one
+  // canvas) are two texts, so a picture copied in another interface is never matched by this daemon's older one.
+  std::string token = spec.get();
+  if (token.size() > kJihadImageAddressMax && (token.compare(0, 5, "data:") == 0 || token.size() > 12000)) {
+    uint64_t hsh = 1469598103934665603ULL;
+    for (unsigned char c : token) hsh = (hsh ^ c) * 1099511628211ULL;
+    char tail[24]; snprintf(tail, sizeof tail, "#%016llx", (unsigned long long)hsh);
+    size_t n = kJihadImageAddressMax - 17;
+    while (n > 0 && ((unsigned char)token[n] & 0xC0) == 0x80) --n;
+    token.resize(n);
+    token += tail;
+  }
+  gJihadHeldImageSrc = token;
+  *src = token;
   why->clear();
   return true;
 }
@@ -5462,10 +5686,74 @@ bool GoannaRenderPage::SmartZoomBlockAt(int x, int y, int* left, int* top, int* 
   return false;
 }
 
+void GoannaRenderPage::KeepHeldEditable() {
+  if (!mChrome) return;
+  mChrome->mHeldEditable = mChrome->mEditableAt;
+  mChrome->mHeldEditableMs = jihadInputNowMs();
+}
+
+void GoannaRenderPage::DropHeldEditable() { if (mChrome) mChrome->mHeldEditable = nullptr; }
+
+// Text is on its way and no field has the focus, while a hold was on one within the last minute.
+bool GoannaRenderPage::HeldEditableWaits() {
+  if (!mChrome || !mChrome->mHeldEditable || mChrome->mFocusedEditable) return false;
+  if (jihadInputNowMs() - mChrome->mHeldEditableMs > 60000) { mChrome->mHeldEditable = nullptr; return false; }
+  return true;
+}
+
+// The field a hold was on, focused again (T-691): from the pump's guarded part only, since Focus() flushes layout and
+// runs the page's blur and focus handlers (the review of 2026-11-30, H-001). It stays kept after it: a paste comes in
+// several pieces, and a blur still owed from the keyboard's going down may land between two of them.
+void GoannaRenderPage::FocusHeldEditable() {
+  if (!HeldEditableWaits()) return;
+  nsCOMPtr<nsIDOMElement> held = do_QueryReferent(mChrome->mHeldEditable);
+  // still in a document its window shows, and still a field that takes edits (a page may make it read-only at its
+  // blur: H-004)
+  nsCOMPtr<nsIDOMNode> hn = do_QueryInterface(held);
+  nsCOMPtr<nsIDOMDocument> od; if (hn) hn->GetOwnerDocument(getter_AddRefs(od));
+  nsCOMPtr<mozIDOMWindowProxy> view; if (od) od->GetDefaultView(getter_AddRefs(view));
+  nsCOMPtr<nsIDOMNode> odn = do_QueryInterface(od);
+  bool inDoc = false; if (odn && view) odn->Contains(hn, &inDoc);
+  bool ro = false, dis = false;
+  nsCOMPtr<nsIDOMHTMLInputElement> in = do_QueryInterface(held);
+  nsCOMPtr<nsIDOMHTMLTextAreaElement> ta = do_QueryInterface(held);
+  if (in) { in->GetReadOnly(&ro); in->GetDisabled(&dis); }
+  else if (ta) { ta->GetReadOnly(&ro); ta->GetDisabled(&dis); }
+  nsCOMPtr<nsIDOMHTMLElement> he = do_QueryInterface(held);
+  if (!inDoc || !he || ro || dis || !edIsEditable(held)) {
+    mChrome->mHeldEditable = nullptr;
+    fprintf(stderr, "[jihad-bs] insert: the field the hold was on is gone or takes no edits now, nothing focused\n");
+    return;
+  }
+  // the top document's own field or a frame's
+  nsCOMPtr<nsIDocShell> ds = GetDocShell(mChrome->mBrowser);
+  nsCOMPtr<nsIContentViewer> cv; if (ds) ds->GetContentViewer(getter_AddRefs(cv));
+  nsCOMPtr<nsIDOMDocument> top; if (cv) cv->GetDOMDocument(getter_AddRefs(top));
+  ActivateContent(mChrome->mBrowser);   // as a tap does first (ClickAt): another card's browser may be the active one
+  he->Focus();
+  if (!mChrome) return;                 // the page's focus handler may have ended the page
+  nsCOMPtr<nsIFocusManager> fm = do_GetService("@mozilla.org/focus-manager;1");
+  nsCOMPtr<nsIDOMElement> foc; if (fm) fm->GetFocusedElement(getter_AddRefs(foc));
+  foc = edHostControl(foc);
+  const bool took = foc == held;
+  if (took) {
+    // the focus listener has taken a text control of the top document; an editor and a frame's field are taken here
+    if (!mChrome->mFocusedEditable) mChrome->mFocusedEditable = held;
+    // the caret's window is the top one: asked of a frame's field it would take the focus off the frame (H-003)
+    if (od == top) ActivateEditorCaret();
+    // and the keyboard, as a tap on the field raises it (the pump says so to the card)
+    mEditorFocused = true; mEditorFieldType = 0; mEditorFocusDirty = true;
+  } else {
+    mChrome->mHeldEditable = nullptr;
+  }
+  fprintf(stderr, "[jihad-bs] insert: the field the hold was on, %s\n", took ? "focused again" : "the focus not taken");
+}
+
 bool GoannaRenderPage::EditableAt(int x, int y, bool* isFocused, bool* readOnly) {
   if (isFocused) *isFocused = false;
   if (readOnly) *readOnly = false;
   if (!mChrome || !mChrome->mBrowser) return false;
+  mChrome->mEditableAt = nullptr;
   nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
   if (!u) return false;
   nsCOMPtr<nsIDOMElement> el = engine_calls::ElementAt(u, (float)x, (float)y);
@@ -5513,6 +5801,18 @@ bool GoannaRenderPage::EditableAt(int x, int y, bool* isFocused, bool* readOnly)
       else if (ta) { ta->GetReadOnly(&ro); ta->GetDisabled(&dis); }
       if (readOnly) *readOnly = ro || dis;
       if (isFocused) *isFocused = (mChrome->mFocusedEditable == e);
+      // What is kept for KeepHeldEditable is the editing host: inside a contentEditable only its root takes the
+      // focus (a hold on a paragraph of an editor would keep an element Focus() does nothing on: the review of
+      // 2026-11-30, H-002).
+      nsCOMPtr<nsIDOMElement> root = e;
+      for (int up = 0; up < 64; ++up) {
+        nsCOMPtr<nsIDOMNode> rn = do_QueryInterface(root), pn; if (rn) rn->GetParentNode(getter_AddRefs(pn));
+        nsCOMPtr<nsIDOMHTMLElement> ph = do_QueryInterface(pn);
+        bool pe = false; if (ph) ph->GetIsContentEditable(&pe);
+        if (!pe) break;
+        root = do_QueryInterface(pn);
+      }
+      mChrome->mEditableAt = (ro || dis) ? nullptr : do_GetWeakReference(root);
       return true;
     }
     nsCOMPtr<nsIDOMNode> p; node->GetParentNode(getter_AddRefs(p)); node = p;

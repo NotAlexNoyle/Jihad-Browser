@@ -71,6 +71,7 @@ static void jihadWatchScriptStops();   // T-672, defined with ShedNewestPage
 static void jihadWatchFormFillView();  // T-679's limit, defined with VisibleDocRect
 static void jihadWatchLoginOffers();   // T-680, defined beside it
 static void jihadWatchHandoffs();      // 2026-11-28, defined beside it
+void jihadScratchSweepOnce();           // T-689, defined beside saveImage
 // T-680: the name of the card's offer to save a login on both frozen messages that carry it: msgActionData's dataType
 // to the card, popupMenuSelect's identifier back (components/jihadLogins.js, LoginOffer: the wire's whole shape).
 static const char kLoginOfferName[] = "jihad-login-offer";
@@ -430,6 +431,7 @@ BrowserPageGoanna::BrowserPageGoanna(EngineHost& host, IPageMessageSink& sink)
   jihadWatchFormFillView();
   jihadWatchLoginOffers();   // T-680: the logins component's word for a page's card
   jihadWatchHandoffs();      // the content policy's question for a mailto:, tel:, ... navigation
+  jihadScratchSweepOnce();   // T-689: a wallpaper's scratch file a card never ended (ten minutes old or more)
   // a dialog asked for a window opens in the card of the page that window belongs to (DialogService.cpp)
   SetDialogSinkResolver([](const void* key) -> DialogSink* {
     if (!key) return nullptr;
@@ -3025,6 +3027,7 @@ void BrowserPageGoanna::openUrl(const char* url, const char* referrer, uint32_t 
   // generation bump stops an in-flight drain from continuing into the superseded page.
   mPendingMouse.clear(); ++mNavGen;
   mPendingEditActions.clear();   // queued Tab/Enter for the old page are stale after a navigation
+  mPendingInserts.clear();       // and text that waited for a held field's focus (T-691)
   // So are queued page commands — but a copy the adapter is waiting on still gets its answer.
   for (const PendingPageCmd& c : mPendingPageCmds)
     if (c.queryNum >= 0) mSink.msgCopySuccessResponse(c.queryNum, false);
@@ -3336,6 +3339,7 @@ void BrowserPageGoanna::getHistoryState(bool* back, bool* fwd) {
 void BrowserPageGoanna::clickAt(int x, int y, int numClicks) {
   { FrameLockGuard frameLock; if (mZoomBack.ok) zoomBackDrop(); }   // T-527 (review): the kept frame is from before this input
   if (!mPage) return;
+  mWithheldHit = false;   // T-690: that hit test was a tap's (the adapter asks one before a click too), not a hold's
   fprintf(stderr, "[jihad-bs] clickAt x=%d y=%d n=%d\n", x, y, numClicks);
   // The adapter already sends CONTENT coords (asyncCmdClickAt contentX/contentY =
   // (scroll+event)/zoom). The old mapToContent re-divided by zoom + re-added scroll, so
@@ -3650,6 +3654,8 @@ void BrowserPageGoanna::holdAt(int x, int y) {
   // none). This is the same double-transform already fixed for clickAt. Removing it also drops a
   // layout flush (mapToContent -> GetScrollXY(flushLayout=true)) that ran in the YAP callback —
   // precisely the unguarded engine work this queue exists to eliminate.
+  mHoldWithheld = mWithheldHit && x == mWithheldX && y == mWithheldY;   // T-690: this hold's own hit test withheld a link or image
+  mWithheldHit = false;
   queueInput(PM_CONTEXTMENU, x, y, 2);
   mNeedsPaint = true;
 }
@@ -3771,6 +3777,52 @@ bool BrowserPageGoanna::imageInfo(int x, int y, GoannaRenderPage::ImageInfo* out
   return mPage->ImageAt(x, y, out);
 }
 
+// T-689: the wallpaper's scratch folder and the files this daemon wrote there, each ended by its card ("jihad:done:")
+// when the system's import has its own copy. One a card never ended (it closed, the daemon was stopped) goes at the next
+// wallpaper, once it is ten minutes old: never a file another shell's daemon is still handing to the import.
+static const char kJihadScratchDir[] = "/media/internal/.jihad-scratch";
+// Is the media volume mounted at /media/internal? By the kernel's own list (a bind mount on LuneOS has its parent's
+// device number, so the numbers do not say).
+static bool jihadMediaMounted() {
+  FILE* f = fopen("/proc/mounts", "r");
+  if (!f) return false;
+  char dev[256], at[256]; bool found = false;
+  while (!found && fscanf(f, "%255s %255s %*[^\n]", dev, at) == 2) found = strcmp(at, "/media/internal") == 0;
+  fclose(f);
+  return found;
+}
+static std::set<std::string>& jihadScratchFiles() { static std::set<std::string> s; return s; }
+// The scratch folder is a folder of its own, never a link to another (a volume that has links, and an app that can
+// write the media storage, could point the name elsewhere: the review of 2026-11-30, F-007).
+static bool jihadScratchIsFolder() { struct stat st; return lstat(kJihadScratchDir, &st) == 0 && S_ISDIR(st.st_mode); }
+// A name the daemon gives a wallpaper's file: "-" and six hex digits before the extension ("-2" and on after them).
+static bool jihadScratchName(const char* n) {
+  const char* dot = strrchr(n, '.');
+  if (!dot) return false;
+  const char* e = dot;
+  while (e > n && isdigit((unsigned char)e[-1])) --e;             // "-2": a second file of one name
+  if (e > n && e < dot && e[-1] == '-') --e; else e = dot;
+  if (e - n < 7 || e[-7] != '-') return false;
+  for (int i = 1; i <= 6; ++i) if (!isxdigit((unsigned char)e[-i])) return false;
+  return true;
+}
+static void jihadScratchSweep() {
+  if (!jihadScratchIsFolder()) return;
+  DIR* dp = opendir(kJihadScratchDir);
+  if (!dp) return;
+  const time_t now = time(nullptr);
+  while (struct dirent* e = readdir(dp)) {
+    if (e->d_name[0] == '.' || !jihadScratchName(e->d_name)) continue;
+    const std::string p = std::string(kJihadScratchDir) + "/" + e->d_name;
+    struct stat st;
+    if (lstat(p.c_str(), &st) == 0 && S_ISREG(st.st_mode) && now - st.st_mtime > 600) { unlink(p.c_str()); jihadScratchFiles().erase(p); }
+  }
+  closedir(dp);
+  rmdir(kJihadScratchDir);   // once nothing is left in it
+}
+
+void jihadScratchSweepOnce() { static bool done = false; if (!done) { done = true; jihadScratchSweep(); } }
+
 void BrowserPageGoanna::saveImage(int x, int y, const char* dir, int32_t queryNum) {
   // T-688 (cavekit-image-menu.md R2): Copy Image rides the same frozen command with the folder "jihad:clipboard": the
   // picture onto the engine's clipboard, and its address as the answer's path for the card to put on the system's
@@ -3783,35 +3835,74 @@ void BrowserPageGoanna::saveImage(int x, int y, const char* dir, int32_t queryNu
     mSink.msgSaveImageAtPointResponse(queryNum, ok, ok ? src.c_str() : why.c_str());
     return;
   }
-  // the folders the card's entries name, and nothing else: /media/internal (Photos, the wallpaper) or under it, /tmp
-  // (a picture to share); no "..", no other root
+  // T-689 (cavekit-image-menu.md R5): "jihad:done:PATH" ends a wallpaper's scratch file once the system has its own
+  // copy (or has refused it): only a file this daemon wrote for a wallpaper is removed, whatever the card names
+  if (dir && strncmp(dir, "jihad:done:", 11) == 0) {
+    const std::string path = dir + 11;
+    const bool ours = jihadScratchFiles().count(path) > 0;
+    const bool gone = ours && (unlink(path.c_str()) == 0 || errno == ENOENT);
+    if (gone) jihadScratchFiles().erase(path);   // still this daemon's to end while it stands
+    if (gone) rmdir(kJihadScratchDir);   // the folder too, once it is empty: nothing of the browser's left on the media storage
+    fprintf(stderr, "[jihad-bs] saveImage q=%d: the wallpaper's scratch file %s\n", queryNum,
+            !ours ? "not this daemon's, left alone" : gone ? "removed" : "NOT removed");
+    mSink.msgSaveImageAtPointResponse(queryNum, gone, "");
+    return;
+  }
+  // the folders the card's entries name, and nothing else: /media/internal (Photos) or under it, /tmp (a picture to
+  // share); no "..", no other root. "jihad:wallpaper" is the daemon's own scratch folder on the media storage (hidden:
+  // the media index never lists it), for the file the system's wallpaper import reads.
   std::string d = dir ? dir : "";
+  const bool scratch = d == "jihad:wallpaper";
+  if (scratch) d = kJihadScratchDir;
   while (d.size() > 1 && d.back() == '/') d.pop_back();
   const bool allowed = d.find("..") == std::string::npos &&
                        (d == "/media/internal" || d.compare(0, 16, "/media/internal/") == 0 || d == "/tmp");
+  // the storage there to be written (R4: "the device in USB drive mode"): the media volume mounted (as a USB drive it is
+  // the host's, and /media/internal an empty folder of the system's own volume), the folder a folder and writable
+  const char* why = !allowed ? "a folder not the card's to name" : nullptr;
+  if (!why && d != "/tmp" && !jihadMediaMounted()) why = "the storage is not available";
+  if (!why && scratch) {
+    jihadScratchSweep();
+    mkdir(kJihadScratchDir, 0755);
+    if (!jihadScratchIsFolder()) why = "the storage is not available";
+  }
+  if (!why) {
+    struct stat ds; struct statvfs vf;
+    if (stat(d.c_str(), &ds) != 0 || !S_ISDIR(ds.st_mode) || access(d.c_str(), W_OK) != 0 ||
+        statvfs(d.c_str(), &vf) != 0 || (vf.f_flag & ST_RDONLY)) why = "the storage is not available";
+    else if (vf.f_bavail == 0) why = "the storage is full";
+  }
   bool begun = false;
-  if (mPage && allowed) {
+  std::string whyNot;
+  if (mPage && !why) {
     docToViewport(&x, &y);
     // the answer goes through this page's sink, if the page is still alive when the file is done
     BrowserPageGoanna* self = this;
-    begun = mPage->SaveImageAt(x, y, d, [self, queryNum, d](bool ok, const std::string& path) {
+    const uint64_t serial = mSerial;
+    begun = mPage->SaveImageAt(x, y, d, [self, serial, queryNum, d, scratch](bool ok, const std::string& path) {
       bool alive = false;
-      for (BrowserPageGoanna* p : jihadLivePages()) if (p == self) alive = true;
+      for (BrowserPageGoanna* p : jihadLivePages()) if (p == self && p->mSerial == serial) alive = true;
       struct stat st; long long bytes = (ok && stat(path.c_str(), &st) == 0) ? (long long)st.st_size : -1;
       // where it went, without its name (the name comes from the image's address): in the folder asked or not, shown
       // or hidden, and the name's length (T-693's hostile names)
       const size_t slash = path.rfind('/');
       const std::string base = slash == std::string::npos ? path : path.substr(slash + 1);
       const bool inFolder = ok && slash != std::string::npos && path.compare(0, slash, d) == 0;
-      if (ok) fprintf(stderr, "[jihad-bs] saveImage q=%d: saved (%lld bytes) %s, %s, a name of %zu characters\n", queryNum, bytes,
-                      inFolder ? "in the folder asked" : "OUTSIDE the folder asked", !base.empty() && base[0] == '.' ? "HIDDEN" : "shown", base.size());
-      else fprintf(stderr, "[jihad-bs] saveImage q=%d: failed, nothing left (%lld bytes)\n", queryNum, bytes);
-      if (alive) self->mSink.msgSaveImageAtPointResponse(queryNum, ok, ok ? path.c_str() : "");
-    });
+      if (ok && scratch) jihadScratchFiles().insert(path);
+      if (ok) fprintf(stderr, "[jihad-bs] saveImage q=%d: saved (%lld bytes) %s, %s, a name of %zu characters%s\n", queryNum, bytes,
+                      inFolder ? "in the folder asked" : "OUTSIDE the folder asked", !base.empty() && base[0] == '.' ? "HIDDEN" : "shown", base.size(),
+                      scratch ? ", for the wallpaper" : "");
+      // a failure's `path` is why (the persist's own account: the storage full or gone, or the image no longer to be had)
+      else fprintf(stderr, "[jihad-bs] saveImage q=%d: failed, nothing left (%s)\n", queryNum, path.c_str());
+      if (alive) self->mSink.msgSaveImageAtPointResponse(queryNum, ok, path.c_str());
+      else if (ok && scratch) { unlink(path.c_str()); jihadScratchFiles().erase(path); }   // no card left to end it
+    }, &whyNot, scratch);
   }
   if (!begun) {
-    fprintf(stderr, "[jihad-bs] saveImage q=%d: not begun (%s)\n", queryNum, !allowed ? "a folder not the card's to name" : "no image there");
-    mSink.msgSaveImageAtPointResponse(queryNum, false, "");
+    if (!why) why = whyNot.empty() ? "no image there" : whyNot.c_str();
+    fprintf(stderr, "[jihad-bs] saveImage q=%d: not begun (%s)\n", queryNum, why);
+    // the answer's path carries why, as Copy Image's does: the card says it after its own words
+    mSink.msgSaveImageAtPointResponse(queryNum, false, allowed ? why : "");
   }
 }
 
@@ -3821,8 +3912,19 @@ void BrowserPageGoanna::hitTest(int x, int y, std::string* json) {
   // (read-only — no event dispatch, no layout mutation), so the reply can be sent from the
   // YAP callback and the adapter's queued mousehold proceeds without waiting on a tick.
   if (!mPage) return;
+  const int docX = x, docY = y;
   docToViewport(&x, &y);
-  mPage->HitTestAt(x, y, json);
+  // T-690: a link or image where the page listens for contextmenu is withheld from this answer, so the card passes
+  // the hold on, the page gets its event, and only a page that leaves it alone has the card's menu (the page-hold
+  // notice then says so, by a flag: the card kept the addresses from this answer). The hold that follows names this
+  // answer's document point again (the adapter sends the same point to both), which is how it is known for this one:
+  // no clock (a busy device took 2.5 s once). Not while the page has taken this touch for itself: the hold's
+  // contextmenu is then never given to it (touchSuppressesMouse), no notice would come, and the card's own menu at
+  // once is what the person had before (the review of 2026-11-30, F-002).
+  const bool pageHasTouch = mTouchSeqActive && mTouchSeqConsumed;
+  mWithheldHit = false;
+  mPage->HitTestAt(x, y, json, pageHasTouch ? nullptr : &mWithheldHit);
+  mWithheldX = docX; mWithheldY = docY;
 }
 
 void BrowserPageGoanna::emitSelectPopupIfPending() {
@@ -4140,6 +4242,14 @@ void BrowserPageGoanna::insertStringAtCursor(const char* text) {
   { FrameLockGuard frameLock; if (mZoomBack.ok) zoomBackDrop(); }   // T-527 (review): the kept frame is from before this input
   // NB: never log `text` — it is user keystrokes (incl. passwords) and this stream is redirected
   // to a persistent, user-readable file on device (Jihad review F-163).
+  // T-691: no field has the focus and a hold was on one a moment ago (the card's menu for it, Mochi's sheet, took the
+  // focus away): the text waits for the pump, which gives that field its focus back first (the page's focus handlers
+  // run there, in the page-lifetime guard, never in this socket callback). Pieces that follow wait behind it.
+  if (mPage && text && *text && (!mPendingInserts.empty() || mPage->HeldEditableWaits())) {
+    if (mPendingInserts.size() < 64) mPendingInserts.push_back(text);
+    mNeedsPaint = true;
+    return;
+  }
   if (mPage && text) { mPage->InsertText(text); mNeedsPaint = true; if (mNeedsPaint) maybePaint(); }
 }
 
@@ -5151,6 +5261,7 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
       if (touchSuppressesMouse(e.type, e.x, e.y)) {
         fprintf(stderr, "[jihad-bs] touch consumed gesture — dropping mouse type=%d at doc %d,%d\n",
                 e.type, e.x, e.y);
+        if (e.type == PM_CLICK && mPage) mPage->DropHeldEditable();   // T-691: a tap the page took is a tap all the same
         continue;
       }
       // The queue holds the adapter's DOCUMENT coords; the engine dispatch below
@@ -5267,12 +5378,20 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
           if (mPage->TakeEditorFocus(&efoc, &eft, &efa)) mSink.msgEditorFocused(efoc, eft, efa);
           if (!mPage || mNavGen != gen) break;
         }
+        // T-691: after the hold's own click, which drops it; a hold on anything else ends what the one before kept
+        if (editable && !readOnly) mPage->KeepHeldEditable(); else mPage->DropHeldEditable();
         char extra[128];
         snprintf(extra, sizeof extra, "\"x\":%d,\"y\":%d,\"editable\":%s,\"readOnly\":%s", e.x, e.y,
                  editable ? "true" : "false", readOnly ? "true" : "false");
-        fprintf(stderr, "[jihad-bs] hold at %d,%d editable=%d wasFocused=%d\n", e.x, e.y,
-                (int)editable, (int)focused);
-        runPageCommand("hold", extra);
+        // the link or image this hold's hit test withheld (the page listens for contextmenu there): the card's own
+        // menu for it, unless the page has just claimed the event
+        std::string withHit = extra;
+        const bool held = mHoldWithheld;
+        if (held) withHit += ",\"hit\":true";
+        mHoldWithheld = false;
+        fprintf(stderr, "[jihad-bs] hold at %d,%d editable=%d wasFocused=%d%s\n", e.x, e.y,
+                (int)editable, (int)focused, held ? " (a link or image the page listens for holds on)" : "");
+        runPageCommand("hold", withHit);
       }
     }
     mNeedsPaint = true;
@@ -5295,6 +5414,23 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
       if (mPage && mNavGen == c.navGen) ok = runPageCommand(c.cmd.c_str());
       if (c.queryNum >= 0) mSink.msgCopySuccessResponse(c.queryNum, ok);
     }
+  }
+  if (!mPendingInserts.empty()) {
+    // T-691: text that arrived while no field had the focus and a hold's field was kept: that field first, then the
+    // pieces in their order. A navigation by the page's focus handler ends it.
+    std::vector<std::string> ins;
+    ins.swap(mPendingInserts);
+    const unsigned insGen = mNavGen;
+    if (mPage) mPage->FocusHeldEditable();
+    for (const std::string& t : ins) {
+      if (!mPage || mNavGen != insGen) break;
+      mPage->InsertText(t.c_str());
+    }
+    if (mPage) {
+      bool efoc = false; int eft = 0, efa = 0;
+      if (mPage->TakeEditorFocus(&efoc, &eft, &efa)) mSink.msgEditorFocused(efoc, eft, efa);
+    }
+    mNeedsPaint = true;
   }
   if (!mPendingEditActions.empty()) {
     // Process every queued Tab/Enter in press order (a swap-and-clear so a handler that queues more
@@ -7151,7 +7287,7 @@ bool BrowserPageGoanna::isBusy() const {
   // need the fast tick; any tick after the pause finds it.
   if (mGrowOwed || (mSweepLeft > 0 && mLoadWasDone && jihadNowMs() >= mSweepNotBeforeMs)) return true;
   if (mLoadStartMs != 0 && !mLoadWasDone) return true;            // a load is running
-  if (mBlurOwed || !mPendingMouse.empty() || !mPendingEditActions.empty() || !mPendingPageCmds.empty()) return true;
+  if (mBlurOwed || !mPendingMouse.empty() || !mPendingEditActions.empty() || !mPendingPageCmds.empty() || !mPendingInserts.empty()) return true;
   if (!mEmittedFlashRects.empty()) return true;                   // plugin: the pull needs the grid
   const int64_t now = jihadNowMs();
   // Stay fast for a moment after the last paint or scroll: animation and panning arrive as a
@@ -7221,7 +7357,7 @@ void BrowserPageGoanna::requestNextPluginFrame() {
 // slot reads it whole, because the slots' records were dropped when the lane opened.
 // $JIHAD_PLUGIN_LANE=0 keeps it shut, for A/B runs.
 void BrowserPageGoanna::pluginLaneClose(const char* why) {
-  fprintf(stderr, "[jihad-bs] plugin lane closed after %ld frames: %s (damage %d,%d %dx%d valid %d)\n", mLane.frames, why, mDamageX, mDamageY, mDamageW, mDamageH, (int)mDamageValid);
+  fprintf(stderr, "[jihad-bs] plugin lane closed after %ld frames: %s (damage %d,%d %dx%d valid %d) at %lld\n", mLane.frames, why, mDamageX, mDamageY, mDamageW, mDamageH, (int)mDamageValid, (long long)jihadNowMs());
   mLane.on = false;
   mLane.byBeat = false;   // the beat's own close says so after this
   gJihadLanesOpen--;
@@ -7438,7 +7574,7 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
       P.baseHash = hsh; memcpy(P.hashGeom, geom, sizeof(geom)); P.byBeat = false; P.look = look; P.afterChange = false;
       if (P.beatMs != was) fprintf(stderr, "[jihad-bs] plugin lane: the next whole frame in %lld ms (%s)\n", (long long)P.beatMs, look ? "a look after a change of the page's" : same ? "the page stood still" : "the first value");
     }
-    fprintf(stderr, "[jihad-bs] plugin lane open: %dx%d at %d,%d of a frame %dx%d, window %d\n", fw, fh, r.l - P.x, r.t - P.y, w, P.rows, P.win);
+    fprintf(stderr, "[jihad-bs] plugin lane open: %dx%d at %d,%d of a frame %dx%d, window %d, at %lld\n", fw, fh, r.l - P.x, r.t - P.y, w, P.rows, P.win, (long long)now);
   }
   const uint32_t frameSeq = mPage->PluginFrameSeq();
   if (mLane.frames > 0 && !mDamageValid && frameSeq == mLane.frameSeq) {

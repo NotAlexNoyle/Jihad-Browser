@@ -20,9 +20,10 @@
  *
  * THE CAP: JIHAD_FLASH_ALSA_MS in the environment (the daemon's job sets nothing, so the default stands), else the
  * file /media/internal/.jihad-flash-alsa-ms (one number: a measurement's switch without a daemon restart), else 80.
- * (120 until 2026-12-01: a tap's sound came 120-138 ms after its picture on the piano, past R14's 125; at 80 the three
- * sync apps passed in the three shells with no dropout or click in any sound script: docs/rounds/t584-2026-11-27,
- * probe16 and cap80v. 60 gave nothing more.)
+ * (120 until 2026-12-01: a tap's sound came 129-138 ms after its picture on the piano, past R14's 125; at 80 the two
+ * sync apps passed in the three shells, with no dropout or click in any sound script: docs/rounds/t584-2026-11-27,
+ * probe16 and cap80v. The two video clips failed there on single pictures as they do at 120. 60 gave nothing more.
+ * The delay offset below (60 ms, tuned at 120) leaves the player 12-16 ms of delay at 80: not retuned yet.)
  * 0 is no cap. Each capped call says so once on stderr (the daemon's log): what the player asked, what it was given.
  */
 #define _GNU_SOURCE
@@ -310,14 +311,16 @@ __attribute__((visibility("default"))) void jihad_alsa_movies(int n) {
   }
   if (was != gMovies && (gMovies == 0 || was <= 0))
     fprintf(stderr, "[jihad-alsa] movies in this process: %d%s\n", gMovies, drop ? "; the stream opened ahead closed" : "");
-  if (gMovies > 0) preStart();
+  // only when the first movie comes: a stream opened ahead while the player's own plays, or at each movie that comes
+  // and goes beside it, was a second "flash" stream for nothing (the review, the second one, finding 2)
+  if (gMovies > 0 && was <= 0) preStart();
 }
 
 
 static void preStart(void) {
   if (!preOn()) return;
   pthread_mutex_lock(&gPreLock);
-  if (gMovies == 0) { pthread_mutex_unlock(&gPreLock); return; }
+  if (gMovies == 0 || gFlashPcm) { pthread_mutex_unlock(&gPreLock); return; }   // no movie, or the player's stream plays
   if (!gPreOpening && !gPrePcm) {
     pthread_t th;
     gPreOpening = 1;

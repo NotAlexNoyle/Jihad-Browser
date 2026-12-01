@@ -96,6 +96,31 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-12-01 2:00 AM New York** (the 2026-11-30 2:45 PM block below holds where this does not speak).
+
+- **Tier 100 is done and committed** (five commits ending c469367a; the owner pushes).
+- **T-584 (in progress; the owner keeps it open until no single picture is late):** the late single pictures were the
+  plugin lane's closes, now fixed: the lane knows WHERE the page painted (`jihadPageCommands.js` listens for the
+  engine's `MozAfterPaint` on the window root; `GoannaRenderPage::PaintedOutside`; 22659888, one Codex review, nine
+  findings fixed; new script `flash-lane-beside`). The first key's picture 81-150 ms in the three shells. The piano's
+  silent first press is the movie's own "CLICK THE SCREEN TO ACTIVATE KEYPAD" (the stock browser alike): closed. Open:
+  H.264 (single events early; sometimes its sound 200-250 ms behind from mid-clip on), single Spark events 48-56 ms
+  early, the app sounds at the bar's edge. `probe16.sh` (running) measures the sound buffer's cap at 120/80/60 ms.
+- **Traps found tonight:**
+  - **A focus or pen experiment in the engine needs a FULL push** (`push-engine-update.sh` without `--daemon-only`),
+    and the device then runs it until the next full push: say which engine a round ran on.
+  - **Taking "gained focus" away from an element's focus** (an experiment, reverted) left a movie in Mochi at 5 frames
+    a second after a pinch: a movie without the focus gets no frames of its own. Keep that event.
+  - **`MozAfterPaint` goes to the window root only** (this embedding's docshell has no chrome event handler of its own)
+    and arrives some 100 ms after its paint while the daemon pulls no composite; a frame's own event repeats damage
+    the top window's event already holds.
+  - **The stock bench renders landscape and its stream opens at 0 %** (an unknown process to the audio policy): its
+    taps and its sound say nothing without both handled.
+  - **Fable's usage limit runs out until Dec 5, 6 AM:** reviews and subagents run on Opus meanwhile (the ck:inspector
+    still drives Codex).
+- **The device:** the committed daemon (build of 1:14 AM) and the committed engine (full push 12:57 AM); wallpaper
+  19.jpg; battery 99 %.
+
 **STATE AT 2026-11-30 2:45 PM New York** (the blocks below hold where this does not speak).
 
 - **The order of work (the owner, 2026-11-30):** Tier 100 (the image hold menu) -> T-584's open items (the owner keeps

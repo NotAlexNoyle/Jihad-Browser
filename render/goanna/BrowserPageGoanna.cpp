@@ -7401,6 +7401,7 @@ void BrowserPageGoanna::pluginLaneClose(const char* why) {
 // T-584: how long a composite asked is looked into for the paint that explains it (the engine's fallback timer tells
 // of a paint some 100 ms after it), and how often the component is asked meanwhile
 static const int64_t kLaneLookMs = 200;
+static const int64_t kLaneLateLookMs = 1000;   // after the blind time
 static const int64_t kLaneAskMs = 40;
 
 bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size_t hdr, int w, int h, double Zeff) {
@@ -7489,8 +7490,11 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
       mLane.seq = seqNow;
       int px, py, pw, ph;
       if (mPage->PluginLaneProof(&px, &py, &pw, &ph) != 1) no = "something lies over the plugin";
-      // what was painted in the blind time, and told a little after it, is asked in a look (F-2)
-      else if (rects) { mLane.explained = true; mLane.lookUntil = now + kLaneLookMs; mLane.lookNext = now; }
+      // what was painted in the blind time, and told a little after it, is asked in a look (F-2). A second of it, not
+      // the 200 ms a composite's look takes: the engine tells of a paint by its 100 ms timer, on a device with no
+      // core free some hundreds of ms late, and with the beat at 30 s (the rects on) a paint told after the look
+      // would stay off the card until the beat (the review of 2026-12-01, the second one, finding 1)
+      else if (rects) { mLane.explained = true; mLane.lookUntil = now + kLaneLateLookMs; mLane.lookNext = now; }
     }
     // the look: at most every LANE_ASK_MS (F-7)
     if (!no && mLane.proofDue == 0 && mLane.lookUntil && now >= mLane.lookNext) {
@@ -7624,8 +7628,8 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
       // JIHAD_PLUGIN_LANE_LOOK_MS: that time; 0 for none.
       //
       // WITH THE PAINT RECTS (T-584, 2026-12-01) the lane learns of each change of the page's by the engine's own
-      // paints, the blind time's too (the look after it), and of a composite no paint explains: the beat is then a
-      // backstop only, and each beat was a picture or two late by the compositor's way (h264y: one 218 ms late, 196
+      // paints, the blind time's too (a second's look after it), and of a composite no paint explains: the beat is
+      // then a backstop only (for a change the compositor alone makes inside the blind time, which no paint tells), and each beat was a picture or two late by the compositor's way (h264y: one 218 ms late, 196
       // ms after the lane opened again from a beat). Its first value is 30 s and the look is not taken
       // (JIHAD_PLUGIN_LANE_BEAT_MS and JIHAD_PLUGIN_LANE_LOOK_MS still set them).
       const bool rectsKnow = mPage->PaintRectsOn();
@@ -7693,6 +7697,18 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   memcpy(buf, mLane.info.data(), mLane.info.size());
   const long dirty[4] = { col, row, col + cw, row + ch };
   publishWindow(mActiveKey, mLane.win, dirty, nullptr, mLane.viewRow, -1);
+  {
+    // T-584: JIHAD_FRAME_GAP_MS=N, a gap of N ms or more between two of the lane's publishes, with the wall clock (the
+    // engine logs its own stages alike: the player's show, the daemon's receipt)
+    static const int sGapMs = getenv("JIHAD_FRAME_GAP_MS") ? atoi(getenv("JIHAD_FRAME_GAP_MS")) : 0;
+    if (sGapMs > 0) {
+      struct timeval tv; gettimeofday(&tv, nullptr);
+      const int64_t wall = (int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000;
+      if (mLane.lastPubWall && wall - mLane.lastPubWall >= sGapMs)
+        fprintf(stderr, "[jihad-frame] the lane's publish gap %lld ms at %lld\n", (long long)(wall - mLane.lastPubWall), (long long)wall);
+      mLane.lastPubWall = wall;
+    }
+  }
   if (!mLane.stuck.empty()) {
     if (JihadStuckBlock* sb = shmStuck(mActiveKey)) {
       const JihadStuckBlock* from = (const JihadStuckBlock*)mLane.stuck.data();

@@ -970,6 +970,7 @@ private:
     int64_t lookUntil = 0, lookNext = 0;   // ... a composite asked, looked into until then (a paint is told some 100 ms on)
     bool explained = true;      // ... and whether a paint of the plugin's rect alone has explained it
     int64_t beatCloseMs = 0;    // the last close by the beat (its aftermath: the long blind time within a second of it)
+    int64_t lastPubWall = 0;    // T-584: the last lane publish, the wall clock (JIHAD_FRAME_GAP_MS)
     int base = -1;              // the slot whose frame the others take at their first turn
     unsigned synced = 0;        // the slots holding that frame
     int w = 0, h = 0, rows = 0, win = 0, x = 0, y = 0, viewRow = 0;

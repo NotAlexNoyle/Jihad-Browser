@@ -19,7 +19,10 @@
  * THE HARDWARE VIDEO'S LEAD), and hands each on. Nothing else of ALSA is touched.
  *
  * THE CAP: JIHAD_FLASH_ALSA_MS in the environment (the daemon's job sets nothing, so the default stands), else the
- * file /media/internal/.jihad-flash-alsa-ms (one number: a measurement's switch without a daemon restart), else 120.
+ * file /media/internal/.jihad-flash-alsa-ms (one number: a measurement's switch without a daemon restart), else 80.
+ * (120 until 2026-12-01: a tap's sound came 120-138 ms after its picture on the piano, past R14's 125; at 80 the three
+ * sync apps passed in the three shells with no dropout or click in any sound script: docs/rounds/t584-2026-11-27,
+ * probe16 and cap80v. 60 gave nothing more.)
  * 0 is no cap. Each capped call says so once on stderr (the daemon's log): what the player asked, what it was given.
  */
 #define _GNU_SOURCE
@@ -48,7 +51,7 @@ static long gDelayOffUs = -1;       // the delay knob, in us (delayOffUs below);
 
 static long capUs(void) {
   if (gCapUs >= 0) return gCapUs;
-  long ms = 120;
+  long ms = 80;
   const char* e = getenv("JIHAD_FLASH_ALSA_MS");
   if (e && *e) ms = atol(e);
   else {
@@ -125,7 +128,7 @@ static long delayOffUs(void) {
 // THE HARDWARE VIDEO'S LEAD (T-584, 2026-11-28). An H.264 movie's pictures come 170 ms later still than a spark
 // movie's (delay-ab.sh: 267 against 64 ms early with nothing off, 199 against 3 with 60 off), the clip with no
 // reordering: the time the player's hardware decoder (OMX, /dev/msm_vidc_dec) holds a picture, which the player does
-// not allow for. The answer above cannot take it: it reaches 0 at the buffer's 120 ms. So while the player's process
+// not allow for. The answer above cannot take it: it reaches 0 at the buffer's 80 ms. So while the player's process
 // has the decoder open, its sound itself is held back: a line of LEAD silence goes first, and from then on each write
 // passes through a queue of that same length, the oldest frames to the device, the player told only of the device's
 // delay. Its pictures keep their times and its sound comes LEAD later. The line starts at the first write after the
@@ -264,6 +267,15 @@ static int preOn(void) {
   return on;
 }
 
+// ONLY WHILE A MOVIE LIVES (2026-12-01). The open ahead makes a stream in the sound server (the pulse plugin's open
+// does, whatever the note above says: a "flash" sink input of the plugin's process, open), so the stream opened ahead
+// after the player's close outlived the movie: a navigation away or a closed card left this process holding a stream
+// (flash-sound-close, the three shells; it passed with the open ahead off). The plugin child tells this library how
+// many movies its process holds (jihad_alsa_movies, PluginInstanceChild.cpp): at none the handle opened ahead is closed
+// and no other opened until a movie comes. -1: never told (an engine without the call): as before.
+static int gMovies = -1;
+static void preStart(void);   // below
+
 static void* preOpen(void* arg) {
   (void)arg;
   int (*f)(snd_pcm_t**, const char*, int, int) = (int (*)(snd_pcm_t**, const char*, int, int))real("snd_pcm_open");
@@ -274,17 +286,38 @@ static void* preOpen(void* arg) {
   const long long t = nowMs();
   const int r = f ? f(&p, PRE_NAME, 0, PRE_MODE) : -1;
   long long ready;
+  snd_pcm_t* late = NULL;
   pthread_mutex_lock(&gPreLock);
+  if (r >= 0 && gMovies == 0) { late = p; p = NULL; }   // the last movie went while it opened
   gPrePcm = r >= 0 ? p : NULL; gPreOpening = 0; gPreReadyMs = ready = nowMs();
   pthread_cond_broadcast(&gPreCond);
   pthread_mutex_unlock(&gPreLock);
-  fprintf(stderr, "[jihad-alsa] %s opened ahead in %lld ms (result %d)\n", PRE_NAME, ready - t, r);
+  fprintf(stderr, "[jihad-alsa] %s opened ahead in %lld ms (result %d)%s\n", PRE_NAME, ready - t, r, late ? "; no movie left: closed" : "");
+  if (late) { int (*closeF)(snd_pcm_t*) = (int (*)(snd_pcm_t*))real("snd_pcm_close"); if (closeF) closeF(late); }
   return NULL;
 }
+
+__attribute__((visibility("default"))) void jihad_alsa_movies(int n) {
+  snd_pcm_t* drop = NULL;
+  pthread_mutex_lock(&gPreLock);
+  const int was = gMovies;
+  gMovies = n < 0 ? 0 : n;
+  if (gMovies == 0 && gPrePcm) { drop = gPrePcm; gPrePcm = NULL; }
+  pthread_mutex_unlock(&gPreLock);
+  if (drop) {
+    int (*closeF)(snd_pcm_t*) = (int (*)(snd_pcm_t*))real("snd_pcm_close");
+    if (closeF) closeF(drop);
+  }
+  if (was != gMovies && (gMovies == 0 || was <= 0))
+    fprintf(stderr, "[jihad-alsa] movies in this process: %d%s\n", gMovies, drop ? "; the stream opened ahead closed" : "");
+  if (gMovies > 0) preStart();
+}
+
 
 static void preStart(void) {
   if (!preOn()) return;
   pthread_mutex_lock(&gPreLock);
+  if (gMovies == 0) { pthread_mutex_unlock(&gPreLock); return; }
   if (!gPreOpening && !gPrePcm) {
     pthread_t th;
     gPreOpening = 1;

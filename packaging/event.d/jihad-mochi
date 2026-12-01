@@ -138,7 +138,8 @@ script
 	# The JS helper pool for two cores (cavekit-lowpower-uxp.md R2, T-556; docs/research/lowpower-uxp.md §5): two
 	# helpers, one Ion compile and one off-thread parse at a time instead of upstream's cores + 4. Two interleaved
 	# rounds on desktop Wikipedia: the load -10 % / -4 %, the main thread's sum over it -10 % / -5 %, jsbench's loop
-	# -14 % both times. Unset (delete the three words) for upstream's pool.
+	# -14 % both times. Unset (delete the three words) for upstream's pool. The parse cap is live only since engine 0111
+	# (2026-11-13; before it the engine returned 2 for under four cores), which keeps parses below the pool: GitHub's deadlock.
 	exec env ICU_DATA="$HL" HOME="$STATE" \
 	         JIHAD_BS_NAME=jihad-browser-mochi JIHAD_OFFSCREEN=1 JIHAD_DISABLE_OMTC=1 \
 	         JIHAD_GPU_COMPOSITOR=1 JIHAD_GPU_EXPRESS=1 JIHAD_GPU_CPU_SCALE=1 \
@@ -161,6 +162,8 @@ post-stop script
 	D=/sys/devices/system/cpu/cpufreq/ondemandtcl
 	[ -w "$D/up_threshold" ] && echo 95 > "$D/up_threshold" 2>/dev/null
 	[ -w "$D/sampling_rate" ] && echo 200000 > "$D/sampling_rate" 2>/dev/null
+	# T-584: powerd's MPD rule (core 1's hot-plug) on again, should the daemon have died holding it off
+	luna-send -n 1 palm://com.palm.power/com/palm/power/mpdecision '{"enable":true}' >/dev/null 2>&1
 	true
 end script
 

@@ -874,6 +874,8 @@ post-stop script
 	D=/sys/devices/system/cpu/cpufreq/ondemandtcl
 	[ -w "$D/up_threshold" ] && echo 95 > "$D/up_threshold" 2>/dev/null
 	[ -w "$D/sampling_rate" ] && echo 200000 > "$D/sampling_rate" 2>/dev/null
+	# T-584: powerd's MPD rule (core 1's hot-plug) on again, should the daemon have died holding it off
+	luna-send -n 1 palm://com.palm.power/com/palm/power/mpdecision '{"enable":true}' >/dev/null 2>&1
 	true
 end script
 

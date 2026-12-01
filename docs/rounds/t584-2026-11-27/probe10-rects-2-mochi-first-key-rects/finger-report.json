@@ -1,0 +1,34 @@
+{
+ "date": "2026-11-30T16:55:40",
+ "shells": [
+  "mochi"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "first-key-rects",
+   "kit": "cavekit-flash.md R14",
+   "item": "probe: the first key's picture after a load against the main thread's long ticks and the lane's state",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-rect m",
+    "WAIT ok 13-still m",
+    "CHECK ok 20-quiet: no line FATAL SIGNAL for 4 s",
+    "CHECK ok 25-plugin: plugin-container 26719: alive (state S, cpu ticks 204 to 218)",
+    "SOUND sound: 14.0 s, peak 19660: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 3 | onsets at ms: 1796075783234 1796075786879 1796075790548 | tap at 1796075782882 ms: the first sound 352 ms after it | tap at 1796075786510 ms: the first sound 369 ms after it | tap at 1796075790240 ms: the first sound 308 ms after it",
+    "CHECK ok 22-sound-onsets-min: 3 sounds begin (at least 3)",
+    "AVSYNC av-sync: first sample at 1796075780987.4 ms by the reads' lowest (1796075781234.1 by the first read's), pcm_output read but not running: nothing added, the recorder's own latency 0.0 ms; 3 sounds, 92 reads, 85 flips | 3 of 3 events paired: the sound 29.6 ms after its picture at the median, from 9.8 to 83.3 (negative: early) | the monitor's samples had gaps (time, ms late against the start): [(1796075783223.2, 5.0), (1796075783584.8, 8.7), (1796075787717.8, 12.0)] | without the sink's latency: from 9.8 to 83.3 | a tap's first changed picture 49.5 ms after it at the median, 95.3 at most | {\"tap\": 1796075782882.0, \"picture_wait\": 95.3, \"sound_wait\": 105.1, \"offset\": 9.8, \"offset_mixed\": 9.8} | {\"tap\": 1796075786510.0, \"picture_wait\": 49.5, \"sound_wait\": 132.7, \"offset\": 83.3, \"offset_mixed\": 83.3} | {\"tap\": 1796075790240.0, \"picture_wait\": 42.8, \"sound_wait\": 72.5, \"offset\": 29.6, \"offset_m",
+    "CHECK ok 23-av-sync-events-min: 3 of 3 events with a sound and a picture (at least 3)",
+    "CHECK ok 24-av-sync-picture-wait-max: a tap's first changed picture 49.5 ms after it at the median, 95.3 at most (at most 250)"
+   ],
+   "kept": [],
+   "seconds": 77,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?v=1&quiet=1&swf=jihad-sync-keys.swf&w=600&h=300: connected at +1 s, load done at +9 s, 6 content frames at +9 s; the GPU path, frames off",
+   "restore": "mochi: (105596/399116881) jihad-mochi (start) running, process 29156; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (105597/658392140) jihad (start) running, process 17226\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (105602/559991695) jihad-mochi (start) running, process 29156\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (105607/442603842) jihad-mojo (start) running, process 13090\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 97
+}

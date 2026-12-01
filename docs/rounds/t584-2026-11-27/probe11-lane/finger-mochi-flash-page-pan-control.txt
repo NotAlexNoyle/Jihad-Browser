@@ -1,0 +1,69 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 1 s: line 13 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 97 landed on document y 19)
+CLOCK 10 s: line 14 stream-start
+  stream on for 45 s (-c 0-756 -U 48)
+CLOCK 11 s: line 15 drag
+CLOCK 18 s: line 16 expect
+CHECK ok 16-flash-drawn: drawn: region 40,464-440,762: colours 348 hash 334d23ea rows 298 uniform 0 light none blue 464-642
+CLOCK 19 s: line 17 flick
+CLOCK 25 s: line 18 card-to
+CLOCK 30 s: line 19 expect
+CHECK ok 19-flash-drawn: drawn: region 40,299-440,597: colours 348 hash 334d23ea rows 298 uniform 0 light none blue 299-477
+CLOCK 32 s: line 20 pinch
+  pinch 600 450 150 300
+CLOCK 34 s: line 21 wait
+WAIT ok 21-zoom
+CLOCK 35 s: line 22 expect
+CHECK ok 22-zoom-min: zoom 1.5668 (at least 1.3)
+CLOCK 35 s: line 23 card-to
+CLOCK 40 s: line 24 expect
+CHECK ok 24-flash-drawn: drawn: region 63,424-689,892: colours 434 hash ab262d80 rows 468 uniform 0 light none blue 424-703
+CLOCK 42 s: line 25 card-to
+CLOCK 47 s: line 26 pinch
+  pinch 384 700 300 100
+CLOCK 49 s: line 27 wait
+WAIT ok 27-zoom
+CLOCK 50 s: line 28 pinch
+  pinch 384 700 300 100
+CLOCK 52 s: line 29 wait
+WAIT ok 29-still 460,100,756,700
+CLOCK 53 s: line 30 pinch
+  pinch 384 700 300 100
+CLOCK 55 s: line 31 wait
+WAIT ok 31-still 460,100,756,700
+CLOCK 56 s: line 32 expect
+CHECK ok 32-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 56 s: line 33 card-to
+CLOCK 61 s: line 34 dtap
+  double tap 200 300
+CLOCK 62 s: line 35 wait
+WAIT ok 35-zoom
+CLOCK 64 s: line 36 expect
+CHECK ok 36-zoom-min: zoom 1.8286 (at least 1.3)
+CLOCK 64 s: line 37 card-to
+CLOCK 69 s: line 38 expect
+CHECK ok 38-flash-drawn: drawn: region 73,481-756,1022: colours 408 hash 0a419007 rows 541 uniform 0 light none blue 481-832
+CLOCK 70 s: line 39 card-to
+CLOCK 76 s: line 40 pinch
+  pinch 384 700 300 100
+CLOCK 78 s: line 41 wait
+WAIT ok 41-zoom
+CLOCK 79 s: line 42 pinch
+  pinch 384 700 300 100
+CLOCK 81 s: line 43 wait
+WAIT ok 43-still 460,100,756,700
+CLOCK 83 s: line 44 pinch
+  pinch 384 700 300 100
+CLOCK 84 s: line 45 wait
+WAIT ok 45-still 460,100,756,700
+CLOCK 85 s: line 46 expect
+CHECK ok 46-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 85 s: line 47 stream-stop
+  stream: fbstream: sample 353: a one-colour run of 48+ rows where the last sample had content: /media/internal/jihad-finger/stream.fbs.event0353.raw
+CLOCK 85 s: line 48 expect
+  (the stream's stale checked on the host)
+CLOCK 85 s: line 49 expect
+  (the stream's uniform checked on the host)
+CHECKS 8 FAILS 0

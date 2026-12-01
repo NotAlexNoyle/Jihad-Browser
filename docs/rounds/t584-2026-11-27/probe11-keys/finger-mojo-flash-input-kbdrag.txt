@@ -1,0 +1,29 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 8 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 263
+CLOCK 3 s: line 9 expect
+CHECK ok 9-number: n-down = 1 (wanted 1..1)
+CLOCK 4 s: line 10 pause
+  pause 800 ms (the slow human)
+CLOCK 5 s: line 11 dtap
+  double tap 240 272
+CLOCK 6 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 7 s: line 13 pause
+  pause 2500 ms (the slow human)
+CLOCK 9 s: line 15 drag
+CLOCK 14 s: line 16 wait
+WAIT ok 16-settled: the card's scroll 0 0
+CLOCK 16 s: line 17 expect
+CHECK ok 17-number: n-move = 12 (wanted 5..400)
+CLOCK 17 s: line 19 drag
+CLOCK 21 s: line 20 wait
+WAIT ok 20-settled: the card's scroll 0 0
+CLOCK 24 s: line 21 expect
+CHECK ok 21-number: n-move = 23 (wanted 14..800)
+CLOCK 25 s: line 22 flash-tap
+  flash tap on stage 300,100 (showAll) at 340 213
+CLOCK 27 s: line 23 expect
+CHECK ok 23-flash-at: the movie reported down 301,100 for stage 300,100 (within 8)
+CHECKS 5 FAILS 0

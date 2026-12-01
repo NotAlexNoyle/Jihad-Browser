@@ -1,0 +1,28 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:embed
+CLOCK 1 s: line 15 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 101 landed on document y 19)
+CLOCK 9 s: line 16 expect
+CHECK ok 16-flash-rate: content 40,603-440,901: 3.0 s, flips 71 (23.7/s), changes 71 (23.7/s), reads 72, distinct 72, spacing median 41 p90 51 max 72 ms (wanted 5..100/s)
+CLOCK 14 s: line 17 mark
+  the log marked
+CLOCK 14 s: line 18 drag
+CLOCK 20 s: line 19 expect
+CHECK ok 19-verify-outside: 5 frames verified, 0 with structurally wrong rows, all of them in m's rows
+CLOCK 22 s: line 20 drag
+CLOCK 27 s: line 21 expect
+CHECK ok 21-verify-outside: 11 frames verified, 0 with structurally wrong rows, all of them in m's rows
+CLOCK 28 s: line 22 drag
+CLOCK 34 s: line 23 expect
+CHECK ok 23-verify-outside: 16 frames verified, 0 with structurally wrong rows, all of them in m's rows
+CLOCK 36 s: line 24 flick
+CLOCK 41 s: line 25 expect
+CHECK ok 25-verify-outside: 36 frames verified, 0 with structurally wrong rows, all of them in m's rows
+CLOCK 43 s: line 26 card-to
+CLOCK 47 s: line 27 expect
+CHECK ok 27-flash-rate: content 40,303-440,601: 3.0 s, flips 71 (23.7/s), changes 71 (23.7/s), reads 72, distinct 72, spacing median 40 p90 52 max 121 ms (wanted 5..100/s)
+CLOCK 51 s: line 28 expect
+CHECK ok 28-verify-outside: 45 frames verified, 0 with structurally wrong rows, all of them in m's rows
+CLOCK 53 s: line 29 expect
+CHECK ok 29-plugin: plugin-container 31376: alive (state S, cpu ticks 1425 to 1496)
+CHECKS 8 FAILS 0

@@ -1,0 +1,73 @@
+{
+ "date": "2026-12-01T00:13:39",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "piano-hover-corner",
+   "kit": "cavekit-flash.md R14",
+   "item": "probe: the piano's first press with the pointer moved to the stage's top left corner (no button there) a second before",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 10-rect m",
+    "WAIT ok 11-still m",
+    "CHECK ok 20-quiet: no line FATAL SIGNAL for 4 s",
+    "CHECK ok 24-plugin: plugin-container 17802: alive (state S, cpu ticks 231 to 244)",
+    "SOUND sound: 14.0 s, peak 19426: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 2 | onsets at ms: 1796102065024 1796102068608 | tap at 1796102061121 ms: the first sound 3903 ms after it | tap at 1796102064835 ms: the first sound 189 ms after it | tap at 1796102068418 ms: the first sound 190 ms after it",
+    "CHECK FAIL 23-sound-onsets-min: 2 sounds begin (at least 3)"
+   ],
+   "kept": [],
+   "seconds": 73,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8097/title/virtual-piano: connected at +2 s, load done at +8 s, 8 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD",
+   "restore": "enyo: (131870/610211349) jihad (start) running, process 20362; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "piano-hover-key",
+   "kit": "cavekit-flash.md R14",
+   "item": "probe: the piano's first press with the pointer moved to the first key itself a second before",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 10-rect m",
+    "WAIT ok 11-still m",
+    "CHECK ok 20-quiet: no line FATAL SIGNAL for 4 s",
+    "CHECK ok 24-plugin: plugin-container 21810: alive (state S, cpu ticks 252 to 264)",
+    "SOUND sound: 14.0 s, peak 19426: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 2 | onsets at ms: 1796102136917 1796102140571 | tap at 1796102133011 ms: the first sound 3906 ms after it | tap at 1796102136715 ms: the first sound 202 ms after it | tap at 1796102140398 ms: the first sound 173 ms after it",
+    "CHECK FAIL 23-sound-onsets-min: 2 sounds begin (at least 3)"
+   ],
+   "kept": [],
+   "seconds": 74,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8097/title/virtual-piano: connected at +1 s, load done at +8 s, 12 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHA",
+   "restore": "enyo: (131944/933973854) jihad (start) running, process 24301; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "piano-hover-out",
+   "kit": "cavekit-flash.md R14",
+   "item": "probe: the piano's first press with the pointer moved to a point of the page outside the movie a second before",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 10-rect m",
+    "WAIT ok 11-still m",
+    "CHECK ok 20-quiet: no line FATAL SIGNAL for 4 s",
+    "CHECK ok 24-plugin: plugin-container 25773: alive (state S, cpu ticks 241 to 254)",
+    "SOUND sound: 14.0 s, peak 19426: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 2 | onsets at ms: 1796102210577 1796102214301 | tap at 1796102206792 ms: the first sound 3785 ms after it | tap at 1796102210418 ms: the first sound 159 ms after it | tap at 1796102214170 ms: the first sound 131 ms after it",
+    "CHECK FAIL 23-sound-onsets-min: 2 sounds begin (at least 3)"
+   ],
+   "kept": [],
+   "seconds": 72,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8097/title/virtual-piano: connected at +3 s, load done at +8 s, 7 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD",
+   "restore": "enyo: (132017/78295468) jihad (start) running, process 28319; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (132018/31162283) jihad (start) running, process 28319\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (132022/498717689) jihad-mochi (start) running, process 14143\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (132027/269293095) jihad-mojo (start) running, process 27215\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 239
+}

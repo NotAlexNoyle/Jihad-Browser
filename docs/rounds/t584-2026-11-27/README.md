@@ -220,3 +220,110 @@ ahead kept for the next open). h264v (2:55-3:10 PM): Enyo H.264 38 71 **-100** 4
 Mojo 69 15 35 73 30 30 22 122 36 40 98 96 pass: no step or drift; what fails is single events (late pictures, the main
 thread's long ticks). The real open took 7-25 ms now (the sound server warm), not 160. Enyo's keys on the fast path:
 -20 94 87 34 25 37 61 85 104 78 pass (the handle opened ahead 9.6 s before).
+
+## The piano's first note: what its SWF says (2026-11-30, read on the host)
+
+`virtual-piano.swf` (SWF 5, AVM1, 12 fps): 24 sounds, every one MP3 at 22.05 kHz mono with 1669 SeekSamples, 1.1 to
+4.0 s long; 18 keys are buttons whose sound is a `DefineButtonSound` on **OverUpToOverDown** only (the press of a
+pointer already over the button). The control SWF (`jihad-sync-keys.swf`) sounds its keys by the same tag and
+transition, and its first key IS heard (110 ms): so a first press does reach the player as a press over the button.
+What differs: the control's first key is PCM at 44.1 kHz, the piano's first note MP3 at 22.05 kHz. To test on the
+device: the control's keys with an MP3 key pressed first (does the session's first sound, when it is MP3, go
+unheard?), and the piano's same key twice. The piano's second note is the same format as its first and sounds
+160-170 ms after its tap.
+
+## 2026-11-30: the piano's first note, the late single pictures, Mochi's first picture (`probe6`, `probe7`, `late`, `firstpic`)
+
+**The piano's first note is a press from nowhere.** `probe6` (Enyo): the control movie's MP3 key pressed first sounds
+(389 and 235 ms after its tap, the later ones 100-133), so it is not the first sound's format; the piano's same key
+pressed twice is silent, then sounds. `probe7`, with the sound shim's trace (`JihadAlsaShim.c` THE TRACE: what the
+player writes each half second): the piano's stream runs from its load, and after the first press the player's own
+samples are silence (loudest 0), after the second 7372, after a third on another key 12626: the player made no sound
+for the first press. And the movie's title tapped first, then two keys: both keys sound. The player's events for a
+tap are a pen down and a pen up with no move before them (`palm event 0x1`, `0x2`; never `0x4`): the first press of a
+movie reaches a button as a press with no pointer over it, and a button's sound is on "over to down" alone. Four
+fixes tried, none kept, each in the three shells or Enyo (2026-11-30 and 12-01):
+
+| probe | what the player was given before its first press | first press |
+|---|---|---|
+| `probe8` | a move with no button at its point, the same instant (the daemon) | drawn, silent |
+| `probe11` | no "gained focus" at its element's focus (the engine; Palm's host sends none) | drawn, silent; and a movie in Mochi stood at 5 frames a second after a pinch (it had lost its focus and nothing gave it back): reverted |
+| `probe12` | a move a second and a quarter before (on the key, on the stage's corner, outside the movie) | drawn, silent |
+| `probe13` | a pen up at its point, the first pen down of the instance (the engine) | drawn, silent |
+
+In every run the first press is a picture with no sound and the second press of the same key sounds 136-166 ms after
+its tap. `probe14`: not the sound shim either (the delay offset off, the buffer cap off, the stream opened ahead off,
+all three off: the first press silent each time; with the cap off the later presses sounded 779-797 ms after their
+taps, the player's own buffer).
+
+**Closed: the first press is the movie's own activation.** The stock browser (`stock-piano.sh`: the system's own
+BrowserServer, adapter and player under a test id) shows the movie dimmed with **"CLICK THE SCREEN TO ACTIVATE
+KEYPAD"** over its keys, and so do our shells before the first press (`r2probe/kept/enyo-piano-first-14-wait-line_.jpg`):
+the movie takes its first click to activate its keypad, by its own design, and plays no note for it. Not a defect of
+the browser's; the sync scripts already pair no sound with the piano's first press. (The stock run itself rendered
+landscape and its taps missed the keys, so its sound says nothing.) The four experiments above are reverted.
+
+**The late single pictures are the lane's closes** (`late.sh`, Enyo, the two clips as shipped and with the beat put
+off, twice over; every long tick and every close and open of the lane stamped with the wall clock, paired with the
+events outside the bar by `late-read.py`):
+
+| clip | as shipped | the beat put off (`JIHAD_PLUGIN_LANE_BEAT_MS=600000`) |
+|---|---|---|
+| Spark | 23 -2 2 -1 **-93** 1 4 -32 1 6 1 -4 (13 closes); 24 -3 4 -1 -1 5 1 3 -6 -3 1 6 (14 closes, pass) | 29 -11 3 -3 -3 2 2 5 2 -24 1 7 (3 closes, pass); 30 -8 7 -10 -4 7 -2 -6 7 -5 -4 0 (3 closes, pass) |
+| H.264 | **-79** 11 87 **164** 52 105 78 54 52 32 42 39 (8 closes); -10 -20 97 **-123** 26 52 62 48 30 **-61** 35 (16 closes) | **-68** 8 88 40 -1 47 28 41 -29 40 43 (2 closes); 8 -36 50 70 43 45 6 44 37 52 (3 closes, pass) |
+
+The -93 came 237 ms after a close for "the time is up" and 139 ms after the lane opened again; the -123, 522 ms after
+a close for "the page changed (a composite asked)", the lane shut for 510 ms. Through one clip the lane's life was:
+a beat at 5 s; opened again 140 ms on; shut 226 to 459 ms later by "a composite asked" (the whole frame's own
+aftermath, later than the 100 ms in which such a request is taken for the plugin's own); a look 800 ms on; another
+beat; and so round: thirteen closes in 28 s on a page that never changed, each 80 to 530 ms of pictures by the
+compositor's slower way. H.264's first event (-68, -79) is the video's start (the main thread standing runnable 100
+to 229 ms with 12 to 26 ms of work), with the beat or without; its +164 had no line of the daemon's near it.
+The collections the engine logged (9 to 13 a run) fell on no event outside the bar.
+
+**Mochi's first picture is the same close** (`firstpic.sh`, the control movie's first three keys): Mochi 265, 388 and
+394 ms from the tap to the picture (the later keys 41-61), Enyo 166, Mojo 154. In each the lane shut 60 to 70 ms after
+the tap for "a composite asked", and the frame that followed composed and read back the whole 1228 rows in 150 ms
+(compose 62, read 65, swizzle 20) to find rows 181..481 x 40..640 changed: the movie's own rect and nothing else.
+
+**What is done about it.** (1) The lane's blind time is 500 ms after its own beat
+(`JIHAD_PLUGIN_LANE_BEAT_BLIND_MS`), which lets the beat double as it was meant to: `probe8`, the clips as shipped,
+Spark twice and H.264 once, all pass; the lane's closes 6 to 7 a clip where they were 13 to 22. (2) The daemon knows
+WHERE the page painted: `jihadPageCommands.js` listens for the engine's `MozAfterPaint` on the window's root (chrome
+listeners only; this embedding's docshell has no chrome event handler of its own, the first try found none) and the
+lane asks it, a string answered in place as Find's step is. A composite asked with nothing painted, or for the
+plugin's own rect alone with nothing over it, keeps the lane; what is painted outside it shuts it. The rects are
+asked for again every 60 ms for 600 ms after such a composite (the engine tells of a paint after composing it).
+`probe10` and `probe11`: the first key's picture 81 to 130 ms after its tap in the three shells (Mochi's had taken 265
+to 394; one Mochi run 240 when a beat fell on the tap). `JIHAD_PAINT_RECTS=0` is the lane as it was. Whether it
+costs the H.264 clip anything is `probe13`'s A/B (H.264 failed on single events in the three shells with it on in
+`probe11`, as it has with it off on other days).
+
+**A CPU group of its own for the main thread is no lever** (`group.sh`, Enyo, the two clips, twice over; the thread
+moved while a lane is open by `JIHAD_LANE_CGROUP`, into `/dev/cpuacct/UX/JIHAD` made for the round at 1000, 2500 and
+5000 shares, and into the system's UX/APP; the group removed after):
+
+| group | Spark (events outside the bar) | H.264 |
+|---|---|---|
+| REST/DAEMONS (shipped) | -62, -46; -92 (22 and 9 closes of the lane) | pass; pass |
+| UX/JIHAD 1000 | pass; -181 | 152 246 244; every event 226 to 274 late |
+| UX/JIHAD 2500 | pass; pass | 134; five events only |
+| UX/JIHAD 5000 | pass; -122 | pass (nine events); seven events only |
+| UX/APP | -58; pass | 156 108 136; pass |
+
+The long ticks stay (3.1 to 4.6 s of them a run in every group against 3.7 to 6.2 shipped), the Spark clip's late
+pictures come in every group, and the H.264 clip's sound falls behind its pictures or its events go missing when the
+thread leaves the daemon's group. The default stands; the late pictures are the lane's closes, above.
+
+**The review of the paint rects (2026-12-01, Codex through the inspector; one review): nine findings, each fixed.** The
+one that mattered: a composite asked with no main-thread paint behind it (an HTML5 video's frame, an animation the
+compositor runs on an element with its own layer) gives no `MozAfterPaint`, and the lane took "nothing painted" for
+"nothing changed": such a page beside a movie would have stood still on the card. Now a composite asked is looked into
+for 200 ms (the engine tells of a paint by its 100 ms fallback timer while this daemon pulls no composite) and shuts
+the lane unless a paint of the movie's own rect explains it. The others: a look after the blind time too (a paint told
+just after it); the long blind time only within a second of a beat's close; the component's answer marked "P" (a
+missing component hands the question back, which read as an answer); a frame's own paint events left out (the top
+window's already holds their damage), which made every answer "outside" on a page with an iframe; the listener taken
+off on a page with no movie; at most one asking every 40 ms; the counter of keeps counts explained keeps only; the tick
+wakes the lane for its look. New script `flash-lane-beside`: a movie beside a box the compositor animates and one
+script repaints; both must change on the card (`probe15`).

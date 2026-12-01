@@ -1,0 +1,49 @@
+CLOCK 0 s: line 8 wait
+WAIT ok 8-text ready = [ready avm1 ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 0 s: line 9 expect
+CHECK ok 9-flash-behind: the colour 00ff00 in 0 of 192 cells (wanted no)
+CLOCK 1 s: line 10 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 3 s: line 11 expect
+CHECK ok 11-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)
+CLOCK 3 s: line 12 launch
+WAIT ok 12-launch: load done
+CLOCK 6 s: line 13 wait
+WAIT ok 13-text ready = [ready avm1 ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 7 s: line 14 expect
+CHECK ok 14-flash-behind: the colour 00ff00 in 0 of 192 cells (wanted no)
+CLOCK 8 s: line 15 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 10 s: line 16 expect
+CHECK ok 16-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)
+CLOCK 10 s: line 17 launch
+WAIT ok 17-launch: load done
+CLOCK 13 s: line 18 wait
+WAIT ok 18-text ready = [ready avm1 ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 14 s: line 19 expect
+CHECK ok 19-flash-behind: the colour 00ff00 in 188 of 192 cells (wanted yes)
+CLOCK 15 s: line 20 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 17 s: line 21 expect
+CHECK ok 21-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)
+CLOCK 17 s: line 22 launch
+WAIT ok 22-launch: load done
+CLOCK 20 s: line 23 wait
+WAIT ok 23-text ready = [ready avm1 ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 20 s: line 24 expect
+CHECK ok 24-flash-behind: the colour 00ff00 in 0 of 192 cells (wanted no)
+CLOCK 21 s: line 25 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 23 s: line 26 expect
+CHECK ok 26-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)
+CLOCK 24 s: line 27 launch
+WAIT ok 27-launch: load done
+CLOCK 26 s: line 28 wait
+WAIT ok 28-text ready = [ready avm1 ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 27 s: line 29 expect
+CHECK ok 29-flash-behind: the colour 00ff00 in 0 of 192 cells (wanted no)
+CLOCK 28 s: line 30 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 30 s: line 31 expect
+CHECK ok 31-flash-at: the movie reported down 201,150 for stage 200,150 (within 3)
+CHECKS 10 FAILS 0

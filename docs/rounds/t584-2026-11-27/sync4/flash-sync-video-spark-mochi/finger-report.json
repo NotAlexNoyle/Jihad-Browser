@@ -1,0 +1,37 @@
+{
+ "date": "2026-11-29T13:33:03",
+ "shells": [
+  "mochi"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "flash-sync-video-spark",
+   "kit": "cavekit-flash.md R14",
+   "item": "A Sorenson Spark video's sound against its picture: every white frame's beep heard within 45 ms before and 125 ms after the frame is shown, with no dropout or click at the sink",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 17-rect m",
+    "CHECK ok 19-quiet: no line FATAL SIGNAL for 29 s",
+    "WAIT ok 21-text vmeta = [vmeta codec=2 w=426 h=240 d=30.025]",
+    "CHECK ok 28-plugin: plugin-container 24197: alive (state S, cpu ticks 763 to 776)",
+    "SOUND sound: 28.0 s, peak 26375: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 13 | onsets at ms: 1795977218469 1795977219849 1795977222678 1795977224057 1795977226345 1795977227974 1795977230681 1795977232182 1795977234557 1795977236266 1795977238844 1795977240347 1795977242766",
+    "CHECK ok 22-sound-onsets-min: 13 sounds begin (at least 8)",
+    "CHECK ok 23-sound-dropouts: dropouts 0 in 28.003 s (at most 0)",
+    "CHECK ok 24-sound-clicks: clicks 0 in 28.003 s (at most 0)",
+    "AVSYNC av-sync: first sample at 1795977218360.8 ms by the reads' lowest (1795977218381.8 by the first read's), pcm_output read but not running: nothing added, the recorder's own latency 0.0 ms; 13 sounds, 636 reads, 628 flips | 12 of 12 events paired: the sound -3.4 ms after its picture at the median, from -151.9 to 3.0 (negative: early) | the monitor's samples had gaps (time, ms late against the start): [(1795977223600.7, 4.3), (1795977246243.4, 10.5), (1795977246403.9, 39.8)] | without the sink's latency: from -151.9 to 3.0 | {\"picture\": 1795977219980.6, \"sound\": 1795977219828.7, \"offset\": -151.9, \"offset_mixed\": -151.9} | {\"picture\": 1795977222666.5, \"sound\": 1795977222659.1, \"offset\": -7.4, \"offset_mixed\": -7.4} | {\"picture\": 1795977224037.5, \"sound\": 1795977224040.5, \"offset\": 3.0, \"offset_mixed\": 3.0} | {\"picture\": 1795977226324.7, \"sound\": 1795977226324.6, \"offset\": -0.1, \"offset_mixed\":",
+    "CHECK ok 25-av-sync-events-min: 12 of 12 events with a sound and a picture (at least 8)",
+    "CHECK FAIL 26-av-sync-early-max: the earliest sound -151.9 ms against its picture without the sink's latency (-151.9 with it), the median -3.4 (at most 45 early)",
+    "CHECK ok 27-av-sync-late-max: the latest sound 3.0 ms after its picture, the median -3.4 (at most 125 late)"
+   ],
+   "kept": [],
+   "seconds": 87,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&quiet=1&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-sync-spark.flv: connected at +1 s, load done at +8 s, 6 content fra",
+   "restore": "mochi: (07050/822835527) jihad-mochi (start) running, process 26892; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (07052/318570191) jihad (start) running, process 7018\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (07057/299010191) jihad-mochi (start) running, process 26892\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (07061/886254190) jihad-mojo (start) running, process 14814\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 110
+}

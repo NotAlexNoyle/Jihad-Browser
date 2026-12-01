@@ -1,0 +1,24 @@
+# T-584, a probe (2026-12-01): the piano's first press after a pointer has moved over the movie a second before it
+# (the stage's top left corner (no button there)). One key twice, then another: three onsets when every press sounds (so far the first press of a load has had
+# no sound in any shell, even with a move the same instant before its press).
+id: piano-hover-corner
+section: Flash
+item: probe: the piano's first press with the pointer moved to the stage's top left corner (no button there) a second before
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/virtual-piano
+kit: cavekit-flash.md R14
+wait rect m 40
+wait still m 25
+sound-record 14000 m
+inject move 4 4
+pause 1200
+stage-tap m 725 317 177 270
+pause 2500
+stage-tap m 725 317 177 270
+pause 2500
+stage-tap m 725 317 322 270
+wait quiet 'FATAL SIGNAL' 4
+show-log 'palm event\|inject move'
+sound-record-end
+expect sound-read onsets-min 3
+expect plugin 3 alive

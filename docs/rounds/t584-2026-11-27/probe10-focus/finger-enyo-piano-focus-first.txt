@@ -1,0 +1,31 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect m
+CLOCK 1 s: line 12 wait
+WAIT ok 12-still m
+CLOCK 3 s: line 13 probe
+  probe focus: focused true
+CLOCK 4 s: line 14 wait
+CHECK ok 14-quiet: no line FATAL SIGNAL for 3 s
+CLOCK 8 s: line 15 show-log
+CLOCK 8 s: line 16 sound-record
+  the sink's samples recorded for 12000 ms from here, and the pictures of m
+CLOCK 9 s: line 17 stage-tap
+  tap on stage 177,270 at 177 352
+CLOCK 10 s: line 18 wait
+CHECK ok 18-quiet: no line FATAL SIGNAL for 3 s
+CLOCK 12 s: line 19 show-log
+  log: [jihad-npapi-child] palm event 0x10000 at 178,270 mods=0x0 handled=0
+CLOCK 13 s: line 20 stage-tap
+  tap on stage 177,270 at 177 352
+CLOCK 13 s: line 21 wait
+CHECK ok 21-quiet: no line FATAL SIGNAL for 3 s
+CLOCK 16 s: line 22 sound-record-end
+  pictures: content 0,83-725,398: 13.0 s, flips 95 (7.3/s), changes 24 (1.8/s), reads 104, distinct 11, spacing median 178 p90 196 max 370 ms
+  recorded: peak 19426 rms 611 frames 529408 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19426,12789,7372,3907,2617,1385,1181,791,560,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796075581391 bytes 2117632
+pcm /media/internal/jihad-finger/sound.raw t0 1796075581391 bytes 2117632
+CLOCK 21 s: line 23 expect
+  (the recording's onsets-min checked on the host)
+CLOCK 22 s: line 24 expect
+CHECK ok 24-plugin: plugin-container 14619: alive (state S, cpu ticks 244 to 257)
+CHECKS 4 FAILS 0

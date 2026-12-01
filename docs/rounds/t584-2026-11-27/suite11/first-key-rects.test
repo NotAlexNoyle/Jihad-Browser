@@ -1,0 +1,25 @@
+# T-584 (2026-11-30): first-key with the engine's paint rects on (JIHAD_PAINT_RECTS=1): a composite asked for the movie's own rect keeps the lane.
+# T-584 (2026-11-30): the first picture after a load (Mochi: 413-493 ms after its tap, the later ones 40-110). Three
+# keys of the control movie, every tick of 50 ms or more logged with the wall clock's time beside the plugin lane's
+# closes and opens: what the main thread did between the first tap and its picture.
+id: first-key-rects
+section: Flash
+item: probe: the first key's picture after a load against the main thread's long ticks and the lane's state
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=1&quiet=1&swf=jihad-sync-keys.swf&w=600&h=300
+kit: cavekit-flash.md R14
+env: JIHAD_TICK_LONG_MS=50 JIHAD_PAINT_RECTS=1
+wait rect m 30
+wait still m 15
+sound-record 14000 m
+stage-tap m 600 300 62 150
+pause 2500
+stage-tap m 600 300 180 150
+pause 2500
+stage-tap m 600 300 298 150
+wait quiet 'FATAL SIGNAL' 4
+sound-record-end
+expect sound-read onsets-min 3
+expect av-sync events-min 3
+expect av-sync picture-wait-max 250
+expect plugin 3 alive

@@ -1,0 +1,78 @@
+CLOCK 0 s: line 20 wait
+WAIT ok 20-rect sel:embed
+CLOCK 2 s: line 21 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 97 landed on document y 19)
+CLOCK 12 s: line 22 expect
+CHECK ok 22-flash-rate: content 40,599-440,897: 3.0 s, flips 72 (24.0/s), changes 72 (24.0/s), reads 73, distinct 73, spacing median 40 p90 53 max 56 ms (wanted 5..100/s)
+CLOCK 17 s: line 23 stream-start
+  stream on for 45 s (-c 0-756 -U 48)
+CLOCK 18 s: line 24 drag
+CLOCK 25 s: line 25 expect
+CHECK ok 25-flash-drawn: drawn: region 40,461-440,759: colours 4096 hash 44082f20 rows 298 uniform 0 light none blue none
+CLOCK 27 s: line 26 flick
+CLOCK 33 s: line 27 card-to
+CLOCK 38 s: line 28 expect
+CHECK ok 28-flash-drawn: drawn: region 40,299-440,597: colours 4096 hash 951b9231 rows 298 uniform 0 light none blue none
+CLOCK 40 s: line 29 pinch
+  pinch 600 450 150 300
+CLOCK 42 s: line 30 wait
+WAIT ok 30-zoom
+CLOCK 44 s: line 31 expect
+CHECK ok 31-zoom-min: zoom 1.5668 (at least 1.3)
+CLOCK 44 s: line 32 card-to
+CLOCK 51 s: line 33 expect
+CHECK ok 33-flash-drawn: drawn: region 63,424-689,892: colours 4096 hash e7469ac6 rows 468 uniform 0 light none blue none
+CLOCK 54 s: line 34 card-to
+CLOCK 60 s: line 35 pinch
+  pinch 384 700 300 100
+CLOCK 63 s: line 36 wait
+WAIT ok 36-zoom
+CLOCK 65 s: line 37 pinch
+  pinch 384 700 300 100
+CLOCK 67 s: line 38 wait
+WAIT ok 38-still 460,100,756,700
+CLOCK 68 s: line 39 pinch
+  pinch 384 700 300 100
+CLOCK 70 s: line 40 wait
+WAIT ok 40-still 460,100,756,700
+CLOCK 72 s: line 41 expect
+CHECK ok 41-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 72 s: line 42 card-to
+CLOCK 77 s: line 43 dtap
+  double tap 200 300
+CLOCK 79 s: line 44 wait
+WAIT ok 44-zoom
+CLOCK 82 s: line 45 expect
+CHECK ok 45-zoom-min: zoom 1.8286 (at least 1.3)
+CLOCK 82 s: line 46 card-to
+CLOCK 89 s: line 47 expect
+CHECK ok 47-flash-drawn: drawn: region 73,481-756,1022: colours 4096 hash 2d878b82 rows 541 uniform 0 light none blue none
+CLOCK 92 s: line 48 card-to
+CLOCK 99 s: line 49 pinch
+  pinch 384 700 300 100
+CLOCK 102 s: line 50 wait
+WAIT ok 50-zoom
+CLOCK 104 s: line 51 pinch
+  pinch 384 700 300 100
+CLOCK 107 s: line 52 wait
+WAIT ok 52-still 460,100,756,700
+CLOCK 109 s: line 53 pinch
+  pinch 384 700 300 100
+CLOCK 111 s: line 54 wait
+WAIT ok 54-still 460,100,756,700
+CLOCK 113 s: line 55 expect
+CHECK ok 55-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 113 s: line 56 stream-stop
+  stream: fbstream: sample 442: a one-colour run of 48+ rows where the last sample had content: /media/internal/jihad-finger/stream.fbs.event0442.raw (copied again after 
+CLOCK 113 s: line 57 expect
+  (the stream's stale checked on the host)
+CLOCK 113 s: line 58 expect
+  (the stream's uniform checked on the host)
+CLOCK 113 s: line 59 card-to
+CLOCK 119 s: line 60 expect
+CHECK FAIL 60-flash-rate: content 40,299-440,597: 3.0 s, flips 16 (5.3/s), changes 0 (0.0/s), reads 19, distinct 1, spacing median 182 p90 191 max 206 ms (wanted 5..100/s)
+  frame kept: /media/internal/jihad-finger/60-flash-rate_.last.raw
+CLOCK 124 s: line 61 expect
+CHECK ok 61-plugin: plugin-container 26361: alive (state S, cpu ticks 3054 to 3069)
+CHECKS 11 FAILS 1
+novacom: unexpected EOF from server

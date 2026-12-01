@@ -1,0 +1,24 @@
+# T-584, a probe (2026-11-30): is it the movie's focus? The first press of a movie comes with the player's "gained
+# focus" event (0x100) just before it; after a first tap anywhere the next press sounds. Here the movie is given its
+# focus by the page's own script before any touch, then one key twice: two onsets when the first press sounds.
+id: piano-focus-first
+section: Flash
+item: probe: the piano focused by script before its first press: whether that press sounds
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/virtual-piano
+prefs: jihad.compat.trace=true
+kit: cavekit-flash.md R14
+wait rect m 40
+wait still m 25
+probe focus '(function(){var m=document.getElementById("m");m.focus();return "focused "+(document.activeElement===m);})()'
+wait quiet 'FATAL SIGNAL' 3
+show-log 'palm event'
+sound-record 12000 m
+stage-tap m 725 317 177 270
+wait quiet 'FATAL SIGNAL' 3
+show-log 'palm event'
+stage-tap m 725 317 177 270
+wait quiet 'FATAL SIGNAL' 3
+sound-record-end
+expect sound-read onsets-min 2
+expect plugin 3 alive

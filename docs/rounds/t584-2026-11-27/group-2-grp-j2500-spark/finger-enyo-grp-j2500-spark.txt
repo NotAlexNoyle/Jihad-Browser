@@ -1,0 +1,24 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect m
+CLOCK 2 s: line 12 sound-record
+  the sink's samples recorded for 28000 ms from here, and the pictures of m
+CLOCK 3 s: line 13 wait
+CHECK ok 13-quiet: no line FATAL SIGNAL for 29 s
+CLOCK 34 s: line 14 sound-record-end
+  pictures: content 40,123-440,421: 29.0 s, flips 580 (20.0/s), changes 20 (0.7/s), reads 585, distinct 2, spacing median 41 p90 57 max 219 ms
+  recorded: peak 26375 rms 3120 frames 1234944 hz 111 env 0,0,0,0,0,0,0,0,0,0,25293,25053,0,0,0,0,0,25823,25186,0,0,0,0,0,0,0,0,0,0,25315,0,0,0,0,0,0,0,26042,0,0,0,0,0,0,0,0,0,0,0,0,25175,25431,0,0,0,
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796070894689 bytes 4939776
+pcm /media/internal/jihad-finger/sound.raw t0 1796070894689 bytes 4939776
+CLOCK 34 s: line 15 wait
+WAIT ok 15-text vmeta = [vmeta codec=2 w=426 h=240 d=30.025]
+CLOCK 36 s: line 16 expect
+  (the recording's onsets-min checked on the host)
+CLOCK 36 s: line 17 expect
+  (the sound against its picture, events-min, checked on the host)
+CLOCK 36 s: line 18 expect
+  (the sound against its picture, early-max, checked on the host)
+CLOCK 36 s: line 19 expect
+  (the sound against its picture, late-max, checked on the host)
+CLOCK 36 s: line 20 expect
+CHECK ok 20-plugin: plugin-container 25235: alive (state S, cpu ticks 798 to 809)
+CHECKS 2 FAILS 0

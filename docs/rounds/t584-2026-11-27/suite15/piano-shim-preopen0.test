@@ -1,0 +1,23 @@
+# T-584 (2026-12-01): piano-same-twice with the stream opened ahead off (JIHAD_FLASH_ALSA_PREOPEN=0): is the first press's silence the sound shim's?
+# T-584, a probe (2026-11-30): the piano's first note. One key pressed twice, then another: three presses, three
+# onsets when every one sounds (so far the first press of a load has had no sound in any shell, its key drawn pressed).
+id: piano-shim-preopen0
+section: Flash
+item: probe: the piano's first key pressed twice, then a second key: which presses sound
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/virtual-piano
+kit: cavekit-flash.md R14
+env: JIHAD_FLASH_ALSA_PREOPEN=0
+wait rect m 40
+wait still m 25
+sound-record 14000 m
+stage-tap m 725 317 177 270
+pause 2500
+stage-tap m 725 317 177 270
+pause 2500
+stage-tap m 725 317 322 270
+wait quiet 'FATAL SIGNAL' 4
+sound-record-end
+expect sound-read onsets-min 3
+expect av-sync events-min 3
+expect plugin 3 alive

@@ -1,0 +1,69 @@
+2026-11-30 15:46:38 begun battery: 100 % 4128 mV 4 mA (out), full 6362 mAh, up 1689 min
+2026-11-30 15:46:51 bundle: exit 0
+2026-11-30 15:47:57 daemon push: exit 0 [engine-update] DONE
+[enyo] piano-same-twice: fail (8 lines, 0 kept, 75 s)
+[mochi] piano-same-twice: fail (8 lines, 0 kept, 74 s)
+[mojo] piano-same-twice: fail (8 lines, 0 kept, 73 s)
+   sound-enyo-piano-same-twice.json onsets at s: [6.2, 9.71]
+   sound-mochi-piano-same-twice.json onsets at s: [6.43, 10.82]
+   sound-mojo-piano-same-twice.json onsets at s: [6.8, 10.74]
+[enyo] flash-sync-app-keys: fail (13 lines, 0 kept, 119 s) — enyo: (101821/73026206) jihad (start) running, process 19494; daemons running: 1
+[enyo] flash-sync-app-piano: pass (13 lines, 0 kept, 99 s) — enyo: (101920/253851816) jihad (start) running, process 23996; daemons running: 1
+[mochi] flash-sync-app-keys: fail (13 lines, 0 kept, 125 s) — mochi: (102045/79241570) jihad-mochi (start) running, process 29233; daemons running: 1
+[mochi] flash-sync-app-piano: fail (13 lines, 0 kept, 102 s) — mochi: (102147/262621254) jihad-mochi (start) running, process 1260; daemons running: 1
+[mojo] flash-sync-app-keys: pass (13 lines, 0 kept, 120 s) — mojo: (102267/282036194) jihad-mojo (start) running, process 6495; daemons running: 1
+[mojo] flash-sync-app-piano: pass (13 lines, 0 kept, 99 s) — mojo: (102366/201258545) jihad-mojo (start) running, process 10922; daemons running: 1
+2026-11-30 16:03:26 the piano and the keys done battery: 100 % 4128 mV 4 mA (out), full 6347 mAh, up 1706 min
+[enyo] late-spark-a: pass (10 lines, 0 kept, 91 s)
+  offsets: 25 -22 -7 -0 8 -5 -2 3 -6 2 -20 -0
+  long ticks: 14; lane closes: 7 (the card is moving, the page changed, the time is up)
+[enyo] late-spark-a: pass (10 lines, 0 kept, 92 s)
+  offsets: -7 -5 2 -5 1 4 1 10 -16 -12 -8
+  long ticks: 10; lane closes: 6 (the card is moving, the time is up)
+[enyo] late-h264-a: pass (10 lines, 0 kept, 91 s)
+  offsets: 8 11 82 23 -11 43 27 20 -38 36
+  long ticks: 12; lane closes: 7 (the card is moving, the page changed, the time is up)
+2026-11-30 16:09:11 the clips done battery: 100 % 4128 mV 4 mA (out), full 6347 mAh, up 1712 min
+[mochi] first-key-rects: fail (9 lines, 0 kept, 75 s)
+  offsets: -238 66 83
+  picture waits: 394 62 53
+  long ticks: 30; lane closes: 6 (the card is moving, the page changed, the time is up)
+  EVENT offset -394, its picture 0.0 s after the first event's:
+     -245 ms: plugin lane closed after 18 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0) at 1796072996665
+     -164 ms: long tick: 193 ms, cpu 43 ms, on the run queue -1 ms, switches 2 waited 75 put off, major faults 0, pump 111 ms, paint 76 ms, the loop's gap before it 4 ms; seen every 10 ms: R - x8; ended at 1796072996746 (the wall clock, ms)
+      -68 ms: plugin lane open: 600x300 at 40,181 of a frame 768x1228, window 1348, at 1796072996842
+      -32 ms: long tick: 68 ms, cpu 39 ms, on the run queue -1 ms, switches 1 waited 16 put off, major faults 0, pump 28 ms, paint 39 ms, the loop's gap before it 3 ms; seen every 10 ms: R - x2; ended at 1796072996878 (the wall clock, ms)
+  paint rects: 0 askings (0 all inside, 0 not); [jihad-bs] paint rects: no chrome event handler to listen on
+[mochi] first-key-rects: fail (9 lines, 0 kept, 82 s)
+  offsets: -152 62 75
+  picture waits: 370 55 49
+  long ticks: 28; lane closes: 6 (a whole frame is owed, the page changed, the time is up)
+  EVENT offset -370, its picture 0.0 s after the first event's:
+     -319 ms: plugin lane closed after 38 frames: the page changed (a composite asked) (damage 0,0 0x0 valid 0) at 1796073099302
+     -231 ms: long tick: 113 ms, cpu 28 ms, on the run queue -1 ms, switches 3 waited 51 put off, major faults 0, pump 25 ms, paint 87 ms, the loop's gap before it 4 ms; seen every 10 ms: R - x3; ended at 1796073099390 (the wall clock, ms)
+     -134 ms: plugin lane open: 600x300 at 40,181 of a frame 768x1228, window 1348, at 1796073099487
+      -53 ms: long tick: 152 ms, cpu 51 ms, on the run queue -1 ms, switches 2 waited 62 put off, major faults 0, pump 71 ms, paint 80 ms, the loop's gap before it 26 ms; seen every 10 ms: R - x6, S futex_wait_queue_me x2; ended at 1796073099568 (the wall clock, ms)
+  paint rects: 0 askings (0 all inside, 0 not); [jihad-bs] paint rects: no chrome event handler to listen on
+[enyo] first-key-rects: pass (9 lines, 0 kept, 76 s)
+  offsets: 129 84 35
+  picture waits: 92 55 42
+  long ticks: 21; lane closes: 5 (the page changed, the time is up)
+  EVENT offset 129, its picture 0.0 s after the first event's:
+    (no stamped line of the daemon's within 600 ms before it)
+  paint rects: 0 askings (0 all inside, 0 not); [jihad-bs] paint rects: no chrome event handler to listen on
+[enyo] late-spark-rects: pass (10 lines, 0 kept, 87 s)
+  offsets: -28 -5 3 0 -3 1 7 -26 -25 -6 -12
+  long ticks: 13; lane closes: 8 (damage outside the plugin, the page changed, the time is up)
+  paint rects: 0 askings (0 all inside, 0 not); [jihad-bs] paint rects: no chrome event handler to listen on
+[enyo] late-spark-rects: pass (10 lines, 0 kept, 92 s)
+  offsets: -12 1 -3 14 -2 7 -31 -2 2 1 -0
+  long ticks: 12; lane closes: 7 (the card is moving, the page changed, the time is up)
+  paint rects: 0 askings (0 all inside, 0 not); [jihad-bs] paint rects: no chrome event handler to listen on
+[enyo] late-h264-rects: fail (10 lines, 0 kept, 95 s)
+  offsets: 14 25 34 64 32 53 47 59 130
+  long ticks: 12; lane closes: 7 (the page changed, the time is up)
+  EVENT offset 130, its picture 16.3 s after the first event's:
+    (no stamped line of the daemon's within 600 ms before it)
+  paint rects: 0 askings (0 all inside, 0 not); [jihad-bs] paint rects: no chrome event handler to listen on
+2026-11-30 16:19:59 the paint rects done battery: 100 % 4128 mV 4 mA (out), full 6355 mAh, up 1722 min
+stopped by hand at 16:24:47: the sample put off until the fixes are settled

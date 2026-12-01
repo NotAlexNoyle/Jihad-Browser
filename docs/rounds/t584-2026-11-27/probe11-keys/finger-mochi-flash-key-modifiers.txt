@@ -1,0 +1,37 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text ready = [ready text ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 0 s: line 16 clipboard-set
+  the system clipboard set to [jihad-prime-42]
+CLOCK 0 s: line 17 flash-tap
+  flash tap on stage 200,85 (showAll) at 240 203
+CLOCK 3 s: line 18 pause
+  pause 1500 ms (the slow human)
+CLOCK 4 s: line 19 kernel-key
+  kernel key 30
+CLOCK 5 s: line 20 wait
+WAIT ok 20-text text = [text a]
+CLOCK 5 s: line 21 kernel-key
+  kernel key 42
+CLOCK 6 s: line 22 kernel-chord
+  kernel chord 42+48
+CLOCK 6 s: line 23 wait
+WAIT ok 23-text text = [text aB]
+CLOCK 7 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] key: the modifier mask 0x80 read as 0x4
+CLOCK 7 s: line 25 kernel-key
+  kernel key 29
+CLOCK 8 s: line 26 wait
+WAIT ok 26-text keydown = [keydown 17 17]
+CLOCK 8 s: line 27 kernel-chord
+  kernel chord 29+47
+CLOCK 9 s: line 28 wait
+WAIT ok 28-text keydown = [keydown 86 118]
+CLOCK 9 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] key: the modifier mask 0x20 read as 0x1
+CLOCK 9 s: line 30 expect
+CHECK ok 30-text-has: text = [text aBv] holds [v]
+CLOCK 10 s: line 31 expect
+CHECK ok 31-text-lacks: text = [text aBv] lacks [prime]
+CLOCK 10 s: line 32 expect
+CHECK ok 32-clipboard: the system clipboard holds [jihad-prime-42]
+CHECKS 3 FAILS 0

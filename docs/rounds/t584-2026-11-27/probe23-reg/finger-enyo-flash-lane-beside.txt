@@ -1,0 +1,17 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 1 s: line 13 wait
+WAIT ok 13-text state = [ticks 20]
+CLOCK 2 s: line 14 expect
+CHECK FAIL 14-flash-rate: content 40,123-440,421: 3.0 s, flips 45 (15.0/s), changes 19 (6.3/s), reads 47, distinct 20, spacing median 63 p90 101 max 266 ms (wanted 8..100/s)
+  frame kept: /media/internal/jihad-finger/14-flash-rate_.last.raw
+CLOCK 7 s: line 15 expect
+CHECK ok 15-flash-rate: content 40,463-340,611: 3.0 s, flips 57 (19.0/s), changes 56 (18.7/s), reads 58, distinct 53, spacing median 51 p90 81 max 168 ms (wanted 2..100/s)
+CLOCK 11 s: line 16 expect
+CHECK ok 16-flash-rate: content 40,643-340,791: 3.0 s, flips 58 (19.3/s), changes 12 (4.0/s), reads 59, distinct 4, spacing median 52 p90 80 max 94 ms (wanted 2..100/s)
+CLOCK 15 s: line 17 expect
+CHECK ok 17-flash-rate: content 40,123-440,421: 3.0 s, flips 58 (19.3/s), changes 33 (11.0/s), reads 59, distinct 34, spacing median 49 p90 84 max 133 ms (wanted 8..100/s)
+CLOCK 19 s: line 18 expect
+CHECK ok 18-plugin: plugin-container 26235: alive (state S, cpu ticks 231 to 260)
+CHECKS 5 FAILS 1
+novacom: unexpected EOF from server

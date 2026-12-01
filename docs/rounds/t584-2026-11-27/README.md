@@ -351,3 +351,37 @@ the shim's lead began at the stream's start each time and the sound server's lat
 switched off (2 of 2). The shim opened the player's stream ahead again at each close, and that open makes a stream in
 the sound server (the shim's note said it did not). Now the engine's plugin child tells the shim how many movies its
 process holds (`jihad_alsa_movies`); at none the shim closes its handle and opens no other (`probe19`).
+
+## 2026-12-01, morning: the late single pictures are core 1's hot-plug (`probe20` to `probe23`)
+
+**Where a late picture is held** (`probe20`, `JIHAD_FRAME_GAP_MS`: each stage of a movie's frame logs its gaps with the
+wall clock, the player's show in the plugin child, the daemon's receipt, the lane's publish): before a late Spark
+picture the PLAYER showed no frame for 165 ms, the daemon received it 1 ms after it was shown, and its own publish then
+lagged some 90 ms more on a long tick. Both sides starved at once.
+
+**Who starved them** (`probe21`, `cpuwatch.c`: each change of core 1's being on line and of core 0's clock, with the
+wall clock): core 1 went off line and on again 20 to 37 times in each clip's 90 s, and each late picture of the failing
+Spark run came 67-215 ms after core 1 came back, having gone off 400-590 ms before it. The rule is `powerd`'s ("MPD",
+`/var/preferences/com.palm.power/powerd.conf` `[mpdecision]`: core 1 up when the run queue's average is over 2.7 for
+180 ms, down when under 2.1 for 270 ms); during a movie the queue hovers near 2. On this kernel a hot-plug stops every
+core for a moment, and while core 1 is off the player and the daemon share core 0.
+
+**With the rule off and core 1 on line** (`probe22`, for the round only: `palm://com.palm.power/com/palm/power/
+mpdecision {"enable":false}`, then `true` again, powerd's default): the Spark clip 4 of 4 with no late picture at all
+(the largest offset 25 ms), core 1 never off line; H.264 1 of 2 (a late sound, not a late picture).
+
+**So the daemon holds core 1 while a movie draws** (`JihadLunaService.cpp` `LunaServiceCoreHold`): the player's frames
+moved in the last 3 s on one of its pages and the screen not off: the rule asked off and core 1 brought on line (its
+online file, written only where it reads 0, as for a gesture, T-516); asked on again 3 s after the last frame or with
+the screen off; asked again every 10 s while held (another shell's daemon may release it). The daemon asks it on at
+its start and the job's post-stop does too (a daemon that died holding it). `JIHAD_CORE_HOLD=0`: never held.
+
+`probe23`: core 1 went on flapping under the hold. powerd answered the daemon's own Luna call `{"returnValue":true}`
+and left its rule as it was; the same request from a root `luna-send` holds it, and powerd honours the value (not a
+toggle: `probe24`'s calls, two of each, each followed by bursts of load). And with the rule off, core 1 stays where it
+was, often off. So the daemon asks through the system's own `luna-send` (spawned with an environment of its own: the
+daemon's library path would load our libraries into it) and, while holding, looks at core 1 twice a second and brings
+it on line where it reads 0. `probe25`: the clips 9 of 9 in the three shells (Spark 7, H.264 2; the largest Spark
+offset 47 ms, at a clip's first event), core 1 off line 0 times inside each movie's span (10 in 20 s before: probe21),
+the lane's, the sound's and the sync scripts 23 of 24 (Mochi's piano: a single late picture), and after the round,
+with no movie, core 1 flapping again by powerd's rule.

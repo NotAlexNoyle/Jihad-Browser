@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     The plugin lane beside a page that keeps changing (T-584; the review of 2026-12-01, F-1): a playing movie
+     (jihad-plant-rate15.swf, 400x300 at 40,40) and, under it, two boxes that change all the time:
+       #comp  40,380 300x150  its opacity animated by CSS with will-change: the compositor runs it, the main thread
+                              paints nothing for it (no MozAfterPaint): the lane must not take its composites for the
+                              movie's own
+       #main  40,560 300x150  its colour changed by script four times a second: painted on the main thread
+     The card must show both changing while the movie plays. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-lane-beside</title>
+<style>
+body { margin: 0; background: #fff; font: 16px sans-serif; }
+#m { position: absolute; left: 40px; top: 40px; }
+#comp { position: absolute; left: 40px; top: 380px; width: 300px; height: 150px; background: #c03;
+        will-change: opacity; animation: blink 0.6s linear infinite alternate; }
+@keyframes blink { from { opacity: 1; } to { opacity: 0.1; } }
+#main { position: absolute; left: 40px; top: 560px; width: 300px; height: 150px; background: #036; }
+#state { position: absolute; left: 40px; top: 740px; }
+</style></head>
+<body>
+<embed id="m" src="jihad-plant-rate15.swf" type="application/x-shockwave-flash" width="400" height="300" allowScriptAccess="always">
+<div id="comp"></div>
+<div id="main"></div>
+<div id="state">-</div>
+<script>
+var n = 0, cols = ["#036", "#3a6", "#963", "#639"];
+setInterval(function () { n++; document.getElementById("main").style.background = cols[n % 4]; document.getElementById("state").textContent = "ticks " + n; }, 250);
+</script>
+</body></html>

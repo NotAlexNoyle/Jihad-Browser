@@ -1,0 +1,18 @@
+# The plugin lane beside a page that keeps changing (cavekit-flash.md R3; T-584, the review of 2026-12-01, F-1): while
+# the movie plays, a box the compositor animates (CSS opacity with will-change: the main thread paints nothing for it)
+# and a box script repaints four times a second both change on the card. The lane may carry the movie's frames
+# straight to the card only while nothing else changes; a composite that no paint of the movie's own explains is a
+# change of the page's.
+id: flash-lane-beside
+section: Flash
+item: A playing movie beside a box the compositor animates and a box script repaints: both boxes change on the card while the movie plays
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-lane-beside.html
+kit: cavekit-flash.md R3
+wait rect m 30
+wait text state "ticks" 10
+expect flash-rate m 3 8 100
+expect flash-rate comp 3 2 100
+expect flash-rate main 3 2 100
+expect flash-rate m 3 8 100
+expect plugin 3 alive

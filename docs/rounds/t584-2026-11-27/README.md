@@ -385,3 +385,24 @@ it on line where it reads 0. `probe25`: the clips 9 of 9 in the three shells (Sp
 offset 47 ms, at a clip's first event), core 1 off line 0 times inside each movie's span (10 in 20 s before: probe21),
 the lane's, the sound's and the sync scripts 23 of 24 (Mochi's piano: a single late picture), and after the round,
 with no movie, core 1 flapping again by powerd's rule.
+
+## 2026-12-01, afternoon: Codex on the core rule; the touch trigger (`probe27` to `probe29`)
+
+The owner asked that the core rule be settled with Codex, not with him. Codex (`codex-core/answer.md`): keep the
+policy (held while a movie draws 8 frames a second or more on a card in front, the screen on; 3 s after), and harden
+the rule's restoration: the record written before the rule is asked off and removed only after it is asked on
+successfully, the record a lease (renewed every 30 s, a 90 s old one a dead holder's), the kernel's thermal guard never
+fought. Done (088a3833); `probe27`: a still movie takes no hold and a closed card lets go in the three shells, core 1
+off line 0 times inside a movie, no record left after a run. Codex's battery A/B (ten minutes unplugged, with and
+without the hold) cannot be run on this bench: the device is reached only over its USB cable, which charges it.
+
+Apps that stand still between taps never reach 8 frames a second, and a tap's picture came late now and then (185,
+380 ms) under core 1's flapping. Codex again (`codex-core/answer2.md`): a pen down on a movie holds core 1 for 5 s
+after the last touch, touch OR playback one hold; core 1 brought on line at the acquisition at once (not at the next
+half-second look); that first write not counted toward the thermal guard; a release in flight let finish before a new
+hold (two luna-sends reach powerd in no fixed order). `probe28` (some 150 taps in the three shells; its first pass lost
+to the host's test servers not answering: "The server took too long to answer"): about 1 tap in 25 late. `probe29`
+(the keys with each stage's gaps and core 1 watched, twice in each shell): 59 of 60 taps in time; the one late was a
+run's FIRST tap (Mochi, 312 ms), core 1 taken off line 5 ms before its picture: the hold is asked at the pen down but
+reaches powerd after powerd's own rule acted. The first tap after a quiet spell is the case the touch hold cannot
+cover (its ask is asynchronous); every later tap was held.

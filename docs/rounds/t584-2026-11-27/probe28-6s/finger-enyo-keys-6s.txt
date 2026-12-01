@@ -1,0 +1,68 @@
+CLOCK 0 s: line 17 wait
+WAIT ok 17-rect m
+CLOCK 1 s: line 18 wait
+WAIT ok 18-still m
+CLOCK 4 s: line 19 sound-record
+  the sink's samples recorded for 70000 ms from here, and the pictures of m
+CLOCK 5 s: line 20 stage-tap
+  tap on stage 62,150 at 102 272
+CLOCK 6 s: line 21 pause
+  pause 6500 ms (the slow human)
+CLOCK 13 s: line 22 stage-tap
+  tap on stage 180,150 at 220 272
+CLOCK 14 s: line 23 pause
+  pause 6500 ms (the slow human)
+CLOCK 20 s: line 24 stage-tap
+  tap on stage 298,150 at 338 272
+CLOCK 22 s: line 25 pause
+  pause 6500 ms (the slow human)
+CLOCK 28 s: line 26 stage-tap
+  tap on stage 416,150 at 456 272
+CLOCK 29 s: line 27 pause
+  pause 6500 ms (the slow human)
+CLOCK 36 s: line 28 stage-tap
+  tap on stage 534,150 at 574 272
+CLOCK 37 s: line 29 pause
+  pause 6500 ms (the slow human)
+CLOCK 44 s: line 30 stage-tap
+  tap on stage 62,150 at 102 272
+CLOCK 46 s: line 31 pause
+  pause 6500 ms (the slow human)
+CLOCK 52 s: line 32 stage-tap
+  tap on stage 180,150 at 220 272
+CLOCK 53 s: line 33 pause
+  pause 6500 ms (the slow human)
+CLOCK 60 s: line 34 stage-tap
+  tap on stage 298,150 at 338 272
+CLOCK 61 s: line 35 pause
+  pause 6500 ms (the slow human)
+CLOCK 68 s: line 36 stage-tap
+  tap on stage 416,150 at 456 272
+CLOCK 69 s: line 37 pause
+  pause 6500 ms (the slow human)
+CLOCK 76 s: line 38 stage-tap
+  tap on stage 534,150 at 574 272
+CLOCK 78 s: line 39 wait
+CHECK ok 39-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 83 s: line 40 sound-record-end
+  pictures: content 40,123-640,421: 71.0 s, flips 422 (5.9/s), changes 19 (0.3/s), reads 441, distinct 7, spacing median 184 p90 196 max 300 ms
+  recorded: peak 20397 rms 1656 frames 3087360 hz 1000 env 0,0,0,0,0,0,0,0,0,0,0,19660,19660,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19660,19660,0,0,0,0,0,0,0,0,0,0
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796156113311 bytes 12349440
+pcm /media/internal/jihad-finger/sound.raw t0 1796156113311 bytes 12349440
+CLOCK 83 s: line 41 expect
+  (the recording's onsets-min checked on the host)
+CLOCK 83 s: line 42 expect
+  (the recording's dropouts checked on the host)
+CLOCK 83 s: line 43 expect
+  (the recording's clicks checked on the host)
+CLOCK 83 s: line 44 expect
+  (the sound against its picture, events-min, checked on the host)
+CLOCK 83 s: line 45 expect
+  (the sound against its picture, early-max, checked on the host)
+CLOCK 83 s: line 46 expect
+  (the sound against its picture, late-max, checked on the host)
+CLOCK 83 s: line 47 expect
+  (the sound against its picture, picture-wait-max, checked on the host)
+CLOCK 83 s: line 48 expect
+CHECK ok 48-plugin: plugin-container 21716: alive (state R, cpu ticks 591 to 609)
+CHECKS 2 FAILS 0

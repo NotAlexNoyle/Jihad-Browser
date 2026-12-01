@@ -1,0 +1,400 @@
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.7 ms, upload 0.9 ms (all 1.6)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 1.2 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.8 ms, upload 1.4 ms (all 2.1)
+[jihad-gpu] async scroll: want 0.0,0.0, painted at 0.0,0.0, zoom 1.0000 x 1.0000 -> translation -0.0,-0.0 on layer 0x34320400 (parent 0x3431e400, id 2)
+[jihad-gpu] async scroll: want 0.0,0.0, painted at 0.0,0.0, zoom 1.0000 x 1.0000 -> translation -0.0,-0.0 on layer 0x34320400 (parent 0x3431e400, id 2)
+[jihad-gpu] diff first: changed 0..1228, shift 0 (none), fixed 0..0 -> 1228 rows, the whole path
+[jihad-gpu] async scroll: want 0.0,0.0, painted at 0.0,0.0, zoom 1.0000 x 1.0000 -> translation -0.0,-0.0 on layer 0x34320400 (parent 0x3431e400, id 2)
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-gpu] tick: loop gap 19 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 1228 rows 29.6 ms, CPU swizzle+flip 6.9 ms
+[jihad-gpu] read: shift 0 rows 0.0 ms, band 0..1228 36.6 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 20.0 ms, handoff 36.8 ms (frame 9, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..1228 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 10: queued 43.6 ms on the compositor loop, composed in 57.5 ms
+[jihad-gpu] job done 105 ms after its start, 9 pending polls, read 0..1228 and 0..0, changed 0..1228, fixed 0..0 (without its parts: drawn on the CPU), nb=508096, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x1a97000c) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1a97000c bytes=508096 (768x1228 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=109 rows new=0 copied=0
+[jihad-gpu] publish: 5 ms from the frame's arrival to the message, msgPainted 4 ms
+[jihad-gpu] second frame not started: no slot 0, adapter holds it 3, no buffer 0, too small 0, start failed 0
+[jihad-gpu] tick: loop gap 22 ms before it, pump 0 ms, paint 12 ms
+[jihad-gpu] slot 2 from the newest slot 1 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] tick: loop gap 15 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 1228 rows 47.8 ms, CPU swizzle+flip 10.1 ms
+[jihad-gpu] read: shift 0 rows 0.0 ms, band 0..1228 58.0 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 1.7 ms, handoff 58.0 ms (frame 10, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, scroll only, started=1)
+[jihad-gpu] job 11: queued 35.8 ms on the compositor loop, composed in 59.8 ms
+[jihad-gpu] job done 99 ms after its start, 7 pending polls, read 0..1228 and 0..0, changed 0..0, fixed 0..0 (scroll only) (without its parts: drawn on the CPU), nb=508096, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x1a96800b) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] read: shift 0 rows 5.2 ms, band 0..0 0.0 ms, band 0..0 0.0 ms
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-gpu] compositor thread: compose 0.1 ms, handoff 5.5 ms (frame 11, rows 0..0 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 12: queued 43.7 ms on the compositor loop, composed in 6.0 ms
+[jihad-bs] painted shmid=0x1a96800b bytes=508096 (768x1228 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=102 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 2 ms
+[jihad-gpu] job done 53 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=508096, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x1a97800d) job y -141 win 1348 (the slot's 1348), base slot 1 y -141
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 1 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..0 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1a97800d bytes=508096 (768x1228 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=54 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 2 ms
+[jihad-gpu] tick: loop gap 5 ms before it, pump 0 ms, paint 13 ms
+[jihad-bs]   tick period ms min=0 avg=14 max=397 | work avg=6 max=397 (pump avg=5 paint avg=0) | n=137
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 104 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 103 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 104 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 104 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs] clock hold: released in 194 us
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 1 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 103 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 4 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 97 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 104 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-gpu] tick: loop gap 108 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs]   tick period ms min=8 avg=47 max=108 | work avg=0 max=11 (pump avg=0 paint avg=0) | n=43
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 103 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 106 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 103 ms before it, pump 3 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 98 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs]   tick period ms min=8 avg=47 max=106 | work avg=0 max=22 (pump avg=0 paint avg=0) | n=43
+[jihad-gpu] tick: loop gap 99 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 105 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 16 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 8 ms before it, pump 8 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 38 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 63 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 52 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 49 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 105 ms before it, pump 62 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 39 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 104 ms before it, pump 21 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 80 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 2 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-gpu] tick: loop gap 104 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 14 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs]   tick period ms min=8 avg=31 max=109 | work avg=3 max=62 (pump avg=2 paint avg=0) | n=66
+[jihad-gpu] tick: loop gap 100 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 2 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 106 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-gpu] tick: loop gap 108 ms before it, pump 2 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 7 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 95 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 104 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 105 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=8 avg=31 max=106 | work avg=1 max=61 (pump avg=1 paint avg=0) | n=66
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] js-console (no source):0:0 logins: form data older than 180 days removed
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=8 avg=33 max=217 | work avg=3 max=217 (pump avg=3 paint avg=0) | n=61
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=8 avg=47 max=103 | work avg=0 max=7 (pump avg=0 paint avg=0) | n=43
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=8 avg=48 max=182 | work avg=4 max=182 (pump avg=4 paint avg=0) | n=42
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=8 avg=31 max=112 | work avg=0 max=13 (pump avg=0 paint avg=0) | n=66
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=8 avg=31 max=104 | work avg=1 max=56 (pump avg=1 paint avg=0) | n=66
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=8 avg=30 max=108 | work avg=1 max=62 (pump avg=1 paint avg=0) | n=65
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=7 avg=48 max=107 | work avg=5 max=76 (pump avg=5 paint avg=0) | n=43
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=8 avg=47 max=104 | work avg=1 max=65 (pump avg=1 paint avg=0) | n=43
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=100 avg=102 max=137 | work avg=1 max=22 (pump avg=0 paint avg=0) | n=20
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=100 avg=101 max=104 | work avg=4 max=80 (pump avg=1 paint avg=2) | n=20
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=1 avg=47 max=106 | work avg=0 max=1 (pump avg=0 paint avg=0) | n=42
+[jihad-bs]   tick period ms min=71 avg=102 max=137 | work avg=3 max=63 (pump avg=1 paint avg=2) | n=20
+[jihad-bs] inject rect (no element) card=0,0
+[jihad-bs]   tick period ms min=100 avg=103 max=145 | work avg=7 max=145 (pump avg=0 paint avg=7) | n=20
+[jihad-bs]   tick period ms min=100 avg=103 max=115 | work avg=1 max=14 (pump avg=0 paint avg=1) | n=20

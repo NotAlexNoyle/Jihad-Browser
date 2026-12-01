@@ -7622,12 +7622,21 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
       // times a second and cost a video there a fifth of its frames (docs/rounds/review-2026-11-22: 15.6 and 17.5
       // shown a second where the lane without a look had 19.1 and 19.3).
       // JIHAD_PLUGIN_LANE_LOOK_MS: that time; 0 for none.
+      //
+      // WITH THE PAINT RECTS (T-584, 2026-12-01) the lane learns of each change of the page's by the engine's own
+      // paints, the blind time's too (the look after it), and of a composite no paint explains: the beat is then a
+      // backstop only, and each beat was a picture or two late by the compositor's way (h264y: one 218 ms late, 196
+      // ms after the lane opened again from a beat). Its first value is 30 s and the look is not taken
+      // (JIHAD_PLUGIN_LANE_BEAT_MS and JIHAD_PLUGIN_LANE_LOOK_MS still set them).
+      const bool rectsKnow = mPage->PaintRectsOn();
+      const int64_t beat0 = (rectsKnow && !getenv("JIHAD_PLUGIN_LANE_BEAT_MS")) ? 30000 : sBeatMs;
       static const int64_t sLookMs = getenv("JIHAD_PLUGIN_LANE_LOOK_MS") ? atol(getenv("JIHAD_PLUGIN_LANE_LOOK_MS")) : 800;
+      const int64_t lookMs = (rectsKnow && !getenv("JIHAD_PLUGIN_LANE_LOOK_MS")) ? 0 : sLookMs;
       const bool same = P.byBeat && hsh == P.baseHash && !memcmp(geom, P.hashGeom, sizeof(geom));
-      const bool look = sLookMs > 0 && (P.afterChange || (P.byBeat && P.look && !same));
+      const bool look = lookMs > 0 && (P.afterChange || (P.byBeat && P.look && !same));
       const int64_t was = P.beatMs;
-      if (look) P.beatMs = std::min<int64_t>(sLookMs, sBeatMs);
-      else P.beatMs = (same && !P.look && P.beatMs > 0) ? std::min<int64_t>(P.beatMs * 2, std::max<int64_t>(sBeatCapMs, sBeatMs)) : sBeatMs;
+      if (look) P.beatMs = std::min<int64_t>(lookMs, beat0);
+      else P.beatMs = (same && !P.look && P.beatMs > 0) ? std::min<int64_t>(P.beatMs * 2, std::max<int64_t>(sBeatCapMs, beat0)) : beat0;
       P.baseHash = hsh; memcpy(P.hashGeom, geom, sizeof(geom)); P.byBeat = false; P.look = look; P.afterChange = false;
       if (P.beatMs != was) fprintf(stderr, "[jihad-bs] plugin lane: the next whole frame in %lld ms (%s)\n", (long long)P.beatMs, look ? "a look after a change of the page's" : same ? "the page stood still" : "the first value");
     }

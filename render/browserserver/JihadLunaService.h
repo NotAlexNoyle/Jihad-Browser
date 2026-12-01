@@ -87,6 +87,7 @@ void LunaServiceReadWebosProxy();
 
 // T-584: powerd's MPD rule off and core 1 on line while a movie draws (hold), on again after (see the .cpp)
 void LunaServiceCoreHold(bool hold);
+void LunaServiceCoreHoldStart();   // at the start: the rule asked on only if a holder died holding it
 int LunaServiceDisplayOn();   // 1 on, 0 off, -1 not known
 
 // Best-effort unregister. Safe if Start() failed or was never called.

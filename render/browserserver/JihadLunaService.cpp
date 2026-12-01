@@ -5,6 +5,7 @@
  * Jihad Browser — see JihadLunaService.h for why this service exists and why it is not
  * named com.palm.browserServer.
  */
+#include <signal.h>
 #include <cerrno>
 #include <sys/wait.h>
 #include <spawn.h>
@@ -901,6 +902,7 @@ bool onDisplayStatus(LSHandle*, LSMessage* msg, void*) {
   if (on < 0 || on == gDisplayOn) return true;
   gDisplayOn = on;
   printf("[jihad-bs] display: %s\n", on ? "on" : "off");
+  if (!on) LunaServiceCoreHold(false);   // let go at once, a nested loop running or not (the review, F-1)
   if (gDisplayFn) gDisplayFn(on == 1);
   return true;
 }
@@ -931,26 +933,42 @@ void subscribeDisplay() {
 // a movie draws and the screen is on, the rule is asked off (palm://com.palm.power/com/palm/power/mpdecision
 // {"enable":false}) and core 1 brought on line (its online file, written only where it reads 0, as for a gesture:
 // T-516); three seconds after the last frame, or with the screen off, it is asked on again ({"enable":true}, powerd's
-// own default). The hold is asked again every 30 s while held (another shell's daemon may have released it). At this
-// daemon's start the rule is asked on (a daemon that died holding it), and the job's post-stop does the same.
-// JIHAD_CORE_HOLD=0: never held.
+// own default). The three shells' daemons keep records of who holds (THE HOLDERS, below), so one lets go of the rule
+// only when no other holds it. JIHAD_CORE_HOLD=0: never held.
 namespace {
-int gCoreHeld = -1;          // -1 not asked yet, 0 the rule on, 1 held
-int64_t gCoreAskedMs = 0, gCoreLookMs = 0;
-pid_t gCoreKids[8];
-int coreKidCount = 0;
+// Off by JIHAD_CORE_HOLD=0, and where there is no system luna-send (the desktop build): never asked (review F-4, F-7).
+bool coreHoldOff() {
+  static int v = -1;
+  if (v < 0) {
+    const char* e = getenv("JIHAD_CORE_HOLD");
+    v = ((e && *e && atoi(e) == 0) || access("/usr/bin/luna-send", X_OK) != 0) ? 1 : 0;
+  }
+  return v == 1;
+}
+int gCoreHeld = 0;
+int64_t gCoreAskedMs = 0, gCoreLookMs = 0, gCoreRetryMs = 0;
+struct CoreKid { pid_t pid; int64_t ms; };
+CoreKid gCoreKids[8];
+int gCoreKidN = 0;
 int64_t coreNowMs() { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000; }
+// every luna-send of ours reaped as soon as it ends, and one that has not ended in 5 s ended (powerd not answering:
+// its child would hold the daemon's sockets; the review, F-4, F-5, F-6)
+void coreReap(int64_t now) {
+  for (int i = 0; i < gCoreKidN;) {
+    int st = 0;
+    const pid_t r = waitpid(gCoreKids[i].pid, &st, WNOHANG);
+    if (r == gCoreKids[i].pid || (r < 0 && errno == ECHILD)) { gCoreKids[i] = gCoreKids[--gCoreKidN]; continue; }
+    if (now - gCoreKids[i].ms > 5000) kill(gCoreKids[i].pid, SIGKILL);   // our own child, by its pid
+    ++i;
+  }
+}
 // powerd answers the daemon's own Luna call {"returnValue":true} and leaves its rule as it was (probe23, probe24: core
 // 1 went on flapping under a "held" rule; the same request from a root luna-send holds it): the request goes through
 // the system's own luna-send, with an environment of its own (none of this daemon's libraries: LD_LIBRARY_PATH would
-// load ours into it). Its child is reaped on later calls.
-bool coreAsk(bool enable) {
-  for (int i = 0; i < coreKidCount;) {
-    int st = 0;
-    const pid_t r = waitpid(gCoreKids[i], &st, WNOHANG);
-    if (r == gCoreKids[i] || (r < 0 && errno == ECHILD)) gCoreKids[i] = gCoreKids[--coreKidCount]; else ++i;
-  }
-  if (coreKidCount >= 8) return false;
+// load ours into it). No file actions or attributes: glibc then spawns by vfork, with no copy of this large process.
+bool coreAsk(bool enable, int64_t now) {
+  coreReap(now);
+  if (gCoreKidN >= 8) return false;
   char uri[] = "palm://com.palm.power/com/palm/power/mpdecision";
   char on[] = "{\"enable\":true}", off[] = "{\"enable\":false}";
   char a0[] = "luna-send", a1[] = "-n", a2[] = "1";
@@ -959,7 +977,7 @@ bool coreAsk(bool enable) {
   char* envp[] = { e0, nullptr };
   pid_t pid = 0;
   if (posix_spawn(&pid, "/usr/bin/luna-send", nullptr, nullptr, argv, envp) != 0) return false;
-  gCoreKids[coreKidCount++] = pid;
+  gCoreKids[gCoreKidN].pid = pid; gCoreKids[gCoreKidN].ms = now; ++gCoreKidN;
   return true;
 }
 // core 1 on line while held: powerd's rule, asked off, takes no further decision but leaves core 1 as it was (off,
@@ -978,17 +996,65 @@ void coreUp() {
   }
   close(fd);
 }
+// THE HOLDERS (the review, F-3, F-7): the three shells' daemons share powerd's one switch. Each holder keeps a record,
+// /tmp/jihad-core-hold.<its pid>; a daemon that lets go asks the rule on only when no other live daemon holds, and a
+// daemon's start (and the job's post-stop) asks it on only when it finds a record of a holder that died and none alive.
+// A rule this browser never turned off is never turned on by it.
+const char kCoreRecordDir[] = "/tmp";
+const char kCoreRecordPrefix[] = "jihad-core-hold.";
+void coreRecord(bool held) {
+  char path[96];
+  snprintf(path, sizeof path, "%s/%s%d", kCoreRecordDir, kCoreRecordPrefix, (int)getpid());
+  if (held) { const int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644); if (fd >= 0) close(fd); }
+  else unlink(path);
+}
+// 1 another live daemon holds; 2 none alive but a dead holder's record was found (and removed); 0 neither
+int coreOthers() {
+  DIR* d = opendir(kCoreRecordDir);
+  if (!d) return 0;
+  int live = 0, dead = 0;
+  const size_t n = strlen(kCoreRecordPrefix);
+  while (struct dirent* e = readdir(d)) {
+    if (strncmp(e->d_name, kCoreRecordPrefix, n)) continue;
+    const int pid = atoi(e->d_name + n);
+    if (pid <= 0 || pid == (int)getpid()) continue;
+    if (kill(pid, 0) == 0 || errno == EPERM) live = 1;
+    else { char path[96]; snprintf(path, sizeof path, "%s/%s", kCoreRecordDir, e->d_name); unlink(path); dead = 1; }
+  }
+  closedir(d);
+  return live ? 1 : dead ? 2 : 0;
+}
 }  // namespace
 
 void LunaServiceCoreHold(bool hold) {
-  const int want = hold ? 1 : 0;
+  if (coreHoldOff()) return;
   const int64_t now = coreNowMs();
-  if (gCoreHeld == 1 && hold && now - gCoreLookMs >= 500) { gCoreLookMs = now; coreUp(); }
-  if (gCoreHeld == want && !(hold && now - gCoreAskedMs >= 30000)) return;
-  if (!coreAsk(!hold)) { printf("[jihad-bs] core hold: luna-send could not be started\n"); return; }
-  if (gCoreHeld != want)
-    printf("[jihad-bs] core hold: %s\n", hold ? "powerd's MPD rule asked off, core 1 held on line (a movie draws)" : "powerd's MPD rule asked on");
-  gCoreHeld = want; gCoreAskedMs = now; gCoreLookMs = 0;
+  coreReap(now);
+  if (gCoreHeld && hold) {
+    if (now - gCoreLookMs >= 500) { gCoreLookMs = now; coreUp(); }
+    if (now - gCoreAskedMs >= 30000) { if (coreAsk(false, now)) gCoreAskedMs = now; }
+    return;
+  }
+  if (!gCoreHeld && !hold) return;
+  if (now < gCoreRetryMs) return;
+  if (hold) {
+    if (!coreAsk(false, now)) { gCoreRetryMs = now + 5000; printf("[jihad-bs] core hold: luna-send could not be started; again in 5 s\n"); return; }
+    coreRecord(true);
+    gCoreHeld = 1; gCoreAskedMs = now; gCoreLookMs = 0;
+    printf("[jihad-bs] core hold: powerd's MPD rule asked off, core 1 held on line (a movie draws)\n");
+    return;
+  }
+  coreRecord(false);
+  if (coreOthers() == 1) { gCoreHeld = 0; printf("[jihad-bs] core hold: let go (another shell's daemon still holds)\n"); return; }
+  if (!coreAsk(true, now)) { coreRecord(true); gCoreRetryMs = now + 5000; printf("[jihad-bs] core hold: luna-send could not be started; again in 5 s\n"); return; }
+  gCoreHeld = 0;
+  printf("[jihad-bs] core hold: powerd's MPD rule asked on\n");
+}
+
+// At the daemon's start: the rule asked on only if a holder died holding it and none is alive
+void LunaServiceCoreHoldStart() {
+  if (coreHoldOff()) return;
+  if (coreOthers() == 2 && coreAsk(true, coreNowMs())) printf("[jihad-bs] core hold: a daemon died holding the rule off; asked on\n");
 }
 
 int LunaServiceDisplayOn() { return gDisplayOn; }
@@ -1016,7 +1082,7 @@ void LunaServiceReadWebosProxy() {
 }
 
 bool LunaServiceStart(const std::string& serviceName, GMainLoop* loop) {
-  if (startOnce(serviceName, loop, /*verbose*/true)) { LunaServiceReadWebosProxy(); subscribeDisplay(); LunaServiceCoreHold(false); return true; }
+  if (startOnce(serviceName, loop, /*verbose*/true)) { LunaServiceReadWebosProxy(); subscribeDisplay(); LunaServiceCoreHoldStart(); return true; }
   // Retry only when there is a bus library to retry with; "no liblunaservice.so" (the desktop
   // build) is permanent.
   if (loop && gApi.lib && (gApi.RegisterPalmService || gApi.Register)) {

@@ -874,8 +874,16 @@ post-stop script
 	D=/sys/devices/system/cpu/cpufreq/ondemandtcl
 	[ -w "$D/up_threshold" ] && echo 95 > "$D/up_threshold" 2>/dev/null
 	[ -w "$D/sampling_rate" ] && echo 200000 > "$D/sampling_rate" 2>/dev/null
-	# T-584: powerd's MPD rule (core 1's hot-plug) on again, should the daemon have died holding it off
-	luna-send -n 1 palm://com.palm.power/com/palm/power/mpdecision '{"enable":true}' >/dev/null 2>&1
+	# T-584: powerd's MPD rule (core 1's hot-plug) on again, should the daemon have died holding it off: only when a
+	# holder's record (/tmp/jihad-core-hold.<pid>) is left by a dead daemon and no live one holds; in the background,
+	# so a powerd that does not answer never holds the job here
+	live=; dead=
+	for f in /tmp/jihad-core-hold.*; do
+		[ -e "$f" ] || continue
+		p=${f##*.}
+		if kill -0 "$p" 2>/dev/null; then live=1; else rm -f "$f"; dead=1; fi
+	done
+	[ -n "$dead" ] && [ -z "$live" ] && { luna-send -n 1 palm://com.palm.power/com/palm/power/mpdecision '{"enable":true}' >/dev/null 2>&1 & }
 	true
 end script
 

@@ -973,6 +973,7 @@ void JihadBrowserServer::tick() {
   // is dozens of such hops) would otherwise advance one hop per second — so main() ticks at the
   // quiet period until a tick finds nothing (mIdleHadWork).
   if (snap.empty()) {
+    jihad::LunaServiceCoreHold(false);   // T-584: the last card gone, the core let go (the review, F-1)
     gClockHold.idle(jihadTickNowMs());   // T-500: no page — the hold lets the clock go (this return came before its check, and the floor stayed up after the last card, 2026-10-16)
     mIdleHadWork = jihad::PumpReadyMainThread(4) > 0;
     mTickStatsReset = true;
@@ -1077,21 +1078,21 @@ void JihadBrowserServer::tick() {
   }
   mTickPlugin = false;
   for (auto* pg : snap) if (pg->hasPlugin()) { mTickPlugin = true; break; }
-  // T-584: core 1 held while a movie draws (JihadLunaService.cpp, LunaServiceCoreHold): the player's frames moved in
-  // the last three seconds, on a page of this daemon's, with the screen not known to be off
+  // T-584: core 1 held while a movie draws (JihadLunaService.cpp, LunaServiceCoreHold): on a card not in the background,
+  // the player's frames at 8 a second or more over the last second (the daemon's own pull asks a still movie for 5-6:
+  // a banner, a paused player hold nothing; the review, F-2), in the last three seconds, with the screen known on
   {
-    static const bool sOff = getenv("JIHAD_CORE_HOLD") && atoi(getenv("JIHAD_CORE_HOLD")) == 0;
-    static uint32_t sSeq = 0;
-    static int64_t sMoveMs = 0;
-    if (!sOff) {
-      const int64_t t = jihadTickNowMs();
-      if (mTickPlugin) {
-        uint32_t seq = 0;
-        for (auto* pg : snap) if (pg->hasPlugin()) { seq = pg->pluginFrameSeq(); break; }
-        if (seq != sSeq) { sSeq = seq; sMoveMs = t; }
-      }
-      jihad::LunaServiceCoreHold(mTickPlugin && sMoveMs && t - sMoveMs < 3000 && jihad::LunaServiceDisplayOn() != 0);
-    }
+    static uint32_t sRateSeq = 0;
+    static int64_t sRateMs = 0, sMoveMs = 0;
+    static int sFps = 0;
+    const int64_t t = jihadTickNowMs();
+    bool live = false;
+    uint32_t seq = 0;
+    for (auto* pg : snap) if (pg->hasPlugin()) { seq = pg->pluginFrameSeq(); if (!pg->isFrozen()) live = true; }
+    if (!sRateMs) { sRateMs = t; sRateSeq = seq; }
+    else if (t - sRateMs >= 1000) { sFps = (int)((int64_t)(uint32_t)(seq - sRateSeq) * 1000 / (t - sRateMs)); sRateMs = t; sRateSeq = seq; }
+    if (live && sFps >= 8) sMoveMs = t;
+    jihad::LunaServiceCoreHold(live && sMoveMs && t - sMoveMs < 3000 && jihad::LunaServiceDisplayOn() == 1);
   }
   int64_t tickT1 = jihadTickNowMs();
   if (sLongMs > 0) {

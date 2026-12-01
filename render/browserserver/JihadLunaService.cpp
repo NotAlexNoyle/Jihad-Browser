@@ -5,6 +5,7 @@
  * Jihad Browser — see JihadLunaService.h for why this service exists and why it is not
  * named com.palm.browserServer.
  */
+#include <vector>
 #include <signal.h>
 #include <cerrno>
 #include <sys/wait.h>
@@ -945,84 +946,119 @@ bool coreHoldOff() {
   }
   return v == 1;
 }
-int gCoreHeld = 0;
+int gCoreHeld = 0;           // 1: this daemon holds (its record written, the rule asked off)
+int gCoreReleasing = 0;      // 1: the rule asked on, its record kept until luna-send says it is done (Codex, 12-01)
 int64_t gCoreAskedMs = 0, gCoreLookMs = 0, gCoreRetryMs = 0;
-struct CoreKid { pid_t pid; int64_t ms; };
+int64_t gCoreNoForceUntil = 0, gCoreForcedWin = 0;
+int gCoreForcedN = 0;
+enum { kAskOff = 0, kAskOn = 1, kAskRecover = 2 };
+struct CoreKid { pid_t pid; int64_t ms; int kind; };
 CoreKid gCoreKids[8];
 int gCoreKidN = 0;
+std::vector<std::string> gCoreStale;   // dead holders' records, removed only once the rule is asked on successfully
 int64_t coreNowMs() { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000; }
-// every luna-send of ours reaped as soon as it ends, and one that has not ended in 5 s ended (powerd not answering:
-// its child would hold the daemon's sockets; the review, F-4, F-5, F-6)
-void coreReap(int64_t now) {
-  for (int i = 0; i < gCoreKidN;) {
-    int st = 0;
-    const pid_t r = waitpid(gCoreKids[i].pid, &st, WNOHANG);
-    if (r == gCoreKids[i].pid || (r < 0 && errno == ECHILD)) { gCoreKids[i] = gCoreKids[--gCoreKidN]; continue; }
-    if (now - gCoreKids[i].ms > 5000) kill(gCoreKids[i].pid, SIGKILL);   // our own child, by its pid
-    ++i;
+// THE HOLDERS (the review, F-3, F-7; hardened at Codex's advice, 2026-12-01): the three shells' daemons share powerd's
+// one switch. A holder keeps a record, /tmp/jihad-core-hold.<its pid>, written BEFORE the rule is asked off and
+// removed only AFTER luna-send has asked it on successfully; the record is a lease, its time renewed every 30 s while
+// held, and one older than 90 s is a dead holder's even if its process lives (a hung daemon). A daemon that lets go
+// asks the rule on only when no other live holder has a fresh record; a daemon's start (and the job's post-stop)
+// asks it on only for a dead holder's record, and removes that record only once the ask has succeeded. A rule this
+// browser never turned off is never turned on by it.
+const char kCoreRecordDir[] = "/tmp";
+const char kCoreRecordPrefix[] = "jihad-core-hold.";
+const int64_t kCoreLeaseMs = 90000;
+std::string coreOwnRecord() { char path[96]; snprintf(path, sizeof path, "%s/%s%d", kCoreRecordDir, kCoreRecordPrefix, (int)getpid()); return path; }
+bool coreRecordWrite() {   // written or its lease renewed
+  const std::string path = coreOwnRecord();
+  const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+  if (fd < 0) return false;
+  close(fd);
+  return true;
+}
+// 1 another live holder with a fresh lease; else 0, and *stale filled with dead holders' records (not removed here)
+int coreOthers(std::vector<std::string>* stale) {
+  DIR* d = opendir(kCoreRecordDir);
+  if (!d) return 0;
+  int live = 0;
+  const size_t n = strlen(kCoreRecordPrefix);
+  const time_t now = time(nullptr);
+  while (struct dirent* e = readdir(d)) {
+    if (strncmp(e->d_name, kCoreRecordPrefix, n)) continue;
+    const int pid = atoi(e->d_name + n);
+    if (pid <= 0 || pid == (int)getpid()) continue;
+    char path[96]; snprintf(path, sizeof path, "%s/%s", kCoreRecordDir, e->d_name);
+    struct stat st;
+    const bool fresh = stat(path, &st) == 0 && (int64_t)(now - st.st_mtime) * 1000 < kCoreLeaseMs;
+    if (fresh && (kill(pid, 0) == 0 || errno == EPERM)) live = 1;
+    else if (stale) stale->push_back(path);
   }
+  closedir(d);
+  return live;
 }
 // powerd answers the daemon's own Luna call {"returnValue":true} and leaves its rule as it was (probe23, probe24: core
 // 1 went on flapping under a "held" rule; the same request from a root luna-send holds it): the request goes through
 // the system's own luna-send, with an environment of its own (none of this daemon's libraries: LD_LIBRARY_PATH would
 // load ours into it). No file actions or attributes: glibc then spawns by vfork, with no copy of this large process.
-bool coreAsk(bool enable, int64_t now) {
-  coreReap(now);
+bool coreAsk(int kind, int64_t now) {
   if (gCoreKidN >= 8) return false;
   char uri[] = "palm://com.palm.power/com/palm/power/mpdecision";
   char on[] = "{\"enable\":true}", off[] = "{\"enable\":false}";
   char a0[] = "luna-send", a1[] = "-n", a2[] = "1";
-  char* argv[] = { a0, a1, a2, uri, enable ? on : off, nullptr };
+  char* argv[] = { a0, a1, a2, uri, kind == kAskOff ? off : on, nullptr };
   char e0[] = "PATH=/usr/bin:/bin:/usr/sbin:/sbin";
   char* envp[] = { e0, nullptr };
   pid_t pid = 0;
   if (posix_spawn(&pid, "/usr/bin/luna-send", nullptr, nullptr, argv, envp) != 0) return false;
-  gCoreKids[gCoreKidN].pid = pid; gCoreKids[gCoreKidN].ms = now; ++gCoreKidN;
+  gCoreKids[gCoreKidN].pid = pid; gCoreKids[gCoreKidN].ms = now; gCoreKids[gCoreKidN].kind = kind; ++gCoreKidN;
   return true;
+}
+// every luna-send of ours reaped as soon as it ends, and one that has not ended in 5 s ended (powerd not answering:
+// its child would hold the daemon's sockets; the review, F-4, F-5, F-6). An ask on that ended well removes the records
+// it was for; one that did not is asked again in 5 s, the records kept.
+void coreReap(int64_t now) {
+  for (int i = 0; i < gCoreKidN;) {
+    int st = 0;
+    const pid_t r = waitpid(gCoreKids[i].pid, &st, WNOHANG);
+    if (r == gCoreKids[i].pid || (r < 0 && errno == ECHILD)) {
+      const bool ok = r == gCoreKids[i].pid && WIFEXITED(st) && WEXITSTATUS(st) == 0;
+      const int kind = gCoreKids[i].kind;
+      gCoreKids[i] = gCoreKids[--gCoreKidN];
+      if (kind == kAskOn && gCoreReleasing) {
+        if (ok) { unlink(coreOwnRecord().c_str()); gCoreReleasing = 0; printf("[jihad-bs] core hold: powerd's MPD rule on again\n"); }
+        else { gCoreRetryMs = now + 5000; printf("[jihad-bs] core hold: the ask to turn the rule on failed; again in 5 s\n"); }
+      } else if (kind == kAskRecover) {
+        if (ok) { for (const auto& f : gCoreStale) unlink(f.c_str()); gCoreStale.clear(); printf("[jihad-bs] core hold: a dead holder's rule asked on again\n"); }
+        else gCoreRetryMs = now + 5000;
+      }
+      continue;
+    }
+    if (now - gCoreKids[i].ms > 5000) kill(gCoreKids[i].pid, SIGKILL);   // our own child, by its pid
+    ++i;
+  }
 }
 // core 1 on line while held: powerd's rule, asked off, takes no further decision but leaves core 1 as it was (off,
 // often: probe24's semantics test), so it is looked at twice a second and brought on line where it reads 0 (its online
-// file, as for a gesture, T-516; never core 1's cpufreq files)
-void coreUp() {
+// file, as for a gesture, T-516; never core 1's cpufreq files). Taken off again and again while the rule is off is not
+// powerd's doing (the kernel's thermal guard): then it is left off for a minute (Codex, 12-01: never fight it).
+void coreUp(int64_t now) {
+  if (now < gCoreNoForceUntil) return;
   const int fd = open("/sys/devices/system/cpu/cpu1/online", O_RDWR | O_CLOEXEC);
   if (fd < 0) return;
   char c = 0;
   if (read(fd, &c, 1) == 1 && c == '0') {
-    lseek(fd, 0, SEEK_SET);
-    if (write(fd, "1", 1) == 1) {
-      static uint32_t sN = 0;
-      if (sN++ < 3 || (sN % 100) == 0) printf("[jihad-bs] core hold: core 1 brought on line (%u so far)\n", sN);
+    if (now - gCoreForcedWin > 30000) { gCoreForcedWin = now; gCoreForcedN = 0; }
+    if (++gCoreForcedN > 3) {
+      gCoreNoForceUntil = now + 60000;
+      printf("[jihad-bs] core hold: core 1 taken off line %d times in 30 s with the rule off (the kernel's guard?): left alone for 60 s\n", gCoreForcedN);
+    } else {
+      lseek(fd, 0, SEEK_SET);
+      if (write(fd, "1", 1) == 1) {
+        static uint32_t sN = 0;
+        if (sN++ < 3 || (sN % 100) == 0) printf("[jihad-bs] core hold: core 1 brought on line (%u so far)\n", sN);
+      }
     }
   }
   close(fd);
-}
-// THE HOLDERS (the review, F-3, F-7): the three shells' daemons share powerd's one switch. Each holder keeps a record,
-// /tmp/jihad-core-hold.<its pid>; a daemon that lets go asks the rule on only when no other live daemon holds, and a
-// daemon's start (and the job's post-stop) asks it on only when it finds a record of a holder that died and none alive.
-// A rule this browser never turned off is never turned on by it.
-const char kCoreRecordDir[] = "/tmp";
-const char kCoreRecordPrefix[] = "jihad-core-hold.";
-void coreRecord(bool held) {
-  char path[96];
-  snprintf(path, sizeof path, "%s/%s%d", kCoreRecordDir, kCoreRecordPrefix, (int)getpid());
-  if (held) { const int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644); if (fd >= 0) close(fd); }
-  else unlink(path);
-}
-// 1 another live daemon holds; 2 none alive but a dead holder's record was found (and removed); 0 neither
-int coreOthers() {
-  DIR* d = opendir(kCoreRecordDir);
-  if (!d) return 0;
-  int live = 0, dead = 0;
-  const size_t n = strlen(kCoreRecordPrefix);
-  while (struct dirent* e = readdir(d)) {
-    if (strncmp(e->d_name, kCoreRecordPrefix, n)) continue;
-    const int pid = atoi(e->d_name + n);
-    if (pid <= 0 || pid == (int)getpid()) continue;
-    if (kill(pid, 0) == 0 || errno == EPERM) live = 1;
-    else { char path[96]; snprintf(path, sizeof path, "%s/%s", kCoreRecordDir, e->d_name); unlink(path); dead = 1; }
-  }
-  closedir(d);
-  return live ? 1 : dead ? 2 : 0;
 }
 }  // namespace
 
@@ -1031,30 +1067,43 @@ void LunaServiceCoreHold(bool hold) {
   const int64_t now = coreNowMs();
   coreReap(now);
   if (gCoreHeld && hold) {
-    if (now - gCoreLookMs >= 500) { gCoreLookMs = now; coreUp(); }
-    if (now - gCoreAskedMs >= 30000) { if (coreAsk(false, now)) gCoreAskedMs = now; }
+    if (now - gCoreLookMs >= 500) { gCoreLookMs = now; coreUp(now); }
+    if (now - gCoreAskedMs >= 30000) { coreRecordWrite(); if (coreAsk(kAskOff, now)) gCoreAskedMs = now; }   // the lease renewed
     return;
   }
-  if (!gCoreHeld && !hold) return;
   if (now < gCoreRetryMs) return;
   if (hold) {
-    if (!coreAsk(false, now)) { gCoreRetryMs = now + 5000; printf("[jihad-bs] core hold: luna-send could not be started; again in 5 s\n"); return; }
-    coreRecord(true);
+    if (gCoreReleasing) { gCoreReleasing = 0; }   // a release in flight, taken back: the record stays
+    if (!coreRecordWrite() || !coreAsk(kAskOff, now)) {
+      gCoreRetryMs = now + 5000; printf("[jihad-bs] core hold: could not record or ask; again in 5 s\n");
+      if (!gCoreHeld) unlink(coreOwnRecord().c_str());
+      return;
+    }
     gCoreHeld = 1; gCoreAskedMs = now; gCoreLookMs = 0;
     printf("[jihad-bs] core hold: powerd's MPD rule asked off, core 1 held on line (a movie draws)\n");
     return;
   }
-  coreRecord(false);
-  if (coreOthers() == 1) { gCoreHeld = 0; printf("[jihad-bs] core hold: let go (another shell's daemon still holds)\n"); return; }
-  if (!coreAsk(true, now)) { coreRecord(true); gCoreRetryMs = now + 5000; printf("[jihad-bs] core hold: luna-send could not be started; again in 5 s\n"); return; }
+  if (!gCoreHeld) {
+    if (gCoreReleasing && !gCoreKidN) {   // the ask to turn it on failed: again
+      if (coreOthers(nullptr) == 1) { unlink(coreOwnRecord().c_str()); gCoreReleasing = 0; return; }
+      coreAsk(kAskOn, now);
+    }
+    return;
+  }
   gCoreHeld = 0;
+  if (coreOthers(nullptr) == 1) { unlink(coreOwnRecord().c_str()); printf("[jihad-bs] core hold: let go (another shell's daemon still holds)\n"); return; }
+  gCoreReleasing = 1;
+  if (!coreAsk(kAskOn, now)) { gCoreRetryMs = now + 5000; printf("[jihad-bs] core hold: luna-send could not be started; again in 5 s\n"); return; }
   printf("[jihad-bs] core hold: powerd's MPD rule asked on\n");
 }
 
-// At the daemon's start: the rule asked on only if a holder died holding it and none is alive
+// At the daemon's start: the rule asked on only if a holder died (or hung past its lease) holding it, and none is alive
 void LunaServiceCoreHoldStart() {
   if (coreHoldOff()) return;
-  if (coreOthers() == 2 && coreAsk(true, coreNowMs())) printf("[jihad-bs] core hold: a daemon died holding the rule off; asked on\n");
+  gCoreStale.clear();
+  if (coreOthers(&gCoreStale) == 0 && !gCoreStale.empty()) {
+    if (coreAsk(kAskRecover, coreNowMs())) printf("[jihad-bs] core hold: a dead holder's record found; the rule asked on\n");
+  } else gCoreStale.clear();
 }
 
 int LunaServiceDisplayOn() { return gDisplayOn; }

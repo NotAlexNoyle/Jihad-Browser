@@ -327,3 +327,27 @@ window's already holds their damage), which made every answer "outside" on a pag
 off on a page with no movie; at most one asking every 40 ms; the counter of keeps counts explained keeps only; the tick
 wakes the lane for its look. New script `flash-lane-beside`: a movie beside a box the compositor animates and one
 script repaints; both must change on the card (`probe15`).
+
+## 2026-12-01, early: the sound buffer's cap, the beat as a backstop, the stream opened ahead
+
+**The cap at 80 ms** (`probe16`, Enyo, twice; then `cap80v`, the three shells): at 120 ms (the default since 11-27)
+the piano's sound came 129-138 ms after its picture and failed both runs; at 80 it passed both (offsets 58-114), the
+keys both, and at 60 nothing more. In the three shells at 80: the two sync apps 6 of 6, H.264 2 of 3, and no dropout
+or click in any sound script (the tone read, the MP3 player, the long sound and a video, the drums, a card behind).
+80 is the shim's default now.
+
+**The beat a backstop** (`probe17`): with the paint rects on, the lane learns of each change of the page's itself, so
+its beat (a whole frame by the compositor's way every 5 s, each a picture or two late: `h264y`, one 218 ms late 196 ms
+after a beat) now first comes at 30 s and takes no look after a change. 33 of 33 lane and page scripts in the three
+shells (nothing stale); H.264 2 of 3. Spark's late pictures left (123-174 ms) each sit on a long tick of the main
+thread: 126-173 ms of wall time on 1-25 ms of its own CPU, the thread waiting for a core while the player decodes.
+
+**H.264's step** (`h264y`, four runs with the shim's trace and the sound server's latencies): not seen in these four;
+the shim's lead began at the stream's start each time and the sound server's latencies stayed steady (buffer median
+66-71 ms, sink 24-26). Its failures there were single late pictures.
+
+**The stream opened ahead outlived its movie** (`cap80v`, `probe18`): `flash-sound-close` failed in the three shells
+("open running, wanted closed" after a navigation away and after the card's close); it passed with the open ahead
+switched off (2 of 2). The shim opened the player's stream ahead again at each close, and that open makes a stream in
+the sound server (the shim's note said it did not). Now the engine's plugin child tells the shim how many movies its
+process holds (`jihad_alsa_movies`); at none the shim closes its handle and opens no other (`probe19`).

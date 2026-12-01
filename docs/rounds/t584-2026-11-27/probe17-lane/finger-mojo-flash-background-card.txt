@@ -1,0 +1,25 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:embed
+CLOCK 2 s: line 15 expect
+CHECK ok 15-flash-rate: content 40,114-440,412: 3.0 s, flips 62 (20.7/s), changes 62 (20.7/s), reads 63, distinct 63, spacing median 40 p90 88 max 162 ms (wanted 5..100/s)
+CLOCK 6 s: line 16 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 8 s: line 17 wait
+WAIT ok 17-line: [jihad-npapi] cpu boost release (every card in the background): up_threshold=95 sampling_rate=200000
+CLOCK 8 s: line 18 mark
+  the log marked
+CLOCK 9 s: line 19 wait
+CHECK ok 19-quiet: no line painted shmid for 4 s
+CLOCK 14 s: line 20 card-back
+  the other app closed and the card tapped in the card view (the log marked)
+CLOCK 20 s: line 21 wait
+WAIT ok 21-changed m
+CLOCK 23 s: line 22 expect
+CHECK ok 22-flash-rate: content 40,114-440,412: 2.0 s, flips 48 (24.0/s), changes 48 (24.0/s), reads 49, distinct 49, spacing median 38 p90 85 max 131 ms (wanted 5..100/s)
+CLOCK 27 s: line 23 wait
+WAIT ok 23-line: [jihad-npapi] cpu boost acquire (a card in front again): up_threshold 95->40 sampling_rate 200000->50000
+CLOCK 27 s: line 24 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 213
+CLOCK 31 s: line 25 wait
+WAIT ok 25-text down = [down 101 100]
+CHECKS 3 FAILS 0

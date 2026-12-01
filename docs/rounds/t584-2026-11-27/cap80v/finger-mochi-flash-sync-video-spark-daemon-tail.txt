@@ -1,0 +1,400 @@
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=48 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=49 deferred=0 done=49 in 2013ms (24.3 fps)
+[jihad-bs]   partial=49 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=369 dirty=0 | frame gap ms min=25 avg=41 max=91
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=4 32-39=21 40-55=21 56+=3
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 96)
+[jihad-npapi] RecvShow: 49 in 2037ms (24.1 fps), 102 us each
+[jihad-bs] plugin lane closed after 122 frames: the time is up (damage 0,0 0x0 valid 0) at 1796112892592
+[jihad-gpu] frame 9: layers 20.9 ms
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1228/1228 fixed 0..0, parts -1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 318930957)
+[jihad-gpu] diff first: changed 181..481, shift 0 (none), fixed 0..0 -> 1228 rows, the whole path
+[jihad-gpu] async scroll: layer 0x4cbbe000 has 1 metadata (first: root content 1, id 2, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 1228 rows 32.5 ms, CPU swizzle+flip 8.0 ms
+[jihad-gpu] compositor thread: compose 19.7 ms, handoff 40.7 ms (frame 13, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 181..481 x 40..440, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 15: queued 0.1 ms on the compositor loop, composed in 61.4 ms
+[jihad-gpu] job done 42 ms after its start, 0 pending polls, read 0..1228 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x1302800d) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302800d bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=43 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 36 ms
+[jihad-bs] plugin lane: the next whole frame in 10000 ms (the page stood still)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1228, window 1348, at 1796112892755
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 4)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 5)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 6)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 7)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 8)
+[jihad-bs] paint rects: all inside the plugin's 40,40-440,340: 1 events, 1 rects, one outside: -
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 9)
+[jihad-bs]   tick period ms min=2 avg=7 max=280 | work avg=2 max=269 (pump avg=0 paint avg=2) | n=263
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 10)
+[jihad-npapi-child] palm draw: 42 in 2031ms (20.7 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1023 us, show 261 us
+[jihad-npapi-child]   the loop: 373 pumps, 156 ran sources (157 iterations, 305000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 31000 us; longest types 8912990 (2, 9000 us) 9175043 (2, 12000 us) 8912992 (2, 10000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=49 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 11)
+[jihad-bs] paint pipeline: wanted=44 deferred=0 done=41 in 2002ms (20.5 fps)
+[jihad-bs]   partial=40 (full: nodmg=1 force=0 slot=1 geom=0 small=0) ticks=265 dirty=2 | frame gap ms min=12 avg=48 max=315
+[jihad-bs]   gap hist ms <16=2 16-23=1 24-31=2 32-39=13 40-55=18 56+=5
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 12)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 13)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 14)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 15)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 16)
+[jihad-npapi] RecvShow: 41 in 2004ms (20.5 fps), 658 us each
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 17)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 18)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 19)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 20)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 21)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 22)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 23)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 24)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 25)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 26)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 27)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 28)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 29)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 30)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 32)
+[jihad-bs]   tick period ms min=0 avg=6 max=50 | work avg=1 max=50 (pump avg=0 paint avg=0) | n=328
+[jihad-npapi-child] palm draw: 48 in 2006ms (23.9 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 895 us, show 104 us
+[jihad-npapi-child]   the loop: 401 pumps, 158 ran sources (159 iterations, 267000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 44000 us; longest types 8912990 (2, 25000 us) 9175043 (2, 12000 us) 8912992 (2, 7000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=48 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=51 deferred=0 done=49 in 2045ms (24.0 fps)
+[jihad-bs]   partial=49 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=318 dirty=0 | frame gap ms min=6 avg=41 max=82
+[jihad-bs]   gap hist ms <16=2 16-23=0 24-31=3 32-39=21 40-55=19 56+=4
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 64)
+[jihad-npapi] RecvShow: 48 in 2048ms (23.4 fps), 166 us each
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 96)
+[jihad-bs]   tick period ms min=4 avg=7 max=47 | work avg=2 max=47 (pump avg=0 paint avg=1) | n=269
+[jihad-npapi-child] palm draw: 47 in 2005ms (23.4 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1000 us, show 106 us
+[jihad-npapi-child]   the loop: 381 pumps, 150 ran sources (152 iterations, 328000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 72000 us; longest types 8912990 (2, 30000 us) 9175043 (2, 24000 us) 8912992 (2, 18000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=47 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=48 deferred=0 done=48 in 2043ms (23.5 fps)
+[jihad-bs]   partial=48 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=297 dirty=0 | frame gap ms min=19 avg=42 max=70
+[jihad-bs]   gap hist ms <16=0 16-23=1 24-31=0 32-39=24 40-55=20 56+=3
+[jihad-npapi] RecvShow: 49 in 2031ms (24.1 fps), 102 us each
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 128)
+[jihad-bs]   tick period ms min=1 avg=6 max=44 | work avg=1 max=30 (pump avg=0 paint avg=1) | n=324
+[jihad-npapi-child] palm draw: 49 in 2031ms (24.1 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 857 us, show 122 us
+[jihad-npapi-child]   the loop: 402 pumps, 159 ran sources (161 iterations, 291000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 52000 us; longest types 8912990 (2, 15000 us) 9175043 (2, 19000 us) 8912992 (2, 18000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=49 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=49 deferred=0 done=49 in 2032ms (24.1 fps)
+[jihad-bs]   partial=49 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=327 dirty=0 | frame gap ms min=21 avg=41 max=64
+[jihad-bs]   gap hist ms <16=0 16-23=2 24-31=2 32-39=22 40-55=21 56+=2
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 160)
+[jihad-npapi] RecvShow: 48 in 2002ms (24.0 fps), 20 us each
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 192)
+[jihad-bs]   tick period ms min=3 avg=5 max=40 | work avg=1 max=37 (pump avg=0 paint avg=0) | n=337
+[jihad-npapi-child] palm draw: 48 in 2002ms (24.0 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 750 us, show 250 us
+[jihad-npapi-child]   the loop: 400 pumps, 156 ran sources (158 iterations, 265000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 22000 us; longest types 8912990 (2, 5000 us) 9175043 (2, 11000 us) 8912992 (2, 6000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=48 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=49 deferred=0 done=49 in 2035ms (24.1 fps)
+[jihad-bs]   partial=49 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=349 dirty=0 | frame gap ms min=22 avg=41 max=59
+[jihad-bs]   gap hist ms <16=0 16-23=1 24-31=1 32-39=22 40-55=24 56+=1
+[jihad-npapi] RecvShow: 49 in 2037ms (24.1 fps), 61 us each
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 224)
+[jihad-bs] plugin lane closed after 236 frames: the time is up (damage 0,0 0x0 valid 0) at 1796112902798
+[jihad-gpu] frame 10: layers 2.9 ms
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1228/1228 fixed 0..0, parts -1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 318930957)
+[jihad-gpu] diff first: changed 181..481, shift 0 (none), fixed 0..0 -> 1228 rows, the whole path
+[jihad-gpu] compositor thread: compose 16.4 ms, handoff 40.9 ms (frame 14, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 181..481 x 40..440, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 16: queued 0.1 ms on the compositor loop, composed in 59.0 ms
+[jihad-gpu] job done 60 ms after its start, 0 pending polls, read 0..1228 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x1302800d) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302800d bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=65 rows new=0 copied=0
+[jihad-gpu] publish: 5 ms from the frame's arrival to the message, msgPainted 2 ms
+[jihad-bs] plugin lane: the next whole frame in 20000 ms (the page stood still)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1228, window 1348, at 1796112902937
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-bs]   tick period ms min=2 avg=7 max=291 | work avg=2 max=281 (pump avg=0 paint avg=2) | n=263
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 4)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 5)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 6)
+[jihad-npapi-child] palm draw: 41 in 2010ms (20.4 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 902 us, show 121 us
+[jihad-npapi-child]   the loop: 397 pumps, 159 ran sources (161 iterations, 278000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 24000 us; longest types 8912990 (2, 4000 us) 9175043 (2, 12000 us) 8912992 (2, 8000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=48 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 7)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 8)
+[jihad-bs] paint rects: all inside the plugin's 40,40-440,340: 1 events, 1 rects, one outside: -
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 9)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 10)
+[jihad-bs] paint pipeline: wanted=45 deferred=0 done=41 in 2011ms (20.4 fps)
+[jihad-bs]   partial=40 (full: nodmg=1 force=0 slot=1 geom=0 small=0) ticks=245 dirty=2 | frame gap ms min=7 avg=48 max=289
+[jihad-bs]   gap hist ms <16=1 16-23=5 24-31=0 32-39=17 40-55=12 56+=6
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 11)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 12)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 13)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 14)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 15)
+[jihad-npapi] RecvShow: 42 in 2048ms (20.5 fps), 452 us each
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 16)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 17)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 18)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 19)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 20)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 21)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 22)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 23)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 24)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 25)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 26)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 27)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 28)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 29)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 30)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 32)
+[jihad-bs]   tick period ms min=2 avg=5 max=94 | work avg=1 max=22 (pump avg=0 paint avg=0) | n=377
+[jihad-npapi-child] palm draw: 49 in 2033ms (24.1 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 795 us, show 183 us
+[jihad-npapi-child]   the loop: 416 pumps, 158 ran sources (159 iterations, 260000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 31000 us; longest types 8912990 (2, 9000 us) 9175043 (2, 16000 us) 8912992 (2, 6000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=49 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-alsa] the player's delay read (1000 calls): 3370 frames, given 724 (60 ms off)
+[jihad-bs] paint pipeline: wanted=51 deferred=0 done=48 in 2000ms (24.0 fps)
+[jihad-bs]   partial=48 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=388 dirty=0 | frame gap ms min=28 avg=41 max=56
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=1 32-39=25 40-55=21 56+=1
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 64)
+[jihad-npapi] RecvShow: 49 in 2043ms (24.0 fps), 81 us each
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 96)
+[jihad-bs]   tick period ms min=2 avg=5 max=34 | work avg=1 max=30 (pump avg=0 paint avg=0) | n=334
+[jihad-npapi-child] palm draw: 48 in 2005ms (23.9 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 895 us, show 62 us
+[jihad-npapi-child]   the loop: 354 pumps, 141 ran sources (151 iterations, 493000 us in them)
+[jihad-npapi-child]   waits on the parent: 36, 232000 us; longest types 8912990 (12, 58000 us) 9175043 (12, 97000 us) 8912992 (12, 77000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=48 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=49 deferred=0 done=49 in 2052ms (23.9 fps)
+[jihad-bs]   partial=49 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=345 dirty=0 | frame gap ms min=22 avg=41 max=59
+[jihad-bs]   gap hist ms <16=0 16-23=2 24-31=2 32-39=19 40-55=21 56+=5
+[jihad-npapi] RecvShow: 49 in 2037ms (24.1 fps), 40 us each
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 128)
+[jihad-bs]   tick period ms min=1 avg=5 max=31 | work avg=1 max=31 (pump avg=0 paint avg=0) | n=351
+[jihad-npapi-child] palm draw: 48 in 2017ms (23.8 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1000 us, show 41 us
+[jihad-npapi-child]   the loop: 323 pumps, 136 ran sources (147 iterations, 568000 us in them)
+[jihad-npapi-child]   waits on the parent: 60, 295000 us; longest types 8912990 (20, 92000 us) 9175043 (20, 121000 us) 8912992 (20, 82000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=48 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=48 deferred=0 done=48 in 2005ms (23.9 fps)
+[jihad-bs]   partial=48 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=348 dirty=0 | frame gap ms min=19 avg=42 max=71
+[jihad-bs]   gap hist ms <16=0 16-23=2 24-31=3 32-39=18 40-55=21 56+=4
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 160)
+[jihad-npapi] RecvShow: 49 in 2040ms (24.0 fps), 102 us each
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 192)
+[jihad-bs]   tick period ms min=3 avg=6 max=36 | work avg=1 max=36 (pump avg=0 paint avg=0) | n=322
+[jihad-npapi-child] palm draw: 49 in 2029ms (24.1 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1102 us, show 877 us
+[jihad-npapi-child]   the loop: 336 pumps, 142 ran sources (153 iterations, 475000 us in them)
+[jihad-npapi-child]   waits on the parent: 36, 187000 us; longest types 8912990 (12, 52000 us) 9175043 (12, 79000 us) 8912992 (12, 56000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=0 plugininval=49 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=49 deferred=0 done=49 in 2030ms (24.1 fps)
+[jihad-bs]   partial=49 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=335 dirty=0 | frame gap ms min=28 avg=41 max=60
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=5 32-39=18 40-55=24 56+=2
+[jihad-npapi] RecvShow: 48 in 2002ms (24.0 fps), 229 us each
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 224)
+[jihad-bs] emitGeometry contentSize=768x1286 win=768x946 mZoom=1.0000
+[jihad-bs] plugin lane closed after 224 frames: the card is moving (damage 0,0 0x0 valid 0) at 1796112912701
+[jihad-gpu] frame 11: layers 52.1 ms
+[jihad-gpu] texture pool: 16 taken from the pool, 34 new (34 converted, 1.6 ms each), 18 kept, 0 deleted (pool full), 2 in the pool
+[jihad-gpu] zoom 1.0000: the displayport and the anchor follow, 42 ms after the zoom (the first frame at the new zoom is out (the express lane))
+[jihad-gpu] displayport: scroll port 764x946 CSS px, shown 768x946 at +0,0, resolution 1.0000, margins 946 up and down, 0 sideways (CSS px)
+[jihad-gpu] scroll anchor moved to 0,0 (wanted 0,0)
+[jihad-gpu] displayport: scroll port 764x946 CSS px, shown 768x946 at +0,0, resolution 1.0000, margins 946 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1228/1228 fixed 0..0, parts -1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 318930957)
+[jihad-gpu] diff first: changed 141..1228, shift 0 (none), fixed 0..0 -> 1228 rows, the whole path
+[jihad-bs] plugin lane: not open: frames in flight (damage 40,40 400x300 valid 0)
+[jihad-gpu] compositor thread: compose 78.5 ms, handoff 34.8 ms (frame 15, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 141..1228 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 17: queued 0.1 ms on the compositor loop, composed in 115.1 ms
+[jihad-gpu] async scroll: want 0.0,0.0, painted at 0.0,0.0, zoom 1.0000 x 1.0000 -> translation -0.0,-0.0 on layer 0x4cbbe000 (parent 0x4cbb9000, id 2)
+[jihad-gpu] job done 116 ms after its start, 6 pending polls, read 0..1228 and 0..0, changed 141..1228, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x1302800d) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302800d bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=117 rows new=0 copied=0
+[jihad-gpu] publish: 2 ms from the frame's arrival to the message, msgPainted 2 ms
+[jihad-gpu] slot 1 from the newest slot 2 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] compositor thread: compose 7.6 ms, handoff 49.5 ms (frame 16, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 18: queued 25.4 ms on the compositor loop, composed in 64.6 ms
+[jihad-gpu] compositor thread: compose 0.6 ms, handoff 6.2 ms (frame 17, rows 0..0 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 19: queued 47.1 ms on the compositor loop, composed in 7.4 ms
+[jihad-gpu] job done 100 ms after its start, 5 pending polls, read 0..1228 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x1301800b) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1301800b bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=101 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] job done 59 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x1302000c) job y -141 win 1348 (the slot's 1348), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..0 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302000c bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=60 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] diff first: changed 181..481, shift 0 (none), fixed 0..0 -> 300 rows, the band pass
+[jihad-gpu] BeginFrame 16: render bounds 0,0 768x512, target 768x512, clip 0,0 768x300, widget 768x512, window fbo 4
+[jihad-gpu] compositor thread: band frame 1: rows 181..481 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.8 ms, surface in 0.8 ms, compose 11.7 ms, shift 0.0 ms, read 9.8 ms, surface out 0.0 ms, all 23.1 ms, ok=1
+[jihad-gpu] job 20: queued 0.2 ms on the compositor loop, composed in 23.4 ms
+[jihad-gpu] job done 24 ms after its start, 2 pending polls, read 181..481 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x1302800d) job y -141 win 1348 (the slot's 1348), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302800d bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=25 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-gpu] compositor thread: band frame 2: rows 181..481 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.5 ms, surface in 0.4 ms, compose 1.9 ms, shift 0.0 ms, read 10.8 ms, surface out 0.0 ms, all 13.6 ms, ok=1
+[jihad-gpu] job 21: queued 0.1 ms on the compositor loop, composed in 13.9 ms
+[jihad-gpu] job done 12 ms after its start, 0 pending polls, read 181..481 and 0..0, changed 0..0, fixed 0..0 (scroll only) (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x1301800b) job y -141 win 1348 (the slot's 1348), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1301800b bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=13 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 1 ms
+[jihad-gpu] async scroll: layer 0x4cbbe000 has 1 metadata (first: root content 1, id 2, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] diff first: changed 181..481, shift 0 (none), fixed 0..0 -> 300 rows, the band pass
+[jihad-gpu] compositor thread: band frame 3: rows 181..481 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 1.1 ms, surface in 0.6 ms, compose 17.2 ms, shift 0.0 ms, read 9.6 ms, surface out 0.0 ms, all 28.7 ms, ok=1
+[jihad-gpu] job 22: queued 0.2 ms on the compositor loop, composed in 28.8 ms
+[jihad-gpu] job done 50 ms after its start, 1 pending polls, read 181..481 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x1302000c) job y -141 win 1348 (the slot's 1348), base slot 1 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 1 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302000c bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=51 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 2 ms
+[jihad-bs]   tick period ms min=1 avg=7 max=196 | work avg=1 max=180 (pump avg=1 paint avg=0) | n=284
+[jihad-bs] plugin lane: the next whole frame in 5000 ms (the first value)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1228, window 1348, at 1796112913371
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-bs] paint rects: all inside the plugin's 40,40-440,340: 1 events, 1 rects, one outside: -
+[jihad-npapi-child] palm draw: 28 in 2117ms (13.2 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 678 us, show 214 us
+[jihad-npapi-child]   the loop: 311 pumps, 105 ran sources (106 iterations, 151000 us in them)
+[jihad-npapi-child]   waits on the parent: 3, 16000 us; longest types 8912990 (1, 2000 us) 9175043 (1, 10000 us) 8912992 (1, 4000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=5 plugininval=23 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-bs] paint pipeline: wanted=53 deferred=2 done=28 in 2012ms (13.9 fps)
+[jihad-bs]   partial=22 (full: nodmg=23 force=0 slot=4 geom=0 small=0) ticks=264 dirty=5 | frame gap ms min=2 avg=71 max=511
+[jihad-bs]   gap hist ms <16=1 16-23=0 24-31=2 32-39=9 40-55=11 56+=5
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-bs] paint rects: not all inside the plugin's 40,40-440,340: 1 events, 1 rects, one outside: 0,0-764,1286
+[jihad-bs] plugin lane closed after 3 frames: the page changed (painted outside the plugin) (damage 0,0 0x0 valid 0) at 1796112913861
+[jihad-gpu] frame 12: layers 1.8 ms
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1228/1228 fixed 0..0, parts -1/1, stale 181..481 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 318898188)
+[jihad-gpu] diff first: changed 141..1228, shift 0 (none), fixed 0..0 -> 1228 rows, the whole path
+[jihad-gpu] BeginFrame 19: render bounds 0,0 768x1228, target 768x1228, clip 0,0 768x1228, widget 768x1228, window fbo 1
+[jihad-gpu] compositor thread: compose 14.4 ms, handoff 31.0 ms (frame 18, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 141..1228 x 0..764, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 23: queued 3.1 ms on the compositor loop, composed in 48.8 ms
+[jihad-gpu] job done 55 ms after its start, 0 pending polls, read 0..1228 and 0..0, changed 141..1228, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x1302800d) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302800d bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=56 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-bs] plugin lane: the next whole frame in 800 ms (a look after a change of the page's)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1228, window 1348, at 1796112913921
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-npapi] RecvShow: 20 in 2118ms (9.4 fps), 850 us each
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-bs] paint rects: all inside the plugin's 40,40-440,340: 1 events, 1 rects, one outside: -
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 4)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 5)
+[jihad-bs] plugin lane closed after 5 frames: the time is up (damage 0,0 0x0 valid 0) at 1796112914762
+[jihad-gpu] frame 13: layers 9.5 ms
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1228/1228 fixed 0..0, parts -1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 318930957)
+[jihad-gpu] upload totals: GL 100 uploads, 1.05 ms each (105 ms); npixmap 0 uploads, 0.00 ms each (0 ms: 0 GPU waits 0.00 ms each, copy 0.00 ms each, 0 kpx each); pixmaps: 0 made (0.00 ms each), 0 reused, 0 destroyed, 0 pooled, 0 live (0.0 MB), 0 refused by the cap
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.5 ms, upload 7.9 ms (all 8.4)
+[jihad-gpu] compositor thread: compose 19.3 ms, handoff 40.6 ms (frame 19, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 181..481 x 40..440, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 24: queued 0.1 ms on the compositor loop, composed in 61.6 ms
+[jihad-gpu] job done 38 ms after its start, 0 pending polls, read 0..1228 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x1302800d) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302800d bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=39 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 11 ms
+[jihad-bs] plugin lane: the next whole frame in 5000 ms (the page stood still)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1228, window 1348, at 1796112915017
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-bs]   tick period ms min=4 avg=6 max=112 | work avg=1 max=96 (pump avg=0 paint avg=1) | n=315
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 4)
+[jihad-npapi-child] palm draw: 10 in 2057ms (4.9 fps)
+[jihad-npapi-child]   per draw: pump 100 us, draw 1000 us, show 0 us
+[jihad-npapi-child]   the loop: 133 pumps, 51 ran sources (51 iterations, 56000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 21000 us; longest types 8912990 (2, 3000 us) 9175043 (2, 12000 us) 8912992 (2, 6000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=10 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 5)
+[jihad-bs] paint pipeline: wanted=29 deferred=0 done=13 in 2034ms (6.4 fps)
+[jihad-bs]   partial=11 (full: nodmg=2 force=0 slot=2 geom=0 small=0) ticks=333 dirty=2 | frame gap ms min=40 avg=157 max=364
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=3 56+=10
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 6)
+[jihad-npapi] RecvShow: 10 in 2036ms (4.9 fps), 200 us each
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 7)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 8)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 9)
+[jihad-bs] inject gettext #vmeta = [vmeta codec=2 w=426 h=240 d=30.025]
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 10)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 11)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 12)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 13)
+[jihad-bs]   tick period ms min=1 avg=5 max=42 | work avg=0 max=17 (pump avg=0 paint avg=0) | n=383
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 14)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 15)
+[jihad-npapi-child] palm draw: 11 in 2082ms (5.3 fps)
+[jihad-npapi-child]   per draw: pump 90 us, draw 1090 us, show 181 us
+[jihad-npapi-child]   the loop: 136 pumps, 52 ran sources (52 iterations, 41000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 20000 us; longest types 8912990 (2, 3000 us) 9175043 (2, 11000 us) 8912992 (2, 6000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=11 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=12 deferred=0 done=10 in 2042ms (4.9 fps)
+[jihad-bs]   partial=10 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=403 dirty=0 | frame gap ms min=184 avg=189 max=198
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=10
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 16)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 17)
+[jihad-npapi] RecvShow: 11 in 2059ms (5.3 fps), 90 us each
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 18)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 19)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 20)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 21)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 22)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 23)
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 24)
+[jihad-bs]   tick period ms min=3 avg=4 max=44 | work avg=0 max=44 (pump avg=0 paint avg=0) | n=410
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 25)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 26)
+[jihad-npapi-child] palm draw: 11 in 2006ms (5.5 fps)
+[jihad-npapi-child]   per draw: pump 181 us, draw 818 us, show 0 us
+[jihad-npapi-child]   the loop: 132 pumps, 49 ran sources (49 iterations, 42000 us in them)
+[jihad-npapi-child]   waits on the parent: 3, 11000 us; longest types 8912990 (1, 1000 us) 9175043 (1, 6000 us) 8912992 (1, 4000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=11 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] paint pipeline: wanted=11 deferred=0 done=11 in 2008ms (5.5 fps)
+[jihad-bs]   partial=11 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=400 dirty=0 | frame gap ms min=166 avg=181 max=193
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=11
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 27)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 28)
+[jihad-npapi] RecvShow: 11 in 2014ms (5.5 fps), 0 us each
+[jihad-bs] plugin lane closed after 28 frames: the time is up (damage 0,0 0x0 valid 0) at 1796112920108
+[jihad-gpu] frame 14: layers 4.5 ms
+[jihad-gpu] slot 1 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1228/1228 fixed 0..0, parts -1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 318930957)
+[jihad-gpu] job 25: queued 0.2 ms on the compositor loop, composed in 51.8 ms
+[jihad-gpu] job done 48 ms after its start, 0 pending polls, read 0..1228 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=835584, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x1302000c) job y -141 win 1348 (the slot's 1348), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x1302000c bytes=835584 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=48 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-bs] plugin lane: the next whole frame in 10000 ms (the page stood still)
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1228, window 1348, at 1796112920299
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-bs] paint rects: all inside the plugin's 40,40-440,340: 1 events, 1 rects, one outside: -
+[jihad-bs] painted shmid=0x1302800d bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 4)
+[jihad-bs] painted shmid=0x1301800b bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 5)
+[jihad-bs] painted shmid=0x1302000c bytes=480000 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 6)

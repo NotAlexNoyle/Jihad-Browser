@@ -1,0 +1,87 @@
+CLOCK 0 s: line 19 wait
+WAIT ok 19-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 20 expect
+CHECK ok 20-flash-rate: content 40,173-440,471: 3.0 s, flips 55 (18.3/s), changes 55 (18.3/s), reads 58, distinct 56, spacing median 43 p90 107 max 294 ms (wanted 5..100/s)
+CLOCK 5 s: line 21 tap
+  tap at 190,522 -> clickAt 191 440
+CLOCK 8 s: line 22 wait
+WAIT ok 22-painted
+CLOCK 8 s: line 23 wait
+WAIT ok 23-still m
+CLOCK 12 s: line 24 expect
+CHECK ok 24-flash-behind: the colour ff0000 in 192 of 192 cells (wanted yes)
+CLOCK 13 s: line 25 touch
+  touch over at 240 322
+CLOCK 16 s: line 26 wait
+WAIT ok 26-text n-over = [1]
+CLOCK 17 s: line 27 expect
+CHECK ok 27-number: n-down = 0 (wanted 0..0)
+CLOCK 17 s: line 28 tap
+  tap at 190,522 -> clickAt 191 440
+CLOCK 20 s: line 29 wait
+WAIT ok 29-painted
+CLOCK 21 s: line 30 expect
+CHECK ok 30-flash-behind: the colour ff0000 in 19 of 192 cells (wanted no)
+CLOCK 22 s: line 31 card-to
+CLOCK 25 s: line 32 expect
+CHECK ok 32-flash-behind: the colour 003366 in 162 of 192 cells (wanted yes)
+CLOCK 26 s: line 33 dismiss
+  a tap to dismiss at 260,107
+CLOCK 26 s: line 36 wait
+WAIT ok 36-text n-fixed = [1]
+CLOCK 27 s: line 37 expect
+CHECK ok 37-number: n-down = 0 (wanted 0..0)
+CLOCK 28 s: line 38 expect
+CHECK ok 38-card-scroll: the card's scroll y 150 (want 150 within 10); the engine's 150
+CLOCK 29 s: line 39 flash-tap
+  flash tap on stage 200,250 (showAll) at 240 273
+CLOCK 32 s: line 40 expect
+CHECK ok 40-flash-at: the movie reported down 201,251 for stage 200,250 (within 3)
+CLOCK 32 s: line 41 expect
+CHECK ok 41-number: n-down = 1 (wanted 1..1)
+CLOCK 33 s: line 42 launch
+WAIT ok 42-launch: load done
+CLOCK 36 s: line 43 wait
+WAIT ok 43-text ready = [ready avm1 ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 37 s: line 44 expect
+CHECK ok 44-flash-behind: the colour 00ff00 in 188 of 192 cells (wanted yes)
+CLOCK 38 s: line 45 tap
+  tap at 190,522 -> clickAt 191 440
+CLOCK 40 s: line 46 wait
+WAIT ok 46-painted
+CLOCK 41 s: line 47 wait
+WAIT ok 47-still m
+CLOCK 44 s: line 48 expect
+CHECK ok 48-flash-behind: the colour ff0000 in 192 of 192 cells (wanted yes)
+CLOCK 45 s: line 49 touch
+  touch over at 240 322
+CLOCK 47 s: line 50 wait
+WAIT ok 50-text n-over = [1]
+CLOCK 48 s: line 51 expect
+CHECK ok 51-number: n-down = 0 (wanted 0..0)
+CLOCK 48 s: line 52 tap
+  tap at 190,522 -> clickAt 191 440
+CLOCK 51 s: line 53 wait
+WAIT ok 53-painted
+CLOCK 51 s: line 54 expect
+CHECK ok 54-flash-behind: the colour ff0000 in 0 of 192 cells (wanted no)
+CLOCK 52 s: line 55 card-to
+CLOCK 54 s: line 56 expect
+CHECK ok 56-flash-behind: the colour 003366 in 162 of 192 cells (wanted yes)
+CLOCK 55 s: line 57 dismiss
+  a tap to dismiss at 260,107
+CLOCK 56 s: line 60 wait
+WAIT ok 60-text n-fixed = [1]
+CLOCK 56 s: line 61 expect
+CHECK ok 61-number: n-down = 0 (wanted 0..0)
+CLOCK 57 s: line 62 expect
+CHECK ok 62-card-scroll: the card's scroll y 150 (want 150 within 10); the engine's 150
+CLOCK 57 s: line 63 flash-tap
+  flash tap on stage 200,250 (showAll) at 240 273
+CLOCK 60 s: line 64 expect
+CHECK ok 64-flash-at: the movie reported down 201,251 for stage 200,250 (within 3)
+CLOCK 60 s: line 65 expect
+CHECK ok 65-number: n-down = 1 (wanted 1..1)
+CLOCK 61 s: line 66 expect
+CHECK ok 66-plugin: plugin-container 32190: alive (state S, cpu ticks 1146 to 1157)
+CHECKS 19 FAILS 0

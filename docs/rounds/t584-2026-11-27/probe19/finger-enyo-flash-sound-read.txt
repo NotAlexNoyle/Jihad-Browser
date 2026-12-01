@@ -1,0 +1,31 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-rect sel:embed
+CLOCK 1 s: line 17 expect
+CHECK ok 17-audio: the movie's audio: open running audible
+CLOCK 1 s: line 18 launch
+WAIT ok 18-launch: load done
+CLOCK 3 s: line 19 wait
+WAIT ok 19-rect sel:embed
+CLOCK 4 s: line 20 expect
+CHECK ok 20-audio: the movie's audio: open running audible
+CLOCK 4 s: line 21 sound-record
+  the sink's samples recorded for 10000 ms from here
+CLOCK 5 s: line 22 wait
+CHECK ok 22-quiet: no line FATAL SIGNAL for 11 s
+CLOCK 16 s: line 23 sound-record-end
+  recorded: peak 31144 rms 21985 frames 441344 hz 440 env 31136,31137,31138,31131,31137,31132,31141,31133,31136,31138,31132,31134,31139,31130,31134,31128,31144,31139,31134,31135,31134,31134,31137,3113
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796119544029 bytes 1765376
+pcm /media/internal/jihad-finger/sound.raw t0 1796119544029 bytes 1765376
+CLOCK 16 s: line 24 expect
+  (the recording's seconds-min checked on the host)
+CLOCK 16 s: line 25 expect
+  (the recording's peak-min checked on the host)
+CLOCK 16 s: line 26 expect
+  (the recording's dropouts checked on the host)
+CLOCK 16 s: line 27 expect
+  (the recording's clicks checked on the host)
+CLOCK 16 s: line 28 expect
+  (the recording's cuts checked on the host)
+CLOCK 16 s: line 29 expect
+CHECK ok 29-plugin: plugin-container 27615: alive (state S, cpu ticks 396 to 443)
+CHECKS 4 FAILS 0

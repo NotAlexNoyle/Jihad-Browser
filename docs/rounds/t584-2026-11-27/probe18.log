@@ -1,0 +1,88 @@
+2026-12-01 04:45:38 begun battery: 99 % 4118 mV 4 mA (out), full 6347 mAh, up 2468 min
+2026-12-01 04:45:48 bundle: exit 0
+2026-12-01 04:47:00 daemon push: exit 0 [engine-update] DONE
+shipped: [enyo] flash-sound-close: fail (11 lines, 2 kept, 80 s)
+    CHECK ok 12-audio: the movie's audio: open running audible
+    CHECK FAIL 14-audio: the movie's audio: open running, wanted closed
+    CHECK ok 17-audio: the movie's audio: open running audible
+    CHECK ok 20-audio-renewed: the marked streams (389 389 ) are gone within 2 s; open now:  
+    CHECK ok 21-audio: the movie's audio: open running audible
+    CHECK FAIL 23-audio: the movie's audio: open running, wanted closed
+    CHECK ok 24-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECKS 7 FAILS 2
+    shim: [jihad-alsa] the player opened flash for playback in 1 ms: the one opened ahead (14758 ms after this library loaded, ready 6672 ms before)
+    shim: [jihad-alsa] its setup took 85 ms, 0 ms after the open (result 0)
+    shim: [jihad-alsa] its first write came 85 ms after the open and held the player 0 ms (1176 frames, result 1176)
+    shim: [jihad-alsa] flash opened ahead in 18 ms (result 0)
+    shim: [jihad-alsa] the player opened flash for playback in 1 ms: the one opened ahead (21096 ms after this library loaded, ready 652 ms before)
+    shim: [jihad-alsa] its setup took 3 ms, 1 ms after the open (result 0)
+    shim: [jihad-alsa] its first write came 19 ms after the open and held the player 0 ms (1176 frames, result 1176)
+    shim: [jihad-alsa] flash opened ahead in 7 ms (result 0)
+shipped: [enyo] flash-sound-close: fail (11 lines, 2 kept, 81 s)
+    CHECK ok 12-audio: the movie's audio: open running audible
+    CHECK FAIL 14-audio: the movie's audio: open running, wanted closed
+    CHECK ok 17-audio: the movie's audio: open running audible
+    CHECK ok 20-audio-renewed: the marked streams (392 392 ) are gone within 2 s; open now:  
+    CHECK ok 21-audio: the movie's audio: open running audible
+    CHECK FAIL 23-audio: the movie's audio: open running, wanted closed
+    CHECK ok 24-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECKS 7 FAILS 2
+    shim: [jihad-alsa] the player opened flash for playback in 1 ms: the one opened ahead (15367 ms after this library loaded, ready 7137 ms before)
+    shim: [jihad-alsa] its setup took 78 ms, 0 ms after the open (result 0)
+    shim: [jihad-alsa] its first write came 79 ms after the open and held the player 1 ms (1176 frames, result 1176)
+    shim: [jihad-alsa] flash opened ahead in 7 ms (result 0)
+    shim: [jihad-alsa] the player opened flash for playback in 1 ms: the one opened ahead (21482 ms after this library loaded, ready 666 ms before)
+    shim: [jihad-alsa] its setup took 7 ms, 0 ms after the open (result 0)
+    shim: [jihad-alsa] its first write came 8 ms after the open and held the player 0 ms (1176 frames, result 1176)
+    shim: [jihad-alsa] flash opened ahead in 6 ms (result 0)
+  preopen file: 0
+preopen-off: [enyo] flash-sound-close: pass (11 lines, 0 kept, 64 s)
+    CHECK ok 12-audio: the movie's audio: open running audible
+    CHECK ok 14-audio: the movie's audio: closed
+    CHECK ok 17-audio: the movie's audio: open running audible
+    CHECK ok 20-audio-renewed: the marked streams (395 395 ) are gone within 2 s; open now: none
+    CHECK ok 21-audio: the movie's audio: open running audible
+    CHECK ok 23-audio: the movie's audio: closed
+    CHECK ok 24-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECKS 7 FAILS 0
+grep: docs/rounds/t584-2026-11-27/probe18-3-preopen-off/finger-enyo-flash-sound-close-daemon-tail.txt: No such file or directory
+  preopen file: 0
+preopen-off: [enyo] flash-sound-close: pass (11 lines, 0 kept, 64 s)
+    CHECK ok 12-audio: the movie's audio: open running audible
+    CHECK ok 14-audio: the movie's audio: closed
+    CHECK ok 17-audio: the movie's audio: open running audible
+    CHECK ok 20-audio-renewed: the marked streams (398 398 ) are gone within 2 s; open now: none
+    CHECK ok 21-audio: the movie's audio: open running audible
+    CHECK ok 23-audio: the movie's audio: closed
+    CHECK ok 24-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+    CHECKS 7 FAILS 0
+grep: docs/rounds/t584-2026-11-27/probe18-4-preopen-off/finger-enyo-flash-sound-close-daemon-tail.txt: No such file or directory
+  preopen file removed: ls: /media/internal/.jihad-flash-alsa-preopen: No such file or directory
+  sink inputs now:
+    		media.name = "space"
+    		application.name = "loadSystemSounds"
+    		application.process.id = "2016"
+    		media.name = "return"
+    		application.name = "loadSystemSounds"
+    		application.process.id = "2016"
+    		media.name = "sysmgr_notification"
+    		application.name = "loadSystemSounds"
+    		application.process.id = "2016"
+    		media.name = "AdjustVolume"
+    		application.name = "loadSystemSounds"
+    		application.process.id = "2016"
+    		media.name = "key"
+    		application.name = "loadSystemSounds"
+    		application.process.id = "2016"
+    		media.name = "ringtone_buzz"
+    		application.name = "loadSystemSounds"
+    		application.process.id = "2016"
+    		media.name = "LauncherOpenApp"
+    		application.name = "loadSystemSounds"
+    		application.process.id = "2016"
+    		media.name = "alert_buzz"
+    		application.name = "loadSystemSounds"
+    		application.process.id = "2016"
+usb-alert: none
+2026-12-01 04:53:29 ended battery: 99 % 4118 mV 4 mA (out), full 6340 mAh, up 2476 min
+exit 0

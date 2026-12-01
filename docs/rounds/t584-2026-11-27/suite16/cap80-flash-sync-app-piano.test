@@ -1,0 +1,38 @@
+# T-584 (2026-12-01): flash-sync-app-piano with the sound buffer's cap at 80 ms (JIHAD_FLASH_ALSA_MS; 120 is the default).
+# A tap's sound against its picture in a Flash app (cavekit-flash.md R14, T-584): the piano, whose key is drawn pressed
+# and sounds at the same tap, with silence between the notes (flash-app-piano). Six keys two and a half seconds apart
+# while the sink and the movie are recorded together; tools/host/av-sync.py times each tap's first changed picture
+# (the input's latency, the picture still before it) and its first sound, the sink's latency added. The bar is the
+# owner's of 2026-11-27, "not noticable at all": no sound more than 45 ms before its picture or 125 ms after it.
+# A tap and its pause take some 5.3 s here, so the recording is 35 s: 2026-11-27's 18 s heard three keys of six.
+id: cap80-flash-sync-app-piano
+section: Flash
+item: A Flash app's tap sound against its picture (the piano): each key's note heard within 45 ms before and 125 ms after the key is drawn pressed, the key's picture within 250 ms of the tap, with no dropout or click at the sink
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/virtual-piano
+kit: cavekit-flash.md R14
+env: JIHAD_FLASH_ALSA_MS=80
+wait rect m 40
+wait still m 25
+sound-record 35000 m
+stage-tap m 725 317 177 270
+pause 2500
+stage-tap m 725 317 322 270
+pause 2500
+stage-tap m 725 317 250 270
+pause 2500
+stage-tap m 725 317 400 270
+pause 2500
+stage-tap m 725 317 470 270
+pause 2500
+stage-tap m 725 317 540 270
+wait quiet 'FATAL SIGNAL' 4
+sound-record-end
+expect sound-read onsets-min 5
+expect sound-read dropouts 0
+expect sound-read clicks 0
+expect av-sync events-min 4
+expect av-sync early-max 45
+expect av-sync late-max 125
+expect av-sync picture-wait-max 250
+expect plugin 3 alive

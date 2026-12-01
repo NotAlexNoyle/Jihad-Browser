@@ -1,0 +1,21 @@
+# T-584 (2026-12-01): flash-game-sound with the sound buffer's cap at 120 ms (JIHAD_FLASH_ALSA_MS; 120 is the default).
+# A real Flash game's sound reaches the speaker: Orisinal's Winterbells, tapped into from its intro (T-614: the owner's
+# "Flash games silent"; the audio policy held the plugin's stream at 0 % until the daemon raised it)
+id: cap120-flash-game-sound
+section: Media and sound
+item: A Flash game's sound is audible: Winterbells tapped into, its stream above 0 % and the speaker amp on
+shells: enyo mochi mojo
+page: http://www.ferryhalim.com/orisinal/g3/bells.htm
+needs: internet
+kit: cavekit-flash.md R9
+env: JIHAD_FLASH_ALSA_MS=120
+wait rect 'sel:embed' 40
+# a tap on the movie goes to the plugin, so no clickAt comes back: dismiss is the raw tap (the embed's centre)
+dismiss 384 295
+pause 4000
+dismiss 384 295
+pause 4000
+dismiss 384 295
+expect audio audible 20
+expect sound heard 10
+shoot game

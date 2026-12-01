@@ -1,0 +1,23 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-rect m
+CLOCK 1 s: line 10 wait
+WAIT ok 10-still m
+CLOCK 4 s: line 11 sound-watch
+  the sink recorded for 3000 ms from here
+CLOCK 5 s: line 12 expect
+CHECK ok 12-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+CLOCK 8 s: line 13 sound-watch
+  the sink recorded for 8000 ms from here
+CLOCK 9 s: line 14 stage-tap
+  tap on stage 37,10 at 37 88, 2760 ms after the recording was asked for
+CLOCK 11 s: line 15 expect
+CHECK ok 15-sound-watched: sound at the output sink over the gesture: peak 1820 rms 200 frames 353280 hz 272 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,289,502,509,265,1131,1757,1746,1761,1203,1257,1066,1023,1537,1106,1155,1052,820,959,1820,1196,1694,1348,151,1127,1126,734, the speaker amp on, the media volume 23
+CLOCK 16 s: line 16 stage-tap
+  tap on stage 37,10 at 37 88
+CLOCK 18 s: line 17 pause
+  pause 1500 ms (the slow human)
+CLOCK 20 s: line 18 sound-watch
+  the sink recorded for 3000 ms from here
+CLOCK 21 s: line 19 expect
+CHECK ok 19-sound-watched: no sound at the output sink over the gesture: peak 0 rms 0 frames 133120 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+CHECKS 3 FAILS 0

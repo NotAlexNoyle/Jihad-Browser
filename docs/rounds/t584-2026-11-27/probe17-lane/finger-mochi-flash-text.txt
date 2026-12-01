@@ -1,0 +1,33 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-text ready = [ready text ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 1 s: line 8 flash-tap
+  flash tap on stage 200,85 (showAll) at 240 203
+CLOCK 3 s: line 9 expect
+CHECK ok 9-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 4 s: line 10 pause
+  pause 800 ms (the slow human)
+CLOCK 5 s: line 11 dtap
+  double tap 240 207
+CLOCK 6 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 6 s: line 13 pause
+  pause 1500 ms (the slow human)
+CLOCK 8 s: line 14 type-keys
+  typed [Hello] on the keyboard
+CLOCK 10 s: line 15 wait
+WAIT ok 15-text text = [text Hello]
+CLOCK 11 s: line 16 type-keys
+  typed [ World 123] on the keyboard
+CLOCK 14 s: line 17 wait
+WAIT ok 17-text text = [text Hello World 123]
+CLOCK 15 s: line 18 type-keys
+  typed [<<<x9] on the keyboard
+CLOCK 17 s: line 19 wait
+WAIT ok 19-text text = [text Hello World x9]
+CLOCK 18 s: line 20 expect
+CHECK ok 20-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0
+CLOCK 18 s: line 21 tap-at
+  tap at 600,500 -> clickAt 601 422
+CLOCK 20 s: line 22 expect
+CHECK ok 22-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 4 FAILS 0

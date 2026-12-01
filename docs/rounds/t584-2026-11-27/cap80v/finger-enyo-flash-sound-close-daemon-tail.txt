@@ -1,0 +1,400 @@
+[jihad-bs] flashRect remove id=2 (gone)
+[jihad-gpu] second frame not started: no slot 0, adapter holds it 2, no buffer 0, too small 0, start failed 0
+[jihad-gpu] read: shift 0 rows 5.5 ms, band 141..1083 56.6 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 0.6 ms, handoff 62.6 ms (frame 10, rows 141..1083 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 141..1083 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] cpu parts: poll slot 0 (key 0x12ac800c) job y -141 win 1350 (the slot's 1350), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 141..1083 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x12ac800c bytes=1 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=80 rows new=0 copied=0
+[jihad-bs] setZoomAndScroll zoom=1.0000 (was 0.7837) scroll=0,0
+[jihad-gpu] async scroll: want 0.0,0.0, painted at 0.0,0.0, zoom 1.0000 x 1.0000 -> translation -0.0,-0.0 on layer 0x342db400 (parent 0x342db000, id 3)
+[jihad-gpu] async scroll: want 0.0,0.0, painted at 0.0,0.0, zoom 1.0000 x 1.0000 -> translation -0.0,-0.0 on layer 0x342db800 (parent 0x342db000, id 3)
+[jihad-gpu] zoom 1.0000: the displayport and the anchor follow, 3 ms after the zoom (the first frame at the new zoom is posted (the express lane))
+[jihad-gpu] displayport: scroll port 768x942 CSS px, shown 768x942 at +0,0, resolution 1.0000, margins 942 up and down, 0 sideways (CSS px)
+[jihad-gpu] scroll anchor moved to 0,0 (wanted 0,0)
+[jihad-gpu] displayport: scroll port 768x942 CSS px, shown 768x942 at +0,0, resolution 1.0000, margins 942 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-gpu] read: shift 0 rows 0.0 ms, band 141..1083 41.7 ms, band 0..0 0.0 ms
+[jihad-gpu] compositor thread: compose 1.3 ms, handoff 41.9 ms (frame 11, rows 141..1083 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..1224 x 0..768, fixed 0..0, started=1)
+[jihad-gpu] express frame 3: slot 1 whole (shift 0, read 141..1083), zoom 1.0000 y -141, 51 ms after the card's move, 51 ms after the card began to wait, composed and read in 47 ms, the main lane quiet 67 ms
+[jihad-gpu] overscan: 141 card rows each side, the clip widened 142 CSS px each way (code 0)
+[jihad-gpu] slot 2 read whole: valid=1 x 0/0 y -141/-141 zoom 1.0000/0.7837 w 768/768 h 1224/1224 fixed 0..0, parts 1/1, stale 0..1224 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 313327629)
+[jihad-gpu] compositor thread: compose 0.7 ms, handoff 91.5 ms (frame 12, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, tree changed, started=1)
+[jihad-gpu] BeginFrame 81: render bounds 0,0 768x1224, target 768x1224, clip 0,0 768x1224, widget 768x1224, window fbo 1
+[jihad-gpu] express lane publishes main-lane frame 2 for it: composed while the main thread is away (42 ms), posted 108 ms ago
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1224 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-gpu] express frame 3: slot 2 from the newest (shift 0, read 0..1224), zoom 1.0000 y -141, 238 ms after the card's move, 238 ms after the card began to wait, composed and read in 114 ms, the main lane quiet 0 ms
+[jihad-gpu] compositor thread: compose 0.7 ms, handoff 91.3 ms (frame 13, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] express lane publishes main-lane frame 3 for it: composed while the main thread is away (115 ms), posted 181 ms ago
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1224 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-gpu] express frame 3: slot 0 from the newest (shift 0, read 0..1224), zoom 1.0000 y -141, 311 ms after the card's move, 0 ms after the card began to wait, composed and read in 181 ms, the main lane quiet 0 ms
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-gpu] slot 1 from the newest slot 0 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] compositor thread: compose 0.2 ms, handoff 25.5 ms (frame 14, rows 0..0 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, scroll only, started=1)
+[jihad-gpu] cpu parts: poll slot 1 (key 0x12ad000d) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..0 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x12ad000d bytes=1 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=21 rows new=0 copied=0
+[jihad-bs]   tick period ms min=1 avg=26 max=181 | work avg=19 max=160 (pump avg=13 paint avg=6) | n=76
+[jihad-bs]   tick period ms min=8 avg=59 max=129 | work avg=3 max=46 (pump avg=3 paint avg=0) | n=34
+[jihad-bs] inject url http://192.168.1.245:8077/jihad-flash-tone.html
+[jihad-bs] jihad_init_nss(ssl provider): main=1 rv=0x0 got=0x43f6bf78
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x804b0002
+[jihad-bs] state top f=0xf0001 doc=1 win=1 net=1 START status=0x0
+[jihad-gpu] displayport: scroll port 768x942 CSS px, shown 768x942 at +0,0, resolution 1.0000, margins 942 up and down, 0 sideways (CSS px)
+[jihad-gpu] viewport: scale 1.0000 (compositor), displayport set (code 0, panning, margins 0x942 CSS px, shift 0,0)
+[jihad-gpu] scroll anchor moved to 0,0 (wanted 0,0)
+[jihad-gpu] displayport: scroll port 768x942 CSS px, shown 768x942 at +0,0, resolution 1.0000, margins 942 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-widget] create type=3 popup=0 hint=0 parent=0x432b7000 bounds=0,0 768x942
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] paint pipeline: wanted=47 deferred=1 done=14 in 5586ms (2.5 fps)
+[jihad-bs]   partial=0 (full: nodmg=29 force=1 slot=13 geom=0 small=0) ticks=124 dirty=14 | frame gap ms min=37 avg=117 max=695
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=1 40-55=2 56+=11
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1224/1224 fixed 0..0, parts -1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 313327629)
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-gpu] compositor thread: compose 0.9 ms, handoff 92.7 ms (frame 15, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, scroll only, started=1)
+[jihad-gpu] async scroll: want 0.0,0.0, painted at 0.0,0.0, zoom 1.0000 x 1.0000 -> translation -0.0,-0.0 on layer 0x342db400 (parent 0x342db000, id 3)
+[jihad-gpu] compositor thread: compose 1.2 ms, handoff 96.0 ms (frame 16, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-npapi] GetTypeOfContent mime=application/x-shockwave-flash caps=0x17 supportsPlugins=1 have=1
+[jihad-npapi] GetTypeOfContent mime=application/x-shockwave-flash caps=0x17 supportsPlugins=1 have=1
+[jihad-npapi] InstantiatePluginInstance(aIsLoading=0) owner=0 type=2 mIsLoading=1 instantiating=0
+[jihad-npapi] ShouldPlay type=application/x-shockwave-flash enabledState=2 rv=0x0
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-bs] flashRect add id=3 0,51..400,351
+[jihad-bs]   tick period ms min=4 avg=83 max=131 | work avg=25 max=376 (pump avg=25 paint avg=0) | n=20
+[jihad-bs] js-console (no source):0:0 compat: 192.168.1.245: CSSStyleSheet.replace, reportError, Intl.ListFormat, Element.checkVisibility, AbortSignal.any, URLSearchParams.size, Array.fromAsync, inert, popover, Blob.text/arrayBuffer, Response.json, Promise.try, Set methods, iterator helpers, ReadableStream iteration, crypto.randomUUID, scheduler.postTask, requestVideoFrameCallback, canvas.roundRect
+[jihad-npapi] InstantiatePluginInstance(aIsLoading=0) owner=0 type=2 mIsLoading=0 instantiating=0
+[jihad-npapi] GetPlugin rv=0x0 plugin=1
+[jihad-npapi-child] npPalmEventLoopValue loop=0x2d5c1c90 err=0
+[jihad-npapi] cpu boost acquire: up_threshold 95->40 sampling_rate 200000->50000
+[jihad-npapi] instance->Initialize rv=0x0
+[jihad-npapi] SetUpPluginInstance rv=0x0
+[jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+[jihad-npapi-child] NPP_SetWindow 400x300 at 0,0 type=2 palmWindow{visible=1 bpp=32 scale=1.0}
+[jihad-npapi-child] npPalmSystemEvent gainFocus handled=1
+[jihad-npapi-child] palm draw: 16 in 6048ms (2.6 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1750 us, show 125 us
+[jihad-npapi-child]   the loop: 538 pumps, 29 ran sources (29 iterations, 21000 us in them)
+[jihad-npapi-child]   waits on the parent: 1, 4000 us; longest types 8912986 (1, 4000 us) 0 (0, 0 us) 0 (0, 0 us)
+[jihad-npapi-child]   show req: setwin=1 hostinval=1 plugininval=29 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] layout viewport 980x1202 (card 768x942)
+[jihad-bs] emitGeometry contentSize=980x1202 win=768x942 mZoom=1.0000
+[jihad-gpu] scroll anchor moved to 0,0 (wanted 0,0)
+[jihad-gpu] displayport: scroll port 980x1202 CSS px, shown 768x942 at +0,0, resolution 1.0000, margins 942 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-bs] setZoomAndScroll zoom=0.7837 (was 1.0000) scroll=0,0
+[jihad-bs] first paint released — repainting the whole page
+[jihad-gpu] overscan: 141 card rows each side, the clip widened 181 CSS px each way (code 0)
+[jihad-gpu] cpu parts: poll slot 2 (key 0x12ad8010) job y -141 win 1350 (the slot's 1350), base slot -1 y 0
+[jihad-bs] painted shmid=0x12ad8010 bytes=0 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=1.0000 ms=607 rows new=0 copied=0
+[jihad-npapi-child] NPP_NewStream mime=application/x-shockwave-flash seekable=0 rv=0 stype=1
+[jihad-npapi-child] streams: 306854 bytes in 10104 ms (30 kB/s), 5 writes, 0 waits asked
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-bs] state top f=0x20010 doc=1 win=0 net=0 STOP status=0x0
+[jihad-bs] state top f=0xc0010 doc=0 win=1 net=1 STOP status=0x0
+[jihad-bs] load done uri=http://192.168.1.245:8077/jihad-flash-tone.html
+[jihad-bs] loaderr failed=0 code=0x0 certErr=0 chost= ccode=0x0
+[jihad-bs] titleAndUrl title=[jihad-flash-tone] uri=http://192.168.1.245:8077/jihad-flash-tone.html back=1 fwd=0
+[jihad-gpu] displayport: scroll port 980x1202 CSS px, shown 980x1202 at +0,0, resolution 1.0000, margins 1202 up and down, 0 sideways (CSS px)
+[jihad-alsa] the player opened flash for playback in 1 ms: the one opened ahead (10111 ms after this library loaded, ready 5179 ms before)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 11.3 ms
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 11.5 ms (all 11.5)
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.2 ms, upload 11.6 ms (all 11.8)
+[jihad-alsa] its setup took 80 ms, 1 ms after the open (result 0)
+[jihad-alsa] its first write came 81 ms after the open and held the player 1 ms (1176 frames, result 1176)
+[jihad-bs] flash audio: the plugin's stream 323 raised to 100 % as it opened
+[jihad-npapi-child] RecvNPP_DestroyStream reason=0 state=1
+[jihad-npapi-child] NPP_DestroyStream status=0 rv=0
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 29.8 ms
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 30.3 ms (all 30.3)
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.1 ms, upload 30.5 ms (all 30.5)
+[jihad-gpu] jobs drained: 1 in flight, every slot's record dropped
+[jihad-npapi-child] piranha ctx 400x300 buf=0x34000000 surface=0x2d5d5900 context=0x2d5aeb50
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 0.7837/1.0000 w 768/768 h 1224/1224 fixed 0..0, parts 1/1, stale 0..0 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 313360400)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 39.3 ms
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 39.7 ms (all 39.7)
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.1 ms, upload 39.8 ms (all 40.0)
+[jihad-gpu] async scroll: layer 0x34220400 has 1 metadata (first: root content 1, id 4, offset 0.0,0.0), card scroll valid 1 want 0.0,0.0, controller 0
+[jihad-gpu] zoom 0.7837: the displayport and the anchor follow, 299 ms after the zoom (the first frame at the new zoom is posted (the express lane))
+[jihad-gpu] scroll anchor moved to 0,0 (wanted 0,0)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-npapi] RecvShow: 15 in 6371ms (2.4 fps), 8066 us each
+[jihad-gpu] compositor thread: compose 2.9 ms, handoff 98.4 ms (frame 17, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..1224 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] compositor thread: compose 2.3 ms, handoff 57.2 ms (frame 18, rows 141..1083 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] express frame 4: slot 0 whole (shift 0, read 141..1083), zoom 0.7837 y -141, 468 ms after the card's move, 1089 ms after the card began to wait, composed and read in 157 ms, the main lane quiet 396 ms
+[jihad-gpu] main lane's frame dropped: the express lane published 1 frame(s) since it was posted
+[jihad-gpu] compositor thread: compose 16.1 ms, handoff 41.2 ms (frame 19, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 141..1083 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] cpu parts: poll slot 2 (key 0x12ad8010) job y -141 win 1350 (the slot's 1350), base slot -1 y 0
+[jihad-bs] nav: first paint 1232 ms after the load started
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=53 rows new=0 copied=0
+[jihad-gpu] slot 0 from the newest slot 2 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] BeginFrame 87: render bounds 0,0 768x256, target 768x256, clip 0,0 768x237, widget 768x256, window fbo 4
+[jihad-gpu] cpu parts: poll slot 0 (key 0x12ac800c) job y -141 win 1350 (the slot's 1350), base slot 2 y -141
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=40 rows new=0 copied=0
+[jihad-gpu] slot 1 from the newest slot 0 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] compositor thread: band frame 70: rows 180..417 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.5 ms, surface in 0.1 ms, compose 13.2 ms, shift 4.6 ms, read 9.3 ms, surface out 0.0 ms, all 27.8 ms, ok=1
+[jihad-gpu] cpu parts: poll slot 1 (key 0x12ad000d) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=13 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=15 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=12 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=16 rows new=0 copied=0
+[jihad-gpu] async scroll: layer 0x3421e000 has 1 metadata (first: root content 1, id 4, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=12 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=14 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=11 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=15 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=17 rows new=0 copied=0
+[jihad-gpu] cpu bands: 80 band frames, 0 composed on the CPU (0 could be); not: scaled 80, fractional 0, not tiled or colour 0, masked 0, blend 0, group 0, 3d 0, translucent 0, low-res or resolution 0, tile format 0; no layer 0; 0 leaves by the scaler
+[jihad-gpu] job 100: queued 0.1 ms on the compositor loop, composed in 70.0 ms
+[jihad-gpu] express lane publishes main-lane frame 4 for it: composed while the main thread is away (44 ms), posted 45 ms ago
+[jihad-gpu] express frame 4: slot 1 from the newest (shift 0, read 180..417), zoom 0.7837 y -141, 1140 ms after the card's move, 0 ms after the card began to wait, composed and read in 45 ms, the main lane quiet 0 ms
+[jihad-gpu] async scroll: layer 0x3421e000 has 1 metadata (first: root content 1, id 4, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-bs] inject rect sel:embed scroll=0,0 rect=0,51 400x300 center=200,201 card=0,0
+[jihad-gpu] compositor thread: band frame 80: rows 180..417 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.6 ms, surface in 0.1 ms, compose 47.4 ms, shift 0.0 ms, read 31.9 ms, surface out 0.0 ms, all 80.1 ms, ok=1
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=85 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=26 rows new=0 copied=0
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 237 rows 29.2 ms, CPU swizzle+flip 3.0 ms
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=67 rows new=0 copied=0
+[jihad-bs] paint pipeline: wanted=48 deferred=0 done=18 in 2021ms (8.9 fps)
+[jihad-bs]   partial=0 (full: nodmg=22 force=0 slot=24 geom=0 small=0) ticks=55 dirty=27 | frame gap ms min=31 avg=332 max=4593
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=1 32-39=3 40-55=5 56+=9
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=63 rows new=0 copied=0
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.2 ms, upload 10.8 ms (all 11.0)
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=36 rows new=0 copied=0
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 8.3 ms
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 8.6 ms (all 8.6)
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.3 ms, upload 10.8 ms (all 11.0)
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=46 rows new=0 copied=0
+[jihad-gpu] async scroll: layer 0x3421e000 has 1 metadata (first: root content 1, id 4, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] upload totals: GL 400 uploads, 1.28 ms each (513 ms); npixmap 0 uploads, 0.00 ms each (0 ms: 0 GPU waits 0.00 ms each, copy 0.00 ms each, 0 kpx each); pixmaps: 0 made (0.00 ms each), 0 reused, 0 destroyed, 0 pooled, 0 live (0.0 MB), 0 refused by the cap
+[jihad-gpu] express lane publishes main-lane frame 5 for it: composed while the main thread is away (41 ms), posted 42 ms ago
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 180..417 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-gpu] express frame 4: slot 2 from the newest (shift 0, read 180..417), zoom 0.7837 y -141, 1807 ms after the card's move, 0 ms after the card began to wait, composed and read in 42 ms, the main lane quiet 0 ms
+[jihad-bs]   tick period ms min=8 avg=40 max=377 | work avg=33 max=149 (pump avg=21 paint avg=12) | n=56
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=35 rows new=0 copied=0
+[jihad-npapi-child] palm draw: 34 in 2006ms (16.9 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1823 us, show 147 us
+[jihad-npapi-child]   the loop: 406 pumps, 51 ran sources (51 iterations, 63000 us in them)
+[jihad-npapi-child]   waits on the parent: 0, 0 us; longest types 0 (0, 0 us) 0 (0, 0 us) 0 (0, 0 us)
+[jihad-npapi-child]   show req: setwin=2 hostinval=2 plugininval=52 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-gpu] express lane publishes main-lane frame 6 for it: composed while the main thread is away (51 ms), posted 69 ms ago
+[jihad-gpu] express frame 4: slot 1 from the newest (shift 0, read 180..417), zoom 0.7837 y -141, 2041 ms after the card's move, 0 ms after the card began to wait, composed and read in 69 ms, the main lane quiet 0 ms
+[jihad-gpu] BeginFrame 107: render bounds 0,0 768x1224, target 768x1224, clip 0,180 768x237, widget 768x1224, window fbo 1
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=52 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=48 rows new=0 copied=0
+[jihad-gpu] BeginFrame 109: render bounds 0,0 768x256, target 768x256, clip 0,0 768x237, widget 768x256, window fbo 4
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.5 ms, upload 9.6 ms (all 10.1)
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=15 rows new=0 copied=0
+[jihad-gpu] compositor thread: band frame 90: rows 180..417 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.3 ms, surface in 0.1 ms, compose 13.5 ms, shift 0.0 ms, read 9.7 ms, surface out 0.0 ms, all 23.7 ms, ok=1
+[jihad-gpu] job done 15 ms after its start, 0 pending polls, read 180..417 and 0..0, changed 180..417, fixed 0..0 (without its parts: drawn on the CPU), nb=724992, 0 still in flight
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=17 rows new=0 copied=0
+[jihad-npapi] RecvShow: 37 in 2019ms (18.3 fps), 13108 us each
+[jihad-gpu] async scroll: layer 0x3421e000 has 1 metadata (first: root content 1, id 4, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] cpu parts: poll slot 0 (key 0x12ac800c) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=25 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=17 rows new=0 copied=0
+[jihad-gpu] daemon frame: before read 0 ms, read (compose) 17 ms, between 0 ms, popups+publish 0 ms
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=13 rows new=0 copied=0
+[jihad-gpu] express lane publishes main-lane frame 7 for it: composed while the main thread is away (40 ms), posted 48 ms ago
+[jihad-gpu] express frame 4: slot 0 from the newest (shift 0, read 180..417), zoom 0.7837 y -141, 2583 ms after the card's move, 0 ms after the card began to wait, composed and read in 48 ms, the main lane quiet 0 ms
+[jihad-gpu] diff first: changed 180..417, shift 0 (none), fixed 0..0 -> 237 rows, the band pass
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=14 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=12 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=15 rows new=0 copied=0
+[jihad-gpu] async scroll: layer 0x3421e000 has 1 metadata (first: root content 1, id 4, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=14 rows new=0 copied=0
+[jihad-gpu] cpu bands: 100 band frames, 0 composed on the CPU (0 could be); not: scaled 100, fractional 0, not tiled or colour 0, masked 0, blend 0, group 0, 3d 0, translucent 0, low-res or resolution 0, tile format 0; no layer 0; 0 leaves by the scaler
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=32 rows new=0 copied=0
+[jihad-gpu] jobs drained: 1 in flight, every slot's record dropped
+[jihad-gpu] compositor thread: band frame 100: rows 180..417 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.3 ms, surface in 0.1 ms, compose 18.3 ms, shift 0.0 ms, read 57.5 ms, surface out 0.0 ms, all 76.3 ms, ok=1
+[jihad-bs] flashRect remove id=3 (teardown)
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x804b0002
+[jihad-bs] state top f=0xf0001 doc=1 win=1 net=1 START status=0x0
+[jihad-bs] emitGeometry contentSize=980x1202 win=768x942 mZoom=0.7837
+[jihad-gpu] overscan: 0 card rows each side, the clip widened 0 CSS px each way (code 0)
+[jihad-gpu] slot 0 read whole: valid=0 x 0/0 y 0/-141 zoom 0.7837/0.7837 w 768/768 h 942/1224 fixed 0..0, parts -1/1, stale 180..417 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 313360400)
+[jihad-bs] flashRect add id=4 0,51..400,351
+[jihad-gpu] viewport: scale 0.7837 (compositor), displayport set (code 0, panning, margins 0x1202 CSS px, shift 0,0)
+[jihad-gpu] scroll anchor moved to 0,0 (wanted 0,0)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-gpu] overscan: 141 card rows each side, the clip widened 181 CSS px each way (code 0)
+[jihad-gpu] window targets re-sized to 768x942 (were 768x1224); the pbuffer too
+[jihad-gpu] BeginFrame 121: render bounds 0,0 768x942, target 768x942, clip 0,0 768x942, widget 768x942, window fbo 1
+[jihad-gpu] window targets re-sized to 768x1224 (were 768x942); the pbuffer too
+[jihad-gpu] BeginFrame 122: render bounds 0,0 768x1224, target 768x1224, clip 0,0 768x1224, widget 768x1224, window fbo 1
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=281 rows new=0 copied=0
+[jihad-gpu] slot 1 from the newest slot 0 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 9.0 ms (all 9.0)
+[jihad-gpu] upload steps: make current 0.0 ms, bind 0.0 ms, the rest 8.4 ms (all 8.5)
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 1.2 ms, upload 22.4 ms (all 23.7)
+[jihad-bs] paint pipeline: wanted=56 deferred=0 done=20 in 2040ms (9.8 fps)
+[jihad-bs]   partial=0 (full: nodmg=32 force=1 slot=27 geom=0 small=0) ticks=61 dirty=29 | frame gap ms min=4 avg=98 max=600
+[jihad-bs]   gap hist ms <16=1 16-23=0 24-31=0 32-39=0 40-55=6 56+=13
+[jihad-gpu] slot 2 from the newest slot 0 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-widget] create type=3 popup=0 hint=0 parent=0x432b7000 bounds=0,0 980x1202
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.6 ms, upload 10.1 ms (all 10.7)
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] flashRect remove id=4 (gone)
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=274 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=226 rows new=0 copied=0
+[jihad-bs] layout viewport back to the card 768x942 (a new document)
+[jihad-gpu] async scroll: layer 0x3421e000 has 1 metadata (first: root content 1, id 4, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=84 rows new=0 copied=0
+[jihad-gpu] scroll anchor moved to 0,0 (wanted 0,0)
+[jihad-gpu] viewport: scale 0.7837 (compositor), displayport NOT set (code 2, panning, margins 0x1202 CSS px, shift 0,0)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=104 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=66 rows new=0 copied=0
+[jihad-bs]   tick period ms min=6 avg=44 max=233 | work avg=39 max=231 (pump avg=28 paint avg=11) | n=47
+[jihad-gpu] express frame on its slot's own frame 1: slot 0, window 1350 -> 1350 (moved 0 rows), bands 0..0 and 0..0
+[jihad-alsa] flash opened ahead in 12 ms (result 0)
+[jihad-npapi] cpu boost release: up_threshold=95 sampling_rate=200000
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-bs] emitGeometry contentSize=768x942 win=768x942 mZoom=0.7837
+[jihad-gpu] express frame 5: slot 0 from the newest (shift 0, read 141..1083), zoom 0.7837 y -141, 216 ms after the card's move, 216 ms after the card began to wait, composed and read in 106 ms, the main lane quiet 138 ms
+[jihad-gpu] express frame 6: slot 1 whole (shift 0, read 141..1083), zoom 1.0000 y -141, 116 ms after the card's move, 348 ms after the card began to wait, composed and read in 116 ms, the main lane quiet 270 ms
+[jihad-npapi] GetTypeOfContent mime=application/x-shockwave-flash caps=0x17 supportsPlugins=1 have=1
+[jihad-npapi] GetTypeOfContent mime=application/x-shockwave-flash caps=0x17 supportsPlugins=1 have=1
+[jihad-npapi] InstantiatePluginInstance(aIsLoading=0) owner=0 type=2 mIsLoading=1 instantiating=0
+[jihad-npapi] ShouldPlay type=application/x-shockwave-flash enabledState=2 rv=0x0
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-bs] flashRect add id=5 0,51..400,351
+[jihad-bs] setZoomAndScroll zoom=1.0000 (was 0.7837) scroll=0,0
+[jihad-gpu] viewport: scale 1.0000 (compositor), displayport set (code 0, panning, margins 0x942 CSS px, shift 0,0)
+[jihad-gpu] scroll anchor moved to 0,0 (wanted 0,0)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-bs] layout viewport 980x1202 (card 768x942)
+[jihad-bs] emitGeometry contentSize=980x1202 win=768x942 mZoom=1.0000
+[jihad-bs] setZoomAndScroll zoom=0.7837 (was 1.0000) scroll=0,0
+[jihad-bs] js-console (no source):0:0 compat: 192.168.1.245: CSSStyleSheet.replace, reportError, Intl.ListFormat, Element.checkVisibility, AbortSignal.any, URLSearchParams.size, Array.fromAsync, inert, popover, Blob.text/arrayBuffer, Response.json, Promise.try, Set methods, iterator helpers, ReadableStream iteration, crypto.randomUUID, scheduler.postTask, requestVideoFrameCallback, canvas.roundRect
+[jihad-gpu] zoom 0.7837: the displayport and the anchor follow, 23 ms after the zoom (the first frame at the new zoom is out (the express lane))
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,0
+[jihad-gpu] express frame 7: slot 0 whole (shift 0, read 141..1083), zoom 0.7837 y -141, 38 ms after the card's move, 603 ms after the card began to wait, composed and read in 37 ms, the main lane quiet 525 ms
+[jihad-npapi] InstantiatePluginInstance(aIsLoading=0) owner=0 type=2 mIsLoading=0 instantiating=0
+[jihad-npapi] GetPlugin rv=0x0 plugin=1
+[jihad-npapi-child] npPalmEventLoopValue loop=0x2d5c1c90 err=0
+[jihad-npapi] cpu boost acquire: up_threshold 95->40 sampling_rate 200000->50000
+[jihad-npapi] instance->Initialize rv=0x0
+[jihad-npapi] SetUpPluginInstance rv=0x0
+[jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+[jihad-npapi-child] npPalmSystemEvent gainFocus handled=1
+[jihad-npapi-child] palm draw: 27 in 2594ms (10.4 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1222 us, show 185 us
+[jihad-npapi-child]   the loop: 491 pumps, 61 ran sources (61 iterations, 46000 us in them)
+[jihad-npapi-child]   waits on the parent: 1, 21000 us; longest types 8912986 (1, 21000 us) 0 (0, 0 us) 0 (0, 0 us)
+[jihad-npapi-child]   show req: setwin=1 hostinval=1 plugininval=58 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] first paint released — repainting the whole page
+[jihad-gpu] texture pool: 24 taken from the pool, 26 new (25 converted, 1.6 ms each), 24 kept, 0 deleted (pool full), 0 in the pool
+[jihad-gpu] slot 2 read whole: valid=1 x 0/0 y -141/-141 zoom 0.7837/0.7837 w 768/768 h 1224/1224 fixed 0..0, parts 1/1, stale 0..1224 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 313294860)
+[jihad-gpu] upload totals: GL 500 uploads, 1.27 ms each (634 ms); npixmap 0 uploads, 0.00 ms each (0 ms: 0 GPU waits 0.00 ms each, copy 0.00 ms each, 0 kpx each); pixmaps: 0 made (0.00 ms each), 0 reused, 0 destroyed, 0 pooled, 0 live (0.0 MB), 0 refused by the cap
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,0
+[jihad-npapi-child] piranha ctx 400x300 buf=0x34076000 surface=0x2d5d5800 context=0x2d5aed90
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=148 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=74 rows new=0 copied=0
+[jihad-npapi] RecvShow: 24 in 2500ms (9.6 fps), 9416 us each
+[jihad-gpu] BeginFrame 132: render bounds 0,0 768x256, target 768x256, clip 0,0 768x237, widget 768x256, window fbo 4
+[jihad-npapi-child] NPP_NewStream mime=application/x-shockwave-flash seekable=0 rv=0 stype=1
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-npapi-child] streams: 241319 bytes in 4811 ms (50 kB/s), 4 writes, 0 waits asked
+[jihad-bs] state top f=0x20010 doc=1 win=0 net=0 STOP status=0x0
+[jihad-bs] state top f=0xc0010 doc=0 win=1 net=1 STOP status=0x0
+[jihad-bs] load done uri=http://192.168.1.245:8077/jihad-flash-tone.html
+[jihad-alsa] the player opened flash for playback in 1 ms: the one opened ahead (14908 ms after this library loaded, ready 917 ms before)
+[jihad-bs] loaderr failed=0 code=0x0 certErr=0 chost= ccode=0x0
+[jihad-bs] titleAndUrl title=[jihad-flash-tone] uri=http://192.168.1.245:8077/jihad-flash-tone.html back=1 fwd=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=650752 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=40 rows new=0 copied=0
+[jihad-alsa] its setup took 13 ms, 0 ms after the open (result 0)
+[jihad-alsa] its first write came 13 ms after the open and held the player 0 ms (1176 frames, result 1176)
+[jihad-bs] flash audio: the plugin's stream 324 raised to 100 % as it opened
+[jihad-npapi-child] RecvNPP_DestroyStream reason=0 state=1
+[jihad-npapi-child] NPP_DestroyStream status=0 rv=0
+[jihad-gpu] frame 100: layers 17.8 ms
+[jihad-gpu] slot 0 from the newest slot 2 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-bs] painted shmid=0x12ac800c bytes=650752 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=26 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=650752 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=31 rows new=0 copied=0
+[jihad-gpu] async scroll: layer 0x342dd800 has 1 metadata (first: root content 1, id 5, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.3 ms, upload 9.4 ms (all 9.7)
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=36 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=40 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=32 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=33 rows new=0 copied=0
+[jihad-gpu] async scroll: the root layer 0x3421e000 has no metadata (card scroll valid 0 want 0.0,0.0)
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=31 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=33 rows new=0 copied=0
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.3 ms, upload 13.1 ms (all 13.3)
+[jihad-gpu] compositor thread: band frame 110: rows 180..417 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.3 ms, surface in 0.1 ms, compose 27.0 ms, shift 0.0 ms, read 8.2 ms, surface out 0.0 ms, all 35.6 ms, ok=1
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=39 rows new=0 copied=0
+[jihad-gpu] async scroll: layer 0x342dd800 has 1 metadata (first: root content 1, id 5, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=34 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=29 rows new=0 copied=0
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 0.3 ms, upload 9.8 ms (all 10.1)
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=15 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=11 rows new=0 copied=0
+[jihad-gpu] job 150: queued 0.1 ms on the compositor loop, composed in 19.0 ms
+[jihad-bs] paint pipeline: wanted=65 deferred=0 done=24 in 2004ms (12.0 fps)
+[jihad-bs]   partial=0 (full: nodmg=53 force=0 slot=21 geom=0 small=0) ticks=69 dirty=23 | frame gap ms min=3 avg=85 max=413
+[jihad-bs]   gap hist ms <16=3 16-23=0 24-31=0 32-39=8 40-55=4 56+=9
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=18 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=32 rows new=0 copied=0
+[jihad-gpu] async scroll: layer 0x342dd800 has 1 metadata (first: root content 1, id 5, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] BeginFrame 148: render bounds 0,0 768x1224, target 768x1224, clip 0,180 768x237, widget 768x1224, window fbo 1
+[jihad-gpu] second frame not started: no slot 0, adapter holds it 3, no buffer 0, too small 0, start failed 0
+[jihad-gpu] BeginFrame 149: render bounds 0,0 768x256, target 768x256, clip 0,0 768x237, widget 768x256, window fbo 4
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=54 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=41 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=35 rows new=0 copied=0
+[jihad-gpu] cpu bands: 120 band frames, 0 composed on the CPU (0 could be); not: scaled 120, fractional 0, not tiled or colour 0, masked 0, blend 0, group 0, 3d 0, translucent 0, low-res or resolution 0, tile format 0; no layer 0; 0 leaves by the scaler
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=29 rows new=0 copied=0
+[jihad-gpu] BeginFrame 152: render bounds 0,0 768x1224, target 768x1224, clip 0,180 768x237, widget 768x1224, window fbo 1
+[jihad-gpu] BeginFrame 153: render bounds 0,0 768x256, target 768x256, clip 0,0 768x237, widget 768x256, window fbo 4
+[jihad-gpu] compositor thread: band frame 120: rows 180..417 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.3 ms, surface in 0.7 ms, compose 12.2 ms, shift 0.0 ms, read 10.9 ms, surface out 0.0 ms, all 24.2 ms, ok=1
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=65 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=45 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=43 rows new=0 copied=0
+[jihad-gpu] async scroll: layer 0x342dd800 has 1 metadata (first: root content 1, id 5, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-bs]   tick period ms min=6 avg=30 max=308 | work avg=28 max=306 (pump avg=21 paint avg=6) | n=66
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=22 rows new=0 copied=0
+[jihad-gpu] express lane publishes main-lane frame 8 for it: composed while the main thread is away (60 ms), posted 60 ms ago
+[jihad-gpu] express frame 7: slot 2 from the newest (shift 0, read 180..417), zoom 0.7837 y -141, 1668 ms after the card's move, 0 ms after the card began to wait, composed and read in 60 ms, the main lane quiet 0 ms
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 180..417 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=64 rows new=0 copied=0
+[jihad-gpu] upload totals: GL 600 uploads, 1.26 ms each (753 ms); npixmap 0 uploads, 0.00 ms each (0 ms: 0 GPU waits 0.00 ms each, copy 0.00 ms each, 0 kpx each); pixmaps: 0 made (0.00 ms each), 0 reused, 0 destroyed, 0 pooled, 0 live (0.0 MB), 0 refused by the cap
+[jihad-bs] painted shmid=0x12ad000d bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=33 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ad8010 bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=30 rows new=0 copied=0
+[jihad-bs] painted shmid=0x12ac800c bytes=724992 (768x1224 top=-141 band=0 left=0) mZoom=0.7837 contentZoom=0.7837 ms=41 rows new=0 copied=0
+[jihad-gpu] async scroll: layer 0x342dd800 has 1 metadata (first: root content 1, id 5, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] BeginFrame 161: render bounds 0,0 768x256, target 768x256, clip 0,0 768x237, widget 768x256, window fbo 4
+[jihad-gpu] express lane publishes main-lane frame 9 for it: composed while the main thread is away (58 ms), posted 62 ms ago
+Failed to write to socket. Error: 32, Broken pipe
+ERROR sending message, errno=32.[jihad-gpu] express frame 7: slot 1 from the newest (shift 0, read 180..417), zoom 0.7837 y -141, 2008 ms after the card's move, 0 ms after the card began to wait, composed and read in 62 ms, the main lane quiet 0 ms
+[jihad-bs] client disconnected
+[jihad-gpu] jobs drained: 1 in flight, every slot's record dropped
+[jihad-gpu] BeginFrame 162: render bounds 0,0 768x1224, target 768x1224, clip 0,180 768x237, widget 768x1224, window fbo 1
+[jihad-bs] page closed: 7 frames by the express lane
+Failed to write to socket. Error: 32, Broken pipe
+ERROR sending message, errno=32.[jihad-bs] flashRect remove id=5 (teardown)
+[jihad-bs] state top f=0x10001 doc=0 win=0 net=0 START status=0x0
+[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x804b0002
+[jihad-bs] last card gone: caches dropped: heap purged (jemalloc dirty pages returned)
+[jihad-npapi] RecvShow: 42 in 2493ms (16.8 fps), 6523 us each
+[jihad-npapi-child] palm draw: 45 in 2843ms (15.8 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1311 us, show 177 us
+[jihad-npapi-child]   the loop: 593 pumps, 74 ran sources (74 iterations, 85000 us in them)
+[jihad-npapi-child]   waits on the parent: 0, 0 us; longest types 0 (0, 0 us) 0 (0, 0 us) 0 (0, 0 us)
+[jihad-npapi-child]   show req: setwin=2 hostinval=1 plugininval=74 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-alsa] flash opened ahead in 6 ms (result 0)
+[jihad-npapi] cpu boost release: up_threshold=95 sampling_rate=200000
+[jihad-bs] clock hold: released in 209 us
+[jihad-bs] blocker installed: heap purged (jemalloc dirty pages returned)
+[jihad-bs] js-console (no source):0:0 blocker: after the last card: resident 56.1 MB, JS GC heap 6.0 MB, compartments 57+2 (system+user; user > 0 with no card = a zombie window), ghost windows 0

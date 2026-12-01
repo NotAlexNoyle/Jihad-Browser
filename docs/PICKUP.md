@@ -96,6 +96,23 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-12-01 9:30 AM New York** (the 2:00 AM block below holds where this does not speak).
+
+- **T-584's late single pictures: the cause and the fix.** `powerd`'s MPD rule (`/var/preferences/com.palm.power/
+  powerd.conf` `[mpdecision]`) hot-plugs core 1 every few seconds while a movie plays; each late picture came 67-215 ms
+  after core 1 came back. The daemon now holds core 1 while a movie draws (`LunaServiceCoreHold`, d42f1d65): the rule
+  asked off through the system's `luna-send` (powerd answers the daemon's own Luna call and ignores it) and core 1
+  kept on line; asked on again 3 s after the last frame, with the screen off, at the daemon's start, and in the job's
+  post-stop (0492d683: the device's installed job files get it with the next package install). Clips 9 of 9 in the
+  three shells (probe25). Battery: core 1 stays on while a movie plays with the screen on (asked the owner).
+- **Also committed since 2:00 AM:** the sound buffer's cap 80 ms; the stream opened ahead only while a movie lives
+  (engine patches 0140, 0141: uxp fork 34a76fe4bd, 04f4f6ec64; the owner bumps the gitlink); the lane's beat a 30 s
+  backstop and a second's look after its blind time; a frame-gap switch (`JIHAD_FRAME_GAP_MS`) and `cpuwatch.c`.
+- **Traps:** a hot-plug stops every core: bursts of lateness every few seconds on the TouchPad are core 1 first
+  (memory `touchpad-powerd-mpd-core1-hotplug`). `powerd` ignores Luna calls to `mpdecision` from the daemon's own
+  handle (answers true). `{"enable":false}` leaves core 1 where it was (often off): bring it on line after.
+- **The device:** the committed daemon and engine; powerd's rule on (each round ends asking it on); battery 98 %.
+
 **STATE AT 2026-12-01 2:00 AM New York** (the 2026-11-30 2:45 PM block below holds where this does not speak).
 
 - **Tier 100 is done and committed** (five commits ending c469367a; the owner pushes).

@@ -713,9 +713,59 @@ function disarm(st) {
   return a.prevented;
 }
 
+// T-584: WHERE THE PAGE PAINTED (GoannaRenderPage::PaintedOutside). The engine's MozAfterPaint events go to the
+// window's root alone; this component listens there for a page's top window from the daemon's first asking and
+// keeps each event's rects (the viewport's CSS pixels) until the next asking. The answer: "0" nothing painted, "1"
+// every rect inside l,t,r,b (a pixel's slack), "2" one outside it, a paint of a frame's document (its rects are its
+// own viewport's: not counted, see below), or more than is kept; then the events and rects counted and the one outside. The first asking of a
+// window answers "" (the watch has just begun: nothing is known of the time before). Each answer begins with "P", which
+// tells it from the question (the daemon reads the question back when no component answered).
+// A frame's own MozAfterPaint (the engine fires one on every shown subdocument as well) is not counted: the top
+// window's event already holds the frame's damage in the top viewport's pixels (the review, F-4).
+let gPaintWatch = new WeakMap();   // the window's root -> {rects: [l,t,r,b,...], events, over, fn}
+function paintOff(top) {
+  let root = top.windowRoot, st = root ? gPaintWatch.get(root) : null;
+  if (!st) { return; }
+  try { root.removeEventListener("MozAfterPaint", st.fn, true); } catch (e) {}
+  gPaintWatch.delete(root);
+}
+function paintAsk(top, l, t, r, b) {
+  let root = top.windowRoot;
+  if (!root) { return ""; }
+  let st = gPaintWatch.get(root);
+  if (!st) {
+    st = {rects: [], events: 0, over: false, fn: null};
+    gPaintWatch.set(root, st);
+    st.fn = function(ev) {
+      try {
+        if (ev.target !== top) { return; }
+        st.events++;
+        let rs = ev.clientRects;
+        if (rs.length > 32 || st.rects.length > 256) { st.over = true; return; }
+        for (let i = 0; i < rs.length; i++) { st.rects.push(rs[i].left, rs[i].top, rs[i].right, rs[i].bottom); }
+      } catch (e) { st.over = true; }
+    };
+    root.addEventListener("MozAfterPaint", st.fn, true);
+    return "";
+  }
+  let ans = st.over ? 2 : (st.rects.length ? 1 : 0), out = "-";
+  for (let i = 0; ans === 1 && i + 3 < st.rects.length; i += 4) {
+    let q = st.rects;
+    if (q[i + 2] <= q[i] || q[i + 3] <= q[i + 1]) { continue; }
+    if (q[i] < l - 1 || q[i + 1] < t - 1 || q[i + 2] > r + 1 || q[i + 3] > b + 1) {
+      ans = 2; out = Math.round(q[i]) + "," + Math.round(q[i + 1]) + "-" + Math.round(q[i + 2]) + "," + Math.round(q[i + 3]);
+    }
+  }
+  if (st.over) { out = "too many rects"; }
+  let s = "P" + ans + " " + st.events + " events, " + (st.rects.length / 4) + " rects, one outside: " + out;
+  st.rects = []; st.events = 0; st.over = false;
+  return s;
+}
+
 function JihadPageCommands() {
   Services.obs.addObserver(this, "jihad-page-command", false);
   Services.obs.addObserver(this, "jihad-find-step", false);
+  Services.obs.addObserver(this, "jihad-paint-ask", false);
   sweepClipDir();
 }
 
@@ -724,6 +774,20 @@ JihadPageCommands.prototype = {
   QueryInterface: XPCOMUtils.generateQI([Ci.nsIObserver]),
 
   observe: function(aSubject, aTopic, aData) {
+    if (aTopic === "jihad-paint-ask") {
+      // "<outer window id> l t r b" in a string the daemon reads the answer back from (paintAsk, above)
+      let pq = null, pans = "";
+      try {
+        pq = aSubject.QueryInterface(Ci.nsISupportsString);
+        const poff = /^off (\d+)$/.exec(pq.data);
+        const pm = poff ? null : /^(\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+)$/.exec(pq.data);
+        const ptop = poff ? Services.wm.getOuterWindowWithId(Number(poff[1])) : pm ? Services.wm.getOuterWindowWithId(Number(pm[1])) : null;
+        if (ptop && poff) { paintOff(ptop); pans = "off"; }
+        else if (ptop) { pans = paintAsk(ptop, Number(pm[2]), Number(pm[3]), Number(pm[4]), Number(pm[5])); }
+      } catch (e) { pans = ""; }
+      try { if (pq) { pq.data = pans; } } catch (e) {}
+      return;
+    }
     if (aTopic === "jihad-find-step") {
       // "f|b|n <outer window id> <the text>" in a string the daemon reads the answer back from
       let q = null, ans = "0";

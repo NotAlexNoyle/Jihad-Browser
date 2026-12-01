@@ -300,6 +300,8 @@ public:
   // tick, so a page that moves/removes focus by SCRIPT (SPA login flows, blur() calls, focus
   // wedged after multi-site sessions — device T4) drives msgEditorFocused without a tap.
   nsCOMPtr<nsIDOMEventTarget> mFocusListenTarget;  // doc the focus/blur pair is registered on
+  bool mPaintWatching = false;   // T-584: jihadPageCommands.js answered a paint asking (GoannaRenderPage::PaintedOutside)
+  bool mPaintAsked = false;      // ... and an asking was sent (its listener may be on the window's root: PaintWatchOff)
   bool mEngineFocusIsText;    // engine focus currently on a text control / contentEditable
   bool mEngineFocusEvent;     // focus/blur seen since the last PollEngineFocus drain
   bool mTitleChanged = false; // SetTitle seen since the last TakeTitleChanged drain
@@ -4762,6 +4764,67 @@ bool GoannaRenderPage::ClearEditorFocus() {
     mChrome->mEngineFocusIsText = false;
   }
   return was;
+}
+
+// T-584: WHERE THE PAGE PAINTED. The plugin lane (BrowserPageGoanna::pluginLaneFrame) learns of a change of the page's
+// by the compositor's count of requests, which says that something asked for a composite and not where: a first tap
+// on a movie, and the whole frame of the lane's own beat, each moved the count for the movie's own rect alone, the lane
+// shut for "a change of the page's" and the movie's pictures went the compositor's slower way for 100 to 500 ms (a
+// picture 93 to 394 ms late: late.sh and firstpic.sh, 2026-11-30). The engine says where it painted in its
+// MozAfterPaint event, which goes to the window's root alone (chrome listeners; a page's script gets none, and this
+// embedding's docshell has no chrome event handler of its own to listen on). jihadPageCommands.js listens there
+// (it reaches the root as chrome script does) and keeps the rects; the lane asks through it, a string answered in
+// place as Find's step is. On; JIHAD_PAINT_RECTS=0 is the lane as it was (a composite asked shuts it), for an A/B run.
+// With it (probe10, 2026-11-30): the first key's picture 89 to 125 ms after its tap in the three shells where
+// Mochi's had taken 265 to 394.
+static bool jihadPaintRectsOn() {
+  static const bool on = !getenv("JIHAD_PAINT_RECTS") || atoi(getenv("JIHAD_PAINT_RECTS")) != 0;
+  return on;
+}
+bool GoannaRenderPage::PaintRectsOn() const { return jihadPaintRectsOn() && mChrome && mChrome->mPaintWatching; }
+// What was painted since the last asking, against a rect of the viewport (CSS pixels): 0 nothing, 1 inside the rect
+// only (a pixel's slack), 2 something outside it, in a frame's document, or more than is kept; and the component
+// forgets what it answered for. The first asking of a window begins the watch and answers 2.
+int GoannaRenderPage::PaintedOutside(int l, int t, int r, int b, bool say) {
+  if (!jihadPaintRectsOn() || !mChrome || !mChrome->mBrowser) return 2;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  nsCOMPtr<nsISupportsString> q = do_CreateInstance("@mozilla.org/supports-string;1");
+  if (!u || !obs || !q) return 2;
+  uint64_t id = 0;
+  if (NS_FAILED(u->GetOuterWindowID(&id))) return 2;
+  char buf[96];
+  snprintf(buf, sizeof buf, "%llu %d %d %d %d", (unsigned long long)id, l, t, r, b);
+  nsAutoString d; d.AssignASCII(buf);
+  q->SetData(d);
+  obs->NotifyObservers(q, "jihad-paint-ask", nullptr);
+  mChrome->mPaintAsked = true;
+  nsAutoString a; q->GetData(a);
+  // "P0|P1|P2 <events> <rects> <one outside, or ->": anything else is no answer (no component: the question comes back
+  // as it was asked; or the watch just begun). The "P" is what tells an answer from a question (the review, F-3).
+  NS_ConvertUTF16toUTF8 a8(a);
+  const char* s = a8.get();
+  if (!(s[0] == 'P' && s[1] >= '0' && s[1] <= '2' && s[2] == ' ')) return 2;
+  if (!mChrome->mPaintWatching) { mChrome->mPaintWatching = true; fprintf(stderr, "[jihad-bs] paint rects: the engine's paints are watched\n"); }
+  if (say && s[1] != '0') fprintf(stderr, "[jihad-bs] paint rects: %s the plugin's %d,%d-%d,%d: %s\n", s[1] == '1' ? "all inside" : "not all inside", l, t, r, b, s + 3);
+  return s[1] - '0';
+}
+// The watch ended (a page with no movie): the component takes its listener off the window's root, so a page with no
+// movie pays nothing for it (the engine keeps every paint's invalidation for a listener; the review, F-6).
+void GoannaRenderPage::PaintWatchOff() {
+  if (!mChrome || !mChrome->mPaintAsked || !mChrome->mBrowser) return;
+  mChrome->mPaintWatching = false; mChrome->mPaintAsked = false;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  nsCOMPtr<nsISupportsString> q = do_CreateInstance("@mozilla.org/supports-string;1");
+  uint64_t id = 0;
+  if (!u || !obs || !q || NS_FAILED(u->GetOuterWindowID(&id))) return;
+  char buf[48];
+  snprintf(buf, sizeof buf, "off %llu", (unsigned long long)id);
+  nsAutoString d; d.AssignASCII(buf);
+  q->SetData(d);
+  obs->NotifyObservers(q, "jihad-paint-ask", nullptr);
+  fprintf(stderr, "[jihad-bs] paint rects: the watch ended (no movie on the page)\n");
 }
 
 // (Re)register the capture-phase focus/blur pair on the CURRENT top document (Atlas IM-context

@@ -5598,7 +5598,12 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
     mLastDirtyPaintMs = jihadNowMs();
   }
   // Its close is decided in a paint, and a still movie asks for none: the express lane waits for it
-  if (mLane.on && (xLeads(jihadNowMs()) || (mLane.proofDue == 0 && mPage->CompositorSeq() != mLane.seq))) mNeedsPaint = true;
+  if (mLane.on) {
+    const int64_t laneNow = jihadNowMs();
+    if (xLeads(laneNow) || (mLane.proofDue == 0 && mPage->CompositorSeq() != mLane.seq) ||
+        (mLane.proofDue != 0 && laneNow >= mLane.proofDue) || (mLane.lookUntil && laneNow >= mLane.lookNext))   // the review, F-5
+      mNeedsPaint = true;
+  }
   if (mDirtyPending) {
     int64_t dnow = jihadNowMs();
     // 33 ms, not 150. This cadence is what animated content actually runs at: every plugin
@@ -7358,6 +7363,8 @@ void BrowserPageGoanna::requestNextPluginFrame() {
 // $JIHAD_PLUGIN_LANE=0 keeps it shut, for A/B runs.
 void BrowserPageGoanna::pluginLaneClose(const char* why) {
   fprintf(stderr, "[jihad-bs] plugin lane closed after %ld frames: %s (damage %d,%d %dx%d valid %d) at %lld\n", mLane.frames, why, mDamageX, mDamageY, mDamageW, mDamageH, (int)mDamageValid, (long long)jihadNowMs());
+  if (mLane.keptInside) fprintf(stderr, "[jihad-bs] plugin lane: kept open %u times for a composite a paint of the plugin's own rect explained\n", mLane.keptInside);
+  mLane.keptInside = 0; mLane.lookUntil = 0;
   mLane.on = false;
   mLane.byBeat = false;   // the beat's own close says so after this
   gJihadLanesOpen--;
@@ -7391,6 +7398,11 @@ void BrowserPageGoanna::pluginLaneClose(const char* why) {
   pubDirtyAll();
 }
 
+// T-584: how long a composite asked is looked into for the paint that explains it (the engine's fallback timer tells
+// of a paint some 100 ms after it), and how often the component is asked meanwhile
+static const int64_t kLaneLookMs = 200;
+static const int64_t kLaneAskMs = 40;
+
 bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size_t hdr, int w, int h, double Zeff) {
   static const bool sOff = getenv("JIHAD_PLUGIN_LANE") && atoi(getenv("JIHAD_PLUGIN_LANE")) == 0;
   static const int64_t sBeatMs = getenv("JIHAD_PLUGIN_LANE_BEAT_MS") ? atol(getenv("JIHAD_PLUGIN_LANE_BEAT_MS")) : 5000;
@@ -7415,6 +7427,7 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   }
   if (sOff || !mPage->GpuPath() || mEmittedFlashRects.empty()) {
     if (mLane.on) pluginLaneClose("no plugin");
+    mPage->PaintWatchOff();   // the engine's paints are not listened for on a page with no movie (the review, F-6)
     return false;
   }
   const int64_t now = jihadNowMs();
@@ -7453,20 +7466,51 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     // that count too, but not while it marks nothing.
     // which of the three said so is in the log: they have different causes (T-576, 2026-11-21: a drag on the movie shut
     // the lane every time, and its frames went the compositor's way for the half second after)
+    const uint32_t seqNow = mPage->CompositorSeq();
+    const bool rects = mPage->PaintRectsOn();
     if (mLane.proofDue == 0 && mDamageValid) no = "the page changed (damage)";
     else if (mLane.proofDue == 0 && mLane.pageDirty) no = "the page changed (marked)";
-    else if (mLane.proofDue == 0 && mPage->CompositorSeq() != mLane.seq) no = "the page changed (a composite asked)";
+    else if (mLane.proofDue == 0 && seqNow != mLane.seq) {
+      // T-584, with the engine's paint rects (GoannaRenderPage::PaintedOutside): a composite asked is a change of the
+      // page's unless a paint the engine tells of explains it, inside the plugin's own rect alone with nothing over
+      // the plugin. The engine tells of a paint by its fallback timer, some 100 ms after it, while this daemon pulls
+      // no composite: so the request is looked into for LANE_LOOK_MS, and one that nothing painted explains by then (a
+      // video's frame, an animation the compositor runs) shuts the lane (the review of 2026-12-01, F-1).
+      if (rects) {
+        mLane.seq = seqNow;
+        mLane.explained = false;
+        mLane.lookUntil = now + kLaneLookMs;
+        if (mLane.lookNext < now) mLane.lookNext = now;
+      } else no = "the page changed (a composite asked)";
+    }
     else if (mLane.proofDue != 0 && now >= mLane.proofDue) {
       mLane.proofDue = 0;
       mLane.pageDirty = false;
-      mLane.seq = mPage->CompositorSeq();
+      mLane.seq = seqNow;
       int px, py, pw, ph;
       if (mPage->PluginLaneProof(&px, &py, &pw, &ph) != 1) no = "something lies over the plugin";
+      // what was painted in the blind time, and told a little after it, is asked in a look (F-2)
+      else if (rects) { mLane.explained = true; mLane.lookUntil = now + kLaneLookMs; mLane.lookNext = now; }
+    }
+    // the look: at most every LANE_ASK_MS (F-7)
+    if (!no && mLane.proofDue == 0 && mLane.lookUntil && now >= mLane.lookNext) {
+      const int p = mPage->PaintedOutside(r.l - ex, r.t - ey, r.r - ex, r.b - ey, true);
+      mLane.lookNext = now + kLaneAskMs;
+      int px, py, pw, ph;
+      if (p == 2) no = "the page changed (painted outside the plugin)";
+      else if (p == 1) {
+        if (mPage->PluginLaneProof(&px, &py, &pw, &ph) != 1) no = "something lies over the plugin";
+        else if (!mLane.explained) { mLane.explained = true; mLane.keptInside++; }
+      }
+      if (!no && now >= mLane.lookUntil) {
+        if (!mLane.explained) no = "the page changed (a composite nothing painted explains)";
+        mLane.lookUntil = 0;
+      }
     }
     // What came in that first time is taken for the plugin's own, and a change of the page's among it
     // would stay off the card for as long as nothing else changed. So the lane does not stay open long:
     // the normal path's frame, with all the page has, every few seconds
-    else if (now - mLane.openMs >= (mLane.beatMs > 0 ? mLane.beatMs : sBeatMs)) no = "the time is up";
+    if (!no && now - mLane.openMs >= (mLane.beatMs > 0 ? mLane.beatMs : sBeatMs)) no = "the time is up";
   }
   if (mLane.on && !no) {
     if (w != mLane.w || h != mLane.h) no = "resized";
@@ -7478,7 +7522,7 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     if (mLane.on) {
       pluginLaneClose(no);
       mLane.byBeat = !strcmp(no, "the time is up");
-      if (mLane.byBeat) mLane.retryMs = now;   // one frame of the normal path, and back
+      if (mLane.byBeat) { mLane.retryMs = now; mLane.beatCloseMs = now; }   // one frame of the normal path, and back
     } else if (no != mLane.lastNo) {
       fprintf(stderr, "[jihad-bs] plugin lane: not open: %s (damage %d,%d %dx%d valid %d)\n", no, mDamageX, mDamageY, mDamageW, mDamageH, (int)mDamageValid);
       mLane.lastNo = no;
@@ -7532,7 +7576,20 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     P.on = true; P.lastNo = nullptr;
     gJihadLanesOpen++;
     P.pubSeq = mPubSeq;
-    P.proofDue = now + 100;
+    // The time in which what moves the compositor's count is taken for the plugin's own. After the beat's own close it
+    // is longer: the lane that opened after a beat was shut again 226 to 459 ms on by "a composite asked" in every
+    // case of a clip's run (late.sh, 2026-11-30: the whole frame's own aftermath, later than 100 ms on a device with
+    // no core free), which was read as a change of the page's, put the next whole frame 800 ms on and the one after
+    // at the first value: thirteen closes in 28 s where the page never changed, each some 100 to 500 ms of frames by
+    // the compositor's slower way, and a picture 93 ms late in one of them. The beat that follows covers the longer
+    // time as it covers the shorter. JIHAD_PLUGIN_LANE_BEAT_BLIND_MS: that time after a beat.
+    // Only while the beat's aftermath can still come: a lane that opens a second or more after the beat's close
+    // (its first attempts refused for a change of the page's) has the short blind time (the review, F-8).
+    static const int64_t sBeatBlindMs = getenv("JIHAD_PLUGIN_LANE_BEAT_BLIND_MS") ? atol(getenv("JIHAD_PLUGIN_LANE_BEAT_BLIND_MS")) : 500;
+    const bool afterBeat = P.byBeat && now - P.beatCloseMs < 1000;
+    P.proofDue = now + (afterBeat ? std::max<int64_t>(100, sBeatBlindMs) : 100);
+    mPage->PaintedOutside(0, 0, 0, 0, false);   // what was painted before this lane is not its concern (and the watch begins, when it is on)
+    P.lookUntil = 0; P.lookNext = 0; P.explained = true;
     P.openMs = now;
     P.pageDirty = false;
     P.lastRows = nullptr;

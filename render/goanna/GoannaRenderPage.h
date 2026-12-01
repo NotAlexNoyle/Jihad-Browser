@@ -625,6 +625,9 @@ private:
 public:
   // T-576: the plugin lane (see BrowserPageGoanna::pluginLaneFrame)
   int PluginLaneProof(int* x, int* y, int* w, int* h);
+  bool PaintRectsOn() const;                                    // T-584: where the page painted (JIHAD_PAINT_RECTS)
+  int PaintedOutside(int l, int t, int r, int b, bool say);    // 0 nothing painted, 1 inside the rect only, 2 outside it
+  void PaintWatchOff();                                         // T-584: the component's listener off (no movie on the page)
   bool PopupsOpen();
   void PluginLaneSet(int mode, const unsigned char* rows, int stride);
   bool CompositorAnimating();

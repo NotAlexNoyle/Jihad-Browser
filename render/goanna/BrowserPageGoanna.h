@@ -966,6 +966,10 @@ private:
   struct PluginLane {
     bool on = false;
     bool drain = false;         // it could open but for the frames in flight: no more are started
+    unsigned keptInside = 0;    // T-584: composites asked that a paint of the plugin's own rect explained, the lane kept open
+    int64_t lookUntil = 0, lookNext = 0;   // ... a composite asked, looked into until then (a paint is told some 100 ms on)
+    bool explained = true;      // ... and whether a paint of the plugin's rect alone has explained it
+    int64_t beatCloseMs = 0;    // the last close by the beat (its aftermath: the long blind time within a second of it)
     int base = -1;              // the slot whose frame the others take at their first turn
     unsigned synced = 0;        // the slots holding that frame
     int w = 0, h = 0, rows = 0, win = 0, x = 0, y = 0, viewRow = 0;

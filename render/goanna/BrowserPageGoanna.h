@@ -379,6 +379,7 @@ public:
   bool isBusy() const;
   // A plugin instance is on this page (its rect has been reported to the card).
   bool hasPlugin() const { return !mEmittedFlashRects.empty(); }
+  uint32_t pluginFrameSeq() { return mPage ? mPage->PluginFrameSeq() : 0; }   // T-584: the player's frames, all movies
   bool gpuPage() const { return mPage && mPage->GpuPath() && mHadContent; }   // T-502 device rounds
 
 private:

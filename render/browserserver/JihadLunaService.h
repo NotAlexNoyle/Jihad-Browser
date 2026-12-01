@@ -85,6 +85,10 @@ void LunaServiceSetDisplayFn(LunaDisplayFn fn);
 // observer topic "jihad-webos-proxy" (cavekit-proxies-certs.md R1). Main loop only.
 void LunaServiceReadWebosProxy();
 
+// T-584: powerd's MPD rule off and core 1 on line while a movie draws (hold), on again after (see the .cpp)
+void LunaServiceCoreHold(bool hold);
+int LunaServiceDisplayOn();   // 1 on, 0 off, -1 not known
+
 // Best-effort unregister. Safe if Start() failed or was never called.
 void LunaServiceStop();
 

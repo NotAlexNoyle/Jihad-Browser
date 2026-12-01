@@ -5,6 +5,11 @@
  * Jihad Browser — see JihadLunaService.h for why this service exists and why it is not
  * named com.palm.browserServer.
  */
+#include <cerrno>
+#include <sys/wait.h>
+#include <spawn.h>
+#include <time.h>
+#include <fcntl.h>
 #include "JihadLunaService.h"
 #include "../goanna/GoannaRenderPage.h"   // jihad::ClearCache / ClearCookies
 #include "../goanna/DialogService.h"      // jihad::NotificationSink / SetNotificationSink
@@ -917,6 +922,77 @@ void subscribeDisplay() {
 }
 }  // namespace
 
+// ── the second core held while a movie draws (T-584, 2026-12-01) ──────────────
+// powerd's MPD rule ([mpdecision] in /var/preferences/com.palm.power/powerd.conf: core 1 up when the run queue's
+// average is over 2.7 for 180 ms, down when under 2.1 for 270 ms) took core 1 off and on 20 to 37 times in a Flash
+// clip's 90 s; each time the player and this daemon shared core 0 for some hundreds of ms, and a picture came late
+// just after the core came back (docs/rounds/t584-2026-11-27, probe21: each late picture 67-215 ms after core 1's
+// return). With the rule off and core 1 on line, the Spark clip four of four with no late picture (probe22). So while
+// a movie draws and the screen is on, the rule is asked off (palm://com.palm.power/com/palm/power/mpdecision
+// {"enable":false}) and core 1 brought on line (its online file, written only where it reads 0, as for a gesture:
+// T-516); three seconds after the last frame, or with the screen off, it is asked on again ({"enable":true}, powerd's
+// own default). The hold is asked again every 30 s while held (another shell's daemon may have released it). At this
+// daemon's start the rule is asked on (a daemon that died holding it), and the job's post-stop does the same.
+// JIHAD_CORE_HOLD=0: never held.
+namespace {
+int gCoreHeld = -1;          // -1 not asked yet, 0 the rule on, 1 held
+int64_t gCoreAskedMs = 0, gCoreLookMs = 0;
+pid_t gCoreKids[8];
+int coreKidCount = 0;
+int64_t coreNowMs() { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000; }
+// powerd answers the daemon's own Luna call {"returnValue":true} and leaves its rule as it was (probe23, probe24: core
+// 1 went on flapping under a "held" rule; the same request from a root luna-send holds it): the request goes through
+// the system's own luna-send, with an environment of its own (none of this daemon's libraries: LD_LIBRARY_PATH would
+// load ours into it). Its child is reaped on later calls.
+bool coreAsk(bool enable) {
+  for (int i = 0; i < coreKidCount;) {
+    int st = 0;
+    const pid_t r = waitpid(gCoreKids[i], &st, WNOHANG);
+    if (r == gCoreKids[i] || (r < 0 && errno == ECHILD)) gCoreKids[i] = gCoreKids[--coreKidCount]; else ++i;
+  }
+  if (coreKidCount >= 8) return false;
+  char uri[] = "palm://com.palm.power/com/palm/power/mpdecision";
+  char on[] = "{\"enable\":true}", off[] = "{\"enable\":false}";
+  char a0[] = "luna-send", a1[] = "-n", a2[] = "1";
+  char* argv[] = { a0, a1, a2, uri, enable ? on : off, nullptr };
+  char e0[] = "PATH=/usr/bin:/bin:/usr/sbin:/sbin";
+  char* envp[] = { e0, nullptr };
+  pid_t pid = 0;
+  if (posix_spawn(&pid, "/usr/bin/luna-send", nullptr, nullptr, argv, envp) != 0) return false;
+  gCoreKids[coreKidCount++] = pid;
+  return true;
+}
+// core 1 on line while held: powerd's rule, asked off, takes no further decision but leaves core 1 as it was (off,
+// often: probe24's semantics test), so it is looked at twice a second and brought on line where it reads 0 (its online
+// file, as for a gesture, T-516; never core 1's cpufreq files)
+void coreUp() {
+  const int fd = open("/sys/devices/system/cpu/cpu1/online", O_RDWR | O_CLOEXEC);
+  if (fd < 0) return;
+  char c = 0;
+  if (read(fd, &c, 1) == 1 && c == '0') {
+    lseek(fd, 0, SEEK_SET);
+    if (write(fd, "1", 1) == 1) {
+      static uint32_t sN = 0;
+      if (sN++ < 3 || (sN % 100) == 0) printf("[jihad-bs] core hold: core 1 brought on line (%u so far)\n", sN);
+    }
+  }
+  close(fd);
+}
+}  // namespace
+
+void LunaServiceCoreHold(bool hold) {
+  const int want = hold ? 1 : 0;
+  const int64_t now = coreNowMs();
+  if (gCoreHeld == 1 && hold && now - gCoreLookMs >= 500) { gCoreLookMs = now; coreUp(); }
+  if (gCoreHeld == want && !(hold && now - gCoreAskedMs >= 30000)) return;
+  if (!coreAsk(!hold)) { printf("[jihad-bs] core hold: luna-send could not be started\n"); return; }
+  if (gCoreHeld != want)
+    printf("[jihad-bs] core hold: %s\n", hold ? "powerd's MPD rule asked off, core 1 held on line (a movie draws)" : "powerd's MPD rule asked on");
+  gCoreHeld = want; gCoreAskedMs = now; gCoreLookMs = 0;
+}
+
+int LunaServiceDisplayOn() { return gDisplayOn; }
+
 void LunaServiceReadWebosProxy() {
   LSHandle* h = gHandle;
   if (!h && gPalm && gApi.PalmServiceGetPrivateConnection) h = gApi.PalmServiceGetPrivateConnection(gPalm);
@@ -940,7 +1016,7 @@ void LunaServiceReadWebosProxy() {
 }
 
 bool LunaServiceStart(const std::string& serviceName, GMainLoop* loop) {
-  if (startOnce(serviceName, loop, /*verbose*/true)) { LunaServiceReadWebosProxy(); subscribeDisplay(); return true; }
+  if (startOnce(serviceName, loop, /*verbose*/true)) { LunaServiceReadWebosProxy(); subscribeDisplay(); LunaServiceCoreHold(false); return true; }
   // Retry only when there is a bus library to retry with; "no liblunaservice.so" (the desktop
   // build) is permanent.
   if (loop && gApi.lib && (gApi.RegisterPalmService || gApi.Register)) {

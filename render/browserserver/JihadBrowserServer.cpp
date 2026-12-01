@@ -1077,6 +1077,22 @@ void JihadBrowserServer::tick() {
   }
   mTickPlugin = false;
   for (auto* pg : snap) if (pg->hasPlugin()) { mTickPlugin = true; break; }
+  // T-584: core 1 held while a movie draws (JihadLunaService.cpp, LunaServiceCoreHold): the player's frames moved in
+  // the last three seconds, on a page of this daemon's, with the screen not known to be off
+  {
+    static const bool sOff = getenv("JIHAD_CORE_HOLD") && atoi(getenv("JIHAD_CORE_HOLD")) == 0;
+    static uint32_t sSeq = 0;
+    static int64_t sMoveMs = 0;
+    if (!sOff) {
+      const int64_t t = jihadTickNowMs();
+      if (mTickPlugin) {
+        uint32_t seq = 0;
+        for (auto* pg : snap) if (pg->hasPlugin()) { seq = pg->pluginFrameSeq(); break; }
+        if (seq != sSeq) { sSeq = seq; sMoveMs = t; }
+      }
+      jihad::LunaServiceCoreHold(mTickPlugin && sMoveMs && t - sMoveMs < 3000 && jihad::LunaServiceDisplayOn() != 0);
+    }
+  }
   int64_t tickT1 = jihadTickNowMs();
   if (sLongMs > 0) {
     gJihadTickT0.store(0);   // the sampler looks at ticks only

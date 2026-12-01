@@ -1,0 +1,14 @@
+# T-584 (2026-12-01): the hold taken while a movie draws, let go when its card is closed (the review of the hold, F-1:
+# the daemon's tick with no page returned before the release). The movie is launched after the script's mark: in Mochi
+# and Mojo the hold began before the mark of a script that opened on the movie (probe26).
+id: hold-release
+section: Flash
+item: probe: the second core held while the Spark clip plays, and let go within a few seconds of its card's close
+shells: enyo mochi mojo
+page: about:blank
+kit: cavekit-flash.md R14
+launch http://192.168.1.245:8077/jihad-flash-instr.html?v=2&quiet=1&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-sync-spark.flv
+wait rect m 30
+wait line 'core hold: powerd.s MPD rule asked off' 20
+card-close
+wait line 'core hold: powerd.s MPD rule asked on' 10

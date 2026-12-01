@@ -1,0 +1,7 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-rect m
+CLOCK 1 s: line 10 wait
+CHECK ok 10-quiet: no line core hold: powerd.s MPD rule asked off for 20 s
+CLOCK 22 s: line 11 expect
+CHECK ok 11-plugin: plugin-container 19309: alive (state S, cpu ticks 216 to 227)
+CHECKS 2 FAILS 0

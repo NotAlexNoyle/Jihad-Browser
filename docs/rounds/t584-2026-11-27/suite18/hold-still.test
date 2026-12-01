@@ -1,0 +1,11 @@
+# T-584 (2026-12-01): a still movie takes no core hold (the review of the hold, F-2): the virtual piano stands still
+# until a key is pressed; its frames come only from the daemon's own pull (5-6 a second), under the hold's 8.
+id: hold-still
+section: Flash
+item: probe: a still movie (the virtual piano, untouched for 20 s) does not make the daemon hold the second core
+shells: enyo mochi mojo
+page: http://192.168.1.245:8097/title/virtual-piano
+kit: cavekit-flash.md R14
+wait rect m 40
+wait quiet 'core hold: powerd.s MPD rule asked off' 20
+expect plugin 3 alive

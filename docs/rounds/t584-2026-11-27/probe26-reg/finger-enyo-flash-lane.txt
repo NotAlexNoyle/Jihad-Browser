@@ -1,0 +1,24 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-rect toggle
+CLOCK 1 s: line 8 dwell
+  dwell 3000 ms (does it still hold?)
+CLOCK 4 s: line 9 expect
+CHECK ok 9-flash-rate: content 40,123-440,421: 3.0 s, flips 45 (15.0/s), changes 41 (13.7/s), reads 46, distinct 42, spacing median 60 p90 110 max 153 ms (wanted 8..100/s)
+CLOCK 9 s: line 10 tap
+  tap at 190,472 -> clickAt 191 390
+CLOCK 13 s: line 11 expect
+CHECK ok 11-flash-rate: content 40,123-440,421: 3.0 s, flips 41 (13.7/s), changes 0 (0.0/s), reads 42, distinct 1, spacing median 67 p90 135 max 160 ms (wanted 0..4/s)
+CLOCK 18 s: line 12 tap
+  tap at 190,472 -> clickAt 191 390
+CLOCK 22 s: line 13 expect
+CHECK ok 13-flash-rate: content 40,123-440,421: 3.0 s, flips 49 (16.3/s), changes 45 (15.0/s), reads 50, distinct 46, spacing median 67 p90 99 max 131 ms (wanted 8..100/s)
+CLOCK 27 s: line 14 drag
+CLOCK 33 s: line 15 wait
+WAIT ok 15-settled: the card's scroll 0 140
+CLOCK 37 s: line 16 expect
+CHECK ok 16-flash-rate: content 40,1-440,282: 3.0 s, flips 46 (15.3/s), changes 27 (9.0/s), reads 47, distinct 28, spacing median 68 p90 96 max 169 ms (wanted 8..100/s)
+CLOCK 41 s: line 17 tap
+  tap at 190,332 -> clickAt 191 390
+CLOCK 46 s: line 18 expect
+CHECK ok 18-flash-rate: content 40,1-440,282: 3.0 s, flips 41 (13.7/s), changes 0 (0.0/s), reads 42, distinct 1, spacing median 68 p90 145 max 193 ms (wanted 0..4/s)
+CHECKS 5 FAILS 0

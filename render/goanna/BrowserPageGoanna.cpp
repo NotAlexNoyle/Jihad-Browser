@@ -3340,6 +3340,7 @@ void BrowserPageGoanna::clickAt(int x, int y, int numClicks) {
   { FrameLockGuard frameLock; if (mZoomBack.ok) zoomBackDrop(); }   // T-527 (review): the kept frame is from before this input
   if (!mPage) return;
   mWithheldHit = false;   // T-690: that hit test was a tap's (the adapter asks one before a click too), not a hold's
+  notePluginTouch(x, y);   // T-584: the core hold's touch trigger
   fprintf(stderr, "[jihad-bs] clickAt x=%d y=%d n=%d\n", x, y, numClicks);
   // The adapter already sends CONTENT coords (asyncCmdClickAt contentX/contentY =
   // (scroll+event)/zoom). The old mapToContent re-divided by zoom + re-added scroll, so
@@ -3621,6 +3622,12 @@ void BrowserPageGoanna::queueInput(int type, int x, int y, int detail) {
   mPendingMouse.push_back(pm);
 }
 
+// T-584: a pen down on a movie (content coords, as the flash rects): the core hold's touch trigger
+void BrowserPageGoanna::notePluginTouch(int x, int y) {
+  for (const auto& kv : mEmittedFlashRects)
+    if (x >= kv.second.l && x < kv.second.r && y >= kv.second.t && y < kv.second.b) { mPluginTouchMs = jihadNowMs(); return; }
+}
+
 void BrowserPageGoanna::mouseEvent(int type, int x, int y, int /*detail*/) {
   if (!mPage) return;
   // The BrowserAdapter's wire convention is 0=mousedown, 1=mouseup, 2=mousemove
@@ -3630,6 +3637,7 @@ void BrowserPageGoanna::mouseEvent(int type, int x, int y, int /*detail*/) {
   // RECORD ONLY (F-9) — see mPendingMouse in the header for why this must not dispatch here.
   // x,y are already CONTENT coords (see clickAt) -- do not re-map.
   int t = (type == 0) ? PM_DOWN : (type == 1) ? PM_UP : PM_MOVE;
+  if (t == PM_DOWN) notePluginTouch(x, y);   // T-584: the core hold's touch trigger
   // T-575: how many moves a press sent, against how many reach the engine (the move loop in pump)
   {
     const int64_t now = jihadNowMs();

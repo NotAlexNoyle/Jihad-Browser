@@ -1078,7 +1078,7 @@ void JihadBrowserServer::tick() {
   }
   mTickPlugin = false;
   for (auto* pg : snap) if (pg->hasPlugin()) { mTickPlugin = true; break; }
-  // T-584: core 1 held while a movie draws (JihadLunaService.cpp, LunaServiceCoreHold): on a card not in the background,
+  // T-584: core 1 held while a movie draws or was just touched (JihadLunaService.cpp, LunaServiceCoreHold): on a card not in the background,
   // the player's frames at 8 a second or more over the last second (the daemon's own pull asks a still movie for 5-6:
   // a banner, a paused player hold nothing; the review, F-2), in the last three seconds, with the screen known on
   {
@@ -1086,13 +1086,19 @@ void JihadBrowserServer::tick() {
     static int64_t sRateMs = 0, sMoveMs = 0;
     static int sFps = 0;
     const int64_t t = jihadTickNowMs();
-    bool live = false;
+    bool live = false, touched = false;
     uint32_t seq = 0;
-    for (auto* pg : snap) if (pg->hasPlugin()) { seq = pg->pluginFrameSeq(); if (!pg->isFrozen()) live = true; }
+    for (auto* pg : snap) if (pg->hasPlugin()) {
+      seq = pg->pluginFrameSeq();
+      if (!pg->isFrozen()) { live = true; if (pg->pluginTouchMs() && t - pg->pluginTouchMs() < 5000) touched = true; }
+    }
     if (!sRateMs) { sRateMs = t; sRateSeq = seq; }
     else if (t - sRateMs >= 1000) { sFps = (int)((int64_t)(uint32_t)(seq - sRateSeq) * 1000 / (t - sRateMs)); sRateMs = t; sRateSeq = seq; }
     if (live && sFps >= 8) sMoveMs = t;
-    jihad::LunaServiceCoreHold(live && sMoveMs && t - sMoveMs < 3000 && jihad::LunaServiceDisplayOn() == 1);
+    // ... or touched: a pen down on a movie in the last 5 s (an app that stands still between taps never reaches 8
+    // frames a second, and a tap's picture came late now and then under core 1's flapping; Codex's advice, 12-01:
+    // touch-active OR playback-active, one hold)
+    jihad::LunaServiceCoreHold(live && ((sMoveMs && t - sMoveMs < 3000) || touched) && jihad::LunaServiceDisplayOn() == 1);
   }
   int64_t tickT1 = jihadTickNowMs();
   if (sLongMs > 0) {

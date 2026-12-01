@@ -1073,14 +1073,21 @@ void LunaServiceCoreHold(bool hold) {
   }
   if (now < gCoreRetryMs) return;
   if (hold) {
-    if (gCoreReleasing) { gCoreReleasing = 0; }   // a release in flight, taken back: the record stays
+    // a release in flight is let finish first: two luna-sends reach powerd in no fixed order, and the "on" landing
+    // after the new "off" would leave the rule on under a hold (Codex, 12-01: serialize release and reacquisition)
+    for (int i = 0; i < gCoreKidN; ++i) if (gCoreKids[i].kind == kAskOn) return;
+    if (gCoreReleasing) { gCoreReleasing = 0; }   // the release done or failed: the record stays, now a hold's again
     if (!coreRecordWrite() || !coreAsk(kAskOff, now)) {
       gCoreRetryMs = now + 5000; printf("[jihad-bs] core hold: could not record or ask; again in 5 s\n");
       if (!gCoreHeld) unlink(coreOwnRecord().c_str());
       return;
     }
-    gCoreHeld = 1; gCoreAskedMs = now; gCoreLookMs = 0;
-    printf("[jihad-bs] core hold: powerd's MPD rule asked off, core 1 held on line (a movie draws)\n");
+    gCoreHeld = 1; gCoreAskedMs = now;
+    // core 1 on line at once (not at the next half-second look: a tap's picture is due now), and that first write is
+    // the hold's own, not counted toward the thermal guard (Codex, 12-01)
+    gCoreForcedWin = now; gCoreForcedN = -1; gCoreLookMs = now;
+    coreUp(now);
+    printf("[jihad-bs] core hold: powerd's MPD rule asked off, core 1 held on line (a movie draws or was touched)\n");
     return;
   }
   if (!gCoreHeld) {

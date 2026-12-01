@@ -381,6 +381,8 @@ public:
   bool hasPlugin() const { return !mEmittedFlashRects.empty(); }
   uint32_t pluginFrameSeq() { return mPage ? mPage->PluginFrameSeq() : 0; }   // T-584: the player's frames, all movies
   bool isFrozen() const { return mFrozen; }                                      // T-584: the card in the background
+  int64_t pluginTouchMs() const { return mPluginTouchMs; }                       // T-584: the last pen down on a movie
+  void notePluginTouch(int x, int y);   // content coords, as the flash rects
   bool gpuPage() const { return mPage && mPage->GpuPath() && mHadContent; }   // T-502 device rounds
 
 private:
@@ -949,6 +951,7 @@ private:
   struct FlashRect { int l, t, r, b; };
   std::map<void*, int>     mPluginRectIds;
   std::map<int, FlashRect> mEmittedFlashRects;
+  int64_t mPluginTouchMs = 0;   // T-584: the last pen down on a movie (the core hold's touch trigger)
   // T-598: the video controls' strips, sent as the adapter's DEFAULT interactive rects (type 0: touches there go to the
   // page, no movie latch); a map of their own so nothing that asks "is a plugin on the page" counts them
   std::map<void*, int>     mVideoRectIds;

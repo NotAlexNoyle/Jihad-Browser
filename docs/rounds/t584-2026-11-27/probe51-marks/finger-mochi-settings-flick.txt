@@ -1,0 +1,13 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-rect page-title
+CLOCK 0 s: line 8 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 113 landed on document y 35)
+CLOCK 5 s: line 9 flick
+CLOCK 8 s: line 10 expect
+CHECK ok 10-card-scroll-min: the card's scroll y 707 (at least 500)
+CLOCK 9 s: line 11 flick
+CLOCK 11 s: line 12 flick
+CLOCK 13 s: line 13 flick
+CLOCK 15 s: line 14 expect
+CHECK ok 14-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0
+CHECKS 2 FAILS 0

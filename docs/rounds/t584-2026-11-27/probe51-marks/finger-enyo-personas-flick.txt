@@ -1,0 +1,13 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-rect sel:#mine .card
+CLOCK 1 s: line 8 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 280 landed on document y 198)
+CLOCK 3 s: line 9 flick
+CLOCK 6 s: line 10 expect
+CHECK ok 10-card-scroll-min: the card's scroll y 1644 (at least 500)
+CLOCK 7 s: line 11 flick
+CLOCK 10 s: line 12 flick
+CLOCK 12 s: line 13 flick
+CLOCK 14 s: line 14 expect
+CHECK ok 14-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0
+CHECKS 2 FAILS 0

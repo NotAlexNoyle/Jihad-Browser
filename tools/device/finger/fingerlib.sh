@@ -264,7 +264,12 @@ fl_chrome() {
 }
 
 # --- marks and waits ---------------------------------------------------------------------------------------------
-fl_mark() { FL_B=$(wc -c < $FL_LOG); FL_BO=$(ls -l $FL_LOG.old 2>/dev/null); if [ -f $FL_SYS ]; then FL_SB=$(wc -c < $FL_SYS); else FL_SB=0; fi; }
+# A file's size from its listing (2026-12-01, T-584): this busybox's `wc -c < FILE` reads the whole file, and the marks
+# and waits below read the daemon's log (up to 2 MB before it rotates) and the syslog five times a second: some 450 ms
+# of a core each time at nice -1, above the browser's nice 5, before every tap of a timed script (docs/rounds/
+# t584-2026-11-27, probe35). There is no stat(1) here; the listing's fifth field is the size. 0 for no file.
+fl_fsize() { set -- $(ls -ln "$1" 2>/dev/null); echo ${5:-0}; }
+fl_mark() { FL_B=$(fl_fsize $FL_LOG); FL_BO=$(ls -l $FL_LOG.old 2>/dev/null); if [ -f $FL_SYS ]; then FL_SB=$(fl_fsize $FL_SYS); else FL_SB=0; fi; }
 # The daemon's log rotates in place at 2 MB (the old lines to .old, the file cut to nothing): a file shorter than the
 # mark is that, and what came since the mark is the old file's rest and the new file whole. A ten minute script
 # meets one rotation; read as "nothing since the mark" it failed four of nine cycle runs on a load that had come
@@ -282,17 +287,17 @@ fl_since() {
   # answer was missed and the first script on the device ran ten minutes into a syntax error (2026-11-24, run7's
   # own check). So the old file is listed first, and counted only when its listing changed.
   O=0; L=$(ls -l $FL_LOG.old 2>/dev/null)
-  [ "$L" != "${FL_BO:-}" ] && [ -f $FL_LOG.old ] && O=$(wc -c < $FL_LOG.old)
-  E=$(wc -c < $FL_LOG)
+  [ "$L" != "${FL_BO:-}" ] && [ -f $FL_LOG.old ] && O=$(fl_fsize $FL_LOG.old)
+  E=$(fl_fsize $FL_LOG)
   # (the daemon copies the log to .old and then cuts it: while the copy is being made the listing has changed and the
   # log is still whole, so a changed listing counts only once the log is the smaller of the two)
   if [ "$E" -lt "$FL_B" ] || [ "$E" -lt "$O" ]; then
-    [ -f $FL_LOG.old ] && { O=$(wc -c < $FL_LOG.old); [ "$O" -gt "$FL_B" ] && tail -c $((O - FL_B)) $FL_LOG.old; }
+    [ -f $FL_LOG.old ] && { O=$(fl_fsize $FL_LOG.old); [ "$O" -gt "$FL_B" ] && tail -c $((O - FL_B)) $FL_LOG.old; }
     cat $FL_LOG
   elif [ "$E" -gt "$FL_B" ]; then tail -c $((E - FL_B)) $FL_LOG; fi
 }
 # the syslog rotates under a round (messages -> messages.0 and a new file): a file shorter than the mark is read whole
-fl_syssince() { [ -f $FL_SYS ] || return 0; E=$(wc -c < $FL_SYS); if [ "$E" -lt "$FL_SB" ]; then cat $FL_SYS; elif [ "$E" -gt "$FL_SB" ]; then tail -c $((E - FL_SB)) $FL_SYS; fi; }
+fl_syssince() { [ -f $FL_SYS ] || return 0; E=$(fl_fsize $FL_SYS); if [ "$E" -lt "$FL_SB" ]; then cat $FL_SYS; elif [ "$E" -gt "$FL_SB" ]; then tail -c $((E - FL_SB)) $FL_SYS; fi; }
 # the last line matching PATTERN since the mark, within BOUND seconds (five reads a second); 1 when none came
 fl_wait() {
   local n m

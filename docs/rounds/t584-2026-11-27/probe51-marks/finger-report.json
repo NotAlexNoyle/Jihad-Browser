@@ -1,0 +1,276 @@
+{
+ "date": "2026-12-02T00:13:28",
+ "shells": [
+  "enyo",
+  "mochi",
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "personas-flick",
+   "kit": "cavekit-chrome-look.md R3",
+   "item": "Flick up and down on about:personas at both ends: the page coasts and comes back to its top",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect sel:#mine .card",
+    "calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 280 landed on document y 198)",
+    "CHECK ok 10-card-scroll-min: the card's scroll y 1644 (at least 500)",
+    "CHECK ok 14-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0"
+   ],
+   "kept": [],
+   "seconds": 63,
+   "note": "",
+   "start": "enyo card on about:personas: connected at +2 s, load done at +7 s, 5 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)",
+   "restore": "enyo: (218249/735632096) jihad (start) running, process 12414; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "settings-flick",
+   "kit": "cavekit-chrome-look.md R3",
+   "item": "Flick up and down on about:settings at both ends: the page coasts (the card's scroll well past the finger's travel), and a flick down at the top stays at the top",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect page-title",
+    "calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 117 landed on document y 35)",
+    "CHECK ok 10-card-scroll-min: the card's scroll y 720 (at least 500)",
+    "CHECK ok 14-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0"
+   ],
+   "kept": [],
+   "seconds": 63,
+   "note": "",
+   "start": "enyo card on about:settings: connected at +2 s, load done at +7 s, 4 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)",
+   "restore": "enyo: (218312/636988233) jihad (start) running, process 16225; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "site-forms-offer-zoomed-in",
+   "kit": "cavekit-site-data.md R5",
+   "item": "The offered values on a page zoomed in stand inside what the card shows (its view, not the engine's larger one)",
+   "section": "Privacy and site data",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 17-rect city",
+    "WAIT ok 20-text sent = [sent Lisbon]",
+    "WAIT ok 23-text sent = [sent Lima]",
+    "WAIT ok 26-text sent = [sent Lille]",
+    "WAIT ok 27-launch: load done",
+    "WAIT ok 28-rect city",
+    "WAIT ok 30-zoom",
+    "CHECK ok 31-zoom-min: zoom 1.5513 (at least 1.5)",
+    "CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)",
+    "WAIT ok 36-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field (over it: more room there)"
+   ],
+   "kept": [
+    "kept/enyo-site-forms-offer-zoomed-in-zoomed_.jpg",
+    "kept/enyo-site-forms-offer-zoomed-in-list_.jpg"
+   ],
+   "seconds": 79,
+   "note": "site data: up (enyo):",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-form-offer.html?v=5&r=30: connected at +2 s, load done at +8 s, 5 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the ",
+   "restore": "enyo: (218391/941832514) jihad (start) running, process 20643; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "zoom-dtap-column",
+   "kit": "cavekit-input-bridging.md R5",
+   "item": "T-643: a double tap on a narrow column of a desktop-width page zooms to the column (chosen by its computed display), and the column stays under the finger",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect sel:#col",
+    "calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 114 landed on document y 50)",
+    "WAIT ok 10-zoom",
+    "WAIT ok 11-settled: the card's scroll 590 272",
+    "CHECK ok 12-zoom-min: zoom 1.8286 (at least 1.5)",
+    "CHECK ok 13-element-at: sel:#col on the screen at 18,-194-750,2000 holds 384,420",
+    "CHECK ok 14-content: region 0,100-756,700: colours 438 hash 2976668a rows 600 uniform 0 light 100-699 blue none; sel:#col on the screen at 18,-194-750,2000"
+   ],
+   "kept": [],
+   "seconds": 66,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8077/jihad-dtap.html: connected at +2 s, load done at +8 s, 6 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU",
+   "restore": "enyo: (218457/887317094) jihad (start) running, process 24430; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "personas-flick",
+   "kit": "cavekit-chrome-look.md R3",
+   "item": "Flick up and down on about:personas at both ends: the page coasts and comes back to its top",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect sel:#mine .card",
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 276 landed on document y 198)",
+    "CHECK ok 10-card-scroll-min: the card's scroll y 1746 (at least 500)",
+    "CHECK ok 14-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0"
+   ],
+   "kept": [],
+   "seconds": 69,
+   "note": "",
+   "start": "mochi card on about:personas: connected at +3 s, load done at +9 s, 6 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)",
+   "restore": "mochi: (218526/533342265) jihad-mochi (start) running, process 28244; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "settings-flick",
+   "kit": "cavekit-chrome-look.md R3",
+   "item": "Flick up and down on about:settings at both ends: the page coasts (the card's scroll well past the finger's travel), and a flick down at the top stays at the top",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect page-title",
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 113 landed on document y 35)",
+    "CHECK ok 10-card-scroll-min: the card's scroll y 707 (at least 500)",
+    "CHECK ok 14-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0"
+   ],
+   "kept": [],
+   "seconds": 64,
+   "note": "",
+   "start": "mochi card on about:settings: connected at +1 s, load done at +6 s, 3 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)",
+   "restore": "mochi: (218590/280128476) jihad-mochi (start) running, process 32069; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "site-forms-offer-zoomed-in",
+   "kit": "cavekit-site-data.md R5",
+   "item": "The offered values on a page zoomed in stand inside what the card shows (its view, not the engine's larger one)",
+   "section": "Privacy and site data",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 17-rect city",
+    "WAIT ok 20-text sent = [sent Lisbon]",
+    "WAIT ok 23-text sent = [sent Lima]",
+    "WAIT ok 26-text sent = [sent Lille]",
+    "WAIT ok 27-launch: load done",
+    "WAIT ok 28-rect city",
+    "WAIT ok 30-zoom",
+    "CHECK ok 31-zoom-min: zoom 1.5668 (at least 1.5)",
+    "CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)",
+    "WAIT ok 36-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field (over it: more room there)"
+   ],
+   "kept": [
+    "kept/mochi-site-forms-offer-zoomed-in-zoomed_.jpg",
+    "kept/mochi-site-forms-offer-zoomed-in-list_.jpg"
+   ],
+   "seconds": 78,
+   "note": "site data: up (mochi):",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-form-offer.html?v=5&r=30: connected at +1 s, load done at +7 s, 7 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the",
+   "restore": "mochi: (218667/858503127) jihad-mochi (start) running, process 4153; daemons running: 1"
+  },
+  {
+   "shell": "mochi",
+   "id": "zoom-dtap-column",
+   "kit": "cavekit-input-bridging.md R5",
+   "item": "T-643: a double tap on a narrow column of a desktop-width page zooms to the column (chosen by its computed display), and the column stays under the finger",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect sel:#col",
+    "calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 110 landed on document y 50)",
+    "WAIT ok 10-zoom",
+    "WAIT ok 11-settled: the card's scroll 590 271",
+    "CHECK ok 12-zoom-min: zoom 1.8286 (at least 1.5)",
+    "CHECK ok 13-element-at: sel:#col on the screen at 18,-196-750,1998 holds 384,420",
+    "CHECK ok 14-content: region 0,100-756,700: colours 402 hash 6c6a1b91 rows 600 uniform 0 light 100-699 blue none; sel:#col on the screen at 18,-196-750,1998"
+   ],
+   "kept": [],
+   "seconds": 62,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8077/jihad-dtap.html: connected at +1 s, load done at +7 s, 6 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GP",
+   "restore": "mochi: (218730/256879115) jihad-mochi (start) running, process 7920; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "personas-flick",
+   "kit": "cavekit-chrome-look.md R3",
+   "item": "Flick up and down on about:personas at both ends: the page coasts and comes back to its top",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect sel:#mine .card",
+    "calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 271 landed on document y 198)",
+    "CHECK ok 10-card-scroll-min: the card's scroll y 1888 (at least 500)",
+    "CHECK ok 14-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0"
+   ],
+   "kept": [],
+   "seconds": 65,
+   "note": "",
+   "start": "mojo card on about:personas: connected at +1 s, load done at +7 s, 6 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)",
+   "restore": "mojo: (218795/869818954) jihad-mojo (start) running, process 11949; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "settings-flick",
+   "kit": "cavekit-chrome-look.md R3",
+   "item": "Flick up and down on about:settings at both ends: the page coasts (the card's scroll well past the finger's travel), and a flick down at the top stays at the top",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect page-title",
+    "calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 108 landed on document y 35)",
+    "CHECK ok 10-card-scroll-min: the card's scroll y 675 (at least 500)",
+    "CHECK ok 14-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0"
+   ],
+   "kept": [],
+   "seconds": 66,
+   "note": "",
+   "start": "mojo card on about:settings: connected at +1 s, load done at +6 s, 5 content frames at +6 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)",
+   "restore": "mojo: (218862/5290793) jihad-mojo (start) running, process 15973; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "site-forms-offer-zoomed-in",
+   "kit": "cavekit-site-data.md R5",
+   "item": "The offered values on a page zoomed in stand inside what the card shows (its view, not the engine's larger one)",
+   "section": "Privacy and site data",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 17-rect city",
+    "WAIT ok 20-text sent = [sent Lisbon]",
+    "WAIT ok 23-text sent = [sent Lima]",
+    "WAIT ok 26-text sent = [sent Lille]",
+    "WAIT ok 27-launch: load done",
+    "WAIT ok 28-rect city",
+    "WAIT ok 30-zoom",
+    "CHECK ok 31-zoom-min: zoom 1.5561 (at least 1.5)",
+    "CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)",
+    "WAIT ok 36-line: [jihad-bs] js-console (no source):0:0 logins: form data offered: 3 under a field (over it: more room there)"
+   ],
+   "kept": [
+    "kept/mojo-site-forms-offer-zoomed-in-zoomed_.jpg",
+    "kept/mojo-site-forms-offer-zoomed-in-list_.jpg"
+   ],
+   "seconds": 68,
+   "note": "site data: up (mojo):",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-form-offer.html?v=5&r=30: connected at +1 s, load done at +7 s, 3 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the ",
+   "restore": "mojo: (218929/732039373) jihad-mojo (start) running, process 19968; daemons running: 1"
+  },
+  {
+   "shell": "mojo",
+   "id": "zoom-dtap-column",
+   "kit": "cavekit-input-bridging.md R5",
+   "item": "T-643: a double tap on a narrow column of a desktop-width page zooms to the column (chosen by its computed display), and the column stays under the finger",
+   "section": "Scrolling and gestures",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 7-rect sel:#col",
+    "calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 105 landed on document y 50)",
+    "WAIT ok 10-zoom",
+    "WAIT ok 11-settled: the card's scroll 590 277",
+    "CHECK ok 12-zoom-min: zoom 1.8286 (at least 1.5)",
+    "CHECK ok 13-element-at: sel:#col on the screen at 18,-212-750,1982 holds 384,420",
+    "CHECK ok 14-content: region 0,100-756,700: colours 426 hash e4b60fe1 rows 600 uniform 0 light 100-699 blue none; sel:#col on the screen at 18,-212-750,1982"
+   ],
+   "kept": [],
+   "seconds": 62,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-dtap.html: connected at +1 s, load done at +7 s, 6 content frames at +7 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU",
+   "restore": "mojo: (218992/389691657) jihad-mojo (start) running, process 23744; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (218993/935896544) jihad (start) running, process 24430\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (219000/369782322) jihad-mochi (start) running, process 7920\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (219005/143144691) jihad-mojo (start) running, process 23744\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 830
+}

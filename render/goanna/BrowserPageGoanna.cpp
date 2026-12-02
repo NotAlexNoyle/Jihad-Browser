@@ -7423,6 +7423,19 @@ void BrowserPageGoanna::requestNextPluginFrame() {
 // the card. Anything else that changes closes the lane, and the normal path's first frame into each
 // slot reads it whole, because the slots' records were dropped when the lane opened.
 // $JIHAD_PLUGIN_LANE=0 keeps it shut, for A/B runs.
+// T-584 (2026-12-02): a published lane frame's signature, a 16 x 16 sample of the movie's rect in the card's buffer, with
+// JIHAD_FRAME_GAP_MS's stamp: legs.py takes the first publish whose picture changed after a pen down as the reaction's
+// (the next publish need not be it: Codex's read of 2026-12-02)
+static uint32_t jihadLaneSig(const unsigned char* rows, size_t stride, int cw, int ch) {
+  uint32_t h = 2166136261u;
+  if (cw <= 0 || ch <= 0) return 0;
+  for (int j = 0; j < 16; j++) {
+    const uint32_t* r = (const uint32_t*)(rows + (size_t)(j * ch / 16) * stride);
+    for (int i = 0; i < 16; i++) h = (h ^ r[i * cw / 16]) * 16777619u;
+  }
+  return h;
+}
+
 void BrowserPageGoanna::pluginLaneClose(const char* why) {
   fprintf(stderr, "[jihad-bs] plugin lane closed after %ld frames: %s (damage %d,%d %dx%d valid %d) at %lld\n", mLane.frames, why, mDamageX, mDamageY, mDamageW, mDamageH, (int)mDamageValid, (long long)jihadNowMs());
   if (mLane.keptInside) fprintf(stderr, "[jihad-bs] plugin lane: kept open %u times for a composite a paint of the plugin's own rect explained\n", mLane.keptInside);
@@ -7767,7 +7780,8 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
       struct timeval tv; gettimeofday(&tv, nullptr);
       const int64_t wall = (int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000;
       if (mLane.lastPubWall && wall - mLane.lastPubWall >= sGapMs)
-        fprintf(stderr, "[jihad-frame] the lane's publish gap %lld ms at %lld\n", (long long)(wall - mLane.lastPubWall), (long long)wall);
+        fprintf(stderr, "[jihad-frame] the lane's publish gap %lld ms at %lld sig %08x\n", (long long)(wall - mLane.lastPubWall), (long long)wall,
+                jihadLaneSig(frame + (size_t)row * stride + (size_t)col * 4, stride, cw, ch));
       mLane.lastPubWall = wall;
     }
   }
@@ -7814,7 +7828,7 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
 // express thread with the frame lock (so the main thread is away in the engine or between ticks), one that has waited
 // JIHAD_PLUGIN_LANE_OFFMAIN_MS (15 by default; 0 turns it off) goes to the card: its rect copied from the player's surface into the next buffer and
 // published, as pluginLaneFrame does. No engine call from here: what the lane may do is the main thread's last word
-// (open, direct, its geometry; no look or blind time running, no other publish since, the beat not due), and the main
+// (open, direct, its geometry; no other publish since, the beat not due), and the main
 // thread's next look sees whatever changed meanwhile. The buffer's damage, mNeedsPaint and mDamage* are left alone (the
 // pump writes them without the lock). The engine answers the frame when the main thread gets to it, and never shows
 // a frame older than one on the card.
@@ -7830,7 +7844,10 @@ bool BrowserPageGoanna::laneOffMainStep(int64_t now) {
   const FlashRect r = mLane.rect;
   const int fw = r.r - r.l, fh = r.b - r.t;
   if (fullW != fw || fullH != fh) return false;
-  if (mLane.proofDue || mLane.lookUntil || mPubSeq != mLane.pubSeq || xLeads(now) ||
+  // a look or the blind time after an open running is no bar: the main thread publishes the lane's frames through both
+  // and shuts the lane only on what the engine tells it, which it still does (a first tap's focus repaint starts a
+  // look, and its reaction frame waited 57 ms for the main thread behind that bar: probe52)
+  if (mPubSeq != mLane.pubSeq || xLeads(now) ||
       mAdapterScrollX != mLane.adapterX || mAdapterScrollY != mLane.adapterY ||
       now - mLane.openMs >= (mLane.beatMs > 0 ? mLane.beatMs : 5000))
     return false;
@@ -7874,7 +7891,8 @@ bool BrowserPageGoanna::laneOffMainStep(int64_t now) {
       struct timeval tv; gettimeofday(&tv, nullptr);
       const int64_t wall = (int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000;
       if (mLane.lastPubWall && wall - mLane.lastPubWall >= sGapMs)
-        fprintf(stderr, "[jihad-frame] the lane's publish (off the main thread) gap %lld ms at %lld\n", (long long)(wall - mLane.lastPubWall), (long long)wall);
+        fprintf(stderr, "[jihad-frame] the lane's publish (off the main thread) gap %lld ms at %lld sig %08x\n", (long long)(wall - mLane.lastPubWall), (long long)wall,
+                jihadLaneSig(frame + (size_t)row * stride + (size_t)col * 4, stride, cw, ch));
       mLane.lastPubWall = wall;
     }
   }

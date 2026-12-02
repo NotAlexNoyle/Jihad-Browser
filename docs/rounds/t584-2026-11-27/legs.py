@@ -11,6 +11,7 @@ import json, re, sys
 ev = json.load(open(sys.argv[1]))["events"]
 taps = [int(x) for x in (sys.argv[3] if len(sys.argv) > 3 else "1,2,3").split(",")]
 kinds = {"pen": [], "show": [], "receipt": [], "publish": []}
+sigs = {}   # a publish's picture signature (2026-12-02): the reaction is the first publish whose picture changed
 offmain = set()
 for line in open(sys.argv[2], errors="replace"):
     m = re.search(r"at (\d{13})", line)
@@ -21,6 +22,8 @@ for line in open(sys.argv[2], errors="replace"):
     elif "daemon's receipt" in line: kinds["receipt"].append(t)
     elif "lane's publish" in line:
         kinds["publish"].append(t)
+        ms = re.search(r"sig ([0-9a-f]{8})", line)
+        if ms: sigs[t] = ms.group(1)
         if "off the main thread" in line: offmain.add(t)
 def after(k, t): return next((x for x in sorted(kinds[k]) if x >= t), None)
 for k in taps:
@@ -29,6 +32,17 @@ for k in taps:
     show = after("show", pen) if pen else None
     rec = after("receipt", show) if show else None
     pub = after("publish", show) if show else None
+    if sigs and pen:
+        # the first publish after the pen down whose picture differs from the one before it: the reaction's
+        pubs = sorted(kinds["publish"])
+        prev = None
+        for x in pubs:
+            if x < pen - 2000: continue
+            if x >= pen and prev is not None and sigs.get(x) and sigs.get(x) != sigs.get(prev):
+                pub = x
+                show = max([s_ for s_ in kinds["show"] if s_ <= x], default=show)
+                break
+            prev = x
     f = lambda a, b: "%4d" % (b - a) if a is not None and b is not None else "   ?"
     print("  tap %d: picture %3d ms = card in %s + player %s + to the card %s%s + card out %s   (the main thread's receipt %s after the show)" % (
         k, round(e.get("picture_wait") or -1), f(tap, pen), f(pen, show), f(show, pub), " off" if pub in offmain else "    ", f(pub, pic), f(show, rec)))

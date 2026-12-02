@@ -224,6 +224,7 @@ public:
   void expressCommandDone(uint32_t tag) { if (tag > mXCmdDone) mXCmdDone = tag; }
   void expressReturn(int sharedBufferKey);
   bool expressStep(int64_t now);
+  bool laneOffMainStep(int64_t now);   // T-584: the express thread (the frame lock): the lane's newest frame while the main thread is away
   bool overviewStep(int64_t now);   // T-504: the express thread (the frame lock): the overview's windows
   // out of the express lane's reach at once, its frames waited out: the card left (reap), its proxy
   // is deleted now and this page perhaps only at the tick's end
@@ -952,6 +953,7 @@ private:
   std::map<void*, int>     mPluginRectIds;
   std::map<int, FlashRect> mEmittedFlashRects;
   int64_t mPluginTouchMs = 0;   // T-584: the last pen down on a movie (the core hold's touch trigger)
+  int64_t mOffSeenMs = 0;       // T-584: when the express thread first saw a noted frame the card has not (0: none)
   // T-598: the video controls' strips, sent as the adapter's DEFAULT interactive rects (type 0: touches there go to the
   // page, no movie latch); a map of their own so nothing that asks "is a plugin on the page" counts them
   std::map<void*, int>     mVideoRectIds;

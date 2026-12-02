@@ -179,6 +179,16 @@ extern "C" {
   int jihad_plugin_palm_page_focus(nsIDocShell* aDocShell, int aGain) __attribute__((weak));
   // OPTIONAL: plugin frames received (PluginInstanceParent::RecvShow). Fallback: the dirty flag.
   uint32_t jihad_plugin_frame_seq(void) __attribute__((weak));
+  // OPTIONAL (engine 0142): this process's calls that waited for the other side's answer (ipc/glue/MessageChannel.cpp),
+  // for the long-pump line (T-584). Fallback: the line without them.
+  void jihad_ipc_waits(uint32_t* aOut, int aClear) __attribute__((weak));
+  // OPTIONAL (engine 0144): the plugin lane's frames off the main thread (dom/plugins/ipc/PluginInstanceParent.cpp): the
+  // link thread notes each frame as it arrives, the express thread copies the newest and publishes it while the main
+  // thread is away (T-584). Fallback: the lane's frames from the main thread alone.
+  void jihad_plugin_offmain_arm(void (*aKick)()) __attribute__((weak));
+  int jihad_plugin_offmain_copy(unsigned char* aDest, int aDestStride, int aX, int aY, int aW, int aH, int* aFullW,
+                                int* aFullH) __attribute__((weak));
+  void jihad_plugin_offmain_stats(uint32_t* aOut) __attribute__((weak));
   // OPTIONAL: ask every live plugin for one frame. Fallback: the child's own repaint timer.
   int jihad_plugin_request_frame(void) __attribute__((weak));
 
@@ -225,6 +235,8 @@ inline void ReportEngineExports() {
     {"jihad_plugin_palm_spotlight", jihad_plugin_palm_spotlight != nullptr},
     {"jihad_plugin_palm_page_focus", jihad_plugin_palm_page_focus != nullptr},
     {"jihad_plugin_frame_seq", jihad_plugin_frame_seq != nullptr},
+    {"jihad_ipc_waits", jihad_ipc_waits != nullptr},
+    {"jihad_plugin_offmain_arm", jihad_plugin_offmain_arm != nullptr},
     {"jihad_plugin_request_frame", jihad_plugin_request_frame != nullptr},
     {"jihad_pulse_active_streams", jihad_pulse_active_streams != nullptr},
   };

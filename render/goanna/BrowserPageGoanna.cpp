@@ -388,6 +388,7 @@ static void jihadStartAudioPoll() {
 static std::set<BrowserPageGoanna*>* gXPages = nullptr;
 static std::thread* gXThread = nullptr;   // under the frame lock
 static void jihadExpressThread();
+namespace { void jihadExpressKick(); }   // below (T-584: the engine wakes the express thread with it)
 
 // T-580 (cavekit-flash.md R10): the plugin's CPU boost while every card of this daemon is in the background is given
 // back (engine patch 0119), and taken again when one comes to the front
@@ -444,6 +445,12 @@ BrowserPageGoanna::BrowserPageGoanna(EngineHost& host, IPageMessageSink& sink)
     if (!gXPages) {
       gXPages = new std::set<BrowserPageGoanna*>();
       gXThread = new std::thread(jihadExpressThread);
+      // T-584: the plugin lane's frames from this thread too, while the main thread is away (laneOffMainStep)
+      static const int sOffMs = getenv("JIHAD_PLUGIN_LANE_OFFMAIN_MS") ? atoi(getenv("JIHAD_PLUGIN_LANE_OFFMAIN_MS")) : 15;   // 0: off
+      if (sOffMs > 0 && jihad_plugin_offmain_arm) {
+        jihad_plugin_offmain_arm(jihadExpressKick);
+        fprintf(stderr, "[jihad-bs] plugin lane: its frames off the main thread after %d ms of waiting\n", sOffMs);
+      }
       JIHAD_GPU_LOG("[jihad-gpu] express lane on: frames while the main thread is busy (after %s ms)\n",
               getenv("JIHAD_GPU_EXPRESS_MS") ? getenv("JIHAD_GPU_EXPRESS_MS") : "45");
     }
@@ -732,6 +739,7 @@ static void jihadExpressThread() {
     if (now - w0 >= 30 && jihadTimelineOn())   // device rounds: the main thread held the frame lock this long
       fprintf(stderr, "[jihad-tl] t=%lld express waited %ld ms for the frame lock\n", (long long)now, (long)(now - w0));
     if (gXPages) for (BrowserPageGoanna* p : *gXPages) {
+      soon = p->laneOffMainStep(now) || soon;
       soon = p->expressStep(now) || soon; soon = p->overviewStep(now) || soon;
     }
     jihadBoostFrameThreads();
@@ -3625,7 +3633,17 @@ void BrowserPageGoanna::queueInput(int type, int x, int y, int detail) {
 // T-584: a pen down on a movie (content coords, as the flash rects): the core hold's touch trigger
 void BrowserPageGoanna::notePluginTouch(int x, int y) {
   for (const auto& kv : mEmittedFlashRects)
-    if (x >= kv.second.l && x < kv.second.r && y >= kv.second.t && y < kv.second.b) { mPluginTouchMs = jihadNowMs(); return; }
+    if (x >= kv.second.l && x < kv.second.r && y >= kv.second.t && y < kv.second.b) {
+      const bool fresh = !mPluginTouchMs || jihadNowMs() - mPluginTouchMs > 300;   // a tap's down, then its click
+      mPluginTouchMs = jihadNowMs();
+      // with JIHAD_FRAME_GAP_MS, the pen down's wall clock beside the stages' (the card's leg: the tap to here)
+      static const int sGapMs = getenv("JIHAD_FRAME_GAP_MS") ? atoi(getenv("JIHAD_FRAME_GAP_MS")) : 0;
+      if (sGapMs > 0 && fresh) {
+        struct timeval tv; gettimeofday(&tv, nullptr);
+        fprintf(stderr, "[jihad-frame] a pen down on the movie at %lld\n", (long long)tv.tv_sec * 1000 + tv.tv_usec / 1000);
+      }
+      return;
+    }
 }
 
 void BrowserPageGoanna::mouseEvent(int type, int x, int y, int /*detail*/) {
@@ -5167,20 +5185,30 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
   // A measurement's switch (T-576, 2026-11-23). JIHAD_TICK_LONG_MS=N: a pump of N ms or more says where it went: the
   // queued input and commands before the engine's events, those events, and what comes after them, each with the
   // thread's own CPU time (run5: under taps a pump of 150 to 300 ms on 15 ms of CPU, at about every tap).
+  // T-584 (2026-12-01): and the calls this thread made that waited for the other side's answer (the engine's own count,
+  // ipc/glue/MessageChannel.cpp, jihad_ipc_waits): how many, how long, and the three message types that waited longest
+  // (a first tap held this thread 40-60 ms on little CPU of its own)
   struct PumpParts {
     int64_t w[4] = {0, 0, 0, 0}, c[4] = {0, 0, 0, 0}; int at = 0, longMs = 0;
     void mark() {
       if (!longMs || at > 3) return;
+      if (at == 0 && jihad_ipc_waits) jihad_ipc_waits(nullptr, 1);
       struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); w[at] = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
       clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts); c[at] = (int64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000; at++;
     }
     ~PumpParts() {
       if (!longMs || at < 3) return;
       mark();
-      if (w[3] - w[0] >= (int64_t)longMs * 1000)
+      if (w[3] - w[0] >= (int64_t)longMs * 1000) {
         fprintf(stderr, "[jihad-bs] long pump: before the events %ld ms (cpu %ld), the events %ld ms (cpu %ld), after them %ld ms (cpu %ld)\n",
                 (long)((w[1] - w[0]) / 1000), (long)((c[1] - c[0]) / 1000), (long)((w[2] - w[1]) / 1000), (long)((c[2] - c[1]) / 1000),
                 (long)((w[3] - w[2]) / 1000), (long)((c[3] - c[2]) / 1000));
+        uint32_t q[11] = {0};
+        if (jihad_ipc_waits) jihad_ipc_waits(q, 0);
+        if (q[0])
+          fprintf(stderr, "[jihad-bs]   its waits on an answer (the player, the compositor): %u, %u ms; longest types 0x%x (%u, %u ms) 0x%x (%u, %u ms) 0x%x (%u, %u ms)\n",
+                  q[0], q[1] / 1000, q[2], q[8], q[5] / 1000, q[3], q[9], q[6] / 1000, q[4], q[10], q[7] / 1000);
+      }
     }
   } pumpParts;
   { static const int sLong = getenv("JIHAD_TICK_LONG_MS") ? atoi(getenv("JIHAD_TICK_LONG_MS")) : 0; pumpParts.longMs = sLong; }
@@ -7751,6 +7779,104 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
   mInFlight[slot] = true; mPaintMs[slot] = jihadNowMs();
   mActiveKey = nextBufferKey();
   mNeedsPaint = false;
+  return true;
+}
+
+// T-584 (2026-12-01): THE LANE'S FRAMES OFF THE MAIN THREAD. A movie's frame waited for the main thread 33-141 ms at a
+// page's first tap (the DOM's first press, a GC slice, the JIT; later taps 0-21: docs/rounds/t584-2026-11-27, probe42).
+// The engine's link thread notes each of the lane's frames as it arrives (jihad_plugin_offmain_*), and here, on the
+// express thread with the frame lock (so the main thread is away in the engine or between ticks), one that has waited
+// JIHAD_PLUGIN_LANE_OFFMAIN_MS (15 by default; 0 turns it off) goes to the card: its rect copied from the player's surface into the next buffer and
+// published, as pluginLaneFrame does. No engine call from here: what the lane may do is the main thread's last word
+// (open, direct, its geometry; no look or blind time running, no other publish since, the beat not due), and the main
+// thread's next look sees whatever changed meanwhile. The buffer's damage, mNeedsPaint and mDamage* are left alone (the
+// pump writes them without the lock). The engine answers the frame when the main thread gets to it, and never shows
+// a frame older than one on the card.
+bool BrowserPageGoanna::laneOffMainStep(int64_t now) {
+  static const int sOffMs = getenv("JIHAD_PLUGIN_LANE_OFFMAIN_MS") ? atoi(getenv("JIHAD_PLUGIN_LANE_OFFMAIN_MS")) : 15;   // 0: off
+  // nothing painted with the screen off (T-632) or for a thumbnail (the review of 2026-12-01, F-4)
+  if (sOffMs <= 0 || !jihad_plugin_offmain_copy || !mPage || !mLane.on || !mLane.direct || mFrozen || mDisplayOff ||
+      !mThumbPath.empty()) { mOffSeenMs = 0; return false; }
+  int fullW = 0, fullH = 0;
+  if (jihad_plugin_offmain_copy(nullptr, 0, 0, 0, 0, 0, &fullW, &fullH) != 1) { mOffSeenMs = 0; return false; }
+  if (!mOffSeenMs) mOffSeenMs = now;
+  if (now - mOffSeenMs < sOffMs) return true;   // the main thread may take it yet: looked at again in 3 ms
+  const FlashRect r = mLane.rect;
+  const int fw = r.r - r.l, fh = r.b - r.t;
+  if (fullW != fw || fullH != fh) return false;
+  if (mLane.proofDue || mLane.lookUntil || mPubSeq != mLane.pubSeq || xLeads(now) ||
+      mAdapterScrollX != mLane.adapterX || mAdapterScrollY != mLane.adapterY ||
+      now - mLane.openMs >= (mLane.beatMs > 0 ? mLane.beatMs : 5000))
+    return false;
+  const int slot = slotForKey(mActiveKey);
+  if (slot < 0) return false;
+  if (mInFlight[slot] && now - mPaintMs[slot] < 2000) return true;   // the card holds it: once it is back
+  const int id = jihadShmResolve(mActiveKey);
+  if (id < 0) return false;
+  struct shmid_ds ds; size_t segSize = (size_t)mBufSize;
+  if (shmctl(id, IPC_STAT, &ds) == 0 && ds.shm_segsz > 0) segSize = ds.shm_segsz;
+  if (segSize > kJihadReservedBytes + sizeof(BrowserOffscreenInfo)) segSize -= kJihadReservedBytes;
+  unsigned char* buf = attachShm(mActiveKey);
+  if (!buf) return false;
+  const int w = mLane.w;
+  const size_t hdr = sizeof(BrowserOffscreenInfo), stride = (size_t)w * 4;
+  if (w <= 0 || segSize < hdr + ((size_t)mLane.win + mLane.rows) * stride) return false;
+  unsigned char* frame = buf + hdr + (size_t)mLane.win * stride;
+  if (!(mLane.synced & (1u << slot))) {
+    memcpy(frame, mShmBuf[mLane.base] + hdr + (size_t)mLane.win * stride, (size_t)mLane.rows * stride);
+    mLane.synced |= 1u << slot;
+    mPage->CleanRows(frame, 0, mLane.rows);
+  }
+  int col = r.l - mLane.x, row = r.t - mLane.y, sx = 0, sy = 0, cw = fw, ch = fh;
+  if (col < 0) { sx = -col; cw += col; col = 0; }
+  if (row < 0) { sy = -row; ch += row; row = 0; }
+  if (col + cw > w) cw = w - col;
+  if (row + ch > mLane.rows) ch = mLane.rows - row;
+  if (cw <= 0 || ch <= 0) return false;
+  if (jihad_plugin_offmain_copy(frame + (size_t)row * stride + (size_t)col * 4, (int)stride, sx, sy, cw, ch, nullptr, nullptr) != 1)
+    return false;
+  mOffSeenMs = 0;
+  mPage->CleanRows(frame, row, row + ch);
+  mLane.lastRows = frame + (size_t)row * stride + (size_t)col * 4;
+  mLane.lastStride = (int)stride;
+  memcpy(buf, mLane.info.data(), mLane.info.size());
+  const long dirty[4] = { col, row, col + cw, row + ch };
+  publishWindow(mActiveKey, mLane.win, dirty, nullptr, mLane.viewRow, -1);
+  {
+    static const int sGapMs = getenv("JIHAD_FRAME_GAP_MS") ? atoi(getenv("JIHAD_FRAME_GAP_MS")) : 0;
+    if (sGapMs > 0) {
+      struct timeval tv; gettimeofday(&tv, nullptr);
+      const int64_t wall = (int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000;
+      if (mLane.lastPubWall && wall - mLane.lastPubWall >= sGapMs)
+        fprintf(stderr, "[jihad-frame] the lane's publish (off the main thread) gap %lld ms at %lld\n", (long long)(wall - mLane.lastPubWall), (long long)wall);
+      mLane.lastPubWall = wall;
+    }
+  }
+  if (!mLane.stuck.empty()) {
+    if (JihadStuckBlock* sb = shmStuck(mActiveKey)) {
+      memcpy(sb, mLane.stuck.data(), sizeof(JihadStuckBlock));
+      sb->beneathMagic = 0;
+      sb->seq = mPubSeq;
+    }
+  }
+  mLane.pubSeq = mPubSeq;
+  mLane.frames++;
+  mLane.framesAll++;
+  // counted as the main thread's lane frames are (the review of 2026-12-01, F-5: the frame-gap histogram and the paint rate)
+  mLastPaintDoneMs = jihadNowMs();
+  gJihadPaintDone++;
+  gJihadPaintPartial++;
+  JihadRecordFrameGap(mLastPaintDoneMs);
+  static uint32_t sOff = 0;
+  if (++sOff <= 10 || (sOff % 50) == 0) {
+    uint32_t st[4] = {0, 0, 0, 0};
+    if (jihad_plugin_offmain_stats) jihad_plugin_offmain_stats(st);
+    fprintf(stderr, "[jihad-bs] plugin lane: a frame off the main thread (%u so far; it was away %lld ms; noted %u, copied %u, answered as shown %u, unpaired %u)\n",
+            sOff, (long long)(jihadFrameLock().awaySinceMs() ? now - jihadFrameLock().awaySinceMs() : -1), st[0], st[1], st[2], st[3]);
+  }
+  mSink.msgPainted(mActiveKey); noteShown(mActiveKey);
+  mInFlight[slot] = true; mPaintMs[slot] = jihadNowMs();
+  mActiveKey = nextBufferKey();
   return true;
 }
 

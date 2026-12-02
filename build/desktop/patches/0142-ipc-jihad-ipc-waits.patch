@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Tue, 1 Dec 2026 19:40:35 -0500
+Subject: [PATCH] ipc: the waits on an answer, for the daemon (jihad_ipc_waits)
+
+The calls a process makes that wait for the other side's answer were
+counted (JihadIpcWait) in globals this build hides from the dynamic
+table; the daemon reads them through an exported function for its
+long-pump line (T-584: a first tap's daemon thread was held 40-90 ms,
+and the count showed it was not these waits: 2 calls, 3 ms).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ipc/glue/MessageChannel.cpp | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/ipc/glue/MessageChannel.cpp b/ipc/glue/MessageChannel.cpp
+index 11c1880e13..e0db09a959 100644
+--- a/ipc/glue/MessageChannel.cpp
++++ b/ipc/glue/MessageChannel.cpp
+@@ -1076,6 +1076,24 @@ struct JihadIpcWait {
+ };
+ }
+ 
++extern "C" {
++// Jihad (T-584, 2026-12-01): the same counts for the daemon, this process's own (its long-pump line,
++// render/goanna/BrowserPageGoanna.cpp): the globals above are hidden from the dynamic table in this build, a function
++// is not. aOut[0] the calls, [1] their us, [2..4] the longest types, [5..7] their us, [8..10] their counts; cleared
++// after when aClear.
++MOZ_EXPORT void jihad_ipc_waits(uint32_t* aOut, int aClear)
++{
++    if (aOut) {
++        aOut[0] = gJihadIpcWaits; aOut[1] = gJihadIpcWaitUs;
++        for (int i = 0; i < 3; i++) { aOut[2 + i] = gJihadIpcTopType[i]; aOut[5 + i] = gJihadIpcTopUs[i]; aOut[8 + i] = gJihadIpcTopN[i]; }
++    }
++    if (aClear) {
++        gJihadIpcWaits = gJihadIpcWaitUs = 0;
++        for (int i = 0; i < 3; i++) { gJihadIpcTopType[i] = gJihadIpcTopUs[i] = gJihadIpcTopN[i] = 0; }
++    }
++}
++}
++
+ bool
+ MessageChannel::Send(Message* aMsg, Message* aReply)
+ {
+-- 
+2.56.1
+

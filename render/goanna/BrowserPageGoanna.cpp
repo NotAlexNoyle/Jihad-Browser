@@ -6540,6 +6540,33 @@ void BrowserPageGoanna::expressDetach() {
 // kernel's hotplug interface; it unplugs it again by its own rule). Only a write of 1 where it reads 0, at
 // most every 500 ms; never the governor (a governor write once wedged the TouchPad).
 // JIHAD_NO_CPU_UP=1 turns it off.
+// The write itself on a thread of its own (T-584, 2026-12-01): bringing a core on line holds the writer in the kernel
+// 100-270 ms (synchronize_sched, kthread_create), and the main thread (the core hold) and the card's reader thread (this
+// gesture path) did it themselves: a first press's frames waited behind it (docs/rounds/t584-2026-11-27, probe47).
+namespace {
+std::mutex gCoreUpLock;
+std::condition_variable gCoreUpWake;
+bool gCoreUpWanted = false;   // under gCoreUpLock
+}
+void jihadCoreUpAsync() {
+  static std::once_flag sStart;
+  std::call_once(sStart, [] {
+    std::thread([] {
+      pthread_setname_np(pthread_self(), "JihadCoreUp");
+      for (;;) {
+        { std::unique_lock<std::mutex> l(gCoreUpLock); gCoreUpWake.wait(l, [] { return gCoreUpWanted; }); gCoreUpWanted = false; }
+        const int fd = open("/sys/devices/system/cpu/cpu1/online", O_RDWR | O_CLOEXEC);
+        if (fd < 0) continue;
+        char c = 0;
+        if (read(fd, &c, 1) == 1 && c == '0') { lseek(fd, 0, SEEK_SET); (void)!write(fd, "1", 1); }
+        close(fd);
+      }
+    }).detach();
+  });
+  { std::lock_guard<std::mutex> l(gCoreUpLock); gCoreUpWanted = true; }
+  gCoreUpWake.notify_one();
+}
+
 static void jihadSecondCoreUp() {
   static const bool sOff = getenv("JIHAD_NO_CPU_UP") != nullptr;
   static int64_t sLastMs = 0;
@@ -6547,17 +6574,16 @@ static void jihadSecondCoreUp() {
   const int64_t now = jihadNowMs();
   if (now - sLastMs < 500) return;
   sLastMs = now;
-  const int fd = open("/sys/devices/system/cpu/cpu1/online", O_RDWR | O_CLOEXEC);
+  const int fd = open("/sys/devices/system/cpu/cpu1/online", O_RDONLY | O_CLOEXEC);
   if (fd < 0) return;
   char c = 0;
-  if (read(fd, &c, 1) == 1 && c == '0') {
-    lseek(fd, 0, SEEK_SET);
-    if (write(fd, "1", 1) == 1) {
-      static uint32_t sN = 0;
-      if (sN++ < 5 || (sN % 100) == 0) fprintf(stderr, "[jihad-bs] the second core brought online for the card's gesture (%u so far)\n", sN);
-    }
-  }
+  const bool off = read(fd, &c, 1) == 1 && c == '0';
   close(fd);
+  if (off) {
+    jihadCoreUpAsync();
+    static uint32_t sN = 0;
+    if (sN++ < 5 || (sN % 100) == 0) fprintf(stderr, "[jihad-bs] the second core asked on line for the card's gesture (%u so far)\n", sN);
+  }
 }
 
 void BrowserPageGoanna::expressWant(int x, int y, double zoom, bool hasZoom, uint32_t tag) {

@@ -13,6 +13,7 @@
 #include <time.h>
 #include <fcntl.h>
 #include "JihadLunaService.h"
+#include "../goanna/JihadFrameLock.h"   // jihad::jihadCoreUpAsync (T-584)
 #include "../goanna/GoannaRenderPage.h"   // jihad::ClearCache / ClearCookies
 #include "../goanna/DialogService.h"      // jihad::NotificationSink / SetNotificationSink
 
@@ -1042,23 +1043,22 @@ void coreReap(int64_t now) {
 // powerd's doing (the kernel's thermal guard): then it is left off for a minute (Codex, 12-01: never fight it).
 void coreUp(int64_t now) {
   if (now < gCoreNoForceUntil) return;
-  const int fd = open("/sys/devices/system/cpu/cpu1/online", O_RDWR | O_CLOEXEC);
+  const int fd = open("/sys/devices/system/cpu/cpu1/online", O_RDONLY | O_CLOEXEC);
   if (fd < 0) return;
   char c = 0;
-  if (read(fd, &c, 1) == 1 && c == '0') {
-    if (now - gCoreForcedWin > 30000) { gCoreForcedWin = now; gCoreForcedN = 0; }
-    if (++gCoreForcedN > 3) {
-      gCoreNoForceUntil = now + 60000;
-      printf("[jihad-bs] core hold: core 1 taken off line %d times in 30 s with the rule off (the kernel's guard?): left alone for 60 s\n", gCoreForcedN);
-    } else {
-      lseek(fd, 0, SEEK_SET);
-      if (write(fd, "1", 1) == 1) {
-        static uint32_t sN = 0;
-        if (sN++ < 3 || (sN % 100) == 0) printf("[jihad-bs] core hold: core 1 brought on line (%u so far)\n", sN);
-      }
-    }
-  }
+  const bool off = read(fd, &c, 1) == 1 && c == '0';
   close(fd);
+  if (!off) return;
+  if (now - gCoreForcedWin > 30000) { gCoreForcedWin = now; gCoreForcedN = 0; }
+  if (++gCoreForcedN > 3) {
+    gCoreNoForceUntil = now + 60000;
+    printf("[jihad-bs] core hold: core 1 taken off line %d times in 30 s with the rule off (the kernel's guard?): left alone for 60 s\n", gCoreForcedN);
+    return;
+  }
+  // the write on its own thread: the kernel's hot-plug held this (the main) thread 100-270 ms (probe47)
+  jihadCoreUpAsync();
+  static uint32_t sN = 0;
+  if (sN++ < 3 || (sN % 100) == 0) printf("[jihad-bs] core hold: core 1 asked on line (%u so far)\n", sN);
 }
 }  // namespace
 

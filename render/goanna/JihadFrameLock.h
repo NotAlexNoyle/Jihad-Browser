@@ -43,6 +43,10 @@ namespace jihad {
 
 bool jihadExpressOn();   // BrowserPageGoanna.cpp: JIHAD_GPU_EXPRESS, the GPU path only
 void jihadExpressStop(); // BrowserPageGoanna.cpp: the express thread ended (the daemon's exit; the frame lock NOT held)
+// BrowserPageGoanna.cpp (T-584): core 1 brought on line by a thread of its own. The kernel's hot-plug holds the writer
+// 100-270 ms (synchronize_sched, kthread_create): the core hold wrote it from the main thread at a first press, and the
+// gesture path from the card's reader thread. Returns at once; never a cpufreq file of core 1's.
+void jihadCoreUpAsync();
 
 class FrameLock {
 public:

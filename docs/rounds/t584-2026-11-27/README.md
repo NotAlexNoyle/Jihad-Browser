@@ -546,3 +546,11 @@ against its own sound.
 Both of T-584's residues now sit in the player: its own first press (and every process's first touch at once) and its
 own audio-to-picture jitter with the hardware decoder. Asked Codex whether either is within Jihad's reach (the owner's
 rule: a cause outside our code is still fixed when Jihad can reach it).
+
+Codex (`answer5`): neither residue is a demonstrated limit. For the first tap: the element's focus is delivered before
+the press with a waiting call into the player; send it without a wait, in order. For H.264: no fixed lead fits
+-148..+206 into the bar; instrument the decoder's and the sound's clocks first; the shim's look for the decoder's open
+every 500 ms is no synchronisation signal. `probe57` (engine 0144: the gain-focus through the pen's queue): the Flash
+key, text and focus scripts and the sync and lane scripts 20 of 21 in the three shells (the one: Mochi's piano's
+activation picture, 299 ms); the keys' sync scripts pass in the three shells; Mochi's first taps 98-155 ms, Mojo's 206;
+a first press's input 22-46 ms on 16 ms of its own CPU (the wait gone, the DOM's work left).

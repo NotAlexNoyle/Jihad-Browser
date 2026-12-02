@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Wed, 2 Dec 2026 02:54:42 -0500
+Subject: [PATCH] plugins: the element's gain-focus without a wait
+
+A page's first tap focuses the movie's element before its press, and
+that npPalmGainFocusEvent was the press's one call that waited for the
+player (intr NPP_HandleEvent). It goes through the pen's queue now
+(JihadPenEvent), in order before the press, answered 1 as before; the
+child's queue does not count it among the pen's answers.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ dom/plugins/ipc/PluginInstanceChild.cpp  | 3 +++
+ dom/plugins/ipc/PluginInstanceParent.cpp | 9 +++++++++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/dom/plugins/ipc/PluginInstanceChild.cpp b/dom/plugins/ipc/PluginInstanceChild.cpp
+index 182e8e160f..7640ef349a 100644
+--- a/dom/plugins/ipc/PluginInstanceChild.cpp
++++ b/dom/plugins/ipc/PluginInstanceChild.cpp
+@@ -4472,6 +4472,9 @@ PluginInstanceChild::JihadDrainPen()
+         int16_t handled = 0;
+         AnswerNPP_HandleEvent(next, &handled);
+         const int et = next.event.eventType;
++        if (et == npPalmSystemEvent) {
++            continue;   // T-584: the element's gain-focus, in order with the pen; nobody reads its answer
++        }
+         int kind = et == npPalmPenDownEvent ? 0 : et == npPalmPenUpEvent ? 1 : et == npPalmPenMoveEvent ? 2
+                  : et == npPalmPenClickEvent ? 3 : 4;
+         int16_t h = handled ? 1 : 0;
+diff --git a/dom/plugins/ipc/PluginInstanceParent.cpp b/dom/plugins/ipc/PluginInstanceParent.cpp
+index e97d92248d..2eb9269f52 100644
+--- a/dom/plugins/ipc/PluginInstanceParent.cpp
++++ b/dom/plugins/ipc/PluginInstanceParent.cpp
+@@ -2374,6 +2374,15 @@ PluginInstanceParent::NPP_HandleEvent(void* event)
+     // The pen's click and double click too (2026-11-23): the click that follows a tap's up was the one pen event
+     // still sent with a wait, and the daemon's main thread stood some 50 ms at two taps of three for the player to
+     // come to it between two frames (Jihad-Browser docs/rounds/t576-count-2026-11-22, run16).
++    // And the element's gain-focus (T-584, 2026-12-02; Codex's advice): a page's first tap focuses the movie's element
++    // before its press, and that event was the press's one call that waited for the player (20-54 ms of a first tap's
++    // input); in the same queue it keeps its place before the press. The movie takes it as nothing when it has the focus
++    // (the child sends one at its start); its answer was 1, and nothing reads it but the focus event's default.
++    const bool jihadGainFocus = npevent->eventType == npPalmSystemEvent &&
++                                npevent->data.systemEvent.type == npPalmGainFocusEvent;
++    if (sPenAsync && jihadGainFocus) {
++        return SendJihadPenEvent(npremoteevent) ? 1 : 0;
++    }
+     if (sPenAsync && (npevent->eventType == npPalmPenDownEvent || npevent->eventType == npPalmPenUpEvent ||
+                       npevent->eventType == npPalmPenMoveEvent || npevent->eventType == npPalmPenClickEvent ||
+                       npevent->eventType == npPalmPenDoubleClickEvent)) {
+-- 
+2.56.1
+

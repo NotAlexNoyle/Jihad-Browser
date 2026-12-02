@@ -1,0 +1,34 @@
+CLOCK 0 s: line 17 wait
+WAIT ok 17-rect sel:embed
+CLOCK 0 s: line 18 expect
+CHECK ok 18-flash-rate: content 40,119-440,417: 3.0 s, flips 42 (14.0/s), changes 41 (13.7/s), reads 44, distinct 41, spacing median 63 p90 141 max 229 ms (wanted 12..100/s)
+CLOCK 4 s: line 19 flash-tap
+  flash tap on stage 100,100 (showAll) at 140 218
+CLOCK 6 s: line 20 wait
+WAIT ok 20-text down = [down 101 100]
+CLOCK 7 s: line 21 expect
+CHECK ok 21-flash-rate: content 40,119-440,417: 3.0 s, flips 62 (20.7/s), changes 62 (20.7/s), reads 63, distinct 63, spacing median 37 p90 90 max 145 ms (wanted 12..100/s)
+CLOCK 11 s: line 22 tap
+  tap at 223,463 -> clickAt 224 385
+CLOCK 14 s: line 23 expect
+CHECK ok 23-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 15 s: line 24 type
+CLOCK 16 s: line 25 wait
+WAIT ok 25-text pfv = [pf ab]
+CLOCK 16 s: line 26 chrome
+  chrome kb-hide tapped at 732 993
+CLOCK 16 s: line 27 expect
+CHECK ok 27-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 18 s: line 28 expect
+CHECK ok 28-flash-rate: content 40,119-440,417: 5.0 s, flips 99 (19.8/s), changes 98 (19.6/s), reads 100, distinct 98, spacing median 41 p90 98 max 165 ms (wanted 12..100/s)
+CLOCK 24 s: line 29 expect
+CHECK ok 29-audio: the movie's audio: open running audible
+CLOCK 24 s: line 30 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 268
+CLOCK 26 s: line 31 expect
+CHECK ok 31-number: n-down = 2 (wanted 2..2)
+CLOCK 27 s: line 32 expect
+CHECK ok 32-flash-rate: content 40,119-440,417: 3.0 s, flips 51 (17.0/s), changes 51 (17.0/s), reads 52, distinct 50, spacing median 49 p90 117 max 178 ms (wanted 12..100/s)
+CLOCK 31 s: line 33 expect
+CHECK ok 33-plugin: plugin-container 1459: alive (state S, cpu ticks 909 to 989)
+CHECKS 9 FAILS 0

@@ -1,0 +1,48 @@
+# T-584 (2026-12-02): the keys stamped, with long inputs and pumps told: the first tap with the element's gain-focus sent without a wait (probe57).
+# A tap's sound against its picture on a control movie (cavekit-flash.md R14, T-584): jihad-sync-keys.swf
+# (render/goanna/test/make-sync-keys-swf.py), five keys drawn white while pressed whose press sound starts at its own
+# first sample: PCM 44.1 kHz, PCM 11.025 kHz, MP3 44.1, 22.05 and 11.025 kHz (SeekSamples 1105, LAME's delay). Each key
+# twice, 2.5 s apart, the sink and the movie recorded together (tools/host/av-sync.py, taps): the events in tap order
+# are keys 0-4 then 0-4 again. PCM 44.1 against PCM 11.025 reads what the sample rate costs; MP3 against PCM at one rate
+# whether the player skips SeekSamples (if not, 25, 50 and 100 ms of silence come first). The piano's and the games'
+# readings are then the browser's path plus the title's own. The bar is the owner's of 2026-11-27: no sound more than
+# 45 ms before its picture or 125 ms after it.
+id: focus-keys
+section: Flash
+item: A Flash control movie's tap sounds against their pictures (five keys: PCM and MP3 at three rates): each key's sound heard within 45 ms before and 125 ms after the key is drawn pressed, with no dropout or click at the sink
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=1&quiet=1&swf=jihad-sync-keys.swf&w=600&h=300
+kit: cavekit-flash.md R14
+env: JIHAD_FRAME_GAP_MS=1 JIHAD_TICK_LONG_MS=30
+wait rect m 30
+wait still m 15
+sound-record 56000 m
+stage-tap m 600 300 62 150
+pause 2500
+stage-tap m 600 300 180 150
+pause 2500
+stage-tap m 600 300 298 150
+pause 2500
+stage-tap m 600 300 416 150
+pause 2500
+stage-tap m 600 300 534 150
+pause 2500
+stage-tap m 600 300 62 150
+pause 2500
+stage-tap m 600 300 180 150
+pause 2500
+stage-tap m 600 300 298 150
+pause 2500
+stage-tap m 600 300 416 150
+pause 2500
+stage-tap m 600 300 534 150
+wait quiet 'FATAL SIGNAL' 4
+sound-record-end
+expect sound-read onsets-min 8
+expect sound-read dropouts 0
+expect sound-read clicks 0
+expect av-sync events-min 8
+expect av-sync early-max 45
+expect av-sync late-max 125
+expect av-sync picture-wait-max 250
+expect plugin 3 alive

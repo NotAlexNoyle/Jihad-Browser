@@ -1,0 +1,1 @@
+Codex ran out of credit on this question (2026-12-01, until 12:14 AM). The design was read by an Opus subagent instead; its pick (the link thread notes, the express thread publishes) is summarised in ../README.md, "the lane's frames off the main thread".

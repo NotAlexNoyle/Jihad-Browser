@@ -406,3 +406,84 @@ to the host's test servers not answering: "The server took too long to answer"):
 run's FIRST tap (Mochi, 312 ms), core 1 taken off line 5 ms before its picture: the hold is asked at the pen down but
 reaches powerd after powerd's own rule acted. The first tap after a quiet spell is the case the touch hold cannot
 cover (its ask is asynchronous); every later tap was held.
+
+## 2026-12-01, evening: a run's first tap (`probe30` to `probe33`)
+
+Every run's first tap is slow in every shell (picture 90-170 ms; Mochi 210-363 ms at times) and every later one
+45-60 ms. Not the CPU: core 1 on line and cpu0 at 1188 MHz at every first tap (`probe29` laid against cpuwatch). The
+daemon's log at a first press (`probe29`, `probe31`, JIHAD_TICK_LONG_MS=30):
+
+- the element's focus sends the player npPalmGainFocusEvent (the one synchronous call left on a press; the pen events
+  go without waiting, JihadPenEvent): "long input: kind 0 took 20-41 ms (cpu 16-17)";
+- the next pumps: "the events 43-65 ms (cpu 4-5)" and "kind 1 took 38-66 ms (cpu 8-15)": this thread waits 40-60 ms
+  with little CPU of its own;
+- meanwhile the player showed its frame (+82 ms) and the daemon took it in only at +264 ms (`probe29` Mochi, the frame
+  gap instrument): the frame waited on the daemon's main thread;
+- the lane then closed, "a composite nothing painted explains": the engine's paint-rect answer came after the look
+  (`probe31` Mojo: the answer 200 ms after the close).
+
+`probe30`: the lane's look lengthened by this thread's stalls in it (pumps and paints past 20 ms, up to a second):
+first taps unchanged (Mochi 210-363, Enyo 94-138, Mojo 137-166); the lane's scripts pass. Kept out of the commits until
+the wait is named. `probe32`: the engine's IPC message log (MOZ_IPC_MESSAGE_LOG) is compiled into DEBUG builds only;
+nothing printed. `probe33`: the engine's own count of waits (JihadIpcWait, ipc/glue/MessageChannel.cpp) is in globals
+this build hides from the dynamic table ("not found"); engine patch 0142 exports it as a function, jihad_ipc_waits.
+
+`probe34` (engine 0142 exports the count as jihad_ipc_waits; the daemon's long-pump line prints it): the first press's
+pumps made 2 waits, 3 ms. Not the player. The thread was PUT OFF (30-50 involuntary switches in a tick, 0-5 voluntary).
+`probe35` (procwatch.c, each process's ticks every 80 ms): no two cores full at a first tap (some 12 of 16 ticks an 80
+ms); the card's process (WebAppMgr) 11 ticks in one 80 ms at Mojo's first tap. Found on the way: our own harness reads
+the whole daemon log with `wc -c <` before every tap (fingerlib fl_mark/fl_since), some 450 ms of a core each time at
+nice -1, above the browser's nice 5; done 40-90 ms before each tap, so not this, but a load on every measurement.
+
+`probe36`, `probe37` (pcwatch.c: the daemon's main thread's state and user PC every 2 ms from /proc; pcread.py names them
+against the unstripped libxul): the first tap's window holds 78-122 running samples, later taps 48-69; the first's own:
+a GC's unmarking (js::gc::ChunkBitmap::unmark, Arena::unmarkAll, marking), zlib's inflate, the JIT, first restyles and
+display lists. `probe38` (MOZ_GCTIMER, MOZ_LOG for the loader and the jar): no module is loaded at a first press; a
+page's first GC (CC_WAITING, then INTER_SLICE_GC slices of 40 ms every 100 ms: the engine's budget when nothing has
+painted for 100 ms, which in this off-screen daemon is always) runs some 20 s after the load, the time of a test's
+first tap. `probe39` (engine 0143: that budget a pref, 10 ms): the slices at 10 ms, the first taps unchanged (Enyo
+119-145, Mochi 115-375, Mojo 162-185). Dropped.
+
+Every first tap shut the lane, "a composite nothing painted explains" (probe31 to probe38). `probe40`/`probe41` (a
+composite within 600 ms of a pen down on the movie looked into for a second): the lane stays open a second, the engine
+never tells of that paint until a real composite, and the first picture is as late: the close was not the cause.
+Dropped, with probe30's change.
+
+`probe42` (legs.py; JIHAD_FRAME_GAP_MS=1 stamps every stage of every frame and each pen down on the movie): a tap's
+picture in its legs, the first tap against the later ones:
+
+| leg | first tap | later taps |
+|---|---|---|
+| the card's, in: the tap to the daemon's pen down | 15-26 ms | 9-26 ms |
+| the player's: the pen down to its next frame shown | 36-81 ms | 0-18 ms |
+| the receipt: that frame to the daemon's main thread taking it | 33-141 ms | 0-21 ms |
+| the lane: the receipt to the lane's publish | 10-25 ms | 1-5 ms |
+| the card's, out: the publish to the screen | 11-46 ms | 22-60 ms |
+
+So a first tap is the player's own first press (Flash's work, in its process) and the daemon's main thread's one-time
+work over that press, which the player's frame waits behind.
+
+`probe43`: the engine and daemon back without the dropped changes (0143's GC pref, the look's), the instruments kept:
+the lane's, the sound's and the sync scripts 18 of 21 (the three: first taps).
+
+## 2026-12-01, night: the lane's frames off the main thread (`probe44` to `probe46`)
+
+A design read (an Opus subagent; Codex was out of credit until 12:14 AM): the link thread notes each JihadShow as it
+arrives, and the daemon's express thread publishes the newest noted frame while the main thread is away; every answer
+to the player stays on the main thread. Engine (patch 0143): MessageChannel's gJihadLinkHook; in PluginInstanceParent
+the notes (every JihadShow, its instance and surface), a surface table (the SharedMemory held), the main thread's
+pairing (the first note of its instance, its surface checked), a frame on the card answered at once and an older one
+never shown; jihad_plugin_offmain_arm/_copy/_stats. Daemon: BrowserPageGoanna::laneOffMainStep on the express thread
+(no engine call; the lane's last word from the main thread), JIHAD_PLUGIN_LANE_OFFMAIN_MS (15 by default, 0 off).
+
+`probe44` (on with the switch): the keys in the three shells pass; frames went off the main thread 3 to 32 times a run;
+the main thread's receipt of Enyo's first tap's frame came 777 ms after the show, the picture at 127 ms. `probe45`
+(on by default): the lane's, sound's and sync scripts 22 of 24, the clips 5 of 6. A review (ck:inspector, Opus): F-1
+a lane close could put an older (perhaps torn) frame on the card and an answer could go out of order; F-2 async IPDL
+messages carry no seqno (the pairing was first in, first out, and "unpaired 0" proved nothing); F-3 an actor's Id() is 1
+in its destructor (the clear never ran); F-4 no publish with the screen off; F-5 the counters; F-7 includes. All fixed
+(F-6, the link thread waiting out a copy of 1-2 ms under the lock, left). `probe46` (the fixed build): 21 of 24 (the
+three: first presses), the clips 6 of 6, the sync scripts 5 of 6; off the main thread every run, unpaired 0 or 1.
+
+What it does not do: a first tap's picture is still 78-177 ms (the keys) and Mochi's piano's first press 451-511 ms.
+The main thread's wait was one leg; the card's legs and the player's own first press remain.

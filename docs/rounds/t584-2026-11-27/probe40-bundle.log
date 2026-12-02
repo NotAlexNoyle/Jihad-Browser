@@ -1,0 +1,31 @@
+engine: the PGO build (/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/out-arm/obj-jihad-goanna-arm-pgo/dist)
+  the Flash ALSA shim: libasound.so
+  NSS: libnss_dns.so.2
+  NSS: libnss_files.so.2
+  NSS: libresolv.so.2
+  gconv: 46 files, 24K
+  NSS module: libnssckbi.so
+  NSS module: libsoftokn3.so
+  NSS module: libfreebl3.so
+  NSS module: libfreeblpriv3.so
+  ffvpx: libmozavutil.so
+  ffvpx: libmozavcodec.so
+  ffmpeg: libavcodec.so.58 + libavutil.so.56 (H.264, AAC, MP3; LGPL v2.1+)
+services-sync.js: 7 palemoon.org lines before, 0 after
+  branding: chrome://branding/ registered (about:addons brand.dtd)
+  components: 12 manifests registered, modules/JihadEngine.jsm
+  prefs ui: about:preferences + about:settings registered (chrome://jihad-prefs/)
+  xpi prompt: @mozilla.org/addons/web-install-prompt;1 registered (card-side confirm)
+  printing: @riverstonerelay.net/jihad/print;1 registered (IPP, any driverless printer)
+  long-press: @riverstonerelay.net/jihad/page-commands;1 registered (select, copy, cut)
+  bundled add-ons: Palefill 1.30 (unmodified, sha256 verified), offered once per profile
+  content blocking: components/jihadContentBlocker.js + blocklists/ (EasyList, EasyPrivacy; sha256 verified)
+  identity: components/jihadUserAgent.js (52.9 by default; a learned current identity per site)
+  web compat: components/jihadWebCompat.js (shims for what the engine lacks, per page)
+  personas: components/jihadPersonas.js + the engine's LightweightThemeManager
+  certificates: webOS's added CAs, the Relay's on request, the CA question; proxy: webOS's setting
+  bundled Personas: 2
+  startup-cache watch list: 31 files
+=== bundle assembled: /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/device-bundle (id 9bc32586355151a2d984c71ff62e08ec) ===
+files: 65, size: 815M
+libxul: 742M

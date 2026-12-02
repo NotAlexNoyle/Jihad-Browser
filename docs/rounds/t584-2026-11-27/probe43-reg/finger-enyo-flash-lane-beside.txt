@@ -1,0 +1,15 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 1 s: line 13 wait
+WAIT ok 13-text state = [ticks 12]
+CLOCK 1 s: line 14 expect
+CHECK ok 14-flash-rate: content 40,123-440,421: 3.0 s, flips 53 (17.7/s), changes 33 (11.0/s), reads 54, distinct 34, spacing median 56 p90 82 max 145 ms (wanted 8..100/s)
+CLOCK 5 s: line 15 expect
+CHECK ok 15-flash-rate: content 40,463-340,611: 3.0 s, flips 54 (18.0/s), changes 53 (17.7/s), reads 55, distinct 49, spacing median 53 p90 91 max 117 ms (wanted 2..100/s)
+CLOCK 9 s: line 16 expect
+CHECK ok 16-flash-rate: content 40,643-340,791: 3.0 s, flips 53 (17.7/s), changes 12 (4.0/s), reads 54, distinct 4, spacing median 59 p90 86 max 108 ms (wanted 2..100/s)
+CLOCK 14 s: line 17 expect
+CHECK ok 17-flash-rate: content 40,123-440,421: 3.0 s, flips 56 (18.7/s), changes 38 (12.7/s), reads 57, distinct 39, spacing median 52 p90 88 max 109 ms (wanted 8..100/s)
+CLOCK 18 s: line 18 expect
+CHECK ok 18-plugin: plugin-container 5075: alive (state S, cpu ticks 250 to 276)
+CHECKS 5 FAILS 0

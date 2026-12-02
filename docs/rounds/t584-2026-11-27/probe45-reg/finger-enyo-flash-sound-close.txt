@@ -1,0 +1,29 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-rect sel:embed
+CLOCK 1 s: line 12 expect
+CHECK ok 12-audio: the movie's audio: open running audible
+CLOCK 2 s: line 13 launch
+WAIT ok 13-launch: load done
+CLOCK 5 s: line 14 expect
+CHECK ok 14-audio: the movie's audio: closed
+CLOCK 5 s: line 15 launch
+WAIT ok 15-launch: load done
+CLOCK 9 s: line 16 wait
+WAIT ok 16-rect sel:embed
+CLOCK 11 s: line 17 expect
+CHECK ok 17-audio: the movie's audio: open running audible
+CLOCK 11 s: line 18 audio-mark
+  the plugin's streams marked: 808 808 
+CLOCK 12 s: line 19 chrome
+  chrome reload tapped at 582 52
+CLOCK 13 s: line 20 expect
+CHECK ok 20-audio-renewed: the marked streams (808 808 ) are gone within 2 s; open now: none
+CLOCK 15 s: line 21 expect
+CHECK ok 21-audio: the movie's audio: open running audible
+CLOCK 16 s: line 22 card-close
+  the card closed (1 process(es))
+CLOCK 17 s: line 23 expect
+CHECK ok 23-audio: the movie's audio: closed
+CLOCK 18 s: line 24 expect
+CHECK ok 24-sound: no sound at the output sink: peak 0 rms 0 frames 45056 hz 0 env 0,0,0,0,0,0
+CHECKS 7 FAILS 0

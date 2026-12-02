@@ -1,0 +1,208 @@
+[mochi] first-keys: fail (13 lines, 0 kept, 129 s)
+  41724 lines; 1796164700414 S 2d060e18
+tap 1 (picture 270 ms): 155 samples, states {'S': 39, 'R': 108, 'D': 8}
+    39 S libc.so.6              
+    24 R libc.so.6              
+    13 R libxul.so              js::gc::ChunkBitmap::unmark(js::gc::Cell const*, unsigned int)
+     8 D jihad-browserserver    ??
+     6 R libpthread.so.0        
+     5 R libxul.so              mozilla::gfx::BaseIntRegion<mozilla::gfx::IntRegionTyped<mozilla::gfx::UnknownUnits>, mozi
+     4 R libxul.so              mozilla::EventListenerManager::GetLegacyEventMessage(mozilla::EventMessage) const
+     4 R libxul.so              mozilla::plugins::PluginInstanceParent::JihadLaneCopy(unsigned char*, int, int, int, int, 
+     3 R libxul.so              nsFrame::ShouldApplyOverflowClipping(nsIFrame const*, nsStyleDisplay const*)
+     3 R libxul.so              js::IsWindowProxy(JSObject*)
+     3 R libxul.so              MOZ_Z_inflate_fast
+     3 R libxul.so              js::IsWrapper(JSObject*)
+     3 R libxul.so              js::detail::HashTable<js::InitialShapeEntry const, js::HashSet<js::InitialShapeEntry, js::
+     2 R libmemcpy.so           
+     2 R jihad-browserserver    mozilla::TimeStamp::ComputeProcessUptime()
+     2 R libxul.so              mozilla::ContainerState::ProcessDisplayItems(nsDisplayList*)
+     2 R libxul.so              BuildDisplayListForTopLayerFrame(nsDisplayListBuilder*, nsIFrame*, nsDisplayList*)
+     2 R jihad-browserserver    jihad::JihadHelperDialog::BeginSave(nsIHelperAppLauncher*, bool)
+     1 R libxul.so              nsAutoRefCnt::operator++()
+     1 R libxul.so              nsCOMPtr_base::nsCOMPtr_base(nsISupports*)
+     1 R libxul.so              js::irregexp::TextElement::length() const
+     1 R libxul.so              JSString::isInline() const
+     1 R libxul.so              js::detail::HashTable<js::AtomStateEntry const, js::HashSet<js::AtomStateEntry, js::AtomHa
+     1 R libxul.so              js::ShapeTable::Entry& js::ShapeTable::searchUnchecked<(js::MaybeAdding)1>(jsid)
+     1 R ld-2.23.so             
+tap 2 (picture 50 ms): 172 samples, states {'S': 108, 'R': 64}
+   108 S libc.so.6              
+    30 R libc.so.6              
+    11 R libpthread.so.0        
+     4 R libxul.so              mozilla::plugins::PluginInstanceParent::JihadLaneCopy(unsigned char*, int, int, int, int, 
+     3 R libxul.so              mozilla::EventListenerManager::WindowFromListener(mozilla::EventListenerManager::Listener*
+     3 R libxul.so              _moz_cairo_surface_get_reference_count
+     1 R libxul.so              Interpret(JSContext*, js::RunState&)
+     1 R libxul.so              nsIdentifierMapEntry::nsIdentifierMapEntry(nsIdentifierMapEntry&&)
+     1 R libxul.so              mozilla::RefPtrTraits<mozilla::TimelineConsumers>::Release(mozilla::TimelineConsumers*)
+     1 R libxul.so              non-virtual thunk to nsGlobalWindow::QueryInterface(nsID const&, void**)
+     1 R libxul.so              jihad_ipc_waits
+     1 R jihad-browserserver    void std::vector<JihadBrowserServer::PendingNewPage, std::allocator<JihadBrowserServer::Pe
+     1 R ?                      
+     1 R libxul.so              nsThread::ProcessNextEvent(bool, bool*)
+     1 R libxul.so              vld1q_u32
+     1 R libxul.so              mozilla::net::nsStandardURL::GetMutable(bool*)
+     1 R jihad-browserserver    jihad::LunaServiceStop()
+     1 R libstdc++.so.6         
+     1 R jihad-browserserver    ??
+tap 3 (picture 53 ms): 173 samples, states {'S': 104, 'R': 65, 'D': 4}
+   104 S libc.so.6              
+    31 R libc.so.6              
+     4 D jihad-browserserver    ??
+     3 R jihad-browserserver    mozilla::TimeStamp::ComputeProcessUptime()
+     2 R libxul.so              nsIdentifierMapEntry::nsIdentifierMapEntry(nsIdentifierMapEntry&&)
+     2 R libglib-2.0.so.0       
+     2 R libxul.so              nsTArray_base<nsTArrayInfallibleAllocator, nsTArray_CopyWithMemutils>::Length() const
+     2 R libxul.so              JS_BeginRequest(JSContext*)
+     2 R libxul.so              mozilla::plugins::PluginInstanceParent::JihadLaneCopy(unsigned char*, int, int, int, int, 
+     2 R libpthread.so.0        
+     1 R libxul.so              mozilla::layers::CompositorBridgeParent::JihadRequests() const
+     1 R libxul.so              JS::Rooted<JSFunction*>::rootLists(js::ContextFriendFields*)
+     1 R libxul.so              nsACString_internal::nsACString_internal(char*, unsigned int, unsigned int)
+     1 R libxul.so              jihad_plugin_lane_copy
+     1 R jihad-browserserver    ??
+     1 R libxul.so              nsDOMWindowUtils::GetScrollXY(bool, int*, int*)
+     1 R libxul.so              nsIPresShell::GetRootScrollFrame() const
+     1 R jihad-browserserver    jihad::BrowserPageGoanna::pluginLaneFrame(unsigned char*, unsigned int, unsigned int, int,
+     1 R libxul.so              int const& std::max<int>(int const&, int const&)
+     1 R libxul.so              nsDisplayListBuilder::CurrentPresShellState()
+     1 R libxul.so              nsTArray_Impl<mozilla::EventListenerManager::Listener, nsTArrayInfallibleAllocator>::Eleme
+     1 R libxul.so              Interpret(JSContext*, js::RunState&)
+     1 R libxul.so              JSCompartment::enter()
+     1 R libxul.so              nsConditionalResetStyleData::GetStyleData(nsStyleStructID, nsStyleContext*, bool) const
+     1 R jihad-browserserver    mozilla::TimeStamp::Startup()
+[mojo] first-keys: fail (13 lines, 0 kept, 124 s)
+  37932 lines; 1796165054820 S 2d060e18
+tap 1 (picture 133 ms): 126 samples, states {'S': 36, 'R': 89, 'D': 1}
+    35 S libc.so.6              
+    17 R libc.so.6              
+     7 R libpthread.so.0        
+     6 R libxul.so              mozilla::plugins::PluginInstanceParent::JihadLaneCopy(unsigned char*, int, int, int, int, 
+     4 R libxul.so              gfxPrefs::GetSingleton()
+     3 R jihad-browserserver    jihad::RuntimeTryUserDownloadDir(std::__cxx11::basic_string<char, std::char_traits<char>, 
+     3 R libxul.so              js::gc::FreeSpan::initAsEmpty()
+     3 R libxul.so              nsDisplayBackgroundImage::AppendBackgroundItemsToTop(nsDisplayListBuilder*, nsIFrame*, nsR
+     3 R libxul.so              std::__atomic_base<unsigned int>::fetch_add(unsigned int, std::memory_order)
+     2 R jihad-browserserver    mozilla::TimeStamp::ComputeProcessUptime()
+     2 R libxul.so              mozilla::dom::Event::GetScreenCoords(nsPresContext*, mozilla::WidgetEvent*, mozilla::gfx::
+     2 R libxul.so              js::detail::HashTable<js::gc::StoreBuffer::SlotsEdge const, js::HashSet<js::gc::StoreBuffe
+     1 R libxul.so              void DispatchToTracer<js::BaseShape*>(JSTracer*, js::BaseShape**, char const*)
+     1 R libxul.so              js::ObjectGroup::generation()
+     1 R libxul.so              js::gc::ChunkBitmap::markIfUnmarked(js::gc::Cell const*, unsigned int)
+     1 R libxul.so              JSFunction::trace(JSTracer*)
+     1 R libxul.so              js::GCMarker::eagerlyMarkChildren(js::Scope*)
+     1 R libxul.so              bool js::GCMarker::mark<JSObject>(JSObject*)
+     1 R libxul.so              js::MarkStack::pop()
+     1 R libxul.so              mozilla::AsyncEventDispatcher::AsyncEventDispatcher(mozilla::dom::EventTarget*, nsAString_
+     1 R libxul.so              nsLayoutUtils::GetEventCoordinatesRelativeTo(nsIWidget*, mozilla::gfx::IntPointTyped<mozil
+     1 R libxul.so              mozilla::EventStateManager::SetActiveManager(mozilla::EventStateManager*, nsIContent*)
+     1 R libxul.so              mozilla::ThreadSafeAutoRefCnt::operator++()
+     1 R libxul.so              void AssignRangeAlgorithm<false, true>::implementation<mozilla::DisplayItemClip::RoundedRe
+     1 D libc.so.6              
+tap 2 (picture 61 ms): 174 samples, states {'S': 117, 'R': 57}
+   117 S libc.so.6              
+    26 R libc.so.6              
+     5 R libpthread.so.0        
+     4 R libglib-2.0.so.0       
+     2 R libxul.so              mozilla::plugins::PluginInstanceParent::JihadLaneCopy(unsigned char*, int, int, int, int, 
+     2 R libxul.so              non-virtual thunk to nsGlobalWindow::QueryInterface(nsID const&, void**)
+     2 R jihad-browserserver    ??
+     2 R libxul.so              js::ObjectGroup::needsSweep()
+     1 R jihad-browserserver    jihad::BrowserPageGoanna::pump(int, bool)
+     1 R libxul.so              XPCStringConvert::StringBufferToJSVal(JSContext*, nsStringBuffer*, unsigned int, JS::Mutab
+     1 R libxul.so              Interpret(JSContext*, js::RunState&)
+     1 R libxul.so              nsDisplayBackgroundImage::AppendBackgroundItemsToTop(nsDisplayListBuilder*, nsIFrame*, nsR
+     1 R libxul.so              nsIPresShell::GetRootScrollFrame() const
+     1 R libxul.so              vld1q_u32
+     1 R libxul.so              imgRequestProxy::GetImageStatus(unsigned int*)
+     1 R libxul.so              nsTArray_Impl<nsIWidget::ThemeGeometry, nsTArrayInfallibleAllocator>::RemoveElementsAt(uns
+     1 R libxul.so              nsStyleEffects const* nsRuleNode::GetStyleEffects<true>(nsStyleContext*)
+     1 R libxul.so              nsStyleDisplay const* nsRuleNode::GetStyleDisplay<true>(nsStyleContext*)
+     1 R libxul.so              gfxASurface::Release()
+     1 R libstdc++.so.6         
+     1 R libxul.so              getScrollXYAppUnits(nsCOMPtr<nsIWeakReference>, bool, nsPoint&)
+     1 R jihad-browserserver    jihad::GoannaRenderPage::GpuFrameDone(unsigned char*, int, int, long, long)
+tap 3 (picture 52 ms): 162 samples, states {'S': 122, 'R': 40}
+   122 S libc.so.6              
+    22 R libc.so.6              
+     2 R jihad-browserserver    jihad::RuntimeTryUserDownloadDir(std::__cxx11::basic_string<char, std::char_traits<char>, 
+     2 R libxul.so              mozilla::plugins::PluginInstanceParent::JihadLaneCopy(unsigned char*, int, int, int, int, 
+     2 R libpthread.so.0        
+     2 R libglib-2.0.so.0       
+     2 R libxul.so              vld1q_u32
+     1 R libxul.so              std::__atomic_base<unsigned int>::fetch_add(unsigned int, std::memory_order)
+     1 R libxul.so              nsXULPopupManager::GetVisiblePopups(nsTArray<nsIFrame*>&)
+     1 R jihad-browserserver    mozilla::TimeStamp::ComputeProcessUptime()
+     1 R libxul.so              nsIdentifierMapEntry::nsIdentifierMapEntry(nsIdentifierMapEntry&&)
+     1 R jihad-browserserver    blink::Decimal::Decimal(int)
+     1 R libxul.so              ??
+     1 R jihad-browserserver    jihad::BrowserPageGoanna::xPoll(long long)
+     1 R libnspr4.so            
+[enyo] first-keys: fail (13 lines, 0 kept, 120 s)
+  38375 lines; 1796165397983 S 2d060e18
+tap 1 (picture 117 ms): 110 samples, states {'R': 98, 'S': 6, 'D': 6}
+    15 R libc.so.6              
+    13 R libxul.so              nsCOMPtr<nsIPresShell>::nsCOMPtr(nsIPresShell*)
+    11 R libpthread.so.0        
+     7 R libxul.so              js::gc::Arena::unmarkAll()
+     6 D libc.so.6              
+     5 S libc.so.6              
+     5 R libxul.so              MOZ_Z_inflate_fast
+     4 R libxul.so              js::detail::HashTable<js::HashMapEntry<js::jit::CacheIRStubKey, js::ReadBarriered<js::jit:
+     3 R jihad-browserserver    jihad::RuntimeTryUserDownloadDir(std::__cxx11::basic_string<char, std::char_traits<char>, 
+     3 R libmemcpy.so           
+     3 R libxul.so              nsTArray_base<nsTArrayInfallibleAllocator, nsTArray_CopyWithMemutils>::Length() const
+     2 R libxul.so              js::gc::FreeSpan::allocate(unsigned int)
+     2 R libxul.so              non-virtual thunk to nsGlobalWindow::QueryInterface(nsID const&, void**)
+     2 R libxul.so              nsStyleDisplay const* nsStyleContext::DoGetStyleDisplay<true>()
+     2 R libxul.so              nsIFrame::BuildDisplayListForChild(nsDisplayListBuilder*, nsIFrame*, nsDisplayListSet cons
+     2 R libxul.so              XPCCallContext::SetCallInfo(XPCNativeInterface*, XPCNativeMember*, bool)
+     1 R libgcc_s.so.1          
+     1 R libglib-2.0.so.0       
+     1 R libxul.so              js::NativeGetProperty(JSContext*, JS::Handle<js::NativeObject*>, JS::Handle<JS::Value>, JS
+     1 R jihad-browserserver    jihad::JihadHelperDialog::BeginSave(nsIHelperAppLauncher*, bool)
+     1 R libxul.so              js::jit::Assembler::as_alu(js::jit::Register, js::jit::Register, js::jit::Operand2, js::ji
+     1 R libxul.so              js::HeapSlot::post(js::NativeObject*, js::HeapSlot::Kind, unsigned int, JS::Value const&)
+     1 R libxul.so              js::BaseShape::getObjectFlags() const
+     1 R libxul.so              nsStyleSet::HasDocumentStateDependentStyle(nsIContent*, mozilla::EventStates)
+     1 R libxul.so              js::gc::ArenaList::takeNextArena()
+tap 2 (picture 47 ms): 176 samples, states {'S': 126, 'R': 50}
+   125 S libc.so.6              
+    29 R libc.so.6              
+     5 R libxul.so              mozilla::gfx::BaseRect<int, nsRect, nsPoint, nsSize, nsMargin>::Intersect(nsRect const&) c
+     4 R libxul.so              mozilla::plugins::PluginInstanceParent::JihadLaneCopy(unsigned char*, int, int, int, int, 
+     2 R libglib-2.0.so.0       
+     1 R libxul.so              js::detail::HashTableEntry<js::InitialShapeEntry const>::setCollision()
+     1 R libxul.so              PresShell::HandleEvent(nsIFrame*, mozilla::WidgetGUIEvent*, bool, nsEventStatus*, nsIConte
+     1 R libxul.so              js::PerformanceMonitoring::reset()
+     1 R libxul.so              ??
+     1 S libpthread.so.0        
+     1 R ld-2.23.so             
+     1 R libxul.so              non-virtual thunk to nsGlobalWindow::GetInterface(nsID const&, void**)
+     1 R libpthread.so.0        
+     1 R jihad-browserserver    jihad::BrowserPageGoanna::pump(int, bool)
+     1 R libxul.so              nsCOMPtr<nsPIDOMWindowOuter>::nsCOMPtr(nsPIDOMWindowOuter*)
+     1 R jihad-browserserver    ??
+tap 3 (picture 47 ms): 171 samples, states {'S': 104, 'R': 60, 'D': 7}
+   104 S libc.so.6              
+    29 R libc.so.6              
+     7 R libpthread.so.0        
+     7 D jihad-browserserver    ??
+     4 R libxul.so              mozilla::plugins::PluginInstanceParent::JihadLaneCopy(unsigned char*, int, int, int, int, 
+     3 R libxul.so              vld1q_u32
+     3 R jihad-browserserver    mozilla::TimeStamp::ComputeProcessUptime()
+     2 R libxul.so              PLDHashTable::Search(void const*)
+     2 R jihad-browserserver    void std::vector<int, std::allocator<int> >::_M_realloc_insert<int const&>(__gnu_cxx::__no
+     2 R libglib-2.0.so.0       
+     1 R jihad-browserserver    jihad::BrowserPageGoanna::thaw(int, int, int)
+     1 R libxul.so              JSContext::currentScript(unsigned char**, JSContext::MaybeAllowCrossCompartment) const
+     1 R libxul.so              nsCOMPtr_base::assign_from_helper(nsCOMPtr_helper const&, nsID const&)
+     1 R jihad-browserserver    ??
+     1 R jihad-browserserver    jihad::jihadExpressStop()
+     1 R libxul.so              non-virtual thunk to nsGlobalWindow::QueryInterface(nsID const&, void**)
+     1 R ?                      
+     1 R libxul.so              mozilla::detail::ThreadLocal<mozilla::dom::ScriptSettingsStackEntry*>::set(mozilla::dom::S
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

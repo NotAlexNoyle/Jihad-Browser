@@ -554,3 +554,13 @@ every 500 ms is no synchronisation signal. `probe57` (engine 0144: the gain-focu
 key, text and focus scripts and the sync and lane scripts 20 of 21 in the three shells (the one: Mochi's piano's
 activation picture, 299 ms); the keys' sync scripts pass in the three shells; Mochi's first taps 98-155 ms, Mojo's 206;
 a first press's input 22-46 ms on 16 ms of its own CPU (the wait gone, the DOM's work left).
+
+**H.264 at the sound's clock** (`probe58`: the shim's trace with the device's own delay and the lead's line every
+quarter second). The player is told the device's delay less 60 ms (not below 0); the sound's real delay is the lead's
+line (220 ms) plus the device's. With a sync event's offset, that gives the hardware decoder's hold H of each picture:
+H = (line + device - max(0, device - 60)) - offset. Per event (the three runs): steady H about 250 ms but 167-332 from
+event to event; the clip's FIRST event's H 154-169 in Mochi (the decoder's pipeline still filling: that is the first
+event's late sound) and 254 in Enyo (its first event in the bar). The device's delay climbs from 50-80 ms at the start
+to 90-110 within four seconds. **No fixed lead can hold every event in the bar:** H's spread (about 180 ms) is wider
+than the bar (170). What could: each decoded picture held so the decoder's hold is constant (its own time per picture:
+the hardware decoder's calls timed in the player's process), or the lead made to follow H. Next for H.264.

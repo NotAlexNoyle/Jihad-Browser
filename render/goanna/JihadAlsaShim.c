@@ -34,6 +34,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
@@ -417,10 +418,29 @@ static int traceOn(void) {
 }
 static long long gTraceWinMs; static unsigned long gTraceWrites, gTraceFrames; static int gTracePeak; static long gTraceLast;
 // the window so far, said: when the next one begins, and before a drop or a close (a short sound's only window)
+// T-584 (2026-12-02): and the device's own delay (the real snd_pcm_delay, before this shim's answer) and the video lead's
+// line, in ms, with the wall clock: an H.264 clip's first event comes 47-206 ms late against the clip's steady +30
+// (probe54-56), the stream's start; Codex: measure the sound's clock first. In the player's own stream call (this is
+// only called from its writes, prepares, drops and closes), so the stream is not touched from another thread.
 static void traceFlush(void) {
   if (!gTraceWrites) return;
-  fprintf(stderr, "[jihad-alsa] trace +%lld ms: %lu writes, %lu frames taken, loudest %d, last result %ld\n",
-          gTraceWinMs - gLoadMs, gTraceWrites, gTraceFrames, gTracePeak, gTraceLast);
+  long devMs = -1, lineMs = -1;
+  if (gFlashPcm) {
+    static int (*dl)(snd_pcm_t*, snd_pcm_sframes_t*);
+    if (!dl) dl = (int (*)(snd_pcm_t*, snd_pcm_sframes_t*))real("snd_pcm_delay");
+    snd_pcm_sframes_t d = 0;
+    if (dl && dl(gFlashPcm, &d) == 0 && gRate) devMs = (long)((long long)d * 1000 / gRate);
+  }
+  if (gLinePcm) {
+    static ssize_t (*tb)(snd_pcm_t*, snd_pcm_sframes_t);
+    if (!tb) tb = (ssize_t (*)(snd_pcm_t*, snd_pcm_sframes_t))real("snd_pcm_frames_to_bytes");
+    const ssize_t fb = tb ? tb(gLinePcm, 1) : 0;
+    if (fb > 0 && gRate) lineMs = (long)((long long)(gLineLen / (size_t)fb) * 1000 / gRate);
+  }
+  struct timeval tv; gettimeofday(&tv, NULL);
+  fprintf(stderr, "[jihad-alsa] trace +%lld ms: %lu writes, %lu frames taken, loudest %d, last result %ld; the device's delay %ld ms, the lead's line %ld ms, at %lld\n",
+          gTraceWinMs - gLoadMs, gTraceWrites, gTraceFrames, gTracePeak, gTraceLast, devMs, lineMs,
+          (long long)tv.tv_sec * 1000 + tv.tv_usec / 1000);
   gTraceWrites = gTraceFrames = 0; gTracePeak = 0;
 }
 static void traceCall(snd_pcm_t* pcm, const char* what, int r) {
@@ -431,7 +451,7 @@ static void traceWrite(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n, snd
   if (pcm != gFlashPcm) return;
   if (!toBytes) toBytes = (ssize_t (*)(snd_pcm_t*, snd_pcm_sframes_t))real("snd_pcm_frames_to_bytes");
   const long long t = nowMs();
-  if (gTraceWrites && t - gTraceWinMs >= 500) traceFlush();
+  if (gTraceWrites && t - gTraceWinMs >= 250) traceFlush();   // a quarter second (T-584: the stream's start)
   if (!gTraceWrites) gTraceWinMs = t;
   const ssize_t bytes = toBytes && buf ? toBytes(pcm, (snd_pcm_sframes_t)n) : 0;
   const short* sm = (const short*)buf;

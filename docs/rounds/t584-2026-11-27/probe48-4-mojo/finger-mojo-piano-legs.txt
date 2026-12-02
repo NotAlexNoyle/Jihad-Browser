@@ -1,0 +1,52 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect m
+CLOCK 1 s: line 16 wait
+WAIT ok 16-still m
+CLOCK 6 s: line 17 sound-record
+  the sink's samples recorded for 35000 ms from here, and the pictures of m
+CLOCK 7 s: line 18 stage-tap
+  tap on stage 177,270 at 177 343
+CLOCK 10 s: line 19 pause
+  pause 2500 ms (the slow human)
+CLOCK 13 s: line 20 stage-tap
+  tap on stage 322,270 at 322 343
+CLOCK 16 s: line 21 pause
+  pause 2500 ms (the slow human)
+CLOCK 18 s: line 22 stage-tap
+  tap on stage 250,270 at 250 343
+CLOCK 21 s: line 23 pause
+  pause 2500 ms (the slow human)
+CLOCK 23 s: line 24 stage-tap
+  tap on stage 400,270 at 400 343
+CLOCK 26 s: line 25 pause
+  pause 2500 ms (the slow human)
+CLOCK 29 s: line 26 stage-tap
+  tap on stage 470,270 at 470 343
+CLOCK 31 s: line 27 pause
+  pause 2500 ms (the slow human)
+CLOCK 34 s: line 28 stage-tap
+  tap on stage 540,270 at 540 343
+CLOCK 37 s: line 29 wait
+CHECK ok 29-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 43 s: line 30 sound-record-end
+  pictures: content 0,74-725,389: 36.0 s, flips 243 (6.8/s), changes 75 (2.1/s), reads 270, distinct 21, spacing median 167 p90 205 max 462 ms
+  recorded: peak 14659 rms 828 frames 1544192 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12626,9057,3514,1911,1312,640,0,0,0,0,0,0,0,0,0,0,0,0,0
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796184183047 bytes 6176768
+pcm /media/internal/jihad-finger/sound.raw t0 1796184183047 bytes 6176768
+CLOCK 44 s: line 31 expect
+  (the recording's onsets-min checked on the host)
+CLOCK 44 s: line 32 expect
+  (the recording's dropouts checked on the host)
+CLOCK 44 s: line 33 expect
+  (the recording's clicks checked on the host)
+CLOCK 44 s: line 34 expect
+  (the sound against its picture, events-min, checked on the host)
+CLOCK 44 s: line 35 expect
+  (the sound against its picture, early-max, checked on the host)
+CLOCK 44 s: line 36 expect
+  (the sound against its picture, late-max, checked on the host)
+CLOCK 44 s: line 37 expect
+  (the sound against its picture, picture-wait-max, checked on the host)
+CLOCK 44 s: line 38 expect
+CHECK ok 38-plugin: plugin-container 22395: alive (state S, cpu ticks 406 to 425)
+CHECKS 2 FAILS 0

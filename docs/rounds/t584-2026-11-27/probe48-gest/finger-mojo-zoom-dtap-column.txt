@@ -1,0 +1,17 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-rect sel:#col
+CLOCK 0 s: line 8 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 105 landed on document y 50)
+CLOCK 13 s: line 9 dtap
+  double tap 512 420
+CLOCK 13 s: line 10 wait
+WAIT ok 10-zoom
+CLOCK 15 s: line 11 wait
+WAIT ok 11-settled: the card's scroll 590 277
+CLOCK 18 s: line 12 expect
+CHECK ok 12-zoom-min: zoom 1.8286 (at least 1.5)
+CLOCK 18 s: line 13 expect
+CHECK ok 13-element-at: sel:#col on the screen at 18,-212-750,1982 holds 384,420
+CLOCK 19 s: line 14 expect
+CHECK ok 14-content: region 0,100-756,700: colours 426 hash e4b60fe1 rows 600 uniform 0 light 100-699 blue none; sel:#col on the screen at 18,-212-750,1982
+CHECKS 3 FAILS 0

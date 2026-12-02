@@ -1,0 +1,400 @@
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 1 ms
+[jihad-bs] inject rect sel:#content p scroll=0,0 rect=16,72 732x56 center=382,100 card=0,0
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 14 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 1 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 108 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] hitTest q=0 at 383,100 -> an element <P> (94 bytes)
+[jihad-bs] clickAt x=383 y=100 n=1
+[jihad-bs] clickAt 383,100 n=1 (doc 383,100)
+[jihad-bs] clickAt (383,100) <P> href=- nav=0
+[jihad-bs] vkb tag=[P] editable=0 was=0
+[jihad-bs] mouseSend <P> at 383,100 n=1 : down
+[jihad-bs] mouseSend : down ok, up
+[jihad-bs] mouseSend done
+[jihad-bs] click delivered to the tapped control (defaultPrevented=0)
+[jihad-bs] paint pipeline: wanted=29 deferred=0 done=7 in 4850ms (1.4 fps)
+[jihad-bs]   partial=0 (full: nodmg=27 force=0 slot=2 geom=0 small=0) ticks=170 dirty=1 | frame gap ms min=9 avg=218 max=909
+[jihad-bs]   gap hist ms <16=1 16-23=1 24-31=0 32-39=0 40-55=0 56+=5
+[jihad-gpu] diff first: changed 0..0, shift 0 (none), fixed 0..0 -> 0 rows, the whole path
+[jihad-gpu] compositor thread: compose 0.3 ms, handoff 0.0 ms (frame 14, rows 0..0 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 15: queued 0.1 ms on the compositor loop, composed in 1.0 ms
+[jihad-gpu] tick: loop gap 73 ms before it, pump 26 ms, paint 1 ms
+[jihad-gpu] job done 1 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=834432, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x2035000c) job y -141 win 1348 (the slot's 1348), base slot 1 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 1 (y -141; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 0, read 0..0 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035000c bytes=834432 (768x1228 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=3 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 3 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 1 ms, paint 7 ms
+[jihad-gpu] tick: loop gap 13 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs] inject rect sel::root scroll=0,0 rect=0,0 764x20488 center=382,10244 card=0,0
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs]   tick period ms min=1 avg=31 max=109 | work avg=0 max=27 (pump avg=0 paint avg=0) | n=66
+[jihad-gpu] tick: loop gap 28 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs] the second core asked on line for the card's gesture (1 so far)
+[jihad-gpu] compositor thread: cpu band frame 0: rows 1191..1228 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.5 ms, prep 0.4 ms, shift 10.5 ms, draw 0.6 ms, all 12.1 ms, ok=1
+[jihad-gpu] job 16: queued 3.7 ms on the compositor loop, composed in 12.4 ms
+[jihad-gpu] cpu parts: slot 0 (y -104, frameY 0/0) dressed on slot 1 (y -141; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 37, read 1191..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 4: slot 0 from the newest (shift 37, read 1191..1228), zoom 1.0000 y -104, 57 ms after the card's move, 57 ms after the card began to wait, composed and read in 45 ms, the main lane quiet 1550 ms
+[jihad-gpu] express frame on its slot's own frame 2: slot 2, window 1348 -> 1458 (moved 110 rows), bands 1118..1228 and 0..0
+[jihad-gpu] async scroll: want 0.0,110.0, painted at 0.0,0.0, zoom 1.0000 x 1.0000 -> translation -0.0,-110.0 on layer 0x32122000 (parent 0x3211e400, id 2)
+[jihad-gpu] compositor thread: cpu band frame 1: rows 1118..1228 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.4 ms, prep 0.6 ms, shift 0.0 ms, draw 2.3 ms, all 3.3 ms, ok=1
+[jihad-gpu] job 17: queued 5.3 ms on the compositor loop, composed in 3.5 ms
+[jihad-gpu] cpu parts: slot 2 (y -31, frameY 0/0) dressed on slot 2 (y -141; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 110, read 1118..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 5: slot 2 from the newest (shift 110, read 1118..1228), zoom 1.0000 y -31, 10 ms after the card's move, 95 ms after the card began to wait, composed and read in 10 ms, the main lane quiet 1588 ms
+[jihad-gpu] express frame on its slot's own frame 3: slot 1, window 1348 -> 1505 (moved 157 rows), bands 1071..1228 and 0..0
+[jihad-gpu] compositor thread: cpu band frame 2: rows 1071..1228 and 0..0, 2 leaves (2 tiled, 0 colour), 4 tiles, 4 rects, 0 kept, entry 0.4 ms, prep 0.4 ms, shift 0.0 ms, draw 55.5 ms, all 56.5 ms, ok=1
+[jihad-gpu] job 18: queued 0.1 ms on the compositor loop, composed in 56.9 ms
+[jihad-gpu] cpu parts: slot 1 (y 16, frameY 0/0) dressed on slot 1 (y -141; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 157, read 1071..1228 0..0, 41 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 6: slot 1 from the newest (shift 157, read 1071..1228), zoom 1.0000 y 16, 59 ms after the card's move, 197 ms after the card began to wait, composed and read in 59 ms, the main lane quiet 1690 ms
+[jihad-gpu] express frame on its slot's own frame 4: slot 2, window 1458 -> 1703 (moved 245 rows), bands 983..1228 and 0..0
+[jihad-gpu] scroll anchor moved to 0,37 (wanted 0,37)
+[jihad-gpu] compositor thread: cpu band frame 3: rows 983..1228 and 0..0, 2 leaves (2 tiled, 0 colour), 7 tiles, 7 rects, 0 kept, entry 0.7 ms, prep 0.5 ms, shift 0.0 ms, draw 46.0 ms, all 47.2 ms, ok=1
+[jihad-gpu] job 19: queued 0.8 ms on the compositor loop, composed in 78.2 ms
+[jihad-gpu] displayport: scroll port 764x946 CSS px, shown 768x946 at +0,0, resolution 1.0000, margins 946 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,37
+[jihad-gpu] cpu parts: slot 2 (y 214, frameY 0/0) dressed on slot 2 (y -31; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 245, read 983..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 7: slot 2 from the newest (shift 245, read 983..1228), zoom 1.0000 y 214, 131 ms after the card's move, 311 ms after the card began to wait, composed and read in 85 ms, the main lane quiet 1804 ms
+[jihad-gpu] express frame on its slot's own frame 5: slot 0, window 1348 -> 1901 (moved 553 rows), bands 675..1228 and 0..0
+[jihad-bs] fling lead: up 0.00 down 0.53 heights (1.00 card px/ms)
+[jihad-bs] fling lead: up 0.00 down 0.86 heights (1.63 card px/ms)
+[jihad-bs] the second core asked on line for the card's gesture (2 so far)
+[jihad-gpu] scroll anchor moved to 0,300 (wanted 0,300)
+[jihad-bs] paint pipeline: wanted=5 deferred=0 done=5 in 2082ms (2.4 fps)
+[jihad-bs]   partial=0 (full: nodmg=2 force=0 slot=0 geom=0 small=0) ticks=86 dirty=0 | frame gap ms min=38 avg=1206 max=4230
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=1 40-55=0 56+=4
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 553 rows 122.4 ms, CPU swizzle+flip 64.2 ms
+[jihad-gpu] compositor thread: compose 113.5 ms, handoff 187.0 ms (frame 15, rows 675..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, scroll only, started=1)
+[jihad-gpu] job 20: queued 1.0 ms on the compositor loop, composed in 301.0 ms
+[jihad-gpu] scroll anchor moved to 0,562 (wanted 0,562)
+[jihad-gpu] cpu parts: slot 0 (y 449, frameY 0/0) dressed on slot 0 (y -104; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 553, read 675..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 8: slot 0 from the newest (shift 553, read 675..1228), zoom 1.0000 y 449, 364 ms after the card's move, 670 ms after the card began to wait, composed and read in 320 ms, the main lane quiet 2163 ms
+[jihad-gpu] scroll anchor moved to 0,884 (wanted 0,884)
+[jihad-gpu] scroll anchor moved to 0,1133 (wanted 0,1133)
+[jihad-bs] the second core asked on line for the card's gesture (3 so far)
+[jihad-gpu] scroll anchor moved to 0,1420 (wanted 0,1420)
+[jihad-gpu] scroll anchor moved to 0,1681 (wanted 0,1681)
+[jihad-gpu] scroll anchor moved to 0,1924 (wanted 0,1924)
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 1228 rows 77.0 ms, CPU swizzle+flip 6.8 ms
+[jihad-gpu] compositor thread: compose 546.4 ms, handoff 84.0 ms (frame 16, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, scroll only, started=1)
+[jihad-gpu] job 21: queued 41.8 ms on the compositor loop, composed in 630.9 ms
+[jihad-gpu] cpu parts: slot 1 (y 1681, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 9: slot 1 whole (shift 0, read 0..1228), zoom 1.0000 y 1681, 696 ms after the card's move, 1365 ms after the card began to wait, composed and read in 674 ms, the main lane quiet 2858 ms
+[jihad-gpu] compositor thread: cpu band frame 4: rows 1082..1228 and 0..0, 2 leaves (2 tiled, 0 colour), 4 tiles, 4 rects, 0 kept, entry 0.5 ms, prep 0.7 ms, shift 7.4 ms, draw 1.4 ms, all 10.0 ms, ok=1
+[jihad-gpu] job 22: queued 3.3 ms on the compositor loop, composed in 10.2 ms
+[jihad-gpu] cpu parts: slot 0 (y 1827, frameY 0/0) dressed on slot 1 (y 1681; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 146, read 1082..1228 0..0, 52 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 10: slot 0 from the newest (shift 146, read 1082..1228), zoom 1.0000 y 1827, 149 ms after the card's move, 1401 ms after the card began to wait, composed and read in 16 ms, the main lane quiet 2894 ms
+[jihad-gpu] frame 5: layers 363.9 ms
+[jihad-gpu] activity: docshell active, pres shell active, document visible, frame requests full rate, painted-pres-shell 1, window foreground
+[jihad-gpu] slot 2 from the newest slot 0 (y 1827 -> 1827, shift 0); bands 0..0 and 0..0
+[jihad-gpu] diff first: changed 141..241, shift 0 (none), fixed 0..0 -> 100 rows, the band pass
+[jihad-gpu] compositor thread: cpu band frame 5: rows 141..241 and 0..0, 3 leaves (3 tiled, 0 colour), 8 tiles, 8 rects, 0 kept, entry 0.9 ms, prep 0.4 ms, shift 4.5 ms, draw 0.7 ms, all 6.5 ms, ok=1
+[jihad-gpu] job 23: queued 0.1 ms on the compositor loop, composed in 6.7 ms
+[jihad-gpu] tick: loop gap 1357 ms before it, pump 176 ms, paint 371 ms
+[jihad-bs]   tick period ms min=7 avg=61 max=1357 | work avg=21 max=547 (pump avg=6 paint avg=14) | n=26
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,1968
+[jihad-bs] fling lead: off
+[jihad-gpu] job done 65 ms after its start, 0 pending polls, read 141..241 and 0..0, changed 141..241, fixed 0..0 (without its parts: drawn on the CPU), nb=860160, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x2035800d) job y 1827 win 1348 (the slot's 1703), base slot 0 y 1827
+[jihad-gpu] cpu parts: slot 2 (y 1827, frameY 0/0) dressed on slot 0 (y 1827; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 0, read 141..241 0..0, 1 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035800d bytes=860160 (768x1228 top=1827 band=1968 left=0) mZoom=1.0000 contentZoom=1.0000 ms=67 rows new=0 copied=0
+[jihad-gpu] publish: 2 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 39 ms, paint 51 ms
+[jihad-gpu] diff first: changed 0..1228, shift 0 (none), fixed 0..0 -> 1228 rows, the whole path
+[jihad-gpu] tick: loop gap 0 ms before it, pump 21 ms, paint 9 ms
+[jihad-gpu] glFinish 0.0 ms, glReadPixels 1228 rows 28.6 ms, CPU swizzle+flip 6.8 ms
+[jihad-gpu] compositor thread: compose 2.8 ms, handoff 35.6 ms (frame 17, rows 0..1228 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..1228 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 24: queued 0.1 ms on the compositor loop, composed in 39.4 ms
+[jihad-gpu] express lane publishes main-lane frame 1 for it: composed while the main thread is away (42 ms), posted 42 ms ago
+[jihad-gpu] cpu parts: slot 0 (y 1827, frameY 0/0) dressed on slot 0 (y 1827; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 0, read 0..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 10: slot 0 from the newest (shift 0, read 0..1228), zoom 1.0000 y 1827, 772 ms after the card's move, 0 ms after the card began to wait, composed and read in 42 ms, the main lane quiet 0 ms
+[jihad-gpu] slot 1 from the newest slot 0 (y 1827 -> 1827, shift 0); bands 0..0 and 0..0
+[jihad-gpu] async scroll: layer 0x32122000 has 1 metadata (first: root content 1, id 2, offset 0.0,1968.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] compositor thread: compose 0.4 ms, handoff 9.6 ms (frame 18, rows 0..0 and 0..0 of 1228, x 0..768, 0 columns, 0 kept, changed 0..0 x 0..0, fixed 0..0, started=1)
+[jihad-gpu] job 25: queued 0.1 ms on the compositor loop, composed in 10.8 ms
+[jihad-gpu] tick: loop gap 1 ms before it, pump 65 ms, paint 11 ms
+[jihad-gpu] job done 7 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=945024, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x2035000c) job y 1827 win 1348 (the slot's 1348), base slot 0 y 1827
+[jihad-gpu] cpu parts: slot 1 (y 1827, frameY 0/0) dressed on slot 0 (y 1827; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 0, read 0..0 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035000c bytes=945024 (768x1228 top=1827 band=1968 left=0) mZoom=1.0000 contentZoom=1.0000 ms=9 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 3 ms
+[jihad-bs] inject rect sel::root scroll=0,1968 rect=0,-1967 764x20488 center=382,8276 card=0,1968
+[jihad-gpu] tick: loop gap 8 ms before it, pump 18 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 8 ms before it, pump 52 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 99 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 103 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] inject rect sel::root scroll=0,1968 rect=0,-1967 764x20488 center=382,8276 card=0,1968
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 2 ms, paint 0 ms
+[jihad-bs] inject rect sel::root scroll=0,1968 rect=0,-1967 764x20488 center=382,8276 card=0,1968
+[jihad-gpu] tick: loop gap 100 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 16 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 100 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs]   tick period ms min=1 avg=23 max=547 | work avg=2 max=90 (pump avg=2 paint avg=0) | n=111
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] inject rect sel::root scroll=0,1968 rect=0,-1967 764x20488 center=382,8276 card=0,1968
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 16 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] compositor thread: cpu band frame 6: rows 1191..1228 and 0..0, 1 leaves (1 tiled, 0 colour), 6 tiles, 6 rects, 0 kept, entry 0.6 ms, prep 0.6 ms, shift 10.8 ms, draw 0.4 ms, all 12.5 ms, ok=1
+[jihad-gpu] job 26: queued 0.1 ms on the compositor loop, composed in 13.2 ms
+[jihad-gpu] cpu parts: slot 0 (y 1864, frameY 0/0) dressed on slot 1 (y 1827; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 37, read 1191..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 11: slot 0 from the newest (shift 37, read 1191..1228), zoom 1.0000 y 1864, 18 ms after the card's move, 18 ms after the card began to wait, composed and read in 17 ms, the main lane quiet 2442 ms
+[jihad-gpu] scroll anchor moved to 0,2005 (wanted 0,2005)
+[jihad-gpu] displayport: scroll port 764x946 CSS px, shown 768x946 at +0,0, resolution 1.0000, margins 946 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,2005
+[jihad-gpu] compositor thread: cpu band frame 7: rows 974..1228 and 0..0, 2 leaves (2 tiled, 0 colour), 7 tiles, 7 rects, 0 kept, entry 0.8 ms, prep 0.7 ms, shift 5.6 ms, draw 3.4 ms, all 10.7 ms, ok=1
+[jihad-gpu] job 27: queued 0.2 ms on the compositor loop, composed in 11.0 ms
+[jihad-gpu] cpu parts: slot 1 (y 2118, frameY 0/0) dressed on slot 0 (y 1864; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 254, read 974..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 12: slot 1 from the newest (shift 254, read 974..1228), zoom 1.0000 y 2118, 13 ms after the card's move, 59 ms after the card began to wait, composed and read in 12 ms, the main lane quiet 2483 ms
+[jihad-bs] paint pipeline: wanted=7 deferred=0 done=8 in 3981ms (2.0 fps)
+[jihad-bs]   partial=0 (full: nodmg=5 force=0 slot=0 geom=0 small=0) ticks=139 dirty=0 | frame gap ms min=36 avg=529 max=2442
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=1 40-55=2 56+=5
+[jihad-gpu] tick: loop gap 35 ms before it, pump 49 ms, paint 0 ms
+[jihad-bs] fling lead: up 0.00 down 0.53 heights (1.01 card px/ms)
+[jihad-gpu] diff first: changed 235..245, shift 112, fixed 0..0 -> 122 rows, the band pass
+[jihad-gpu] compositor thread: cpu band frame 8: rows 235..245 and 1116..1228, 3 leaves (3 tiled, 0 colour), 8 tiles, 8 rects, 0 kept, entry 1.0 ms, prep 2.9 ms, shift 4.8 ms, draw 2.5 ms, all 11.3 ms, ok=1
+[jihad-gpu] job 28: queued 0.1 ms on the compositor loop, composed in 11.7 ms
+[jihad-gpu] cpu parts: slot 0 (y 2230, frameY 2230/1) dressed on slot 1 (y 2118; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff3f1eb): d 112, read 235..245 1116..1228, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 13: slot 0 from the newest (shift 112, read 235..245), zoom 1.0000 y 2230, 12 ms after the card's move, 136 ms after the card began to wait, composed and read in 12 ms, the main lane quiet 2560 ms
+[jihad-gpu] compositor thread: cpu band frame 9: rows 1115..1228 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.8 ms, prep 0.6 ms, shift 17.8 ms, draw 1.5 ms, all 20.8 ms, ok=1
+[jihad-gpu] job 29: queued 0.1 ms on the compositor loop, composed in 21.0 ms
+[jihad-bs] fling lead: up 0.00 down 0.97 heights (1.84 card px/ms)
+[jihad-gpu] scroll anchor moved to 0,2343 (wanted 0,2343)
+[jihad-gpu] cpu parts: slot 2 (y 2343, frameY 0/0) dressed on slot 0 (y 2230; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 113, read 1115..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 14: slot 2 from the newest (shift 113, read 1115..1228), zoom 1.0000 y 2343, 33 ms after the card's move, 169 ms after the card began to wait, composed and read in 25 ms, the main lane quiet 2593 ms
+[jihad-gpu] compositor thread: cpu band frame 10: rows 1116..1228 and 0..0, 1 leaves (1 tiled, 0 colour), 6 tiles, 6 rects, 0 kept, entry 0.4 ms, prep 0.5 ms, shift 11.9 ms, draw 1.2 ms, all 14.0 ms, ok=1
+[jihad-gpu] job 30: queued 0.3 ms on the compositor loop, composed in 14.4 ms
+[jihad-gpu] cpu parts: slot 1 (y 2455, frameY 0/0) dressed on slot 2 (y 2343; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 112, read 1116..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 15: slot 1 from the newest (shift 112, read 1116..1228), zoom 1.0000 y 2455, 18 ms after the card's move, 187 ms after the card began to wait, composed and read in 15 ms, the main lane quiet 2611 ms
+[jihad-gpu] async scroll: want 0.0,2994.0, painted at 0.0,2005.0, zoom 1.0000 x 1.0000 -> translation -0.0,-989.0 on layer 0x32122000 (parent 0x3211e400, id 2)
+[jihad-gpu] compositor thread: cpu band frame 11: rows 830..1228 and 0..0, 2 leaves (2 tiled, 0 colour), 7 tiles, 7 rects, 0 kept, entry 0.5 ms, prep 0.6 ms, shift 3.5 ms, draw 9.9 ms, all 14.7 ms, ok=1
+[jihad-gpu] cpu parts: slot 0 (y 2853, frameY 0/0) dressed on slot 1 (y 2455; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 398, read 830..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 16: slot 0 from the newest (shift 398, read 830..1228), zoom 1.0000 y 2853, 16 ms after the card's move, 235 ms after the card began to wait, composed and read in 15 ms, the main lane quiet 2659 ms
+[jihad-gpu] cpu parts: slot 2 (y 2908, frameY 0/0) dressed on slot 0 (y 2853; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 55, read 1173..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 17: slot 2 from the newest (shift 55, read 1173..1228), zoom 1.0000 y 2908, 17 ms after the card's move, 257 ms after the card began to wait, composed and read in 17 ms, the main lane quiet 2681 ms
+[jihad-gpu] cpu parts: slot 0 (y 3057, frameY 0/0) dressed on slot 2 (y 2908; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 149, read 1079..1228 0..0, 49 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 18: slot 0 from the newest (shift 149, read 1079..1228), zoom 1.0000 y 3057, 16 ms after the card's move, 280 ms after the card began to wait, composed and read in 16 ms, the main lane quiet 2704 ms
+[jihad-gpu] express frame on its slot's own frame 6: slot 2, window 1348 -> 1664 (moved 316 rows), bands 912..1228 and 0..0
+[jihad-gpu] cpu parts: slot 2 (y 3224, frameY 0/0) dressed on slot 2 (y 2908; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 316, read 912..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 19: slot 2 from the newest (shift 316, read 912..1228), zoom 1.0000 y 3224, 7 ms after the card's move, 300 ms after the card began to wait, composed and read in 7 ms, the main lane quiet 2724 ms
+[jihad-gpu] cpu parts: slot 0 (y 3295, frameY 0/0) dressed on slot 2 (y 3224; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 71, read 1157..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 20: slot 0 from the newest (shift 71, read 1157..1228), zoom 1.0000 y 3295, 11 ms after the card's move, 335 ms after the card began to wait, composed and read in 11 ms, the main lane quiet 2759 ms
+[jihad-gpu] cpu parts: slot 2 (y 3389, frameY 0/0) dressed on slot 0 (y 3295; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffc8e6c9): d 94, read 1134..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 21: slot 2 from the newest (shift 94, read 1134..1228), zoom 1.0000 y 3389, 16 ms after the card's move, 364 ms after the card began to wait, composed and read in 15 ms, the main lane quiet 2788 ms
+[jihad-gpu] cpu parts: slot 0 (y 3470, frameY 0/0) dressed on slot 2 (y 3389; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 81, read 1147..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 22: slot 0 from the newest (shift 81, read 1147..1228), zoom 1.0000 y 3470, 13 ms after the card's move, 392 ms after the card began to wait, composed and read in 13 ms, the main lane quiet 2816 ms
+[jihad-gpu] cpu parts: slot 2 (y 3539, frameY 0/0) dressed on slot 0 (y 3470; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 69, read 1159..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 23: slot 2 from the newest (shift 69, read 1159..1228), zoom 1.0000 y 3539, 13 ms after the card's move, 420 ms after the card began to wait, composed and read in 13 ms, the main lane quiet 2844 ms
+[jihad-gpu] cpu bands: 20 band frames, 20 composed on the CPU (20 could be); not: scaled 0, fractional 0, not tiled or colour 0, masked 0, blend 0, group 0, 3d 0, translucent 0, low-res or resolution 0, tile format 0; no layer 5; 0 leaves by the scaler
+[jihad-gpu] cpu parts: slot 0 (y 3599, frameY 0/0) dressed on slot 2 (y 3539; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 60, read 1168..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 24: slot 0 from the newest (shift 60, read 1168..1228), zoom 1.0000 y 3599, 10 ms after the card's move, 452 ms after the card began to wait, composed and read in 10 ms, the main lane quiet 2876 ms
+[jihad-gpu] compositor thread: cpu band frame 20: rows 1178..1228 and 0..0, 0 leaves (0 tiled, 0 colour), 0 tiles, 0 rects, 0 kept, entry 0.8 ms, prep 0.6 ms, shift 8.4 ms, draw 0.2 ms, all 10.0 ms, ok=1
+[jihad-gpu] cpu parts: slot 2 (y 3649, frameY 0/0) dressed on slot 0 (y 3599; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 50, read 1178..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 25: slot 2 from the newest (shift 50, read 1178..1228), zoom 1.0000 y 3649, 14 ms after the card's move, 484 ms after the card began to wait, composed and read in 14 ms, the main lane quiet 2908 ms
+[jihad-gpu] cpu parts: slot 0 (y 3693, frameY 0/0) dressed on slot 2 (y 3649; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 44, read 1184..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 26: slot 0 from the newest (shift 44, read 1184..1228), zoom 1.0000 y 3693, 13 ms after the card's move, 512 ms after the card began to wait, composed and read in 13 ms, the main lane quiet 2936 ms
+[jihad-gpu] cpu parts: slot 2 (y 3730, frameY 0/0) dressed on slot 0 (y 3693; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 37, read 1191..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 27: slot 2 from the newest (shift 37, read 1191..1228), zoom 1.0000 y 3730, 13 ms after the card's move, 540 ms after the card began to wait, composed and read in 13 ms, the main lane quiet 2964 ms
+[jihad-gpu] async scroll: want 0.0,3913.0, painted at 0.0,2343.0, zoom 1.0000 x 1.0000 -> translation -0.0,-1570.0 on layer 0x32122000 (parent 0x3211e400, id 2)
+[jihad-gpu] diff first: changed 237..836, shift 42, fixed 0..0 -> 641 rows, the whole path
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,2455
+[jihad-bs] fling lead: off
+[jihad-gpu] tick: loop gap 90 ms before it, pump 406 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 14 ms, paint 0 ms
+[jihad-gpu] scroll anchor moved to 0,2530 (wanted 0,2530)
+[jihad-gpu] displayport: scroll port 764x946 CSS px, shown 768x946 at +0,0, resolution 1.0000, margins 946 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,2530
+[jihad-gpu] scroll anchor moved to 0,2853 (wanted 0,2853)
+[jihad-bs] fling lead: up 0.00 down 1.00 heights (9.86 card px/ms)
+[jihad-gpu] compositor thread: compose 29.0 ms, handoff 113.5 ms (frame 19, rows 237..836 and 1186..1228 of 1228, x 0..768, 0 columns, 0 kept, changed 237..836 x 0..768, fixed 0..0, tree changed, started=1)
+[jihad-gpu] cpu parts: slot 0 (y 3772, frameY 3772/1) dressed on slot 2 (y 3730; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 42, read 237..836 1186..1228, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 28: slot 0 from the newest (shift 42, read 237..836), zoom 1.0000 y 3772, 149 ms after the card's move, 711 ms after the card began to wait, composed and read in 149 ms, the main lane quiet 3135 ms
+[jihad-gpu] diff first: changed 253..267, shift 13, fixed 0..0 -> 27 rows, the band pass
+[jihad-gpu] cpu parts: slot 1 (y 3785, frameY 3785/1) dressed on slot 0 (y 3772; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 13, read 253..267 1215..1228, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 29: slot 1 from the newest (shift 13, read 253..267), zoom 1.0000 y 3785, 22 ms after the card's move, 730 ms after the card began to wait, composed and read in 13 ms, the main lane quiet 3154 ms
+[jihad-gpu] cpu parts: slot 2 (y 3783, frameY 0/0) dressed on slot 1 (y 3785; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -2, read 0..2 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 30: slot 2 from the newest (shift -2, read 0..2), zoom 1.0000 y 3783, 9 ms after the card's move, 750 ms after the card began to wait, composed and read in 8 ms, the main lane quiet 3174 ms
+[jihad-gpu] cpu parts: slot 1 (y 3785, frameY 0/0) dressed on slot 2 (y 3783; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 2, read 1226..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3793, frameY 0/0) dressed on slot 1 (y 3785; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 8, read 1220..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] async scroll: layer 0x32122000 has 1 metadata (first: root content 1, id 2, offset 0.0,2455.0), card scroll valid 1 want 0.0,3941.0, controller 0
+[jihad-gpu] cpu parts: slot 1 (y 3800, frameY 0/0) dressed on slot 2 (y 3793; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 7, read 1221..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3802, frameY 0/0) dressed on slot 1 (y 3800; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 2, read 1226..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame on its slot's own frame 7: slot 1, window 1348 -> 1352 (moved 4 rows), bands 1224..1228 and 0..0
+[jihad-gpu] job 50: queued 0.3 ms on the compositor loop, composed in 1.3 ms
+[jihad-gpu] cpu parts: slot 1 (y 3804, frameY 0/0) dressed on slot 1 (y 3800; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 4, read 1224..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] compositor thread: cpu band frame 30: rows 1224..1228 and 0..0, 0 leaves (0 tiled, 0 colour), 0 tiles, 0 rects, 0 kept, entry 0.5 ms, prep 0.5 ms, shift 9.1 ms, draw 0.0 ms, all 10.3 ms, ok=1
+[jihad-gpu] cpu parts: slot 2 (y 3808, frameY 0/0) dressed on slot 1 (y 3804; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 4, read 1224..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 1 (y 3808, frameY 0/0) dressed on slot 2 (y 3808; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 0, read 0..0 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3809, frameY 0/0) dressed on slot 1 (y 3808; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 1, read 1227..1228 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] frame 6: layers 326.9 ms
+[jihad-gpu] tick: loop gap 102 ms before it, pump 38 ms, paint 328 ms
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,3866
+[jihad-gpu] frame 7: layers 44.4 ms
+[jihad-gpu] tick: loop gap 0 ms before it, pump 3 ms, paint 45 ms
+[jihad-bs] fling lead: off
+[jihad-gpu] frame 8: layers 19.9 ms
+[jihad-gpu] displayport: scroll port 764x946 CSS px, shown 768x946 at +0,0, resolution 1.0000, margins 946 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,3879
+[jihad-gpu] tick: loop gap 22 ms before it, pump 8 ms, paint 0 ms
+[jihad-gpu] slot 0 shift of 24 rows asked; bands 1204..1228 and 229..256
+[jihad-gpu] diff first: changed 259..1228, shift 0 (none), fixed 0..0 -> 996 rows, the whole path
+[jihad-gpu] async scroll: want 0.0,3937.0, painted at 0.0,3879.0, zoom 1.0000 x 1.0000 -> translation -0.0,-58.0 on layer 0x32122000 (parent 0x3211e400, id 2)
+[jihad-gpu] tick: loop gap 10 ms before it, pump 0 ms, paint 4 ms
+[jihad-gpu] slot 1 shift of -12 rows asked; bands 0..12 and 0..0
+[jihad-gpu] tick: loop gap 17 ms before it, pump 0 ms, paint 1 ms
+[jihad-bs] inject rect sel::root scroll=0,3879 rect=0,-3878 764x20488 center=382,6365 card=0,3937
+[jihad-gpu] job done 80 ms after its start, 4 pending polls, read 229..256 and 259..1228, changed 259..1228, fixed 0..0 (without its parts: drawn on the CPU), nb=945024, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x2034800b) job y 3796 win 1372 (the slot's 1348), base slot 0 y 3772
+[jihad-gpu] cpu parts: slot 0 (y 3796, frameY 0/0) dressed on slot 0 (y 3772; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 24, read 229..256 259..1228, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2034800b bytes=945024 (768x1228 top=3796 band=3937 left=0) mZoom=1.0000 contentZoom=1.0000 ms=88 rows new=0 copied=0
+[jihad-gpu] publish: 9 ms from the frame's arrival to the message, msgPainted 1 ms
+[jihad-gpu] second frame not started: no slot 0, adapter holds it 1, no buffer 0, too small 0, start failed 0
+[jihad-gpu] tick: loop gap 23 ms before it, pump 0 ms, paint 19 ms
+[jihad-gpu] slot 2 shift of -13 rows asked; bands 0..13 and 259..1228
+[jihad-gpu] tick: loop gap 3 ms before it, pump 24 ms, paint 1 ms
+[jihad-gpu] tick: loop gap 19 ms before it, pump 2 ms, paint 0 ms
+[jihad-gpu] job done 200 ms after its start, 4 pending polls, read 0..12 and 259..1228, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=945600, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x2035000c) job y 3796 win 1336 (the slot's 1348), base slot 1 y 3808
+[jihad-gpu] cpu parts: slot 1 (y 3796, frameY 0/0) dressed on slot 1 (y 3808; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -12, read 0..12 259..1228, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035000c bytes=945600 (768x1228 top=3796 band=3937 left=0) mZoom=1.0000 contentZoom=1.0000 ms=203 rows new=0 copied=0
+[jihad-gpu] publish: 4 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] tick: loop gap 69 ms before it, pump 0 ms, paint 9 ms
+[jihad-bs]   tick period ms min=1 avg=41 max=406 | work avg=21 max=406 (pump avg=11 paint avg=10) | n=48
+[jihad-gpu] job done 139 ms after its start, 4 pending polls, read 0..13 and 259..1228, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=944896, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x2035800d) job y 3796 win 1335 (the slot's 1348), base slot 2 y 3809
+[jihad-gpu] cpu parts: slot 2 (y 3796, frameY 0/0) dressed on slot 2 (y 3809; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -13, read 0..13 259..1228, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035800d bytes=944896 (768x1228 top=3796 band=3937 left=0) mZoom=1.0000 contentZoom=1.0000 ms=141 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 1 ms
+[jihad-gpu] job done 43 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=945024, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x2034800b) job y 3796 win 1372 (the slot's 1372), base slot 0 y 3796
+[jihad-gpu] cpu parts: slot 0 (y 3796, frameY 0/0) dressed on slot 0 (y 3796; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 0, read 0..0 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2034800b bytes=945024 (768x1228 top=3796 band=3937 left=0) mZoom=1.0000 contentZoom=1.0000 ms=46 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 1 ms
+[jihad-gpu] tick: loop gap 11 ms before it, pump 0 ms, paint 36 ms
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,3937
+[jihad-gpu] frame 9: layers 4.0 ms
+[jihad-gpu] diff first: changed 0..1228, shift 0 (none), fixed 0..0 -> 1228 rows, the whole path
+[jihad-gpu] tick: loop gap 8 ms before it, pump 1 ms, paint 8 ms
+[jihad-gpu] tick: loop gap 38 ms before it, pump 1 ms, paint 0 ms
+[jihad-gpu] job done 51 ms after its start, 3 pending polls, read 0..1228 and 0..0, changed 0..1228, fixed 0..0 (without its parts: drawn on the CPU), nb=903168, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x2035000c) job y 3796 win 1336 (the slot's 1336), base slot 1 y 3796
+[jihad-gpu] cpu parts: slot 1 (y 3796, frameY 0/0) dressed on slot 1 (y 3796; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 0, read 0..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035000c bytes=903168 (768x1228 top=3796 band=3937 left=0) mZoom=1.0000 contentZoom=1.0000 ms=53 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 2 ms
+[jihad-gpu] tick: loop gap 2 ms before it, pump 0 ms, paint 6 ms
+[jihad-gpu] slot 0 from the newest slot 1 (y 3796 -> 3796, shift 0); bands 0..0 and 0..0
+[jihad-gpu] job done 112 ms after its start, 4 pending polls, read 0..1228 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=903168, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x2035800d) job y 3796 win 1335 (the slot's 1335), base slot 2 y 3796
+[jihad-gpu] cpu parts: slot 2 (y 3796, frameY 0/0) dressed on slot 2 (y 3796; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 0, read 0..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035800d bytes=903168 (768x1228 top=3796 band=3937 left=0) mZoom=1.0000 contentZoom=1.0000 ms=115 rows new=0 copied=0
+[jihad-gpu] publish: 4 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] job done 58 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=945024, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x2034800b) job y 3796 win 1348 (the slot's 1372), base slot 1 y 3796
+[jihad-gpu] cpu parts: slot 0 (y 3796, frameY 0/0) dressed on slot 1 (y 3796; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d 0, read 0..0 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2034800b bytes=945024 (768x1228 top=3796 band=3937 left=0) mZoom=1.0000 contentZoom=1.0000 ms=60 rows new=0 copied=0
+[jihad-gpu] publish: 2 ms from the frame's arrival to the message, msgPainted 1 ms
+[jihad-gpu] tick: loop gap 32 ms before it, pump 12 ms, paint 10 ms
+[jihad-bs] inject rect sel::root scroll=0,3937 rect=0,-3936 764x20488 center=382,6307 card=0,3937
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 1 ms, paint 0 ms
+[jihad-bs] inject rect sel::root scroll=0,3937 rect=0,-3936 764x20488 center=382,6307 card=0,3937
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs] inject rect sel::root scroll=0,3937 rect=0,-3936 764x20488 center=382,6307 card=0,3937
+[jihad-gpu] tick: loop gap 102 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-bs]   tick period ms min=0 avg=14 max=104 | work avg=0 max=37 (pump avg=0 paint avg=0) | n=147
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] tick: loop gap 101 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] displayport: scroll port 764x946 CSS px, shown 768x946 at +0,0, resolution 1.0000, margins 946 up and down, 0 sideways (CSS px)
+[jihad-gpu] displayport shifted to 0,0 from the engine's 0,3907
+[jihad-gpu] cpu parts: slot 2 (y 3766, frameY 0/0) dressed on slot 0 (y 3796; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffffffff): d -30, read 0..30 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 1 (y 3666, frameY 0/0) dressed on slot 2 (y 3766; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -100, read 0..100 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] paint pipeline: wanted=66 deferred=0 done=35 in 3799ms (9.2 fps)
+[jihad-bs]   partial=0 (full: nodmg=54 force=0 slot=0 geom=0 small=0) ticks=204 dirty=0 | frame gap ms min=4 avg=107 max=2186
+[jihad-bs]   gap hist ms <16=2 16-23=6 24-31=8 32-39=8 40-55=3 56+=8
+[jihad-gpu] tick: loop gap 55 ms before it, pump 148 ms, paint 1 ms
+[jihad-bs] fling lead: up 0.28 down 0.00 heights (-0.52 card px/ms)
+[jihad-gpu] cpu parts: slot 0 (y 3604, frameY 3604/1) dressed on slot 1 (y 3666; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -62, read 0..62 329..338, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3589, frameY 0/0) dressed on slot 0 (y 3604; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -15, read 0..15 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] tick: loop gap 12 ms before it, pump 66 ms, paint 0 ms
+[jihad-gpu] cpu parts: slot 1 (y 3552, frameY 0/0) dressed on slot 2 (y 3589; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -37, read 0..37 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] tick: loop gap 42 ms before it, pump 0 ms, paint 0 ms
+[jihad-gpu] cpu parts: slot 2 (y 3524, frameY 0/0) dressed on slot 1 (y 3552; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ff000000): d -28, read 0..28 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] tick: loop gap 27 ms before it, pump 3 ms, paint 0 ms
+[jihad-gpu] cpu parts: slot 1 (y 3507, frameY 0/0) dressed on slot 2 (y 3524; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -17, read 0..17 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu bands: 40 band frames, 40 composed on the CPU (40 could be); not: scaled 0, fractional 0, not tiled or colour 0, masked 0, blend 0, group 0, 3d 0, translucent 0, low-res or resolution 0, tile format 0; no layer 15; 0 leaves by the scaler
+[jihad-gpu] cpu parts: slot 2 (y 3473, frameY 0/0) dressed on slot 1 (y 3507; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ff000000): d -34, read 0..34 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] async scroll: want 0.0,3577.0, painted at 0.0,3907.0, zoom 1.0000 x 1.0000 -> translation -0.0,330.0 on layer 0x32122000 (parent 0x3211e400, id 2)
+[jihad-gpu] compositor thread: cpu band frame 40: rows 0..37 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.4 ms, prep 0.6 ms, shift 5.3 ms, draw 0.9 ms, all 7.4 ms, ok=1
+[jihad-gpu] cpu parts: slot 0 (y 3436, frameY 0/0) dressed on slot 2 (y 3473; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -37, read 0..37 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3429, frameY 3429/1) dressed on slot 0 (y 3436; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -7, read 0..7 317..337, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] async scroll: layer 0x32122000 has 1 metadata (first: root content 1, id 2, offset 0.0,3667.0), card scroll valid 1 want 0.0,3530.0, controller 0
+[jihad-gpu] cpu parts: slot 0 (y 3389, frameY 0/0) dressed on slot 2 (y 3429; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -40, read 0..40 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3378, frameY 0/0) dressed on slot 0 (y 3389; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -11, read 0..11 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame 50: slot 2 from the newest (shift -11, read 0..11), zoom 1.0000 y 3378, 15 ms after the card's move, 553 ms after the card began to wait, composed and read in 10 ms, the main lane quiet 2663 ms
+[jihad-gpu] express frame on its slot's own frame 8: slot 0, window 1348 -> 1320 (moved -28 rows), bands 0..28 and 0..0
+[jihad-gpu] cpu parts: slot 0 (y 3361, frameY 0/0) dressed on slot 0 (y 3389; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -28, read 0..28 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3341, frameY 0/0) dressed on slot 0 (y 3361; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -20, read 0..20 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 0 (y 3317, frameY 0/0) dressed on slot 2 (y 3341; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -24, read 0..24 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3299, frameY 0/0) dressed on slot 0 (y 3317; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffc8e6c9): d -18, read 0..18 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] express frame times: on the slot's own frame 47.1 ms, copied from the base 13.6 ms
+[jihad-gpu] cpu parts: slot 0 (y 3282, frameY 0/0) dressed on slot 2 (y 3299; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ffc8e6c9): d -17, read 0..17 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3237, frameY 0/0) dressed on slot 0 (y 3282; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ff000000): d -45, read 0..45 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] compositor thread: cpu band frame 50: rows 0..33 and 0..0, 1 leaves (1 tiled, 0 colour), 3 tiles, 3 rects, 0 kept, entry 0.4 ms, prep 0.4 ms, shift 5.1 ms, draw 0.8 ms, all 6.9 ms, ok=1
+[jihad-gpu] cpu parts: slot 0 (y 3204, frameY 0/0) dressed on slot 2 (y 3237; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -33, read 0..33 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3202, frameY 0/0) dressed on slot 0 (y 3204; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -2, read 0..2 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] async scroll: want 0.0,3297.0, painted at 0.0,3667.0, zoom 1.0000 x 1.0000 -> translation -0.0,370.0 on layer 0x32122000 (parent 0x3211e400, id 2)
+[jihad-gpu] cpu parts: slot 0 (y 3156, frameY 0/0) dressed on slot 2 (y 3202; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -46, read 0..46 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] cpu parts: slot 2 (y 3142, frameY 0/0) dressed on slot 0 (y 3156; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d -14, read 0..14 0..0, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-gpu] slot 1 shift of -311 rows asked; bands 0..311 and 550..648
+[jihad-gpu] job done 3 ms after its start, 0 pending polls, read 0..325 and 550..648, changed 305..325, fixed 0..0 (without its parts: drawn on the CPU), nb=865792, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x2035000c) job y 3196 win 1037 (the slot's 1348), base slot 1 y 3507
+[jihad-gpu] cpu parts: slot 1 (y 3196, frameY 0/0) dressed on slot 1 (y 3507; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ff000000): d -311, read 0..325 550..648, 58 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035000c bytes=865792 (768x1228 top=3196 band=3337 left=0) mZoom=1.0000 contentZoom=1.0000 ms=5 rows new=0 copied=0
+[jihad-gpu] publish: 2 ms from the frame's arrival to the message, msgPainted 1 ms
+[jihad-gpu] compositor scroll off (the pan settled, the engine moved there) at 0,3337
+[jihad-gpu] frame 10: layers 3.8 ms
+[jihad-gpu] slot 2 shift of 54 rows asked; bands 1174..1228 and 251..325
+[jihad-gpu] slot 0 shift of 40 rows asked; bands 1188..1228 and 265..325
+[jihad-bs] fling lead: off
+[jihad-gpu] job done 60 ms after its start, 2 pending polls, read 0..1228 and 0..0, changed 0..1228, fixed 0..0 (without its parts: drawn on the CPU), nb=903168, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x2035800d) job y 3196 win 1402 (the slot's 1348), base slot 2 y 3142
+[jihad-gpu] cpu parts: slot 2 (y 3196, frameY 0/0) dressed on slot 2 (y 3142; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=ff000000): d 54, read 0..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2035800d bytes=903168 (768x1228 top=3196 band=3337 left=0) mZoom=1.0000 contentZoom=1.0000 ms=63 rows new=0 copied=0
+[jihad-gpu] publish: 3 ms from the frame's arrival to the message, msgPainted 7 ms
+[jihad-gpu] second frame not started: no slot 0, adapter holds it 7, no buffer 0, too small 0, start failed 0
+[jihad-gpu] slot 1 from the newest slot 2 (y 3196 -> 3196, shift 0); bands 0..0 and 0..0
+[jihad-gpu] job done 111 ms after its start, 6 pending polls, read 0..1228 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=903168, 1 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x2034800b) job y 3196 win 1388 (the slot's 1348), base slot 0 y 3156
+[jihad-gpu] cpu parts: slot 0 (y 3196, frameY 0/0) dressed on slot 0 (y 3156; 1 parts, first 0,140..765,198, 177480 B beneath, (100,1)=fff8f6f0): d 40, read 0..1228 0..0, 0 rows put back (0; its own 1 parts, first 0,140..765,198 (sig 85144b3f)
+[jihad-bs] painted shmid=0x2034800b bytes=903168 (768x1228 top=3196 band=3337 left=0) mZoom=1.0000 contentZoom=1.0000 ms=113 rows new=0 copied=0
+[jihad-gpu] publish: 2 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] job done 46 ms after its start, 0 pending polls, read 0..0 and 0..0, changed 0..0, fixed 0..0 (without its parts: drawn on the CPU), nb=945024, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x2035000c) job y 3196 win 1348 (the slot's 1037), base slot 2 y 3196
+[jihad-bs] painted shmid=0x2035000c bytes=945024 (768x1228 top=3196 band=3337 left=0) mZoom=1.0000 contentZoom=1.0000 ms=48 rows new=0 copied=0
+[jihad-gpu] publish: 2 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-bs] inject rect sel::root scroll=0,3337 rect=0,-3336 764x20488 center=382,6907 card=0,3337
+[jihad-bs]   tick period ms min=0 avg=16 max=227 | work avg=6 max=226 (pump avg=5 paint avg=0) | n=121
+[jihad-bs] inject rect sel::root scroll=0,3337 rect=0,-3336 764x20488 center=382,6907 card=0,3337
+[jihad-bs] inject rect sel::root scroll=0,3337 rect=0,-3336 764x20488 center=382,6907 card=0,3337
+[jihad-bs] inject rect sel:body scroll=0,3337 rect=0,-3336 764x20488 center=382,6907 card=0,3337

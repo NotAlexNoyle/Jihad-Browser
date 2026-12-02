@@ -1,0 +1,20 @@
+CLOCK 0 s: line 10 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 178 landed on document y 100)
+CLOCK 3 s: line 11 stream-start
+  stream on for 16 s (-c 0-756 -U 48)
+CLOCK 3 s: line 12 flick
+CLOCK 8 s: line 13 flick
+CLOCK 11 s: line 14 drag
+CLOCK 15 s: line 15 stream-stop
+  stream: fbstream: sample 25: a one-colour run of 48+ rows where the last sample had content: /media/internal/jihad-finger/stream.fbs.event0025.raw (copied again after a
+CLOCK 15 s: line 16 expect
+  (the stream's stale checked on the host)
+CLOCK 15 s: line 17 expect
+  (the stream's uniform checked on the host)
+CLOCK 15 s: line 19 expect
+  (the stream's gap-median checked on the host)
+CLOCK 15 s: line 20 expect
+  (the stream's gap-p90 checked on the host)
+CLOCK 15 s: line 21 expect
+CHECK ok 21-card-scroll-min: the card's scroll y 3337 (at least 300)
+CHECKS 1 FAILS 0

@@ -510,3 +510,39 @@ player's own first press is the long leg (the piano's is the movie's activation,
 daemon, player and adapter). Tried and dropped: the lane's look lengthened (by stalls, after a touch), 10 ms GC slices,
 the daemon's thread in UX/APP (T-576). Kept: the lane's frames off the main thread (0143), the core-1 write off the
 main thread, the instruments (0142's waits, the pen-down stamp, pcwatch, procwatch, legs.py).
+
+## 2026-12-02, small hours: the reaction frame; the harness (`probe51` to `probe53`)
+
+`probe51` (fingerlib's marks and waits read a file's size from its listing, `fl_fsize`, not by `wc -c <` through it:
+some 450 ms of a core at nice -1 before every tap): the mark-heavy scripts 12 of 12, the lane's and sound's pass.
+
+Codex (`codex-core/prompt4.txt`, `answer4.txt` in the scratchpad's record): nothing in Mochi's card holds a received
+frame (the adapter's msgPainted asks the repaint at once; no JS gate); legs.py paired the NEXT frame, not the reaction.
+`probe52` (each lane publish signed by a 16 x 16 sample of its picture; legs.py takes the first publish whose picture
+changed after the pen down): Mochi's first tap's card-out leg 31-50 ms (later taps 23-27): the card is not it. The
+legs that grow at a first tap: the player's own (34-157 ms) and, once, the frame's wait for the main thread (57 ms)
+behind the off-main step's own bar: it refused while a look or the blind time ran, and a first tap's focus repaint
+starts a look. `probe53` (that bar dropped: the main thread publishes through both): first taps' frames go off the
+main thread (3-61 ms to the card); Mochi's first taps 112-216 ms, Enyo 92, Mojo 197; the lane's scripts pass.
+
+**Left at a first tap:** the excess is in every leg at once (the card's in 19-41 ms against 12, the player's 30-157
+against 10, the card's out 33-104 against 24): every process's first touch on two cores at the same moment. A first
+tap focuses the movie's element (the DOM's focus, the player's gain-focus call, a restyle, the repaint and its look);
+focusing it before the first tap would take that out of the tap, but it hands the movie the keys before a person
+touched it (cavekit-flash.md R5: with the movie engaged the card acts on no key; GoannaRenderPage::FocusedIsPlugin):
+not done without a decision.
+
+## 2026-12-02, small hours: the clips again; H.264's residue (`probe54` to `probe56`)
+
+`probe54` (the video sync scripts twice in the three shells on today's build): Spark 6 of 6, no event outside the bar;
+H.264 2 of 6 (single pictures 52-148 ms late, once the sound 206 ms late). `probe55` (H.264 with every stage stamped,
+vlegs.py): 4 of 5; at the misses our pipeline was on time (the publish 4-5 ms after the player's show, the card 24-30
+ms): one picture followed a 93 ms gap between the player's own shows; the other was the clip's first event (the sound
+149 ms late: the stream's start). `probe56` (pcwatch on the player's main thread, pcwait-player.sh, gapstate.py): in
+the player's long gaps its main thread is mostly asleep in libpthread or running in libflashplayer, not waiting for a
+core; Enyo's miss (-59) came with the player's cadence normal (31, 43, 28 ms): the picture left the player late
+against its own sound.
+
+Both of T-584's residues now sit in the player: its own first press (and every process's first touch at once) and its
+own audio-to-picture jitter with the hardware decoder. Asked Codex whether either is within Jihad's reach (the owner's
+rule: a cause outside our code is still fixed when Jihad can reach it).

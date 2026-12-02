@@ -96,6 +96,58 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-12-02 3:15 AM New York — THE HANDOFF** (the blocks below hold where this does not speak).
+
+- **Work in progress: T-584, its last two residues** (the owner, 2026-11-30: "Keep T-584 open"; no single picture
+  late; these hitches before Tier 101). Later taps 45-80 ms in the three shells; Spark's sync 6 of 6; the keys' sync
+  passes in the three shells (probe57). Both residues sit in the Flash player; Codex (2026-12-02) judged neither a
+  demonstrated limit (`docs/rounds/t584-2026-11-27/codex-core/`):
+  1. **A page's FIRST tap on a movie: 92-300 ms** (worst in Mochi; the piano's first press is the movie's own
+     activation picture, 299 ms against 250). With the reaction frame identified by its signature (legs.py), the excess
+     is in every leg at once: the card's in (19-41 ms against 12), the player's first press (30-157 against 10), the
+     card's out (33-104 against 24); the daemon's own legs are now short (frames off the main thread; the gain-focus
+     without a wait, engine 0144). **Held for the owner:** focusing the movie's element at load would take the focus
+     work out of the first tap but hands the movie the keys before a person touched it (cavekit-flash.md R5,
+     GoannaRenderPage::FocusedIsPlugin). Next without a decision: Codex's warm-up that moves no focus (measure each
+     process's first-touch work on one clock: focus entry/exit, the child's handler, the reaction frame, publish, flip).
+  2. **H.264's sync: 2-5 of 6 a round.** Our pipeline is on time at every miss (publish 4-6 ms after the player's show,
+     card 23-30 ms). The hardware decoder's hold per picture, read from the shim's trace (`probe58`): 154-332 ms,
+     wider than R14's bar (170 ms), so NO fixed lead fits (the shim's is 220 ms). The clip's first event is late
+     because H is low (154-169 ms) while the decoder's pipeline fills. **Next:** time the hardware decoder's calls in
+     the player's process (an ioctl interposer on /dev/msm_vidc_dec, or the OMX component's buffer callbacks) to get
+     each picture's own hold, then hold each decoded picture to a constant total (or let the lead follow H). The
+     README's last sections have the formula and the tools.
+- **Committed 2026-12-01/02** (the full account: `docs/rounds/t584-2026-11-27/README.md`, from "evening: a run's
+  first tap"): the core hold's policy settled with Codex (touch or 8 fps, leases; 088a3833, 44305f4e); core 1's
+  write on its own thread (42148727); the lane's frames off the main thread (engine 0143, 708e7eea, 749aaff0;
+  `JIHAD_PLUGIN_LANE_OFFMAIN_MS`, 15 by default, 0 off; reviewed by ck:inspector on Opus, five findings fixed); the
+  element's gain-focus without a wait (engine 0144, 94aecc0e); the harness's marks and waits by the file's listing
+  (e5c2a92e); instruments: `jihad_ipc_waits` (0142), the pen down's and each lane publish's stamps with a picture
+  signature (`JIHAD_FRAME_GAP_MS`), the shim's trace with the device's delay and the lead's line (a5a500ce).
+- **Tried and dropped** (do not retry without new evidence): the lane's look lengthened by stalls or after a touch;
+  10 ms GC slices (engine pref); the daemon's thread in UX/APP (T-576). Not the CPU (core 1 on at every first tap),
+  not IPC waits (2 calls, 3 ms), not the card's thread (asleep in 141 of 167 samples).
+- **Engine:** branch jihad/uxp-RB_20261027 at 70361f9f00, patch queue 0001-0144, the pins moved there (8b408e28:
+  UXP_PIN had stayed at 0137's commit; `patch-queue.sh --check` passes now). The gitlink bump is the owner's.
+- **The device:** the committed engine (0144) and daemon (a5a500ce) in the three shells; powerd's MPD rule on; the
+  shim's trace switch file removed; battery 97 % (4 mA out, USB). Host servers: 8077, 8079, 8097 (PICKUP below).
+- **Tools new this session** (`docs/rounds/t584-2026-11-27/`): `legs.py` (a tap's picture in legs), `vlegs.py` (a
+  clip's events against the stages), `pcwatch.c` + `pcwait.sh` / `pcwait-player.sh` + `pcread.py` (a thread's PC
+  every 2 ms from /proc, named against the unstripped libxul or the device's libraries' exports), `procwatch.c`
+  (per-process ticks), `gapstate.py` (the player's thread in its show gaps), `cpuwatch.c`. Pushed to /tmp/fl-* on
+  the device as needed (the scripts show how).
+- **Traps** (memory `jihad-engine-ipc-traps`): async IPDL messages carry seqno 0; an actor's Id() is 1 in its
+  destructor; MOZ_IPC_MESSAGE_LOG is DEBUG-only; libxul hides data globals (export a jihad_* function); bringing core 1
+  on line holds the writer 100-270 ms (never from the main thread); patches go through `patch-queue.sh --add` and
+  `update-engine.sh --pins` (format-patch by hand leaves the pin behind).
+- **After T-584:** Tier 101 (YouTube acceleration, T-695..T-698), the in-progress rows (T-583, T-699, T-706, T-655,
+  T-715, T-717), Tier 102 (email and phone links, T-707..T-714), then Tier 97 (Eaglercraft). Deferred until the
+  browser is finished: T-505, T-592, T-604, T-628, T-629, T-652, T-656, T-673, the PGO retrain; T-576 stays open.
+- **Untracked leftovers:** ~1,050 run outputs under docs/rounds/t686-, t703-, t704-, t705-2026-11-27 (12 MB) from
+  earlier sessions' re-runs; their rounds are committed; not needed.
+- **Reviews:** Fable is limited until 2026-12-05 6 AM; Codex has credit again (it ran out once on 2026-12-01 until
+  12:14 AM); the order stays Codex, Fable, Opus, one review per piece.
+
 **STATE AT 2026-12-02 12:00 AM New York** (the 2026-12-01 9:30 AM block below holds where this does not speak).
 
 - **T-584 still open** (the owner: until no single picture is late). Enyo and Mojo pass every sync script (probe48);

@@ -96,6 +96,27 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-12-02 12:00 AM New York** (the 2026-12-01 9:30 AM block below holds where this does not speak).
+
+- **T-584 still open** (the owner: until no single picture is late). Enyo and Mojo pass every sync script (probe48);
+  Mochi's FIRST tap of a page is still late (the piano's activation picture 273-481 ms, at most 250; the keys' first
+  sound up to 119 ms before its picture), with the card's thread asleep and both cores up (probe49, probe50). Every
+  later tap 45-80 ms. The whole account: `docs/rounds/t584-2026-11-27/README.md`, its last four sections.
+- **The core hold's policy settled with Codex** (the owner: "ask codex about the core rule not me"; `codex-core/`):
+  held while a front-card movie draws 8+ fps or was touched in the last 5 s, screen on; holder records are leases
+  (written before the ask, removed after luna-send succeeds); the kernel's thermal guard never fought (088a3833,
+  44305f4e). Core 1's write now on a thread of its own (42148727: from the main thread it held the daemon 106-273 ms
+  in the kernel's hot-plug just after each first press).
+- **The lane's frames off the main thread** (engine 0143, 708e7eea): the IPC link thread notes each JihadShow, the
+  express thread publishes the newest while the main thread is away 15 ms (`JIHAD_PLUGIN_LANE_OFFMAIN_MS`, 0 off);
+  every answer to the player stays on the main thread in order. Reviewed (ck:inspector, Opus; five findings fixed).
+  The Flash scripts and the clips pass with it in the three shells (probe46). Engine 0142: `jihad_ipc_waits`.
+- **Owner's gitlink:** the uxp fork is at 3d03d66c58 (patches 0142, 0143 exported); the main repo's gitlink is not bumped.
+- **Traps:** memory `jihad-engine-ipc-traps` (async IPDL messages carry seqno 0; an actor's Id() is 1 in its
+  destructor; MOZ_IPC_MESSAGE_LOG is DEBUG-only; libxul hides data globals); our harness's `wc -c <` on the daemon log
+  costs ~450 ms of a core before every tap (not fixed yet).
+- **The device:** the committed engine and daemon; powerd's rule on; battery 97 %.
+
 **STATE AT 2026-12-01 9:30 AM New York** (the 2:00 AM block below holds where this does not speak).
 
 - **T-584's late single pictures: the cause and the fix.** `powerd`'s MPD rule (`/var/preferences/com.palm.power/

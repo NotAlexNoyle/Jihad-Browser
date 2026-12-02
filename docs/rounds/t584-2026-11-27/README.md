@@ -487,3 +487,26 @@ three: first presses), the clips 6 of 6, the sync scripts 5 of 6; off the main t
 
 What it does not do: a first tap's picture is still 78-177 ms (the keys) and Mochi's piano's first press 451-511 ms.
 The main thread's wait was one leg; the card's legs and the player's own first press remain.
+
+## 2026-12-01, late night: the piano's first press; core 1's write (`probe47` to `probe50`)
+
+`probe47` (the piano stamped): the first press's legs: the card's in 18-134 ms, the player's 59-228 (later presses
+2-35), and in Mochi a pen up that held the main thread 231 ms on 7 ms of CPU. The main thread's long ticks just after
+every first press, in every shell (and back to probe31): "core 1 brought on line", then a tick of 106-273 ms with the
+thread in the kernel's hot-plug (synchronize_sched, kthread_create): the core hold's write of cpu1/online, from the main
+thread. `probe48` (the write on a thread of its own, jihadCoreUpAsync; the gesture path's too, from the card's reader
+thread): no main-thread tick in the hot-plug; the gesture scripts 12 of 12; the sync scripts: Enyo and Mojo pass, Mochi
+the keys and the piano fail on their first taps (the piano's activation picture 273 ms, at most 250; the keys' first
+sound 119 ms before its picture). Committed (42148727).
+
+`probe49` (pcwatch on the card's process, WebAppMgr, at Mochi's first press; the device's libraries named by their
+nearest exported symbol): the card's main thread asleep in 141 of 167 samples: the card is not busy. `probe50`
+(cpuwatch, Mochi): core 1 on line at every first tap (the system's compositor runs there when it is): not that either.
+The legs tool's "card out" at a first press takes the player's next frame, which need not be the reaction: the
+player's own first press is the long leg (the piano's is the movie's activation, the stock browser's too).
+
+**Where a first tap stands** (late night 2026-12-01): Enyo and Mojo within the bars in probe48; Mochi's first tap
+107-481 ms with the card asleep and both cores up. Not explained yet: Mochi's first press against the others' (the same
+daemon, player and adapter). Tried and dropped: the lane's look lengthened (by stalls, after a touch), 10 ms GC slices,
+the daemon's thread in UX/APP (T-576). Kept: the lane's frames off the main thread (0143), the core-1 write off the
+main thread, the instruments (0142's waits, the pen-down stamp, pcwatch, procwatch, legs.py).

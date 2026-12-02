@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Copyright 2026 NotAlexNoyle. Apache-2.0.
 # pcread.py (T-584, 2026-12-01; the HOST side of pcwatch.c): a thread's sampled program counters around taps, named.
-#   pcread.py AVSYNC.json PCWATCH.txt [TAPS] [BEFORE_MS] [AFTER_MS]
+#   pcread.py AVSYNC.json PCWATCH.txt [TAPS] [BEFORE_MS] [AFTER_MS] [SYMDIR]
+# SYMDIR: copies of the device's own libraries (stripped): a PC there is named by the nearest exported symbol below it.
 # For each tap of TAPS (1-based, default "1,2"), the samples from BEFORE_MS before the tap to AFTER_MS after it
 # (default 50, 400): how many in each state (R running or runnable, S sleeping, D waiting in the kernel), and the
 # functions the running ones were in (libxul and the daemon by addr2line against the unstripped host builds; any other
@@ -54,6 +55,24 @@ for k in taps:
     for _, st, pc in s:
         lib, off = where(pc)
         if lib in HOST: want[lib].add(off)
+SYMDIR = sys.argv[6] if len(sys.argv) > 6 else ""
+NM = A2L.replace("addr2line", "nm")
+dynsyms = {}
+def nearest(lib, off):
+    if lib not in dynsyms:
+        path = os.path.join(SYMDIR, lib) if SYMDIR else ""
+        rows = []
+        if path and os.path.exists(path):
+            out = subprocess.run([NM, "-D", "-n", "--defined-only", "-C", path], capture_output=True, text=True).stdout
+            for line in out.split("\n"):
+                f = line.split(None, 2)
+                if len(f) == 3 and f[1] in "TtWw":
+                    rows.append((int(f[0], 16), f[2]))
+        dynsyms[lib] = rows
+    rows = dynsyms[lib]
+    if not rows: return ""
+    i = bisect.bisect_right([r[0] for r in rows], off) - 1
+    return ("~" + rows[i][1])[:90] if i >= 0 else ""
 names = {}
 for lib, offs in want.items():
     offs = sorted(offs)
@@ -69,6 +88,6 @@ for k in taps:
     fn = collections.Counter()
     for _, state, pc in s:
         lib, off = where(pc)
-        fn[(state, lib, names.get((lib, off), "?") if lib in HOST else "")] += 1
+        fn[(state, lib, names.get((lib, off), "?") if lib in HOST else nearest(lib, off))] += 1
     for (state, lib, name), n in fn.most_common(25):
         print("   %3d %s %-22s %s" % (n, state, lib[:22], name))

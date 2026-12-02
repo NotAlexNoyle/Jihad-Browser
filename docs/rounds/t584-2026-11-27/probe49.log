@@ -1,0 +1,51 @@
+[mochi] piano-legs: fail (13 lines, 0 kept, 103 s)
+  tap 1: picture 502 ms = card in   18 + player   83 + to the card   82     + card out  318   (the main thread's receipt   28 after the show)
+  tap 2: picture  89 ms = card in   20 + player   32 + to the card    8     + card out   29   (the main thread's receipt    2 after the show)
+tap 1 (picture 502 ms): 167 samples, states {'S': 141, 'R': 26}
+   139 S libc-2.8.so            
+     9 R libv8.so               
+     6 R libc-2.8.so            
+     5 R librt-2.8.so           
+     2 R libpthread-2.8.so      
+     2 R libPiranha.so          ~PMatrix3D::operator*(PVertex2D) const
+     2 S libpthread-2.8.so      
+     1 R ?                      
+     1 R libptmalloc3.so        
+tap 2 (picture 89 ms): 183 samples, states {'S': 148, 'R': 35}
+   146 S libc-2.8.so            
+    15 R libc-2.8.so            
+     8 R libglib-2.0.so.0.1600. 
+     8 R librt-2.8.so           
+     2 R libGLESv2.so           
+     2 S libpthread-2.8.so      
+     1 R libPiranha.so          ~PSoftContext2D::DrawSimplePolygon(PVertex2D const*) const
+     1 R libpthread-2.8.so      
+[mochi] piano-legs: fail (13 lines, 0 kept, 104 s)
+  tap 1: picture 318 ms = card in   28 + player  225 + to the card    8     + card out   57   (the main thread's receipt    5 after the show)
+  tap 2: picture  69 ms = card in   16 + player   24 + to the card    3     + card out   26   (the main thread's receipt    1 after the show)
+tap 1 (picture 318 ms): 202 samples, states {'R': 22, 'S': 179, 'D': 1}
+   177 S libc-2.8.so            
+     7 R librt-2.8.so           
+     4 R libc-2.8.so            
+     4 R libv8.so               
+     2 R libglib-2.0.so.0.1600. 
+     2 R libpthread-2.8.so      
+     2 R libptmalloc3.so        
+     2 S libpthread-2.8.so      
+     1 R libWebKitLuna.so       ~void std::__introsort_loop<WebCore::GrouperItem*, int>(WebCore::GrouperItem*, WebCore::Gr
+     1 D libc-2.8.so            
+tap 2 (picture 69 ms): 194 samples, states {'S': 124, 'R': 70}
+   124 S libc-2.8.so            
+    25 R libc-2.8.so            
+    21 R librt-2.8.so           
+    10 R libglib-2.0.so.0.1600. 
+     4 R libv8.so               
+     4 R libPiranha.so          ~PSoftContext2D::DrawSimplePolygon(PVertex2D const*) const
+     2 R libPiranha.so          ~PMatrix3D::operator*(PVertex2D) const
+     1 R libPiranha.so          ~PSoftContext2D::DrawSimpleRectGeneric(PVertex2D, PVertex2D) const
+     1 R libWebKitLuna.so       ~void std::__stable_sort_adaptive<WebCore::CSSGradientColorStop*, WebCore::CSSGradientColo
+     1 R libWebKitLuna.so       ~void std::__adjust_heap<WebCore::TimerHeapIterator, int, WebCore::TimerHeapElement>(WebCo
+     1 R libWebKitLuna.so       ~void std::__insertion_sort<WebCore::InlineTextBox**, bool (*)(WebCore::InlineTextBox cons
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

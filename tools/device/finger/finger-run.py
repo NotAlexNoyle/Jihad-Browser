@@ -81,7 +81,8 @@
 #   sound-record MS … sound-record-end   the output sink's samples over the gestures between (hwinput, raw, with the first
 #                                       sample's time); the runner pulls them and reads them with tools/host/sound-read.py
 #   sound-record MS REGION …            and the region's pictures over the same time (fbstream -C -T), for av-sync
-#   expect av-sync events-min N | early-max MS | late-max MS | picture-wait-max MS
+#   expect av-sync events-min N | early-max MS | late-max MS | picture-wait-max MS | flashes-min N (as events-min, and the
+#                                       events are the white flashes though the recording holds taps)
 #                                       a sound against the picture of its event (tools/host/av-sync.py: a white flash's
 #                                       light, or with taps in the recording each tap's first changed picture); the offset
 #                                       is the sound heard (the sink's latency added) less the picture shown; R14's bar is
@@ -643,8 +644,11 @@ def main():
                             aj = os.path.join(round_dir, f"avsync-{shell}-{t['id']}.json"); aj_res = None
                             if os.path.exists(aj): os.remove(aj)   # a merged round's earlier answer is never read as this one's (J-007)
                             if ok_files:
+                                # `expect av-sync flashes-min N`: the events are the clip's white flashes though fingers touch the
+                                # movie in the recording (a pause, a seek: T-584, 2026-12-05); without it taps in the recording are the events
+                                as_flashes = any(v == "expect" and split_args(r)[:2] == ["av-sync", "flashes-min"] for _, v, r, _ in t["steps"])
                                 r3 = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", "host", "av-sync.py"), "--sound", os.path.join(tmp, "sound.raw"), "--pic", os.path.join(tmp, "pic.tl"),
-                                                     "--sink-lat", os.path.join(tmp, "sink.lat"), "--json", aj] + (["--taps", ",".join(taps[:200])] if taps else []), capture_output=True, text=True)
+                                                     "--sink-lat", os.path.join(tmp, "sink.lat"), "--json", aj] + (["--taps", ",".join(taps[:200])] if taps and not as_flashes else []), capture_output=True, text=True)
                                 rec["checks"].append("AVSYNC " + " | ".join(l.strip() for l in r3.stdout.splitlines()[:8])[:900])
                                 try: aj_res = json.load(open(aj))
                                 except Exception: aj_res = None
@@ -654,7 +658,7 @@ def main():
                                 key, want = a2[1], float(a2[2])
                                 if aj_res is None: rec["checks"].append(f"CHECK FAIL {n2}-av-sync-{key}: no pictures or no read times pulled (sound-record needs a REGION)"); continue
                                 offs = [e["offset"] for e in aj_res["events"] if e.get("offset") is not None]
-                                if key == "events-min":
+                                if key in ("events-min", "flashes-min"):
                                     rec["checks"].append(f"CHECK {'ok' if len(offs) >= want else 'FAIL'} {n2}-av-sync-{key}: {len(offs)} of {len(aj_res['events'])} events with a sound and a picture (at least {int(want)})")
                                 elif key == "early-max":   # the sound no more than WANT ms before its picture
                                     # judged without the sink's latency (the sound at its earliest: the review 2026-11-27, J-002)

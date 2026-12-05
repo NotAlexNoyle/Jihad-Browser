@@ -1,0 +1,39 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 2 s: line 13 sound-record
+  the sink's samples recorded for 38000 ms from here, and the pictures of m
+CLOCK 3 s: line 14 pause
+  pause 5000 ms (the slow human)
+CLOCK 8 s: line 15 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 373
+CHECK FAIL 15-flash-tap: the movie reported nothing after the tap
+  frame kept: /media/internal/jihad-finger/15-flash-tap_.last.raw
+CLOCK 19 s: line 16 pause
+  pause 3000 ms (the slow human)
+CLOCK 22 s: line 17 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 373
+CHECK FAIL 17-flash-tap: the movie reported nothing after the tap
+  frame kept: /media/internal/jihad-finger/17-flash-tap_.last.raw
+CLOCK 34 s: line 18 pause
+  pause 7000 ms (the slow human)
+CLOCK 41 s: line 19 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 373
+CHECK FAIL 19-flash-tap: the movie reported nothing after the tap
+  frame kept: /media/internal/jihad-finger/19-flash-tap_.last.raw
+CLOCK 54 s: line 20 wait
+CHECK ok 20-quiet: no line FATAL SIGNAL for 14 s
+CLOCK 68 s: line 21 sound-record-end
+  pictures: content 40,114-440,412: 39.0 s, flips 736 (18.9/s), changes 23 (0.6/s), reads 746, distinct 4, spacing median 38 p90 109 max 283 ms
+  recorded: peak 26375 rms 2912 frames 1676288 hz 111 env 0,0,25966,0,0,0,0,0,0,25317,0,0,0,0,0,0,0,0,0,0,0,0,0,25293,0,0,0,0,0,0,25823,0,0,0,0,0,0,0,0,0,0,25170,25315,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796502737489 bytes 6705152
+pcm /media/internal/jihad-finger/sound.raw t0 1796502737489 bytes 6705152
+CLOCK 68 s: line 22 expect
+  (the sound against its picture, events-min, checked on the host)
+CLOCK 68 s: line 23 expect
+  (the sound against its picture, early-max, checked on the host)
+CLOCK 68 s: line 24 expect
+  (the sound against its picture, late-max, checked on the host)
+CLOCK 68 s: line 25 expect
+CHECK ok 25-plugin: plugin-container 9390: alive (state S, cpu ticks 3032 to 3050)
+CHECKS 5 FAILS 3
+novacom: unexpected EOF from server

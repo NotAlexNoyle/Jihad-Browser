@@ -1,0 +1,97 @@
+2026-12-05 15:35:18 bundle: exit 0
+2026-12-05 15:36:26 daemon push: exit 0 [engine-update] DONE
+== the gate, the line 440 ms, the moment 55 ms past: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-gate /media/internal/.jihad-flash-omx-gate-extra /media/internal/.jihad-flash-omx-gate-ms /media/internal/.jihad-flash-omx-trace /media/internal/.jihad-flash-video-gate-lead-ms /media/internal/.jihad-flash-video-start-hold-ms 
+[mochi] h264-legs: pass (12 lines, 0 kept, 92 s)
+   the gate: the pictures' median wait 383 ms where 205 is usual: the usual start (0 chunks)
+   the gate: 712 pictures at their moment (longest wait 527 ms), 0 of them past it (by up to 0 ms), 29 sent early for want of buffers (8 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 53 30 24 40 26 65 47 68 -23 4 46 55
+   the gate's wait, DLV - FBD (ms): n 715: min 0, median 248, p90 336, max 527 ; at once (under 3 ms): 2 of 715
+   pictures the player never handed in (a step in the timestamps): 3 steps [(3733, 3817), (16442, 16525), (17442, 17525)]
+   the decoder's hold, FBD - ETB (ms): n 715: min 6, median 93, p90 118, max 378
+[enyo] h264-legs: pass (12 lines, 0 kept, 97 s)
+   the gate: the pictures' median wait 228 ms where 205 is usual: the usual start (0 chunks)
+   the gate: 708 pictures at their moment (longest wait 484 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 41 74 57 88 28 25 38 20 46 72 15 62
+   the gate's wait, DLV - FBD (ms): n 711: min 0, median 208, p90 251, max 487 ; at once (under 3 ms): 1 of 711
+   pictures the player never handed in (a step in the timestamps): 5 steps [(2692, 2817), (3650, 3817), (17442, 17525), (18442, 18525), (23025, 23108)]
+   the decoder's hold, FBD - ETB (ms): n 711: min 7, median 94, p90 116, max 467
+[mojo] h264-legs: pass (12 lines, 0 kept, 85 s)
+   the gate: the pictures' median wait 159 ms where 205 is usual: the player's silence before its sound taken off (2 chunks)
+   the gate: 713 pictures at their moment (longest wait 502 ms), 0 of them past it (by up to 0 ms), 24 sent early for want of buffers (8 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 62 81 80 33 96 67 68 61 -3 83 46 65
+   the gate's wait, DLV - FBD (ms): n 716: min 0, median 181, p90 339, max 503 ; at once (under 3 ms): 3 of 716
+   pictures the player never handed in (a step in the timestamps): 3 steps [(14858, 14942), (16442, 16525), (20442, 20525)]
+   the decoder's hold, FBD - ETB (ms): n 716: min 18, median 94, p90 120, max 406
+[mochi] h264-legs: fail (11 lines, 3 kept, 161 s)
+   ; ALLOCB on the output port: 0
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    import json,sys; j=json.load(open(sys.argv[1])); print('   offsets:', ' '.join('-' if e.get('offset') is None else str(round(e['offset'])) for e in j['events']))
+                                 ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'docs/rounds/t584-2026-11-27/probe71-4-mochi/avsync-mochi-h264-legs.json'
+   the decoder's hold, FBD - ETB (ms): n 0
+   Traceback (most recent call last):
+     File "/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/docs/rounds/t584-2026-11-27/hold.py", line 89, in <module>
+[enyo] h264-legs: pass (12 lines, 0 kept, 88 s)
+   the gate: the pictures' median wait 200 ms where 205 is usual: the usual start (0 chunks)
+   the gate: 707 pictures at their moment (longest wait 494 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 30 55 60 66 50 60 61 89 68 49 51 -26
+   the gate's wait, DLV - FBD (ms): n 710: min 0, median 209, p90 252, max 495 ; at once (under 3 ms): 4 of 710
+   pictures the player never handed in (a step in the timestamps): 6 steps [(2567, 2733), (8317, 8400), (9317, 9400), (16358, 16442), (17442, 17525), (18400, 18525)]
+   the decoder's hold, FBD - ETB (ms): n 710: min 14, median 93, p90 121, max 264
+[mojo] h264-legs: pass (12 lines, 0 kept, 86 s)
+   the gate: the pictures' median wait 149 ms where 205 is usual: the player's silence before its sound taken off (2 chunks)
+   the gate: 712 pictures at their moment (longest wait 431 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 63 32 -17 -19 6 -3 12 -17 16 -14 -19 4 4
+   the gate's wait, DLV - FBD (ms): n 717: min 0, median 252, p90 296, max 469 ; at once (under 3 ms): 3 of 717
+   pictures the player never handed in (a step in the timestamps): 2 steps [(15942, 16025), (19817, 19900)]
+   the decoder's hold, FBD - ETB (ms): n 717: min 16, median 94, p90 118, max 322
+[mochi] h264-legs: pass (12 lines, 0 kept, 91 s)
+   the gate: the pictures' median wait 235 ms where 205 is usual: the usual start (0 chunks)
+   the gate: 709 pictures at their moment (longest wait 566 ms), 3 of them past it (by up to 80 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 59 55 37 8 33 40 59 30 43 58 42 14
+   the gate's wait, DLV - FBD (ms): n 712: min 0, median 205, p90 264, max 591 ; at once (under 3 ms): 3 of 712
+   pictures the player never handed in (a step in the timestamps): 2 steps [(1858, 2108), (16358, 16442)]
+   the decoder's hold, FBD - ETB (ms): n 712: min 16, median 94, p90 120, max 359
+[enyo] h264-legs: pass (12 lines, 0 kept, 91 s)
+   the gate: the pictures' median wait 233 ms where 205 is usual: the usual start (0 chunks)
+   the gate: 710 pictures at their moment (longest wait 472 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 5 36 61 31 -5 29 22 0 -3 59 36 -3 -4
+   the gate's wait, DLV - FBD (ms): n 713: min 0, median 204, p90 226, max 475 ; at once (under 3 ms): 3 of 713
+   pictures the player never handed in (a step in the timestamps): 4 steps [(2733, 2817), (6858, 6942), (14858, 14942), (17442, 17525)]
+   the decoder's hold, FBD - ETB (ms): n 713: min 21, median 94, p90 116, max 635
+[mojo] h264-legs: pass (12 lines, 0 kept, 90 s)
+   the gate: the pictures' median wait 280 ms where 205 is usual: the usual start (0 chunks)
+   the gate: 715 pictures at their moment (longest wait 506 ms), 0 of them past it (by up to 0 ms), 5 sent early for want of buffers (8 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 26 34 -17 35 34 46 67 39 64 42 45
+   the gate's wait, DLV - FBD (ms): n 718: min 0, median 216, p90 296, max 514 ; at once (under 3 ms): 2 of 718
+   pictures the player never handed in (a step in the timestamps): 0 steps []
+   the decoder's hold, FBD - ETB (ms): n 718: min 11, median 93, p90 115, max 262
+   probe71-1-mochi the beeps' onsets in the frames written: 48278 123614 184250 
+   probe71-2-enyo the beeps' onsets in the frames written: 48278 123614 184250 
+   probe71-3-mojo the beeps' onsets in the frames written: 51350 126686 187322 
+   probe71-4-mochi the beeps' onsets in the frames written: 
+   probe71-5-enyo the beeps' onsets in the frames written: 48278 123614 184250 
+   probe71-6-mojo the beeps' onsets in the frames written: 48278 123614 184250 
+   probe71-7-mochi the beeps' onsets in the frames written: 48278 123614 184250 
+   probe71-8-enyo the beeps' onsets in the frames written: 48278 123614 184250 
+   probe71-9-mojo the beeps' onsets in the frames written: 48278 123614 184250 
+probe71-1-mochi          c   44 (39..48, n 10) | cw  175 | dev  125 | sound's first write  449 ms after the first hand-in | top2     3 | offsets -23..67 median 46
+probe71-2-enyo           c   43 (35..48, n 10) | cw  173 | dev  127 | sound's first write  524 ms after the first hand-in | top2   -94 | offsets 14..87 median 45
+probe71-3-mojo           c  113 (103..116, n 10) | cw  243 | dev  128 | sound's first write  257 ms after the first hand-in | top2   104 | offsets -2..95 median 66
+Traceback (most recent call last):
+  File "/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/docs/rounds/t584-2026-11-27/calib.py", line 15, in <module>
+    ev = json.load(open("%s/avsync-%s-h264-legs.json" % (r, sh)))["events"]
+                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'probe71-4-mochi/avsync-mochi-h264-legs.json'
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

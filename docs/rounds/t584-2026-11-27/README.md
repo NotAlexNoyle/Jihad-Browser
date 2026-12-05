@@ -564,3 +564,222 @@ event's late sound) and 254 in Enyo (its first event in the bar). The device's d
 to 90-110 within four seconds. **No fixed lead can hold every event in the bar:** H's spread (about 180 ms) is wider
 than the bar (170). What could: each decoded picture held so the decoder's hold is constant (its own time per picture:
 the hardware decoder's calls timed in the player's process), or the lead made to follow H. Next for H.264.
+
+## 2026-12-05: H.264's residue timed in the player's process (`probe59` to `probe62`)
+
+**The instrument.** The player loads its OpenMAX core by `dlopen("libmm-omxcore.so")`, then `"libOmxCore.so"`; the
+TouchPad has only the second. `render/goanna/JihadOmxShim.c` is shipped under the first name beside the daemon's
+libraries (built by build-daemon-arm.sh, carried by make-device-bundle.sh and push-engine-update.sh), opens the device's
+`/usr/lib/libOmxCore.so` and hands every call on, with callbacks of its own and its own functions in the component's
+slots. Its trace (`/media/internal/.jihad-flash-omx-trace`, one line a buffer event in `/tmp/jihad-omx-trace.<pid>.txt`):
+ETB a compressed picture in, FBD the decoded one out, FTB its buffer returned, the commands, events and ports, and on
+each ETB and FBD the sound's clock from the ALSA shim (`jihad_alsa_clock`). Readers: `hold.py` (the holds, the levels,
+each sync event in legs), `drift.py` (the picture's and the sound's clocks against the wall clock, a second a line),
+`calib.py` (a run's constant).
+
+**`probe59`** (the clip in the three shells, Mochi twice; `probe59-*-hold.txt`, `probe59-drift-*.txt`). What was
+believed, "the hardware decoder holds each picture 154-332 ms", is wrong in its cause:
+
+- The decoder is a pipeline of two pictures and no time of its own: it hands picture N back 16 ms (median; p90 26)
+  after picture N+2 is handed in and never before it. Its "hold" of 100 ms is two of the player's hand-ins.
+- A picture is on the screen 80-130 ms after it leaves the decoder (the player's show 17-97 ms, the lane's publish
+  0-50, the card 23-70).
+- **What wanders is when the player hands a picture in:** its timestamp less the sound heard at that moment sits on
+  levels one frame period apart (about 125, 165, 200, 245, 283, 322 ms), a level held for seconds, a step when its
+  timer hands two pictures in at one instant or loses a tick. A whole Mochi run sat at 134 with spells at 175; a Mojo
+  run moved between 155 and 322. Per event the offset is that lead less the picture's way to the screen plus a run's
+  constant (`calib.py`: 43-45 in six runs of eight, 67 and 114 in the other two; within a run it moves by 4 ms).
+- The player never hands some pictures in: 3 to 6 times a run its timestamps step over two to seven pictures to the
+  next key picture (it is late by its own clock), with no flush.
+- The sound side: the frames the player writes run steadily against the wall clock from the start, while the device's
+  reported delay reads 210 ms in the first second, 40-64 at two seconds and 125 from six on (the pulse plugin's
+  estimate settling): the reported delay is no clock for the first six seconds.
+- The output port has 9 buffers after the stream's sizes are known (the component's least 5; the player keeps 3).
+  A pause closes the sound stream and a resume opens another, the decoder going on; a seek frees the component and
+  takes a new one, the sound stream going on (`probe61`, suite29).
+
+**`probe60`** (a negative delay told to the player in place of the line: lead 0, 280 ms off the answer, free to go
+below 0): the player takes no negative delay. Its hand-ins sat 20-50 ms behind the sound heard and the events 126-265 ms
+late: it clamps the answer at 0. The line stays. The switch (`.jihad-flash-alsa-delay-neg`) is kept, off.
+
+**`probe62`, first half** (each compressed buffer marked OMX_BUFFERFLAG_ENDOFFRAME on its way in): the decoder's
+two-picture wait unchanged (median 100 ms, 2-3 pictures inside). Dropped, the switch removed.
+
+**The gate** (a design read first: Codex was out of credit until 6:03 PM, so a Fable reviewer through ck:inspector, its
+brief `codex-core/prompt6.txt`; its findings, each checked in the traces: the 9 buffers, the two-picture pipeline, the
+skipped pictures, the sound written on after the clip's end, the callbacks on one thread, a freed buffer still queued,
+empty returns at a flush). Every decoded picture and every event go through one queue of the shim's, handed to the
+player by one thread, a picture at its own moment of the sound: when the ALSA shim's written clock (the wall clock set
+by the frames written, `jihad_alsa_wclock`), less the sound's line, is a set time past the picture's timestamp. So that
+a picture leaves the decoder before its moment the line is longer while the gate is on.
+**`probe62`, second half** (the gate as first built, the line 400 ms, the moment 30 ms past): the events' spread in a
+run fell from 150-200 ms to 68 (Mochi: 99 to 168) and 70 (Enyo: 33 to 103); no more pictures skipped than without
+(4 and 6 steps), the decoder's wait unchanged with up to five pictures waiting. Open after it: Mochi's 28 pictures past
+their moment (its level low: a longer line), the run's constant (Mochi's run 70 ms off Enyo's, as `calib.py` shows two
+ungated runs of eight off too), and the stream time after a pause or a seek.
+
+## 2026-12-05, afternoon: the gate's buffers; the player's silence before its sound (`probe63` to `probe65`)
+
+`gate-round.sh NAME LEADMS PASTMS "SHELLS" [push]` plays the sync clip gated with both traces and reads each run
+(`hold.py`, `calib.py`, the beeps' onsets); its knob files are made and removed by name.
+
+**The buffers.** A picture that waits keeps its output buffer and the port has 9. `probe63`: asked for more when the
+player reads the port after the stream's sizes are known, the component refuses (OMX_ErrorIncorrectStateOperation: the
+port is still up); with two pictures allowed to wait nearly every picture went early and the events came 140-340 ms
+after their pictures. `probe64`: the player is told the raised count (15) at that read and the component is set when
+the port is down, at the player's port enable: accepted, 15 allocated, pictures wait up to 480-590 ms, the decoder's
+own wait unchanged (median 94 ms). The review's other points built the same day: the input port's buffers done handed on
+by the gate's thread too (one thread in the player's callbacks at a time), a header freed while it waits not handed
+on, pictures waiting at a flush, a port's disable or the way down to idle handed back empty, no more pictures waiting
+than buffers were added.
+
+**What the gate gives.** In a run whose constant is the usual one the events sit within some 70 ms of each other
+(`probe65`: Enyo -20 to 90 and -4 to 81, Mochi 6 to 79; `probe64` Mochi 5 to 127 with its first two events at 113 and
+127). What is left in such a run is a picture's way from the gate to the screen (the player's show 14-78 ms after it
+has the picture, the lane, the card) and the first seconds.
+
+**The run's constant is the player's own silence.** `calib.py`'s constant c (how much later the sound is heard than
+"written less line less reported delay" says) is 42-45 in most runs and 67, 114 or 136 in about one of five. The ALSA
+shim's trace now says where in the frames written each beep begins (`trace onset`): 48278 for the first beep in every
+usual run, to the frame (the clip's second at 44100, the MP3's own 1105, and 3072: three chunks of 1024), and 51350
+(three chunks more, 70 ms) and 52374 (four more, 93 ms) in the two runs of `probe65` whose constant was 114 and 136.
+The player's mixer writes silence in chunks of 1024 frames until its stream's sound is decoded: a race at the stream's
+start, in the player. Its own clock knows (its hand-ins sit that much later against the frames written); a clock that
+counts the frames written does not. Not told by anything else in the traces: not the sizes of its writes (1176 frames,
+always), not the decoder's start-up times, not the levels of its hand-ins (their phase is its timer's), not the
+lateness at which it skips to a key picture (185 to 570 ms).
+
+## 2026-12-05, later: the start's silence held; a pause, a resume and a seek (`probe66` to `probe68`)
+
+**`probe66`** (the gate, the line 480 ms, 6 buffers more, a hardware video's first write held 150 ms; nine runs): the
+usual onset (48278) in eight runs, three chunks more in one: the hold at the first write does not settle the start (the
+mixer has mixed its first blocks before that write). Three runs of nine pass. What fails besides the one run's silence:
+pictures sent early for want of buffers where the hand-in's level is high (the events 141, 142 and 204 ms after their
+pictures: 120 to 451 pictures a run sent early with 7 allowed to wait and a median wait of 250 ms), and the clip's
+first two events (the first three seconds). Where neither is in play the events sit within 70 ms of each other around
++45 (Mochi -5 to 62, Enyo 9 to 71).
+
+**`probe67`, `probe68`** (suite29: the clip paused near 8 s, resumed, sought to 20 s; the frames written at a drop and
+the sound's clock at each decoder command traced; `anchor.py` lays each stream's "frame 0" against them):
+
+- **A pause** drops and closes the sound stream; the decoder is told nothing. **A resume** opens a new stream, and its
+  frame 0 is the stream's sample at the 1024-frame chunk the player had written up to: with W frames written at the
+  drop (and the start's 3072 of silence), the new frame 0 is sample floor((W - 3072) / 1024) x 1024, to the frame, in
+  six runs of six (352258 after 356328 written, 320514 after 324576, 288770 after 292824, 300034 after 303408, ...).
+  No silence of its own at the new stream's start in those six.
+- **A seek** pauses and flushes the component, frees it and takes a new one; the sound stream goes on, the player
+  writing silence until the new place's sound comes: its first MP3 frame at or after the key picture (sample 905472
+  for the key picture at 20.525 s), written at a chunk's boundary 20, 36, 38, 52, 120 and 768 ms after the flush
+  command, and 530 to 770 ms before the new component's first picture is handed in, or 24 ms after it (the run of
+  768). Nothing the shims see says when: after a seek the stream time of the frames written is not known.
+
+## 2026-12-05, 3 PM: the gate with room, the resume's rule built (`probe69`, `probe70`)
+
+**`probe69`** (the line 440 ms, 8 buffers more: 17, accepted; the sound stream's open held 150 ms; nine runs): six of
+nine pass, no picture sent early for want of buffers. The open held settles the start no better than the first write
+(one run with four chunks more, one with one more): the switch is dropped. In the usual runs the pictures wait a
+median 193 to 246 ms at the gate (1 % of them under 100 to 160): room enough. What failed:
+
+- the run with four chunks of silence more (every event 88 to 210 ms after its picture);
+- a run whose player stood 0.7 s and 1.6 s without handing a picture in or writing a sound in its first five seconds
+  (the clip's data late from the host): its first event 379 ms early, and the written clock, which takes the lowest
+  of its last 64 readings, stayed with the old count for 1.7 s after each gap. The clock now begins anew after 150 ms
+  without a write (the device has run dry: the sound goes on that much later);
+- one event 75 ms early in an otherwise clean Mojo run: the picture left the gate on time, the player showed it 93 ms
+  later and the card put it up 111 ms after that (25 to 55 as a rule): a stall after the gate, not the decoder's side.
+
+**The start's silence read from the waits.** The player's own clock knows its silence, so its pictures come later
+against the frames written and wait less at the gate: a median of the line and the moment less 290 ms in the usual
+runs, within 30 (twelve runs), and 36 to 102 ms under that in the runs with three and four chunks more. The gate now
+reads the waits of two seconds of pictures from 2.5 s after a stream's first gated picture, once a stream, and takes a
+median more than 30 ms under the usual for whole chunks of silence (`JIHAD_FLASH_OMX_GATE_USUAL_MS`).
+
+**`probe70`** (suite30: the gate across a pause, a resume and a seek): the resume's rule and the seek's stand-aside
+work as built (the gate "with its sound to the end, across a resume"; at the seek it stands aside and the sound's line
+is cut from 440 to 220 ms; nothing fails or hangs in the three shells). Its sync was not read: with fingers in the
+recording the runner paired taps, not flashes. The runner takes `expect av-sync flashes-min N` now (the events are the
+flashes though the recording holds taps), and the script taps with `stage-tap` on the quiet page.
+
+## 2026-12-05, 4 PM: the start's silence is not told by the waits; a resume's sync (`probe71`)
+
+**The plain clip, nine runs** (the line 440 ms, 8 buffers more, the level read, the clock begun anew after a gap): eight
+pass; the ninth never loaded its page (the USB link dropped in it: "novacom: unexpected EOF from server"; no plugin
+process ever). But the level's reading is not good enough to keep: the usual runs' median waits were 383, 228, 200,
+235, 233, 280 and 149 ms where 205 is "usual" (the 149 was read as two chunks of silence that were not there: its
+events came 20 ms before their pictures to 16 after, still inside the bar), and of the runs that did have silence more,
+one with three chunks read 159 (two taken off, right enough), one with three read 252 (nothing taken off: its first
+events 130 ms late until the resume's second reading took three off). The level a player settles at moves by more than
+the silence it is to tell. The reader is off by default now (`JIHAD_FLASH_OMX_GATE_USUAL_MS` 0), kept for measurements.
+
+**The pause, the resume and the seek with the sync read** (`probe71p`, suite30, `flashes-min`): after a resume the
+events sit where they sat before it (Enyo 59, 47, 68, 8; Mojo 82, 52, 84, 101 in a run with one chunk more; Mochi 93,
+115 then 39, 27 once its three chunks were taken off): the resume's rule holds the sync. After the seek, with the gate
+aside and the line back at 220 ms: 0, 25, -11 / -30, -1, 6 / 51, 17, 24. Two events just before the pause's tap read
+45 and 88 ms early in Mojo, 43 in Mochi (the finger's work or the pairing at the pause: not followed further yet).
+
+## 2026-12-05, 5 PM: twelve runs; the hand-ins' floor (`probe72`)
+
+**`probe72`** (the gate as in probe71, the level's reader off, a wait of 120 ms after the stream's first write; twelve
+runs): ten pass. The wait settles the start no better than the two before it: eleven runs with the usual three chunks,
+one with three more (its events 37 to 153 ms after their pictures). The other failure is one event 52 ms early in a
+Mochi run. In the ten: every event between 41 ms early and 95 late, the medians 33 to 53.
+
+**The hand-ins' floor.** Laid against the written clock, a run's hand-ins (timestamp less the frames written, at each
+ETB, after the first three seconds) have a firm lower part: their 25th percentile over a whole clip is -194 ms within
+8 in each of 24 gated runs once the start's silence (known from the beeps) is taken off (-185 to -201 in the twenty
+usual runs; -256, -264, -286 and -216 in the runs with 70, 70, 93 and 23 ms of silence more: -186, -194, -193, -193),
+where the median wanders by 40 ms and the gate's waits by 100. Ungated it is nearly as firm (-194, -196, -197, -187,
+-196, and -164 in the Mojo run that walked high), and after a seek too once 2.5 s have passed (-203, -198, -197, -196,
+-195 against the true stream time from the beeps in five runs of probe68, -135 in the sixth). Over three seconds of
+hand-ins it is not: 61 % of such windows within 12 ms, a tenth 48 ms and more above (the level walks up for seconds),
+the first window of a run worst; over ten seconds 84 % within 12 ms.
+
+So the gate's stream time is built on what is exact where it is exact (a start's usual three chunks, a resume's rule)
+and read from the floor where nothing else tells (after a seek, after a clock lost), the floor's reading also moving a
+start's stream time by whole chunks when it says so (`JihadOmxShim.c`, THE STREAM TIME). The stand-aside with the line
+cut back is gone: after a seek the pictures go at once until the floor's first reading, then at their moments.
+
+## 2026-12-05, 6 PM: two things tried and dropped (`probe73`)
+
+**A component's first pictures kept for its sound stream** (those that leave the decoder before the stream is opened
+waited for it, 1.5 s at most; the thought: the runs with silence more had the stream's first frame within 30 ms of
+the first picture out, the player busy as its sound was to join). In Mochi and Mojo the player then ran its pictures
+400 to 650 ms ahead of its sound for the whole clip, drifting on (hand-ins 219 to 462 ms AHEAD of the frames written
+where they sit 194 behind; no sync event could be paired); Enyo's runs were as before. And the silence came as before
+(three runs of twelve). Dropped, its switch removed. What it shows: this player does not slave its pictures to its
+sound unconditionally; held back at its start it goes by its own timer.
+
+**The floor read in windows of three seconds, moving the stream time by whole chunks at its first reading.** A usual
+Enyo run read 15 ms low and lost a chunk it had not; another moved up two. Three-second windows are too rough for a
+chunk's 23 ms (`probe72`'s section has the numbers). The reading is now slow and one-sided (THE STREAM TIME in
+`JihadOmxShim.c`): at a start or after a resume two windows of six seconds in a row 35 ms and more low move the stream
+time down by whole chunks, nothing moves it up; after a seek two windows of 36 hand-ins that agree give the stream
+time, corrected down on two low readings and up on three high ones.
+
+## 2026-12-05, evening: nine runs on the slow floor; the review; the defaults (`probe74`, `review-2026-12-05.md`)
+
+**`probe74`** (the stream time as now built, nine plain runs): seven pass, every event between 20 ms early and 77
+late. The two that fail are the two with four chunks of silence more: their first three to five events 92 to 158 ms
+after their pictures, then the floor's second window read 106 and 109 ms low and four chunks were taken off, and the
+rest sit as a usual run's (61, -29, 44, 48, 9, 36, -8 / 29, -7, 41, 22, 10, 57, 43, 67). So the start's silence costs
+its run's first 15 s, in about one run of five. `probe74p` (the pause, resume and seek script on that build): after the
+resume the events as before it (54, 51, 30, 46 / 59, 8, 9, 7 / -8, 51, 5, -9); after the seek the floor's two readings
+agreed to the millisecond (11514 and 11513; 11712 and 11710; 11484 and 11479) and the event after them read 40, 74 and
+64, but the two events before them 300, 235 / 262, 287 / 275, 259: the pictures at once with the sound on the long
+line, the review's F-002. The two events just before the pause's tap read early in every shell (-61, -140 / -49 / -40,
+-146): the finger's own work before a tap, not seen in the plain runs.
+
+**The review** (one, by the first reviewer with credit: `review-2026-12-05.md`): no blocker, four majors, each a way
+the gate, on by default, could leave sync worse than no gate or cost another component its pictures; all four true
+and fixed the same evening, with the minors and nits. The gate is ON by default from this build (the moment 55 ms,
+the line 440 ms, 8 buffers more); `/media/internal/.jihad-flash-omx-gate` holding 0 turns it off.
+
+**`probe75`** (the fixed build; the clip plain in the three shells twice, then suite30): six runs of six pass, every
+event between 22 ms early and 76 late, the medians 29 to 52. Across the pause, the resume and the seek: after the
+resume 39, 40, 26, -29 (Mochi), 46, 31, 41, 32, 12 (Enyo), 39, 48, 74, 8, 50 (Mojo); after the seek, from its first
+event, 55, -10, 27 / -17, 6, -6 / -3, 1, 20 (139 or 140 pictures held as without the gate, then the floor's two
+readings: 11759 and 11761, 10781 and 10773, 10823 and 10831 ms). Mojo's script passes whole. Mochi's and Enyo's fail on
+events BEFORE the pause's tap (-157, -41, -190; -124), as probe74p's did in every shell: the pictures left the gate on
+time ("0 of them past it"); what is late there is after the gate, in the seconds in which the finger's tap on the
+movie is being prepared (the stage's geometry asked of the daemon) with the recorders running. Not seen in any plain
+run; to be told apart by a script that pauses without a finger (open, with the kit's criterion).

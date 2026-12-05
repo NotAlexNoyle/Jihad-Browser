@@ -1,0 +1,25 @@
+# T-584 (2026-12-05): the pictures' gate across a pause, a resume and a seek of the H.264 sync clip, the sound and the
+# pictures recorded throughout: the events between the resume and the seek are the gate's with the resume's rule (the
+# new sound stream's frame 0 is the 1024-frame chunk the player had written up to), those after the seek are played
+# with the gate aside (the stream time after a seek is not known to the shims). The bar is R14's.
+id: h264-gate-pause-seek
+section: Flash
+item: A H.264 video paused, resumed and sought: each white frame's beep within 45 ms before and 125 ms after the frame is shown
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&quiet=1&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-sync-h264.flv%26seek=20
+kit: cavekit-flash.md R14
+env: JIHAD_FRAME_GAP_MS=1
+wait rect m 30
+sound-record 38000 m
+pause 5000
+stage-tap m 400 300 60 260
+pause 3000
+stage-tap m 400 300 200 260
+pause 7000
+stage-tap m 400 300 330 260
+wait quiet 'FATAL SIGNAL' 14
+sound-record-end
+expect av-sync flashes-min 5
+expect av-sync early-max 45
+expect av-sync late-max 125
+expect plugin 3 alive

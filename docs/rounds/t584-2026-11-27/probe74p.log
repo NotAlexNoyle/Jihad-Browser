@@ -1,0 +1,43 @@
+== the gate, the line 440 ms, the moment 55 ms past: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-gate /media/internal/.jihad-flash-omx-gate-extra /media/internal/.jihad-flash-omx-gate-for-sound-ms /media/internal/.jihad-flash-omx-gate-ms /media/internal/.jihad-flash-omx-trace /media/internal/.jihad-flash-video-gate-lead-ms /media/internal/.jihad-flash-video-start-hold-ms 
+[mochi] h264-gate-pause-seek: fail (8 lines, 0 kept, 102 s)
+   the gate: the hand-ins' floor reads the stream time 23 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time 9577 ms off the written clock (it was 9589): kept
+   the gate: 436 pictures at their moment (longest wait 483 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead; 1 resumes and 0 seeks followed, the stream time moved 0 times, 9589 ms off the written clock at the end
+   the gate: the hand-ins' floor reads the stream time 11514 ms off the written clock (it was 0): waited for (no stream time yet)
+   the gate: the hand-ins' floor reads the stream time 11513 ms off the written clock (it was 0): taken from the hand-ins
+   the gate: 84 pictures at their moment (longest wait 272 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead; 0 resumes and 1 seeks followed, the stream time moved 1 times, 11514 ms off the written clock at the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: -2 47 -61 -140 54 51 30 46 300 235 40
+   the gate's wait, DLV - FBD (ms): n 663: min 0, median 225, p90 268, max 493 ; at once (under 3 ms): 44 of 663
+   pictures the player never handed in (a step in the timestamps): 4 steps [(10525, 10608), (18358, 20525), (20525, 20608), (21525, 21608)]
+   the decoder's hold, FBD - ETB (ms): n 663: min 7, median 92, p90 119, max 3673
+[enyo] h264-gate-pause-seek: fail (8 lines, 0 kept, 102 s)
+   the gate: the hand-ins' floor reads the stream time -9 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time 9031 ms off the written clock (it was 9055): kept
+   the gate: 415 pictures at their moment (longest wait 547 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead; 1 resumes and 0 seeks followed, the stream time moved 0 times, 9055 ms off the written clock at the end
+   the gate: the hand-ins' floor reads the stream time 11712 ms off the written clock (it was 0): waited for (no stream time yet)
+   the gate: the hand-ins' floor reads the stream time 11710 ms off the written clock (it was 0): taken from the hand-ins
+   the gate: 86 pictures at their moment (longest wait 270 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead; 0 resumes and 1 seeks followed, the stream time moved 1 times, 11712 ms off the written clock at the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: -49 59 8 9 7 262 287 74
+   the gate's wait, DLV - FBD (ms): n 638: min 0, median 197, p90 255, max 549 ; at once (under 3 ms): 32 of 638
+   pictures the player never handed in (a step in the timestamps): 6 steps [(942, 1025), (1942, 2108), (8192, 8317), (17692, 20525), (20525, 20608), (21358, 21608)]
+   the decoder's hold, FBD - ETB (ms): n 638: min 8, median 93, p90 118, max 3735
+[mojo] h264-gate-pause-seek: fail (8 lines, 0 kept, 101 s)
+   the gate: the hand-ins' floor reads the stream time -13 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time 9401 ms off the written clock (it was 9404): kept
+   the gate: 428 pictures at their moment (longest wait 464 ms), 0 of them past it (by up to 0 ms), 9 sent early for want of buffers (8 extra), 0 too far ahead; 1 resumes and 0 seeks followed, the stream time moved 0 times, 9404 ms off the written clock at the end
+   the gate: the hand-ins' floor reads the stream time 11484 ms off the written clock (it was 0): waited for (no stream time yet)
+   the gate: the hand-ins' floor reads the stream time 11479 ms off the written clock (it was 0): taken from the hand-ins
+   the gate: 83 pictures at their moment (longest wait 270 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead; 0 resumes and 1 seeks followed, the stream time moved 1 times, 11484 ms off the written clock at the end
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: 13 6 -40 -146 -8 51 5 -9 275 259 64
+   the gate's wait, DLV - FBD (ms): n 651: min 0, median 211, p90 317, max 474 ; at once (under 3 ms): 47 of 651
+   pictures the player never handed in (a step in the timestamps): 6 steps [(9233, 9400), (17442, 17525), (18150, 20525), (20525, 20608), (21442, 21608), (24108, 24192)]
+   the decoder's hold, FBD - ETB (ms): n 651: min 5, median 96, p90 118, max 3824
+   probe74p-1-mochi the beeps' onsets in the frames written: 48278 123614 184250 
+   probe74p-2-enyo the beeps' onsets in the frames written: 48278 123614 184250 
+   probe74p-3-mojo the beeps' onsets in the frames written: 48278 123614 184250 
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

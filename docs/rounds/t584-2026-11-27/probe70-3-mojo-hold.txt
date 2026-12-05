@@ -1,0 +1,33 @@
+the trace: 710 pictures in, 933 out, 1005 buffers returned; the port: PORT get port=0 actual=2 min=1 size=1048576 1920x1088 result=0 tid=9390; PORT get port=0 actual=2 min=1 size=1048576 1920x1088 result=0 tid=9390; PORT raise port=1 own=6 extra=4 result=0 tid=9390; POR
+the timestamps: first 0, last 29942, the usual step 42 (so a unit of ms?)
+the gate's wait, DLV - FBD (ms): n 933: min 0, median 136, p90 11765, max 11863 ; at once (under 3 ms): 65 of 933
+pictures the player never handed in (a step in the timestamps): 6 steps [(2525, 2733), (2733, 2817), (3692, 3817), (11608, 11692), (16358, 16442), (18442, 18525)]
+the decoder's hold, FBD - ETB (ms): n 933: min 7, median 100, p90 11851, max 12206
+   by two seconds (min-max): 54-402 71-309 68-202 67-125 69-122 40-139 85-12206 30-155 23-170 26-173 36-165 63-128 66-145 29-108 45-146 59-136 7-178 11805-11869 11767-11882 11808-11955 11810-11932 11795-11888 11666-11841
+pictures inside the decoder as one comes out: n 933: min -223, median 3, p90 3, max 4
+between two pictures out (ms): n 932: min 0, median 41, p90 64, max 12110
+handed in ahead of the sound the player believes (ms): n 705: min -420, median 11383, p90 11434, max 11449
+handed in ahead of the sound heard (ms): n 705: min 80, median 11883, p90 11934, max 11949
+decoded ahead of the sound heard (ms; below 0: the picture is late before the player has it): n 931: min -276, median 300, p90 11833, max 11862
+the player keeps a decoded picture, FTB - FBD (ms): n 928: min 64, median 263, p90 311, max 12410
+per sync event (the white frame: the first long compressed picture at its moment): the hand-in's lead on the sound heard (ts - heard at ETB);
+  the decoder's hold (ETB to FBD); FBD to the player's show of it; show to the lane's publish; publish to the screen; the sum; the offset
+   1 (1.000 s): lead  409 | hold   88 | gate  182 | to show   57 | to publish   31 | to screen    - | sum    - | offset    -
+   2 (2.708 s): lead  246 | hold   87 | gate  130 | to show   56 | to publish    4 | to screen    - | sum    - | offset    -
+   3 (4.083 s): lead  315 | hold   96 | gate  163 | to show   22 | to publish    1 | to screen    - | sum    - | offset    -
+   4 (6.917 s): lead  316 | hold  101 | gate  128 | to show   20 | to publish    3 | to screen    - | sum    - | offset    -
+   5 (8.292 s): lead  309 | hold   89 | gate  138 | to show   21 | to publish   36 | to screen    - | sum    - | offset    -
+   6 (10.583 s): lead  296 | hold   69 | gate  148 | to show   52 | to publish    0 | to screen    - | sum    - | offset    -
+   7 (12.208 s): lead 11896 | hold  104 | gate   54 | to show   32 | to publish    5 | to screen    - | sum    - | offset    -
+   8 (14.917 s): lead 11931 | hold   92 | gate  161 | to show   21 | to publish    4 | to screen    - | sum    - | offset    -
+   9 (16.417 s): lead 11906 | hold  131 | gate  103 | to show   25 | to publish    4 | to screen    - | sum    - | offset    -
+  10 (18.792 s): lead 11878 | hold   83 | gate  121 | to show   44 | to publish   11 | to screen    - | sum    - | offset    -
+  11 (20.500 s): lead 11868 | hold 11861 | gate    0 | to show   23 | to publish   16 | to screen    - | sum    - | offset    -
+  12 (23.083 s): lead 11887 | hold 11782 | gate    3 | to show   51 | to publish   21 | to screen    - | sum    - | offset    -
+  13 (24.583 s): lead 11887 | hold 11847 | gate   11 | to show   50 | to publish   49 | to screen    - | sum    - | offset    -
+  14 (27.000 s): lead 11938 | hold 11879 | gate    0 | to show   50 | to publish   19 | to screen    - | sum    - | offset    -
+  lead       min  245  max 11938  spread 11692
+  hold       min   69  max 11879  spread 11810
+  gate       min    0  max  182  spread  182
+  to show    min   20  max   57  spread   37
+  to publish min    0  max   49  spread   49

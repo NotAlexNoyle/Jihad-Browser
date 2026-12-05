@@ -1,0 +1,40 @@
+== the gate, the line 440 ms, the moment 55 ms past: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-gate /media/internal/.jihad-flash-omx-gate-extra /media/internal/.jihad-flash-omx-gate-ms /media/internal/.jihad-flash-omx-trace /media/internal/.jihad-flash-video-gate-lead-ms /media/internal/.jihad-flash-video-start-hold-ms 
+[mochi] h264-gate-pause-seek: fail (8 lines, 0 kept, 103 s)
+   the gate: the pictures' median wait 127 ms where 205 is usual: the player's silence before its sound taken off (3 chunks)
+   the gate: 435 pictures at their moment (longest wait 492 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound to the end, across a resume
+   the gate stands aside (a seek: the sound stream went on under a new component)
+   the pictures' gate stands aside: the sound's line cut from 77616 to 38808 bytes
+   the gate: 0 pictures at their moment (longest wait 0 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, a seek: the sound stream went on under a new component
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: 26 130 54 59 -43 93 115 39 27 0 25 -11
+   the gate's wait, DLV - FBD (ms): n 659: min 0, median 145, p90 245, max 492 ; at once (under 3 ms): 89 of 659
+   pictures the player never handed in (a step in the timestamps): 4 steps [(10525, 10608), (18317, 20525), (20525, 20608), (21442, 21608)]
+   the decoder's hold, FBD - ETB (ms): n 659: min 25, median 93, p90 118, max 3843
+[enyo] h264-gate-pause-seek: fail (8 lines, 0 kept, 97 s)
+   the gate: the pictures' median wait 180 ms where 205 is usual: the player's silence before its sound taken off (3 chunks)
+   the gate: 443 pictures at their moment (longest wait 482 ms), 4 of them past it (by up to 36 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound to the end, across a resume
+   the gate stands aside (a seek: the sound stream went on under a new component)
+   the pictures' gate stands aside: the sound's line cut from 77616 to 38808 bytes
+   the gate: 0 pictures at their moment (longest wait 0 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, a seek: the sound stream went on under a new component
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: 128 134 -2 59 47 68 8 - -30 -1 6
+   the gate's wait, DLV - FBD (ms): n 665: min 0, median 154, p90 212, max 487 ; at once (under 3 ms): 77 of 665
+   pictures the player never handed in (a step in the timestamps): 4 steps [(3650, 3817), (18733, 20525), (20525, 20608), (21358, 21608)]
+   the decoder's hold, FBD - ETB (ms): n 665: min 5, median 94, p90 118, max 3767
+[mojo] h264-gate-pause-seek: fail (8 lines, 0 kept, 100 s)
+   the gate: the pictures' median wait 196 ms where 205 is usual: the usual start (0 chunks)
+   the gate: 490 pictures at their moment (longest wait 546 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound to the end, across a resume
+   the gate stands aside (a seek: the sound stream went on under a new component)
+   the pictures' gate stands aside: the sound's line cut from 77616 to 38808 bytes
+   the gate: 0 pictures at their moment (longest wait 0 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, a seek: the sound stream went on under a new component
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: -45 -88 - 82 52 84 101 - 51 17 24
+   the gate's wait, DLV - FBD (ms): n 713: min 0, median 162, p90 225, max 962 ; at once (under 3 ms): 84 of 713
+   pictures the player never handed in (a step in the timestamps): 2 steps [(17442, 17525), (21358, 21608)]
+   the decoder's hold, FBD - ETB (ms): n 713: min 17, median 95, p90 123, max 3913
+   probe71p-1-mochi the beeps' onsets in the frames written: 51350 126686 187322 
+   probe71p-2-enyo the beeps' onsets in the frames written: 52374 127710 188346 
+   probe71p-3-mojo the beeps' onsets in the frames written: 49302 124638 185274 
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

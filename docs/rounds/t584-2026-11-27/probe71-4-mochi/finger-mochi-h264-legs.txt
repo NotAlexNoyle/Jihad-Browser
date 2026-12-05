@@ -1,0 +1,37 @@
+CLOCK 0 s: line 19 wait
+CHECK FAIL 19-wait-rect: no element m with a size within the bound
+  frame kept: /media/internal/jihad-finger/19-wait-rect_.last.raw
+CLOCK 44 s: line 20 sound-record
+  the sink's samples recorded for 28000 ms from here, and the pictures of m
+CLOCK 45 s: line 21 wait
+CHECK ok 21-quiet: no line FATAL SIGNAL for 29 s
+CLOCK 75 s: line 22 sound-record-end
+  pictures: fbstream: -C wants X0,Y0,X1,Y1 inside 768x1024
+  recorded: peak 0 rms 0 frames 1234944 hz 0 env 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796503426071 bytes 4939776
+pcm /media/internal/jihad-finger/sound.raw t0 1796503426071 bytes 4939776
+CLOCK 75 s: line 23 wait
+CHECK FAIL 23-wait-text: vmeta never read codec=7 within the bound
+  frame kept: /media/internal/jihad-finger/23-wait-text_.last.raw
+CLOCK 99 s: line 24 expect
+  (the recording's onsets-min checked on the host)
+CLOCK 99 s: line 25 expect
+  (the recording's dropouts checked on the host)
+CLOCK 99 s: line 26 expect
+  (the recording's clicks checked on the host)
+CLOCK 99 s: line 27 expect
+  (the sound against its picture, events-min, checked on the host)
+CLOCK 99 s: line 28 expect
+  (the sound against its picture, early-max, checked on the host)
+CLOCK 99 s: line 29 expect
+  (the sound against its picture, late-max, checked on the host)
+CLOCK 99 s: line 30 expect
+CHECK FAIL 30-plugin: plugin-container none: gone, wanted alive (state ?, cpu ticks ? to ?)
+  frame kept: /media/internal/jihad-finger/30-plugin_.last.raw
+CHECKS 4 FAILS 3
+/tmp/dev-sh.2950.s.sh: line 1675: syntax error:  + 
+sh: -gt: argument expected
+sh: -gt: argument expected
+sh: 756: unknown operand
+sh: 1023: unknown operand
+novacom: unexpected EOF from server

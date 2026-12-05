@@ -1,0 +1,400 @@
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-gpu] compositor thread: band frame 1: rows 181..481 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.3 ms, surface in 4.6 ms, compose 2.0 ms, shift 0.0 ms, read 19.0 ms, surface out 0.0 ms, all 26.1 ms, ok=1
+[jihad-gpu] job 18: queued 0.1 ms on the compositor loop, composed in 26.4 ms
+[jihad-gpu] job done 38 ms after its start, 2 pending polls, read 181..481 and 0..0, changed 0..0, fixed 0..0 (scroll only) (without its parts: drawn on the CPU), nb=829440, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x2502000d) job y -141 win 1350 (the slot's 1350), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x2502000d bytes=829440 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=38 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-npapi-child] palm draw: 43 in 2067ms (20.8 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1302 us, show 906 us
+[jihad-npapi-child]   the loop: 165 pumps, 73 ran sources (73 iterations, 828000 us in them)
+[jihad-npapi-child]   waits on the parent: 12, 68000 us; longest types 8912990 (4, 25000 us) 9175043 (4, 19000 us) 8912992 (4, 24000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=4 plugininval=47 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-frame] the player's show gap 206 ms at 1796511072244
+[jihad-alsa] trace +36500 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 88 ms, the lead's line 440 ms, at 1796511072246
+[jihad-frame] the daemon's receipt gap 191 ms at 1796511072259
+[jihad-bs] paint pipeline: wanted=73 deferred=2 done=44 in 2061ms (21.3 fps)
+[jihad-bs]   partial=38 (full: nodmg=27 force=0 slot=2 geom=0 small=0) ticks=147 dirty=4 | frame gap ms min=1 avg=45 max=309
+[jihad-bs]   gap hist ms <16=6 16-23=3 24-31=9 32-39=11 40-55=8 56+=7
+[jihad-gpu] diff first: changed 181..481, shift 0 (none), fixed 0..0 -> 300 rows, the band pass
+[jihad-gpu] compositor thread: band frame 2: rows 181..481 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.7 ms, surface in 0.4 ms, compose 12.8 ms, shift 0.0 ms, read 10.3 ms, surface out 0.0 ms, all 24.2 ms, ok=1
+[jihad-gpu] job 19: queued 0.1 ms on the compositor loop, composed in 24.5 ms
+[jihad-gpu] job done 21 ms after its start, 1 pending polls, read 181..481 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=829440, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x2501000b) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x2501000b bytes=829440 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=22 rows new=0 copied=0
+[jihad-gpu] publish: 2 ms from the frame's arrival to the message, msgPainted 2 ms
+[jihad-frame] the player's show gap 186 ms at 1796511072430
+[jihad-frame] the daemon's receipt gap 186 ms at 1796511072445
+[jihad-npapi] RecvShow: 28 in 2119ms (13.2 fps), 428 us each
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350, at 1796511072464
+[jihad-frame] the lane's publish gap 696 ms at 1796511072507 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-alsa] trace +36769 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 110 ms, the lead's line 440 ms, at 1796511072517
+[jihad-bs] paint rects: not all inside the plugin's 40,40-440,340: 1 events, 1 rects, one outside: 0,0-764,1286
+[jihad-bs] plugin lane closed after 1 frames: the page changed (painted outside the plugin) (damage 0,0 0x0 valid 0) at 1796511072571
+[jihad-gpu] frame 9: layers 2.5 ms
+[jihad-gpu] slot 2 read whole: valid=0 x 0/0 y -141/-141 zoom 1.0000/1.0000 w 768/768 h 1224/1224 fixed 0..0, parts -1/1, stale 181..481 0..0; newest -1 (valid -1, parts -9, y 0, stale 0..0 0..0; taken 0, src 0, own 00, zoom differs, key 620822539)
+[jihad-gpu] diff first: changed 141..1224, shift 0 (none), fixed 0..0 -> 1224 rows, the whole path
+[jihad-gpu] async scroll: layer 0x342dac00 has 1 metadata (first: root content 1, id 2, offset 0.0,0.0), card scroll valid 0 want 0.0,0.0, controller 0
+[jihad-gpu] BeginFrame 16: render bounds 0,0 768x1224, target 768x1224, clip 0,0 768x1224, widget 768x1224, window fbo 1
+[jihad-gpu] compositor thread: compose 12.8 ms, handoff 32.2 ms (frame 16, rows 0..1224 and 0..0 of 1224, x 0..768, 0 columns, 0 kept, changed 141..1224 x 0..764, fixed 0..0, tree changed, started=1)
+[jihad-gpu] job 20: queued 0.1 ms on the compositor loop, composed in 47.1 ms
+[jihad-bs] plugin lane: not open: frames in flight (damage 40,40 400x300 valid 1)
+[jihad-gpu] job done 48 ms after its start, 0 pending polls, read 0..1224 and 0..0, changed 141..1224, fixed 0..0 (without its parts: drawn on the CPU), nb=829440, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 2 (key 0x2502000d) job y -141 win 1350 (the slot's 1350), base slot -1 y 0
+[jihad-gpu] cpu parts: slot 2 (y -141, frameY 0/0) dressed on slot -1 (y 0; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 0..1224 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x2502000d bytes=829440 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=49 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-frame] the player's show gap 232 ms at 1796511072662
+[jihad-frame] the daemon's receipt gap 227 ms at 1796511072672
+[jihad-gpu] frame 10: layers 10.0 ms
+[jihad-gpu] slot 0 from the newest slot 2 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] diff first: changed 181..481, shift 0 (none), fixed 0..0 -> 300 rows, the band pass
+[jihad-gpu] BeginFrame 17: render bounds 0,0 768x512, target 768x512, clip 0,0 768x300, widget 768x512, window fbo 4
+[jihad-gpu] compositor thread: band frame 3: rows 181..481 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 1.0 ms, surface in 2.1 ms, compose 19.1 ms, shift 4.9 ms, read 14.5 ms, surface out 0.0 ms, all 41.8 ms, ok=1
+[jihad-gpu] job 21: queued 0.1 ms on the compositor loop, composed in 42.0 ms
+[jihad-gpu] job done 42 ms after its start, 0 pending polls, read 181..481 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=829440, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 0 (key 0x2501000b) job y -141 win 1350 (the slot's 1350), base slot 2 y -141
+[jihad-gpu] cpu parts: slot 0 (y -141, frameY 0/0) dressed on slot 2 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x2501000b bytes=829440 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=43 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 0 ms
+[jihad-alsa] trace +37040 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 107 ms, the lead's line 440 ms, at 1796511072787
+[jihad-frame] the player's show gap 186 ms at 1796511072848
+[jihad-frame] the daemon's receipt gap 192 ms at 1796511072864
+[jihad-gpu] slot 1 from the newest slot 0 (y -141 -> -141, shift 0); bands 0..0 and 0..0
+[jihad-gpu] diff first: changed 181..481, shift 0 (none), fixed 0..0 -> 300 rows, the band pass
+[jihad-gpu] compositor thread: band frame 4: rows 181..481 and 0..0, x 0..768, 0 columns in 0 chunks (0 rows), 0 kept, entry 0.7 ms, surface in 0.3 ms, compose 12.4 ms, shift 4.7 ms, read 12.6 ms, surface out 0.0 ms, all 30.7 ms, ok=1
+[jihad-gpu] job 22: queued 0.1 ms on the compositor loop, composed in 30.9 ms
+[jihad-gpu] job done 28 ms after its start, 2 pending polls, read 181..481 and 0..0, changed 181..481, fixed 0..0 (without its parts: drawn on the CPU), nb=829440, 0 still in flight
+[jihad-gpu] cpu parts: poll slot 1 (key 0x2501800c) job y -141 win 1350 (the slot's 1350), base slot 0 y -141
+[jihad-gpu] cpu parts: slot 1 (y -141, frameY 0/0) dressed on slot 0 (y -141; 0 parts, first 0,0..0,0, 0 B beneath, (100,1)=00000000): d 0, read 181..481 0..0, 0 rows put back (0; its own 0 parts, first 0,0..0,0 (sig 00000000)
+[jihad-bs] painted shmid=0x2501800c bytes=829440 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=29 rows new=0 copied=0
+[jihad-gpu] publish: 1 ms from the frame's arrival to the message, msgPainted 33 ms
+[jihad-alsa] trace +37310 ms: 9 writes, 10584 frames taken, loudest 0, last result 1176; the device's delay 98 ms, the lead's line 440 ms, at 1796511073037
+[jihad-frame] the player's show gap 210 ms at 1796511073058
+[jihad-frame] the daemon's receipt gap 208 ms at 1796511073072
+[jihad-bs] plugin lane open: 400x300 at 40,181 of a frame 768x1224, window 1350, at 1796511073078
+[jihad-frame] the lane's publish gap 633 ms at 1796511073140 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 1)
+[jihad-bs] paint rects: all inside the plugin's 40,40-440,340: 1 events, 1 rects, one outside: -
+[jihad-alsa] trace +37560 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 94 ms, the lead's line 440 ms, at 1796511073307
+[jihad-frame] the player's show gap 267 ms at 1796511073325
+[jihad-frame] the daemon's receipt gap 256 ms at 1796511073328
+[jihad-frame] the lane's publish gap 194 ms at 1796511073334 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 2)
+[jihad-bs]   tick period ms min=1 avg=12 max=165 | work avg=4 max=165 (pump avg=2 paint avg=1) | n=165
+[jihad-frame] the player's show gap 184 ms at 1796511073509
+[jihad-frame] the daemon's receipt gap 184 ms at 1796511073512
+[jihad-frame] the lane's publish gap 179 ms at 1796511073513 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 3)
+[jihad-alsa] trace +37830 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 88 ms, the lead's line 440 ms, at 1796511073578
+[jihad-frame] the player's show gap 186 ms at 1796511073695
+[jihad-frame] the daemon's receipt gap 184 ms at 1796511073696
+[jihad-frame] the lane's publish gap 185 ms at 1796511073698 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 4)
+[jihad-alsa] trace +38101 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 112 ms, the lead's line 440 ms, at 1796511073848
+[jihad-frame] the player's show gap 200 ms at 1796511073895
+[jihad-frame] the daemon's receipt gap 201 ms at 1796511073897
+[jihad-frame] the lane's publish gap 201 ms at 1796511073899 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 5)
+[jihad-frame] the player's show gap 185 ms at 1796511074080
+[jihad-frame] the daemon's receipt gap 185 ms at 1796511074082
+[jihad-frame] the lane's publish gap 184 ms at 1796511074083 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 6)
+[jihad-alsa] trace +38371 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 108 ms, the lead's line 440 ms, at 1796511074119
+[jihad-npapi-child] palm draw: 10 in 2020ms (5.0 fps)
+[jihad-npapi-child]   per draw: pump 0 us, draw 1200 us, show 100 us
+[jihad-npapi-child]   the loop: 128 pumps, 48 ran sources (50 iterations, 96000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 51000 us; longest types 8912990 (2, 11000 us) 9175043 (2, 22000 us) 8912992 (2, 18000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=10 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-frame] the player's show gap 185 ms at 1796511074265
+[jihad-frame] the daemon's receipt gap 185 ms at 1796511074267
+[jihad-bs] paint pipeline: wanted=42 deferred=0 done=11 in 2002ms (5.5 fps)
+[jihad-bs]   partial=7 (full: nodmg=7 force=0 slot=4 geom=0 small=0) ticks=290 dirty=5 | frame gap ms min=110 avg=173 max=235
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=11
+[jihad-frame] the lane's publish gap 186 ms at 1796511074269 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 7)
+[jihad-alsa] trace +38642 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 97 ms, the lead's line 440 ms, at 1796511074397
+[jihad-frame] the player's show gap 158 ms at 1796511074423
+[jihad-frame] the daemon's receipt gap 159 ms at 1796511074426
+[jihad-frame] the lane's publish gap 159 ms at 1796511074428 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 8)
+[jihad-frame] the player's show gap 185 ms at 1796511074608
+[jihad-frame] the daemon's receipt gap 185 ms at 1796511074611
+[jihad-npapi] RecvShow: 11 in 2165ms (5.1 fps), 1363 us each
+[jihad-frame] the lane's publish gap 185 ms at 1796511074613 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 9)
+[jihad-alsa] trace +38920 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 91 ms, the lead's line 440 ms, at 1796511074669
+[jihad-frame] the player's show gap 180 ms at 1796511074788
+[jihad-frame] the daemon's receipt gap 180 ms at 1796511074791
+[jihad-frame] the lane's publish gap 180 ms at 1796511074793 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 10)
+[jihad-alsa] trace +39192 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 89 ms, the lead's line 440 ms, at 1796511074937
+[jihad-frame] the player's show gap 200 ms at 1796511074988
+[jihad-frame] the daemon's receipt gap 199 ms at 1796511074990
+[jihad-frame] the lane's publish gap 198 ms at 1796511074991 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 11)
+[jihad-alsa] trace +39460 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 111 ms, the lead's line 440 ms, at 1796511075207
+[jihad-frame] the player's show gap 224 ms at 1796511075212
+[jihad-frame] the daemon's receipt gap 225 ms at 1796511075215
+[jihad-frame] the lane's publish gap 226 ms at 1796511075217 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 12)
+[jihad-frame] the player's show gap 183 ms at 1796511075395
+[jihad-frame] the daemon's receipt gap 184 ms at 1796511075399
+[jihad-frame] the lane's publish gap 183 ms at 1796511075400 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 13)
+[jihad-bs]   tick period ms min=2 avg=4 max=32 | work avg=0 max=32 (pump avg=0 paint avg=0) | n=408
+[jihad-alsa] trace +39730 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 98 ms, the lead's line 440 ms, at 1796511075487
+[jihad-frame] the player's show gap 189 ms at 1796511075584
+[jihad-frame] the daemon's receipt gap 188 ms at 1796511075587
+[jihad-frame] the lane's publish gap 191 ms at 1796511075591 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 14)
+[jihad-alsa] trace +40010 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 94 ms, the lead's line 440 ms, at 1796511075757
+[jihad-frame] the player's show gap 195 ms at 1796511075779
+[jihad-frame] the daemon's receipt gap 195 ms at 1796511075782
+[jihad-frame] the lane's publish gap 192 ms at 1796511075783 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 15)
+[jihad-frame] the player's show gap 183 ms at 1796511075962
+[jihad-frame] the daemon's receipt gap 183 ms at 1796511075965
+[jihad-frame] the lane's publish gap 184 ms at 1796511075967 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 16)
+[jihad-alsa] trace +40281 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 92 ms, the lead's line 440 ms, at 1796511076027
+[jihad-frame] the player's show gap 166 ms at 1796511076128
+[jihad-frame] the daemon's receipt gap 165 ms at 1796511076130
+[jihad-frame] the lane's publish gap 165 ms at 1796511076132 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 17)
+[jihad-alsa] trace +40550 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 115 ms, the lead's line 440 ms, at 1796511076297
+[jihad-npapi-child] palm draw: 11 in 2054ms (5.4 fps)
+[jihad-npapi-child]   per draw: pump 90 us, draw 818 us, show 0 us
+[jihad-npapi-child]   the loop: 134 pumps, 53 ran sources (53 iterations, 42000 us in them)
+[jihad-npapi-child]   waits on the parent: 3, 14000 us; longest types 8912990 (1, 5000 us) 9175043 (1, 4000 us) 8912992 (1, 5000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=11 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-frame] the player's show gap 190 ms at 1796511076318
+[jihad-frame] the daemon's receipt gap 191 ms at 1796511076321
+[jihad-bs] paint pipeline: wanted=11 deferred=0 done=11 in 2055ms (5.4 fps)
+[jihad-bs]   partial=11 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=416 dirty=0 | frame gap ms min=159 avg=186 max=226
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=11
+[jihad-frame] the lane's publish gap 191 ms at 1796511076323 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 18)
+[jihad-frame] the player's show gap 197 ms at 1796511076515
+[jihad-frame] the daemon's receipt gap 200 ms at 1796511076521
+[jihad-frame] the lane's publish gap 199 ms at 1796511076522 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 19)
+[jihad-alsa] trace +40821 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 110 ms, the lead's line 440 ms, at 1796511076569
+[jihad-frame] the player's show gap 189 ms at 1796511076704
+[jihad-frame] the daemon's receipt gap 187 ms at 1796511076708
+[jihad-npapi] RecvShow: 11 in 2097ms (5.2 fps), 272 us each
+[jihad-frame] the lane's publish gap 187 ms at 1796511076709 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 20)
+[jihad-alsa] trace +41092 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 99 ms, the lead's line 440 ms, at 1796511076847
+[jihad-frame] the player's show gap 186 ms at 1796511076890
+[jihad-frame] the daemon's receipt gap 184 ms at 1796511076892
+[jihad-frame] the lane's publish gap 184 ms at 1796511076893 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 21)
+[jihad-frame] the player's show gap 202 ms at 1796511077092
+[jihad-frame] the daemon's receipt gap 201 ms at 1796511077093
+[jihad-frame] the lane's publish gap 202 ms at 1796511077095 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 22)
+[jihad-alsa] trace +41370 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 95 ms, the lead's line 440 ms, at 1796511077117
+[jihad-frame] the player's show gap 185 ms at 1796511077277
+[jihad-frame] the daemon's receipt gap 188 ms at 1796511077281
+[jihad-frame] the lane's publish gap 187 ms at 1796511077282 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 23)
+[jihad-alsa] trace +41640 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 92 ms, the lead's line 440 ms, at 1796511077387
+[jihad-bs]   tick period ms min=3 avg=4 max=29 | work avg=0 max=29 (pump avg=0 paint avg=0) | n=406
+[jihad-frame] the player's show gap 221 ms at 1796511077498
+[jihad-frame] the daemon's receipt gap 221 ms at 1796511077502
+[jihad-frame] the lane's publish gap 221 ms at 1796511077503 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 24)
+[jihad-alsa] trace +41910 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 115 ms, the lead's line 440 ms, at 1796511077658
+[jihad-frame] the player's show gap 197 ms at 1796511077695
+[jihad-frame] the daemon's receipt gap 196 ms at 1796511077698
+[jihad-frame] the lane's publish gap 196 ms at 1796511077699 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 25)
+[jihad-frame] the player's show gap 187 ms at 1796511077882
+[jihad-frame] the daemon's receipt gap 186 ms at 1796511077884
+[jihad-frame] the lane's publish gap 187 ms at 1796511077886 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 26)
+[jihad-alsa] trace +42181 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 112 ms, the lead's line 440 ms, at 1796511077927
+[jihad-frame] the player's show gap 184 ms at 1796511078066
+[jihad-frame] the daemon's receipt gap 185 ms at 1796511078069
+[jihad-frame] the lane's publish gap 184 ms at 1796511078070 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 27)
+[jihad-alsa] trace +42450 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 99 ms, the lead's line 440 ms, at 1796511078207
+[jihad-frame] the player's show gap 180 ms at 1796511078246
+[jihad-frame] the daemon's receipt gap 180 ms at 1796511078249
+[jihad-frame] the lane's publish gap 180 ms at 1796511078250 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2502000d bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 28)
+[jihad-npapi-child] palm draw: 11 in 2103ms (5.2 fps)
+[jihad-npapi-child]   per draw: pump 181 us, draw 1090 us, show 181 us
+[jihad-npapi-child]   the loop: 136 pumps, 58 ran sources (58 iterations, 68000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 27000 us; longest types 8912990 (2, 9000 us) 9175043 (2, 13000 us) 8912992 (2, 5000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=11 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-frame] the player's show gap 175 ms at 1796511078421
+[jihad-frame] the daemon's receipt gap 175 ms at 1796511078424
+[jihad-bs] paint pipeline: wanted=11 deferred=0 done=11 in 2103ms (5.2 fps)
+[jihad-bs]   partial=11 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=424 dirty=0 | frame gap ms min=179 avg=192 max=220
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=11
+[jihad-frame] the lane's publish gap 175 ms at 1796511078425 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 29)
+[jihad-alsa] trace +42730 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 96 ms, the lead's line 440 ms, at 1796511078477
+[jihad-frame] the player's show gap 182 ms at 1796511078603
+[jihad-frame] the daemon's receipt gap 182 ms at 1796511078606
+[jihad-frame] the lane's publish gap 183 ms at 1796511078608 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501800c bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 30)
+[jihad-alsa] trace +43000 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 92 ms, the lead's line 440 ms, at 1796511078747
+[jihad-frame] the player's show gap 186 ms at 1796511078789
+[jihad-frame] the daemon's receipt gap 193 ms at 1796511078799
+[jihad-npapi] RecvShow: 11 in 2091ms (5.3 fps), 0 us each
+[jihad-frame] the lane's publish gap 192 ms at 1796511078800 sig 03e9b1c5
+[jihad-frame] the player's show gap 213 ms at 1796511079002
+[jihad-frame] the daemon's receipt gap 206 ms at 1796511079005
+[jihad-frame] the lane's publish gap 206 ms at 1796511079006 sig 03e9b1c5
+[jihad-bs] painted shmid=0x2501000b bytes=480000 (768x1224 top=-141 band=0 left=0) mZoom=1.0000 contentZoom=1.0000 ms=0 rows new=300 copied=0 (the plugin lane, frame 32)
+[jihad-alsa] trace +43270 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 112 ms, the lead's line 440 ms, at 1796511079021
+[jihad-frame] the player's show gap 174 ms at 1796511079176
+[jihad-frame] the daemon's receipt gap 172 ms at 1796511079177
+[jihad-frame] the lane's publish gap 172 ms at 1796511079178 sig 03e9b1c5
+[jihad-alsa] trace +43544 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 111 ms, the lead's line 440 ms, at 1796511079288
+[jihad-frame] the player's show gap 180 ms at 1796511079356
+[jihad-frame] the daemon's receipt gap 182 ms at 1796511079359
+[jihad-frame] the lane's publish gap 183 ms at 1796511079361 sig 03e9b1c5
+[jihad-bs]   tick period ms min=3 avg=4 max=25 | work avg=0 max=25 (pump avg=0 paint avg=0) | n=414
+[jihad-frame] the player's show gap 182 ms at 1796511079538
+[jihad-frame] the daemon's receipt gap 181 ms at 1796511079540
+[jihad-frame] the lane's publish gap 180 ms at 1796511079541 sig 03e9b1c5
+[jihad-alsa] trace +43811 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 99 ms, the lead's line 440 ms, at 1796511079567
+[jihad-frame] the player's show gap 198 ms at 1796511079736
+[jihad-frame] the daemon's receipt gap 199 ms at 1796511079739
+[jihad-frame] the lane's publish gap 200 ms at 1796511079741 sig 03e9b1c5
+[jihad-alsa] trace +44090 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 95 ms, the lead's line 440 ms, at 1796511079837
+[jihad-frame] the player's show gap 171 ms at 1796511079907
+[jihad-frame] the daemon's receipt gap 171 ms at 1796511079910
+[jihad-frame] the lane's publish gap 170 ms at 1796511079911 sig 03e9b1c5
+[jihad-frame] the player's show gap 191 ms at 1796511080098
+[jihad-frame] the daemon's receipt gap 191 ms at 1796511080101
+[jihad-frame] the lane's publish gap 191 ms at 1796511080102 sig 03e9b1c5
+[jihad-alsa] trace +44360 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 90 ms, the lead's line 440 ms, at 1796511080108
+[jihad-frame] the player's show gap 183 ms at 1796511080281
+[jihad-frame] the daemon's receipt gap 182 ms at 1796511080283
+[jihad-frame] the lane's publish gap 183 ms at 1796511080285 sig 03e9b1c5
+[jihad-alsa] trace +44631 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 114 ms, the lead's line 440 ms, at 1796511080377
+[jihad-npapi-child] palm draw: 11 in 2046ms (5.4 fps)
+[jihad-npapi-child]   per draw: pump 1272 us, draw 1090 us, show 90 us
+[jihad-npapi-child]   the loop: 134 pumps, 55 ran sources (55 iterations, 59000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 22000 us; longest types 8912990 (2, 3000 us) 9175043 (2, 12000 us) 8912992 (2, 7000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=11 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-frame] the player's show gap 187 ms at 1796511080468
+[jihad-frame] the daemon's receipt gap 187 ms at 1796511080470
+[jihad-bs] paint pipeline: wanted=11 deferred=0 done=11 in 2045ms (5.4 fps)
+[jihad-bs]   partial=11 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=424 dirty=0 | frame gap ms min=171 avg=185 max=206
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=11
+[jihad-frame] the lane's publish gap 187 ms at 1796511080472 sig 03e9b1c5
+[jihad-alsa] trace +44900 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 102 ms, the lead's line 440 ms, at 1796511080657
+[jihad-frame] the player's show gap 192 ms at 1796511080660
+[jihad-frame] the daemon's receipt gap 195 ms at 1796511080665
+[jihad-frame] the lane's publish gap 194 ms at 1796511080666 sig 03e9b1c5
+[jihad-frame] the player's show gap 182 ms at 1796511080842
+[jihad-frame] the daemon's receipt gap 179 ms at 1796511080844
+[jihad-npapi] RecvShow: 11 in 2045ms (5.4 fps), 90 us each
+[jihad-frame] the lane's publish gap 183 ms at 1796511080849 sig 03e9b1c5
+[jihad-alsa] trace +45180 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 99 ms, the lead's line 440 ms, at 1796511080927
+[jihad-frame] the player's show gap 189 ms at 1796511081031
+[jihad-frame] the daemon's receipt gap 196 ms at 1796511081040
+[jihad-frame] the lane's publish gap 192 ms at 1796511081041 sig 03e9b1c5
+[jihad-alsa] trace +45450 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 96 ms, the lead's line 440 ms, at 1796511081197
+[jihad-frame] the player's show gap 190 ms at 1796511081221
+[jihad-frame] the daemon's receipt gap 184 ms at 1796511081224
+[jihad-frame] the lane's publish gap 184 ms at 1796511081225 sig 03e9b1c5
+[jihad-frame] the player's show gap 180 ms at 1796511081401
+[jihad-frame] the daemon's receipt gap 178 ms at 1796511081402
+[jihad-frame] the lane's publish gap 178 ms at 1796511081403 sig 03e9b1c5
+[jihad-bs]   tick period ms min=3 avg=4 max=41 | work avg=0 max=26 (pump avg=0 paint avg=0) | n=413
+[jihad-alsa] trace +45720 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 93 ms, the lead's line 440 ms, at 1796511081467
+[jihad-frame] the player's show gap 185 ms at 1796511081586
+[jihad-frame] the daemon's receipt gap 202 ms at 1796511081604
+[jihad-frame] the lane's publish gap 205 ms at 1796511081608 sig 03e9b1c5
+[jihad-alsa] trace +45990 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 116 ms, the lead's line 440 ms, at 1796511081737
+[jihad-frame] the player's show gap 227 ms at 1796511081813
+[jihad-frame] the daemon's receipt gap 212 ms at 1796511081816
+[jihad-frame] the lane's publish gap 210 ms at 1796511081818 sig 03e9b1c5
+[jihad-frame] the player's show gap 175 ms at 1796511081988
+[jihad-frame] the daemon's receipt gap 174 ms at 1796511081990
+[jihad-frame] the lane's publish gap 172 ms at 1796511081990 sig 03e9b1c5
+[jihad-alsa] trace +46260 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 103 ms, the lead's line 440 ms, at 1796511082017
+[jihad-frame] the player's show gap 194 ms at 1796511082182
+[jihad-frame] the daemon's receipt gap 204 ms at 1796511082194
+[jihad-frame] the lane's publish gap 205 ms at 1796511082195 sig 03e9b1c5
+[jihad-alsa] trace +46540 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 99 ms, the lead's line 440 ms, at 1796511082287
+[jihad-frame] the player's show gap 189 ms at 1796511082371
+[jihad-frame] the daemon's receipt gap 180 ms at 1796511082374
+[jihad-frame] the lane's publish gap 180 ms at 1796511082375 sig 03e9b1c5
+[jihad-alsa] trace +46810 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 95 ms, the lead's line 440 ms, at 1796511082557
+[jihad-npapi-child] palm draw: 11 in 2092ms (5.3 fps)
+[jihad-npapi-child]   per draw: pump 272 us, draw 1181 us, show 90 us
+[jihad-npapi-child]   the loop: 135 pumps, 56 ran sources (56 iterations, 78000 us in them)
+[jihad-npapi-child]   waits on the parent: 6, 25000 us; longest types 8912990 (2, 8000 us) 9175043 (2, 10000 us) 8912992 (2, 7000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=11 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-frame] the player's show gap 189 ms at 1796511082560
+[jihad-frame] the daemon's receipt gap 189 ms at 1796511082563
+[jihad-bs] paint pipeline: wanted=11 deferred=0 done=11 in 2094ms (5.3 fps)
+[jihad-bs]   partial=11 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=424 dirty=0 | frame gap ms min=173 avg=190 max=210
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=11
+[jihad-frame] the lane's publish gap 193 ms at 1796511082568 sig 03e9b1c5
+[jihad-frame] the player's show gap 204 ms at 1796511082764
+[jihad-frame] the daemon's receipt gap 203 ms at 1796511082766
+[jihad-frame] the lane's publish gap 200 ms at 1796511082768 sig 03e9b1c5
+[jihad-alsa] trace +47080 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 91 ms, the lead's line 440 ms, at 1796511082827
+[jihad-frame] the player's show gap 185 ms at 1796511082949
+[jihad-frame] the daemon's receipt gap 186 ms at 1796511082952
+[jihad-npapi] RecvShow: 11 in 2108ms (5.2 fps), 90 us each
+[jihad-frame] the lane's publish gap 185 ms at 1796511082953 sig 03e9b1c5
+[jihad-alsa] trace +47350 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 114 ms, the lead's line 440 ms, at 1796511083098
+[jihad-frame] the player's show gap 165 ms at 1796511083114
+[jihad-frame] the daemon's receipt gap 165 ms at 1796511083117
+[jihad-frame] the lane's publish gap 165 ms at 1796511083118 sig 03e9b1c5
+[jihad-frame] the player's show gap 185 ms at 1796511083299
+[jihad-frame] the daemon's receipt gap 191 ms at 1796511083308
+[jihad-frame] the lane's publish gap 192 ms at 1796511083310 sig 03e9b1c5
+[jihad-alsa] trace +47621 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 101 ms, the lead's line 440 ms, at 1796511083377
+[jihad-bs]   tick period ms min=4 avg=4 max=28 | work avg=0 max=27 (pump avg=0 paint avg=0) | n=406
+[jihad-frame] the player's show gap 193 ms at 1796511083492
+[jihad-frame] the daemon's receipt gap 186 ms at 1796511083494
+[jihad-frame] the lane's publish gap 185 ms at 1796511083495 sig 03e9b1c5
+[jihad-alsa] trace +47900 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 99 ms, the lead's line 440 ms, at 1796511083647
+[jihad-frame] the player's show gap 186 ms at 1796511083678
+[jihad-frame] the daemon's receipt gap 187 ms at 1796511083681
+[jihad-frame] the lane's publish gap 188 ms at 1796511083683 sig 03e9b1c5
+[jihad-frame] the player's show gap 165 ms at 1796511083843
+[jihad-frame] the daemon's receipt gap 166 ms at 1796511083847
+[jihad-frame] the lane's publish gap 166 ms at 1796511083849 sig 03e9b1c5
+[jihad-alsa] trace +48170 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 96 ms, the lead's line 440 ms, at 1796511083917
+[jihad-frame] the player's show gap 164 ms at 1796511084007
+[jihad-frame] the daemon's receipt gap 163 ms at 1796511084010
+[jihad-frame] the lane's publish gap 162 ms at 1796511084011 sig 03e9b1c5
+[jihad-alsa] trace +48440 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 92 ms, the lead's line 440 ms, at 1796511084188
+[jihad-frame] the player's show gap 206 ms at 1796511084213
+[jihad-frame] the daemon's receipt gap 206 ms at 1796511084216
+[jihad-frame] the lane's publish gap 206 ms at 1796511084217 sig 03e9b1c5
+[jihad-bs] js-console (no source):0:0 logins: form data older than 180 days removed
+[jihad-frame] the player's show gap 188 ms at 1796511084401
+[jihad-frame] the daemon's receipt gap 189 ms at 1796511084405
+[jihad-frame] the lane's publish gap 189 ms at 1796511084406 sig 03e9b1c5
+[jihad-alsa] trace +48711 ms: 11 writes, 12936 frames taken, loudest 0, last result 1176; the device's delay 116 ms, the lead's line 440 ms, at 1796511084457
+[jihad-npapi-child] palm draw: 11 in 2029ms (5.4 fps)
+[jihad-npapi-child]   per draw: pump 272 us, draw 818 us, show 90 us
+[jihad-npapi-child]   the loop: 131 pumps, 51 ran sources (52 iterations, 66000 us in them)
+[jihad-npapi-child]   waits on the parent: 3, 31000 us; longest types 8912990 (1, 11000 us) 9175043 (1, 11000 us) 8912992 (1, 9000 us)
+[jihad-npapi-child]   show req: setwin=0 hostinval=11 plugininval=0 retry=0 bgupd=0 bgtail=0 bgdestroy=0
+[jihad-frame] the player's show gap 187 ms at 1796511084588
+[jihad-frame] the daemon's receipt gap 185 ms at 1796511084590
+[jihad-bs] paint pipeline: wanted=11 deferred=0 done=11 in 2027ms (5.4 fps)
+[jihad-bs]   partial=11 (full: nodmg=0 force=0 slot=0 geom=0 small=0) ticks=400 dirty=0 | frame gap ms min=162 avg=184 max=206
+[jihad-bs]   gap hist ms <16=0 16-23=0 24-31=0 32-39=0 40-55=0 56+=11
+[jihad-frame] the lane's publish gap 186 ms at 1796511084592 sig 03e9b1c5
+[jihad-alsa] trace +48980 ms: 10 writes, 11760 frames taken, loudest 0, last result 1176; the device's delay 103 ms, the lead's line 440 ms, at 1796511084737
+[jihad-frame] the player's show gap 181 ms at 1796511084769
+[jihad-frame] the daemon's receipt gap 181 ms at 1796511084771
+[jihad-frame] the lane's publish gap 181 ms at 1796511084773 sig 03e9b1c5

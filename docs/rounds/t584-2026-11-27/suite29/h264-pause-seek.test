@@ -1,0 +1,24 @@
+# T-584 (2026-12-05): what the player does to its sound stream and its hardware decoder at a pause, a resume and a seek
+# of an H.264 clip (the shims' traces read after: the ALSA shim's drop/prepare lines, the OpenMAX shim's CMD and the
+# first timestamps after), and where its hand-in sits against the sound before and after each. The sync clip, paused
+# near 4 s, resumed 3 s later, sought to 20 s a few seconds after, then played on. No verdict on sync here.
+id: h264-pause-seek
+section: Flash
+item: An H.264 clip paused, resumed and sought with the shims' traces on (a measurement)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-sync-h264.flv%26seek=20
+kit: cavekit-flash.md R14
+env: JIHAD_FRAME_GAP_MS=1
+wait text vmeta "codec=7" 30
+wait text video "video t=" 10
+pause 3000
+flash-tap m 400 300 showAll 60 260
+wait text vctl "vctl pause" 5
+pause 3000
+flash-tap m 400 300 showAll 200 260
+wait text vctl "vctl resume" 5
+pause 4000
+flash-tap m 400 300 showAll 330 260
+wait text vctl "vctl seek 20" 5
+wait quiet 'FATAL SIGNAL' 9
+expect plugin 3 alive

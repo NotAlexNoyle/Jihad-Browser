@@ -1,0 +1,39 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 0 s: line 13 sound-record
+  the sink's samples recorded for 38000 ms from here, and the pictures of m
+CLOCK 2 s: line 14 pause
+  pause 5000 ms (the slow human)
+CLOCK 7 s: line 15 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 382
+CHECK FAIL 15-flash-tap: the movie reported nothing after the tap
+  frame kept: /media/internal/jihad-finger/15-flash-tap_.last.raw
+CLOCK 16 s: line 16 pause
+  pause 3000 ms (the slow human)
+CLOCK 19 s: line 17 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 382
+CHECK FAIL 17-flash-tap: the movie reported nothing after the tap
+  frame kept: /media/internal/jihad-finger/17-flash-tap_.last.raw
+CLOCK 32 s: line 18 pause
+  pause 7000 ms (the slow human)
+CLOCK 39 s: line 19 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 382
+CHECK FAIL 19-flash-tap: the movie reported nothing after the tap
+  frame kept: /media/internal/jihad-finger/19-flash-tap_.last.raw
+CLOCK 51 s: line 20 wait
+CHECK ok 20-quiet: no line FATAL SIGNAL for 14 s
+CLOCK 65 s: line 21 sound-record-end
+  pictures: content 40,123-440,421: 39.0 s, flips 781 (20.0/s), changes 25 (0.6/s), reads 796, distinct 4, spacing median 35 p90 97 max 292 ms
+  recorded: peak 26375 rms 2797 frames 1676288 hz 56 env 0,0,0,25117,25317,0,0,0,0,0,0,0,0,0,0,0,0,25293,25053,0,0,0,0,0,25823,25186,0,0,0,0,0,0,0,0,0,0,25315,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796502585245 bytes 6705152
+pcm /media/internal/jihad-finger/sound.raw t0 1796502585245 bytes 6705152
+CLOCK 65 s: line 22 expect
+  (the sound against its picture, events-min, checked on the host)
+CLOCK 65 s: line 23 expect
+  (the sound against its picture, early-max, checked on the host)
+CLOCK 65 s: line 24 expect
+  (the sound against its picture, late-max, checked on the host)
+CLOCK 65 s: line 25 expect
+CHECK ok 25-plugin: plugin-container 2015: alive (state S, cpu ticks 2971 to 2990)
+CHECKS 5 FAILS 3
+novacom: unexpected EOF from server

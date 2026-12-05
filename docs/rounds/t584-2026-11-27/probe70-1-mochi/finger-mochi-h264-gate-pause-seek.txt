@@ -1,0 +1,37 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect m
+CLOCK 0 s: line 13 sound-record
+  the sink's samples recorded for 38000 ms from here, and the pictures of m
+CLOCK 1 s: line 14 pause
+  pause 5000 ms (the slow human)
+CLOCK 6 s: line 15 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 378
+CHECK FAIL 15-flash-tap: the movie reported nothing after the tap
+  frame kept: /media/internal/jihad-finger/15-flash-tap_.last.raw
+CLOCK 15 s: line 16 pause
+  pause 3000 ms (the slow human)
+CLOCK 18 s: line 17 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 378
+CHECK FAIL 17-flash-tap: the movie reported nothing after the tap
+  frame kept: /media/internal/jihad-finger/17-flash-tap_.last.raw
+CLOCK 31 s: line 18 pause
+  pause 7000 ms (the slow human)
+CLOCK 38 s: line 19 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 378
+CLOCK 42 s: line 20 wait
+CHECK ok 20-quiet: no line FATAL SIGNAL for 14 s
+CLOCK 56 s: line 21 sound-record-end
+  pictures: content 40,119-440,417: 39.0 s, flips 784 (20.1/s), changes 26 (0.7/s), reads 789, distinct 2, spacing median 36 p90 95 max 216 ms
+  recorded: peak 26375 rms 2798 frames 1676288 hz 89 env 0,0,0,0,0,0,25016,0,0,0,0,0,0,0,25022,25966,0,0,0,0,0,25317,676,0,0,0,0,0,0,0,0,0,0,0,0,25293,25053,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  recorded: pcm /media/internal/jihad-finger/sound.raw t0 1796502438842 bytes 6705152
+pcm /media/internal/jihad-finger/sound.raw t0 1796502438842 bytes 6705152
+CLOCK 57 s: line 22 expect
+  (the sound against its picture, events-min, checked on the host)
+CLOCK 57 s: line 23 expect
+  (the sound against its picture, early-max, checked on the host)
+CLOCK 57 s: line 24 expect
+  (the sound against its picture, late-max, checked on the host)
+CLOCK 57 s: line 25 expect
+CHECK ok 25-plugin: plugin-container 27440: alive (state S, cpu ticks 2963 to 2984)
+CHECKS 4 FAILS 2
+novacom: unexpected EOF from server

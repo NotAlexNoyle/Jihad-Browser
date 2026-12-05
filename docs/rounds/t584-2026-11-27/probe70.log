@@ -1,0 +1,39 @@
+2026-12-05 15:25:34 bundle: exit 0
+2026-12-05 15:26:39 daemon push: exit 0 [engine-update] DONE
+== the gate, the line 440 ms, the moment 55 ms past: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-gate /media/internal/.jihad-flash-omx-gate-extra /media/internal/.jihad-flash-omx-gate-ms /media/internal/.jihad-flash-omx-trace /media/internal/.jihad-flash-video-gate-lead-ms /media/internal/.jihad-flash-video-start-hold-ms 
+[mochi] h264-gate-pause-seek: fail (10 lines, 2 kept, 116 s)
+   the gate: 708 pictures at their moment (longest wait 558 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound to the end, across a resume
+   the gate stands aside (a seek: the sound stream went on under a new component)
+   the pictures' gate stands aside: the sound's line cut from 77616 to 38808 bytes
+   the gate: 0 pictures at their moment (longest wait 0 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, a seek: the sound stream went on under a new component
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: - - -
+   the gate's wait, DLV - FBD (ms): n 938: min 0, median 195, p90 10446, max 10549 ; at once (under 3 ms): 40 of 938
+   pictures the player never handed in (a step in the timestamps): 4 steps [(10608, 10692), (11608, 11692), (15942, 16025), (18733, 18817)]
+   the decoder's hold, FBD - ETB (ms): n 938: min 10, median 100, p90 10526, max 11139
+[enyo] h264-gate-pause-seek: fail (11 lines, 3 kept, 130 s)
+   the gate: 701 pictures at their moment (longest wait 508 ms), 5 of them past it (by up to 104 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound to the end, across a resume
+   the gate stands aside (a seek: the sound stream went on under a new component)
+   the pictures' gate stands aside: the sound's line cut from 77616 to 38808 bytes
+   the gate: 0 pictures at their moment (longest wait 0 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, a seek: the sound stream went on under a new component
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: - 70 -
+   the gate's wait, DLV - FBD (ms): n 930: min 0, median 200, p90 12385, max 12489 ; at once (under 3 ms): 61 of 930
+   pictures the player never handed in (a step in the timestamps): 4 steps [(1025, 1108), (1900, 2108), (11942, 12233), (14942, 15025)]
+   the decoder's hold, FBD - ETB (ms): n 930: min 8, median 101, p90 12467, max 12573
+[mojo] h264-gate-pause-seek: fail (11 lines, 3 kept, 128 s)
+   the gate: 705 pictures at their moment (longest wait 495 ms), 3 of them past it (by up to 62 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, with its sound to the end, across a resume
+   the gate stands aside (a seek: the sound stream went on under a new component)
+   the pictures' gate stands aside: the sound's line cut from 77616 to 38808 bytes
+   the gate: 0 pictures at their moment (longest wait 0 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 too far ahead, a seek: the sound stream went on under a new component
+   PORT raise at the enable own=9; ALLOCB on the output port: 82
+   offsets: - 101 -
+   the gate's wait, DLV - FBD (ms): n 933: min 0, median 136, p90 11765, max 11863 ; at once (under 3 ms): 65 of 933
+   pictures the player never handed in (a step in the timestamps): 6 steps [(2525, 2733), (2733, 2817), (3692, 3817), (11608, 11692), (16358, 16442), (18442, 18525)]
+   the decoder's hold, FBD - ETB (ms): n 933: min 7, median 100, p90 11851, max 12206
+   probe70-1-mochi the beeps' onsets in the frames written: 48278 123614 184250 
+   probe70-2-enyo the beeps' onsets in the frames written: 123614 184250 309200 
+   probe70-3-mojo the beeps' onsets in the frames written: 126686 187322 312272 
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

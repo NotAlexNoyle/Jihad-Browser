@@ -1,0 +1,51 @@
+2026-12-05 13:34:13 bundle: exit 0
+2026-12-05 13:35:22 daemon push: exit 0 [engine-update] DONE
+== eof: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-eof /media/internal/.jihad-flash-omx-trace 
+[mochi] h264-legs: pass (12 lines, 0 kept, 91 s)
+   [jihad-omx] the player took OMX.qcom.video.decoder.avc (the trace on, the gate off)
+   [jihad-alsa] the player opened flash for playback in 7 ms (mode 1; the hardware video decoder is open: the real open, the one opened ahead kept)
+   [jihad-alsa] the hardware video decoder is open: the sound led by 220 ms (9702 frames at 44100 Hz)
+    Error in ioctl read next msg[jihad-alsa] the video's lead ended (the stream dropped)
+   the trace: 716 ETB, 736 FBD, 0 DLV
+   offsets: 69 56 47 50 60 111 72 28 2 81 -36 35 93
+   pictures the player never handed in (a step in the timestamps): 3 steps [(2025, 2108), (17358, 17525), (23108, 23192)]
+   the decoder's hold, FBD - ETB (ms): n 714: min 40, median 100, p90 125, max 256
+      by two seconds (min-max): 65-256 52-244 58-144 67-130 76-146 52-137 62-138 71-161 41-182 77-125 46-189 79-161 51-154 72-123 73-142 40-103
+   pictures inside the decoder as one comes out: n 714: min 2, median 3, p90 3, max 4
+[enyo] h264-legs: pass (12 lines, 0 kept, 92 s)
+   [jihad-omx] the player took OMX.qcom.video.decoder.avc (the trace on, the gate off)
+   [jihad-alsa] the player opened flash for playback in 23 ms (mode 1; the hardware video decoder is open: the real open, the one opened ahead kept)
+   [jihad-alsa] the hardware video decoder is open: the sound led by 220 ms (9702 frames at 44100 Hz)
+    Error in ioctl read next msg[jihad-alsa] the video's lead ended (the stream dropped)
+   the trace: 717 ETB, 737 FBD, 0 DLV
+   offsets: 33 -10 24 44 35 11 -38 -12 -8 8 37 41
+   pictures the player never handed in (a step in the timestamps): 3 steps [(3733, 3817), (11608, 11692), (16442, 16525)]
+   the decoder's hold, FBD - ETB (ms): n 715: min 20, median 99, p90 124, max 318
+      by two seconds (min-max): 64-318 58-159 33-235 53-146 73-134 33-195 66-158 62-143 62-163 57-160 58-147 48-166 61-150 80-135 71-124 20-114
+   pictures inside the decoder as one comes out: n 715: min 2, median 3, p90 3, max 4
+== gate: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-gate /media/internal/.jihad-flash-omx-trace 
+[mochi] h264-legs: fail (12 lines, 0 kept, 95 s)
+   [jihad-alsa] the player opened flash for playback in 7 ms (mode 1; the hardware video decoder is open: the real open, the one opened ahead kept)
+   [jihad-alsa] the hardware video decoder is open: the sound led by 400 ms (17640 frames at 44100 Hz)
+   [jihad-omx] the gate: 707 pictures at their moment (longest wait 409 ms), 28 of them past it (by up to 75 ms), 0 too far ahead, with its sound stream to the end
+   [jihad-alsa] the video's lead ended (the stream dropped)
+   the trace: 712 ETB, 731 FBD, 710 DLV
+   offsets: 128 162 100 154 132 99 129 168 161 115 150 140
+   the gate's wait, DLV - FBD (ms): n 710: min 0, median 63, p90 102, max 413 ; at once (under 3 ms): 32 of 710
+   pictures the player never handed in (a step in the timestamps): 6 steps [(3692, 3817), (3983, 4108), (6942, 7025), (16442, 16525), (18733, 18817), (28025, 28108)]
+   the decoder's hold, FBD - ETB (ms): n 710: min 12, median 100, p90 127, max 443
+      by two seconds (min-max): 56-443 51-257 71-203 73-158 56-151 48-184 39-175 68-151 40-154 42-164 67-155 64-147 71-121 78-164 74-163 12-125
+[enyo] h264-legs: pass (12 lines, 0 kept, 89 s)
+   [jihad-alsa] the player opened flash for playback in 86 ms (mode 1; the hardware video decoder is open: the real open, the one opened ahead kept)
+   [jihad-alsa] the hardware video decoder is open: the sound led by 400 ms (17640 frames at 44100 Hz)
+   [jihad-omx] the gate: 711 pictures at their moment (longest wait 422 ms), 5 of them past it (by up to 9 ms), 0 too far ahead, with its sound stream to the end
+    Error in ioctl read next msg[jihad-alsa] the video's lead ended (the stream dropped)
+   the trace: 716 ETB, 732 FBD, 714 DLV
+   offsets: 77 66 47 92 49 64 69 103 81 50 33 64 57
+   the gate's wait, DLV - FBD (ms): n 714: min 0, median 172, p90 222, max 435 ; at once (under 3 ms): 6 of 714
+   pictures the player never handed in (a step in the timestamps): 4 steps [(2608, 2733), (2733, 2817), (4025, 4108), (18733, 18817)]
+   the decoder's hold, FBD - ETB (ms): n 714: min 37, median 101, p90 130, max 612
+      by two seconds (min-max): 59-612 51-247 40-149 75-127 74-154 67-151 37-153 69-140 44-167 37-182 77-131 49-137 74-160 100-174 77-165 55-111
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

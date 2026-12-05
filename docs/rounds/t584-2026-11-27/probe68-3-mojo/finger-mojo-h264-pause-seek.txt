@@ -1,0 +1,27 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-text vmeta = [vmeta codec=7 w=426 h=240 d=30.025]
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text video = [video t=0.679 dropped=0 fps=39.0625]
+CLOCK 1 s: line 14 pause
+  pause 3000 ms (the slow human)
+CLOCK 4 s: line 15 flash-tap
+  flash tap on stage 60,260 (showAll) at 100 373
+CLOCK 6 s: line 16 wait
+WAIT ok 16-text vctl = [vctl pause t=6.531]
+CLOCK 6 s: line 17 pause
+  pause 3000 ms (the slow human)
+CLOCK 9 s: line 18 flash-tap
+  flash tap on stage 200,260 (showAll) at 240 373
+CLOCK 11 s: line 19 wait
+WAIT ok 19-text vctl = [vctl resume t=6.531]
+CLOCK 11 s: line 20 pause
+  pause 4000 ms (the slow human)
+CLOCK 15 s: line 21 flash-tap
+  flash tap on stage 330,260 (showAll) at 370 373
+CLOCK 18 s: line 22 wait
+WAIT ok 22-text vctl = [vctl seek 20 t=13.166]
+CLOCK 18 s: line 23 wait
+CHECK ok 23-quiet: no line FATAL SIGNAL for 9 s
+CLOCK 28 s: line 24 expect
+CHECK ok 24-plugin: plugin-container 7551: alive (state S, cpu ticks 1674 to 1696)
+CHECKS 2 FAILS 0

@@ -1,0 +1,54 @@
+2026-12-05 13:47:28 bundle: exit 0
+2026-12-05 13:48:35 daemon push: exit 0 [engine-update] DONE
+== the gate, the line 480 ms, the moment 55 ms past: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-gate /media/internal/.jihad-flash-omx-gate-ms /media/internal/.jihad-flash-omx-trace /media/internal/.jihad-flash-video-gate-lead-ms 
+[mochi] h264-legs: fail (12 lines, 0 kept, 96 s)
+   the gate: 715 pictures at their moment (longest wait 468 ms), 0 of them past it (by up to 0 ms), 712 sent early for want of buffers (0 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise port=1 own=9 extra=0 result=80001018; ALLOCB on the output port: 33
+   offsets: 341 308 191 257 155 210 157 143 169 201 237 249 248
+   the gate's wait, DLV - FBD (ms): n 718: min 0, median 89, p90 112, max 168 ; at once (under 3 ms): 3 of 718
+   pictures the player never handed in (a step in the timestamps): 0 steps []
+   the decoder's hold, FBD - ETB (ms): n 718: min 17, median 94, p90 117, max 258
+[enyo] h264-legs: fail (12 lines, 0 kept, 93 s)
+   the gate: 707 pictures at their moment (longest wait 535 ms), 0 of them past it (by up to 0 ms), 698 sent early for want of buffers (0 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise port=1 own=9 extra=0 result=80001018; ALLOCB on the output port: 33
+   offsets: 212 208 198 180 - 371 209 206 210 171 132
+   the gate's wait, DLV - FBD (ms): n 710: min 0, median 89, p90 117, max 366 ; at once (under 3 ms): 4 of 710
+   pictures the player never handed in (a step in the timestamps): 7 steps [(2025, 2108), (3983, 4108), (6942, 7025), (18442, 18525), (18733, 18817), (23025, 23108), (29025, 29108)]
+   the decoder's hold, FBD - ETB (ms): n 710: min 16, median 93, p90 121, max 483
+[mojo] h264-legs: fail (12 lines, 0 kept, 84 s)
+   the gate: 714 pictures at their moment (longest wait 419 ms), 0 of them past it (by up to 0 ms), 711 sent early for want of buffers (0 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise port=1 own=9 extra=0 result=80001018; ALLOCB on the output port: 33
+   offsets: 236 246 272 301 331 299 264 236 183 143 171 152 173
+   the gate's wait, DLV - FBD (ms): n 717: min 0, median 89, p90 112, max 211 ; at once (under 3 ms): 2 of 717
+   pictures the player never handed in (a step in the timestamps): 1 steps [(20525, 20608)]
+   the decoder's hold, FBD - ETB (ms): n 717: min 7, median 94, p90 116, max 316
+[mochi] h264-legs: fail (12 lines, 0 kept, 90 s)
+   the gate: 712 pictures at their moment (longest wait 420 ms), 0 of them past it (by up to 0 ms), 709 sent early for want of buffers (0 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise port=1 own=9 extra=0 result=80001018; ALLOCB on the output port: 33
+   offsets: 189 236 213 158 210 185 176 191 144 248 246 247 218
+   the gate's wait, DLV - FBD (ms): n 715: min 0, median 88, p90 113, max 288 ; at once (under 3 ms): 2 of 715
+   pictures the player never handed in (a step in the timestamps): 3 steps [(10525, 10608), (16358, 16442), (17442, 17525)]
+   the decoder's hold, FBD - ETB (ms): n 715: min 7, median 94, p90 116, max 328
+[enyo] h264-legs: fail (12 lines, 0 kept, 94 s)
+   the gate: 706 pictures at their moment (longest wait 590 ms), 1 of them past it (by up to 4 ms), 692 sent early for want of buffers (0 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise port=1 own=9 extra=0 result=80001018; ALLOCB on the output port: 33
+   offsets: 203 209 266 284 294 264 190 218 228 193 181 291
+   the gate's wait, DLV - FBD (ms): n 709: min 0, median 88, p90 114, max 308 ; at once (under 3 ms): 3 of 709
+   pictures the player never handed in (a step in the timestamps): 5 steps [(900, 1025), (3858, 4108), (18442, 18525), (18733, 18817), (24108, 24192)]
+   the decoder's hold, FBD - ETB (ms): n 709: min 12, median 94, p90 119, max 430
+[mojo] h264-legs: fail (12 lines, 0 kept, 90 s)
+   the gate: 713 pictures at their moment (longest wait 507 ms), 5 of them past it (by up to 88 ms), 701 sent early for want of buffers (0 extra), 0 too far ahead, with its sound stream to the end
+   PORT raise port=1 own=9 extra=0 result=80001018; ALLOCB on the output port: 33
+   offsets: 213 278 239 217 166 216 214 206 242 227 178 139 202
+   the gate's wait, DLV - FBD (ms): n 716: min 0, median 90, p90 112, max 271 ; at once (under 3 ms): 4 of 716
+   pictures the player never handed in (a step in the timestamps): 1 steps [(1942, 2108)]
+   the decoder's hold, FBD - ETB (ms): n 716: min 15, median 95, p90 116, max 297
+probe63-1-mochi          c   43 (39..47, n 10) | cw  178 | dev  127 | sound's first write  313 ms after the first hand-in | top2    19 | offsets 143..341 median 209
+probe63-2-enyo           c   44 (40..52, n 9) | cw  175 | dev  125 | sound's first write  340 ms after the first hand-in | top2   156 | offsets 131..370 median 207
+probe63-3-mojo           c   44 (39..48, n 10) | cw  173 | dev  127 | sound's first write  360 ms after the first hand-in | top2   -24 | offsets 142..331 median 236
+probe63-4-mochi          c   44 (41..48, n 10) | cw  176 | dev  127 | sound's first write  367 ms after the first hand-in | top2   -20 | offsets 144..247 median 209
+probe63-5-enyo           c   43 (38..47, n 10) | cw  161 | dev  127 | sound's first write  305 ms after the first hand-in | top2   145 | offsets 181..293 median 228
+probe63-6-mojo           c   42 (36..46, n 10) | cw  172 | dev  127 | sound's first write  249 ms after the first hand-in | top2   165 | offsets 139..277 median 214
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

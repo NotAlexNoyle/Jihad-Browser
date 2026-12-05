@@ -86,6 +86,11 @@ done
 SHIM="${SHIM:-$(dirname "$DAEMON")/libasound-jihad.so}"
 [ -f "$SHIM" ] || { echo "ERROR: no $SHIM (build-daemon-arm.sh builds it)" >&2; exit 1; }
 cp -L "$SHIM" "$OUT/libasound.so" && echo "  the Flash ALSA shim: libasound.so"
+# The Flash player's hardware video decoder timed (T-584): render/goanna/JihadOmxShim.c, shipped as libmm-omxcore.so,
+# the name the player dlopens first for its OpenMAX core (the TouchPad has none of that name).
+OMXSHIM="${OMXSHIM:-$(dirname "$DAEMON")/libomxcore-jihad.so}"
+[ -f "$OMXSHIM" ] || { echo "ERROR: no $OMXSHIM (build-daemon-arm.sh builds it)" >&2; exit 1; }
+cp -L "$OMXSHIM" "$OUT/libmm-omxcore.so" && echo "  the Flash OpenMAX shim: libmm-omxcore.so"
 
 # glibc name-service (NSS) + resolver modules — getaddrinfo dlopen's these at runtime
 # (they are NOT in any NEEDED list), and they must match the bundled glibc 2.23, not the

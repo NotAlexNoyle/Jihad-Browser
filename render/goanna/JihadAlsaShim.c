@@ -50,6 +50,7 @@ static int gSaid[4];
 static snd_pcm_uframes_t gBufFrames;  // the buffer the device gave the last capped open (set_buffer_size_near's answer)
 typedef long snd_pcm_sframes_t;
 static long gDelayOffUs = -1;       // the delay knob, in us (delayOffUs below); -1: not read for this stream yet
+static int gDelayNeg = -1;          // the answer may go below 0 (delayNeg below); -1: not read for this stream yet
 
 static long capUs(void) {
   if (gCapUs >= 0) return gCapUs;
@@ -82,7 +83,7 @@ int snd_pcm_hw_params_set_rate_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* p, unsi
   if (!f) return -1;
   int r = f(pcm, p, val, dir);
   if (r >= 0 && val && *val) gRate = *val;
-  gDelayOffUs = -1;   // a new stream: the delay knob read again (an A/B needs no new player)
+  gDelayOffUs = -1; gDelayNeg = -1;   // a new stream: the delay knobs read again (an A/B needs no new player)
   return r;
 }
 
@@ -127,6 +128,22 @@ static long delayOffUs(void) {
   return gDelayOffUs;
 }
 
+// BELOW ZERO (T-584, 2026-12-05, a measurement's switch: JIHAD_FLASH_ALSA_DELAY_NEG, else the file
+// /media/internal/.jihad-flash-alsa-delay-neg holding 1; off by default). The answer above stops at 0, which is why a
+// hardware video's sound is held in a line: with this on the answer goes below 0 by what is left, to learn whether the
+// player takes a negative delay (its pictures earlier still, no line needed). Read with the knob above, once a stream.
+static int delayNeg(void) {
+  if (gDelayNeg >= 0) return gDelayNeg;
+  int on = 0;
+  const char* e = getenv("JIHAD_FLASH_ALSA_DELAY_NEG");
+  if (e && *e) on = atoi(e) != 0;
+  else {
+    FILE* f = fopen("/media/internal/.jihad-flash-alsa-delay-neg", "r");
+    if (f) { int v; if (fscanf(f, "%d", &v) == 1) on = v != 0; fclose(f); }
+  }
+  return gDelayNeg = on;
+}
+
 // THE HARDWARE VIDEO'S LEAD (T-584, 2026-11-28). An H.264 movie's pictures come 170 ms later still than a spark
 // movie's (delay-ab.sh: 267 against 64 ms early with nothing off, 199 against 3 with 60 off), the clip with no
 // reordering: the time the player's hardware decoder (OMX, /dev/msm_vidc_dec) holds a picture, which the player does
@@ -145,9 +162,34 @@ static size_t gLineLen, gLineCap;        // bytes
 static long long gVidcLookMs;
 static int gVidcOpen;
 
+// WITH THE PICTURES' GATE (T-584, 2026-12-05; JihadOmxShim.c). The gate hands each decoded picture to the player at
+// its own moment of the sound, which it can only do for a picture that has left the decoder before that moment: the
+// player hands its pictures in 125 to 320 ms ahead of the sound heard (on levels a frame apart, for seconds at a time)
+// and the decoder holds one 100 ms and now and then 170, so at the low levels a picture comes out some 30 ms before to
+// 40 ms after its moment with the 220 ms line. With the gate on the line is longer: JIHAD_FLASH_VIDEO_GATE_LEAD_MS,
+// else /media/internal/.jihad-flash-video-gate-lead-ms, else 400. The gate's library says whether it is on
+// (jihad_omx_gate_on, libmm-omxcore.so in this process); asked at each stream's first line.
+static int gateOn(void) {
+  int (*f)(void) = NULL;
+  void* h = dlopen("libmm-omxcore.so", RTLD_LAZY | RTLD_NOLOAD);
+  if (h) f = (int (*)(void))dlsym(h, "jihad_omx_gate_on");
+  return f ? f() : 0;
+}
+
 static long leadUs(void) {
   if (gLeadUs >= 0) return gLeadUs;
   long ms = 220;
+  if (gateOn()) {
+    ms = 400;
+    const char* g = getenv("JIHAD_FLASH_VIDEO_GATE_LEAD_MS");
+    if (g && *g) ms = atol(g);
+    else {
+      FILE* f = fopen("/media/internal/.jihad-flash-video-gate-lead-ms", "r");
+      if (f) { long v; if (fscanf(f, "%ld", &v) == 1 && v >= 0) ms = v; fclose(f); }
+    }
+    gLeadUs = ms > 0 ? ms * 1000 : 0;
+    return gLeadUs;
+  }
   const char* e = getenv("JIHAD_FLASH_VIDEO_LEAD_MS");
   if (e && *e) ms = atol(e);
   else {
@@ -255,6 +297,16 @@ static snd_pcm_t* gPrePcm;               // one opened ahead, not yet handed ove
 static snd_pcm_t* gFlashPcm;             // the player's "flash" playback stream (handed over or really opened)
 static long long gPreReadyMs;
 static void traceCall(snd_pcm_t* pcm, const char* what, int r);   // THE TRACE, below
+static int gTraceNth;   // the writes of this stream said one by one so far (traceWrite)
+// THE SOUND'S CLOCK FOR THE PICTURES' SIDE, below
+static pthread_mutex_t gClkLock = PTHREAD_MUTEX_INITIALIZER;
+static long long gClkUs, gClkWritten, gClkDev = -1, gClkLine;
+static long long gWritten;
+static int gClkAsked;
+// the written clock (THE WRITTEN CLOCK, below)
+#define WC_N 64
+static long long gWcRing[WC_N], gWcMinUs, gWcLastUs, gWcGen;
+static int gWcCount;
 
 static int preOn(void) {
   static int on = -1;
@@ -367,6 +419,8 @@ int snd_pcm_open(snd_pcm_t** pcm, const char* name, int stream, int mode) {
   }
   if (flash && r >= 0) {
     gFlashPcm = *pcm;
+    pthread_mutex_lock(&gClkLock); gWritten = 0; gClkDev = -1; gWcCount = 0; ++gWcGen; pthread_mutex_unlock(&gClkLock);
+    gTraceNth = 0;
     gOpenMs = nowMs(); gFirstWrite = 1; gSaidSetup = gSaidPrepare = 0;
     if (take) fprintf(stderr, "[jihad-alsa] the player opened %s for playback in %lld ms: the one opened ahead (%lld ms after this library loaded, ready %lld ms before)\n",
                       name, gOpenMs - t, t - gLoadMs, t - readyMs);
@@ -456,18 +510,150 @@ static void traceWrite(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n, snd
   const ssize_t bytes = toBytes && buf ? toBytes(pcm, (snd_pcm_sframes_t)n) : 0;
   const short* sm = (const short*)buf;
   for (ssize_t i = 0; i < bytes / 2; ++i) { const int v = sm[i] < 0 ? -(int)sm[i] : sm[i]; if (v > gTracePeak) gTracePeak = v; }
+  // a stream's first 240 writes, each: its frames, the result, its loudest sample (T-584, 2026-12-05: whether the
+  // player's silence before its sound, written while it has none ready, shows in the sizes of its writes)
+  if (gTraceNth < 240) {
+    int pk = 0;
+    for (ssize_t i = 0; i < bytes / 2; ++i) { const int v = sm[i] < 0 ? -(int)sm[i] : sm[i]; if (v > pk) pk = v; }
+    fprintf(stderr, "[jihad-alsa] trace write %d: %lu frames, result %ld, loudest %d, +%lld ms\n", gTraceNth, (unsigned long)n, (long)r, pk, t - gLoadMs);
+    ++gTraceNth;
+  }
+  // a sound's onset in what the player writes (T-584, 2026-12-05: where in the frames written a clip's beep begins, to
+  // tell silence the player wrote before its sound from time the sound spent after the write): the first sample over
+  // 2000 after 100 ms with none over 2000 (an MP3's echo before a beep is over 200: probe64 said no onset), said with
+  // the frames written before this write and the wall clock
+  static long long quietFrames = 1 << 20;
+  const ssize_t fb = toBytes ? toBytes(pcm, 1) : 0;
+  if (fb > 0 && bytes > 0) {
+    const int ch = (int)(fb / 2);
+    for (ssize_t i = 0; i < bytes / 2; ++i) {
+      const int v = sm[i] < 0 ? -(int)sm[i] : sm[i];
+      if (v > 2000 && quietFrames > (long long)gRate / 10) {
+        struct timeval tv; gettimeofday(&tv, NULL);
+        fprintf(stderr, "[jihad-alsa] trace onset at frame %lld (%lld written before this write of %lu), at %lld\n",
+                gWritten - (r > 0 ? (long long)r : 0) + (long long)(i / (ch ? ch : 1)), gWritten - (r > 0 ? (long long)r : 0), (unsigned long)n,
+                (long long)tv.tv_sec * 1000 + tv.tv_usec / 1000);
+      }
+      if (v > 2000) quietFrames = 0; else if (ch && i % ch == 0) ++quietFrames;
+    }
+  }
   ++gTraceWrites; gTraceFrames += r > 0 ? (unsigned long)r : 0; gTraceLast = (long)r;
+}
+
+// THE SOUND'S CLOCK FOR THE PICTURES' SIDE (T-584, 2026-12-05). The hardware video decoder's shim (JihadOmxShim.c, in
+// this process, on other threads) lays each picture against the sound: jihad_alsa_clock gives the last reading taken
+// in the player's own stream calls (ALSA's stream calls are not thread-safe, so no other thread asks the device):
+// when (CLOCK_MONOTONIC, us), the frames the player's "flash" stream has taken since its open, the device's own delay
+// in frames (the real snd_pcm_delay, before this shim's answer), the lead's line in frames, the rate. A reading is
+// taken at each delay the player reads, and at each write once somebody has asked (not before: a game's sounds pay
+// nothing for it). Returns -1 while there is no stream or no reading.
+
+static void clockNote(snd_pcm_t* pcm, long long dev) {
+  static ssize_t (*tb)(snd_pcm_t*, snd_pcm_sframes_t);
+  if (!tb) tb = (ssize_t (*)(snd_pcm_t*, snd_pcm_sframes_t))real("snd_pcm_frames_to_bytes");
+  long long line = 0;
+  if (gLinePcm == pcm && tb) { const ssize_t fb = tb(pcm, 1); if (fb > 0) line = (long long)(gLineLen / (size_t)fb); }
+  struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+  pthread_mutex_lock(&gClkLock);
+  gClkUs = (long long)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+  gClkWritten = gWritten; gClkDev = dev; gClkLine = line;
+  pthread_mutex_unlock(&gClkLock);
+}
+
+__attribute__((visibility("default"))) int jihad_alsa_clock(long long* out) {
+  if (!out) return -1;
+  pthread_mutex_lock(&gClkLock);
+  gClkAsked = 1;
+  const int have = gFlashPcm && gClkDev >= 0;
+  out[0] = gClkUs; out[1] = gClkWritten; out[2] = gClkDev; out[3] = gClkLine; out[4] = gRate; out[5] = 0;
+  pthread_mutex_unlock(&gClkLock);
+  return have ? 0 : -1;
+}
+
+// THE WRITTEN CLOCK (T-584, 2026-12-05). The device's reported delay is no clock for a picture: through the pulse
+// plugin it reads 210 ms in a stream's first second, 40-64 at two seconds and climbs to 125 by six, while the sync
+// events of those seconds show the sound heard 100 and 50 ms later than it says (probe59, drift.py); the frames the
+// player has written run steadily against the wall clock from the start (written less wall: 92 +- 8 ms a whole clip),
+// because the player keeps the capped buffer full and the device plays at its own even rate. So the sound's clock for
+// the pictures' gate (JihadOmxShim.c) is the wall clock, set by the frames written: each write gives one reading,
+// "now less the time the frames written so far take to play", which is lowest when the buffer has just been filled and
+// higher by the time the player was late with a write; the lowest of the last WC_N readings (some 1.7 s) is the
+// clock's zero: the monotonic time at which the stream's first frame was written into a full buffer, as it were. A
+// stall shorter than the buffer leaves it alone (the device plays on); a real gap moves it within those 1.7 s. A
+// stream's open starts it anew (the generation counts those: a pause closes the stream and a resume opens another).
+// jihad_alsa_wclock: [0] the zero (CLOCK_MONOTONIC us), [1] the generation, [2] the lead's line in us, [3] when the
+// last write came (us), [4] the readings so far, [5] the rate. Returns -1 while there is no stream or no reading.
+static void wclockWrite(snd_pcm_t* pcm) {
+  if (!gRate) return;
+  struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+  const long long now = (long long)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+  const long long e = now - gWritten * 1000000LL / (long long)gRate;
+  pthread_mutex_lock(&gClkLock);
+  gWcRing[gWcCount % WC_N] = e; ++gWcCount;
+  const int n = gWcCount < WC_N ? gWcCount : WC_N;
+  long long m = gWcRing[0];
+  for (int i = 1; i < n; ++i) if (gWcRing[i] < m) m = gWcRing[i];
+  gWcMinUs = m; gWcLastUs = now;
+  pthread_mutex_unlock(&gClkLock);
+  (void)pcm;
+}
+
+__attribute__((visibility("default"))) int jihad_alsa_wclock(long long* out) {
+  if (!out) return -1;
+  static ssize_t (*tb)(snd_pcm_t*, snd_pcm_sframes_t);
+  if (!tb) tb = (ssize_t (*)(snd_pcm_t*, snd_pcm_sframes_t))real("snd_pcm_frames_to_bytes");
+  pthread_mutex_lock(&gClkLock);
+  gClkAsked = 1;
+  const int have = gFlashPcm && gWcCount > 0;
+  out[0] = gWcMinUs; out[1] = gWcGen; out[2] = gClkLine * 1000000LL / (long long)(gRate ? gRate : 44100);
+  out[3] = gWcLastUs; out[4] = gWcCount; out[5] = gRate;
+  pthread_mutex_unlock(&gClkLock);
+  return have ? 0 : -1;
+}
+
+static void clockWrite(snd_pcm_t* pcm, snd_pcm_sframes_t r) {
+  if (pcm != gFlashPcm) return;
+  if (r > 0) gWritten += r;
+  if (!gClkAsked) return;
+  if (r > 0) wclockWrite(pcm);
+  static int (*dl)(snd_pcm_t*, snd_pcm_sframes_t*);
+  if (!dl) dl = (int (*)(snd_pcm_t*, snd_pcm_sframes_t*))real("snd_pcm_delay");
+  snd_pcm_sframes_t d = 0;
+  if (dl && dl(pcm, &d) == 0) clockNote(pcm, d < 0 ? 0 : d);
 }
 
 snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n) {
   if (!gFirstWrite) {
     const snd_pcm_sframes_t w = writeiInner(pcm, buf, n);
+    clockWrite(pcm, w);
     if (traceOn()) traceWrite(pcm, buf, n, w);
     return w;
   }
   gFirstWrite = 0;
+  // A HARDWARE VIDEO'S FIRST WRITE HELD (T-584, 2026-12-05; a measurement's switch while it is being proven:
+  // JIHAD_FLASH_VIDEO_START_HOLD_MS, else /media/internal/.jihad-flash-video-start-hold-ms, else 0). The player's mixer
+  // writes silence until its stream's sound is decoded, in chunks of 1024 frames: 3 of them (and the MP3's own 1105
+  // frames) before a clip's sound in most runs, 4, 6 or 7 in one run of five (probe65: the beeps' onsets in the frames
+  // written, 48278 against 51350 and 52374), and the pictures' gate, which counts the frames written, is off by those
+  // 23, 70 or 93 ms for the whole clip. Its first five writes come in one burst as the stream opens; held here, the
+  // stream's first write waits this long with the decoder open, so the sound is ready when the burst is mixed.
+  if (pcm == gFlashPcm && vidcOpen()) {
+    static long hold = -1;
+    if (hold < 0) {
+      hold = 0;
+      const char* e = getenv("JIHAD_FLASH_VIDEO_START_HOLD_MS");
+      if (e && *e) hold = atol(e);
+      else {
+        FILE* f = fopen("/media/internal/.jihad-flash-video-start-hold-ms", "r");
+        if (f) { long v; if (fscanf(f, "%ld", &v) == 1 && v >= 0) hold = v; fclose(f); }
+      }
+      if (hold > 1000) hold = 1000;
+    }
+    if (hold > 0) { usleep((useconds_t)hold * 1000); fprintf(stderr, "[jihad-alsa] a hardware video's first write held %ld ms\n", hold); }
+  }
   const long long t = nowMs();
   const snd_pcm_sframes_t r = writeiInner(pcm, buf, n);
+  clockWrite(pcm, r);
   fprintf(stderr, "[jihad-alsa] its first write came %lld ms after the open and held the player %lld ms (%lu frames, result %ld)\n",
           t - gOpenMs, nowMs() - t, (unsigned long)n, (long)r);
   if (traceOn()) traceWrite(pcm, buf, n, r);
@@ -502,7 +688,8 @@ int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {
   ++calls;
   if (r >= 0 && d) {
     const long asked = *d, off = (long)((unsigned long long)delayOffUs() * gRate / 1000000ULL);
-    if (off) *d = *d > off ? *d - off : 0;
+    if (pcm == gFlashPcm) clockNote(pcm, asked < 0 ? 0 : asked);
+    if (off) *d = (*d > off || delayNeg()) ? *d - off : 0;
     if (calls == 1 || calls == 1000)
       fprintf(stderr, "[jihad-alsa] the player's delay read (%lu calls): %ld frames, given %ld (%ld ms off)\n", calls, asked, *d, gDelayOffUs / 1000);
   }

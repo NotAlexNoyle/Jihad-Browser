@@ -65,6 +65,12 @@ $CC -shared -fPIC -o /out/alsa-stub/libasound.so.2 -Wl,-soname,libasound.so.2 /o
 $CC -std=gnu99 -shared -fPIC -Os -g0 $ARMFLAGS -Wl,-soname,libasound.so -o /out/libasound-jihad.so "$R/goanna/JihadAlsaShim.c" \
     -Wl,-z,nodelete -Wl,--no-as-needed /out/alsa-stub/libasound.so.2 -ldl -lpthread || exit 17
 
+echo "== [ARM] the Flash player's OpenMAX core shim (libomxcore-jihad.so, shipped as libmm-omxcore.so) =="
+# The name the player dlopens first for its hardware video decoder, which the TouchPad does not have; the shim opens
+# the device's /usr/lib/libOmxCore.so itself. See render/goanna/JihadOmxShim.c.
+$CC -std=gnu99 -shared -fPIC -Os -g0 -Wall $ARMFLAGS -I/jihad/third_party/uxp/media/openmax_il/il112 -Wl,-soname,libmm-omxcore.so \
+    -Wl,-z,nodelete -o /out/libomxcore-jihad.so "$R/goanna/JihadOmxShim.c" -ldl -lpthread || exit 18
+
 echo "== [ARM] JihadBrowserServer + Main =="
 $CXX $CXXFLAGS $YAPINC $GLIB -c "$BS/JihadBrowserServer.cpp" -o /out/arm-JihadBrowserServer.o || exit 15
 $CXX $CXXFLAGS $YAPINC $ENGINC $GLIB -c "$BS/JihadLunaService.cpp" -o /out/arm-JihadLunaService.o || exit 15

@@ -96,6 +96,58 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-12-05 6:15 PM New York** (the blocks below hold where this does not speak).
+
+- **T-584, residue 2 (H.264's sync): found and gated.** The belief "the hardware decoder holds each picture 154-332
+  ms" was wrong in its cause. An OpenMAX core shim (`render/goanna/JihadOmxShim.c`, shipped as `libmm-omxcore.so`: the
+  name the player dlopens first and the TouchPad lacks; it opens `/usr/lib/libOmxCore.so` and stands between the
+  player and the component) showed: the decoder is a pipeline of two pictures with no time of its own; what wandered
+  was when the PLAYER hands a picture in (levels a frame apart, 150-200 ms across a clip). **The gate** (on by
+  default; `/media/internal/.jihad-flash-omx-gate` holding 0 turns it off): each decoded picture goes to the player at
+  its own moment of the sound, by the ALSA shim's "written clock" (the wall clock set by the frames written; the
+  device's reported delay is no clock for a stream's first six seconds), the sound's line 440 ms while it is on, the
+  output port raised by 8 buffers (told to the player at its GetParameter, set into the component at the port's
+  enable). The sync clip: 6 runs of 6 in the three shells, every event 22 ms early to 76 late (`probe75`), where 2-5 of
+  6 had failed. A resume keeps the sync by an exact rule (the player's mixer goes on from the 1024-frame chunk it had
+  written up to); after a seek the pictures are held as without the gate until the player's own hand-ins tell the
+  stream time ("the hand-ins' floor": their 25th percentile sits 194 ms behind the sound written), and the events
+  after a seek are in the bar from the first. One review (ck:inspector on Fable; Codex was out until 6:03 PM): four
+  majors, all fixed (`docs/rounds/t584-2026-11-27/review-2026-12-05.md`). The whole account: that round's README, its
+  2026-12-05 sections; the readers `hold.py`, `drift.py`, `calib.py`, `anchor.py`; `gate-round2.sh` plays a gated round.
+- **Open in T-584:** (a) in about one run of five the player writes 70 or 93 ms of silence more before its sound (a
+  race inside it; no wait at the stream's start settles it: probes 66, 69, 72, 73) and that run's first 15 s read
+  90-160 ms late until the floor has told it; (b) single events late AFTER the gate (the player's show, the card:
+  one of 108 in probe69); (c) the gate's constants on other clips (reordering, AAC, 30 a second) and at larger sizes
+  (the 12 MB limit on the buffers added: a component with fewer than 6 added is not gated); (d) residue 1, a page's
+  first tap on a movie (Mochi's piano 299 ms against 250 in probe57): untouched today; (e) the events just before a
+  finger's tap on a playing clip read early in suite30 (the harness, to be told apart by a pause without a finger).
+  Three open criteria stand in cavekit-flash.md R14 for (a), (c) and the pause/seek script.
+- **Tried and dropped today** (do not retry without new evidence): a negative snd_pcm_delay (the player clamps it at
+  0); OMX_BUFFERFLAG_ENDOFFRAME on each input (the two-picture wait unchanged); a wait before the sound stream's first
+  write, in its open, after its first write (the silence comes as before); a component's first pictures kept for its
+  sound stream (Mochi and Mojo then ran their pictures 400-650 ms AHEAD of the sound for the whole clip: the player
+  goes by its own timer when held at its start); the start's silence read from the gate's waits or from three-second
+  windows of hand-ins (too rough for a chunk's 23 ms).
+- **Traps found today:** the player's timestamps are MILLISECONDS (the standard says us; the shim tells by the step);
+  a component refuses SetParameter on an enabled port (OMX_ErrorIncorrectStateOperation) though the player reads the
+  count just then; a pause CLOSES the sound stream and a resume opens a new one, a seek FREES the component and takes
+  a new one while the sound stream goes on, and after a seek the player writes silence for 20-770 ms; MP3's echo before
+  a beep defeats a "quiet then loud" onset test set at 200; the runner pairs TAPS when a recording holds any (ask
+  `expect av-sync flashes-min N`); a pause before an `expect` is refused by the lint; **I edited a queued round's
+  script while bash ran it (again): restored byte for byte before it read on; keep changes in a copy
+  (`gate-round2.sh`)**; a USB drop in a run reads "no element m" and "plugin-container none: gone".
+- **T-717 done in the tree, its proof queued:** the finger suite's device folder is `/media/internal/.jihad-finger`
+  (hidden: the file watcher ignores it) in the eleven files; `docs/rounds/t717-2026-12-05/prove.sh` runs behind reg1.
+- **Rounds running at this writing:** `docs/rounds/t584-2026-11-27/reg1.sh` (the gate ON BY DEFAULT, no switch file:
+  22 Flash video, sync, sound, lane and crash scripts in the three shells; started 5:54 PM, some two hours), then
+  T-717's proof. Read their logs first; a failure there is the next work.
+- **Committed today** (the owner pushes): 689add5a (the shim and its trace), 8f28cb3f (the gate, on by default, the
+  review's fixes), 3a59bc0d (`flashes-min`), 6bf7fac0 (the kit), ebfefd73 (the round's record), and the build site.
+- **The device:** the three shells run the daemon and shims of 8f28cb3f (engine 0144 unchanged); battery 97 % at
+  5:54 PM (4 mA out on USB); no switch file left by a finished round; host servers 8077, 8079, 8097 up (8097 is
+  the child of an old `pvz2.sh` bash, left alone).
+- **Reviews:** Codex has credit again from 6:03 PM; the order stays Codex, Fable, Opus, one review a piece.
+
 **STATE AT 2026-12-02 3:15 AM New York — THE HANDOFF** (the blocks below hold where this does not speak).
 
 - **Work in progress: T-584, its last two residues** (the owner, 2026-11-30: "Keep T-584 open"; no single picture

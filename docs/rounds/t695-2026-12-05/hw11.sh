@@ -32,7 +32,7 @@ run() {  # SHELL SUITE ID
   $DS -t 60 $T/l.sh 2>&1 | grep -v '^novacom' | cut -c1-230 | sed 's/^/   /'
 }
 for SH in enyo mochi mojo; do
-  run $SH suite7 hw-fullscreen; run $SH suite7 sw-fullscreen
+  run $SH suite7 hw-fullscreen; run $SH suite7 sw-fullscreen; run $SH suite7 hw-fullscreen-pinched
   printf "grep -a 'T-695' /var/log/messages | tail -n 8\n" > $T/s.sh
   $DS -t 30 $T/s.sh 2>&1 | grep -v '^novacom' | sed 's/.*\[T-695\]/   [T-695]/' | cut -c1-170
 done

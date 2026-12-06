@@ -1123,3 +1123,23 @@ taps and were warm, and the cold ones (no tap before) come too far after the loa
 What is left from probe84's samples is the cards' process: some 30 to 50 ms more of its own running at a cold tap, in
 libc and its drawing. Next: count the page faults of the cards' process, the daemon and the player at the first tap
 (a code page put out of memory in a quiet spell and read back at the tap would cost exactly this and cool again).
+
+## 2026-12-06, 9 AM: the start's silence at its root, a stream's first writes paced (`probe87`)
+
+The player's sound thread writes its first three or four periods in one burst and then waits for room; its stream's
+sound joins the mix at the third 1024-frame chunk when it is decoded inside the burst and at the sixth or seventh when
+not. The ALSA shim now can let a stream's first writes through no faster than they play (25 ms apart, eight writes,
+under the gate only), so that each chunk is mixed as the one before it goes.
+
+- **Without the pace** (the same daemon, Mochi, Mojo, Mochi, Mojo): three usual starts (the beeps' onsets at 48278,
+  read as usual by the phase) and one with three chunks more (51350), Mojo's, whose events stayed 71 to 149 ms late
+  for the whole clip: the player's own clock did not know of the silence (the phase's edge 22 to 31 ms, between the
+  usual place and the three-chunk one; the floor read the stream time 10 to 38 ms LATE), so neither reader could tell
+  it. Such a start had been seen once before (an MP4 run, the 2026-12-06 small hours section).
+- **With the pace**, eight runs (Mochi and Mojo by turns): eight usual starts (48278 every time), every event 19 ms
+  early to 85 late, eight passes; the phase read "0 chunks" in each (edge 11.6 to 15.8 ms).
+
+Starts with silence more had come in about one of three Mochi and Mojo runs (9 of 27 on 12-05, 5 of 12 the night
+before); eight usual starts in a row by chance at that rate is about one in twenty-six. The pace is the default under
+the gate now (`JihadAlsaShim.c`, A STREAM'S FIRST WRITES PACED; 0 by its knob turns it off), the phase and the floor
+kept behind it; measured in a longer round next.

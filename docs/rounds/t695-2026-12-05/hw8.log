@@ -176,3 +176,36 @@ CHECK FAIL 33-wait-text: info never read fson within the bound
    close: states walked down, OMX_FreeHandle 0x0, 71 ms (26 ms before the handle)
    open: executing, 742 ms in all
    close: states walked down, OMX_FreeHandle 0x0, 24 ms (3 ms before the handle)
+== [mojo] sw-page: fail (13 lines, 6 kept, 104 s)
+CHECK FAIL 32-wait-text: info never read fson within the bound
+     
+mojo-hw-page-33-wait-text_         no software page beside it
+mojo-hw-page-full_                 768x1024  mean difference 0.05 of 255, blocks that differ 0.4 %: the same page
+mojo-hw-page-landscape_            768x1024  mean difference 14.14 of 255, blocks that differ 15.6 %: DIFFERS
+mojo-hw-page-rest_                 768x1024  mean difference 18.15 of 255, blocks that differ 11.1 %: DIFFERS
+mojo-hw-page-scrolled_             768x1024  mean difference 1.91 of 255, blocks that differ 5.9 %: DIFFERS
+mojo-hw-page-zoomed_               768x1024  mean difference 6.37 of 255, blocks that differ 20.6 %: DIFFERS
+enyo-hw-page           t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-sync           no software run beside it
+mochi-hw-360-main      t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+mochi-hw-360-main      t=14.967  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+mochi-hw-360-main      t=25.000  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+mochi-hw-mse-switch    no software run beside it
+mochi-hw-page          t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+mochi-hw-steps         no software run beside it
+mochi-hw-sync          no software run beside it
+mojo-hw-360-main       t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+mojo-hw-360-main       t=14.967  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+mojo-hw-360-main       t=25.000  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+mojo-hw-mse-switch     no software run beside it
+mojo-hw-page           t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+mojo-hw-steps          no software run beside it
+mojo-hw-sync           no software run beside it
+[594532.789183]  msm_vidc_dec: Return from vid_dec_release()
+[594583.696566]  msm_vidc_dec: Sending VDEC_MSG_RESP_STOP_DONE to client
+[594583.697976]  msm_vidc_dec: Inside vid_dec_release()
+[594583.719265]  msm_vidc_dec: Return from vid_dec_release()
+arena lost: 0
+2026-12-06 08:49:37 ended battery: 96 % 4084 mV 4 mA (out), full 6347 mAh, up 9912 min
+usb-alert: none
+exit 0

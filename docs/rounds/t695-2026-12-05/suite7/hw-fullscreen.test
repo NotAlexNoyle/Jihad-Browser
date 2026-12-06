@@ -1,7 +1,8 @@
 # T-695 (2026-12-06, suite7): a <video> in full screen (R1 "plays full screen"; engine 0149: a page's full screen done in
 # the card's view; the daemon tells the card "page-fullscreen"; the shell hides its bars). The page's own button asks
 # for it during play; the video fills the card, plays on, and the card's back (Escape, the emulated keyboard's key 1)
-# leaves it, the page staying where it was. The hardware run.
+# leaves it, the page staying where it was. A turn to a landscape and back while in it (R2: "a rotation leaves the
+# video playing"). The hardware run.
 id: hw-fullscreen
 section: Media and sound
 item: An H.264 video plays full screen: its button fills the card with it, it plays on, and the card's back leaves full screen without leaving the page (the hardware decoder)
@@ -17,7 +18,15 @@ wait text info "fson" 8
 wait log 'the page.s full screen entered' 5
 wait settled 6
 shoot full
-wait text info " t=8." 15
+turn left
+wait line 'emitGeometry.* win=1024x' 12
+wait settled 8
+shoot full-landscape
+wait text st "playing" 2
+turn up
+wait line 'emitGeometry.* win=768x' 12
+wait settled 8
+wait text info " t=1" 15
 wait text st "playing" 2
 kernel-key 1
 wait text info "fsoff" 8

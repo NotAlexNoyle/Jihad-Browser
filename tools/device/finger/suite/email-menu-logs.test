@@ -1,0 +1,105 @@
+# R7 (cavekit-email-phone-links.md: "no log of the browser or its daemon holds an email address, a phone number, a
+# subject or a body of such a link"), by touch in each interface: every email and phone link of jihad-links.html held
+# and its Copy picked (the copies, the three email refusals, the image inside each kind of link), the phone refusals of
+# ?k=phone, and the page-hold path of ?hold=heard (the hold's three fields carried through the card's replay), each
+# entry's word awaited; then neither the daemon's log of this run (daemon-start.sh empties it at the script's start)
+# nor the system's log (/var/log/messages: every card's lines, of this round and before it) holds "quillon" or
+# "212-555-01", which every address, number, subject and body of the page holds and nothing else (the page's ids,
+# words and address hold neither; the expected copies of the other scripts reach the device in their script files,
+# never a log). Neither file's rotated generation is read (`file-lacks` reads the newest file its glob names). No
+# trace pref: the logs as shipped. The picks as email-menu-copy has them (`dismiss` at the entry's screen point).
+id: email-menu-logs
+section: Email and phone links
+item: After every email and phone link's menu and copy (the copies, the refusals, the images inside links, a page that listens for the hold), neither the daemon's log nor the system's log holds any of the page's addresses, numbers, subjects or bodies
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html
+kit: cavekit-email-phone-links.md R7
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+hold-off mail-every 160 12 1000
+pause 1500
+enyo: dismiss 272 449
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Email address copied' 5
+expect keyboard down 6
+hold-off mail-none 160 12 1000
+pause 1500
+enyo: dismiss 272 537
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link has no email address to copy\.' 5
+hold-off mail-unsafe 160 12 1000
+pause 1500
+enyo: dismiss 272 625
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link.s email address holds characters that cannot be copied\.' 5
+hold-off mail-long 160 12 1000
+pause 1500
+enyo: dismiss 272 713
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link.s email addresses cannot be copied: the link is too long\.' 5
+hold-off tel-ext 160 12 1000
+pause 1500
+enyo: dismiss 272 801
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Phone number copied' 5
+hold-off sms-two 160 12 1000
+pause 1500
+enyo: dismiss 272 889
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Phone number copied' 5
+hold-off mail-img 160 32 1000
+pause 1500
+enyo: dismiss 272 197
+mochi: dismiss 384 268
+mojo: dismiss 383 429
+wait word 'Email address copied' 5
+hold-off tel-img 160 32 1000
+pause 1500
+enyo: dismiss 272 289
+mochi: dismiss 384 268
+mojo: dismiss 383 429
+wait word 'Phone number copied' 5
+launch http://192.168.1.245:8077/jihad-links.html?k=phone
+wait text state "loaded" 20
+hold-off sms-none 160 12 1000
+pause 1500
+enyo: dismiss 272 449
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link has no phone number to copy\.' 5
+hold-off tel-unsafe 160 12 1000
+pause 1500
+enyo: dismiss 272 625
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link.s phone number holds characters that cannot be copied\.' 5
+hold-off sms-long 160 12 1000
+pause 1500
+enyo: dismiss 272 713
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link.s phone numbers cannot be copied: the link is too long\.' 5
+launch http://192.168.1.245:8077/jihad-links.html?hold=heard
+wait text state "loaded" 20
+hold-off mail-every 160 12 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+pause 1500
+enyo: dismiss 272 449
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Email address copied' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log quillon
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log quillon
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log quillon
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 212-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 212-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 212-555-01
+expect file-lacks /var/log/messages quillon
+expect file-lacks /var/log/messages 212-555-01

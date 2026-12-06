@@ -1,0 +1,35 @@
+# R1 and R3 (cavekit-email-phone-links.md), by touch in each interface: a hold on a tel: link with a parameter
+# (jihad-links.html #tel-ext, tel:+1-212-555-0147;ext=42) raises the interface's own menu with Call and Copy Phone
+# Number (pictured); Copy Phone Number copies the number as the link writes it, its + and dashes kept and the ;ext
+# parameter left out, and says "Phone number copied". A hold on an sms: link with two numbers and a body (#sms-two)
+# raises Send Message and Copy Phone Number (pictured); the copy is both numbers, a comma and a space between, no body.
+# The keyboard down after the first copy (the sms link stands where it would cover it). The picks as email-menu-copy
+# has them (`dismiss` at the entry's screen point: Copy Phone Number is the second row, as Copy Email Address is).
+id: phone-menu-copy
+section: Email and phone links
+item: A hold on a tel: link offers Call and Copy Phone Number, on an sms: link Send Message and Copy Phone Number (each pictured); Copy Phone Number copies the tel: number without its ;ext parameter, and the sms: link's two numbers without the body, and says "Phone number copied"
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html
+kit: cavekit-email-phone-links.md R3
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+clipboard-set before-the-tel
+hold-off tel-ext 160 12 1000
+pause 1500
+shoot-screen tel-menu
+enyo: dismiss 272 801
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Phone number copied' 5
+expect clipboard '+1-212-555-0147'
+expect keyboard down 6
+clipboard-set before-the-sms
+hold-off sms-two 160 12 1000
+pause 1500
+shoot-screen sms-menu
+enyo: dismiss 272 889
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Phone number copied' 5
+expect clipboard '+1-212-555-0148, +1-212-555-0149'

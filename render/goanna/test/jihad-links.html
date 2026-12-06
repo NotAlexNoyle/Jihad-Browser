@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     The email and phone links' hold menus (cavekit-email-phone-links.md R1, R2, R3, R7; T-714): every kind at a fixed
+     place of the document (CSS px, the page not scaled: width=device-width), in one column at the left, so the menus'
+     entries stand over empty page in the three interfaces (Enyo's popup beside the held point, Mochi's sheet under the
+     toolbar, Mojo's submenu at the screen's middle) and a pick that finds no menu taps nothing. Every centre lies
+     between document y 48 and 797: the finger's bring never scrolls the card. Only made-up addresses and numbers
+     (example.com/.org/.net, 555-01xx); every one holds "quillon" or "212-555-01", the words the log checks look for.
+       #state        430,8              "loaded" once both images are in and the long links are written
+       #note         430,30             what the page's own contextmenu handler saw (?hold=)
+       #calib        430,56   300x40    a plain block for the calibration tap (no link)
+       #mail-img     20,48    180x64    an <img> (jihad-plain-ok.png) inside #mail-img-link, mailto:gail.quillon@example.com
+       #tel-img      20,140   180x64    an <img> (jihad-im-a.svg) inside #tel-img-link, tel:+1-212-555-0150
+       #web-link     20,232   180x60    a web link, the control: jihad-image-one.html?k=plain
+       #mail-every   20,320   180x60    every field, three recipients: one written "Ann Example <ann.quillon@example.com>"
+                                        (escaped), one escaped non-ASCII (chérie, its @ as %40), one only in a `To` field
+                                        (the name in capitals, a + in the address); cc, bcc, subject and a two-line body.
+                                        Copy Email Address: "ann.quillon@example.com, chérie.quillon@example.com,
+                                        bert+quillon@example.org"
+       #mail-none    20,408   180x60    cc, bcc, subject and body, no recipient: refused "none"
+       #mail-unsafe  20,496   180x60    one recipient holding an escaped line break (%0A, a Bcc: after it): refused "unsafe"
+       #mail-long    20,584   180x60    160 recipients, 4479 characters of addresses: refused "long"
+       #tel-ext      20,672   180x60    tel:+1-212-555-0147;ext=42: Copy Phone Number "+1-212-555-0147"
+       #sms-two      20,760   180x60    sms:+1-212-555-0148,+1-212-555-0149 with a body: "+1-212-555-0148, +1-212-555-0149"
+     ?k=phone: the four refusal rows become phone links, the places kept and the ids changed:
+       #sms-none (#mail-every's place) sms:?body=...  "none"     #tel-none (#mail-none's)    tel://      "none"
+       #tel-unsafe (#mail-unsafe's)    a %0A in the number "unsafe"  #sms-long (#mail-long's) 300 numbers "long"
+     ?hold=heard: #mail-every's page listens for contextmenu and leaves it alone (the card's menu comes after it);
+     ?hold=handled: it takes the event (preventDefault): no menu of the card's. #note counts the events.
+     The page writes nothing to its console: no line of it can reach a log. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-links</title>
+<style>
+body{margin:0;background:#fff;color:#000;font:16px sans-serif}
+a.t{position:absolute;left:20px;width:180px;height:60px;margin:0;padding:0;border:0;display:block;background:#dfe9ff;color:#036;
+    text-decoration:none;font:16px/60px sans-serif;text-align:center;white-space:nowrap;overflow:hidden;border-radius:6px}
+a.ti{height:64px;line-height:0;background:#eee}
+a.ti img{display:block;width:180px;height:64px;margin:0;padding:0;border:0}
+#calib{position:absolute;left:430px;top:56px;width:300px;height:40px;line-height:40px;background:#f4f4f4;color:#333}
+</style></head>
+<body>
+<div id="state" style="position:absolute;left:430px;top:8px">-</div>
+<div id="note" style="position:absolute;left:430px;top:30px">-</div>
+<div id="calib">Calibration (not a link)</div>
+<a id="mail-img-link" class="t ti" style="top:48px" href="mailto:gail.quillon@example.com?subject=quillon%20image"><img id="mail-img" src="jihad-plain-ok.png" alt="Mail image"></a>
+<a id="tel-img-link" class="t ti" style="top:140px" href="tel:+1-212-555-0150"><img id="tel-img" src="jihad-im-a.svg" alt="Phone image"></a>
+<a id="web-link" class="t" style="top:232px" href="jihad-image-one.html?k=plain">Web link (control)</a>
+<a id="mail-every" class="t" style="top:320px" href="mailto:Ann%20Example%20%3Cann.quillon@example.com%3E,ch%C3%A9rie.quillon%40example.com?To=bert+quillon@example.org&amp;cc=carl.quillon@example.net&amp;bcc=dora.quillon@example.net&amp;subject=quillon%20subject%20words&amp;body=quillon%20body%2C%20line%20one%0D%0Aline%20two">Email: every field</a>
+<a id="mail-none" class="t" style="top:408px" href="mailto:?cc=carl.quillon@example.net&amp;bcc=dora.quillon@example.net&amp;subject=quillon%20no%20recipient&amp;body=quillon%20body%20only">Email: no recipient</a>
+<a id="mail-unsafe" class="t" style="top:496px" href="mailto:dana.quillon@example.com%0ABcc:%20eve.quillon@example.com?subject=quillon%20line%20break">Email: line break</a>
+<a id="mail-long" class="t" style="top:584px" href="mailto:">Email: very long</a>
+<a id="tel-ext" class="t" style="top:672px" href="tel:+1-212-555-0147;ext=42">Phone: with ext</a>
+<a id="sms-two" class="t" style="top:760px" href="sms:+1-212-555-0148,+1-212-555-0149?body=quillon%20text%20message">Text: two numbers</a>
+<script>
+var q = location.search;
+var k = (/[?&]k=([a-z]+)/.exec(q) || [0, ""])[1], hold = (/[?&]hold=([a-z]+)/.exec(q) || [0, ""])[1];
+function el(id) { return document.getElementById(id); }
+function become(id, nid, href, words) { var e = el(id); e.id = nid; e.href = href; e.textContent = words; }
+var i, list = [];
+// 160 recipients of 27 characters: past the clipboard's bound (4096) after the 141st
+for (i = 0; i < 160; i++) list.push("long" + ("00" + i).slice(-3) + ".quillon@example.com");
+el("mail-long").href = "mailto:" + list.join(",") + "?subject=quillon%20long";
+if (k === "phone") {
+  become("mail-every", "sms-none", "sms:?body=quillon%20only%20a%20body", "Text: body only");
+  become("mail-none", "tel-none", "tel://", "Phone: no number");
+  become("mail-unsafe", "tel-unsafe", "tel:+1-212-555-0151%0A99", "Phone: line break");
+  // 300 numbers of 15 characters: past the bound after the 241st
+  var nums = [];
+  for (i = 0; i < 300; i++) nums.push("+1-212-555-01" + ("0" + (i % 100)).slice(-2));
+  become("mail-long", "sms-long", "sms:" + nums.join(",") + "?body=quillon%20long", "Text: very long");
+}
+if (hold === "heard" || hold === "handled") {
+  var seen = 0, note = el("note");
+  el("mail-every").addEventListener("contextmenu", function (e) {
+    seen++;
+    if (hold === "handled") e.preventDefault();
+    note.textContent = hold + " contextmenu=" + seen;
+  });
+  note.textContent = hold + " contextmenu=0";
+}
+function ready() {
+  var ok = true, im = document.images;
+  for (var j = 0; j < im.length; j++) ok = ok && im[j].complete && im[j].naturalWidth > 0;
+  el("state").textContent = ok ? "loaded" : "loading";
+}
+setInterval(ready, 200);
+</script>
+</body></html>

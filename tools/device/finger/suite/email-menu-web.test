@@ -1,0 +1,23 @@
+# R1 (cavekit-email-phone-links.md: "a hold on a web link offers what it offered before this kit, unchanged"), by touch
+# in each interface, the control beside the email and phone links: a hold on jihad-links.html's web link (#web-link)
+# raises the web link's menu, Open in New Card, Share Link and the copy of the whole address (Enyo's and Mojo's Copy
+# URL, Mochi's Copy Address), pictured; the third row copies the link's whole address, as before T-708 (that entry says
+# its word by a banner or an unlogged toast, so the clipboard is the check). The picks as email-menu-copy has them
+# (`dismiss` at the entry's screen point: the third of three rows, Mojo's at y 582).
+id: email-menu-web
+section: Email and phone links
+item: A hold on a web link beside the email and phone links still offers Open in New Card, Share Link and the address's copy (pictured), and that copy gives the whole address
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html
+kit: cavekit-email-phone-links.md R1
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+clipboard-set before-the-copy
+hold-off web-link 160 12 1000
+pause 1500
+shoot-screen web-menu
+enyo: dismiss 272 405
+mochi: dismiss 384 316
+mojo: dismiss 383 582
+expect clipboard http://192.168.1.245:8077/jihad-image-one.html?k=plain

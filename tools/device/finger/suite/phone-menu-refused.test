@@ -1,0 +1,51 @@
+# R3 (cavekit-email-phone-links.md), by touch in each interface: Copy Phone Number refused, each with its own word and
+# the system clipboard left as it was (a known text set before each hold). On jihad-links.html?k=phone, where the
+# email page's four refusal rows are phone links in the same places: #sms-none (sms:?body=..., no number: "none"),
+# #tel-none (tel://: "none"), #tel-unsafe (its number holds an escaped line break: "unsafe"), #sms-long (300 numbers,
+# past the clipboard's bound of 4096: "long"; the clipboard read again 2 s later). The picks as email-menu-copy has
+# them (`dismiss` at the entry's screen point: Copy Phone Number is the second row).
+id: phone-menu-refused
+section: Email and phone links
+item: Copy Phone Number on an sms: link with only a body, on tel://, on a tel: number holding an escaped line break, and on an sms: link whose numbers are past 4096 characters: each says why (its own words), and the clipboard keeps what it held
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html?k=phone
+kit: cavekit-email-phone-links.md R3
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+clipboard-set before-the-sms-none
+hold-off sms-none 160 12 1000
+pause 1500
+shoot-screen sms-none-menu
+enyo: dismiss 272 449
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link has no phone number to copy\.' 5
+expect clipboard before-the-sms-none
+clipboard-set before-the-tel-none
+hold-off tel-none 160 12 1000
+pause 1500
+enyo: dismiss 272 537
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link has no phone number to copy\.' 5
+expect clipboard before-the-tel-none
+clipboard-set before-the-unsafe
+hold-off tel-unsafe 160 12 1000
+pause 1500
+enyo: dismiss 272 625
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link.s phone number holds characters that cannot be copied\.' 5
+expect clipboard before-the-unsafe
+clipboard-set before-the-long-one
+hold-off sms-long 160 12 1000
+pause 1500
+shoot-screen sms-long-menu
+enyo: dismiss 272 713
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link.s phone numbers cannot be copied: the link is too long\.' 5
+expect clipboard before-the-long-one
+dwell 2000
+expect clipboard before-the-long-one

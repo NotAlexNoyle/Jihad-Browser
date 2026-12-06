@@ -1,0 +1,33 @@
+# R1 (cavekit-email-phone-links.md: "an image inside ... a phone link offers that link's two entries and the image's"),
+# by touch in each interface: a hold on the image inside jihad-links.html's tel: link (#tel-img) raises one menu, Call
+# and Copy Phone Number first and then the image's entries (as email-menu-image lists them), pictured. The second row
+# is Copy Phone Number (the link's number); a second hold's Copy Image Address (Enyo's and Mochi's fourth row, Mojo's
+# fifth of seven) is the image's address (jihad-im-a.svg). The picks as email-menu-copy has them (`dismiss` at the
+# entry's screen point).
+id: phone-menu-image
+section: Email and phone links
+item: An image inside a tel: link offers Call and Copy Phone Number and the image's entries in one menu (pictured): Copy Phone Number there copies the link's number, Copy Image Address the image's address
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html
+kit: cavekit-email-phone-links.md R1
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+clipboard-set before-the-copy
+hold-off tel-img 160 32 1000
+pause 1500
+shoot-screen phone-image-menu
+enyo: dismiss 272 289
+mochi: dismiss 384 268
+mojo: dismiss 383 429
+wait word 'Phone number copied' 5
+expect clipboard '+1-212-555-0150'
+clipboard-set before-the-image
+hold-off tel-img 160 32 1000
+pause 1500
+enyo: dismiss 272 377
+mochi: dismiss 384 364
+mojo: dismiss 383 582
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-im-a.svg
+wait word 'Image address copied' 5

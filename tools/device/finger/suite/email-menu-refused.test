@@ -1,0 +1,44 @@
+# R2 (cavekit-email-phone-links.md), by touch in each interface: Copy Email Address refused, each with its own word and
+# the system clipboard left as it was (a known text set before each hold). On jihad-links.html: #mail-none (cc, bcc,
+# subject and body, no recipient: "none"), #mail-unsafe (its only recipient holds an escaped line break with a Bcc:
+# after it: "unsafe"), #mail-long (160 recipients, 4479 characters of addresses, past the clipboard's bound of 4096:
+# "long"; the clipboard read again 2 s later). The menus pictured (no recipient, very long). The picks as
+# email-menu-copy has them (`dismiss` at the entry's screen point).
+id: email-menu-refused
+section: Email and phone links
+item: Copy Email Address on a link with no recipient, on one whose only recipient holds an escaped line break, and on one whose addresses are past 4096 characters: each says why (its own words), and the clipboard keeps what it held
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html
+kit: cavekit-email-phone-links.md R2
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+clipboard-set before-the-none
+hold-off mail-none 160 12 1000
+pause 1500
+shoot-screen none-menu
+enyo: dismiss 272 537
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link has no email address to copy\.' 5
+expect clipboard before-the-none
+clipboard-set before-the-unsafe
+hold-off mail-unsafe 160 12 1000
+pause 1500
+enyo: dismiss 272 625
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link.s email address holds characters that cannot be copied\.' 5
+expect clipboard before-the-unsafe
+clipboard-set before-the-long-one
+hold-off mail-long 160 12 1000
+pause 1500
+shoot-screen long-menu
+enyo: dismiss 272 713
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'This link.s email addresses cannot be copied: the link is too long\.' 5
+shoot-screen long-word
+expect clipboard before-the-long-one
+dwell 2000
+expect clipboard before-the-long-one

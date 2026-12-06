@@ -1,0 +1,40 @@
+# R1 (cavekit-email-phone-links.md: "a page that handles the hold itself gets no second menu", cavekit-ui-shell.md R7)
+# and the hold's three fields carried through the card's page-hold path (T-708..T-710, their review's F6), by touch in
+# each interface, on jihad-links.html's #mail-every:
+#   handled: the page takes contextmenu and prevents its default: it gets the event (its own count), and no menu of the
+#            card's comes (the frame kept, the region where each interface's menu would stand as it was)
+#   heard:   the page only listens: it gets the event and leaves it alone, and the card's email menu comes after it
+#            (pictured); its Copy Email Address copies the three recipients and says so, as on a page that does not
+#            listen (email-menu-copy)
+# The region: right of the links' column, where Enyo's popup, Mochi's sheet rows and Mojo's submenu stand. The picks as
+# email-menu-copy has them (`dismiss` at the entry's screen point).
+id: email-menu-page-hold
+section: Email and phone links
+item: An email link whose page handles the hold itself (contextmenu, preventDefault) gets the page's event and no menu of the card's; one whose page only listens gets the event and then the card's email menu, whose Copy Email Address copies the recipients
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html?hold=handled
+kit: cavekit-email-phone-links.md R1
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+wait still 230,200,756,700 6
+sample page 230,200,756,700
+hold-off mail-every 160 12 1000
+wait line 'hold: the page handled the contextmenu event itself, no menu' 8
+wait text note "handled contextmenu=1" 5
+show-log 'hold at\|hold:\|page-hold'
+shoot-screen handled
+expect region-equal 230,200,756,700 page
+launch http://192.168.1.245:8077/jihad-links.html?hold=heard
+wait text state "loaded" 20
+clipboard-set before-the-copy
+hold-off mail-every 160 12 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+wait text note "heard contextmenu=1" 5
+pause 1500
+shoot-screen heard-menu
+enyo: dismiss 272 449
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Email address copied' 5
+expect clipboard 'ann.quillon@example.com, chérie.quillon@example.com, bert+quillon@example.org'

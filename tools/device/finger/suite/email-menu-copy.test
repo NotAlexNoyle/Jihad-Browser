@@ -1,0 +1,34 @@
+# R1 and R2 (cavekit-email-phone-links.md), by touch in each interface: a hold on an email link with every field
+# (jihad-links.html #mail-every: three recipients, one written "Name <address>", one escaped non-ASCII with its @ as
+# %40, one only in a `To` field with a + in it; cc, bcc, subject and a two-line body) raises the interface's own menu
+# with Send Email and Copy Email Address and none of the web link's entries (the frame kept). Copy Email Address puts
+# the three recipients on the system clipboard, in the link's order, joined by a comma and a space: the name, cc, bcc,
+# subject and body left out, the escapes undone as UTF-8, the + kept; the word is "Email address copied".
+# How an entry is picked (every email-menu-* and phone-menu-* script): fingerlib's chrome table has no names for these
+# entries, so each pick is `dismiss X Y`, the same raw tap `chrome` makes, at the entry's place on the screen as the
+# image menu's entries were measured (T-693, fingerlib.sh fl_chrome): Enyo's popup stands at the held point, its rows
+# 44 px apart from 9 px above it, 92 px to its right (every hold is 160 px into its link, x 180 on the screen: the
+# entries at x 272, clear of every link of the page); Mochi's sheet hangs under the toolbar, rows from y 220, 48 px
+# apart; Mojo's submenu is centred on the screen, rows 51 px apart around y 531. Copy Email Address is the second row
+# from the top in Enyo and Mochi and the lower of two in Mojo: a menu with the web link's rows (or any other) puts
+# another entry there and the word does not come. The page is calibrated and at zoom 1 first: Enyo's points are the
+# hold's own place on the screen.
+id: email-menu-copy
+section: Email and phone links
+item: A hold on an email link with every field raises the interface's own menu, Send Email and Copy Email Address and none of the web link's entries (pictured); Copy Email Address copies the three recipients alone in the link's order (a named one as its address, an escaped non-ASCII one as written, a + kept; no cc, bcc, subject or body) and says "Email address copied"
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html
+kit: cavekit-email-phone-links.md R2
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+clipboard-set before-the-copy
+hold-off mail-every 160 12 1000
+pause 1500
+shoot-screen email-menu
+enyo: dismiss 272 449
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Email address copied' 5
+expect clipboard 'ann.quillon@example.com, chérie.quillon@example.com, bert+quillon@example.org'
+shoot-screen email-word

@@ -96,33 +96,32 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-## STATE AT 2026-12-06 11:05 AM New York (read this block first; the blocks below are older)
+## STATE AT 2026-12-06 2:35 PM New York (read this block first; the blocks below are older)
 
 **Model and reviews:** Opus 5.5 (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38 AM): subagents and the
 one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`.
 
-**All work is committed** (unpushed; the owner pushes) but the `third_party/uxp` gitlink. Engine patches to 0150.
+**All work committed** (unpushed) but the `third_party/uxp` gitlink. Engine patches to 0152. **Deploy rule:** the
+adapter ships with the daemon (`build-adapter-pdk.sh` + `push-adapter.sh`), and changed shell JS by `push-card-js.sh`.
 
-**DEPLOY RULE from T-707 on:** the adapter and the daemon ship together (an older adapter refuses the hold's answer for
-email and phone links). A daemon push needs `build-adapter-pdk.sh enyo mochi mojo` and `push-adapter.sh enyo mochi
-mojo` with it; hw13 does both.
-
-**Device queue (detached):** t584 `probe89` (the paced start's regression), t695 `hw12` (which elements a CSS
-rotation hides: T-718), `hw13` (deploys the adapter, daemon and every shell's changed card JS; full screen again;
-480-row plays at zoom 0.78 and 1 by the GPU's and the CPU's way with the pipeline's lines kept for analysis; the image
-hold menu's scripts as a regression).
+**On the device now:** t695 `hw19` (deploys T-711/T-713, the overlap's fixes, the decoded queue 10; then a 480-row play
+started 5 s after the load against one started with it; T-714's eleven `links-way-*` scripts in the three shells into
+`docs/rounds/t714-2026-12-06/m2`; the menus' regression into `m3`).
 
 **Where things stand:**
-- T-584 R14: pause/seek and other clips met; the start's silence fixed at its root by the first writes' pace (eight
-  of eight; probe89 confirms); the cold first tap after a quiet spell: the excess is the Flash player's own first press
-  (probe88: not paging; also not core 1, beat, activation, card, compositor, collections). Mojo passes most runs.
-- T-695: decoder module done on the device in three shells; full screen works (left by the page's control; the
-  TouchPad has no Back for it); the page parts as software but a CSS-rotated video (T-718, both decoders).
-- T-696: give-back, fallbacks, two videos pass; a resume after the give-back takes 1.2 to 1.4 s (kit: 1 s; levers in
-  the t695 README); Mochi's one stall did not recur.
-- T-697: the CPU video leaf (0150, off) helps 360/720/software, not 480 at zoom 0.78; band frames come at ~24/s
-  either way: hw13's pipeline lines are to be analysed for what paces them.
-- T-707 DONE; T-708..T-710 built and reviewed, on the device in hw13 (regression) and T-714's scripts (being written).
+- Tier 102 (email and phone links): T-707..T-710 DONE (menus proven 30/30 on the device); T-711, T-713 built and
+  reviewed, first device run in hw19; T-712 (the Email app's message whole: what it takes, R5's fields) not started;
+  T-714 half (menus done; ways in running). Kit R7 gained three protective criteria (launch gate, sandboxed frames,
+  the page kept after a redirect).
+- T-697 (YouTube at 480p under 5 % dropped): the drops are a play's start (the decoder slow while the page's load ends:
+  70-90 pictures lost there, by a skip or by the sink), not the compositor; the decoded queue 10 cut a third (set);
+  skip threshold 0152 matters little; the CPU video leaf (0150) and the overlap (daemon) are built, off; YouTube itself
+  not yet played. hw19's "late" runs say whether a play started after the load meets 5 %.
+- T-718 DONE (rotated canvas/video), T-719 found (WebGL gl_FragCoord probe).
+- T-584: the start's silence (one start in three, 70-93 ms, read at 12-14 s; the pace tried and turned off); the cold
+  first tap is the Flash player's own (not ours by every probe).
+- T-695/T-696: full screen, page integration, fallbacks, give-back pass in three shells; open: the resume after the
+  give-back takes 1.2-1.4 s (kit: 1 s), the setting in the shells and the default on, Flash video after.
 
 ## 2026-11-21 — the Mojo shell's 13 % fixed; the games round re-read; soaks; the inspector's review
 

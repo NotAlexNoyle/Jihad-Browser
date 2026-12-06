@@ -293,3 +293,12 @@ and the image are drawn turned and right; **the canvas and the video collapse in
 software-decoded video not drawn at all). The first two are painted into the page's own layer, where the painter does
 the turn; the canvas and the video are layers of their own whose turn the compositor applies: the compositor's way
 with a rotated layer is wrong in this daemon (T-718, being looked into).
+
+## The morning's work deployed (`hw13.sh`, 12:08 to 12:48 PM)
+
+The adapter built with the PDK's gcc (T-707's hold fields), the engine and daemon, the adapter and every changed card
+JS pushed (each shell proven reloaded). Full screen (`suite7`, the clip looped): **pass in Enyo, Mochi and Mojo**. The
+image hold menu's scripts (copy, linked, page-hold, Persona) pass in the three shells: the hold menus' T-708..T-710
+changes and their keeping out of a Persona's colours broke nothing. The 480-row plays (this engine without the skip
+threshold): by the CPU's way 86 of 899 dropped (hw11: 167), at zoom 1 by the CPU's way 114, by the GPU's way 190: a
+run varies by tens of frames, so a lever needs repeats to be judged (hw14 on).

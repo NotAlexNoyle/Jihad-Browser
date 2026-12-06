@@ -316,3 +316,17 @@ run varies by tens of frames, so a lever needs repeats to be judged (hw14 on).
   hardware decoder cuts the state machine's decoded-picture queue from 10 to 3 (`media.video-queue.hw-accel-size`,
   T-695's first review's F-005, never set), so a pause of the reader or the main thread starves it. hw15 measures 3
   against 10, three times each way.
+
+## The decoded-picture queue for a hardware decoder (`hw15.sh`, 1:45 to 2:04 PM)
+
+The 480-row play, Enyo, `media.video-queue.hw-accel-size` 3 (upstream: a hardware decoder's frames thought to be in GPU
+memory) against 10 (the software queue), each by the GPU's and the CPU's way of composing, three times interleaved:
+
+| | queue 3 | queue 10 |
+|---|---|---|
+| the GPU's way, dropped of 900 | 180, 146, 170 | 112, 100, 100 |
+| the CPU's way, dropped of 900 | 145, 118, (third run not reached) | 105, 106 |
+
+A third fewer frames dropped with 10 in every pairing; set in the platform's prefs. Still some 11 %: the video still
+falls behind the clock at the start (each run 5 to 20 skips to a key picture asked, the first 400 to 485 ms behind),
+about the hardware decoder's open time (0.42 s). `hw16` keeps a play's first seconds whole to see where.

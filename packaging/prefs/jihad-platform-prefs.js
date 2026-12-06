@@ -161,6 +161,12 @@ pref("media.ffvpx.vpx.enabled", false);
 // person notices least (a sound late, not early).
 pref("media.jihad.video-lead-ms", 125);
 
+// The decoded pictures the media state machine keeps ahead for a HARDWARE video decoder: upstream 3 (meant for frames
+// in GPU memory), the software queue's 10 here. Ours are ordinary images, and three pictures (100 ms) ran out at any
+// pause of the reader or the main thread: at 480 rows a 30 s play dropped 146 to 180 frames with 3 and 100 to 112
+// with 10, three runs each way (docs/rounds/t695-2026-12-05, hw15; T-695's first review, F-005).
+pref("media.video-queue.hw-accel-size", 10);
+
 // A page's element in full screen (a <video>'s own button; YouTube's): off in the engine's defaults (a browser's own
 // prefs turn it on), and this embedding refused it besides (engine 0149: done inside the card's view, the card told to
 // hide its bars; the card's back gesture leaves it). A user's gesture is still needed to ask for it.

@@ -1169,3 +1169,7 @@ rarer (probe87: none in eight; here four in twenty, against about one in three w
 one is far easier to notice. **The pace's default is off again** (its switch kept). What stays: the floor moves a
 start once more after the phase has read it, for a silence the phase cannot tell (two readings 130 ms or more below;
 replayed over 131 traces it moves that run alone). A start's silence stays open (R14's "from its first second").
+The round's last part, on the same paced daemon: the pause and seek with no finger pass in the three shells (every
+event 29 to 84 ms); the sync, controls and app scripts pass 14 of 15: **the piano passes in the three shells** (its
+movie's activation now tapped before the recording) and the keys too; Enyo's H.264 clip had another large start
+silence (its first six events 174 to 200 ms late, then 2 to 94), a fifth of twenty-three paced starts.

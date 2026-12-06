@@ -96,34 +96,44 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-## STATE AT 2026-12-06 2:05 AM New York (the session stopped at its usage limit; read this block first)
+## STATE AT 2026-12-06 7:10 AM New York (read this block first; the blocks below are older)
 
-**Running on the device, detached, each ends by itself (close-usb-alert last):**
-1. `docs/rounds/t584-2026-11-27/probe81.sh` (log `probe81.log`, to about 2:50 AM): the gate with 15 buffers more,
-   Mojo's first key with a tap on the page first (`suite34`), the sync scripts. Read it as probe80 was read
-   (README's last section).
-2. `docs/rounds/t695-2026-12-05/hw2.sh` (log `hw2.log`), queued behind it: the engine with the image fix pushed whole,
-   the four clips in hardware and software on Enyo, `hw-compare.py`. hw1 crashed in every hardware run (README of
-   that round, last section: `SharedPlanarYCbCrImage` never answered `AsSharedPlanarYCbCrImage()`).
+**Committed tonight (unpushed; the owner pushes):** T-584's gate work and its review's fixes (999f4628), engine 0146
+(7290b711), the daemon's children closing its descriptors (bb3cc746), the rounds' records. **Uncommitted:** the engine
+working tree (`third_party/uxp/dom/media`): T-696 (give-back, watcher, test prefs; reviewed, fixed, on the device
+since 6:20 AM) and the video sink's lead (`media.jihad.video-lead-ms`, built 6:23 AM, on the device with hw6's push).
+Commit both on the engine branch (patch queue, pins, check) once hw6 has shown them.
 
-**Uncommitted, and why:**
-- `third_party/uxp/gfx/layers/ipc/SharedPlanarYCbCrImage.h` (the fix, built into the objdir at 1:52 AM): commit it
-  on the engine branch, `patch-queue.sh --add`, `update-engine.sh --pins`, `--check`, once hw2 shows pictures.
-- `render/goanna/JihadOmxShim.c`, `JihadAlsaShim.c`, `JihadFrameLock.h`, `BrowserPageGoanna.cpp`,
-  `render/browserserver/JihadBrowserServer.cpp`: T-584's phase reader, start rule, core hold, rarer beat, 15 buffers
-  (ON the device since 1:50 AM) PLUS the fixes for the one review of them (ck:inspector on Fable, 2 AM: 4 majors,
-  4 minors), which are edited in and NOT BUILT, NOT RUN: F-1 the hold's stamps were the wall clock against the
-  tick's monotonic one, so core 1 was held for good after a first touch (since 12-01; `jihadMonoMs`); F-2 `phSaid`
-  (a resume no longer silences the floor); F-3 no phase above 480 rows; F-4 the start rule to 130 ms, not 250;
-  F-5 a second paint asking at a lane's opening and the beat never under its first value; F-6 the late look 3 s;
-  F-7 the 30 s per page; F-8 the raised buffer count kept at a second read. The shim compiles on the host
-  (`replay.c`). Next: build the daemon (after hw2's bundle step), run a round like probe81 with a 480-row Flash
-  clip and an MP4 encoded straight to MP4, write the review into `review-2026-12-06.md`, then commit.
-- The first-tap readings of probe80 were taken with the core held for good (F-1): measure again after the fix.
+**Device queue (detached, each ends by itself):** `t695/hw6.sh` (the descriptor fix: the close behind another card;
+the lead at 110 ms), then `t584/probe85.sh` (a steady told delay with the phase from 2 s; the straight-MP4 clip with
+traces; reordered, 30 a second and 720 rows in three shells), then `t695/hw7.sh` (a 480-row play's GPU lines).
 
-**Then:** the piano's first press is the movie's own activation (README, "Closed: the first press"): give
-`flash-sync-app-piano` an activation tap before its recording; T-584's kit and build-site rows; T-695's `suite2`
-(Media Source, a change of size, pause and seek timed, sound against picture; written and linted, never run).
+**T-584 (R14), where it stands:**
+- Met in this night's rounds: a pause, a resume and a seek with no finger, three shells (probe82, suite32); the gate
+  with 15 buffers (no picture early, probe81/82); the phase's first right catch of a start with silence more (probe82).
+- Open: (a) a start with silence more is late for its first 12 to 14 s (probe85 tries to read it from 2 s);
+  (b) the first tap after a quiet spell: Mojo's sound 46 to 61 ms before the picture one run in two (not the core,
+  the beat, the activation, the card or the compositor: README, probe81 to probe84; the engine's GC is the
+  candidate); (c) the piano's notes 72 to 129 ms after their pictures (the title's own 50 ms; 1 run in 10 over);
+  (d) Mochi's 480-row Flash clip once at 9.2 pictures a second (bar 9.3).
+- `ActivateAhead` (a movie's page activated when it comes in front) measured no gain: take it out with the next
+  daemon change (BrowserPageGoanna::activateAhead, GoannaRenderPage::ActivateAhead, the call in JihadBrowserServer.cpp).
+- The kit's R14 text and the build site's T-584 row are NOT yet updated with tonight's evidence.
+
+**T-695 / T-696 (YouTube acceleration R1), where it stands:**
+- Hardware H.264 in a `<video>`: pictures identical to software at 360, 480, 720 rows, from a file and through Media
+  Source Extensions, across a change of size (hw2, hw3). Software by itself at four kinds of failure, a pause's
+  give-back, two videos: pass (hw4). Behind another card: failed on the close's time; cause found and fixed (hw5,
+  bb3cc746), hw6 measures.
+- Open: the sound 110 ms before the picture in every `<video>`, software too (the lead, hw6); a 480-row play drops
+  15 % in hardware where the bar is 5 (hw7 looks where); the first picture 0.2 to 1.5 s later than software; a seek
+  1.05 to 1.2 s in both decoders (the kit says a second); a resume after a give-back 1.5 s; Mochi and Mojo not run
+  yet; scroll, zoom, rotate, CSS, full screen with a hardware video not scripted yet; Flash video after an HTML
+  video not scripted; the setting in the three shells' preferences and the default (`media.jihad-omx.enabled`,
+  with `media.video-queue.hw-accel-size` 10 and the lead) not made; the kit's rows not updated.
+- The scripts: `docs/rounds/t695-2026-12-05/suite` (pictures), `suite2` (MSE, steps, sync, straight play), `suite3`
+  (T-696). A line already in the log is `wait log`, not `wait line`. The range server must run:
+  `python3 -I tools/host/range-serve.py 8078` from the repository root.
 
 **STATE AT 2026-12-05 8:05 PM New York (the session's usage limit reached; this block is newer than the one below, whose "6:15 PM" was written at about 5:56 PM)**
 - Commits since b8afeb96, unpushed: ea85ce93 (reg1: the gate on by default breaks no Flash script; 54 of 60, the six

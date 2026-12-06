@@ -285,3 +285,11 @@ Read from the daemon's own lines and the code (an analysis by a subagent, its sc
   way, which would bring the period to the larger of the two, 30 a second at 480 rows; (3) shorten the turnaround
   (the main thread is the one frame thread not boosted). The timeline lines (`JIHAD_GPU_TIMELINE=1`,
   `JIHAD_TICK_LONG_MS=8`) would settle whether the turnaround is work or a wait for a core.
+
+## Which elements a CSS rotation breaks (`hw12.sh`, noon)
+
+`jihad-rotate.html`, each element beside its twin turned three degrees, Enyo, hardware and software: the colour box
+and the image are drawn turned and right; **the canvas and the video collapse into a thin slanted sliver** (the
+software-decoded video not drawn at all). The first two are painted into the page's own layer, where the painter does
+the turn; the canvas and the video are layers of their own whose turn the compositor applies: the compositor's way
+with a rotated layer is wrong in this daemon (T-718, being looked into).

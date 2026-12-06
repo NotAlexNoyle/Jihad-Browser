@@ -1,0 +1,16 @@
+# T-697 (2026-12-06, suite8): suite2/hw-play-480-high with the CPU band compositor's video leaf (JIHAD_GPU_CPU_VIDEO, and the
+# tiles' scaler JIHAD_GPU_CPU_SCALE: the page stands at zoom 0.78): no GPU readback for the video's bands. The page's own
+# count of frames at the end against suite2's run without the switches.
+id: hw-play-480-high-cpu
+section: Media and sound
+item: An H.264 video (854x480) plays 30 s straight through with its frames composed on the CPU; the page's own count of frames shown and dropped (the hardware decoder)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4
+kit: cavekit-youtube-acceleration.md R2
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+env: JIHAD_GPU_CPU_VIDEO=1 JIHAD_GPU_CPU_SCALE=1
+wait text st "playing" 40
+wait log 'jihad-omx. open: executing' 5
+wait text st "ended" 50
+wait text info "frames=" 3
+wait text info "size=854x480" 3

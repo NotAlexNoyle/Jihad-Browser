@@ -1,0 +1,23 @@
+# T-697 (2026-12-06, suite8): the 480-row clip in hardware paused on two pictures (3.3 s and 14.967 s), each frame kept
+# from the screen once the video stands still: the CPU band compositor's video leaf way of composing it. hw-page-compare.py sets the CPU way's frames
+# against the GPU way's (hw-shot-cpu against hw-shot-gpu): the same picture on the screen within a few levels.
+id: hw-shot-cpu
+section: Media and sound
+item: A paused H.264 video's picture on the screen is the same composed on the CPU as on the GPU (the CPU)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4
+kit: cavekit-youtube-acceleration.md R2
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+env: JIHAD_GPU_CPU_VIDEO=1 JIHAD_GPU_CPU_SCALE=1
+wait text st "playing" 40
+wait log 'jihad-omx. open: executing' 5
+probe c1 'HW.at(3.3)'
+wait text cap "cap t=3.300" 15
+wait settled 6
+wait still 'sel:video' 6
+shoot a
+probe c2 'HW.at(14.966667)'
+wait text cap "cap t=14.967" 15
+wait settled 6
+wait still 'sel:video' 6
+shoot b

@@ -1111,3 +1111,15 @@ Twelve runs, twelve pass, every event in the bar (45 early, 125 late). The strai
 theta=58", the beeps' onsets 48228 in each (usual), no picture early (14 buffers more: this stream's port had ten of
 its own). probe82's late Enyo run of that clip was a start with silence more, as read then. R14's criterion for
 other clips is met (the kit, 2026-12-06).
+
+## 2026-12-06, 8:50 AM: the engine's collections beside a first tap (`probe86`)
+
+suite36's keys (the page tapped thirty seconds before the first key) with every collection told (MOZ_GCTIMER), Mojo,
+four runs: the first key's picture at 107, 72, 76 and 67 ms, every run passing (the later keys 42 to 46). The page's
+collections came at 8, 16 and 22 s after its load (100 to 430 ms each, in slices) and again at 83 s and after, never
+within 25 s of a tap. With probe84's two runs: a tap on the page thirty seconds before warms the first key in five
+runs of six. So the engine's collection is not what makes a cold first tap: the four runs here had none near their
+taps and were warm, and the cold ones (no tap before) come too far after the load's collections for those to be it.
+What is left from probe84's samples is the cards' process: some 30 to 50 ms more of its own running at a cold tap, in
+libc and its drawing. Next: count the page faults of the cards' process, the daemon and the player at the first tap
+(a code page put out of memory in a quiet spell and read back at the tap would cost exactly this and cool again).

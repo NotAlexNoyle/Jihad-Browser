@@ -10,9 +10,11 @@ import glob, os, sys
 import numpy as np
 from PIL import Image
 d = sys.argv[1]; shell = sys.argv[2] if len(sys.argv) > 2 else "*"
+# the pairs: frames named with A set against those named with B (default "-hw-" and "-sw-")
+A = sys.argv[3] if len(sys.argv) > 3 else "-hw-"; B = sys.argv[4] if len(sys.argv) > 4 else "-sw-"
 bad = 0
-for hw in sorted(glob.glob(os.path.join(d, "kept", "%s-hw-*.jpg" % shell))):
-    sw = hw.replace("-hw-", "-sw-", 1)
+for hw in sorted(glob.glob(os.path.join(d, "kept", "%s%s*.jpg" % (shell, A)))):
+    sw = hw.replace(A, B, 1)
     name = os.path.basename(hw)[:-4]
     if not os.path.exists(sw): print("%-34s no software page beside it" % name); bad += 1; continue
     a = np.asarray(Image.open(hw).convert("RGB"), np.int16); b = np.asarray(Image.open(sw).convert("RGB"), np.int16)

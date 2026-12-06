@@ -1,0 +1,28 @@
+# T-695 (2026-12-06, suite7): a <video> in full screen (R1 "plays full screen"; engine 0149: a page's full screen done in
+# the card's view; the daemon tells the card "page-fullscreen"; the shell hides its bars). The page's own button asks
+# for it during play; the video fills the card, plays on, and the card's back (Escape, the emulated keyboard's key 1)
+# leaves it, the page staying where it was. The software run.
+id: sw-fullscreen
+section: Media and sound
+item: An H.264 video plays full screen: its button fills the card with it, it plays on, and the card's back leaves full screen without leaving the page (the software decoder)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&fs=1
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=false jihad.compat.trace=true
+fixture: kernel-kbd
+wait text st "playing" 40
+tap fs
+wait text info "fson" 8
+wait log 'the page.s full screen entered' 5
+wait settled 6
+shoot full
+wait text info " t=8." 15
+wait text st "playing" 2
+kernel-key 1
+wait text info "fsoff" 8
+wait log 'the page.s full screen left' 5
+wait settled 6
+shoot after
+wait text st "playing" 2
+expect url jihad-hwvideo
+wait quiet 'FATAL SIGNAL' 3

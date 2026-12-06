@@ -11,6 +11,16 @@
 //   Run as the daemon runs: ./ld-2.23.so --library-path <hl>:/usr/lib:/lib ./omx-probe ...   (build.sh beside it)
 //
 // One line per event of note, then "RESULT frames=N wall_ms=W fps=F cpu_ms=C cpu_pct=P" (cpu_pct of one core).
+//
+// T-695 (2026-12-05), each by its environment variable:
+//   OMX_PROBE_FORMAT=0x15       the output's colour format asked (0x15: linear NV12)
+//   OMX_PROBE_PTS=FILE          each access unit's presentation time in us, one a line in the stream's (decode) order
+//                               (a stream with B pictures: are the pictures out in display order, each with its own time?)
+//   OMX_PROBE_DUMP=PREFIX and OMX_PROBE_DUMP_AT=N1,N2,..   those pictures out (counted from 1) written as they come,
+//                               PREFIX-N.raw, with a line of their time, offset and length
+//   OMX_PROBE_COPY=1            every picture copied out of the decoder's buffer, timed (is the mapping cached?)
+//   OMX_PROBE_FLUSH_AT=N        after N access units both ports flushed, timed, then on from the next key picture
+//                               (the headers sent again before it): a seek without a new component
 #include <dlfcn.h>
 #include <errno.h>
 #include <pthread.h>
@@ -42,6 +52,12 @@ static int cmdDone[8];             // OMX_CommandStateSet completions by state, 
 static int portChanged, sawEos, errors, pictures;
 static int disabling;              // the output port is being disabled for its reconfiguration: its buffers are freed, not queued
 static OMX_U32 outPort = 1, inPort = 0;
+static int flushDone;              // OMX_CommandFlush completions (one a port)
+#define MAXTS 8192
+static long long outTs[MAXTS]; static int nOutTs, outOfOrder;   // the pictures' times as they came out
+static const char* dumpPrefix; static int dumpAt[16], nDumpAt;
+static int copyOn; static uint8_t* copyBuf; static size_t copyCap; static double copyMs, copyBytes;
+static double firstPictureMs;
 
 static double now_ms(void) { struct timeval tv; gettimeofday(&tv, NULL); return tv.tv_sec * 1e3 + tv.tv_usec / 1e3; }
 static double cpu_ms(void) {
@@ -55,6 +71,7 @@ static OMX_ERRORTYPE onEvent(OMX_HANDLETYPE h, OMX_PTR app, OMX_EVENTTYPE e, OMX
   if (e == OMX_EventCmdComplete && d1 == OMX_CommandStateSet && d2 < 8) cmdDone[d2]++;
   else if (e == OMX_EventCmdComplete && d1 == OMX_CommandPortDisable) cmdDone[6]++;
   else if (e == OMX_EventCmdComplete && d1 == OMX_CommandPortEnable) cmdDone[7]++;
+  else if (e == OMX_EventCmdComplete && d1 == OMX_CommandFlush) flushDone++;
   else if (e == OMX_EventPortSettingsChanged) { if (d1 == outPort && (d2 == 0 || d2 == OMX_IndexParamPortDefinition)) portChanged = 1; printf("event: port settings changed (port %lu, %lx)\n", (unsigned long)d1, (unsigned long)d2); }
   else if (e == OMX_EventBufferFlag && (d2 & OMX_BUFFERFLAG_EOS)) sawEos = 1;
   else if (e == OMX_EventError) { errors++; printf("event: error 0x%lx (%lu)\n", (unsigned long)d1, (unsigned long)d2); }
@@ -69,8 +86,28 @@ static OMX_ERRORTYPE onEmptyDone(OMX_HANDLETYPE h, OMX_PTR app, OMX_BUFFERHEADER
 }
 static OMX_ERRORTYPE onFillDone(OMX_HANDLETYPE h, OMX_PTR app, OMX_BUFFERHEADERTYPE* b) {
   (void)h; (void)app;
+  int nth = 0;
   pthread_mutex_lock(&mu);
-  if (b->nFilledLen > 0) pictures++;
+  if (b->nFilledLen > 0) {
+    nth = ++pictures;
+    if (pictures == 1) firstPictureMs = now_ms();
+    if (nOutTs && (long long)b->nTimeStamp < outTs[nOutTs - 1]) outOfOrder++;
+    if (nOutTs < MAXTS) outTs[nOutTs++] = (long long)b->nTimeStamp;
+  }
+  pthread_mutex_unlock(&mu);
+  // (the callbacks come one at a time: what follows runs outside the lock, on the component's thread)
+  if (nth && copyOn) {
+    if (copyCap < b->nFilledLen) { free(copyBuf); copyBuf = (uint8_t*)malloc(b->nFilledLen); copyCap = copyBuf ? b->nFilledLen : 0; }
+    if (copyBuf) { const double t = now_ms(); memcpy(copyBuf, b->pBuffer + b->nOffset, b->nFilledLen); copyMs += now_ms() - t; copyBytes += b->nFilledLen; }
+  }
+  if (nth && dumpPrefix) for (int i = 0; i < nDumpAt; i++) if (dumpAt[i] == nth) {
+    char path[512]; snprintf(path, sizeof path, "%s-%d.raw", dumpPrefix, nth);
+    FILE* o = fopen(path, "wb");
+    if (o) { fwrite(b->pBuffer + b->nOffset, 1, b->nFilledLen, o); fclose(o); }
+    printf("picture %d: time %lld us, offset %lu, %lu B of %lu, flags 0x%lx%s\n", nth, (long long)b->nTimeStamp, (unsigned long)b->nOffset,
+           (unsigned long)b->nFilledLen, (unsigned long)b->nAllocLen, (unsigned long)b->nFlags, o ? ", written" : ", NOT written");
+  }
+  pthread_mutex_lock(&mu);
   if (b->nFlags & OMX_BUFFERFLAG_EOS) sawEos = 1;
   if (nOutDone < MAXBUF) outDone[nOutDone++] = b;
   pthread_cond_broadcast(&cv); pthread_mutex_unlock(&mu);
@@ -195,6 +232,16 @@ int main(int argc, char** argv) {
     if (OMX_GetParameter(h, OMX_IndexParamVideoPortFormat, &pf) != OMX_ErrorNone) break;
     printf("output format %lu: colour 0x%x\n", (unsigned long)k, (unsigned)pf.eColorFormat);
   }
+  long long* pts = NULL; int nPts = 0;
+  if (getenv("OMX_PROBE_PTS")) {
+    FILE* pf = fopen(getenv("OMX_PROBE_PTS"), "r"); long long v;
+    if (pf) { pts = (long long*)malloc(sizeof(long long) * 65536); while (pts && nPts < 65536 && fscanf(pf, "%lld", &v) == 1) pts[nPts++] = v; fclose(pf); }
+    printf("presentation times read: %d\n", nPts);
+  }
+  dumpPrefix = getenv("OMX_PROBE_DUMP");
+  if (dumpPrefix && getenv("OMX_PROBE_DUMP_AT")) { char* e = strdup(getenv("OMX_PROBE_DUMP_AT")); for (char* t = strtok(e, ","); t && nDumpAt < 16; t = strtok(NULL, ",")) dumpAt[nDumpAt++] = atoi(t); }
+  copyOn = getenv("OMX_PROBE_COPY") != NULL;
+  const int flushAt = getenv("OMX_PROBE_FLUSH_AT") ? atoi(getenv("OMX_PROBE_FLUSH_AT")) : 0;
   const char* want = getenv("OMX_PROBE_FORMAT");
   if (want) {
     OMX_VIDEO_PARAM_PORTFORMATTYPE pf; INIT(pf); pf.nPortIndex = outPort; pf.eColorFormat = (OMX_COLOR_FORMATTYPE)strtoul(want, NULL, 0);
@@ -219,16 +266,27 @@ int main(int argc, char** argv) {
 
   const double t0 = now_ms(), c0 = cpu_ms();
   size_t pos = 0, ns, ne; int fed = 0, configSent = 0; int eosSent = 0;
-  uint8_t cfg[1024]; size_t cfgLen = 0;
+  uint8_t cfg[1024]; size_t cfgLen = 0; int cfgDone = 0;
+  int au = 0, skipped = 0, skipToKey = 0, flushed = 0, picturesAtFlush = 0;   // au: the access units read so far, fed or skipped
+  double flushMs = 0, firstAfterFlushMs = 0, flushSentAt = 0;
   while (!eosSent) {
     // the next access unit: non-VCL NALs up to and including one slice (one slice a picture in the probe's clips)
-    size_t auStart = (size_t)-1, auEnd = 0; int vcl = 0;
+    // (T-695: a picture of several slices is one unit: it ends before the next slice that starts a picture, its
+    // first_mb_in_slice 0, or before whatever is not a slice after its slices)
+    size_t auStart = (size_t)-1, auEnd = 0; int vcl = 0, idr = 0;
     while (nextNal(d, n, &pos, &ns, &ne)) {
       const size_t hdr = ns + ((d[ns + 2] == 1) ? 3 : 4); const int type = d[hdr] & 0x1f;
-      if (type == 7 || type == 8) { if (!configSent && cfgLen + (ne - ns) <= sizeof cfg) { memcpy(cfg + cfgLen, d + ns, ne - ns); cfgLen += ne - ns; } continue; }
+      const int slice = type == 1 || type == 5;
+      if (vcl && (!slice || (hdr + 1 < n && (d[hdr + 1] & 0x80)))) { pos = ns; break; }
+      if (type == 7 || type == 8) { if (!cfgDone && cfgLen + (ne - ns) <= sizeof cfg) { memcpy(cfg + cfgLen, d + ns, ne - ns); cfgLen += ne - ns; } continue; }
       if (auStart == (size_t)-1) auStart = ns;
       auEnd = ne;
-      if (type == 1 || type == 5) { vcl = 1; break; }
+      if (slice) { vcl = 1; if (type == 5) idr = 1; }
+    }
+    if (vcl && cfgLen) cfgDone = 1;
+    if (vcl && skipToKey) {
+      if (!idr) { au++; skipped++; continue; }
+      skipToKey = 0; printf("on from the key picture at unit %d (%d skipped)\n", au, skipped);
     }
     // a free input buffer
     // (an output port change is followed first: the decoder holds its input until its pictures have somewhere to go)
@@ -245,13 +303,13 @@ int main(int argc, char** argv) {
     OMX_BUFFERHEADERTYPE* b = nInFree ? inFree[--nInFree] : NULL;
     pthread_mutex_unlock(&mu);
     if (!b) { printf("STALL no input buffer back in 5 s: fed %d, pictures %d, errors %d\n", fed, pictures, errors); break; }
-    b->nOffset = 0; b->nFlags = 0; b->nTimeStamp = (OMX_TICKS)fed * 33333;
+    b->nOffset = 0; b->nFlags = 0; b->nTimeStamp = (OMX_TICKS)(au < nPts ? pts[au] : (long long)au * 33333);
     if (!configSent && cfgLen) {
       memcpy(b->pBuffer, cfg, cfgLen); b->nFilledLen = cfgLen; b->nFlags = OMX_BUFFERFLAG_CODECCONFIG | OMX_BUFFERFLAG_ENDOFFRAME;
       configSent = 1;
       if (auStart != (size_t)-1) pos = auStart;   // the access unit read ahead goes in the next buffer
     } else if (vcl && auEnd - auStart <= b->nAllocLen) {
-      memcpy(b->pBuffer, d + auStart, auEnd - auStart); b->nFilledLen = auEnd - auStart; b->nFlags = OMX_BUFFERFLAG_ENDOFFRAME; fed++;
+      memcpy(b->pBuffer, d + auStart, auEnd - auStart); b->nFilledLen = auEnd - auStart; b->nFlags = OMX_BUFFERFLAG_ENDOFFRAME; fed++; au++;
     } else {
       if (vcl) printf("FAIL an access unit of %lu bytes is larger than the input buffer (%lu): the stream is ended there\n",
                       (unsigned long)(auEnd - auStart), (unsigned long)b->nAllocLen);
@@ -264,6 +322,25 @@ int main(int argc, char** argv) {
     giveBackLocked(h);
     pthread_mutex_unlock(&mu);
     if (fed && fed % 100 == 0) printf("fed %d, pictures %d\n", fed, pictures);
+    if (flushed && !firstAfterFlushMs) { pthread_mutex_lock(&mu); if (pictures > picturesAtFlush) firstAfterFlushMs = now_ms(); pthread_mutex_unlock(&mu); }
+    // a seek without a new component: both ports flushed (every buffer comes back, the output's empty), then on from
+    // the next key picture with the headers before it
+    if (flushAt && !flushed && fed == flushAt && !eosSent) {
+      flushed = 1;
+      pthread_mutex_lock(&mu); const int before = flushDone, picsBefore = pictures; pthread_mutex_unlock(&mu);
+      const double t = flushSentAt = now_ms();
+      r = OMX_SendCommand(h, OMX_CommandFlush, OMX_ALL, NULL);
+      const int ok = waitFor(&flushDone, before + 2, 5000);
+      flushMs = now_ms() - t;
+      pthread_mutex_lock(&mu); picturesAtFlush = pictures;
+      printf("flush after %d units: sent 0x%x, %s in %.0f ms (%d port(s) done); pictures %d before, %d through it; input buffers back %d, output back %d; last time out %lld us\n",
+             fed, (unsigned)r, ok ? "done" : "NOT done", flushMs, flushDone - before, picsBefore, pictures - picsBefore, nInFree, nOutDone,
+             nOutTs ? outTs[nOutTs - 1] : -1LL);
+      giveBackLocked(h);
+      pthread_mutex_unlock(&mu);
+      skipToKey = 1; configSent = 0;
+      if (!ok) break;
+    }
   }
   // drain: until EOS comes out or 5 s pass
   const double tEnd = now_ms() + 5000;
@@ -278,6 +355,13 @@ int main(int argc, char** argv) {
   const double wall = now_ms() - t0, cpu = cpu_ms() - c0;
   printf("RESULT frames=%d fed=%d wall_ms=%.0f fps=%.1f cpu_ms=%.0f cpu_pct=%.0f eos=%d errors=%d\n", pictures, fed, wall,
          wall > 0 ? pictures * 1000.0 / wall : 0.0, cpu, wall > 0 ? 100.0 * cpu / wall : 0.0, sawEos, errors);
+  printf("the first picture %.0f ms after the first unit went in; units read %d, skipped %d\n", firstPictureMs ? firstPictureMs - t0 : -1.0, au, skipped);
+  printf("the pictures' times out: %d, %d before the one ahead of it (0: display order, each its own time); the first:", nOutTs, outOfOrder);
+  for (int i = 0; i < nOutTs && i < 16; i++) printf(" %lld", outTs[i] / 1000);
+  printf(" ms\n");
+  if (copyOn && copyMs > 0) printf("copied out: %.1f MB in %.0f ms, %.0f MB/s, %.2f ms a picture\n", copyBytes / 1e6, copyMs, copyBytes / 1e3 / copyMs, copyMs / (pictures ? pictures : 1));
+  if (flushed) printf("the flush: %.0f ms; the first picture after it %.0f ms after the flush was sent; pictures after it %d\n", flushMs,
+                      firstAfterFlushMs ? firstAfterFlushMs - flushSentAt : -1.0, pictures - picturesAtFlush);
   OMX_SendCommand(h, OMX_CommandStateSet, OMX_StateIdle, NULL);
   waitFor(&cmdDone[OMX_StateIdle], 2, 5000);
   OMX_SendCommand(h, OMX_CommandStateSet, OMX_StateLoaded, NULL);

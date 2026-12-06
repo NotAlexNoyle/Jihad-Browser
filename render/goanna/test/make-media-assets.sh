@@ -31,6 +31,19 @@ ff -f lavfi -i "$V" -c:v libx264 -pix_fmt yuv420p -an clip10h264.mp4  # H.264 (n
 # baseline profile YouTube serves this device (formats 133/134), at its two sizes, 30 s of moving detail
 ff -f lavfi -i "testsrc2=size=640x360:rate=30:duration=30" -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -b:v 700k -bsf:v h264_mp4toannexb -an -f h264 clip30h264-360.h264
 ff -f lavfi -i "testsrc2=size=854x480:rate=30:duration=30" -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -b:v 1200k -bsf:v h264_mp4toannexb -an -f h264 clip30h264-480.h264
+# T-695 (cavekit-youtube-acceleration.md R1: baseline to high, to 720 rows): the probe's clips in the main and high
+# profiles (B pictures, CABAC; high: 8x8 transforms) and at 720 rows, each with its pictures' presentation times in the
+# stream's order beside it (NAME.pts, us a line: the probe gives each unit its own time and reads whether the pictures
+# come out in display order). Made as MP4 first: a raw stream holds no times.
+h264x() {   # NAME SIZE PROFILE LEVEL BITRATE
+  ff -f lavfi -i "testsrc2=size=$2:rate=30:duration=30" -c:v libx264 -profile:v "$3" -level "$4" -bf 2 -g 60 -pix_fmt yuv420p -b:v "$5" -an "$1.mp4"
+  ff -i "$1.mp4" -c copy -bsf:v h264_mp4toannexb -f h264 "$1.h264"
+  ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 "$1.mp4" | awk '{printf "%d\n", $1 * 1000000 + 0.5}' > "$1.pts"
+  rm -f "$1.mp4"
+}
+h264x clip30h264-360-main 640x360 main 3.0 700k
+h264x clip30h264-480-high 854x480 high 3.1 1200k
+h264x clip30h264-720-high 1280x720 high 3.1 2500k
 # VP8 + Vorbis: the only clip whose <video> has an audio track, so the only one that can show
 # the mute/volume controls enabled on a <video>.
 ff -f lavfi -i "testsrc=size=320x240:rate=15:duration=12" -f lavfi -i "sine=frequency=440:duration=12" \
@@ -71,6 +84,9 @@ check clip10.ogv     theora 150
 check clip10h264.mp4 h264   150
 check clip30h264-360.h264 h264 900
 check clip30h264-480.h264 h264 900
+check clip30h264-360-main.h264 h264 900
+check clip30h264-480-high.h264 h264 900
+check clip30h264-720-high.h264 h264 900
 check clip12av.webm  vp8    180
 check clip60v.webm   vp8    900
 check clip60av.webm  vp8    900

@@ -12,16 +12,33 @@
 // address; this is the log's copy only. Kept whole: about: (the browser's own pages; their queries are the browser's,
 // about:logins?filter=HOST is what a finger script waits for) and an address with no query, fragment or user part.
 // A data: or javascript: address is a page's or a person's text from its first character: its scheme and length only.
+// A mailto:, tel: or sms: address is a person's from its first character (an address, a number, a subject, a body:
+// cavekit-email-phone-links.md R7): its scheme and length only, as a data: address.
 #pragma once
 #include <cstring>
 #include <string>
+#include <strings.h>
 
 namespace jihad {
+
+// "mailto", "tel" or "sms" for an address of one of those schemes (in any case), else nullptr: the links that open
+// the system's Email, Phone and Messaging apps and are never pages (T-711, T-713)
+inline const char* PersonalLinkScheme(const char* u) {
+  if (!u) return nullptr;
+  if (!strncasecmp(u, "mailto:", 7)) return "mailto";
+  if (!strncasecmp(u, "tel:", 4)) return "tel";
+  if (!strncasecmp(u, "sms:", 4)) return "sms";
+  return nullptr;
+}
 
 inline std::string LogUri(const char* u) {
   if (!u) return "(null)";
   const size_t n = strlen(u);
   if (!strncmp(u, "about:", 6)) return n > 300 ? std::string(u, 300) + "..." : std::string(u);
+  if (const char* k = PersonalLinkScheme(u)) {
+    const size_t at = strlen(k) + 1;
+    return std::string(k) + ":<" + std::to_string(n - at) + " bytes>";
+  }
   if (!strncmp(u, "data:", 5) || !strncmp(u, "javascript:", 11)) {
     const char* c = strchr(u, ':');
     return std::string(u, c - u + 1) + "<" + std::to_string(n - (c - u + 1)) + " bytes>";

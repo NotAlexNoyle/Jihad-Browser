@@ -135,26 +135,106 @@ const NEVER_TYPES = {6: true, 42: true};
 const WEB_SCHEMES = {http: 1, https: 1, about: 1, data: 1, blob: 1, file: 1, javascript: 1, "view-source": 1, wyciwyg: 1,
                      resource: 1, chrome: 1, ftp: 1, "moz-extension": 1, "moz-icon": 1};
 // a navigation to such a scheme asked of the daemon (BrowserPageGoanna's JihadHandoffWatch), by the outer window id of
-// the card's top window: the top window itself is the context of a top-level load, a frame's element that of a frame's
-function handedOff(location, context) {
-  let scheme = "";
-  try { scheme = String(location.scheme || "").toLowerCase(); } catch (e) { return false; }
-  if (!scheme || WEB_SCHEMES[scheme]) return false;
-  let win = null;
+// the card's top window: the top window itself is the context of a top-level load, a frame's element that of a frame's.
+// HANDED (1): a handoff rule took it, the card opens the app. DROPPED (2): taken, and the daemon's gate dropped it (a
+// page's launches without a tap: one in 3 s; a script's new windows: one a tap). REFUSED (3): asked from a sandboxed
+// frame (T-711 review F2). Each stops the load; 0 lets it go on. kind: "popup" for a script's new window.
+const HANDED = 1, DROPPED = 2, REFUSED = 3;
+// T-711 review F2: a frame sandboxed with neither allow-popups nor allow-top-navigation (its docshell's sandbox flags
+// SANDBOXED_AUXILIARY_NAVIGATION 0x2 and SANDBOXED_TOPLEVEL_NAVIGATION 0x4, nsSandboxFlags.h) opens no app: the
+// docshell's own sandbox check for a new window comes after the content policy, and the stopped popup's event before it
+function sandboxedFrame(win) {
   try {
-    if (context instanceof Ci.nsIDOMWindow) win = context;
-    else if (context instanceof Ci.nsIDOMNode) win = (context.ownerDocument || context).defaultView;
+    let f = win.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIWebNavigation).QueryInterface(Ci.nsIDocShell).sandboxFlags;
+    return (f & 0x2) !== 0 && (f & 0x4) !== 0;
+  } catch (e) { return false; }
+}
+function handedOff(location, context, kind) {
+  let scheme = "";
+  try { scheme = String(location.scheme || "").toLowerCase(); } catch (e) { return 0; }
+  if (!scheme || WEB_SCHEMES[scheme]) return 0;
+  let win = null, req = null;
+  try {
+    if (context instanceof Ci.nsIDOMWindow) win = req = context;
+    else if (context instanceof Ci.nsIDOMNode) {
+      win = (context.ownerDocument || context).defaultView;
+      req = context.contentWindow || win;   // a frame's element: the frame's own window asks
+    }
   } catch (e) {}
+  if (req && sandboxedFrame(req)) {
+    try { dump("[jihad-bs] navigation to a " + scheme.slice(0, 20) + ": address: refused (a sandboxed frame)\n"); } catch (e) {}
+    return REFUSED;
+  }
   let id = 0;
   try { id = win.top.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIDOMWindowUtils).outerWindowID; } catch (e) {}
-  if (!id) return false;
+  if (!id) return 0;
   try {
     let q = Cc["@mozilla.org/supports-string;1"].createInstance(Ci.nsISupportsString);
     q.data = id + " " + location.spec;
-    Services.obs.notifyObservers(q, "jihad-handoff-ask", null);
-    return q.data === "1";
-  } catch (e) { return false; }
+    Services.obs.notifyObservers(q, "jihad-handoff-ask", kind || null);
+    return q.data === "1" ? HANDED : q.data === "2" ? DROPPED : 0;
+  } catch (e) { return 0; }
 }    // the document itself; a download the user asked for
+const HANDOFF_WORDS = {1: "handed off", 2: "dropped (the daemon's gate)", 3: "refused (a sandboxed frame)"};
+
+// T-711, T-713 (cavekit-email-phone-links.md R4, R6, R7): the links that open the system's Email, Phone and Messaging
+// apps, which two ways in here reach the card's handoff as a link to them does (handedOff). Any other scheme a page
+// names keeps what it had. What is logged is the scheme and the way, never the address.
+const PERSONAL_SCHEMES = {mailto: 1, tel: 1, sms: 1};
+// A server's redirect of a document (the page or a frame) to a mailto:, tel: or sms: address. The engine has no channel
+// for the scheme and would fail the load as an unknown protocol (the card's error panel over the page). Seen here, at
+// the response, before the engine follows it: handed to the card's handoff, and the request ended as the engine's own
+// external protocols end one (NS_ERROR_NO_CONTENT): no document, the page and the frame stay, and the daemon ends the
+// card's load with the page's own address back (GoannaRenderPage.cpp, kNoContent). The statuses the engine follows
+// (nsHttpChannel::IsRedirectStatus: 300, 301, 302, 303, 307, 308).
+function redirectHandoff(subject) {
+  let ch = null, status = 0;
+  try { ch = subject.QueryInterface(Ci.nsIHttpChannel); status = ch.responseStatus; } catch (e) { return; }
+  if (status !== 300 && status !== 301 && status !== 302 && status !== 303 && status !== 307 && status !== 308) return;
+  try { if (!(ch.loadFlags & Ci.nsIChannel.LOAD_DOCUMENT_URI)) return; } catch (e) { return; }
+  let uri = null, scheme = "";
+  try {
+    uri = Services.io.newURI(ch.getResponseHeader("Location"), null, ch.URI);
+    scheme = String(uri.scheme || "").toLowerCase();
+  } catch (e) { return; }   // no Location, or none the engine reads: the engine's own handling
+  if (!PERSONAL_SCHEMES[scheme]) return;
+  let win = null, frame = false;
+  for (let cb of [ch.notificationCallbacks, ch.loadGroup && ch.loadGroup.notificationCallbacks]) {
+    try { if (cb) win = cb.getInterface(Ci.nsILoadContext).associatedWindow; } catch (e) {}
+    if (win) break;
+  }
+  try { frame = ch.loadInfo.externalContentPolicyType === Ci.nsIContentPolicy.TYPE_SUBDOCUMENT; } catch (e) {}
+  let took = handedOff(uri, win);
+  if (took) { try { ch.cancel(Cr.NS_ERROR_NO_CONTENT); } catch (e) { took = 0; } }
+  try {
+    dump("[jihad-bs] a server's redirect of " + (frame ? "a frame" : "the page") + " to a " + scheme + ": address: " +
+         (took ? HANDOFF_WORDS[took] + ", its load ended with no document" : "not handed off (no page window), the engine follows it") + "\n");
+  } catch (e) {}
+}
+// A script's window.open that the popup blocker stops (no tap, or the card's Block Popups) never reaches the daemon's
+// window provider (GoannaRenderPage.cpp's ProvideWindow, which hands a mailto:, tel: or sms: address off): the owner's
+// word for a script's mailto: with no tap is "Always open Email" (the kit, 2026-11-30). The engine's own event for the
+// stopped window, heard in the system group, after the page's listeners: such an address is handed off, through the
+// daemon's gate for a script's new windows (one a tap; with no tap one in 3 s); any other stays stopped. A page's own
+// event of that name is not the engine's (isTrusted).
+function popupHandoff(ev) {
+  if (!ev || !ev.isTrusted) return;
+  let uri = null, scheme = "";
+  try { uri = ev.popupWindowURI; scheme = uri ? String(uri.scheme || "").toLowerCase() : ""; } catch (e) { return; }
+  if (!PERSONAL_SCHEMES[scheme]) return;
+  let win = null;
+  try { win = ev.requestingWindow; } catch (e) {}
+  if (!win) { try { win = ev.target.defaultView; } catch (e) {} }
+  let took = handedOff(uri, win, "popup");
+  try {
+    dump("[jihad-bs] window.open of a " + scheme + ": address, stopped as a popup: " +
+         (took ? HANDOFF_WORDS[took] + ", no card" : "not handed off (no page window)") + "\n");
+  } catch (e) {}
+}
+// the engine fires it at the top document; heard on every document's window, as the Flash box's tap is
+function popupWatch(doc) {
+  try { let w = doc && doc.defaultView; if (w) Services.els.addSystemEventListener(w, "DOMPopupBlocked", popupHandoff, false); } catch (e) {}
+}
 
 // How long a slice may be. A slice is an event, and the daemon runs the engine's events from its tick: every 16 to 28 ms
 // beside something that is going on (a page loading, a movie, a finger), every 100 ms when nothing is, and then one
@@ -766,6 +846,11 @@ function JihadContentBlocker() {
   try { Services.prefs.addObserver("jihad.blocking.", this, false); } catch (e) {}
   try { Services.obs.addObserver(this, "document-element-inserted", false); } catch (e) {}
   try { Services.obs.addObserver(this, "http-on-modify-request", false); } catch (e) {}
+  // T-711, T-713: a document's redirect to a mailto:, tel: or sms: address (redirectHandoff), a fresh response or one
+  // from the cache (a 301 is kept there), whatever the lists' state
+  try { Services.obs.addObserver(this, "http-on-examine-response", false); } catch (e) {}
+  try { Services.obs.addObserver(this, "http-on-examine-cached-response", false); } catch (e) {}
+  try { Services.obs.addObserver(this, "http-on-examine-merged-response", false); } catch (e) {}
   // ON DEMAND (R6, 2026-10-15): every variant's daemon runs from boot, and three of them holding
   // the lists cost ~80 MB of a 1 GB device that then refused new cards. The daemon says when a
   // card connects and when the last one leaves (jihad-client-connected / -disconnected, the
@@ -821,10 +906,12 @@ JihadContentBlocker.prototype = {
       return;
     }
     if (topic === "document-element-inserted") {
-      this._lastDocAt = Date.now(); this._siteSheetFor(subject); flashWatchTaps(subject);
+      this._lastDocAt = Date.now(); this._siteSheetFor(subject); flashWatchTaps(subject); popupWatch(subject);
       return;
     }
     if (topic === "http-on-modify-request") { this._onRequest(subject); return; }
+    if (topic === "http-on-examine-response" || topic === "http-on-examine-cached-response" ||
+        topic === "http-on-examine-merged-response") { redirectHandoff(subject); return; }
     if (topic !== "nsPref:changed") return;
     if (data === PREF_ENABLED) { this._enabled = boolPref(PREF_ENABLED, true); log("blocking " + (this._enabled ? "on" : "off")); this._applySheet(); }
     else if (data === PREF_COSMETIC) { this._cosmetic = boolPref(PREF_COSMETIC, true); this._applySheet(); }

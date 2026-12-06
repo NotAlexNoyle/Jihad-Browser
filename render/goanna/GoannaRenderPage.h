@@ -544,6 +544,9 @@ public:
   // Reset the command-load flag so a content nav on a watchdog-dismissed partial page is still detected
   // (Codex F-333). Called by the daemon's stall watchdog.
   void ClearProgrammaticLoad();
+  // T-711, T-713: whether the load that just ended ended in a handoff (a server's redirect to a mailto:, tel: or sms:
+  // address: no document, the page stays), and clear it. Its completion adds nothing to the history.
+  bool TakeEndedInHandoff();
   // Whether the last load ended in a network error (R3 failed-load). Fills the
   // failing nsresult code + URL when *failed is true.
   bool GetLoadError(bool* failed, int* code, std::string* url);

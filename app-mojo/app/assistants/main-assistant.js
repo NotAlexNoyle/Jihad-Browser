@@ -125,6 +125,11 @@ MainAssistant.prototype.setupWebView = function () {
 		// to that page instead of opening a url of our own. The widget calls
 		// setPageIdentifier for us once the adapter is initialised.
 		attributes.pageIdentifier = this.params.pageIdentifier;
+	} else if (JihadUrl.personalLink(this.params.url)) {
+		// T-711 review F6: launched with a mailto:, tel: or sms: target (another app's link): its app opened by the
+		// system's handoff, and the card shows its start page, never that address
+		this.handleUrlRedirect({url: JihadUrl.personalLink(this.params.url)});
+		attributes.url = this.startPageUrl();
 	} else {
 		attributes.url = JihadUrl.normalize(this.params.url) || this.startPageUrl();
 	}
@@ -2058,6 +2063,16 @@ MainAssistant.prototype.keyboardAwayFor = function (url) {
 //* plugin path — NOT through callBrowserAdapter, mirroring Enyo-1.0's BasicWebView
 //* (urlChanged -> openURL), so it does not widen the audited app-facing set.
 MainAssistant.prototype.openUrl = function (text) {
+	// T-711, T-713 (cavekit-email-phone-links.md R4, R6; review F6): a typed or pasted mailto:, tel: or sms: address, a
+	// bookmark's or a history entry's, opens its app by the system's handoff, as a tap on such a link does
+	// (handleUrlRedirect, which says when no app opens it): never a search, never a page load, never the card's
+	// address. The field goes back to the page's address (syncChrome).
+	var personal = JihadUrl.personalLink(text);
+	if (personal) {
+		this.handleUrlRedirect({url: personal});
+		this.syncChrome();
+		return;
+	}
 	var url = JihadUrl.normalize(text);
 	if (!url) {
 		return;
@@ -2611,7 +2626,8 @@ MainAssistant.prototype.handleServerConnect = function () {
 	this._serverLost = false;
 	this.hideError();
 	var url = this.failedUrl || this.url ||
-		(this.params.pageIdentifier ? "" : (JihadUrl.normalize(this.params.url) || this.startPageUrl()));
+		(this.params.pageIdentifier ? "" :
+			((!JihadUrl.personalLink(this.params.url) && JihadUrl.normalize(this.params.url)) || this.startPageUrl()));   // a launch's handoff is not made again
 	if (url) {
 		this.openUrl(url);
 	}

@@ -306,6 +306,9 @@ public:
   bool mEngineFocusIsText;    // engine focus currently on a text control / contentEditable
   bool mEngineFocusEvent;     // focus/blur seen since the last PollEngineFocus drain
   bool mTitleChanged = false; // SetTitle seen since the last TakeTitleChanged drain
+  // T-711, T-713: the top document's load ended in a handoff (a server's redirect to a mailto:, tel: or sms: address,
+  // OnStateChange): no document came. Drained by TakeEndedInHandoff at the load's completion (no history entry).
+  bool mEndedInHandoff = false;
   // A lightweight-theme ("persona") request from the page: the InstallBrowserTheme /
   // PreviewBrowserTheme / ResetBrowserThemePreview events a theme site dispatches on an element
   // carrying the theme's JSON in data-browsertheme (Firefox 52, Pale Moon and Basilisk all do
@@ -332,6 +335,26 @@ NS_IMPL_ISUPPORTS(PageChrome, nsIWebBrowserChrome, nsIWebBrowserChrome2, nsIWebB
                   nsIInterfaceRequestor, nsIWebProgressListener,
                   nsIBadCertListener2, nsIDOMEventListener, nsIWindowProvider,
                   nsISupportsWeakReference)
+
+// The card's handoff rules asked for an address (the daemon's JihadHandoffWatch, BrowserPageGoanna.cpp, by the page's
+// top outer window id): 1 when one took it (the card was told and opens the app), 2 when one took it and the daemon's
+// gate dropped it (nothing launched, the load stopped all the same), 0 when none did, -1 when the page has no window to
+// ask for. Logs nothing: its callers say the scheme alone (cavekit-email-phone-links.md R7).
+// aKind: "popup" for a script's new window (the daemon's gate lets one launch through for each tap, T-711 review F1).
+static int JihadAskHandoff(nsIWebBrowser* browser, const nsACString& spec, const char16_t* aKind = nullptr) {
+  nsCOMPtr<nsIDOMWindowUtils> u = browser ? GetWindowUtils(browser) : nullptr;
+  uint64_t id = 0;
+  if (!u || NS_FAILED(u->GetOuterWindowID(&id)) || !id) return -1;
+  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
+  nsCOMPtr<nsISupportsString> q = do_CreateInstance(NS_SUPPORTS_STRING_CONTRACTID);
+  if (!obs || !q) return 0;
+  nsAutoCString ask;
+  ask.AppendInt(id); ask.Append(' '); ask.Append(spec);
+  q->SetData(NS_ConvertUTF8toUTF16(ask));
+  obs->NotifyObservers(q, "jihad-handoff-ask", aKind);
+  nsAutoString a; q->GetData(a);
+  return a.EqualsLiteral("1") ? 1 : a.EqualsLiteral("2") ? 2 : 0;   // 2: taken and dropped by the gate (nothing launched)
+}
 
 // A page asked for a new window. The engine consults the embedder's nsIWindowProvider (reached
 // through this object's GetInterface) before it tries to create one itself — and this embedding
@@ -369,6 +392,14 @@ NS_IMETHODIMP PageChrome::ProvideWindow(mozIDOMWindowProxy* aParent, uint32_t, b
   if (scheme.EqualsLiteral("http") || scheme.EqualsLiteral("https") || scheme.EqualsLiteral("ftp")) {
     mNewWindowUrl = spec;
     fprintf(stderr, "[jihad-bs] window.open: handing the address to a new card\n");
+  } else if (jihad::PersonalLinkScheme(spec.get())) {
+    // T-711, T-713 (cavekit-email-phone-links.md R4, R6): a script's new window for a mailto:, tel: or sms: address
+    // opens the system's app, as a navigation to it does (ShouldLoadURI), and no card: one would be left empty. A
+    // window.open the popup blocker stops never gets here; jihadContentBlocker.js hands that one off (DOMPopupBlocked).
+    const int took = JihadAskHandoff(mBrowser, spec, u"popup");
+    fprintf(stderr, "[jihad-bs] window.open: a %s: address %s\n", scheme.get(),
+            took == 1 ? "handed off, no card" : took == 2 ? "dropped, no card" :
+            took < 0 ? "refused (no window to ask for)" : "refused (not handed off)");
   } else {
     fprintf(stderr, "[jihad-bs] window.open: refused (scheme [%s])\n", scheme.get());
   }
@@ -432,7 +463,13 @@ NS_IMETHODIMP PageChrome::ReloadInFreshProcess(nsIDocShell*, nsIURI*, nsIURI*, n
 // only when a channel opens, never saw one (handoff2.sh: "Unknown Protocol" in the three shells). The card's rules
 // (the system's list, given by each shell) are asked here, through the daemon's handoff watch; a rule that takes the
 // address stops the load, the page staying where it is, and the card opens the app. The web's own schemes pass.
-NS_IMETHODIMP PageChrome::ShouldLoadURI(nsIDocShell*, nsIURI* aURI, nsIURI*, nsIPrincipal*, bool* r) {
+// T-711, T-713: one door for the page's every way to a mailto:, tel: or sms: address that loads in place: a link, a
+// script's location, a form's action, a meta refresh, and a frame's (a frame's docshell has the page's tree owner, so
+// its loads ask this chrome too). A link's _blank target in the page comes here too (ProvideWindow gives a link the
+// page's own window); in a frame the docshell asks the content policy first (jihadContentBlocker.js, the frame's
+// element), which hands it off. Stopped here, before the docshell's Stop(): no load starts, no history entry, the page
+// and the frame stay. Such an address no rule takes is handed to the card all the same (handOffPersonalLink).
+NS_IMETHODIMP PageChrome::ShouldLoadURI(nsIDocShell* aDocShell, nsIURI* aURI, nsIURI*, nsIPrincipal*, bool* r) {
   *r = true;
   if (!aURI) return NS_OK;
   nsAutoCString scheme;
@@ -440,25 +477,26 @@ NS_IMETHODIMP PageChrome::ShouldLoadURI(nsIDocShell*, nsIURI* aURI, nsIURI*, nsI
   static const char* const kWeb[] = {"http", "https", "about", "data", "blob", "file", "javascript", "view-source",
                                      "wyciwyg", "resource", "chrome", "ftp", "moz-extension", "moz-icon", nullptr};
   for (const char* const* w = kWeb; *w; ++w) if (scheme.EqualsASCII(*w)) return NS_OK;
-  nsCOMPtr<nsIDOMWindowUtils> u = mBrowser ? GetWindowUtils(mBrowser) : nullptr;
-  uint64_t id = 0;
-  if (!u || NS_FAILED(u->GetOuterWindowID(&id)) || !id) {
-    fprintf(stderr, "[jihad-bs] navigation to a %s: address: no window to ask for\n", scheme.get());
+  // T-711 review F2: a sandboxed frame allowed neither popups nor its top's navigation (the docshell being navigated:
+  // its sandbox flags, SANDBOXED_AUXILIARY_NAVIGATION 0x2 and SANDBOXED_TOPLEVEL_NAVIGATION 0x4, nsSandboxFlags.h)
+  // opens no app: refused, and not loaded either (an unknown protocol's error page in the frame)
+  uint32_t sandbox = 0;
+  if (aDocShell && NS_SUCCEEDED(aDocShell->GetSandboxFlags(&sandbox)) && (sandbox & 0x2) && (sandbox & 0x4)) {
+    fprintf(stderr, "[jihad-bs] navigation to a %s: address: refused (a sandboxed frame)\n", scheme.get());
+    *r = false;
     return NS_OK;
   }
   nsAutoCString spec;
   aURI->GetSpec(spec);
-  nsCOMPtr<nsIObserverService> obs = do_GetService("@mozilla.org/observer-service;1");
-  nsCOMPtr<nsISupportsString> q = do_CreateInstance(NS_SUPPORTS_STRING_CONTRACTID);
-  if (!obs || !q) return NS_OK;
-  nsAutoCString ask;
-  ask.AppendInt(id); ask.Append(' '); ask.Append(spec);
-  q->SetData(NS_ConvertUTF8toUTF16(ask));
-  obs->NotifyObservers(q, "jihad-handoff-ask", nullptr);
-  nsAutoString a; q->GetData(a);
-  const bool took = a.EqualsLiteral("1");
+  const int asked = JihadAskHandoff(mBrowser, spec);
+  if (asked < 0) {
+    fprintf(stderr, "[jihad-bs] navigation to a %s: address: no window to ask for\n", scheme.get());
+    return NS_OK;
+  }
+  const bool took = asked > 0;
   // the scheme only: the address is a person's
-  fprintf(stderr, "[jihad-bs] navigation to a %s: address: %s\n", scheme.get(), took ? "handed off, not loaded" : "no rule took it, loaded");
+  fprintf(stderr, "[jihad-bs] navigation to a %s: address: %s\n", scheme.get(),
+          asked == 2 ? "dropped, not loaded" : took ? "handed off, not loaded" : "no rule took it, loaded");
   *r = !took;
   return NS_OK;
 }
@@ -490,6 +528,11 @@ NS_IMETHODIMP PageChrome::Blur() { return NS_OK; }
 // NS_BINDING_ABORTED — a cancelled navigation (e.g. navigating away / teardown),
 // which is NOT a load error and can arrive late, bleeding into the next load.
 static const nsresult kBindingAborted = (nsresult)0x804B0002;
+// NS_ERROR_NO_CONTENT — "the channel opened, no data will come": what the engine's own external protocols end a load
+// with (a helper app's scheme, nsDocShell's "ie. mailto://"). Here it is a server's redirect of the top document to a
+// mailto:, tel: or sms: address that jihadContentBlocker.js handed to the card's handoff and ended (T-711, T-713): no
+// document, the page stays. Neither a failure nor a navigation of the page's.
+static const nsresult kNoContent = (nsresult)0x804B0011;
 // NS_BINDING_REDIRECTED — the document channel was replaced by a server 3xx redirect. This is
 // NOT the end of the navigation (the redirect target keeps loading) and NOT a failure, so its
 // STATE_STOP must not complete the load or reset mProgrammaticLoad — otherwise the redirect
@@ -525,7 +568,13 @@ NS_IMETHODIMP PageChrome::OnStateChange(nsIWebProgress* aWebProgress, nsIRequest
     errorPage = StringBeginsWith(es, NS_LITERAL_CSTRING("about:neterror")) ||
                 StringBeginsWith(es, NS_LITERAL_CSTRING("about:certerror")) ||
                 StringBeginsWith(es, NS_LITERAL_CSTRING("about:blocked"));
-    if (errorPage) fprintf(stderr, "[jihad-bs] the engine's error page for the failed load (%.60s): the failure kept\n", es.get());
+    if (errorPage) {
+      // up to its "&u=": what follows is the failed address (a mailto:'s address, a tel:'s number: R7)
+      const int32_t cut = es.Find("&u=");
+      fprintf(stderr, "[jihad-bs] the engine's error page for the failed load (%.60s): the failure kept\n",
+              nsAutoCString(cut >= 0 ? Substring(es, 0, cut) : Substring(es, 0)).get());
+    }
+    else mEndedInHandoff = false;   // a new load of the page's: an earlier one's handoff is not its end
   }
   if (top && (f & STATE_START) && (f & STATE_IS_DOCUMENT) && !mProgrammaticLoad && !errorPage) {
     mLinkClicked = true;
@@ -601,6 +650,19 @@ NS_IMETHODIMP PageChrome::OnStateChange(nsIWebProgress* aWebProgress, nsIRequest
             (f & STATE_START) ? "START" : "STOP", (unsigned)aStatus);
   }
   if (f & STATE_STOP) {
+    // T-711, T-713 (cavekit-email-phone-links.md R4, R6): the top document's request ended by the content blocker's
+    // response watch, its server's redirect going to a mailto:, tel: or sms: address the card was given (kNoContent).
+    // The load ends (mDone, below) as no failure: no error page, no panel; the card gets the page's own address and
+    // title back and no history entry (TakeEndedInHandoff). A page's own navigation the pump has not yet taken is
+    // dropped with it: its re-drive would ask the server again and open the app a second time. Logged once, the
+    // document's stop (the window's follows with the same status).
+    if (top && aStatus == kNoContent && (f & STATE_IS_DOCUMENT)) {
+      mEndedInHandoff = true;
+      const bool dropped = mLinkClicked;
+      mLinkClicked = false;
+      fprintf(stderr, "[jihad-bs] the load ended in a handoff (a redirect to an app's address): no document, the page stays%s\n",
+              dropped ? "; the page's own navigation dropped, not re-driven" : "");
+    }
     // Failed-load (R3, non-cert): scope to the main document so a broken
     // subresource doesn't mark the whole page failed; ignore NS_BINDING_ABORTED
     // (a cancelled nav, can arrive late). First failure only. (Cert errors are
@@ -609,7 +671,7 @@ NS_IMETHODIMP PageChrome::OnStateChange(nsIWebProgress* aWebProgress, nsIRequest
     // retry STARTs a document of its own (read above as a new navigation, which clears the failure) and its failure
     // then arrives only on the window's STOP (the negative DNS cache answers at once): the daemon reported such a load
     // as done, and the card showed the engine's page with no panel.
-    if (top && NS_FAILED(aStatus) && aStatus != kBindingAborted && aStatus != kBindingRedirected &&
+    if (top && NS_FAILED(aStatus) && aStatus != kBindingAborted && aStatus != kBindingRedirected && aStatus != kNoContent &&
         (f & (STATE_IS_DOCUMENT | STATE_IS_WINDOW)) && !mLoadFailed && !mDone) {
       mLoadFailed = true;
       mErrorStatus = aStatus;
@@ -2685,6 +2747,7 @@ void GoannaRenderPage::BeginLoad() {
   mChrome->mCertFlagsValid = false;
   mChrome->mCertUntrusted = mChrome->mCertDomainMismatch = mChrome->mCertTimeInvalid = false;
   mChrome->mProgrammaticLoad = true;   // this load is command-initiated, not a link
+  mChrome->mEndedInHandoff = false;    // T-711: an earlier load's handoff is not this one's end
   mChrome->mProgressPct = 0;           // fresh progress for the new load (isis resets its bar too)
   mChrome->mUserInteracted = false;    // Atlas autofocus gate: new page, no tap yet
   // A navigation drops any pending <select> popup: its element belongs to the outgoing page.
@@ -3137,6 +3200,12 @@ void GoannaRenderPage::AdoptContentLoad() {
 // engine looking "mid command load" once the overlay is gone.
 void GoannaRenderPage::ClearProgrammaticLoad() {
   if (mChrome) mChrome->mProgrammaticLoad = false;
+}
+
+bool GoannaRenderPage::TakeEndedInHandoff() {
+  if (!mChrome || !mChrome->mEndedInHandoff) return false;
+  mChrome->mEndedInHandoff = false;
+  return true;
 }
 
 bool GoannaRenderPage::DidRedirect() const { return mChrome && mChrome->mRedirected; }

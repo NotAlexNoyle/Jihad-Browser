@@ -1300,13 +1300,58 @@ bool BrowserPageGoanna::applyRedirectRules(const char* url) {
   return false;
 }
 
-bool BrowserPageGoanna::handOffUrl(const char* url) {
-  if (applyRedirectRules(url)) return true;
-  // the scheme only, and how many rules the card gave (0: the card's list never reached the daemon)
+// T-711, T-713 (cavekit-email-phone-links.md R4, R6, R7): a mailto:, tel: or sms: address is never a page. With no rule
+// of the card's for it (a system with no app for the scheme, or the card's list not here yet: the address loaded and
+// failed as an unknown protocol), the card is given it all the same, with no app named: the card asks the system to
+// open it (its urlRedirected), which opens the app or says no app on this device opens the link. The page stays.
+bool BrowserPageGoanna::handOffPersonalLink(const char* url) {
+  const char* k = jihad::PersonalLinkScheme(url);
+  if (!k) return false;
+  fprintf(stderr, "[jihad-bs] url handed off: %s to the card, no rule of the card's for it (the system's app, or a word)\n", k);
+  mSink.msgUrlRedirected(jihadBoundedUri(url).c_str(), "");
+  return true;
+}
+
+// T-711 review F1: a person's tap or key on this page (clickAt, a pen's down or up, a key, a touch's end), the stamp
+// the handoff gate reads. Any thread: the YAP reader records input.
+void BrowserPageGoanna::noteGesture() { mGestureMs.store(jihadMonoMs(), std::memory_order_relaxed); }
+
+// T-711 review F1: what a page may launch. A page's ways to an app (a link, its script, a frame, a redirect, a new
+// window) all come through handOffUrl; a page that launches with no tap could trap the person (fifty window.opens, a
+// timer setting location to sms:, twenty frames of tel:, a reload and a redirect in a loop). A tap or key on this page
+// in the last second lets its own first launch through, always; a launch with no tap (or a second one of the same tap)
+// goes if this page launched none without a tap in the last 3 s, else it is dropped; a script's new window has one
+// launch a tap and no second. A dropped one stops the load all the same (nothing loads, nothing opens) and is said by
+// its scheme alone. True when the launch may go.
+bool BrowserPageGoanna::handoffGate(const char* url, bool fromPopup) {
+  const int64_t now = jihadMonoMs(), g = mGestureMs.load(std::memory_order_relaxed);
+  const bool tap = g && now - g < 1000;
+  if (tap && g != mGestureLaunchMs) { mGestureLaunchMs = g; return true; }   // the tap's own launch
+  const bool popupAgain = tap && fromPopup;                                   // a second window of the same tap
+  if (!popupAgain && (!mNoTapLaunchMs || now - mNoTapLaunchMs >= 3000)) { mNoTapLaunchMs = now; return true; }
+  const char* k = jihad::PersonalLinkScheme(url);
   const char* colon = url ? strchr(url, ':') : nullptr;
-  fprintf(stderr, "[jihad-bs] url handoff: none of the card's %zu rules took the %.*s address\n", mRedirectRules.size(),
-          colon ? (int)(colon - url) : 0, url ? url : "");
+  const int n = k ? (int)strlen(k) : colon ? (int)std::min<ptrdiff_t>(colon - url, 20) : 0;
+  fprintf(stderr, "[jihad-bs] url handoff: a %.*s: address dropped (%s)\n", n, k ? k : url ? url : "",
+          popupAgain ? "a page's new windows, one launch a tap" : "a page's launches without a tap, one in 3 s");
   return false;
+}
+
+// A page's own way to an address (JihadHandoffWatch): 1 when the card's handoff took it (the card was told and opens
+// the app), 2 when it was taken and the gate dropped it (nothing launched; the load stopped all the same), 0 when none.
+int BrowserPageGoanna::handOffUrl(const char* url, bool fromPopup) {
+  if (!url) return 0;
+  // would it launch? The first rule the address matches, as applyRedirectRules takes it, or a mailto:, tel: or sms:
+  bool launches = jihad::PersonalLinkScheme(url) != nullptr;
+  for (UrlRule* r : mRedirectRules)
+    if (regexec(&r->re, url, 0, nullptr, 0) == 0) { launches = launches || r->redirect; break; }
+  if (launches && !handoffGate(url, fromPopup)) return 2;
+  if (applyRedirectRules(url) || handOffPersonalLink(url)) return 1;
+  // the scheme only, and how many rules the card gave (0: the card's list never reached the daemon)
+  const char* colon = strchr(url, ':');
+  fprintf(stderr, "[jihad-bs] url handoff: none of the card's %zu rules took the %.*s address\n", mRedirectRules.size(),
+          colon ? (int)(colon - url) : 0, url);
+  return 0;
 }
 
 // The passed shared-buffer handle can be one of two forms: the production isis adapter
@@ -1650,6 +1695,15 @@ void BrowserPageGoanna::returnBuffer(int sharedBufferKey) {
 // from all five nav commands reproduces stock exactly.
 void BrowserPageGoanna::resetScrollForNavigation() {
   FrameLockGuard frameLock;   // T-515: called from the pump too (a page's own navigation)
+  // T-711 review F3: where the page stands, kept for a load that ends in a handoff (a tracking link's redirect to a
+  // mailto:, tel: or sms: address): no document replaces it, and restoreViewAfterHandoff puts it back
+  mHandoffView = HandoffView();
+  if (mPage) {
+    mHandoffView.valid = true; mHandoffView.atMs = jihadNowMs();
+    mPage->GetScrollXY(&mHandoffView.ex, &mHandoffView.ey, /*flushLayout*/false);
+    mPage->GetRenderPan(&mHandoffView.px, &mHandoffView.py);
+    mHandoffView.ax = mAdapterScrollX; mHandoffView.ay = mAdapterScrollY;
+  }
   // (T-499: the next page's layout viewport is decided when its document is shown: emitGeometry)
   // A new document invalidates both buffers wholesale. The damage-only path proves its
   // premise from geometry (size, zoom, scroll), and a navigation can leave every one of
@@ -1685,6 +1739,46 @@ void BrowserPageGoanna::resetScrollForNavigation() {
   mPaintedX = 0; mPaintedW = 0; mPaintedLo = 0; mPaintedHi = 0;  // no stale coverage claim (setScrollPosition)
   mPrevPaintScrollY = 0;                          // overscan direction bias
   mSink.msgScrolledTo(0, 0);                      // the adapter-side half of the reset
+}
+
+// T-711 review F3 (cavekit-email-phone-links.md R4, "the page stays where it is"): a load that ended in a handoff put no
+// document up, but its start reset the page shown (resetScrollForNavigation): its scroll to the top, the render pan
+// and the compositor's view, the card's own scroll. They are put back as they stood, unless the person moved the page
+// since (the card's scroll then is the one that counts). Not put back, because they come back by themselves: the
+// plugins' rects (syncPluginRects re-adds the page's at its next run, 500 ms at most), the plugin lane (its own
+// retry), the meta viewport (emitCompletion's emitGeometry sends it again), and the zoom, which the reset never
+// changed; the zoom-back frame is a gesture's, and the next pinch makes another. Every other load keeps its reset at
+// the start: deferring it to the new document's commit would move every load's buffer, GPU and scroll bookkeeping.
+void BrowserPageGoanna::restoreViewAfterHandoff() {
+  if (!mPage || !mHandoffView.valid) return;
+  const HandoffView v = mHandoffView;
+  mHandoffView.valid = false;
+  if (mLastScrollMs && mLastScrollMs > v.atMs) {
+    fprintf(stderr, "[jihad-bs] the load ended in a handoff: the page was moved since, its view left as it is\n");
+    return;
+  }
+  const double z = (mZoom >= 0.05 && mZoom <= 20.0) ? mZoom : 1.0;
+  {
+    FrameLockGuard frameLock;
+    mAdapterScrollX = v.ax; mAdapterScrollY = v.ay;
+    if (mPage->GpuPath() && !getenv("JIHAD_GPU_OLD_SCROLL")) {
+      // the compositor's path, as the card's own scroll takes it (setScrollPosition): the engine and the view from it
+      mPage->SetRenderPan(0.0, 0.0);
+      gpuScrollTo(v.ax, v.ay, z);
+    } else {
+      mPage->SetRenderPan(v.px, v.py);
+      mPage->ScrollTo(v.ex, v.ey);
+    }
+    mLastScrollX = v.ex; mLastScrollY = v.ey;
+    mBufFull[0].valid = mBufFull[1].valid = mBufFull[2].valid = false;
+    mDamageValid = false; mDamageForceFull = true;
+  }
+  // the card's half: its scroll as it had it (msgScrolledTo is the page's scroll, which the adapter multiplies by its
+  // zoom and gives the header back), and taken as an echo when the card answers with it (setScrollPosition)
+  mSink.msgScrolledTo((int)lround(v.ax / z), (int)lround(v.ay / z));
+  mGpuEchoMs = jihadNowMs(); mGpuEchoX = v.ax; mGpuEchoY = v.ay;
+  mNeedsPaint = true;
+  fprintf(stderr, "[jihad-bs] the load ended in a handoff: the page's view put back as it stood\n");
 }
 
 // Is the adapter's viewport at (x,y) — zoomed px, its own scroll — inside the region the last
@@ -3130,10 +3224,13 @@ void BrowserPageGoanna::openUrl(const char* url, const char* referrer, uint32_t 
     setHTML(url, enc.c_str());
     return;
   }
-  jihad::CrashGuardNoteLoad(url);
   // R6: a matching redirect rule hands the URL to the client (msgUrlRedirected)
-  // and, if it is a redirect, is not loaded in the browser at all.
-  if (applyRedirectRules(url)) return;
+  // and, if it is a redirect, is not loaded in the browser at all. A mailto:, tel: or sms: address no rule took is
+  // given to the card all the same (T-711, T-713): it is never loaded, and loaded it would start a load no document
+  // ends (the docshell's ShouldLoadURI hands it off) and hold the card's bar for the watchdog's 12 s.
+  if (applyRedirectRules(url) || handOffPersonalLink(url)) return;
+  // only a load that is made: a handed-off address is not a page, and a person's (cavekit-email-phone-links.md R7)
+  jihad::CrashGuardNoteLoad(url);
   resetScrollForNavigation();   // after the redirect/about: outs — those never navigate here
   mLoadWasDone = false;
   mNeedsPaint = false;
@@ -3281,7 +3378,7 @@ NS_IMPL_ISUPPORTS(JihadLoginOfferWatch, nsIObserver)
 class JihadHandoffWatch final : public nsIObserver {
 public:
   NS_DECL_ISUPPORTS
-  NS_IMETHOD Observe(nsISupports* aSubject, const char*, const char16_t*) override {
+  NS_IMETHOD Observe(nsISupports* aSubject, const char*, const char16_t* aData) override {
     nsCOMPtr<nsISupportsString> q = do_QueryInterface(aSubject);
     if (!q) return NS_OK;
     nsAutoString d; q->GetData(d);
@@ -3289,12 +3386,16 @@ public:
     const char* c = s.get();
     char* end = nullptr;
     const uint64_t id = strtoull(c, &end, 10);
-    bool took = false, found = false;
+    // the data: "popup" for a script's new window (ProvideWindow, jihadContentBlocker.js's stopped popup): the gate's
+    // one launch a tap (T-711 review F1)
+    const bool fromPopup = aData && nsDependentString(aData).EqualsLiteral("popup");
+    int took = 0;
+    bool found = false;
     if (id && end && *end == ' ')
       for (BrowserPageGoanna* p : jihadLivePages())
-        if (p->TopOuterWindowId() == id) { found = true; took = p->handOffUrl(end + 1); break; }
+        if (p->TopOuterWindowId() == id) { found = true; took = p->handOffUrl(end + 1, fromPopup); break; }
     if (!found) fprintf(stderr, "[jihad-bs] url handoff: no page has the window %llu\n", (unsigned long long)id);
-    q->SetData(took ? NS_LITERAL_STRING("1") : NS_LITERAL_STRING("0"));
+    q->SetData(took == 1 ? NS_LITERAL_STRING("1") : took == 2 ? NS_LITERAL_STRING("2") : NS_LITERAL_STRING("0"));
     return NS_OK;
   }
 private:
@@ -3393,6 +3494,7 @@ void BrowserPageGoanna::clickAt(int x, int y, int numClicks) {
   mWithheldHit = false;   // T-690: that hit test was a tap's (the adapter asks one before a click too), not a hold's
   notePluginTouch(x, y);   // T-584: the core hold's touch trigger
   jihadCardInputNote();
+  noteGesture();   // T-711 review F1: a tap's own launch passes the handoff gate
   fprintf(stderr, "[jihad-bs] clickAt x=%d y=%d n=%d\n", x, y, numClicks);
   // The adapter already sends CONTENT coords (asyncCmdClickAt contentX/contentY =
   // (scroll+event)/zoom). The old mapToContent re-divided by zoom + re-added scroll, so
@@ -3414,6 +3516,7 @@ void BrowserPageGoanna::keyDown(int key, int modifiers, int chr) {
   modifiers = palmModifiers(modifiers);
   flushKeyUps(key);   // T-576: a held-back release of this key goes before its next press
   mKeyDownMs[key] = jihadNowMs();
+  noteGesture();   // T-711 review F1: a key is a person's act for the handoff gate (Enter on a focused link)
   // cavekit-find-on-page.md R1 (T-675..T-677): Ctrl+F on a hardware keyboard opens the find bar of the card in front
   // ("find-open"). A page that takes the key for itself (preventDefault on its keydown) keeps it, as on a desktop, a
   // focused field's page included (its keydown goes to the field: evenIfEditing; only a keydown, so the letter is never
@@ -3700,6 +3803,7 @@ void BrowserPageGoanna::mouseEvent(int type, int x, int y, int /*detail*/) {
   // x,y are already CONTENT coords (see clickAt) -- do not re-map.
   int t = (type == 0) ? PM_DOWN : (type == 1) ? PM_UP : PM_MOVE;
   if (t == PM_DOWN) { notePluginTouch(x, y); jihadCardInputNote(); }   // T-584: the core hold's touch triggers
+  if (t == PM_DOWN || t == PM_UP) noteGesture();   // T-711 review F1: a pen's press is a tap for the handoff gate
   // T-575: how many moves a press sent, against how many reach the engine (the move loop in pump)
   {
     const int64_t now = jihadNowMs();
@@ -4688,9 +4792,15 @@ std::string BrowserPageGoanna::emitLocationAndTitleCore() {
 // once (Codex F-361).
 void BrowserPageGoanna::emitCompletion(bool emitProgress100) {
   if (emitProgress100) mSink.msgLoadProgress(100);
+  // T-711, T-713: a load that ended in a handoff (a server's redirect to a mailto:, tel: or sms: address) put no page
+  // up: the card is given the page's own address and title back (the bar returns to it) and the load's end, and the
+  // global history gets no visit for it
+  const bool handedOff = mPage->TakeEndedInHandoff();
+  if (handedOff) restoreViewAfterHandoff();   // T-711 review F3: the page stays where it was, not at the reset's top
+  mHandoffView.valid = false;                 // another load's end: the kept view is not its page's
   std::string uri = emitLocationAndTitle();
   mSink.msgLoadStopped();   // records app history from the title/url just set (F-334)
-  if (!uri.empty() && mAliasUrl.empty()) mSink.msgUpdateGlobalHistory(jihadBoundedUri(uri).c_str(), false);  // R6
+  if (!uri.empty() && mAliasUrl.empty() && !handedOff) mSink.msgUpdateGlobalHistory(jihadBoundedUri(uri).c_str(), false);  // R6
   emitGeometry();      // R4: contents-size + meta-viewport once the page settled
   mNeedsPaint = true;  // paint the final frame once (dedup — Codex P2)
 }
@@ -4801,6 +4911,7 @@ void BrowserPageGoanna::emitLoadAndLocation() {
     // Just re-sync the address bar to the FINAL url/title in case it changed since the watchdog fired
     // (e.g. a redirect that resolved late) and repaint the final frame.
     mWatchdogDismissed = false;
+    mPage->TakeEndedInHandoff();   // T-711: a late end in a handoff is this re-sync's (the page's own address back)
     fprintf(stderr, "[jihad-bs] late load done uri=%s\n", jihad::LogUri(mPage->CurrentUri()).c_str());
     emitLocationAndTitle();
     emitGeometry();
@@ -5585,6 +5696,12 @@ void BrowserPageGoanna::pump(int msBudget, bool drainOnly) {
       mLoadStartMs = jihadNowMs();
       mSink.msgLoadStarted();
     }
+  } else if (mLoadWasDone && mPage->TakeEndedInHandoff()) {
+    // T-711, T-713: a page's own navigation ended in a handoff before this pump took it (its server's redirect to a
+    // mailto:, tel: or sms: address, GoannaRenderPage's kNoContent): the card saw no load and the page stays; the
+    // engine focus listener its start took off the page goes back on it (no-op when it is there)
+    fprintf(stderr, "[jihad-bs] the page's own navigation ended in a handoff: no load for the card, the page stays\n");
+    mPage->RegisterEngineFocusListener();
   }
   // JIHAD_PUMP_EACH_PLUGIN_FRAME=0: the pump as it was (it took the player's next frame over an unpainted one), for a
   // measurement

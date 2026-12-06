@@ -15,12 +15,21 @@ var JihadUrl = {
 	isNavigableScheme: function (scheme) {
 		switch (scheme) {
 		case "http": case "https": case "ftp": case "file":
-		case "about": case "mailto": case "tel": case "data":
+		case "about": case "mailto": case "tel": case "sms": case "data":
 		case "view-source": case "ws": case "wss": case "rtsp":
 			return true;
 		default:
 			return false;
 		}
+	},
+
+	//* T-711, T-713 (cavekit-email-phone-links.md R4, R6): a mailto:, tel: or sms: address as the system's handoff
+	//* takes it, its scheme in small letters and its spaces escaped (the system's list matches "^mailto:" as written);
+	//* "" for any other text. Such an address opens its app (MainAssistant.openUrl), never a page.
+	personalLink: function (text) {
+		var v = this.trim(text);
+		var m = /^(mailto|tel|sms):/i.exec(v);
+		return m ? m[1].toLowerCase() + ":" + v.slice(m[0].length).replace(/ /g, "%20") : "";
 	},
 
 	//* Heuristic from URLSearch.looksLikeHost: does the raw input denote a host

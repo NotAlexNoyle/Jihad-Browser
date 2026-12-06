@@ -273,9 +273,16 @@ public:
   bool VisibleDocRect(double* x, double* y, double* w, double* h) const;
   uint64_t TopOuterWindowId() const { return mPage ? mPage->TopOuterWindowId() : 0; }
   // a link or a script's navigation to a scheme the web does not load, asked by the docshell's ShouldLoadURI and the
-  // content policy (jihad-handoff-ask): true when one of the card's handoff rules took it (and the card was told,
-  // msgUrlRedirected); a miss is logged with the scheme and the number of rules the card gave
-  bool handOffUrl(const char* url);
+  // content policy (jihad-handoff-ask): 1 when one of the card's handoff rules took it (and the card was told,
+  // msgUrlRedirected), 2 when taken and dropped by the gate (handoffGate: nothing launched, the load stopped), 0 when
+  // none did; a miss is logged with the scheme and the number of rules the card gave. fromPopup: a script's new window
+  int handOffUrl(const char* url, bool fromPopup = false);
+  // T-711 review F1: the launches a page may make (one a tap; without a tap, one in 3 s) and the tap they read
+  bool handoffGate(const char* url, bool fromPopup);
+  void noteGesture();
+  // T-711, T-713: a mailto:, tel: or sms: address no rule took, given to the card all the same (no app named): the card
+  // opens it by the system or says no app opens it. False for any other address.
+  bool handOffPersonalLink(const char* url);
   void MarkScriptStoppedForMemory() { mScriptStoppedForMemory = true; }
   void shedForMemory();
   void clearHistory();                        // YAP: clearHistory
@@ -976,6 +983,15 @@ private:
   int64_t mPluginTouchMs = 0;   // T-584: the last pen down on a movie (the core hold's touch trigger)
   int mFullscreenTold = -1;     // T-695: "page-fullscreen" as last told to the card (-1 never)
   int64_t mFullscreenLeftMs = 0; // T-695: when the page last left its full screen (a back crossing it goes nowhere)
+  // T-711 review F1 (handoffGate): the last tap or key on this page (jihadMonoMs), the tap whose own launch went, and
+  // the last launch made with no tap
+  std::atomic<int64_t> mGestureMs{0};
+  int64_t mGestureLaunchMs = 0, mNoTapLaunchMs = 0;
+  // T-711 review F3: where the page stood when a navigation's reset moved it (resetScrollForNavigation), put back when
+  // the load ends in a handoff with no document (restoreViewAfterHandoff); dropped at any other load's end
+  struct HandoffView { bool valid = false; int64_t atMs = 0; int ex = 0, ey = 0, ax = 0, ay = 0; double px = 0, py = 0; };
+  HandoffView mHandoffView;
+  void restoreViewAfterHandoff();
   int64_t mOffSeenMs = 0;       // T-584: when the express thread first saw a noted frame the card has not (0: none)
   // T-598: the video controls' strips, sent as the adapter's DEFAULT interactive rects (type 0: touches there go to the
   // page, no movie latch); a map of their own so nothing that asks "is a plugin on the page" counts them

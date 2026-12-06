@@ -45,6 +45,14 @@ enyo.uri = {
 			}
 		}
 	},
+	//* T-711, T-713 (cavekit-email-phone-links.md R4, R6): a mailto:, tel: or sms: address (an address bar's, a
+	//* bookmark's, a launch's) as the system's handoff takes it, its scheme in small letters and its spaces escaped (the
+	//* system's list matches "^mailto:" as written); "" for any other text. Such an address opens its app, never a page.
+	personalLink: function(inText) {
+		var v = String(inText || "").replace(/^\s+|\s+$/g, "");
+		var m = /^(mailto|tel|sms):/i.exec(v);
+		return m ? m[1].toLowerCase() + ":" + v.slice(m[0].length).replace(/ /g, "%20") : "";
+	},
 	isValidScheme: function(inUri) {
 		var scheme = inUri.scheme ? inUri.scheme.toLowerCase() : "";
 		if (!scheme || scheme === "http" || scheme === "https" || scheme === "data" || scheme === "ftp" || scheme === "about") {

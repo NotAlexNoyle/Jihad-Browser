@@ -296,7 +296,15 @@ enyo.kind({
 			}
 		}
 	},
-	urlChanged: function() {
+	urlChanged: function(inOldUrl) {
+		// T-711 review F6: a mailto:, tel: or sms: address set as the card's (a bookmark, a launch, the bar) opens its app
+		// as goClick's does and never becomes the card's address: the address stays the page's, no load is shown
+		var personal = enyo.uri.personalLink(this.url);
+		if (personal) {
+			this.url = this._committedUrl || inOldUrl || "";
+			this.doUrlRedirected(personal);
+			return;
+		}
 		// (isis logged every address here: into the system's log, which is not the browser's to fill with where a person goes or what they type: F-163)
 		// Jihad's own pages open with the keyboard away, so the whole page shows: the address field
 		// (focused on the start page, or by typing) gives up the focus (the owner, 2026-10-12).
@@ -387,6 +395,13 @@ enyo.kind({
 		this.$.actionbar.setLoading(true);
 	},
 	goClick: function(inSender, inUrl) {
+		// T-711, T-713 (cavekit-email-phone-links.md R4, R6): a mailto:, tel: or sms: address from the bar opens its app by
+		// the system's handoff, as a tap on such a link does (onUrlRedirected: BrowserApp.openResource, which says when no
+		// app opens it); it never becomes the card's address, and the page stays
+		if (enyo.uri.personalLink(inUrl)) {
+			this.doUrlRedirected(enyo.uri.personalLink(inUrl));
+			return;
+		}
 		//this.$.popup.openAtTap({centerX: 100, centerY: 100});
 		this.setUrl(inUrl);
 		//this.showHideTitle(true);

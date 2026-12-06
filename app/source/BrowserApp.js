@@ -738,7 +738,20 @@ enyo.kind({
 	processUrlChange: function(inSender, inUrl) {
 		this.setUrl(inUrl);
 	},
-	urlChanged: function() {
+	urlChanged: function(inOldUrl) {
+		// T-711, T-713 (cavekit-email-phone-links.md R4, R6; review F6): a mailto:, tel: or sms: address from the start
+		// page's bar or links, a bookmark, a history entry or a launch's target opens its app by the system's handoff
+		// (openResource, which says when no app opens it) and never becomes the card's address: the view shown stays,
+		// and a card launched with one shows its start page
+		var personal = enyo.uri.personalLink(this.url);
+		if (personal) {
+			this.url = inOldUrl || "";
+			this.openResource(this, personal);
+			if (!this.isBrowserShowing()) {
+				this.gotoView("startPage");
+			}
+			return;
+		}
 		if (this.isBrowserShowing()) {
 			this.browserShown(this, true, true);
 		} else {
@@ -762,6 +775,12 @@ enyo.kind({
 		this.updatePageMenuItems();
 	},
 	pageLoadStopped: function(inSender, inUrl) {
+		// T-711 review F4: no visit for an empty card (a first load that ended in a handoff leaves about:blank) nor the
+		// same page again (a load that ended in a handoff gives back the page it left), as Mojo's _historyUrl
+		if (!this.url || /^about:blank/i.test(this.url) || this.url === this._historyUrl) {
+			return;
+		}
+		this._historyUrl = this.url;
 		this.updateHistory(this.title, this.url);
 	},
 	handleResource: function(inSender, inMimeType, inUrl) {
@@ -922,6 +941,7 @@ enyo.kind({
 		this.$.historyService.call({ids: [inHistory._id]}, {method: "del"});
 	},
 	clearHistory: function() {
+		this._historyUrl = null;   // the next visit is recorded, the page in front included
 		this.$.historyService.call(undefined, {method: "delByQuery"});
 		if (this.$.browser) {
 			this.$.browser.clearHistory();

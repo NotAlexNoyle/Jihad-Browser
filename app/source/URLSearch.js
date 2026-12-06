@@ -260,10 +260,15 @@ enyo.kind({
 	},
 	go: function(inSender, inValue) {
 		var uri = enyo.uri.parseUri(inValue);
+		// T-711, T-713 (cavekit-email-phone-links.md R4, R6): a typed or pasted mailto:, tel: or sms: address opens its
+		// app as a tap on such a link does (Browser.goClick, BrowserApp.urlChanged): never a search (the framework's
+		// scheme list does not have them), never a page load; its scheme in small letters, its spaces escaped
+		if (enyo.uri.personalLink(inValue)) {
+			this.doLoad(enyo.uri.personalLink(inValue));
 		// A typed file:/// address is a place on this device the user means to open (a page
 		// they saved, the Flash test page); the framework's scheme list does not have file:,
 		// so it went to a web search (owner 2026-10-07).
-		if (/^file:\/\/\//i.test(enyo.string.trim(inValue))) {
+		} else if (/^file:\/\/\//i.test(enyo.string.trim(inValue))) {
 			this.doLoad(enyo.string.trim(inValue));
 		} else if ((enyo.uri.isValidScheme(uri) && this.isUri(inValue, uri)) || (enyo.windowParams.allowAllSchemes && uri.scheme)) {
 			this.doLoad(inValue);

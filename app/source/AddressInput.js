@@ -142,9 +142,15 @@ enyo.kind({
 			this.$[inButton].show();
 		}
 	},
-	go: function() { 
-		this.setLoading(true);
+	go: function() {
 		var value = this.getUserInput(true);
+		// T-711, T-713 (cavekit-email-phone-links.md R4, R6): a mailto:, tel: or sms: address opens its app (URLSearch.go,
+		// Browser.goClick): nothing loads, so the bar shows no load and goes back to the page's address
+		if (/^(mailto|tel|sms):/i.test(value)) {
+			this.$.userinput.setValue(this.url || "");
+		} else {
+			this.setLoading(true);
+		}
 		this.doGo(value);
 		document.activeElement.blur();
 	},

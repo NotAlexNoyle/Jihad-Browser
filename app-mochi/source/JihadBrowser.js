@@ -387,7 +387,14 @@ enyo.kind({
 		this.applyLaunchParams(p);
 		return true;
 	},
-	urlChanged: function() {
+	urlChanged: function(inOld) {
+		// T-711 review F6: a launch's mailto:, tel: or sms: target opens its app and is never the card's address
+		if (this.personalLink(this.url)) {
+			var personal = this.url;
+			this.url = this._committedUrl || inOld || "";
+			this.handOffTyped(personal);
+			return;
+		}
 		if (this.url) {
 			this.keyboardAwayFor(this.url);
 			this.rememberStartPageDoc(this.url);
@@ -566,6 +573,28 @@ enyo.kind({
 		this._lastSubmit = text;
 		this.openUrl(text);
 	},
+	//* T-711, T-713 (cavekit-email-phone-links.md R4, R6): a mailto:, tel: or sms: address as the system's handoff takes
+	//* it, its scheme in small letters and its spaces escaped (the system's list matches "^mailto:" as written); "" for
+	//* any other text.
+	personalLink: function(text) {
+		var v = String(text || "").replace(/^\s+|\s+$/g, "");
+		var m = /^(mailto|tel|sms):/i.exec(v);
+		return m ? m[1].toLowerCase() + ":" + v.slice(m[0].length).replace(/ /g, "%20") : "";
+	},
+	//* A typed, pasted, bookmarked or launched mailto:, tel: or sms: address (openUrl, urlChanged) opens its app by the
+	//* system's handoff, as a tap on such a link does (JihadWebView.urlRedirected, which says when no app opens it):
+	//* never a search, never a page load, never the card's address. The field goes back to the page's address; the
+	//* change its blur fires is not a new entry (submitAddress skips the last submitted text, as keyboardAwayFor).
+	handOffTyped: function(text) {
+		var v = this.personalLink(text);
+		if (!v) {
+			return false;
+		}
+		this.$.view.urlRedirected(v);
+		this.$.address.setValue(this.addressTextFor(this.url));
+		this._lastSubmit = this.$.address.getValue();
+		return true;
+	},
 	//* Jihad's own pages open with the keyboard away, so the whole page shows (the owner,
 	//* 2026-10-12): the address field gives up the focus when one is opened.
 	keyboardAwayFor: function(url) {
@@ -577,6 +606,9 @@ enyo.kind({
 		}
 	},
 	openUrl: function(text) {
+		if (this.handOffTyped(text)) {   // T-711 review F6: the bar, a bookmark, a history entry, a start-page link
+			return;
+		}
 		var url = this.normalizeUrl(text);
 		if (!url) {
 			return;
@@ -618,7 +650,7 @@ enyo.kind({
 	isNavigableScheme: function(scheme) {
 		switch (scheme) {
 			case "http": case "https": case "ftp": case "file":
-			case "about": case "mailto": case "tel": case "data":
+			case "about": case "mailto": case "tel": case "sms": case "data":
 			case "view-source": case "ws": case "wss": case "rtsp":
 				return true;
 			default:
@@ -1941,6 +1973,10 @@ enyo.kind({
 	updateHistory: function(title, url) {
 		// The start page and any inline data: document are chrome, not visits.
 		if (this.isTransientUrl(url)) { return; }
+		// T-711 review F4: nor an empty card (a first load that ended in a handoff leaves about:blank), nor the same page
+		// again (a load that ended in a handoff gives back the page it left), as Mojo's _historyUrl
+		if (/^about:blank/i.test(url) || url === this._historyUrl) { return; }
+		this._historyUrl = url;
 		var rec = {
 			_kind: enyo.jihad.kinds.history,
 			url: url,
@@ -1962,6 +1998,7 @@ enyo.kind({
 	//* just asked to forget. The engine sends no history update for a purge, so the two
 	//* controls are set here; the next navigation reports the real state again.
 	clearHistory: function() {
+		this._historyUrl = null;   // the next visit is recorded, the page in front included
 		enyo.jihad.dbDelByQuery(enyo.jihad.kinds.history, null);
 		this.$.historyList.setItems([]);
 		this.$.view.clearEngineHistory();

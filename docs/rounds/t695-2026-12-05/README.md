@@ -167,3 +167,21 @@ descriptor above the standard three (bb3cc746).
 | the sync clip, no lead | fail | hardware -103 (-157 to -75) |
 
 The lead is engine patch 0148 and 125 ms in the platform's prefs. T-696 is engine patch 0147.
+
+## Where a 480-row picture's 33 ms go (`hw7.sh`, 7:50 AM)
+
+A straight play in hardware on Enyo with the daemon's own GPU lines kept (`hw7-*-gpu.txt.gz`): 480 rows 147 of 900
+dropped, 360 rows 29, 720 rows 502. The lines of a frame, 480 rows:
+
+    compositor thread: band frame 100: rows 155..367 ... compose 4.6 ms, shift 0.0 ms, read 28.0 ms ... all 33.1 ms
+    glFinish 0.0 ms, glReadPixels 301 rows 22.0 ms, CPU swizzle+flip 1.6 ms
+    upload totals: GL 400 uploads, 1.46 ms each
+    cpu bands: 120 band frames, 0 composed on the CPU (0 could be); not: scaled 120 ...
+
+Every frame of a video is composed on the GPU and read back: 33 to 37 ms a band frame on the compositor thread (the
+read alone 10 to 41 ms for 212 to 301 rows of 768), where a 30-a-second video has 33. The decoder is not the limit
+(103 pictures a second at 480 rows); the readback is, for hardware and software alike. The engine's CPU band
+compositor (T-505: `JihadCpuBands`, CompositorBridgeParent.cpp) composes a band of simple layers with no GPU and no
+readback, and takes none of these because a video is an image layer it does not know (and this page's tiles are
+scaled by the page's zoom, 0.78). T-697's first lever: a video leaf there (planar YCbCr scaled and converted by
+libyuv into the band), being built behind a switch.

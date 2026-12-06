@@ -1,0 +1,142 @@
+arena lost: 0 line(s); uptime: 549877.81 s; free: MemFree: 199848 kB SwapFree: 451952 kB 
+== main360 (clip30h264-360-main, OMX_PROBE_PTS=/media/internal/jihad-omx/clip30h264-360-main.pts OMX_PROBE_DUMP=/media/internal/jihad-omx/d-main360 OMX_PROBE_DUMP_AT=1,100,450); arena lost: 0
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 640x360 AVC: 0x0
+output format 0: colour 0x7fa30c03
+presentation times read: 900
+input: 2 buffers of 1048576 B; output: 18 buffers of 368640 B, colour format 0x7fa30c03, stride 640
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192picture 1: time 0 us, offset 0, 368640 B of 368640, flags 0x10, written
+picture 100: time 3300000 us, offset 0, 368640 B of 368640, flags 0x10, written
+picture 450: time 14966667 us, offset 0, 368640 B of 368640, flags 0x10, written
+RESULT frames=900 fed=900 wall_ms=11433 fps=78.7 cpu_ms=1870 cpu_pct=16 eos=1 errors=0
+the first picture 141 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 100 133 166 200 233 266 300 333 366 400 433 466 500 ms
+
+ Error in ioctl read next msg
+== high480 (clip30h264-480-high, OMX_PROBE_PTS=/media/internal/jihad-omx/clip30h264-480-high.pts OMX_PROBE_DUMP=/media/internal/jihad-omx/d-high480 OMX_PROBE_DUMP_AT=100); arena lost: 0
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 854x480 AVC: 0x0
+output format 0: colour 0x7fa30c03
+presentation times read: 900
+input: 2 buffers of 1048576 B; output: 18 buffers of 663552 B, colour format 0x7fa30c03, stride 864
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192fed 100, pictures 91
+picture 100: time 3300000 us, offset 0, 663552 B of 663552, flags 0x10, written
+RESULT frames=900 fed=900 wall_ms=8775 fps=102.6 cpu_ms=2580 cpu_pct=29 eos=1 errors=0
+the first picture 130 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 100 133 166 200 233 266 300 333 366 400 433 466 500 ms
+
+ Error in ioctl read next msg
+== high720 (clip30h264-720-high, OMX_PROBE_PTS=/media/internal/jihad-omx/clip30h264-720-high.pts OMX_PROBE_DUMP=/media/internal/jihad-omx/d-high720 OMX_PROBE_DUMP_AT=100 OMX_PROBE_COPY=1); arena lost: 0
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 1280x720 AVC: 0x0
+output format 0: colour 0x7fa30c03
+presentation times read: 900
+input: 2 buffers of 1048576 B; output: 11 buffers of 1433600 B, colour format 0x7fa30c03, stride 1280
+GET_MV_BUFFER_SIZE returned: Size: 245760 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (11 given back of 11)
+GET_MV_BUFFER_SIZE returned: Size: 245760 and alignment: 8192fed 100, pictures 91
+picture 100: time 3300000 us, offset 0, 1433600 B of 1433600, flags 0x10, written
+RESULT frames=900 fed=900 wall_ms=18996 fps=47.4 cpu_ms=11950 cpu_pct=63 eos=1 errors=0
+the first picture 172 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 100 133 166 200 233 266 300 333 366 400 433 466 500 ms
+copied out: 1290.2 MB in 10893 ms, 118 MB/s, 12.10 ms a picture
+
+ Error in ioctl read next msg
+== lin360 (clip30h264-360-main, OMX_PROBE_PTS=/media/internal/jihad-omx/clip30h264-360-main.pts OMX_PROBE_FORMAT=0x15 OMX_PROBE_DUMP=/media/internal/jihad-omx/d-lin360 OMX_PROBE_DUMP_AT=100 OMX_PROBE_COPY=1); arena lost: 0
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 640x360 AVC: 0x0
+output format 0: colour 0x7fa30c03
+presentation times read: 900
+
+ Set output format failedoutput format asked 0x15: 0x80001019
+input: 2 buffers of 1048576 B; output: 18 buffers of 368640 B, colour format 0x15, stride 640
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x15 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192fed 100, pictures 91
+picture 100: time 3300000 us, offset 0, 368640 B of 368640, flags 0x10, written
+RESULT frames=900 fed=900 wall_ms=11601 fps=77.6 cpu_ms=3440 cpu_pct=30 eos=1 errors=0
+the first picture 116 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 100 133 166 200 233 266 300 333 366 400 433 466 500 ms
+copied out: 331.8 MB in 1799 ms, 184 MB/s, 2.00 ms a picture
+
+ Error in ioctl read next msg
+ERROR: read from pipe failed, ret -1 errno 9
+== flush360 (clip30h264-360, OMX_PROBE_FLUSH_AT=300 OMX_PROBE_COPY=1); arena lost: 0
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 640x360 AVC: 0x0
+output format 0: colour 0x7fa30c03
+input: 2 buffers of 1048576 B; output: 18 buffers of 368640 B, colour format 0x7fa30c03, stride 640
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192fed 100, pictures 95
+flush after 300 units: sent 0x0, done in 12 ms (2 port(s) done); pictures 295 before, 0 through it; input buffers back 2, output back 9; last time out 9799902 us
+on from the key picture at unit 500 (200 skipped)
+RESULT frames=695 fed=700 wall_ms=7923 fps=87.7 cpu_ms=2660 cpu_pct=34 eos=1 errors=0
+the first picture 69 ms after the first unit went in; units read 900, skipped 200
+the pictures' times out: 695, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+copied out: 256.2 MB in 1416 ms, 181 MB/s, 2.04 ms a picture
+the flush: 12 ms; the first picture after it 46 ms after the flush was sent; pictures after it 400
+
+ Error in ioctl read next msg
+== two at once (360 and 480, the baseline clips)
+-- the first:
+event: port settings changed (port 1, 0)
+output port reconfigured: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192fed 100, pictures 95
+RESULT frames=900 fed=900 wall_ms=12643 fps=71.2 cpu_ms=1630 cpu_pct=13 eos=1 errors=0
+the first picture 78 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+
+ Error in ioctl read next msg
+-- the second (started 2 s into the first):
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 854x480 AVC: 0x0
+output format 0: colour 0x7fa30c03
+input: 2 buffers of 1048576 B; output: 18 buffers of 663552 B, colour format 0x7fa30c03, stride 864
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 854x480 stride 864 slice 480, 9 buffers of 663552 B, colour format 0x7fa30c03 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192fed 100, pictures 95
+RESULT frames=900 fed=900 wall_ms=11999 fps=75.0 cpu_ms=2460 cpu_pct=21 eos=1 errors=0
+the first picture 38 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+
+ Error in ioctl read next msg
+== the kernel's lines of the decoder since
+[549958.226583] res_trk_set_perf_level(): Setting vidc freq to 133330000
+[549958.227054]  msm_vidc_dec: Sending VDEC_MSG_RESP_STOP_DONE to client
+[549958.231682]  msm_vidc_dec: Inside vid_dec_release()
+[549958.232068]  msm_vidc_dec: Inside vid_dec_close_client()
+[549958.232287]  msm_vidc_dec: Return from vid_dec_release()
+[549959.336047]  msm_vidc_dec: vid_dec_flush() called with dir = 2
+[549959.336309]  msm_vidc_dec: Sending VDEC_MSG_RESP_FLUSH_INPUT_DONE to client
+[549959.336411]  msm_vidc_dec: Sending VDEC_MSG_RESP_FLUSH_OUTPUT_DONE to client
+[549959.338845]  msm_vidc_dec: Inside vid_dec_start_stop()
+[549959.338930]  vid_dec_start_stop(): Calling vcd_stop()
+[549959.339376]  msm_vidc_dec: Sending VDEC_MSG_RESP_STOP_DONE to client
+[549959.352232] VIDC: vidc_freq = 48000000, req_perf_lvl = 37900
+[549959.365472]  msm_vidc_dec: Inside vid_dec_release()
+[549959.365560]  msm_vidc_dec: Inside vid_dec_close_client()
+[549959.388514]  msm_vidc_dec: Return from vid_dec_release()
+arena lost: 0 line(s); free: MemFree: 195972 kB SwapFree: 451960 kB 
+-rwxrwxrwx    1 root     root        663552 Dec  5 17:22 d-high480-100.raw
+-rwxrwxrwx    1 root     root       1433600 Dec  5 17:22 d-high720-100.raw
+-rwxrwxrwx    1 root     root        368640 Dec  5 17:22 d-lin360-100.raw
+-rwxrwxrwx    1 root     root        368640 Dec  5 17:21 d-main360-1.raw
+-rwxrwxrwx    1 root     root        368640 Dec  5 17:21 d-main360-100.raw
+-rwxrwxrwx    1 root     root        368640 Dec  5 17:21 d-main360-450.raw

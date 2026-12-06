@@ -1,0 +1,112 @@
+arena lost: 0 line(s); uptime: 548601.52 s
+  crw-rw----    1 root     luna      246,   0 Nov 29 08:37 /dev/msm_vidc_dec
+  -rwxr-xr-x    1 root     root         19668 Dec 21  2011 /usr/lib/libOmxCore.so
+== decode 360 (format -); arena lost: 0
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 640x360 AVC: 0x0
+output format 0: colour 0x7fa30c03
+input: 2 buffers of 1048576 B; output: 18 buffers of 368640 B, colour format 0x7fa30c03, stride 640
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+PMEM_INV_CACHES failed errno=9
+output port reconfigured: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192fed 100, pictures 95
+fed 200, pictures 195
+fed 300, pictures 295
+fed 400, pictures 395
+fed 500, pictures 495
+fed 600, pictures 595
+fed 700, pictures 695
+fed 800, pictures 795
+fed 900, pictures 895
+fed 900, pictures 896
+RESULT frames=900 fed=900 wall_ms=9903 fps=90.9 cpu_ms=1780 cpu_pct=18 eos=1 errors=0
+the first picture 48 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+
+ Error in ioctl read next msg
+== decode 360 (format 0x15); arena lost: 0
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 640x360 AVC: 0x0
+output format 0: colour 0x7fa30c03
+
+ Set output format failedoutput format asked 0x15: 0x80001019
+input: 2 buffers of 1048576 B; output: 18 buffers of 368640 B, colour format 0x15, stride 640
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x15 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192fed 100, pictures 95
+fed 200, pictures 195
+fed 300, pictures 295
+fed 400, pictures 395
+fed 500, pictures 495
+fed 600, pictures 595
+fed 700, pictures 695
+fed 800, pictures 795
+fed 900, pictures 895
+fed 900, pictures 896
+RESULT frames=900 fed=900 wall_ms=9998 fps=90.0 cpu_ms=1850 cpu_pct=19 eos=1 errors=0
+the first picture 66 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+
+ Error in ioctl read next msg
+== decode 480 (format 0x15); arena lost: 0
+OMX_Init: 0x0
+handle: OMX.qcom.video.decoder.avc
+input port 0: set 854x480 AVC: 0x0
+output format 0: colour 0x7fa30c03
+
+ Set output format failedoutput format asked 0x15: 0x80001019
+input: 2 buffers of 1048576 B; output: 18 buffers of 663552 B, colour format 0x15, stride 864
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 854x480 stride 864 slice 480, 9 buffers of 663552 B, colour format 0x15 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192fed 100, pictures 95
+fed 200, pictures 195
+fed 300, pictures 295
+fed 400, pictures 395
+fed 500, pictures 495
+fed 600, pictures 595
+fed 700, pictures 695
+fed 800, pictures 795
+fed 900, pictures 895
+fed 900, pictures 896
+RESULT frames=900 fed=900 wall_ms=7677 fps=117.2 cpu_ms=2410 cpu_pct=31 eos=1 errors=0
+the first picture 89 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+
+ Error in ioctl read next msg
+== the kernel's lines of the decoder since
+[548625.991038] VIDC: vidc_freq = 133330000, req_perf_lvl = 48600
+[548625.991125] res_trk_set_perf_level(): Setting vidc freq to 133330000
+[548625.991308]  msm_vidc_dec: Sending VDEC_MSG_EVT_CONFIG_CHANGED to client
+[548626.010931]  msm_vidc_dec: vid_dec_flush() called with dir = 1
+[548626.011317]  msm_vidc_dec: Sending VDEC_MSG_RESP_FLUSH_OUTPUT_DONE to client
+[548633.633968]  msm_vidc_dec: vid_dec_flush() called with dir = 2
+[548633.634227]  msm_vidc_dec: Sending VDEC_MSG_RESP_FLUSH_INPUT_DONE to client
+[548633.634326]  msm_vidc_dec: Sending VDEC_MSG_RESP_FLUSH_OUTPUT_DONE to client
+[548633.636920]  msm_vidc_dec: Inside vid_dec_start_stop()
+[548633.637007]  vid_dec_start_stop(): Calling vcd_stop()
+[548633.637429]  msm_vidc_dec: Sending VDEC_MSG_RESP_STOP_DONE to client
+[548633.641575] VIDC: vidc_freq = 48000000, req_perf_lvl = 37900
+[548633.665010]  msm_vidc_dec: Inside vid_dec_release()
+[548633.665101]  msm_vidc_dec: Inside vid_dec_close_client()
+[548633.686419]  msm_vidc_dec: Return from vid_dec_release()

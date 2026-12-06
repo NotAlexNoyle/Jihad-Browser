@@ -1,0 +1,29 @@
+2026-12-05 20:00:28 begun
+probe: exit 0
+arena lost: 0 line(s); uptime: 548601.52 s
+== decode 360 (format -); arena lost: 0
+input port 0: set 640x360 AVC: 0x0
+output format 0: colour 0x7fa30c03
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (18 given back of 18)
+RESULT frames=900 fed=900 wall_ms=9903 fps=90.9 cpu_ms=1780 cpu_pct=18 eos=1 errors=0
+== decode 360 (format 0x15); arena lost: 0
+input port 0: set 640x360 AVC: 0x0
+output format 0: colour 0x7fa30c03
+ Set output format failedoutput format asked 0x15: 0x80001019
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x15 (18 given back of 18)
+RESULT frames=900 fed=900 wall_ms=9998 fps=90.0 cpu_ms=1850 cpu_pct=19 eos=1 errors=0
+== decode 480 (format 0x15); arena lost: 0
+input port 0: set 854x480 AVC: 0x0
+output format 0: colour 0x7fa30c03
+ Set output format failedoutput format asked 0x15: 0x80001019
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192executing
+event: port settings changed (port 1, 0)
+output port reconfigured: 854x480 stride 864 slice 480, 9 buffers of 663552 B, colour format 0x15 (18 given back of 18)
+RESULT frames=900 fed=900 wall_ms=7677 fps=117.2 cpu_ms=2410 cpu_pct=31 eos=1 errors=0
+== the kernel's lines of the decoder since
+usb-alert: none
+exit 0

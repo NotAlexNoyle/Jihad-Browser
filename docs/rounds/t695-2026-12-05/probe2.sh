@@ -27,7 +27,7 @@ cmp1() {   # RUN W H CLIP
   local st sl; st=$(grep -A12 "^== $1 " $D/probe2.txt | grep -m1 'reconfigured' | sed -E 's/.*stride ([0-9]+) slice ([0-9]+).*/\1/'); sl=$(grep -A12 "^== $1 " $D/probe2.txt | grep -m1 'reconfigured' | sed -E 's/.*stride ([0-9]+) slice ([0-9]+).*/\2/')
   for f in $D/dumps/d-$1-*.raw; do
     [ -s "$f" ] || continue
-    n=${f##*-}; n=${n%.raw}; t=$(grep -A30 "^== $1 " $D/probe2.txt | grep -m1 "^picture $n:" | sed -E 's/.*time ([0-9]+) us.*/\1/')
+    n=${f##*-}; n=${n%.raw}; t=$(grep -A30 "^== $1 " $D/probe2.txt | grep -m1 "picture $n: time" | sed -E 's/.*time ([0-9]+) us.*/\1/')
     echo "-- $1 picture $n ($fmt, stride $st slice $sl, time $t us)"
     OMX_STRIDE=$st OMX_SLICE=$sl python3 -I tools/host/omx-picture-compare.py $f $2 $3 $fmt $C/$4.h264 "$t" $D/dumps/d-$1-$n.png 2>&1 | cut -c1-200
   done

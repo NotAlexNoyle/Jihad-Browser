@@ -1,0 +1,133 @@
+2026-12-05 20:21:40 start
+probe: exit 0
+le notalexnoyle       8 Dec  5 20:23 .
+le notalexnoyle      12 Dec  5 20:23 ..
+le notalexnoyle  663552 Dec  5 20:23 d-high480-100.raw
+le notalexnoyle 1433600 Dec  5 20:23 d-high720-100.raw
+le notalexnoyle  368640 Dec  5 20:23 d-lin360-100.raw
+le notalexnoyle  368640 Dec  5 20:23 d-main360-1.raw
+le notalexnoyle  368640 Dec  5 20:23 d-main360-100.raw
+le notalexnoyle  368640 Dec  5 20:23 d-main360-450.raw
+ls: /media/internal/jihad-omx: No such file or directory
+arena lost: 0 line(s); uptime: 549877.81 s; free: MemFree: 199848 kB SwapFree: 451952 kB 
+== main360 (clip30h264-360-main, OMX_PROBE_PTS=/media/internal/jihad-omx/clip30h264-360-main.pts OMX_PROBE_DUMP=/media/internal/jihad-omx/d-main360 OMX_PROBE_DUMP_AT=1,100,450); arena lost: 0
+output format 0: colour 0x7fa30c03
+output port reconfigured: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 given back of 18)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192picture 1: time 0 us, offset 0, 368640 B of 368640, flags 0x10, written
+picture 100: time 3300000 us, offset 0, 368640 B of 368640, flags 0x10, written
+picture 450: time 14966667 us, offset 0, 368640 B of 368640, flags 0x10, written
+RESULT frames=900 fed=900 wall_ms=11433 fps=78.7 cpu_ms=1870 cpu_pct=16 eos=1 errors=0
+the first picture 141 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 100 133 166 200 233 266 300 333 366 400 433 466 500 ms
+== high480 (clip30h264-480-high, OMX_PROBE_PTS=/media/internal/jihad-omx/clip30h264-480-high.pts OMX_PROBE_DUMP=/media/internal/jihad-omx/d-high480 OMX_PROBE_DUMP_AT=100); arena lost: 0
+output format 0: colour 0x7fa30c03
+output port reconfigured: 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (18 given back of 18)
+picture 100: time 3300000 us, offset 0, 663552 B of 663552, flags 0x10, written
+RESULT frames=900 fed=900 wall_ms=8775 fps=102.6 cpu_ms=2580 cpu_pct=29 eos=1 errors=0
+the first picture 130 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 100 133 166 200 233 266 300 333 366 400 433 466 500 ms
+== high720 (clip30h264-720-high, OMX_PROBE_PTS=/media/internal/jihad-omx/clip30h264-720-high.pts OMX_PROBE_DUMP=/media/internal/jihad-omx/d-high720 OMX_PROBE_DUMP_AT=100 OMX_PROBE_COPY=1); arena lost: 0
+output format 0: colour 0x7fa30c03
+output port reconfigured: 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (11 given back of 11)
+picture 100: time 3300000 us, offset 0, 1433600 B of 1433600, flags 0x10, written
+RESULT frames=900 fed=900 wall_ms=18996 fps=47.4 cpu_ms=11950 cpu_pct=63 eos=1 errors=0
+the first picture 172 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 100 133 166 200 233 266 300 333 366 400 433 466 500 ms
+copied out: 1290.2 MB in 10893 ms, 118 MB/s, 12.10 ms a picture
+== lin360 (clip30h264-360-main, OMX_PROBE_PTS=/media/internal/jihad-omx/clip30h264-360-main.pts OMX_PROBE_FORMAT=0x15 OMX_PROBE_DUMP=/media/internal/jihad-omx/d-lin360 OMX_PROBE_DUMP_AT=100 OMX_PROBE_COPY=1); arena lost: 0
+output format 0: colour 0x7fa30c03
+ Set output format failedoutput format asked 0x15: 0x80001019
+output port reconfigured: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x15 (18 given back of 18)
+picture 100: time 3300000 us, offset 0, 368640 B of 368640, flags 0x10, written
+RESULT frames=900 fed=900 wall_ms=11601 fps=77.6 cpu_ms=3440 cpu_pct=30 eos=1 errors=0
+the first picture 116 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 100 133 166 200 233 266 300 333 366 400 433 466 500 ms
+copied out: 331.8 MB in 1799 ms, 184 MB/s, 2.00 ms a picture
+== flush360 (clip30h264-360, OMX_PROBE_FLUSH_AT=300 OMX_PROBE_COPY=1); arena lost: 0
+output format 0: colour 0x7fa30c03
+output port reconfigured: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (18 given back of 18)
+flush after 300 units: sent 0x0, done in 12 ms (2 port(s) done); pictures 295 before, 0 through it; input buffers back 2, output back 9; last time out 9799902 us
+on from the key picture at unit 500 (200 skipped)
+RESULT frames=695 fed=700 wall_ms=7923 fps=87.7 cpu_ms=2660 cpu_pct=34 eos=1 errors=0
+the first picture 69 ms after the first unit went in; units read 900, skipped 200
+the pictures' times out: 695, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+copied out: 256.2 MB in 1416 ms, 181 MB/s, 2.04 ms a picture
+the flush: 12 ms; the first picture after it 46 ms after the flush was sent; pictures after it 400
+== two at once (360 and 480, the baseline clips)
+output port reconfigured: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (18 given back of 18)
+RESULT frames=900 fed=900 wall_ms=12643 fps=71.2 cpu_ms=1630 cpu_pct=13 eos=1 errors=0
+the first picture 78 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+output format 0: colour 0x7fa30c03
+output port reconfigured: 854x480 stride 864 slice 480, 9 buffers of 663552 B, colour format 0x7fa30c03 (18 given back of 18)
+RESULT frames=900 fed=900 wall_ms=11999 fps=75.0 cpu_ms=2460 cpu_pct=21 eos=1 errors=0
+the first picture 38 ms after the first unit went in; units read 900, skipped 0
+the pictures' times out: 900, 0 before the one ahead of it (0: display order, each its own time); the first: 0 33 66 99 133 166 199 233 266 299 333 366 399 433 466 499 ms
+== the kernel's lines of the decoder since
+arena lost: 0 line(s); free: MemFree: 195972 kB SwapFree: 451960 kB 
+-- main360 picture 1 (tile, stride 640 slice 368, time  us)
+Traceback (most recent call last):
+  File "/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/tools/host/omx-picture-compare.py", line 95, in <module>
+    if __name__ == "__main__": sys.exit(main())
+                                        ~~~~^^
+  File "/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/tools/host/omx-picture-compare.py", line 48, in main
+    raw, W, H, fmt, stream, t_us = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5], int(sys.argv[6])
+                                                                                                              ~~~^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: ''
+-- main360 picture 100 (tile, stride 640 slice 368, time 3300000 us)
+tile: luma 245760 B (to 245760), chroma 122880 B from 245760; the dump 368640 B (the layout's 368640)
+picture 99 (time 3300000 us) against FFmpeg's:
+  luma                   largest   0, mean 0.000, differing 0 of 230400
+  Cb (chroma as CbCr)    largest   0, mean 0.000, differing 0 of 57600
+  Cr (chroma as CbCr)    largest   0, mean 0.000, differing 0 of 57600
+  Cb (chroma as CrCb)    largest 172, mean 96.844, differing 54849 of 57600
+  Cr (chroma as CrCb)    largest 172, mean 96.844, differing 54849 of 57600
+  the chroma's order: CbCr; the picture EXACT
+  written: docs/rounds/t695-2026-12-05/dumps/d-main360-100.png
+-- main360 picture 450 (tile, stride 640 slice 368, time 14966667 us)
+tile: luma 245760 B (to 245760), chroma 122880 B from 245760; the dump 368640 B (the layout's 368640)
+picture 449 (time 14966667 us) against FFmpeg's:
+  luma                   largest   0, mean 0.000, differing 0 of 230400
+  Cb (chroma as CbCr)    largest   0, mean 0.000, differing 0 of 57600
+  Cr (chroma as CbCr)    largest   0, mean 0.000, differing 0 of 57600
+  Cb (chroma as CrCb)    largest 173, mean 98.137, differing 57553 of 57600
+  Cr (chroma as CrCb)    largest 173, mean 98.137, differing 57553 of 57600
+  the chroma's order: CbCr; the picture EXACT
+  written: docs/rounds/t695-2026-12-05/dumps/d-main360-450.png
+-- high480 picture 100 (tile, stride 864 slice 480, time 3300000 us)
+tile: luma 430080 B (to 434176), chroma 229376 B from 434176; the dump 663552 B (the layout's 663552)
+picture 99 (time 3300000 us) against FFmpeg's:
+  luma                   largest   0, mean 0.000, differing 0 of 409920
+  Cb (chroma as CbCr)    largest   0, mean 0.000, differing 0 of 102480
+  Cr (chroma as CbCr)    largest   0, mean 0.000, differing 0 of 102480
+  Cb (chroma as CrCb)    largest 174, mean 97.379, differing 97202 of 102480
+  Cr (chroma as CrCb)    largest 174, mean 97.379, differing 97202 of 102480
+  the chroma's order: CbCr; the picture EXACT
+  written: docs/rounds/t695-2026-12-05/dumps/d-high480-100.png
+-- high720 picture 100 (tile, stride 1280 slice 720, time 3300000 us)
+tile: luma 942080 B (to 942080), chroma 491520 B from 942080; the dump 1433600 B (the layout's 1433600)
+picture 99 (time 3300000 us) against FFmpeg's:
+  luma                   largest   0, mean 0.000, differing 0 of 921600
+  Cb (chroma as CbCr)    largest   0, mean 0.000, differing 0 of 230400
+  Cr (chroma as CbCr)    largest   0, mean 0.000, differing 0 of 230400
+  Cb (chroma as CrCb)    largest 181, mean 98.137, differing 219464 of 230400
+  Cr (chroma as CrCb)    largest 181, mean 98.137, differing 219464 of 230400
+  the chroma's order: CbCr; the picture EXACT
+  written: docs/rounds/t695-2026-12-05/dumps/d-high720-100.png
+-- lin360 picture 100 (nv12, stride 640 slice 368, time 3300000 us)
+nv12: stride 640, slice 368; the dump 368640 B (the layout's 353280)
+picture 99 (time 3300000 us) against FFmpeg's:
+  luma                   largest 196, mean 62.523, differing 198933 of 230400
+  Cb (chroma as CbCr)    largest 235, mean 87.394, differing 51539 of 57600
+  Cr (chroma as CbCr)    largest 232, mean 87.780, differing 51531 of 57600
+  Cb (chroma as CrCb)    largest 232, mean 88.693, differing 55231 of 57600
+  Cr (chroma as CrCb)    largest 234, mean 91.081, differing 55294 of 57600
+  the chroma's order: CrCb; the picture differs (largest 234)
+  against picture 97's luma: largest 197, mean 62.886
+  against picture 98's luma: largest 203, mean 62.759
+  against picture 100's luma: largest 197, mean 62.320
+  against picture 101's luma: largest 197, mean 62.123
+  written: docs/rounds/t695-2026-12-05/dumps/d-lin360-100.png
+usb-alert: none
+2026-12-05 20:23:20 ended
+exit 0

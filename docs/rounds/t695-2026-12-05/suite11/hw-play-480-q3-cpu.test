@@ -1,0 +1,15 @@
+# T-697 (2026-12-06, suite11): the 480-row play in hardware with the state machine's decoded-picture queue for a
+# hardware decoder at 3 (media.video-queue.hw-accel-size; upstream 3, the software queue 10), the cpu way of composing:
+# hw14 found the video 460 to 860 ms behind the clock at a play's start, skipping to the next key picture.
+id: hw-play-480-q3-cpu
+section: Media and sound
+item: An H.264 video (854x480 high profile) plays 30 s straight through with 3 decoded pictures queued; the frames shown and dropped
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4
+kit: cavekit-youtube-acceleration.md R2
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true media.video-queue.hw-accel-size=3
+env: JIHAD_QUEUE_RUN=3 JIHAD_GPU_CPU_VIDEO=1 JIHAD_GPU_CPU_SCALE=1
+wait text st "playing" 40
+wait log 'jihad-omx. open: executing' 5
+wait text st "ended" 50
+wait text info "frames=" 3

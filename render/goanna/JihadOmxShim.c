@@ -108,7 +108,7 @@ typedef struct {
   long long hxFromUs; int hx[144], hxN, hxReads, hxLast, hxRun;   // THE HAND-INS' FLOOR: its window, the last reading, readings in a row on one side
   // THE HAND-INS' PHASE: the frame's period by regression (sums over the hand-ins' frame numbers), the window of
   // phases (us in the cycle), the last window's edge, windows read, whether it has decided this start
-  double phSkk, phSkt, phFrame; int phSeen; int ph[36], phN, phLast, phFirst, phRun, phReads, phDone, phSaid; long long phFromUs;
+  double phSkk, phSkt, phFrame; int phSeen; int ph[36], phN, phLast, phFirst, phRun, phReads, phDone, phSaid, phBig; long long phFromUs;
   int rows;                         // the pictures' height by the output port (0 not known): the phase is read to 480 rows
   int lateRun, farRun, resumes, seeks, moved, lost;   // pictures past or far before their moment in a row; what it followed
   unsigned long gated, late, far, early, plain; long maxWaitMs, maxLateMs;   // told at FreeHandle
@@ -294,7 +294,7 @@ static void gateFollow(Ctx* c, const long long* v) {
         c->state = 1; c->soft = 0;
         c->thetaUs = gGateStartMs >= 0 && c->startTs > gGateStartMs && c->startTs <= 130 ? (c->startTs - gGateStartMs) * 1000 : 0;
         if (gTrace) trace("START ts=%lld theta=%lld", c->startTs, c->thetaUs / 1000);
-        c->phFromUs = monoUs() + (long long)gGatePhaseFromMs * 1000; c->phN = 0; c->phReads = 0; c->phDone = 0; c->phSaid = 0; c->phLast = -1; c->phRun = 0;
+        c->phFromUs = monoUs() + (long long)gGatePhaseFromMs * 1000; c->phN = 0; c->phReads = 0; c->phDone = 0; c->phSaid = 0; c->phBig = 0; c->phLast = -1; c->phRun = 0;
         floorAnew(c);
       } else floorOnly(c);
     }
@@ -423,11 +423,17 @@ static void floorNote(Ctx* c, long long ts) {
       if (c->hxReads && labs(est - (long)c->hxLast) <= 25) { to = (est > c->hxLast ? est : (long)c->hxLast) * 1000LL; c->state = 1; c->soft = 1; c->hxRun = 0; how = "taken from the hand-ins"; }
       else how = "waited for (no stream time yet)";
     } else if (!c->soft) {                           // known but for the silence: down by whole chunks, on two readings
-      if (c->phSaid) how = "kept (the phase has read this start)";
-      else if (dev <= -35) {
+      // after the phase has read a start the floor still moves the stream time once, by a large silence the phase cannot
+      // tell (it reads the stream time modulo a frame: ten chunks more, 232 ms, sit where three do; probe89, Mojo, the
+      // floor reading -241, -247, -199 then -160 ms where the phase had taken 70 off): two readings in a row 130 ms or
+      // more below the stream time as it stands, where a usual start's floor has read at most 80 low
+      const long thr = c->phSaid ? -130 : -35;
+      if (c->phSaid && c->phBig) how = "kept (the phase has read this start)";
+      else if (c->phSaid && (dev > thr || dev < -500)) { how = "kept (the phase has read this start)"; c->hxRun = 0; }   // and never past half a second: a start's silence is not that long
+      else if (dev <= thr) {
         if (c->hxRun < 0) {
           const long hi = est > c->hxLast ? est : (long)c->hxLast, k = ((hi - was) * 1000 - chunk / 2) / chunk;
-          if (k < 0) { to = c->thetaUs + k * chunk; how = "moved down by whole chunks of silence"; c->phDone = 1; }
+          if (k < 0) { to = c->thetaUs + k * chunk; how = c->phSaid ? "moved down by whole chunks of silence the phase could not tell" : "moved down by whole chunks of silence"; c->phDone = 1; if (c->phSaid) c->phBig = 1; }
           c->hxRun = 0;
         } else c->hxRun = -1;
       } else c->hxRun = 0;

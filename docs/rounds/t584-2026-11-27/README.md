@@ -1143,3 +1143,15 @@ Starts with silence more had come in about one of three Mochi and Mojo runs (9 o
 before); eight usual starts in a row by chance at that rate is about one in twenty-six. The pace is the default under
 the gate now (`JihadAlsaShim.c`, A STREAM'S FIRST WRITES PACED; 0 by its knob turns it off), the phase and the floor
 kept behind it; measured in a longer round next.
+
+## 2026-12-06, 10:50 AM: page faults at a cold first tap (`probe88`)
+
+The system's major faults, faults and swap-ins (/proc/vmstat) every 100 ms through Mojo's keys (three runs with no tap
+before, one with the page tapped four seconds before), set against each pen down (`faults.py`): **no major fault and
+no swap-in in any tap's window** (from 500 ms before to 300 after), cold or warm; the minor faults the same at every
+tap and in a quiet window (14,000 to 27,000 in 800 ms: the frames' own buffers). So a quiet spell does not put code
+out of memory: paging is not the cold first tap. In these four runs the first key's picture came at 116, 130 and 120
+ms without the tap before and 76 with it, every run passing; the excess sat in the player's own leg (77 to 88 ms where
+a later key's is 8 to 10): the Flash player's handling of its first press after a quiet spell, in its own process.
+Ruled out so far: core 1, the lane's beat, the daemon's activation, the card's and the system compositor's main
+threads, the engine's collections, paging.

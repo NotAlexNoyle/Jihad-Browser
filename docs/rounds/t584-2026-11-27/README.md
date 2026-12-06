@@ -959,3 +959,47 @@ read as usual and two left undecided, none moved; 4 of 6 three-chunk starts move
 MP4 run, read as usual: there the player's own clock did not know of the silence either, phase and floor both at
 their usual places while the beeps came 70 ms late); 3 of 3 four-chunk starts moved by four. The reading comes some
 14 s into the stream: no sooner than the floor's, but exact, and never a usual run moved.
+
+## 2026-12-06, 12:15 to 1:35 AM: the phase on the device, the first tap on the new defaults (`probe80`)
+
+The daemon with the phase read, the beat at two minutes doubling to ten, core 1 held 30 s after a movie comes to be
+in front and 20 s after a finger in its card (`probe80.sh`, `probe80.log`).
+
+**The phase, six runs of the plain clip** (Mochi, Mojo, Mochi, Mojo, Enyo, Mochi): six usual starts (the beeps'
+onsets 48278 in each), six readings of "0 chunks more" (the edge 13.6 to 16.2 ms into the cycle), nothing moved, every
+run passes (the events 21 to 118 ms). No start with silence more came in these six, nor in the three of the regression.
+
+**The first tap, nine runs with every stage stamped:**
+
+| run | first tap's picture | = card in + player + to the card + card out | later taps |
+|---|---|---|---|
+| keys, Mochi (twice) | 93, 93 ms | 22 + 33 + 10 + 28; 17 + 38 + 16 + 21 | 43 to 58 |
+| keys, Enyo | 89 | 15 + 52 + 21 + 0 | 43, 44 |
+| keys, Mojo (twice) | 148, 153: the sound 46 and 61 ms BEFORE the picture, fails | 19 + 33 + 31 + 65; 17 + 33 + 17 + 86 | 44 to 56 |
+| piano, Mochi (twice) | 298, 297: over 250, fails | 23 + 201 + 19 + 55; 25 + 224 + 13 + 34 | 69 to 89 |
+| piano, Mojo | 130; its third tap 383 with the sound 55 ms after it (the tap took 315 ms to reach the daemon) | the stamps do not pair | 94 |
+| piano, Enyo | 94 | the stamps do not pair | 52, 64 |
+
+The outliers of probe77 (713, 412, 321 ms) are gone; the lane was not in a beat at any first tap. What is left has
+three parts: every stage is some 10 to 20 ms slower the first time (a first tap 90 where a later one is 45: inside
+the bar); the piano's own first press takes the player 200 to 224 ms (its second 25: the movie's first run of its
+press, inside the player); and in Mojo the first frame's way out of the card takes 65 and 86 ms where 21 is usual,
+which puts the key's sound before its picture (`probe81` asks whether that is the card's first tap or the movie's).
+
+**The regression, 27 runs** (the lane's, the two-card, the full-screen, the controls and the sync scripts in the
+three shells): 22 pass; the lane's, two-card, full-screen and controls scripts all pass. The five that fail:
+
+| run | what | cause |
+|---|---|---|
+| Mochi and Mojo, `flash-sync-video-h264` | one event 144 ms after its picture; two at 134 and 116 | pictures "sent early for want of buffers" (below) |
+| Enyo, `flash-sync-app-piano` | one sound 132 ms after its picture (median 110) | the piano's sound sits at 106 ms at the median of 103 kept runs, 129 at their 90th centile: the bar's edge, as before tonight |
+| Mochi, `flash-sync-app-keys` | the first tap's picture at 290 ms, its sound at 324 | picture and sound late together: the tap reached the player late (no stamps in this run) |
+| Mojo, `flash-sync-app-keys` | the first key's sound 53 ms before its picture | Mojo's first frame out of the card, as above |
+
+**Pictures sent early for want of buffers.** The gate keeps a waiting picture's output buffer; with 8 buffers more
+nine pictures may wait, 375 ms at 24 a second. The player hands its pictures in up to 200 ms ahead of its usual
+level for seconds at a time (the longest waits of these runs 430 to 589 ms), and then the oldest goes early: 54, 39,
+20, 534, 0 and 254 of the six runs' 716 pictures, 407 and 108 in two of the regression's, each such event 60 to 90 ms
+further after its picture (118 and 117 in the run with 534; 134 and 144 in the two that fail). `probe69` had none
+with the same 8 and `probe78`'s runs had 0 to 407 (why the level runs higher on some runs is not known). The default
+is now 15 more (24 buffers in all at most, 12 MB at most: 15 at 240 and 480 rows, 8 at 720), `probe81`.

@@ -1,0 +1,33 @@
+# T-695 (2026-12-06, suite2): a pause, a resume and a seek while playing, each timed by the page from the call to the element going on (a new frame painted with the time moving); the last picture captured at the end.
+# The hardware run (media.jihad-omx.enabled=true); its twin is sw-steps.
+id: hw-steps
+section: Media and sound
+item: An H.264 video pauses, resumes and seeks within a second each, and its last picture is the clip's last (the hardware decoder)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+wait text st "playing" 40
+wait line '[jihad-omx] open: executing' 5
+wait text info " t=3." 12
+probe s1 'HW.t("pause")'
+wait text tm "tm pause=" 5
+wait text tm "ok" 2
+probe s2 'HW.t("play")'
+wait text tm "tm play=" 5
+wait text tm "ok" 2
+wait text info " t=5." 12
+probe s3 'HW.t("seek", 20)'
+wait text tm "tm seek=" 8
+wait text tm "ok" 2
+wait text info " t=21." 12
+probe s4 'HW.t("seek", 5)'
+wait text tm "tm seek=" 8
+wait text tm "ok" 2
+wait text info " t=6." 12
+probe s5 'HW.t("seek", 26)'
+wait text tm "tm seek=" 8
+wait text tm "ok" 2
+wait text st "ended" 12
+probe ce 'HW.cap()'
+wait text cap "cap t=30.0" 5

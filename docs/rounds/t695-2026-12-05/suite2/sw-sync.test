@@ -1,0 +1,18 @@
+# T-695 (2026-12-06, suite2): the sync clip (426x240, 24 pictures a second, reordered pictures, AAC: a white frame with a beep every second or so; tools/host/flash-video-clips.sh, gen-sync-h264-main.mp4) in a <video> with sound: each beep against its white frame, the kit's bar 100 ms.
+# The software run (media.jihad-omx.enabled=false); its twin is hw-sync.
+id: sw-sync
+section: Media and sound
+item: An H.264 video's sound stays within 100 ms of its picture (the software decoder, the reference)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clipsync-h264-main.mp4&play=0&sound=1
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=false jihad.compat.trace=true jihad.media.autoplayWithSound=true
+wait text info "size=426x240" 40
+sound-record 36000 m
+probe go 'HW.play()'
+wait text st "ended" 45
+sound-record-end
+expect sound-read onsets-min 8
+expect av-sync events-min 8
+expect av-sync early-max 100
+expect av-sync late-max 100

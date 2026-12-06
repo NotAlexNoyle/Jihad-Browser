@@ -96,6 +96,35 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+## STATE AT 2026-12-06 2:05 AM New York (the session stopped at its usage limit; read this block first)
+
+**Running on the device, detached, each ends by itself (close-usb-alert last):**
+1. `docs/rounds/t584-2026-11-27/probe81.sh` (log `probe81.log`, to about 2:50 AM): the gate with 15 buffers more,
+   Mojo's first key with a tap on the page first (`suite34`), the sync scripts. Read it as probe80 was read
+   (README's last section).
+2. `docs/rounds/t695-2026-12-05/hw2.sh` (log `hw2.log`), queued behind it: the engine with the image fix pushed whole,
+   the four clips in hardware and software on Enyo, `hw-compare.py`. hw1 crashed in every hardware run (README of
+   that round, last section: `SharedPlanarYCbCrImage` never answered `AsSharedPlanarYCbCrImage()`).
+
+**Uncommitted, and why:**
+- `third_party/uxp/gfx/layers/ipc/SharedPlanarYCbCrImage.h` (the fix, built into the objdir at 1:52 AM): commit it
+  on the engine branch, `patch-queue.sh --add`, `update-engine.sh --pins`, `--check`, once hw2 shows pictures.
+- `render/goanna/JihadOmxShim.c`, `JihadAlsaShim.c`, `JihadFrameLock.h`, `BrowserPageGoanna.cpp`,
+  `render/browserserver/JihadBrowserServer.cpp`: T-584's phase reader, start rule, core hold, rarer beat, 15 buffers
+  (ON the device since 1:50 AM) PLUS the fixes for the one review of them (ck:inspector on Fable, 2 AM: 4 majors,
+  4 minors), which are edited in and NOT BUILT, NOT RUN: F-1 the hold's stamps were the wall clock against the
+  tick's monotonic one, so core 1 was held for good after a first touch (since 12-01; `jihadMonoMs`); F-2 `phSaid`
+  (a resume no longer silences the floor); F-3 no phase above 480 rows; F-4 the start rule to 130 ms, not 250;
+  F-5 a second paint asking at a lane's opening and the beat never under its first value; F-6 the late look 3 s;
+  F-7 the 30 s per page; F-8 the raised buffer count kept at a second read. The shim compiles on the host
+  (`replay.c`). Next: build the daemon (after hw2's bundle step), run a round like probe81 with a 480-row Flash
+  clip and an MP4 encoded straight to MP4, write the review into `review-2026-12-06.md`, then commit.
+- The first-tap readings of probe80 were taken with the core held for good (F-1): measure again after the fix.
+
+**Then:** the piano's first press is the movie's own activation (README, "Closed: the first press"): give
+`flash-sync-app-piano` an activation tap before its recording; T-584's kit and build-site rows; T-695's `suite2`
+(Media Source, a change of size, pause and seek timed, sound against picture; written and linted, never run).
+
 **STATE AT 2026-12-05 8:05 PM New York (the session's usage limit reached; this block is newer than the one below, whose "6:15 PM" was written at about 5:56 PM)**
 - Commits since b8afeb96, unpushed: ea85ce93 (reg1: the gate on by default breaks no Flash script; 54 of 60, the six
   are the open residues and T-699), 6bb6e5e5 (T-695's brief, probe switches, clips, picture compare), 78398b56 (T-717

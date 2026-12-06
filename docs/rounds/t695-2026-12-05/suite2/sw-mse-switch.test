@@ -1,0 +1,21 @@
+# T-695 (2026-12-06, suite2): a change of size in mid-stream as an adaptive stream makes it: 640x360 main profile to 10 s, then 854x480 high profile, one source buffer. A capture in each part, the size told by the page, then to the end.
+# The software run (media.jihad-omx.enabled=false); its twin is hw-mse-switch.
+id: sw-mse-switch
+section: Media and sound
+item: An H.264 video through Media Source Extensions that changes from 360 to 480 rows at 10 s shows the right picture in each part and plays through the change to its end (the software decoder, the reference)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?mse=1&v=clip30h264-360-main-frag.mp4&v2=clip30h264-480-high-frag.mp4&at=10
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=false jihad.compat.trace=true
+wait text st "playing" 40
+probe c1 'HW.at(3.3)'
+wait text cap "cap t=3.300 640x360" 15
+probe c2 'HW.at(14.966667)'
+wait text cap "cap t=14.967 854x480" 15
+probe c3 'HW.at(8.5)'
+wait text cap "cap t=8.500 640x360" 15
+probe go 'HW.play()'
+wait text info "size=854x480" 12
+probe c4 'HW.t("seek", 20)'
+wait text tm "ok" 8
+wait text st "ended" 30

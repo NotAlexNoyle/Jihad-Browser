@@ -1,0 +1,19 @@
+# T-695 (2026-12-06, suite2): the 360-row main-profile clip through Media Source Extensions (fragments of 2 s appended to one source buffer): three captures after seeks, then to the end.
+# The software run (media.jihad-omx.enabled=false); its twin is hw-mse-360.
+id: sw-mse-360
+section: Media and sound
+item: An H.264 video through Media Source Extensions starts, seeks to three places with the right picture at each and plays to its end (the software decoder, the reference)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?mse=1&v=clip30h264-360-main-frag.mp4
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=false jihad.compat.trace=true
+wait text st "playing" 40
+probe c1 'HW.at(3.3)'
+wait text cap "cap t=3.300" 15
+probe c2 'HW.at(14.966667)'
+wait text cap "cap t=14.967" 15
+probe c3 'HW.at(25.0)'
+wait text cap "cap t=25.000" 15
+probe go 'HW.play()'
+wait text st "ended" 30
+wait text info "size=640x360" 3

@@ -46,6 +46,12 @@ h264x clip30h264-360-base 640x360 baseline 3.0 700k
 h264x clip30h264-360-main 640x360 main 3.0 700k
 h264x clip30h264-480-high 854x480 high 3.1 1200k
 h264x clip30h264-720-high 1280x720 high 3.1 2500k
+# The same pictures fragmented for Media Source Extensions (jihad-hwvideo.html?mse=1): video only, one fragment a key
+# picture (2 s), the times absolute in each fragment (tfdt), so fragments of two sizes can follow one another in one
+# source buffer as an adaptive stream's do (the change of size in mid-stream, R1).
+for n in clip30h264-360-main clip30h264-480-high clip30h264-720-high; do
+  ff -i "$n.mp4" -an -c copy -movflags +frag_keyframe+empty_moov+default_base_moof "$n-frag.mp4"
+done
 # VP8 + Vorbis: the only clip whose <video> has an audio track, so the only one that can show
 # the mute/volume controls enabled on a <video>.
 ff -f lavfi -i "testsrc=size=320x240:rate=15:duration=12" -f lavfi -i "sine=frequency=440:duration=12" \

@@ -1,0 +1,71 @@
+2026-12-06 01:34:52 start battery: 97 % 4094 mV 4 mA (out), full 6355 mAh, up 9477 min
+2026-12-06 01:35:01 bundle: exit 0
+2026-12-06 01:36:44 engine push: exit 0 [engine-update] DONE
+== [enyo] hw-360-base: fail (0 lines, 0 kept, 166 s)
+[jihad-omx] selftest: ok (256x144, 426x240, 854x480, 1280x720; NEON path and plain loop agree), 145 ms
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 1 ms
+[jihad-omx] open: handle in 191 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 494 ms in all
+[jihad-omx] open: the port says 640x368 stride 640 slice 368, 18 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a 
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 3 ms
+[jihad-omx] reconfigure: the port says 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 36864
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: written straight into the image's buffer (one copy)
+== [enyo] sw-360-base: pass (7 lines, 0 kept, 63 s)
+== [enyo] hw-360-main: fail (0 lines, 0 kept, 49 s)
+[jihad-omx] selftest: ok (256x144, 426x240, 854x480, 1280x720; NEON path and plain loop agree), 121 ms
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 3 ms
+[jihad-omx] open: handle in 174 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 479 ms in all
+[jihad-omx] open: the port says 640x368 stride 640 slice 368, 18 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a 
+[jihad-omx] event: port settings changed (port 1, 0x0)
+[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 12 ms
+[jihad-omx] reconfigure: the port says 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 3686
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: written straight into the image's buffer (one copy)
+== [enyo] sw-360-main: pass (7 lines, 0 kept, 64 s)
+== [enyo] hw-480-high: fail (0 lines, 0 kept, 51 s)
+[jihad-omx] selftest: ok (256x144, 426x240, 854x480, 1280x720; NEON path and plain loop agree), 152 ms
+[jihad-omx] create: 854x480 (shown 854x480), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 1 ms
+[jihad-omx] open: handle in 188 ms; input 2 buffers of 1048576 B; output 18 buffers of 663552 B, 854x480 stride 864 slice 480, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 503 ms in all
+[jihad-omx] open: the port says 854x480 stride 864 slice 480, 18 buffers of 663552 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 854x480: 14 across, 15 rows of luma tiles, 8 of chroma, chroma at 434176, 663552 B a 
+[jihad-omx] event: port settings changed (port 1, 0x0)
+[jihad-omx] reconfigure: 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 11 ms
+[jihad-omx] reconfigure: the port says 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 854x480: 14 across, 15 rows of luma tiles, 8 of chroma, chroma at 434176, 6635
+[jihad-omx] out: time 0 us, 663552 B filled of 663552, offset 0, flags 0x10; 663552 B read; the sample is known
+[jihad-omx] picture: written straight into the image's buffer (one copy)
+== [enyo] sw-480-high: pass (7 lines, 0 kept, 65 s)
+== [enyo] hw-720-high: fail (0 lines, 0 kept, 48 s)
+[jihad-omx] selftest: ok (256x144, 426x240, 854x480, 1280x720; NEON path and plain loop agree), 286 ms
+[jihad-omx] create: 1280x720 (shown 1280x720), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 10 ms
+[jihad-omx] open: handle in 203 ms; input 2 buffers of 1048576 B; output 11 buffers of 1433600 B, 1280x720 stride 1280 slice 720, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 516 ms in all
+[jihad-omx] open: the port says 1280x720 stride 1280 slice 720, 11 buffers of 1433600 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 1280x720: 20 across, 23 rows of luma tiles, 12 of chroma, chroma at 942080, 143360
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 245760 and alignment: 8192[jihad-omx] reconfigure: 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (11 of 11 old buffers freed), 14 ms
+[jihad-omx] reconfigure: the port says 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 1280x720: 20 across, 23 rows of luma tiles, 12 of chroma, chroma at 942080,
+[jihad-omx] out: time 0 us, 1433600 B filled of 1433600, offset 0, flags 0x10; 1433600 B read; the sample is known
+[jihad-omx] picture: written straight into the image's buffer (one copy)
+== [enyo] sw-720-high: pass (7 lines, 0 kept, 68 s)
+[569408.654064] VIDC: vidc_freq = 133330000, req_perf_lvl = 108000
+[569408.654114] res_trk_set_perf_level(): Setting vidc freq to 133330000
+[569408.655707] VIDC: vidc_freq = 133330000, req_perf_lvl = 108000
+[569408.655723] res_trk_set_perf_level(): Setting vidc freq to 133330000
+[569408.655758]  msm_vidc_dec: Sending VDEC_MSG_EVT_CONFIG_CHANGED to client
+[569408.667022]  msm_vidc_dec: vid_dec_flush() called with dir = 1
+[569408.667185]  msm_vidc_dec: Sending VDEC_MSG_RESP_FLUSH_OUTPUT_DONE to client
+[569409.473462]  msm_vidc_dec: Inside vid_dec_release()
+[569409.473473]  msm_vidc_dec: Inside vid_dec_close_client()
+[569409.473863]  msm_vidc_dec: Sending VDEC_MSG_RESP_STOP_DONE to client
+[569409.476933] VIDC: vidc_freq = 48000000, req_perf_lvl = 37900
+[569409.499067]  msm_vidc_dec: Return from vid_dec_release()
+arena lost: 0
+2026-12-06 01:49:22 ended battery: 97 % 4094 mV 4 mA (out), full 6347 mAh, up 9492 min
+usb-alert: none
+exit 0

@@ -4,9 +4,16 @@
      ?play=0          do not start by itself (default: muted start, so no gesture is needed)
      ?sound=1         start with sound (needs jihad.media.autoplayWithSound=true)
      ?w=W             the element's width in CSS pixels (default 480)
+     ?mse=1           through Media Source Extensions: ?v is a fragmented file (make-media-assets.sh, NAME-frag.mp4: one
+                      fragment a key picture, 2 s), fetched whole and appended fragment by fragment
+     ?v2=FILE&at=T    with mse=1: from T seconds (a multiple of 2) the fragments are FILE's, its own init segment before
+                      them: a change of size in mid-stream as an adaptive stream makes it ("resize" in EV, size= in #info)
      #st              loading | playing | paused | ended | error:<code>
      #info            size, time, the frame counts (total/dropped), the events seen
      #cap             the last capture: "cap t=<time> <w>x<h> sum=<sum of the canvas bytes> grid=<8x8 means, hex>"
+     #tm              the last timed step: "tm <step>=<ms> ok|slow" (HW.t("pause"), HW.t("play"), HW.t("seek", T): from the
+                      call to the element's own sign that it went on: the pause event; for play and a seek while playing,
+                      a new frame painted with the time moving (mozPaintedFrames, currentTime); ok at 1000 ms or less)
      HW.cap()         capture the frame shown now; HW.at(T) pauses, seeks to T s and captures when the seek is done;
      HW.pause(), HW.play(), HW.seek(T), HW.src(FILE) (a change of source, as a change of size in mid-stream is not:
      that needs Media Source Extensions; jihad-mse-probe.html)
@@ -17,7 +24,7 @@ div{white-space:pre-wrap;word-break:break-all;width:740px;margin-top:6px}#st{col
 video{display:block;background:#000}canvas{display:none}</style></head>
 <body>
 <video id="m" preload="auto"></video>
-<div id="st">loading</div><div id="info"></div><div id="cap">cap none</div>
+<div id="st">loading</div><div id="info"></div><div id="cap">cap none</div><div id="tm">tm none</div>
 <canvas id="c"></canvas>
 <script>
 var q = function (k, d) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? decodeURIComponent(m[1]) : d; };
@@ -70,11 +77,69 @@ var HW = {
     v.currentTime = t;
     return 'asked ' + t;
   },
+  t: function (step, T) {
+    var tm = document.getElementById('tm'), b = performance.now(), n = 0;
+    var say = function () { var ms = Math.round(performance.now() - b); tm.textContent = 'tm ' + step + '=' + ms + (ms <= 1000 ? ' ok' : ' slow'); };
+    tm.textContent = 'tm ' + step + ' pending';
+    if (step === 'pause') { var p = function () { v.removeEventListener('pause', p); say(); }; v.addEventListener('pause', p); v.pause(); return 'timing pause'; }
+    var f0 = -1, t1 = -1, seeked = step !== 'seek';
+    if (step === 'seek') { var s = function () { v.removeEventListener('seeked', s); seeked = true; f0 = v.mozPaintedFrames || 0; t1 = v.currentTime; }; v.addEventListener('seeked', s); v.currentTime = T; }
+    else { f0 = v.mozPaintedFrames || 0; t1 = v.currentTime; HW.play(); }
+    var poll = setInterval(function () {
+      if (seeked && (v.mozPaintedFrames || 0) > f0 && v.currentTime > t1) { clearInterval(poll); say(); }
+      else if (++n > 500) { clearInterval(poll); tm.textContent = 'tm ' + step + '=never slow'; }
+    }, 20);
+    return 'timing ' + step;
+  },
   pause: function () { v.pause(); return 'pause'; },
   play: function () { var p = v.play(); if (p && p.catch) p.catch(function (e) { st.textContent = 'error:play ' + e.name; }); return 'play'; },
   seek: function (t) { v.currentTime = t; return 'seek ' + t; },
   src: function (f) { firstFrameMs = -1; t0 = performance.now(); v.src = f; HW.play(); return 'src ' + f; }
 };
-v.src = q('v', 'clip30h264-360-main.mp4');
+function boxes(buf) {
+  var u = new DataView(buf), o = 0, out = [];
+  while (o + 8 <= buf.byteLength) {
+    var n = u.getUint32(o), t = String.fromCharCode(u.getUint8(o + 4), u.getUint8(o + 5), u.getUint8(o + 6), u.getUint8(o + 7));
+    if (n < 8) break;
+    out.push({ t: t, o: o, n: n }); o += n;
+  }
+  return out;
+}
+function split(buf) {   // the init segment (all before the first moof) and each moof with its mdat
+  var b = boxes(buf), i = 0, end = 0, frags = [];
+  for (; i < b.length && b[i].t !== 'moof'; i++) end = b[i].o + b[i].n;
+  for (; i < b.length; i++) if (b[i].t === 'moof' && b[i + 1] && b[i + 1].t === 'mdat') frags.push(buf.slice(b[i].o, b[i + 1].o + b[i + 1].n));
+  return { init: buf.slice(0, end), frags: frags };
+}
+function get(f, done) {
+  var x = new XMLHttpRequest(); x.open('GET', f); x.responseType = 'arraybuffer';
+  x.onload = function () { if (x.status === 200) done(x.response); else st.textContent = 'error:fetch ' + x.status + ' ' + f; };
+  x.onerror = function () { st.textContent = 'error:fetch ' + f; }; x.send();
+}
+function mse(f1, f2, at) {
+  var type = 'video/mp4; codecs="avc1.64001F"';
+  if (typeof MediaSource === 'undefined' || !MediaSource.isTypeSupported(type)) { st.textContent = 'error:mse absent'; return; }
+  var ms = new MediaSource(), parts = [];
+  var start = function () {
+    var sb = ms.addSourceBuffer(type), k = 0;
+    var next = function () {
+      if (k < parts.length) { try { sb.appendBuffer(parts[k++]); } catch (e) { st.textContent = 'error:append ' + e.name; } return; }
+      if (ms.readyState === 'open') ms.endOfStream();
+      ev.push('mse-appended' + parts.length + '+' + Math.round(performance.now() - t0));
+    };
+    sb.addEventListener('updateend', next); sb.addEventListener('error', function () { st.textContent = 'error:sourcebuffer'; });
+    next();
+  };
+  get(f1, function (b1) {
+    var a = split(b1), cut = f2 ? Math.round(at / 2) : a.frags.length;
+    parts.push(a.init); for (var i = 0; i < cut && i < a.frags.length; i++) parts.push(a.frags[i]);
+    var go = function () { if (ms.readyState === 'open') start(); else ms.addEventListener('sourceopen', start); };
+    if (!f2) { go(); return; }
+    get(f2, function (b2) { var b = split(b2); parts.push(b.init); for (var j = cut; j < b.frags.length; j++) parts.push(b.frags[j]); go(); });
+  });
+  v.src = URL.createObjectURL(ms);
+}
+if (q('mse', '0') === '1') mse(q('v', 'clip30h264-360-main-frag.mp4'), q('v2', ''), parseFloat(q('at', '10')));
+else v.src = q('v', 'clip30h264-360-main.mp4');
 if (q('play', '1') !== '0') HW.play();
 </script></body></html>

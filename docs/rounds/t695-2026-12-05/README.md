@@ -41,3 +41,32 @@ repository: `probe2.sh` makes them again).
 - Still open for the device: what the calls answer when the arena is dead (cannot be provoked), the daemon's own
   user at /dev/msm_vidc_dec (the probe ran as root; Flash's child of the daemon opens it, so probably), a change of
   size in mid-stream, and the cost of the un-tile itself against the plain copy.
+
+## The module's first run on the device (`hw1.sh`, 2026-12-06, 1:35 AM): it opens, a picture comes, the daemon dies
+
+Engine 0145 with `media.jihad-omx.enabled` true, Enyo, the four clips each in hardware and in software
+(`suite/`, `hw1.log`, `hw1/`).
+
+| | 360 base | 360 main | 480 high | 720 high |
+|---|---|---|---|---|
+| the self test (layout, un-tile, NEON against the plain loop) | ok, 145 ms | ok, 121 ms | ok | ok |
+| the open to Executing (budget 1300 ms) | 494 ms | 479 ms | 503 ms | 516 ms |
+| the port before the stream is known, and after | 18 buffers of 368640 B, 640x368; then 9 | 18; then 10 | 18 of 663552 B; then 10 | 11 of 1433600 B; then 10 |
+| the first picture | filled 368640 of 368640 B, time 0, its sample known | the same | 663552 B | 1433600 B |
+| then | SIGSEGV | SIGSEGV | SIGSEGV | SIGSEGV |
+| the software run of the same clip | pass | pass | pass | pass |
+
+The daemon's own user opens `/dev/msm_vidc_dec` (the README's open point above: settled), the component runs as
+the probe's did, and the daemon died four times in mid-decode without the kernel's arena being lost: the kernel
+released the client each time (`vid_dec_release`, "arena lost: 0") and the next run opened in the same half second.
+
+**The crash** (the same stack and the same kind of address each time, `hw1/crash-*.txt`): the compositor's
+`BufferTextureHost::Upload` reading the Cb plane past the end of the texture's shared memory. The module asked the
+image "are you a shared texture?" (`AsSharedPlanarYCbCrImage()`) before writing a picture straight into its buffer,
+and the engine's `SharedPlanarYCbCrImage` never overrode that question: every image answered no, the daemon's images
+ARE shared textures, and `SharedPlanarYCbCrImage::AdoptData()` takes its plane offsets from `GetBuffer()`, which
+returns null in that class ("this should never be used"), so the descriptor's offsets were the planes' absolute
+addresses. Nothing upstream calls that pair of functions. Fixed in the engine: the class answers the question
+(`gfx/layers/ipc/SharedPlanarYCbCrImage.h`), so the module takes its two-copy way (a scratch buffer, then the
+engine's own `CopyData`) for shared textures. One copy into a shared texture (the tiles cut to the texture's own
+strides) is an optimisation for later: at 720 rows the second copy is some 2 to 3 ms of a picture's 12.

@@ -264,3 +264,24 @@ the chroma at the test pattern's sharp edges). More frames reach the card at 360
 at 480 rows: this page stands at zoom 0.78, so the CPU also scales the page's tiles under the video in every band
 frame, and the band frames still come at some 24 a second. What sets that pace is read next from the frame
 pipeline's own lines (`hw13`).
+
+## What paces a video's frames, and what drops them (an analysis of hw7 and hw11, noon)
+
+Read from the daemon's own lines and the code (an analysis by a subagent, its scripts in the scratchpad):
+
+- **The pace is two steps one after the other.** Only one band job is ever in flight: the main thread posts the next
+  job only after its tick has polled and published the last (`gpuRestart` after `msgPainted`; a band frame reads inside
+  the compositor's task, so the "composed, being read" state that would start a second job never comes). The period is
+  the job plus the main thread's turnaround: at 480 rows 48 ms by the GPU's way (job 33, turnaround about 15) and 41.7
+  by the CPU's (job 21, turnaround about 20); at 360 rows 43 and 36. So a faster composite alone barely moves the rate.
+  The express lane (a frame published while the main thread is away 40 ms or more) came 12 times in 30 s: not the pace.
+- **What the page counts as dropped** (getVideoPlaybackQuality) is the video sink's late discards and the state
+  machine's skips to the next key picture (when decoded video falls 60 ms behind the clock); pictures the compositor
+  replaces before compositing them are not counted. At 480 rows one skip in the first seconds (an OMX flush beside the
+  main thread's long pumps) was some 80 of the 147 dropped; the sink's late discards about 67.
+- Levers, in order: (1) for the hardware decoder, skip to a key picture only when video is far behind (built:
+  `media.jihad-omx.skip-behind-ms`, 400, engine pending; it decodes three times faster than real time); (2) overlap the
+  turnaround with the next composite (the express lane's takeover on a job done, or a second band job), on the CPU's
+  way, which would bring the period to the larger of the two, 30 a second at 480 rows; (3) shorten the turnaround
+  (the main thread is the one frame thread not boosted). The timeline lines (`JIHAD_GPU_TIMELINE=1`,
+  `JIHAD_TICK_LONG_MS=8`) would settle whether the turnaround is work or a wait for a core.

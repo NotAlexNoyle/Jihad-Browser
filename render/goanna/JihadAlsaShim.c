@@ -639,21 +639,23 @@ static void clockWrite(snd_pcm_t* pcm, snd_pcm_sframes_t r) {
   if (dl && dl(pcm, &d) == 0) clockNote(pcm, d < 0 ? 0 : d);
 }
 
-// A MEASUREMENT'S SWITCH (T-584, 2026-12-06, probe87): a stream's first writes paced. The player's sound thread writes
+// A STREAM'S FIRST WRITES PACED (T-584, 2026-12-06, probe87; ON by default under the gate since): The player's sound thread writes
 // its first three or four periods in one burst (15 to 30 ms) and then waits 55 to 70 ms for room; its stream's sound
 // joins the mix at the third 1024-frame chunk when it is decoded inside the burst and at the sixth or seventh when
 // it is not: 70 or 93 ms of silence more, in about one start of three in Mochi and Mojo, which the gate reads only 12
 // to 14 s in. With the first writes let through no faster than they play, each chunk is mixed as the one before it
 // goes, and the sound should join at the first chunk after it is decoded: a start's spread one chunk, not three or
-// four. The file /media/internal/.jihad-flash-alsa-pace-ms (else JIHAD_FLASH_ALSA_PACE_MS; 0 or absent: off, the
-// default): the ms between the starts of a stream's first writes, under the gate only; .jihad-flash-alsa-pace-n
-// (else 8): how many writes.
+// four. probe87: paced 25 ms apart, eight starts of eight in Mochi and Mojo had the usual onset (48278) and every
+// event in the bar; the same daemon without it, one start of four had three chunks more and stayed 71 to 149 ms late
+// (its player's own clock did not know of it either, so neither of the gate's readers could tell it). The file
+// /media/internal/.jihad-flash-alsa-pace-ms (else JIHAD_FLASH_ALSA_PACE_MS; else 25; 0: off): the ms between the
+// starts of a stream's first writes, under the gate only; .jihad-flash-alsa-pace-n (else 8): how many writes.
 static int gPaceMs = -1, gPaceMax = 8, gPaceN = 0;
 static long long gPaceNextMs = 0;
 static void paceWrite(snd_pcm_t* pcm, int first) {
   if (pcm != gFlashPcm) return;
   if (first) {
-    gPaceMs = 0; gPaceN = 0; gPaceMax = 8;
+    gPaceMs = 25; gPaceN = 0; gPaceMax = 8;   // the default since probe87 (below); 0 by the knobs: off
     const char* e = getenv("JIHAD_FLASH_ALSA_PACE_MS");
     if (e && *e) gPaceMs = atoi(e);
     else { FILE* f = fopen("/media/internal/.jihad-flash-alsa-pace-ms", "r"); if (f) { int v; if (fscanf(f, "%d", &v) == 1 && v >= 0 && v <= 200) gPaceMs = v; fclose(f); } }
@@ -661,7 +663,7 @@ static void paceWrite(snd_pcm_t* pcm, int first) {
     if (g) { int v; if (fscanf(g, "%d", &v) == 1 && v >= 1 && v <= 64) gPaceMax = v; fclose(g); }
     if (gPaceMs > 0 && !gateOn()) gPaceMs = 0;
     gPaceNextMs = nowMs() + gPaceMs;
-    if (gPaceMs > 0) fprintf(stderr, "[jihad-alsa] this stream's first %d writes are paced %d ms apart (a measurement's switch)\n", gPaceMax, gPaceMs);
+    if (gPaceMs > 0) fprintf(stderr, "[jihad-alsa] this stream's first %d writes are paced %d ms apart\n", gPaceMax, gPaceMs);
     return;
   }
   if (gPaceMs <= 0 || gPaceN >= gPaceMax) return;

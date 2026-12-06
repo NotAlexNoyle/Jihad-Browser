@@ -1518,6 +1518,9 @@ void BrowserPageGoanna::freeze() {
 }
 
 void BrowserPageGoanna::thaw(int key1, int key2, int size) {
+  // T-695 (the full-screen review's F3): "page-fullscreen" names no card, and another card's "0" restores every
+  // shell's bars: a page still in full screen when its card comes back to the front tells its card "1" again
+  mFullscreenTold = -1;
   // Reattach the (possibly new) shared buffers the adapter provides. Only resume
   // painting if BOTH required segments validate and fit the surface; otherwise
   // STAY FROZEN so maybePaint can't write a stale/reused segment (Codex P0). The
@@ -3140,7 +3143,13 @@ void BrowserPageGoanna::setHTML(const char* /*url*/, const char* body) {
 
 // Nav commands restart the load lifecycle so completion re-emits load+location.
 // back/forward/reload also clear editor focus so the VKB lowers over the new page (review #7 P2).
-void BrowserPageGoanna::pageBackward() { if (mPage) { fprintf(stderr, "[jihad-bs] pageBackward: canGoBack=%d canGoForward=%d\n", (int)mPage->CanGoBack(), (int)mPage->CanGoForward()); mPendingMouse.clear(); ++mNavGen; if (mPage->ClearEditorFocus()) mSink.msgEditorFocused(false,0,0); resetScrollForNavigation(); mLoadWasDone=false; mNeedsPaint=false; mLastProgress=0; mLoadStartMs = jihadNowMs(); mSink.msgLoadStarted(); mPage->GoBack(); } }
+void BrowserPageGoanna::pageBackward() {
+  // T-695: in a page's full screen the card's back leaves the full screen, as Escape does, and goes nowhere
+  if (mPage && mPage->InDomFullscreen()) { fprintf(stderr, "[jihad-bs] pageBackward: the page's full screen left\n"); mPage->ExitDomFullscreen(); return; }
+  // ... and a back that crossed the page's own leaving of it on the way (the card's flag still on) goes nowhere either
+  // (the review's F4: with no history it would show a load until the watchdog)
+  if (mFullscreenLeftMs && jihadNowMs() - mFullscreenLeftMs < 1500) { fprintf(stderr, "[jihad-bs] pageBackward: the page had just left its full screen, nothing done\n"); return; }
+  if (mPage) { fprintf(stderr, "[jihad-bs] pageBackward: canGoBack=%d canGoForward=%d\n", (int)mPage->CanGoBack(), (int)mPage->CanGoForward()); mPendingMouse.clear(); ++mNavGen; if (mPage->ClearEditorFocus()) mSink.msgEditorFocused(false,0,0); resetScrollForNavigation(); mLoadWasDone=false; mNeedsPaint=false; mLastProgress=0; mLoadStartMs = jihadNowMs(); mSink.msgLoadStarted(); mPage->GoBack(); } }
 void BrowserPageGoanna::pageForward() { if (mPage) { fprintf(stderr, "[jihad-bs] pageForward: canGoBack=%d canGoForward=%d\n", (int)mPage->CanGoBack(), (int)mPage->CanGoForward()); mPendingMouse.clear(); ++mNavGen; if (mPage->ClearEditorFocus()) mSink.msgEditorFocused(false,0,0); resetScrollForNavigation(); mLoadWasDone=false; mNeedsPaint=false; mLastProgress=0; mLoadStartMs = jihadNowMs(); mSink.msgLoadStarted(); mPage->GoForward(); } }
 void BrowserPageGoanna::pageReload()  { if (mPage) { mPendingMouse.clear(); ++mNavGen; if (mPage->ClearEditorFocus()) mSink.msgEditorFocused(false,0,0); resetScrollForNavigation(); mLoadWasDone=false; mNeedsPaint=false; mLastProgress=0; mLoadStartMs = jihadNowMs(); mSink.msgLoadStarted(); mPage->Reload(); } }
 void BrowserPageGoanna::pageStop()    { if (mPage) mPage->Stop(); }
@@ -4739,6 +4748,19 @@ void BrowserPageGoanna::emitLoadAndLocation() {
         jihad::PostNotification("video-playing", v ? "1" : "0");
         fprintf(stderr, "[jihad-bs] video %s: the card told (video-playing %d)\n", v ? "playing" : "stopped", v);
       }
+    }
+  }
+  // T-695: a page's element in full screen (or out of it): "page-fullscreen" 1/0 to the card, at once, so that it hides
+  // its own bars and the system's (and shows them again); read every tick, a pointer's test
+  if (mPage) {
+    const int fs = mPage->InDomFullscreen() ? 1 : 0;
+    if (fs != mFullscreenTold) {
+      if (mFullscreenTold >= 0 || fs) {
+        jihad::PostNotification("page-fullscreen", fs ? "1" : "0");
+        fprintf(stderr, "[jihad-bs] the page's full screen %s: the card told (page-fullscreen %d)\n", fs ? "entered" : "left", fs);
+      }
+      if (!fs && mFullscreenTold == 1) mFullscreenLeftMs = jihadNowMs();
+      mFullscreenTold = fs;
     }
   }
   if (mPage->LoadDone() && !mLoadWasDone) {

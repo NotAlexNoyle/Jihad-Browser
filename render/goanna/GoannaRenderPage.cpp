@@ -3470,6 +3470,23 @@ bool GoannaRenderPage::VideoPlaying() {
   return false;
 }
 
+// T-695: the engine (patch 0149) lets a page's element go full screen inside this embedding's window: it fills the
+// view, and the card is told (BrowserPageGoanna's tick, "page-fullscreen") to hide its own bars.
+bool GoannaRenderPage::InDomFullscreen() {
+  if (!mChrome) return false;
+  nsCOMPtr<nsIDocShell> ds = GetDocShell(mChrome->mBrowser);
+  if (!ds) return false;
+  nsCOMPtr<nsIContentViewer> cv; ds->GetContentViewer(getter_AddRefs(cv));
+  if (!cv) return false;
+  nsIDocument* doc = cv->GetDocument();
+  return doc && doc->GetUnretargetedFullScreenElement() != nullptr;
+}
+void GoannaRenderPage::ExitDomFullscreen() {
+  if (!mChrome || !mChrome->mBrowser) return;
+  nsCOMPtr<nsIDOMWindowUtils> u = GetWindowUtils(mChrome->mBrowser);
+  if (u) u->ExitFullscreen();
+}
+
 bool GoannaRenderPage::GetLoadError(bool* failed, int* code, std::string* url) {
   if (!mChrome) return false;
   if (failed) *failed = mChrome->mLoadFailed;

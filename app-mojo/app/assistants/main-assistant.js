@@ -680,6 +680,50 @@ MainAssistant.prototype.mediaStateChanged = function () {
 	}
 };
 
+//* T-695 (cavekit-youtube-acceleration.md R1, "plays full screen"): the page's full screen began or ended. The
+//* notification goes to every card of this browser and names none: a "1" is taken by the card in front (the one the
+//* finger was on), a "0" by any card whose page's full screen is on, so no card is left with its bars hidden.
+MainAssistant.prototype.pageFullScreen = function (on) {
+	var win = this.controller.window;
+	var behind = this.cardInFront === false || !!(win && win.PalmSystem && win.PalmSystem.isActivated === false);
+	if (on && behind) {
+		if (!this.pageFs) { Mojo.Log.error("[T-695] page-fullscreen 1 not taken: the card is behind"); }
+		return;
+	}
+	this.setPageFullScreen(on, on ? "the page entered it" : "the page left it");
+};
+
+//* The element fills the web view by itself (the node is the whole card below the status bar already: fitWebViewToScreen).
+//* Here the floating top strip (the address bar, the find bar in it) and the command row leave: the strip by its display,
+//* so the adapter's header goes to 0 with it (applyHeaderHeight), the row by the scene's setMenuVisible; and the scene asks
+//* for full screen (enableFullScreenMode: the status bar hidden, this scene only). Out, all come back as they were: the row
+//* only if it was showing, a full screen the scene already had left on. A load start and the daemon gone put it back too.
+MainAssistant.prototype.setPageFullScreen = function (on, why) {
+	on = !!on;
+	if (on === !!this.pageFs) { return; }
+	this.pageFs = on;
+	var bar = this.controller.get("jihad-topbar");
+	if (on) {
+		this.pageFsMenuWas = this.commandMenuModel.visible !== false;
+		this.pageFsSystemWas = !!this.fullScreenMode;
+	}
+	if (bar) { bar.style.display = on ? "none" : ""; }
+	if (this.pageFsMenuWas) { this.controller.setMenuVisible(Mojo.Menu.commandMenu, !on); }
+	if (!this.pageFsSystemWas) { this.setFullScreenMode(on); }
+	// the node and the header for the new space now; the window's own resize (the status bar) runs _fitOnResize again
+	this.fitWebViewToScreen();
+	this.applyHeaderHeight();
+	this.onPageScrolled(this._pageY);
+	Mojo.Log.error("[T-695] page full screen " + (on ? "on" : "off") + " (" + why + "): bars " + (on ? "hidden" : "back") +
+		", system full screen " + (this.fullScreenMode ? "on" : "off"));
+};
+
+//* The scene's full-screen mode (Mojo's per-scene switch), remembered so the page's full screen can put it back as it was.
+MainAssistant.prototype.setFullScreenMode = function (on) {
+	this.fullScreenMode = !!on;
+	this.controller.enableFullScreenMode(this.fullScreenMode);
+};
+
 // --- T-602: the screen lock while a video plays (main-scene.html #jihad-lock-*), from the Atlas app's 0.9.6 ---
 // The button at the top right of the page; locked, the shield over the page takes every tap, a tap shows "Screen
 // locked", a tap on that asks "Unlock controls?", a second tap unlocks.
@@ -1220,6 +1264,11 @@ MainAssistant.prototype.handleNotification = function (response) {
 		this.videoPlaying(response.text === "1");
 		return;
 	}
+	// T-695: the page's element went into HTML5 full screen ("1") or left it ("0"): the bars and the status bar
+	if (response.category === "page-fullscreen") {
+		this.pageFullScreen(response.text === "1");
+		return;
+	}
 	if (response.category === "chrome-clear-history") {
 		JihadHistory.clear();
 	}
@@ -1253,7 +1302,7 @@ MainAssistant.prototype.handleNotification = function (response) {
 	}
 	if (response.category === "find-open") {
 		// Ctrl is still held: its release must not open Mojo's accent picker on the find field (handleCtrlF)
-		if (this.cardInFront !== false) { this._eatCtrlUp = !!this._ctrlHeld; this.showFind(); }
+		if (this.cardInFront !== false && !this.pageFs) { this._eatCtrlUp = !!this._ctrlHeld; this.showFind(); }   // not over a page in full screen: its bar is hidden there (T-695)
 		return;
 	}
 	if (response.category === "page-hold") {
@@ -1976,6 +2025,15 @@ MainAssistant.prototype.handleRetry = function () {
 
 //* Menu commands and the back gesture (Mojo's chain of command).
 MainAssistant.prototype.handleCommand = function (event) {
+	if (event.type === Mojo.Event.back && this.pageFs) {
+		// T-695: first, the page's full screen: the gesture is the adapter's goBack, which the daemon takes for "leave the
+		// page's full screen" then and does not navigate. Sent even with no history behind the page (where Mojo would pop
+		// the scene or minimise the card), and stopped, so nothing else happens. The bars come back with the daemon's "0".
+		this.callBrowserAdapter("goBack");
+		this.stopEvent(event);
+		Mojo.Log.error("[T-695] back gesture in the page's full screen: goBack sent to leave it, the card stays");
+		return;
+	}
 	if (event.type === Mojo.Event.command) {
 		switch (event.command) {
 		case "jihad-back":
@@ -2354,6 +2412,9 @@ MainAssistant.prototype.handleCreatePage = function (event) {
 // --- load state -------------------------------------------------------------
 
 MainAssistant.prototype.handleLoadStarted = function () {
+	// T-695: a load (a new page, or this one again) while the page's full screen was on: the bars come back, so they can
+	// never stay hidden over a page that is not in full screen
+	this.setPageFullScreen(false, "a page load started");
 	this.hideFind();   // R5: a new page is not searched with the old word
 	this._serverSeen = true;   // a load event comes from a daemon: an engine is up (handleServerDisconnect's wording)
 	this.loadFailed = false;
@@ -2402,6 +2463,8 @@ MainAssistant.prototype.handleServerDisconnect = function () {
 	// the offer to save a login went with the daemon (cavekit-login-autofill.md R1): the key and the sheet go now; a new
 	// daemon holds no offer and would never say "none" for one it never had
 	this.loginOfferWord("none");
+	// T-695: a daemon gone cannot say "0" for the page's full screen it had: the bars come back now
+	this.setPageFullScreen(false, "the daemon went away");
 	if (!this._serverSeen) {
 		this.showError(null, $L("Starting the browser engine..."));
 		this.setText("jihad-error-title", $L("One moment"));

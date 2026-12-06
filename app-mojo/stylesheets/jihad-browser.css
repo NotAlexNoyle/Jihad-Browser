@@ -335,6 +335,14 @@
 .palm-menu.command-menu.jihad-cmdmenu .palm-menu-text {
 	pointer-events: auto;
 }
+/* T-695: the row hidden for the page's full screen. The scene's setMenuVisible(false) only adds "faded" (opacity 0, and
+   pointer-events: none on the row, which the rule above turns back on for the circles): unseen, they would still take the
+   taps meant for the page's own controls at the foot of a full-screen video. */
+.palm-menu.command-menu.jihad-cmdmenu.faded .palm-menu-button,
+.palm-menu.command-menu.jihad-cmdmenu.faded .palm-menu-label,
+.palm-menu.command-menu.jihad-cmdmenu.faded .palm-menu-text {
+	pointer-events: none;
+}
 .palm-menu.command-menu.jihad-cmdmenu .palm-menu-fade {
 	position: absolute;
 	top: 0;

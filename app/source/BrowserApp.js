@@ -305,9 +305,11 @@ enyo.kind({
 		if (inResponse.category === "media-playing") { this.mediaPlaying(inResponse.text === "1"); return; }
 		// T-602: a <video> plays (with sound or without): the screen lock's button over the view, and the hold too
 		if (inResponse.category === "video-playing") { this.videoPlaying(inResponse.text === "1"); return; }
+		// T-695: the page's element went into HTML5 full screen ("1") or left it ("0"): the bars and the status bar
+		if (inResponse.category === "page-fullscreen") { this.pageFullScreen(inResponse.text === "1"); return; }
 		// cavekit-find-on-page.md: the count of a search, and Ctrl+F on a keyboard (to the card in front)
 		if (inResponse.category === "find-result") { if (this._cardInFront !== false) { this.$.browser.findResult(inResponse.text); } return; }
-		if (inResponse.category === "find-open") { if (this._cardInFront !== false) { this.showFindOnPage(); } return; }
+		if (inResponse.category === "find-open") { if (this._cardInFront !== false && !this.$.browser.isPageFullScreen()) { this.showFindOnPage(); } return; }   // not over a page in full screen: its bar is hidden there (T-695)
 		if (inResponse.category === "page-hold") { this.$.browser.pageHold(inResponse.text); return; }
 		if (inResponse.category === "page-copied") { this.$.browser.pageCopied(inResponse.text); return; }
 		// What the engine says about a copy or a cut is broadcast to every card; it is
@@ -451,6 +453,20 @@ enyo.kind({
 		this.$.browser.setVideoPlaying(this._videoOn);
 		this.mediaStateChanged();
 	},
+	//* T-695: the page's full screen began or ended (Browser.setPageFullScreen does the bars and the system's full screen).
+	//* The notification goes to every card of this browser and names none: a "1" is taken by the card in front with its
+	//* page showing (the one the finger was on), a "0" by any card whose page's full screen is on, so no card is left with
+	//* its bars hidden.
+	pageFullScreen: function(inOn) {
+		var b = this.$.browser;
+		if (!b) { return; }
+		var behind = this._cardInFront === false || (window.PalmSystem && PalmSystem.isActivated === false);
+		if (inOn && (behind || !this.isBrowserShowing())) {
+			if (!b.isPageFullScreen()) { enyo.log("[T-695] page-fullscreen 1 not taken: " + (behind ? "the card is behind" : "no page showing")); }
+			return;
+		}
+		b.setPageFullScreen(inOn, inOn ? "the page entered it" : "the page left it");
+	},
 	//* The hold follows sound (media-playing) or a playing video (video-playing), whichever is on.
 	mediaStateChanged: function() {
 		var on = this._mediaOn || this._videoOn;
@@ -490,6 +506,8 @@ enyo.kind({
 	browserHidden: function() {
 		enyo.keyboard.setResizesWindow(true);
 		this.$.browser.viewCall("deactivate");
+		// T-695: the start page over a page that was in full screen gets the status bar back
+		this.$.browser.setPageFullScreen(false, "the page view left");
 	},
 	browserClosed: function() {
 		this.gotoView("startPage");
@@ -1045,6 +1063,12 @@ enyo.kind({
 		this.$.toaster.close();
 	},
 	backHandler: function(inSender, e) {
+		// T-695: first, the page's full screen: the gesture leaves it and does nothing else (no step back in history, no
+		// close to the start page, the card not minimised)
+		if (this.$.browser && this.$.browser.pageFullScreenBack()) {
+			e.preventDefault();
+			return;
+		}
 		var n = this.$.pane.getViewName();
 		switch (n) {
 			case "browser":

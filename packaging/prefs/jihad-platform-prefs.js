@@ -161,6 +161,11 @@ pref("media.ffvpx.vpx.enabled", false);
 // person notices least (a sound late, not early).
 pref("media.jihad.video-lead-ms", 125);
 
+// A page's element in full screen (a <video>'s own button; YouTube's): off in the engine's defaults (a browser's own
+// prefs turn it on), and this embedding refused it besides (engine 0149: done inside the card's view, the card told to
+// hide its bars; the card's back gesture leaves it). A user's gesture is still needed to ask for it.
+pref("full-screen-api.enabled", true);
+
 // WHY AN UNDECODABLE CLIP NEEDS NO WORK FROM US: the GRE degrades visibly and the assets ship.
 // videocontrols' error branch shows its status overlay with the label picked off
 // video.error.code ("Video format or MIME type is not supported.") — seen on the device for an

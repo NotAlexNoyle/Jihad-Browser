@@ -210,6 +210,9 @@ enyo.kind({
 				if (inner._boxSize) { inner._boxSize = enyo.fetchControlSize(inner); }
 				if (inner.updateViewportSize) { inner.updateViewportSize(); } else if (inner.resize) { inner.resize(); }
 			}
+			// T-695: the view's top and height moved (the bars of the page's full screen gone or back, the find bar): the
+			// lock over a playing video goes where the view now is
+			if (this.$.lockButton.showing) { this.placeLockParts(); }
 		});
 	},
 	//* @protected
@@ -483,6 +486,8 @@ enyo.kind({
 	//* so the key and the sheet go now. A new daemon holds no offer and would never say "none" for one it never had.
 	viewServerGone: function() {
 		this.loginOfferWord(this, "none");
+		// T-695: a daemon gone cannot say "0" for the page's full screen it had: the bars come back now
+		this.setPageFullScreen(false, "the daemon went away");
 	},
 	//* BrowserApp's word that the card came to the front (true) or left it: an offer told meanwhile opens its sheet then.
 	setCardInFront: function(inFront) {
@@ -934,6 +939,9 @@ enyo.kind({
 	engineDownloadFinished: function(inSender, inUrl, inMimeType, inPath) { this.doEngineDownloadFinished(inUrl, inMimeType, inPath); },
 	engineDownloadError: function(inSender, inUrl, inMessage) { this.doEngineDownloadError(inUrl, inMessage); },
 	loadStarted: function() {
+	   // T-695: a load (a new page, or this one again) while the page's full screen was on: the bars come back, so they can
+	   // never stay hidden over a page that is not in full screen
+	   this.setPageFullScreen(false, "a page load started");
 	   // R5: a new page is not searched with the old word
 	   if (this.$.findBar.showing) { this.$.findBar.close(); }
 	   this._lastProgress = 0;
@@ -985,6 +993,40 @@ enyo.kind({
 		this._locked = false;
 		this.$.lockShield.hide(); this.$.lockNotice.hide(); this.$.lockButton.hide();
 		this.$.lockButton.removeClass("jihad-lock-on");
+	},
+	//* T-695 (cavekit-youtube-acceleration.md R1, "plays full screen"): the page put an element into HTML5 full screen (on)
+	//* or took it out (BrowserApp.pageFullScreen; a load start, the daemon gone and the view leaving put it back too). The
+	//* element fills the view by itself; here the card's own bars leave (css/browser.css .jihad-page-fullscreen: their own
+	//* showing state is not touched, so the find bar comes back with its word and its count) and the system is asked for a
+	//* full-screen card (enyo.setFullScreen, framework/source/palm/system/system.js: the status bar hidden, this window
+	//* only). Out, both come back as they were: a system full screen the card already had is left on.
+	setPageFullScreen: function(inOn, inWhy) {
+		var on = !!inOn;
+		if (on === !!this._pageFullScreen) { return; }
+		this._pageFullScreen = on;
+		if (on) { this._systemFullScreenBefore = !!this._systemFullScreen; }
+		if (!this._systemFullScreenBefore) { this.setSystemFullScreen(on); }
+		this.addRemoveClass("jihad-page-fullscreen", on);
+		this.refitView();   // the engine's view takes the new height; the lock follows the view
+		enyo.log("[T-695] page full screen " + (on ? "on" : "off") + " (" + inWhy + "): bars " + (on ? "hidden" : "back") +
+			", system full screen " + (this._systemFullScreen ? "on" : "off"));
+	},
+	//* The card's system full screen through Enyo's own call, remembered so the page's full screen can put it back as it was.
+	setSystemFullScreen: function(inOn) {
+		this._systemFullScreen = !!inOn;
+		enyo.setFullScreen(this._systemFullScreen);
+	},
+	isPageFullScreen: function() {
+		return !!this._pageFullScreen;
+	},
+	//* T-695: the back gesture while the page's element is in full screen (BrowserApp.backHandler, first): the adapter's
+	//* goBack, which the daemon takes for "leave the page's full screen" then and does not navigate. Sent even with no
+	//* history behind the page, where goBack would close the page to the start page. The bars come back with the "0".
+	pageFullScreenBack: function() {
+		if (!this._pageFullScreen) { return false; }
+		this.$.view.callBrowserAdapter("goBack");
+		enyo.log("[T-695] back gesture in the page's full screen: goBack sent to leave it, the card stays");
+		return true;
 	},
 	placeLockParts: function() {
 		var b = this.$.view.hasNode() ? this.$.view.getBounds() : null;

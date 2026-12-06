@@ -523,9 +523,11 @@ enyo.kind({
 				if (resp.category === "media-playing") { this.mediaPlaying(resp.text === "1"); return; }
 				// T-602: a <video> plays (with sound or without): the screen lock's button, and the hold too
 				if (resp.category === "video-playing") { this.videoPlaying(resp.text === "1"); return; }
+				// T-695: the page's element went into HTML5 full screen ("1") or left it ("0"): the bars and the status bar
+				if (resp.category === "page-fullscreen") { this.pageFullScreen(resp.text === "1"); return; }
 				// cavekit-find-on-page.md: the count of a search, and Ctrl+F on a keyboard (to the card in front)
 				if (resp.category === "find-result") { this.findResult(resp.text); return; }
-				if (resp.category === "find-open") { if (this._cardInFront !== false) { this.showFindBar(); } return; }
+				if (resp.category === "find-open") { if (this._cardInFront !== false && !this._pageFs) { this.showFindBar(); } return; }   // not over a page in full screen: its bar is hidden there (T-695)
 				if (resp.category === "page-hold") { this.pageHold(resp.text); return; }
 				if (resp.category === "page-copied") { this.pageCopied(resp.text); return; }
 				// What the engine says about a copy or a cut is broadcast to every card;
@@ -751,6 +753,9 @@ enyo.kind({
 		new PalmServiceBridge().call("palm://com.palm.applicationManager/launch", JSON.stringify({id: this._leSettingsApp}));
 	},
 	loadStarted: function() {
+		// T-695: a load (a new page, or this one again) while the page's full screen was on: the bars come back, so they can
+		// never stay hidden over a page that is not in full screen
+		this.setPageFullScreen(false, "a page load started");
 		// R5: a new page is not searched with the old word
 		if (this.$.findBar.showing) { this.$.findBar.close(); }
 		this._loadFailed = false;
@@ -838,6 +843,8 @@ enyo.kind({
 	// so the key and the sheet go now. A new daemon holds no offer and would never say "none" for one it never had.
 	viewServerGone: function() {
 		this.loginOfferWord(this, {word: "none"});
+		// T-695: a daemon gone cannot say "0" for the page's full screen it had: the bars come back now
+		this.setPageFullScreen(false, "the daemon went away");
 	},
 	loginOfferWord: function(inSender, inEvent) {
 		var w = inEvent && inEvent.word;
@@ -1004,6 +1011,64 @@ enyo.kind({
 		this.inherited(arguments);
 		if (this._pendingTheme !== undefined) { var t = this._pendingTheme; delete this._pendingTheme; this.applyTheme(t); }
 		this.listenCtrlF();
+		this.listenPageFullScreenBack();
+	},
+	//* T-695: the back gesture while the page's element is in full screen. This shell takes no back gesture otherwise (the
+	//* system's default stands: the card is minimised). webOS hands the gesture to a card as key 27 (Back in the webOS key
+	//* table), and both frameworks of the device take its keyup for "back" and keep the card by preventing its default:
+	//* Enyo 1's dom/Gesture.js, Mojo's controller_stage.js _keyHandler (Mojo.Controller.isGoBackKey). Here it is the
+	//* adapter's goBack, which the daemon takes for "leave the page's full screen" then and does not navigate; nothing
+	//* else (no history step, no minimised card). The bars come back with the daemon's "0".
+	listenPageFullScreenBack: function() {
+		if (this._fsBack) { return; }
+		var self = this;
+		this._fsBack = function(e) {
+			if (!self._pageFs || !e || e.type !== "keyup" || e.keyCode !== 27) { return; }
+			// a sheet, a menu or a dialog of the card's open over the page keeps its own back (the review's F5)
+			var open = document.querySelectorAll(".jihad-menu-overlay, .jihad-modal-overlay, .jihad-dialog-box");
+			for (var i = 0; i < open.length; i++) { if (open[i].offsetParent !== null) { return; } }
+			e.preventDefault();
+			e.stopPropagation();
+			self.$.view.callBrowserAdapter("goBack");
+			enyo.log("[T-695] back gesture in the page's full screen: goBack sent to leave it, the card stays");
+		};
+		document.addEventListener("keyup", this._fsBack, true);
+	},
+	//* T-695 (cavekit-youtube-acceleration.md R1, "plays full screen"): the page's full screen began or ended. The
+	//* notification goes to every card of this browser and names none: a "1" is taken by the card in front (the one the
+	//* finger was on), a "0" by any card whose page's full screen is on, so no card is left with its bars hidden.
+	pageFullScreen: function(inOn) {
+		var behind = this._cardInFront === false || (window.PalmSystem && window.PalmSystem.isActivated === false);
+		if (inOn && behind) {
+			if (!this._pageFs) { enyo.log("[T-695] page-fullscreen 1 not taken: the card is behind"); }
+			return;
+		}
+		this.setPageFullScreen(inOn, inOn ? "the page entered it" : "the page left it");
+	},
+	//* The element fills the view by itself; here the toolbar, the progress bar and the find bar leave (JihadBrowser.css
+	//* .jihad-page-fs: their own showing state is not touched, so the find bar comes back with its word and its count), the
+	//* view is laid out again to take the whole card, and the system is asked for a full-screen card (the status bar hidden,
+	//* this window only). Out, both come back as they were: a system full screen the card already had is left on. A load
+	//* start and the daemon going away put it back too.
+	setPageFullScreen: function(inOn, inWhy) {
+		var on = !!inOn;
+		if (on === !!this._pageFs) { return; }
+		this._pageFs = on;
+		if (on) { this._systemFullScreenBefore = !!this._systemFullScreen; }
+		if (!this._systemFullScreenBefore) { this.setSystemFullScreen(on); }
+		this.addRemoveClass("jihad-page-fs", on);
+		this.resize();   // the view takes the bars' rows (or gives them back) and tells the adapter its new size
+		enyo.log("[T-695] page full screen " + (on ? "on" : "off") + " (" + inWhy + "): bars " + (on ? "hidden" : "back") +
+			", system full screen " + (this._systemFullScreen ? "on" : "off"));
+	},
+	//* The card's system full screen. Mochi has no call of its own for it: this is the card's PalmSystem.enableFullScreenMode,
+	//* the one Enyo 1's enyo.setFullScreen and Mojo's enableFullScreenMode both hand over to. Remembered so the page's
+	//* full screen can put it back as it was.
+	setSystemFullScreen: function(inOn) {
+		this._systemFullScreen = !!inOn;
+		if (window.PalmSystem && window.PalmSystem.enableFullScreenMode) {
+			window.PalmSystem.enableFullScreenMode(this._systemFullScreen);
+		}
 	},
 	//* cavekit-find-on-page.md R1: Ctrl+F on a hardware keyboard while its keys come to the card (a card just opened: no
 	//* field has them, nor the page). Keys aimed at the page's plugin are the daemon's to judge: its keyDown sends

@@ -257,6 +257,10 @@ public:
   // Navigation controls (map to the YAP back/forward/reload/stop commands).
   void GoBack();
   void GoForward();
+  // T-695 (cavekit-youtube-acceleration.md R1, "plays full screen"): whether the page's document has an element in DOM
+  // full screen (a video's own button, a page's requestFullscreen), and leaving it (the card's back gesture).
+  bool InDomFullscreen();
+  void ExitDomFullscreen();
   void Reload();
   void Stop();
   void ClearHistory();   // YAP: clearHistory — purge session history

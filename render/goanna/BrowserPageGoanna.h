@@ -953,6 +953,8 @@ private:
   std::map<void*, int>     mPluginRectIds;
   std::map<int, FlashRect> mEmittedFlashRects;
   int64_t mPluginTouchMs = 0;   // T-584: the last pen down on a movie (the core hold's touch trigger)
+  int mFullscreenTold = -1;     // T-695: "page-fullscreen" as last told to the card (-1 never)
+  int64_t mFullscreenLeftMs = 0; // T-695: when the page last left its full screen (a back crossing it goes nowhere)
   int64_t mOffSeenMs = 0;       // T-584: when the express thread first saw a noted frame the card has not (0: none)
   // T-598: the video controls' strips, sent as the adapter's DEFAULT interactive rects (type 0: touches there go to the
   // page, no movie latch); a map of their own so nothing that asks "is a plugin on the page" counts them

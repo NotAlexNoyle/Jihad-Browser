@@ -608,6 +608,19 @@ input.jihad-address {
 	.jihad-lock-notice { top: 50%; margin-top: -17px; }
 }
 
+/* T-695: the page's element in HTML5 full screen (JihadBrowser.js setPageFullScreen): the toolbar, the progress bar and
+   the find bar out of the card, so the view takes all of it. Their own showing state is left alone, so they come back
+   exactly as they were. The view now starts at the card's top: the lock keeps its place on it (12 px down; landscape,
+   halfway down). */
+.jihad-page-fs .jihad-actionbar,
+.jihad-page-fs .jihad-progress,
+.jihad-page-fs .jihad-findbar { display: none !important; }
+.jihad-page-fs .jihad-lock-button { top: 12px; }
+.jihad-page-fs .jihad-lock-shield { top: 0; }
+@media (orientation: landscape) {
+	.jihad-page-fs .jihad-lock-button { top: 50%; margin-top: -24px; }
+}
+
 /* T-683 (cavekit-login-autofill.md R1): the key beside the padlock, a login of this card's page offered for saving.
    It stands after the padlock when there is one, and the address's text makes room for both. */
 .jihad-key-btn { right: auto; left: 6px; }

@@ -219,6 +219,14 @@ static void jihadWriteFile(const std::string& path, const char* content, mode_t 
 static void jihadExecScript(const char* script, const char* arg) {
   char* const env[] = { (char*)"PATH=/usr/bin:/bin:/usr/sbin:/sbin", nullptr };
   char* const argv[] = { (char*)"sh", (char*)script, (char*)arg, nullptr };
+  // Nothing of the daemon's goes with it but the three standard streams (T-696, 2026-12-06, hw5): the level's
+  // subscriber lives as long as a page's sound plays and held, among every descriptor open at its fork, the write end
+  // of the pipe inside the vendor's OMX video decoder. That library ends its message thread by closing the pipe and
+  // joining the thread; with a copy of the write end alive in the script the thread never saw the end, and
+  // OMX_FreeHandle stood 9 to 13 s (until the script was replaced) whenever a video's decoder was closed while its
+  // sound played on: a card behind another, a failure in mid-stream; half a second at a clip's end. Plain closes:
+  // only async-signal-safe calls between fork and exec.
+  for (int fd = 3; fd < 1024; ++fd) close(fd);
   execve("/bin/sh", argv, env);
   _exit(127);
 }

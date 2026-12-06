@@ -1065,3 +1065,22 @@ What runs is Qt, GL and a copy: a frame drawn. So the card is not busy at its fi
 their command lines and the lowest pid was taken; its running samples sit in Qt's GL and EGL, the system
 compositor's work more than a card's WebKit. `probe84` samples the one whose parent is a LunaSysMgr (the cards') and
 plays the keys with the page tapped thirty seconds before (does what a tap warms cool again).
+
+## 2026-12-06, 6:50 AM: the cards' process, and what a tap warms cools again (`probe84`)
+
+- The cards' process this time (the LunaSysMgr whose parent is a LunaSysMgr, pid 21479; probe83's was the system's):
+  at Mojo's first key (120 and 150 ms) its main thread ran in 32 and 23 of some 110 samples (2.9 ms each) and slept
+  in the rest; at the second key (47, 64 ms) it ran in 14 and 16. Some 30 to 50 ms more of the card's own work at a
+  first tap (libc, a copy, Piranha's software drawing, a little V8), not the 80 to 130 ms the tap is late by.
+- **With the page tapped THIRTY seconds before the first key** (`suite36`, two runs) the key's picture came at 210 ms
+  in one (card in 12, player 90, to the card 53 "off the main thread", card out 54) and at 75 in the other (12, 34,
+  6, 23). Four seconds before, 58 and 66 (probe81). So what a first tap pays is not paid once in a card's life: it
+  can come back after half a minute of nothing, in every stage at once, and does not always: something that happens
+  in the quiet time or falls on the tap (the engine's garbage collection is the candidate: next paragraph), not a
+  state that idleness alone brings.
+  probe36 named the daemon's share at such a tap: a GC's unmarking, zlib's inflate, the JIT, first restyles and
+  display lists. A person's tap on a movie that has stood still for half a minute meets it; one in a run of taps
+  does not. Mojo alone fails the bar by it (the sound 46 to 61 ms before the picture, the bar 45; one run in two or
+  three), Mochi and Enyo stay at some 100 ms.
+- Not it, by measurement: core 1 (held at every first tap), the lane's beat (two minutes now), the daemon's
+  activation of the page (probe82), the card's main thread (asleep), the system compositor's (asleep).

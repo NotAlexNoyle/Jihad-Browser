@@ -999,7 +999,7 @@ int coreOthers(std::vector<std::string>* stale) {
 // powerd answers the daemon's own Luna call {"returnValue":true} and leaves its rule as it was (probe23, probe24: core
 // 1 went on flapping under a "held" rule; the same request from a root luna-send holds it): the request goes through
 // the system's own luna-send, with an environment of its own (none of this daemon's libraries: LD_LIBRARY_PATH would
-// load ours into it). No file actions or attributes: glibc then spawns by vfork, with no copy of this large process.
+// load ours into it). Spawned by vfork, with no copy of this large process.
 bool coreAsk(int kind, int64_t now) {
   if (gCoreKidN >= 8) return false;
   char uri[] = "palm://com.palm.power/com/palm/power/mpdecision";
@@ -1009,7 +1009,21 @@ bool coreAsk(int kind, int64_t now) {
   char e0[] = "PATH=/usr/bin:/bin:/usr/sbin:/sbin";
   char* envp[] = { e0, nullptr };
   pid_t pid = 0;
-  if (posix_spawn(&pid, "/usr/bin/luna-send", nullptr, nullptr, argv, envp) != 0) return false;
+  // ... and none of this daemon's descriptors but the standard three (T-696, hw5: a child that holds a copy of the
+  // pipe inside the vendor's OMX decoder keeps OMX_FreeHandle waiting for as long as it lives; BrowserPageGoanna.cpp,
+  // jihadExecScript). The closes are file actions, made once; POSIX_SPAWN_USEVFORK keeps the spawn a vfork with them
+  // (glibc forks when there are file actions and no such flag). A close of a descriptor not open is no error to glibc.
+  static posix_spawn_file_actions_t sActs; static posix_spawnattr_t sAttr; static bool sMade = false;
+  if (!sMade) {
+    posix_spawn_file_actions_init(&sActs);
+    for (int fd = 3; fd < 1024; ++fd) posix_spawn_file_actions_addclose(&sActs, fd);
+    posix_spawnattr_init(&sAttr);
+#ifdef POSIX_SPAWN_USEVFORK
+    posix_spawnattr_setflags(&sAttr, POSIX_SPAWN_USEVFORK);
+#endif
+    sMade = true;
+  }
+  if (posix_spawn(&pid, "/usr/bin/luna-send", &sActs, &sAttr, argv, envp) != 0) return false;
   gCoreKids[gCoreKidN].pid = pid; gCoreKids[gCoreKidN].ms = now; gCoreKids[gCoreKidN].kind = kind; ++gCoreKidN;
   return true;
 }

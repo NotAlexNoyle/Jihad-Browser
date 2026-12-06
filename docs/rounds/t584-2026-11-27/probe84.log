@@ -1,0 +1,64 @@
+/tmp/dev-sh.9946.pid.sh: line 1: can't open /proc/31233/cmdline: no such file
+/tmp/dev-sh.9946.pid.sh: line 1: can't open /proc/31732/cmdline: no such file
+/tmp/dev-sh.9946.pid.sh: line 1: can't open /proc/31799/cmdline: no such file
+/tmp/dev-sh.9946.pid.sh: line 1: can't open /proc/31801/cmdline: no such file
+/tmp/dev-sh.9946.pid.sh: line 1: can't open /proc/31805/cmdline: no such file
+/tmp/dev-sh.9946.pid.sh: line 1: can't open /proc/31806/cmdline: no such file
+seen 21392 parent 1 [/sbin/upstart] webkit 3 threads 8
+seen 21479 parent 21392 [/usr/bin/LunaSysMgr -s ] webkit 3 threads 5
+pid 21479
+-rwxr-xr-x    1 root     root         27676 Dec  1 14:37 /tmp/fl-pcwatch
+== 1 [mojo] legs-keys: fail (13 lines, 0 kept, 163 s)
+  tap 1: picture 120 ms = card in   26 + player  359 + to the card   21 off + card out -286   (the main thread's receipt  139 after the show)
+  tap 2: picture  47 ms = card in   10 + player    9 + to the card    4     + card out   24   (the main thread's receipt    2 after the show)
+  59703 samples
+tap 1 (picture 120 ms): 113 samples, states {'S': 81, 'R': 32}
+    81 S libc-2.8.so            
+    15 R libc-2.8.so            
+     8 R librt-2.8.so           
+     3 R libmemcpy.so           
+     2 R libPiranha.so          ~PMatrix3D::operator*(PVertex2D) const
+     1 R libv8.so               
+     1 R libWebKitLuna.so       ~PGPath::PGPath()
+     1 R libPiranha.so          ~PSoftContext2D::DrawSimplePolygon(PVertex2D const*) const
+     1 R ?                      
+tap 2 (picture 47 ms): 113 samples, states {'S': 99, 'R': 14}
+    99 S libc-2.8.so            
+     4 R libc-2.8.so            
+     3 R librt-2.8.so           
+     2 R libv8.so               
+     2 R libPiranha.so          ~PSoftContext2D::DrawSimplePolygon(PVertex2D const*) const
+     1 R ?                      
+     1 R libglib-2.0.so.0.1600. 
+     1 R libPiranha.so          ~PMatrix3D::operator*(PVertex2D) const
+== 2 [mojo] legs-keys: fail (13 lines, 0 kept, 153 s)
+  tap 1: picture 150 ms = card in   24 + player  146 + to the card   27 off + card out  -47   (the main thread's receipt  226 after the show)
+  tap 2: picture  64 ms = card in   13 + player    8 + to the card   14     + card out   29   (the main thread's receipt   12 after the show)
+  59191 samples
+tap 1 (picture 150 ms): 107 samples, states {'S': 84, 'R': 23}
+    83 S libc-2.8.so            
+    13 R libc-2.8.so            
+     5 R librt-2.8.so           
+     2 R libv8.so               
+     2 R libPiranha.so          ~PMatrix3D::operator*(PVertex2D) const
+     1 S libpthread-2.8.so      
+     1 R libmemcpy.so           
+tap 2 (picture 64 ms): 105 samples, states {'S': 89, 'R': 16}
+    86 S libc-2.8.so            
+     7 R libc-2.8.so            
+     3 S libpthread-2.8.so      
+     2 R libPiranha.so          ~PMatrix3D::operator*(PVertex2D) const
+     2 R librt-2.8.so           
+     2 R libpthread-2.8.so      
+     1 R ?                      
+     1 R jihad-mojo-adapter-Wyg 
+     1 R libPiranha.so          ~PSoftContext2D::DrawSimplePolygon(PVertex2D const*) const
+== cool 1 [mojo] legs-keys-pretap30: fail (13 lines, 0 kept, 155 s)
+  tap 1: picture 210 ms = card in   12 + player   90 + to the card   53 off + card out   54   (the main thread's receipt  121 after the show)
+  tap 2: picture  46 ms = card in    9 + player   11 + to the card    5     + card out   21   (the main thread's receipt    3 after the show)
+== cool 2 [mojo] legs-keys-pretap30: pass (13 lines, 0 kept, 153 s)
+  tap 1: picture  75 ms = card in   12 + player   34 + to the card    6     + card out   23   (the main thread's receipt    2 after the show)
+  tap 2: picture  46 ms = card in    9 + player    6 + to the card    9     + card out   21   (the main thread's receipt    7 after the show)
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

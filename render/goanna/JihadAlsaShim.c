@@ -51,7 +51,6 @@ static snd_pcm_uframes_t gBufFrames;  // the buffer the device gave the last cap
 typedef long snd_pcm_sframes_t;
 static long gDelayOffUs = -1;       // the delay knob, in us (delayOffUs below); -1: not read for this stream yet
 static int gDelayNeg = -1;          // the answer may go below 0 (delayNeg below); -1: not read for this stream yet
-static long gSteadyUs = -1;         // the steady answer under the gate, in us (steadyUs below; a measurement's switch); -1: not read for this stream yet
 
 static long capUs(void) {
   if (gCapUs >= 0) return gCapUs;
@@ -84,7 +83,7 @@ int snd_pcm_hw_params_set_rate_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* p, unsi
   if (!f) return -1;
   int r = f(pcm, p, val, dir);
   if (r >= 0 && val && *val) gRate = *val;
-  gDelayOffUs = -1; gDelayNeg = -1; gSteadyUs = -1;   // a new stream: the delay knobs read again (an A/B needs no new player)
+  gDelayOffUs = -1; gDelayNeg = -1;   // a new stream: the delay knobs read again (an A/B needs no new player)
   return r;
 }
 
@@ -640,14 +639,48 @@ static void clockWrite(snd_pcm_t* pcm, snd_pcm_sframes_t r) {
   if (dl && dl(pcm, &d) == 0) clockNote(pcm, d < 0 ? 0 : d);
 }
 
+// A MEASUREMENT'S SWITCH (T-584, 2026-12-06, probe87): a stream's first writes paced. The player's sound thread writes
+// its first three or four periods in one burst (15 to 30 ms) and then waits 55 to 70 ms for room; its stream's sound
+// joins the mix at the third 1024-frame chunk when it is decoded inside the burst and at the sixth or seventh when
+// it is not: 70 or 93 ms of silence more, in about one start of three in Mochi and Mojo, which the gate reads only 12
+// to 14 s in. With the first writes let through no faster than they play, each chunk is mixed as the one before it
+// goes, and the sound should join at the first chunk after it is decoded: a start's spread one chunk, not three or
+// four. The file /media/internal/.jihad-flash-alsa-pace-ms (else JIHAD_FLASH_ALSA_PACE_MS; 0 or absent: off, the
+// default): the ms between the starts of a stream's first writes, under the gate only; .jihad-flash-alsa-pace-n
+// (else 8): how many writes.
+static int gPaceMs = -1, gPaceMax = 8, gPaceN = 0;
+static long long gPaceNextMs = 0;
+static void paceWrite(snd_pcm_t* pcm, int first) {
+  if (pcm != gFlashPcm) return;
+  if (first) {
+    gPaceMs = 0; gPaceN = 0; gPaceMax = 8;
+    const char* e = getenv("JIHAD_FLASH_ALSA_PACE_MS");
+    if (e && *e) gPaceMs = atoi(e);
+    else { FILE* f = fopen("/media/internal/.jihad-flash-alsa-pace-ms", "r"); if (f) { int v; if (fscanf(f, "%d", &v) == 1 && v >= 0 && v <= 200) gPaceMs = v; fclose(f); } }
+    FILE* g = fopen("/media/internal/.jihad-flash-alsa-pace-n", "r");
+    if (g) { int v; if (fscanf(g, "%d", &v) == 1 && v >= 1 && v <= 64) gPaceMax = v; fclose(g); }
+    if (gPaceMs > 0 && !gateOn()) gPaceMs = 0;
+    gPaceNextMs = nowMs() + gPaceMs;
+    if (gPaceMs > 0) fprintf(stderr, "[jihad-alsa] this stream's first %d writes are paced %d ms apart (a measurement's switch)\n", gPaceMax, gPaceMs);
+    return;
+  }
+  if (gPaceMs <= 0 || gPaceN >= gPaceMax) return;
+  const long long now = nowMs();
+  if (now < gPaceNextMs) usleep((useconds_t)(gPaceNextMs - now) * 1000);
+  gPaceNextMs = (now > gPaceNextMs ? now : gPaceNextMs) + gPaceMs;
+  ++gPaceN;
+}
+
 snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t* pcm, const void* buf, snd_pcm_uframes_t n) {
   if (!gFirstWrite) {
+    paceWrite(pcm, 0);
     const snd_pcm_sframes_t w = writeiInner(pcm, buf, n);
     clockWrite(pcm, w);
     if (traceOn()) traceWrite(pcm, buf, n, w);
     return w;
   }
   gFirstWrite = 0;
+  paceWrite(pcm, 1);
   const long long t = nowMs();
   const snd_pcm_sframes_t r = writeiInner(pcm, buf, n);
   clockWrite(pcm, r);
@@ -685,23 +718,9 @@ int snd_pcm_close(snd_pcm_t* pcm) {
 // (Tried and dropped, T-584 probe79: under the gate the player told one steady delay, 65 ms, from the stream's start,
 // so that its own clock would stand still from the first second. It hands its pictures in 90 to 200 ms earlier then,
 // the gate runs out of buffers (207 and 540 pictures of 716 sent early in two runs of six) and the sync is worse.)
-// A measurement's switch for it again (2026-12-06, probe84): the gate holds 16 pictures now where it held 9, and what
-// was told was 65 ms where the player's own smoothed reading settles at some 125 (its hand-ins that much later). The
-// file /media/internal/.jihad-flash-alsa-steady-ms (else JIHAD_FLASH_ALSA_STEADY_MS; 0 or absent: off, the default):
-// under the gate the answer is that many ms from a stream's first asking, so that the hand-ins' phase could be read
-// from a stream's first seconds and not from its twelfth. Read at each stream's setup, as the delay knobs are.
-static long steadyUs(void) {
-  if (gSteadyUs >= 0) return gSteadyUs;
-  long ms = 0;
-  const char* e = getenv("JIHAD_FLASH_ALSA_STEADY_MS");
-  if (e && *e) ms = atol(e);
-  else {
-    FILE* f = fopen("/media/internal/.jihad-flash-alsa-steady-ms", "r");
-    if (f) { long v; if (fscanf(f, "%ld", &v) == 1 && v >= 0 && v <= 1000) ms = v; fclose(f); }
-  }
-  gSteadyUs = ms > 0 && gateOn() ? ms * 1000 : 0;
-  return gSteadyUs;
-}
+// Tried again and dropped again (probe85, 125 ms, where the player's own reading settles, the gate holding 16
+// pictures): the phase's edge wandered from 4 to 32 ms and decided nothing, the floor read 54 to 170 ms low in usual
+// starts and took chunks off that were not there; three runs of four failed. The switch is out.)
 int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {
   // looked up once: the player may ask at every write (the others are asked once a stream)
   static int (*f)(snd_pcm_t*, snd_pcm_sframes_t*);
@@ -714,7 +733,6 @@ int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {
     const long asked = *d, off = (long)((unsigned long long)delayOffUs() * gRate / 1000000ULL);
     if (pcm == gFlashPcm) clockNote(pcm, asked < 0 ? 0 : asked);
     if (off) *d = (*d > off || delayNeg()) ? *d - off : 0;
-    if (pcm == gFlashPcm && steadyUs() > 0) *d = (snd_pcm_sframes_t)((unsigned long long)steadyUs() * gRate / 1000000ULL);
     if (pcm == gFlashPcm) gLastAnswer = (long)*d;
     if (calls == 1 || calls == 1000)
       fprintf(stderr, "[jihad-alsa] the player's delay read (%lu calls): %ld frames, given %ld (%ld ms off)\n", calls, asked, *d, gDelayOffUs / 1000);

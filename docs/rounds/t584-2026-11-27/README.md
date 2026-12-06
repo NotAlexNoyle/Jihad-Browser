@@ -1084,3 +1084,30 @@ plays the keys with the page tapped thirty seconds before (does what a tap warms
   three), Mochi and Enyo stay at some 100 ms.
 - Not it, by measurement: core 1 (held at every first tap), the lane's beat (two minutes now), the daemon's
   activation of the page (probe82), the card's main thread (asleep), the system compositor's (asleep).
+
+## 2026-12-06, 7:22 AM: a steady told delay once more (`probe85`, its first part)
+
+The player told 125 ms from a stream's first asking (where its own smoothed reading settles), the phase read from 2
+s, the gate holding 16 pictures; the plain clip in Mochi, Mojo, Mochi, Mojo. Worse again, another way than probe79:
+no picture was sent early, but the phase's edge wandered from 4 to 32 ms from window to window and decided nothing in
+any run, and the floor read the stream time 54 to 170 ms LOW in usual starts and took two to seven chunks off that
+were not there: events 44 to 79 ms early in one run, 58 early in another; and the one start with silence more (the
+beeps at 51350) was 110 to 145 ms late for its first five events. Three runs of four fail. What the player does with
+the delay it is told is not a smoothing we can stand in for. The switch is out of the ALSA shim.
+
+Next at the root: `probe87` paces a stream's first writes (the shim lets them through no faster than they play), so
+that the stream's sound joins the mix at the first chunk after it is decoded and not three or four later.
+
+## 2026-12-06, 7:30 to 7:50 AM: the other clips in the three shells (`probe85`, its second and third parts)
+
+| clip | Enyo | Mochi | Mojo |
+|---|---|---|---|
+| reordered pictures, AAC, encoded straight to MP4 (`suite35`, with the traces) | 19 to 74 ms | 14 to 89 | 32 to 77 |
+| reordered pictures, AAC, FLV (`suite31-main`) | 31 to 87 (median 63) | 5 to 78 (50) | 12 to 81 (53) |
+| 30 pictures a second (`suite31-30`) | 53 to 77 (63) | 17 to 91 (57) | -23 to 86 (48) |
+| 1280x720 (`suite31-720`) | 7 to 63 (49) | -35 to 69 (27) | -13 to 71 (34) |
+
+Twelve runs, twelve pass, every event in the bar (45 early, 125 late). The straight MP4's three starts: "START ts=83
+theta=58", the beeps' onsets 48228 in each (usual), no picture early (14 buffers more: this stream's port had ten of
+its own). probe82's late Enyo run of that clip was a start with silence more, as read then. R14's criterion for
+other clips is met (the kit, 2026-12-06).

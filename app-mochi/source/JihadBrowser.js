@@ -200,7 +200,7 @@ enyo.kind({
 		// Action sheet: one overlay for the share entries and for the long-press menu. The
 		// rows are built per use in openSheet; a tap outside a row, or Cancel, closes it.
 		{name: "sheet", classes: "jihad-modal-overlay", showing: false, ontap: "sheetDismiss", components: [
-			{classes: "jihad-dialog-box jihad-sheet", components: [
+			{name: "sheetBox", classes: "jihad-dialog-box jihad-sheet", components: [
 				{name: "sheetTitle", classes: "jihad-dialog-title"},
 				{name: "sheetSub", classes: "jihad-sheet-sub"},
 				{name: "sheetItems", classes: "jihad-sheet-items"},
@@ -965,10 +965,11 @@ enyo.kind({
 			rule(".jihad-address-box img", {"background": "rgba(255,255,255,0.75)", "border-radius": "50%"});
 		}
 		var popup = ok(c.popup), popupText = ok(c.popup_text), popupBorder = ok(c.popup_border);
-		rule(".jihad-menu-box, .jihad-dialog-box.jihad-sheet", {"background": popup, "color": popupText, "border-color": popupBorder});
-		rule(".jihad-menu-box .jihad-menu-item, .jihad-sheet .jihad-menu-item, .jihad-sheet .jihad-dialog-title, .jihad-sheet .jihad-sheet-sub",
-			{"color": popupText, "border-color": popupBorder});
-		rule(".jihad-menu-box .jihad-menu-item:active, .jihad-sheet .jihad-menu-item:active", {"background": ok(c.popup_highlight), "color": ok(c.popup_highlight_text)});
+		// (never the long press's sheet, .jihad-hold-menu: Mochi's own look under any Persona, openSheet)
+		rule(".jihad-menu-box, .jihad-dialog-box.jihad-sheet:not(.jihad-hold-menu)", {"background": popup, "color": popupText, "border-color": popupBorder});
+		rule(".jihad-menu-box .jihad-menu-item, .jihad-sheet:not(.jihad-hold-menu) .jihad-menu-item, .jihad-sheet:not(.jihad-hold-menu) .jihad-dialog-title, " +
+			".jihad-sheet:not(.jihad-hold-menu) .jihad-sheet-sub", {"color": popupText, "border-color": popupBorder});
+		rule(".jihad-menu-box .jihad-menu-item:active, .jihad-sheet:not(.jihad-hold-menu) .jihad-menu-item:active", {"background": ok(c.popup_highlight), "color": ok(c.popup_highlight_text)});
 		rule(".jihad-startpage", {"background": ok(c.ntp_background)});
 		rule(".jihad-sp-title, .jihad-sp-sub, .jihad-sp-hint, .jihad-sp-link", {"color": ok(c.ntp_text)});
 		var sheet = document.getElementById("jihad-theme-colors");
@@ -1173,8 +1174,13 @@ enyo.kind({
 	// --- action sheet (share entries, long-press menu) -----------------------
 	//* Show `items` ([{label, action}]) under a title; a tapped row closes the sheet and
 	//* calls this[action](ctx). `ctx` is whatever the rows act on (a page, a link, an image).
-	openSheet: function(title, sub, items, ctx) {
+	//* `hold`: the sheet is a long press's menu (a link's, an image's, an email or phone link's, the page's own), in
+	//* Mochi's own look: a worn Persona colours the bar and not this menu (cavekit-image-menu.md R1,
+	//* cavekit-email-phone-links.md R1). The Persona's sheet rules (applyThemeColors) pass .jihad-hold-menu by; the
+	//* share sheets keep them.
+	openSheet: function(title, sub, items, ctx, hold) {
 		this._sheetCtx = ctx || {};
+		this.$.sheetBox.addRemoveClass("jihad-hold-menu", !!hold);
 		this.$.sheetTitle.setContent(title || "");
 		this.$.sheetSub.setContent(sub || "");
 		this.$.sheetSub.setShowing(Boolean(sub));
@@ -1254,7 +1260,15 @@ enyo.kind({
 	//* link gets both groups, link entries first.
 	showHoldMenu: function(inSender, inEvent) {
 		var e = inEvent || {}, items = [];
-		if (e.linkUrl) {
+		// T-709 (cavekit-email-phone-links.md R1): an email or phone link (the daemon's linkKind, T-707) has its own two
+		// entries and none of the web link's
+		if (e.linkUrl && e.linkKind === "email") {
+			items.push({label: "Send Email",         action: "holdContactOpen"});
+			items.push({label: "Copy Email Address", action: "holdContactCopy"});
+		} else if (e.linkUrl && (e.linkKind === "tel" || e.linkKind === "sms")) {
+			items.push({label: e.linkKind === "tel" ? "Call" : "Send Message", action: "holdContactOpen"});
+			items.push({label: "Copy Phone Number", action: "holdContactCopy"});
+		} else if (e.linkUrl) {
 			items.push({label: "Open in New Card", action: "holdOpenInNewCard"});
 			items.push({label: "Share Link",       action: "holdShareLink"});
 			items.push({label: "Copy Address",     action: "holdCopyLink"});
@@ -1269,7 +1283,7 @@ enyo.kind({
 			items.push({label: "Set Wallpaper",      action: "holdSetWallpaper"});
 		}
 		if (!items.length) { return true; }
-		this.openSheet(e.linkUrl ? (e.linkText || "Link") : (e.altText || "Image"), e.linkUrl || e.imageUrl, items, e);
+		this.openSheet(e.linkUrl ? (e.linkText || "Link") : (e.altText || "Image"), e.linkUrl || e.imageUrl, items, e, true);
 		return true;
 	},
 	//* JihadWebView.onPageTap: a tap on the page takes the focus off the card's own fields, so the
@@ -1292,7 +1306,8 @@ enyo.kind({
 		this._pageHold = Date.now();
 		// ... and in the view's own pixels, for a link or image whose page had the hold first (T-691)
 		this._holdView = inEvent ? {x: inEvent.pageX || 0, y: inEvent.pageY || 0,
-			linkUrl: inEvent.linkUrl || "", linkText: inEvent.linkText || "", imageUrl: inEvent.imageUrl || "", altText: inEvent.altText || ""} : {x: 0, y: 0};
+			linkUrl: inEvent.linkUrl || "", linkText: inEvent.linkText || "", imageUrl: inEvent.imageUrl || "", altText: inEvent.altText || "",
+			linkKind: inEvent.linkKind || "", linkCopy: inEvent.linkCopy || "", linkCopyRefused: inEvent.linkCopyRefused || ""} : {x: 0, y: 0};
 		return true;
 	},
 	//* The engine's answer: {editable, selected}. What a desktop browser offers on a
@@ -1397,6 +1412,7 @@ enyo.kind({
 		var hv = this._holdView || {};
 		if (s.hit && (hv.linkUrl || hv.imageUrl)) {
 			this.showHoldMenu(this, {linkUrl: hv.linkUrl || "", linkText: hv.linkText || "", imageUrl: hv.imageUrl || "", altText: hv.altText || "",
+				linkKind: hv.linkKind || "", linkCopy: hv.linkCopy || "", linkCopyRefused: hv.linkCopyRefused || "",
 				pageX: hv.x || 0, pageY: hv.y || 0});
 			return;
 		}
@@ -1408,7 +1424,7 @@ enyo.kind({
 				if (!s.readOnly) { items.push({label: "Cut",  action: "pageCut"}); }
 			}
 			items.push({label: "Select All", action: "pageSelectAll"});
-			this.openSheet("Text Field", "", items, {});
+			this.openSheet("Text Field", "", items, {}, true);
 			return;
 		}
 		if (s.selected) { items.push({label: "Copy", action: "pageCopy"}); }
@@ -1418,7 +1434,7 @@ enyo.kind({
 		items.push({label: "Reload",       action: "pageReload"});
 		items.push({label: "Add Bookmark", action: "addCurrentBookmark"});
 		items.push({label: "Find on Page", action: "pageFind"});
-		this.openSheet(this._title || "Page", this.url || "", items, {});
+		this.openSheet(this._title || "Page", this.url || "", items, {}, true);
 	},
 	pageSelectAll: function() { this.$.view.callBrowserAdapter("selectAll"); },
 	//* Copy asks the engine for the selected text; it comes back by way of pageCopied. Cut is
@@ -1507,6 +1523,34 @@ enyo.kind({
 	},
 	holdShareLink:     function(e) { this.openShareSheet({title: e.linkText || e.linkUrl, url: e.linkUrl}); },
 	holdCopyLink:      function(e) { this.shareCopy({url: e.linkUrl}); },
+	//* T-709 (cavekit-email-phone-links.md R1): Send Email, Call or Send Message opens the link as a tap on it does, by
+	//* the system's handoff (JihadWebView.urlRedirected). An address the hit test cut (4096 bytes) is not the link and
+	//* is not opened.
+	holdContactOpen: function(e) {
+		var url = String((e && e.linkUrl) || "");
+		if (url.length >= 4096) { enyo.jihad.toast("info", "This link is too long to open from here; tap the link instead.", true); return; }
+		this.$.view.urlRedirected(url);
+	},
+	//* T-709 (R2, R3): Copy Email Address or Copy Phone Number puts the daemon's copy (T-707: the addresses or numbers
+	//* alone, joined by ", ") on the system clipboard; a refused copy (linkCopyRefused) leaves the clipboard as it was.
+	//* Either is said. The words name the action alone: never an address or a number (R7).
+	holdContactCopy: function(e) {
+		var t = e || {}, email = t.linkKind === "email", copy = String(t.linkCopy || ""), why = String(t.linkCopyRefused || ""), word;
+		if (copy.length > 4096) { why = "long"; }
+		if (copy && !why) {
+			word = enyo.jihad.setClipboard(copy) ? (email ? "Email address copied" : "Phone number copied")
+				: (email ? "The email address could not be copied." : "The phone number could not be copied.");
+		} else if (why === "none") {
+			word = email ? "This link has no email address to copy." : "This link has no phone number to copy.";
+		} else if (why === "unsafe") {
+			word = email ? "This link's email address holds characters that cannot be copied." : "This link's phone number holds characters that cannot be copied.";
+		} else if (why === "long") {
+			word = email ? "This link's email addresses cannot be copied: the link is too long." : "This link's phone numbers cannot be copied: the link is too long.";
+		} else {
+			word = email ? "The email address could not be copied." : "The phone number could not be copied.";
+		}
+		enyo.jihad.toast("info", word, true);
+	},
 	//* The hold's point in the view's own pixels, as the adapter's point commands take it (it adds its scroll and
 	//* divides by its zoom): the adapter's own hold event already gives it so (pageX = the document point times the
 	//* zoom less the scroll: BrowserAdapter::msgHitTestResponse), as Enyo's context menu passes it.

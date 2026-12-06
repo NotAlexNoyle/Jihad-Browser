@@ -69,6 +69,30 @@ enyo.kind({
 			// T-682: the adapter's actionData(dataType, data) (YAP msgActionData), which the daemon uses for the card's
 			// own offer to save a login (components/jihadLogins.js, LoginOffer: the wire's whole shape)
 			inner.actionData = enyo.bind(this, "actionData");
+			// T-708: the framework's eventFired (BasicWebView) hands the menu its own copy of the hit test, which names
+			// only the fields it knew of: an email or phone link's three of the daemon's (T-707: linkKind, linkCopy,
+			// linkCopyRefused) are put on that copy before it goes on (the menu: BrowserContextMenu.makeItems)
+			var fired = inner.eventFired, held = inner.doMousehold, hit = null;
+			if (fired && held) {
+				inner.eventFired = function(inEvent, inInfo) {
+					hit = inInfo;
+					try { return fired.apply(this, arguments); } finally { hit = null; }
+				};
+				inner.doMousehold = function(inEvent, inTapInfo) {
+					if (hit && inTapInfo) {
+						inTapInfo.linkKind = String(hit.linkKind || "");
+						inTapInfo.linkCopy = String(hit.linkCopy || "");
+						inTapInfo.linkCopyRefused = String(hit.linkCopyRefused || "");
+					} else {
+						// a framework that raises the hold by another way: the menu is the web link's (no data here)
+						enyo.log("[T-708] hold fields: a hold came without the hit test (the framework's eventFired was not the way)");
+					}
+					return held.apply(this, arguments);
+				};
+				inner.doMousehold._dispatcher = true;   // dispatched to as the generated event method is (kernel/Component.js)
+			} else {
+				enyo.log("[T-708] hold fields: wrapper not installed (framework differs)");
+			}
 		}
 	},
 	downloadStart: function(inUrl) {

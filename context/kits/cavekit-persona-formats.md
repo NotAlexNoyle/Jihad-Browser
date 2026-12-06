@@ -107,7 +107,8 @@ palette theme does not stop at the toolbar.
   the `_focus` pair while it is being typed in, in all three shells. *(Device, all three.)* (Enyo's
   reload and stop glyphs inside the field are the ink ones on a light field, also on a card started
   on the start page. *(Device, Enyo, 2026-10-12: reload 2 of 2, stop 4 of 4 ink.)*)
-- [x] The browser's own menus (the app menu, the link and image menus, the page menu) take
+- [x] The browser's own menus (the app menu, the page menu; NOT the hold menu of a link or an image, which the owner
+  has themed per interface, 2026-11-30: cavekit-image-menu.md R1, cavekit-email-phone-links.md R1) take
   `popup`, `popup_text`, `popup_border`, and `popup_highlight` / `popup_highlight_text` for the item
   under the finger, in every shell where the shell draws them itself. *(Device: Enyo's and Mochi's
   app menus, Mojo's share menu.)* *(Mojo, 2026-10-12: a highlighted row's label takes

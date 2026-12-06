@@ -580,9 +580,12 @@ enyo.kind({
 		// when the menu opens — see pageHold. Several cards share one daemon and all of them
 		// hear that report, so only the card that is waiting for one acts on it.
 		// (a link or image whose page listens for holds comes here too, its flags false and its addresses kept: T-690)
+		// (and an email or phone link's three fields, T-708: the menu raised after the page's answer is that link's own)
 		this._pageHold = {left: inEvent.pageX, top: inEvent.pageY, at: Date.now(), hit: {
 			linkUrl: String(inTapInfo.linkUrl || ""), linkText: String(inTapInfo.linkText || ""),
-			imageUrl: String(inTapInfo.imageUrl || ""), altText: String(inTapInfo.altText || ""), title: String(inTapInfo.title || "")}};
+			imageUrl: String(inTapInfo.imageUrl || ""), altText: String(inTapInfo.altText || ""), title: String(inTapInfo.title || ""),
+			linkKind: String(inTapInfo.linkKind || ""), linkCopy: String(inTapInfo.linkCopy || ""),
+			linkCopyRefused: String(inTapInfo.linkCopyRefused || "")}};
 	},
 	//* The engine's answer to a long-press this card passed on: {editable, selected}. The
 	//* answer is broadcast to every card of this browser and names no card, so it is taken
@@ -747,6 +750,42 @@ enyo.kind({
 	},
 	shareLink: function(inUrl, inTitle) {
         this.showShareLinkDialog(inUrl, inTitle);
+	},
+	//* T-708 (cavekit-email-phone-links.md R1): Send Email, Call or Send Message opens the link as a tap on it does, by
+	//* the system's handoff (onUrlRedirected: BrowserApp.openResource). An address the hit test cut (4096 bytes,
+	//* wholeHoldAddress) is not the link and is not opened.
+	contactOpenClick: function(inTapInfo) {
+		var url = this.wholeHoldAddress(inTapInfo && inTapInfo.linkUrl);
+		if (!url) {
+			enyo.jihadToast.show("info", $L("This link is too long to open from here; tap the link instead."), true);
+			return;
+		}
+		this.doUrlRedirected(url);
+	},
+	//* T-708 (R2, R3): Copy Email Address or Copy Phone Number puts the daemon's copy (T-707: the addresses or numbers
+	//* alone, joined by ", ") on the system clipboard; a refused copy (linkCopyRefused) leaves the clipboard as it was.
+	//* Either is said. The words name the action alone: never an address or a number (R7).
+	contactCopyClick: function(inTapInfo) {
+		var t = inTapInfo || {}, email = t.linkKind === "email", copy = String(t.linkCopy || ""), why = String(t.linkCopyRefused || ""), word;
+		if (copy.length > this.IMAGE_ADDRESS_MAX) {
+			why = "long";
+		}
+		if (copy && !why) {
+			if (enyo.jihadSetClipboard(copy)) {
+				word = email ? $L("Email address copied") : $L("Phone number copied");
+			} else {
+				word = email ? $L("The email address could not be copied.") : $L("The phone number could not be copied.");
+			}
+		} else if (why === "none") {
+			word = email ? $L("This link has no email address to copy.") : $L("This link has no phone number to copy.");
+		} else if (why === "unsafe") {
+			word = email ? $L("This link's email address holds characters that cannot be copied.") : $L("This link's phone number holds characters that cannot be copied.");
+		} else if (why === "long") {
+			word = email ? $L("This link's email addresses cannot be copied: the link is too long.") : $L("This link's phone numbers cannot be copied: the link is too long.");
+		} else {
+			word = email ? $L("The email address could not be copied.") : $L("The phone number could not be copied.");
+		}
+		enyo.jihadToast.show("info", word, true);
 	},
 	// T-690 (cavekit-image-menu.md R3): the image's address as the system clipboard's text: the source the page SHOWS
 	// (srcset and <picture> chosen, resolved against the page), from the daemon's getImageInfoAtPoint; the hold's own

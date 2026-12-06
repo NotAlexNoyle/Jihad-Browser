@@ -58,6 +58,8 @@ and Mojo, in that interface's own menu.
 - [ ] A page that handles the hold itself gets no second menu (cavekit-ui-shell.md R7's rule)
 - [ ] Send Email, Call and Send Message do what a tap on the link does (R4, R6); each entry ends with the app opened
   or a word to the person, never silence, and never a menu that stays up or a card that stops answering
+- [ ] A link longer than the hold's bound (4096 characters, as the hold's answer carries it) is not opened from the
+  menu, where a cut address would go to the app; the person is told to tap the link instead (T-708 review, F6)
 **Dependencies:** cavekit-ui-shell.md R7, cavekit-image-menu.md R1, cavekit-mochi-ui.md, cavekit-mojo-ui.md
 
 ### R2: Copy Email Address

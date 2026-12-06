@@ -253,14 +253,15 @@ enyo.kind({
 			// The framework draws these boxes with a border image whose widths (12-24 px) the content
 			// is laid out inside, with negative margins: the widths stay, filled with the theme's
 			// colour, and the theme's border is a 1 px outline around them.
-			rule(".enyo-popup.enyo-popup-menu, .enyo-popup.enyo-appmenu, .addressbar-popup, .launch-popup", {"-webkit-border-image": "none",
+			// (never the long press's menu, .jihad-hold-menu: Enyo's own look under any Persona, BrowserContextMenu)
+			rule(".enyo-popup.enyo-popup-menu:not(.jihad-hold-menu), .enyo-popup.enyo-appmenu, .addressbar-popup, .launch-popup", {"-webkit-border-image": "none",
 				"border-style": "solid", "border-color": popup, "background": popup,
 				"-webkit-box-shadow": popupBorder ? "0 0 0 1px " + popupBorder + ", 0 3px 8px rgba(0,0,0,0.5)" : "", "border-radius": "10px"});
 			rule(".enyo-popup.enyo-appmenu", {"left": "0px", "border-radius": "0 0 10px 10px"});
 		}
-		rule(".enyo-popup-menu .enyo-item, .enyo-popup-menu .enyo-menuitem, .enyo-appmenu .enyo-item, .enyo-appmenu-item", {"color": popupText,
+		rule(".enyo-popup-menu:not(.jihad-hold-menu) .enyo-item, .enyo-popup-menu:not(.jihad-hold-menu) .enyo-menuitem, .enyo-appmenu .enyo-item, .enyo-appmenu-item", {"color": popupText,
 			"border-color": popupBorder});
-		rule(".enyo-popup-menu .enyo-held, .enyo-appmenu .enyo-held, .enyo-popup-menu .enyo-item.enyo-held", {"background": hi, "color": hiText});
+		rule(".enyo-popup-menu:not(.jihad-hold-menu) .enyo-held, .enyo-appmenu .enyo-held, .enyo-popup-menu:not(.jihad-hold-menu) .enyo-item.enyo-held", {"background": hi, "color": hiText});
 		rule(".startpage", {"background": ok(c.ntp_background)});
 		rule(".startpage-title, .startpage-sub, .startpage-hint, .startpage-link", {"color": ok(c.ntp_text)});
 		var sheet = document.getElementById("jihad-theme-colors");
@@ -778,7 +779,14 @@ enyo.kind({
 			this.downloadResource(inResponse.uri, inRequest.params.mime);
 		}
 	},
-	gotResourceError: function(inSender, inResponse) {
+	gotResourceError: function(inSender, inResponse, inRequest) {
+		// T-708 (cavekit-email-phone-links.md R1, R7): an email or phone link no app opened (a tap or the hold menu's
+		// Send Email, Call, Send Message) is said in plain words, not as a MIME type; the word holds no link
+		var target = String((inRequest && inRequest.params && inRequest.params.target) || "");
+		if (/^(mailto|tel|sms):/i.test(target)) {
+			enyo.jihadToast.show("info", $L("No app on this device opens this link."), true);
+			return;
+		}
 		this.$.toaster.close();
 		this.$.downloadError.openPopup();
 	},

@@ -251,7 +251,14 @@ enyo.kind({
 		if (!window.PalmServiceBridge || !inUrl) { return; }
 		var req = new PalmServiceBridge();
 		this._openReq = req;
-		this._openCallback = req.onservicecallback = enyo.bind(this, function() { this._openReq = null; });
+		// T-709 (cavekit-email-phone-links.md R1, R7): a link no app opened (a tap or the hold menu's Send Email, Call,
+		// Send Message) is said, never silence; the word holds no link
+		this._openCallback = req.onservicecallback = enyo.bind(this, function(inText) {
+			this._openReq = null;
+			var r = null;
+			try { r = JSON.parse(inText); } catch (e) {}
+			if (!r || r.returnValue === false) { enyo.jihad.toast("info", "No app on this device opens this link.", true); }
+		});
 		req.call("palm://com.palm.applicationManager/open", JSON.stringify({target: String(inUrl)}));
 	},
 
@@ -492,16 +499,21 @@ enyo.kind({
 		}
 		var link = inInfo.isLink ? (inInfo.linkUrl || "") : "";
 		var image = inInfo.isImage ? (inInfo.imageUrl || "") : "";
+		// T-709: an email or phone link's three fields of the daemon's (T-707: linkKind, linkCopy, linkCopyRefused) go on
+		// with the hold by both ways, for that link's own menu (JihadBrowser.showHoldMenu)
+		var kind = String(inInfo.linkKind || ""), copy = String(inInfo.linkCopy || ""), refused = String(inInfo.linkCopyRefused || "");
 		if (!link && !image) {
 			// (a link or image whose page listens for holds comes here too, its flags false and its addresses kept: T-691)
 			this.doPageHold({pageX: inEvent.pageX, pageY: inEvent.pageY,
 				linkUrl: String(inInfo.linkUrl || ""), linkText: String(inInfo.linkText || ""),
-				imageUrl: String(inInfo.imageUrl || ""), altText: String(inInfo.altText || "")});
+				imageUrl: String(inInfo.imageUrl || ""), altText: String(inInfo.altText || ""),
+				linkKind: kind, linkCopy: copy, linkCopyRefused: refused});
 			return false;
 		}
 		this.doHold({
 			linkUrl: link, linkText: inInfo.linkText || "",
 			imageUrl: image, altText: inInfo.altText || "",
+			linkKind: kind, linkCopy: copy, linkCopyRefused: refused,
 			pageX: inEvent.pageX, pageY: inEvent.pageY
 		});
 		return true;

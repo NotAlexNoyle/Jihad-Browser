@@ -845,17 +845,22 @@ MainAssistant.prototype.adoptViewportModel = function () {
 		}
 		var link = info.isLink ? String(info.linkUrl || "") : "";
 		var image = info.isImage ? String(info.imageUrl || "") : "";
+		// T-710: an email or phone link's three fields of the daemon's (T-707: linkKind, linkCopy, linkCopyRefused) go on
+		// with the hold by both ways, for that link's own menu (showHoldMenu)
+		var kind = String(info.linkKind || ""), copy = String(info.linkCopy || ""), refused = String(info.linkCopyRefused || "");
 		if (!link && !image) {
 			// where the hold was, for a link or image whose page has the hold first (T-692: handlePageHold)
 			// (its flags false and its addresses kept in the hit test's answer)
 			self.passedHold = {at: Date.now(), x: Math.round(event.pageX || 0), y: Math.round(event.pageY || 0),
 				linkUrl: String(info.linkUrl || ""), linkText: String(info.linkText || ""),
-				imageUrl: String(info.imageUrl || ""), altText: String(info.altText || "")};
+				imageUrl: String(info.imageUrl || ""), altText: String(info.altText || ""),
+				linkKind: kind, linkCopy: copy, linkCopyRefused: refused};
 			return false;
 		}
 		// the hold's point in the view's own pixels (the adapter's event: the document point times the zoom less the
 		// scroll), which the adapter's image commands take (T-692)
 		self.showHoldMenu({linkUrl: link, linkText: String(info.linkText || ""), imageUrl: image, altText: String(info.altText || ""),
+			linkKind: kind, linkCopy: copy, linkCopyRefused: refused,
 			x: Math.round(event.pageX || 0), y: Math.round(event.pageY || 0)});
 		return true;
 	};
@@ -1145,17 +1150,20 @@ MainAssistant.prototype.applyThemeColors = function (theme) {
 	rule("#jihad-toolbar.focused .jihad-address", {"background-color": ok(c.toolbar_field_focus)});
 	rule("#jihad-toolbar.focused .jihad-address input, #jihad-toolbar.focused .jihad-address > div", {"color": ok(c.toolbar_field_text_focus)});
 	var popup = ok(c.popup), popupText = ok(c.popup_text), popupBorder = ok(c.popup_border);
+	// Never a long press's menu (popupClass jihad-hold-menu: showHoldMenu, handlePageHold): Mojo's own look under any
+	// Persona (cavekit-image-menu.md R1, cavekit-email-phone-links.md R1). The app menu and the share submenus keep these.
+	var pc = ".palm-popup-container:not(.jihad-hold-menu)";
 	if (popup || popupBorder) {
-		rule(".palm-popup-container .palm-popup-wrapper", {"-webkit-border-image": "none", "background": popup,
+		rule(pc + " .palm-popup-wrapper", {"-webkit-border-image": "none", "background": popup,
 			"border": popupBorder ? "1px solid " + popupBorder : "", "border-radius": "10px"});
 	}
-	rule(".palm-popup-container .title, .palm-popup-container .palm-row-wrapper, .palm-popup-container .label", {"color": popupText});
-	rule(".palm-popup-container .palm-row", {"border-color": popupBorder});
-	rule(".palm-popup-container .palm-row.selected, .palm-popup-container .palm-row:active", {"background": ok(c.popup_highlight), "color": ok(c.popup_highlight_text)});
+	rule(pc + " .title, " + pc + " .palm-row-wrapper, " + pc + " .label", {"color": popupText});
+	rule(pc + " .palm-row", {"border-color": popupBorder});
+	rule(pc + " .palm-row.selected, " + pc + " .palm-row:active", {"background": ok(c.popup_highlight), "color": ok(c.popup_highlight_text)});
 	// The labels inside carry popup_text themselves, so the highlight's text colour is set on them
 	// too: inheriting it from the row never reaches them (Codex 2026-10-12, round 17).
-	rule(".palm-popup-container .palm-row.selected .palm-row-wrapper, .palm-popup-container .palm-row.selected .label, " +
-		".palm-popup-container .palm-row:active .palm-row-wrapper, .palm-popup-container .palm-row:active .label", {"color": ok(c.popup_highlight_text)});
+	rule(pc + " .palm-row.selected .palm-row-wrapper, " + pc + " .palm-row.selected .label, " +
+		pc + " .palm-row:active .palm-row-wrapper, " + pc + " .palm-row:active .label", {"color": ok(c.popup_highlight_text)});
 	var doc = this.controller.document, sheet = doc.getElementById("jihad-theme-colors");
 	if (!sheet) {
 		sheet = doc.createElement("style");
@@ -1467,6 +1475,7 @@ MainAssistant.prototype.handlePageHold = function (text) {
 	if (!ph.at || Date.now() - ph.at > 4000) { ph = {}; }
 	if (s.hit && (ph.linkUrl || ph.imageUrl)) {
 		this.showHoldMenu({linkUrl: ph.linkUrl || "", linkText: ph.linkText || "", imageUrl: ph.imageUrl || "", altText: ph.altText || "",
+			linkKind: ph.linkKind || "", linkCopy: ph.linkCopy || "", linkCopyRefused: ph.linkCopyRefused || "",
 			x: ph.x || 0, y: ph.y || 0});
 		return;
 	}
@@ -1496,8 +1505,10 @@ MainAssistant.prototype.handlePageHold = function (text) {
 		items.push({label: $L("Reload"), command: "page-reload"});
 		items.push({label: $L("Find on Page"), command: "page-find"});
 	}
+	// a long press's menu: Mojo's own look under any Persona (popupClass, as showHoldMenu)
 	this.controller.popupSubmenu({
 		onChoose: this.handlePageMenuChoice.bind(this),
+		popupClass: "jihad-hold-menu",
 		items: items
 	});
 };
@@ -1506,7 +1517,18 @@ MainAssistant.prototype.handlePageHold = function (text) {
 MainAssistant.prototype.showHoldMenu = function (held) {
 	var items = [];
 	this.held = held;
-	if (held.linkUrl) {
+	// T-710 (cavekit-email-phone-links.md R1): an email or phone link (the daemon's linkKind, T-707) has its own two
+	// entries and none of the web link's
+	if (held.linkUrl && held.linkKind === "email") {
+		items.push({label: $L("Send Email"), command: "hold-contact-open"});
+		items.push({label: $L("Copy Email Address"), command: "hold-contact-copy"});
+	} else if (held.linkUrl && held.linkKind === "tel") {
+		items.push({label: $L("Call"), command: "hold-contact-open"});
+		items.push({label: $L("Copy Phone Number"), command: "hold-contact-copy"});
+	} else if (held.linkUrl && held.linkKind === "sms") {
+		items.push({label: $L("Send Message"), command: "hold-contact-open"});
+		items.push({label: $L("Copy Phone Number"), command: "hold-contact-copy"});
+	} else if (held.linkUrl) {
 		items.push({label: $L("Open in New Card"), command: "hold-open"});
 		items.push({label: $L("Share Link"), command: "hold-share"});
 		items.push({label: $L("Copy URL"), command: "hold-copy"});
@@ -1520,8 +1542,12 @@ MainAssistant.prototype.showHoldMenu = function (held) {
 		items.push({label: $L("Copy To Photos"), command: "hold-save-image"});
 		items.push({label: $L("Set Wallpaper"), command: "hold-wallpaper"});
 	}
+	// The hold this submenu was raised for, bound into its own choice: a late page-hold replay can raise a second
+	// submenu over the first, and a pick in either acts on its own hold, never on the last one (T-710 review, F5).
+	// popupClass: a long press's menu is Mojo's own look under any Persona (applyThemeColors passes it by).
 	this.controller.popupSubmenu({
-		onChoose: this.handleHoldChoice.bind(this),
+		onChoose: function (command) { this.held = held; this.handleHoldChoice(command); }.bind(this),
+		popupClass: "jihad-hold-menu",
 		items: items
 	});
 };
@@ -1548,6 +1574,10 @@ MainAssistant.prototype.handleHoldChoice = function (command) {
 		} catch (e) {
 			JihadToast.show("info", $L("The address could not be copied."));
 		}
+	} else if (command === "hold-contact-open") {
+		this.openHeldContact(held);
+	} else if (command === "hold-contact-copy") {
+		this.copyHeldContact(held);
 	} else if (command === "hold-copy-image") {
 		this.copyImageAddress(held);
 	} else if (command === "hold-copy-picture") {
@@ -1571,6 +1601,44 @@ MainAssistant.prototype.handleHoldChoice = function (command) {
 			}
 		});
 	}
+};
+
+//* T-710 (cavekit-email-phone-links.md R1): Send Email, Call or Send Message opens the link as a tap on it does, by the
+//* system's handoff (handleUrlRedirect). An address the hit test cut (4096 bytes) is not the link and is not opened.
+MainAssistant.prototype.openHeldContact = function (held) {
+	var url = String((held && held.linkUrl) || "");
+	if (url.length >= 4096) {
+		JihadToast.show("info", $L("This link is too long to open from here; tap the link instead."), true);
+		return;
+	}
+	this.handleUrlRedirect({url: url});
+};
+
+//* T-710 (R2, R3): Copy Email Address or Copy Phone Number puts the daemon's copy (T-707: the addresses or numbers alone,
+//* joined by ", ") on the system clipboard; a refused copy (linkCopyRefused) leaves the clipboard as it was. Either is
+//* said. The words name the action alone: never an address or a number (R7).
+MainAssistant.prototype.copyHeldContact = function (held) {
+	var t = held || {}, email = t.linkKind === "email", copy = String(t.linkCopy || ""), why = String(t.linkCopyRefused || ""), word;
+	if (copy.length > 4096) {
+		why = "long";
+	}
+	if (copy && !why) {
+		try {
+			this.controller.stageController.setClipboard(copy, false);
+			word = email ? $L("Email address copied") : $L("Phone number copied");
+		} catch (e) {
+			word = email ? $L("The email address could not be copied.") : $L("The phone number could not be copied.");
+		}
+	} else if (why === "none") {
+		word = email ? $L("This link has no email address to copy.") : $L("This link has no phone number to copy.");
+	} else if (why === "unsafe") {
+		word = email ? $L("This link's email address holds characters that cannot be copied.") : $L("This link's phone number holds characters that cannot be copied.");
+	} else if (why === "long") {
+		word = email ? $L("This link's email addresses cannot be copied: the link is too long.") : $L("This link's phone numbers cannot be copied: the link is too long.");
+	} else {
+		word = email ? $L("The email address could not be copied.") : $L("The phone number could not be copied.");
+	}
+	JihadToast.show("info", word, true);
 };
 
 //* T-692: the adapter's image commands through the widget's own adapter object (its plugin's methods by name), as the
@@ -2528,7 +2596,10 @@ MainAssistant.prototype.registerSystemHandoffs = function (inTry) {
 MainAssistant.prototype.handleUrlRedirect = function (event) {
 	var url = event && event.url;
 	if (!url) { return; }
-	this.controller.serviceRequest("palm://com.palm.applicationManager", {method: "open", parameters: {target: String(url)}});
+	// T-710 (cavekit-email-phone-links.md R1, R7): a link no app opened (a tap or the hold menu's Send Email, Call, Send
+	// Message) is said, never silence; the word holds no link
+	this.controller.serviceRequest("palm://com.palm.applicationManager", {method: "open", parameters: {target: String(url)},
+		onFailure: function () { JihadToast.show("info", $L("No app on this device opens this link."), true); }});
 };
 
 MainAssistant.prototype.handleServerConnect = function () {

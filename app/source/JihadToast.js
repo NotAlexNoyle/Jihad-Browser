@@ -90,8 +90,8 @@ enyo.jihadToast = (function() {
 		clearTimers();
 		// An image entry's word goes to the card's log as well ("[word] TEXT"), the finger suite's proof that the
 		// entry ended with a word (cavekit-image-menu.md R1): only when the caller says so (`word` true), which
-		// the image entries' handlers alone do. Their words are this card's own and the daemon's fixed reasons;
-		// no other toast is logged (a download's or an add-on's name, a notice of the daemon's: never by its text).
+		// the image entries' handlers alone do, and an email or phone link's (T-708: fixed words, never an address
+		// or a number). Their words are this card's own and the daemon's fixed reasons; no other toast is logged (a download's or an add-on's name, a notice of the daemon's: never by its text).
 		if (word === true) { try { window.console.error("[word] " + String(text)); } catch (e) {} }
 		// textContent, never innerHTML: the text can carry an add-on name that came out of a
 		// downloaded install.rdf, i.e. from the web.

@@ -38,6 +38,29 @@ enyo.kind({
 		{caption: $L("Share Image"), value: "shareImageClick"},
 		{caption: $L("Set Wallpaper"), value: "setWallpaperClick"}
 	],
+	// T-708 (cavekit-email-phone-links.md R1): an email or phone link's own two entries, by the daemon's linkKind (T-707),
+	// in place of the web link's
+	contactItems: {
+		email: [
+			{caption: $L("Send Email"), value: "contactOpenClick"},
+			{caption: $L("Copy Email Address"), value: "contactCopyClick"}
+		],
+		tel: [
+			{caption: $L("Call"), value: "contactOpenClick"},
+			{caption: $L("Copy Phone Number"), value: "contactCopyClick"}
+		],
+		sms: [
+			{caption: $L("Send Message"), value: "contactOpenClick"},
+			{caption: $L("Copy Phone Number"), value: "contactCopyClick"}
+		]
+	},
+	//* Every long press's menu (a link's, an image's, an email or phone link's, the page's own) is Enyo's own popup in
+	//* Enyo's own look: a worn Persona colours the bar and not this menu (cavekit-image-menu.md R1,
+	//* cavekit-email-phone-links.md R1). The Persona's popup rules (BrowserApp.applyThemeColors) pass this class by.
+	create: function() {
+		this.inherited(arguments);
+		this.addClass("jihad-hold-menu");
+	},
 	openAtTap: function(inEvent, inTapInfo) {
 		this.tapPosition = {left: inEvent.pageX, top: inEvent.pageY};
 		this.tapInfo = inTapInfo;
@@ -90,7 +113,10 @@ enyo.kind({
 	},
 	makeItems: function() {
 		var items;
-		if (this.tapInfo.isLink) {
+		var kind = String(this.tapInfo.linkKind || "");
+		if (this.tapInfo.isLink && kind && Object.prototype.hasOwnProperty.call(this.contactItems, kind)) {
+			items = [].concat(this.contactItems[kind]);
+		} else if (this.tapInfo.isLink) {
 			var uri = enyo.uri.parseUri(this.tapInfo.linkUrl);
 			if (uri.scheme && enyo.uri.isValidScheme(uri)) {
 				items = [].concat(this.linkItems);

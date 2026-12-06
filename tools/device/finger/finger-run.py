@@ -561,6 +561,12 @@ def main():
                         jpg = os.path.join(round_dir, "kept", f"{shell}-{t['id']}-{os.path.basename(m.group(1)).replace('.last.raw', '')}.jpg")
                         if raw_to_jpg(raw, jpg): rec["kept"].append(os.path.relpath(jpg, round_dir))
                         os.unlink(raw)
+                    m = re.search(r"memory kept: (.+)", l)
+                    if m:   # T-699: the daemon's mappings at the mark and now, and its whole log, of a failed rss-within
+                        for dev_path in m.group(1).split():
+                            if not dev_path.startswith("/media/internal/.jihad-finger/"): continue
+                            with open(os.path.join(round_dir, f"rss-{shell}-{t['id']}-{os.path.basename(dev_path)[4:]}"), "wb") as fh:
+                                subprocess.run(["novacom", "get", "file://" + dev_path], stdout=fh)
                     m = re.search(r"screen kept: (/media/internal/.jihad-finger/\S+)", l)
                     if m:   # the system's screenshot: 1024x768, on its side for a card in portrait
                         png = os.path.join(tmp, os.path.basename(m.group(1)))

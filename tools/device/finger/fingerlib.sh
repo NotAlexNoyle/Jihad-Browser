@@ -1624,15 +1624,22 @@ fl_daemon_pid() {
 }
 # (the kernel writes a tab after the colon: a pattern of spaces alone read nothing, 2026-11-24)
 fl_rss_kb() { sed -n 's/^VmRSS:[[:space:]]*\([0-9]*\) kB/\1/p' /proc/$(fl_daemon_pid)/status 2>/dev/null; }
-fl_rss_mark() { fl_rss_kb > /tmp/fl-rss0; echo "$(fl_daemon_pid)" > /tmp/fl-rss0.pid; echo "  the daemon's resident memory marked: $(cat /tmp/fl-rss0) kB (process $(cat /tmp/fl-rss0.pid))"; }
+# (T-699: the daemon's mappings are kept at the mark, and when the check fails they are kept again beside the mark's
+# and the daemon's whole log, for the host to pull: which mapping grew, and what the daemon was doing)
+fl_rss_mark() { fl_rss_kb > /tmp/fl-rss0; echo "$(fl_daemon_pid)" > /tmp/fl-rss0.pid; cat /proc/$(fl_daemon_pid)/smaps > /tmp/fl-smaps0 2>/dev/null; echo "  the daemon's resident memory marked: $(cat /tmp/fl-rss0) kB (process $(cat /tmp/fl-rss0.pid))"; }
+fl_rss_keep() {
+  cp /tmp/fl-smaps0 $FL_KEEP/rss-smaps0.txt 2>/dev/null; cat /proc/$(fl_daemon_pid)/smaps > $FL_KEEP/rss-smaps1.txt 2>/dev/null
+  gzip -c "$FL_LOG" > $FL_KEEP/rss-daemon.log.gz 2>/dev/null
+  echo "  memory kept: $FL_KEEP/rss-smaps0.txt $FL_KEEP/rss-smaps1.txt $FL_KEEP/rss-daemon.log.gz"
+}
 fl_check_rss_within() { # NAME KB: the daemon's resident memory now within KB of the mark, the same process
   local a b
   a=$(cat /tmp/fl-rss0 2>/dev/null); b=$(fl_rss_kb)
   if [ -z "$a" ] || [ -z "$b" ]; then fl_check FAIL "$1" "no reading (marked ${a:-none}, now ${b:-none})"
   elif [ "$(fl_daemon_pid)" != "$(cat /tmp/fl-rss0.pid)" ]; then fl_check FAIL "$1" "the daemon is another process than at the mark (process $(fl_daemon_pid), marked $(cat /tmp/fl-rss0.pid))"
   elif [ $((b - a)) -le $2 ]; then fl_check ok "$1" "the daemon's resident memory $b kB, $((b - a)) kB from the mark (at most $2)"
-  else fl_check FAIL "$1" "the daemon's resident memory $b kB, $((b - a)) kB over the mark (at most $2)"; fi
-  rm -f /tmp/fl-rss0 /tmp/fl-rss0.pid
+  else fl_check FAIL "$1" "the daemon's resident memory $b kB, $((b - a)) kB over the mark (at most $2)"; fl_rss_keep; fi
+  rm -f /tmp/fl-rss0 /tmp/fl-rss0.pid /tmp/fl-smaps0
 }
 # The device's memory under a heavy movie (cavekit-flash.md R10): what is left (free, cached and free swap) is at
 # least KB, the kernel has killed nothing for memory since the script began (its log's lines counted at fl_init), and

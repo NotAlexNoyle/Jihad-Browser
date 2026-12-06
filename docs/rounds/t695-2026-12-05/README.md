@@ -342,3 +342,14 @@ second, and the state machine asks again and again to skip; the one skip it make
 hw17's second run there was one skip and 51 dropped. So the lever is the start: not to skip there but let the
 decoder catch up (it runs three times faster than real time once the load is done). `hw18` sets the threshold at
 400, 1500 and 4000 ms, three runs each.
+
+## The skip threshold, and a play started after the load (`hw18.sh`, `hw19.sh`, 2:15 to 2:43 PM)
+
+- **hw18**, the threshold at 400, 1500 and 4000 ms (the CPU's way, the queue 10): 108 and 123 dropped at 400 (10 to 13
+  skips), 108 and 111 at 1500 and 97 at 4000 (no skip): the pictures the video falls behind on at the start are lost
+  whether skipped or discarded late by the sink. The threshold stays 400.
+- **hw19**, the same clip (the CPU's way, the queue 10) started 5 s after the page's load against started with it:
+  **16 and 11 of 899 dropped** (1.2 to 1.8 %) against 129, 91 and 106 (one late run lost its link to the device after
+  the shells' restart). So at 480 rows the hardware path is inside R2's 5 % on a page that has loaded; what it loses is
+  a start shared with the page's own load (both cores busy, the decoder fed at 17 to 20 pictures a second for 1.6 s).
+  YouTube, where a person taps play on a loaded page, is the measure that counts (T-697).

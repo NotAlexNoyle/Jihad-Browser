@@ -1,0 +1,12 @@
+# T-718 (2026-12-06, suite9): which kinds of element vanish under a CSS rotation (a colour box, an image, a canvas, a
+# video; each beside its unrotated twin: jihad-rotate.html). The frame kept for a look; the hw run.
+id: hw-rotate
+section: Pages and rendering
+item: Elements turned by CSS are drawn: a colour box, an image, a canvas and a video, each beside its unturned twin (hw)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-rotate.html
+kit: cavekit-gpu-rendering.md R3
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+wait text st "ready" 40
+wait settled 8
+shoot rows

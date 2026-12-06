@@ -1,0 +1,98 @@
+# R4 and R6 (cavekit-email-phone-links.md: "a mailto: link inside a frame, of the page's origin or another, opens the
+# Email app; the page and the frame stay"; tel: "the same ... from a frame"): jihad-links-ways.html?k=frames holds two
+# frames of ?k=inner, #frame-same (this origin) and #frame-other (port 8079: fixture second-origin). By touch at the
+# frame's own point: its mailto: link (90,50) in each, the tel: link (260,50) in the other origin's. The page's picture,
+# the frames in it, as before after each.
+# Each opening: the system's own list of running apps shows the app came up (fixture app-watch: its APP.shut file gone,
+# APP.opened counting it), its screen is kept, then it is closed as site-handoff-mailto closes Email (card-away APP,
+# card-back: the application manager's close by its process number, the card tapped in the card view) with nothing
+# tapped inside it; the watcher's readings after the close are waited for (reads.owed gone) and the app is seen shut.
+# At the end: no new draft in the Email app or Messaging and (Enyo, Mochi) no history entry of a mailto:, tel: or sms:
+# address (no new-* file), the page's address and title unchanged, and the run's daemon log (emptied at the script's
+# start) holds no failed load, no new card asked for, no load of a mailto:, tel: or sms: address or of a search, no
+# handoff refused, and none of the page's addresses or numbers; the system's log holds none of them in a line of the
+# browser's own cards (the Email, Phone and Messaging apps' own lines are the system's).
+id: links-way-frame
+section: Email and phone links
+item: A tap on a mailto: link in a frame of the page's origin and of another opens Email, and on a tel: link in the other origin's frame the Phone app; the page and its frames as before, no error, no history entry, no draft, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-ways.html?k=frames
+kit: cavekit-email-phone-links.md R4
+fixture: second-origin app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+tap-off frame-same 90 50
+wait line 'url handed off: mailto to com.palm.app.email' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+pause 2000
+shoot-screen frame-same-mailto
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+tap-off frame-other 90 50
+wait line 'url handed off: mailto to com.palm.app.email' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 2$'
+pause 2000
+shoot-screen frame-other-mailto
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+tap-off frame-other 260 50
+wait line 'url handed off: tel to com.palm.app.phone' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+pause 2000
+shoot-screen frame-other-tel
+card-away com.palm.app.phone
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-ways.html
+inject title
+wait line 'inject title=\[jihad-links-ways\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

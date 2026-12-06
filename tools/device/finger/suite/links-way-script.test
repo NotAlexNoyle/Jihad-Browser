@@ -1,0 +1,106 @@
+# R4 and R6 (cavekit-email-phone-links.md: "a page's script that goes to a mailto: address (an assignment to its
+# location ...) ... open the Email app, with a tap or without one (the owner, 2026-11-30: "Always open Email"); the page
+# stays"; tel: and sms: "the same ... from a page's script"). Without a tap: jihad-links-ways.html?k=timer&do=mail, tel
+# and sms, each loaded by the script and assigning its location 3 s after its load (#note says "timer: DO fired"; one
+# assignment a load, many seconds apart: inside R7's three seconds). With a tap: #mail-button, whose onclick assigns
+# the location. After each, the same document (its note or its picture as before) at its own address.
+# Each opening: the system's own list of running apps shows the app came up (fixture app-watch: its APP.shut file gone,
+# APP.opened counting it), its screen is kept, then it is closed as site-handoff-mailto closes Email (card-away APP,
+# card-back: the application manager's close by its process number, the card tapped in the card view) with nothing
+# tapped inside it; the watcher's readings after the close are waited for (reads.owed gone) and the app is seen shut.
+# At the end: no new draft in the Email app or Messaging and (Enyo, Mochi) no history entry of a mailto:, tel: or sms:
+# address (no new-* file), the page's address and title unchanged, and the run's daemon log (emptied at the script's
+# start) holds no failed load, no new card asked for, no load of a mailto:, tel: or sms: address or of a search, no
+# handoff refused, and none of the page's addresses or numbers; the system's log holds none of them in a line of the
+# browser's own cards (the Email, Phone and Messaging apps' own lines are the system's).
+id: links-way-script
+section: Email and phone links
+item: A page's script that assigns its location a mailto:, tel: or sms: address without a tap opens Email, Phone or Messaging, and a button's onclick doing it opens Email; the page as before, no error, no history entry, no draft, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-ways.html
+kit: cavekit-email-phone-links.md R4
+fixture: app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+launch http://192.168.1.245:8077/jihad-links-ways.html?k=timer&do=mail
+wait line 'url handed off: mailto to com.palm.app.email' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+pause 2000
+shoot-screen script-timer-mailto
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text note "timer: mail fired" 10
+launch http://192.168.1.245:8077/jihad-links-ways.html?k=timer&do=tel
+wait line 'url handed off: tel to com.palm.app.phone' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+card-away com.palm.app.phone
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+wait text note "timer: tel fired" 10
+launch http://192.168.1.245:8077/jihad-links-ways.html?k=timer&do=sms
+wait line 'url handed off: sms to com.palm.app.messaging' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+card-away com.palm.app.messaging
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+wait text note "timer: sms fired" 10
+launch http://192.168.1.245:8077/jihad-links-ways.html
+wait text state "ready" 20
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+tap mail-button
+wait line 'url handed off: mailto to com.palm.app.email' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 2$'
+pause 2000
+shoot-screen script-button-mailto
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-ways.html
+inject title
+wait line 'inject title=\[jihad-links-ways\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

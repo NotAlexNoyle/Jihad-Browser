@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     The ways a mailto:, tel: or sms: address reaches the browser other than a hold's menu (cavekit-email-phone-links.md
+     R4, R6, R7; T-714's second part; the scripts tools/device/finger/suite/links-way-*.test). Every control at a fixed
+     place of the document (CSS px, the page not scaled: width=device-width), every centre between document y 90 and
+     730 (the finger's bring never scrolls the card). Only made-up addresses and numbers (example.com/.org/.net,
+     555-01xx); every address holds "zandavel" and every number "312-555-01", the words the log checks look for. They are
+     not jihad-links.html's ("quillon", "212-555-01"): the system's Email, Phone and Messaging apps these scripts open may
+     write their launch's address in the system's log under their own names, and email-menu-logs reads that whole log for
+     jihad-links.html's words. Nothing
+     changes on the page after "ready" below document y 56 (the scripts compare the page's picture, screen y 140 to 930,
+     before and after each app was opened and closed): no hover, focus or active style, no caret.
+       #state   430,8              "ready" once the page and its frames are in
+       #note    430,30             ?k=timer: "timer: armed", then "timer: DO fired" (above the compared picture)
+       #calib   430,56   300x40    a plain block for the calibration tap (no link)
+     ?k=tap (the default): two columns of 180x60 controls
+       #tel-link      20,60    a tel: link            tel:+1-312-555-0161
+       #sms-link      20,140   an sms: link           sms:+1-312-555-0162?body=zandavel ways text
+       #mail-button   20,220   a <button>: its onclick sets location to mailto:button.zandavel@example.com (a script, a tap)
+       #mail-blank    20,300   a target=_blank link   mailto:blank.zandavel@example.com?subject=zandavel blank
+       #tel-blank     20,380   a target=_blank link   tel:+1-312-555-0163
+       #sms-blank     20,460   a target=_blank link   sms:+1-312-555-0164?body=zandavel blank text
+       #open-mail     20,540   a <button>: window.open("mailto:open.zandavel@example.com?subject=zandavel open")
+       #open-tel      20,620   a <button>: window.open("tel:+1-312-555-0165")
+       #form-get-go   20,700   the submit button of a GET form, action mailto:form.zandavel@example.com, a hidden
+                               subject "zandavel form get"
+       #form-post-go  220,60   the submit button of a POST form (text/plain), action mailto:post.zandavel@example.com,
+                               a hidden body "zandavel form post"
+       #form-sms-go   220,140  the submit button of a GET form, action sms:+1-312-555-0166, a hidden body "zandavel form text"
+       #redir-mail    220,220  a link to the redirect responder's /r/mail (302 to a mailto:), port 8087 of this host
+       #redir-tel     220,300  a link to /r/tel (302 to tel:+1-312-555-0171)
+       #redir-sms     220,380  a link to /r/sms (302 to an sms: with a body)
+     ?k=timer&do=DO: the tap page, and 3 s after the load, with no tap: DO = mail | tel | sms (an assignment to the
+       location: mailto:timer.zandavel@example.com, tel:+1-312-555-0169, sms:+1-312-555-0170 with a body), open-mail
+       (window.open of mailto:timer-open.zandavel@example.com), form-get (the GET form above submitted by the script)
+     ?k=frames: two frames of 360x120 holding ?k=inner
+       #frame-same    20,60    this page's own origin
+       #frame-other   20,220   port 8079 of this host (another origin: tools/device/finger/suite/fixtures/second-origin.sh)
+     ?k=inner (inside a frame): #inner-mail at 10,10 160x80, mailto:frame.zandavel@example.com?subject=zandavel frame;
+       #inner-tel at 180,10 160x80, tel:+1-312-555-0168 (a tap at the frame's 90,50 and 260,50)
+     ?k=redir-frame&to=mail|tel|sms: a frame of 360x120 at 20,60 (#redir-frame) whose address is the redirect
+       responder's /r/TO: the server's 302 is the frame's own load, no tap
+     The page writes nothing to its console: no line of it can reach a log. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-links-ways</title>
+<style>
+body{margin:0;background:#fff;color:#000;font:16px sans-serif}
+.t{position:absolute;width:180px;height:60px;margin:0;padding:0;border:0;display:block;background:#dfe9ff;color:#036;
+   text-decoration:none;font:16px/60px sans-serif;text-align:center;white-space:nowrap;overflow:hidden;border-radius:6px;
+   -moz-appearance:none;cursor:default}
+button.t{background:#e4f2dc;color:#163}
+a:focus,a:hover,a:active,button:focus,button:hover,button:active{outline:none}
+button::-moz-focus-inner{border:0;padding:0}
+form{margin:0;padding:0;display:inline}
+#calib{position:absolute;left:430px;top:56px;width:300px;height:40px;line-height:40px;background:#f4f4f4;color:#333}
+#tap{display:none}
+.inner{position:absolute;top:10px;width:160px;height:80px;line-height:80px}
+</style></head>
+<body>
+<div id="state" style="position:absolute;left:430px;top:8px">-</div>
+<div id="note" style="position:absolute;left:430px;top:30px">-</div>
+<div id="calib">Calibration (not a link)</div>
+<div id="tap">
+<a id="tel-link" class="t" style="left:20px;top:60px" href="tel:+1-312-555-0161">Phone link</a>
+<a id="sms-link" class="t" style="left:20px;top:140px" href="sms:+1-312-555-0162?body=zandavel%20ways%20text">Text link</a>
+<button id="mail-button" class="t" style="left:20px;top:220px" type="button"
+  onclick="location.href='mailto:button.zandavel@example.com?subject=zandavel%20button'">Email by a script</button>
+<a id="mail-blank" class="t" style="left:20px;top:300px" target="_blank" href="mailto:blank.zandavel@example.com?subject=zandavel%20blank">Email, new card</a>
+<a id="tel-blank" class="t" style="left:20px;top:380px" target="_blank" href="tel:+1-312-555-0163">Phone, new card</a>
+<a id="sms-blank" class="t" style="left:20px;top:460px" target="_blank" href="sms:+1-312-555-0164?body=zandavel%20blank%20text">Text, new card</a>
+<button id="open-mail" class="t" style="left:20px;top:540px" type="button"
+  onclick="window.open('mailto:open.zandavel@example.com?subject=zandavel%20open')">Email, window.open</button>
+<button id="open-tel" class="t" style="left:20px;top:620px" type="button"
+  onclick="window.open('tel:+1-312-555-0165')">Phone, window.open</button>
+<form id="form-get" method="get" action="mailto:form.zandavel@example.com"><input type="hidden" name="subject" value="zandavel form get"><button id="form-get-go" class="t" style="left:20px;top:700px" type="submit">Email form (GET)</button></form>
+<form id="form-post" method="post" enctype="text/plain" action="mailto:post.zandavel@example.com"><input type="hidden" name="body" value="zandavel form post"><button id="form-post-go" class="t" style="left:220px;top:60px" type="submit">Email form (POST)</button></form>
+<form id="form-sms" method="get" action="sms:+1-312-555-0166"><input type="hidden" name="body" value="zandavel form text"><button id="form-sms-go" class="t" style="left:220px;top:140px" type="submit">Text form (GET)</button></form>
+<a id="redir-mail" class="t" style="left:220px;top:220px" href="/">Redirect to Email</a>
+<a id="redir-tel" class="t" style="left:220px;top:300px" href="/">Redirect to Phone</a>
+<a id="redir-sms" class="t" style="left:220px;top:380px" href="/">Redirect to Text</a>
+</div>
+<script>
+var q = location.search;
+var k = (/[?&]k=([a-z-]+)/.exec(q) || [0, "tap"])[1];
+var act = (/[?&]do=([a-z-]+)/.exec(q) || [0, ""])[1];
+var to = (/[?&]to=([a-z]+)/.exec(q) || [0, ""])[1];
+function el(id) { return document.getElementById(id); }
+// the redirect responder (tools/host/jihad-redirect-serve.py, started by the fixture redirect-server) on this host
+var redir = "http://" + location.hostname + ":8087/r/";
+function frame(id, src, top) {
+  var f = document.createElement("iframe");
+  f.id = id; f.src = src;
+  f.style.cssText = "position:absolute;left:20px;top:" + top + "px;width:360px;height:120px;border:0;margin:0;padding:0";
+  document.body.appendChild(f);
+}
+if (k === "tap" || k === "timer") {
+  el("tap").style.display = "block";
+  el("redir-mail").href = redir + "mail";
+  el("redir-tel").href = redir + "tel";
+  el("redir-sms").href = redir + "sms";
+} else if (k === "frames") {
+  frame("frame-same", location.pathname + "?k=inner", 60);
+  frame("frame-other", "http://" + location.hostname + ":8079" + location.pathname + "?k=inner", 220);
+} else if (k === "inner") {
+  document.body.style.background = "#f6f0ff";
+  el("calib").style.display = "none";
+  document.body.insertAdjacentHTML("beforeend",
+    '<a id="inner-mail" class="t inner" style="left:10px" href="mailto:frame.zandavel@example.com?subject=zandavel%20frame">Email in a frame</a>' +
+    '<a id="inner-tel" class="t inner" style="left:180px" href="tel:+1-312-555-0168">Phone in a frame</a>');
+} else if (k === "redir-frame" && /^(mail|tel|sms)$/.test(to)) {
+  frame("redir-frame", redir + to, 60);
+}
+var TIMED = {
+  mail: function () { location.href = "mailto:timer.zandavel@example.com?subject=zandavel%20timer"; },
+  tel: function () { location.href = "tel:+1-312-555-0169"; },
+  sms: function () { location.href = "sms:+1-312-555-0170?body=zandavel%20timer%20text"; },
+  "open-mail": function () { window.open("mailto:timer-open.zandavel@example.com?subject=zandavel%20timer%20open"); },
+  "form-get": function () { el("form-get").submit(); }
+};
+window.addEventListener("load", function () {
+  el("state").textContent = "ready";
+  if (k === "timer" && TIMED[act]) {
+    el("note").textContent = "timer: armed";
+    setTimeout(function () { el("note").textContent = "timer: " + act + " fired"; TIMED[act](); }, 3000);
+  }
+});
+</script>
+</body></html>

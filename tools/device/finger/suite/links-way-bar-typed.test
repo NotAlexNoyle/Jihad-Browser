@@ -1,0 +1,155 @@
+# R4 and R6 (cavekit-email-phone-links.md: "a mailto: address typed ... in the address bar and entered opens the Email
+# app: the page shown stays, the address bar goes back to the page's address, no error page comes and no search is made
+# of it"; tel: and sms: "the same from the address bar"), by the system keyboard in each interface: mailto:, the same in
+# capitals (MAILTO:), tel: and sms: typed in the card's bar and entered. The keyboard's map (fingerlib's fl_kb_key) has
+# no @, + or ?: the typed addresses are a mailto: of a bare name and numbers without the +; a whole address with its
+# fields is links-way-bar-pasted's. The card hands such a typed address to the system itself (Enyo's Browser.goClick,
+# Mochi's handOffTyped, Mojo's handleAddressSubmit): no daemon line names it, the running list is the instrument. After
+# each: the page's picture as before, and the bar's picture as before (it shows the page's address again; a search or a
+# load would have put another there).
+# Each opening: the system's own list of running apps shows the app came up (fixture app-watch: its APP.shut file gone,
+# APP.opened counting it), its screen is kept, then it is closed as site-handoff-mailto closes Email (card-away APP,
+# card-back: the application manager's close by its process number, the card tapped in the card view) with nothing
+# tapped inside it; the watcher's readings after the close are waited for (reads.owed gone) and the app is seen shut.
+# At the end: no new draft in the Email app or Messaging and (Enyo, Mochi) no history entry of a mailto:, tel: or sms:
+# address (no new-* file), the page's address and title unchanged, and the run's daemon log (emptied at the script's
+# start) holds no failed load, no new card asked for, no load of a mailto:, tel: or sms: address or of a search, no
+# handoff refused, and none of the page's addresses or numbers; the system's log holds none of them in a line of the
+# browser's own cards (the Email, Phone and Messaging apps' own lines are the system's).
+id: links-way-bar-typed
+section: Email and phone links
+item: A mailto:, MAILTO:, tel: and sms: address typed in the address bar and entered opens Email, Email, Phone and Messaging; the page and the bar's address as before, no error, no search, no load, no history entry, no draft, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-ways.html
+kit: cavekit-email-phone-links.md R4
+fixture: app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+enyo: wait still 220,40,540,64 4
+enyo: sample bar 220,40,540,64
+mochi: wait still 220,40,540,64 4
+mochi: sample bar 220,40,540,64
+mojo: wait still 80,38,680,64 4
+mojo: sample bar 80,38,680,64
+chrome address
+expect keyboard up 8
+type-keys 'mailto:ways.zandavel'
+chrome kb-enter
+wait quiet 'loaderr failed=1\|createPage -> card' 3
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+pause 2000
+shoot-screen typed-mailto
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+enyo: wait still 220,40,540,64 4
+enyo: expect region-equal 220,40,540,64 bar
+mochi: wait still 220,40,540,64 4
+mochi: expect region-equal 220,40,540,64 bar
+mojo: wait still 80,38,680,64 4
+mojo: expect region-equal 80,38,680,64 bar
+chrome address
+expect keyboard up 8
+type-keys 'MAILTO:caps.zandavel'
+chrome kb-enter
+wait quiet 'loaderr failed=1\|createPage -> card' 3
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 2$'
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+enyo: wait still 220,40,540,64 4
+enyo: expect region-equal 220,40,540,64 bar
+mochi: wait still 220,40,540,64 4
+mochi: expect region-equal 220,40,540,64 bar
+mojo: wait still 80,38,680,64 4
+mojo: expect region-equal 80,38,680,64 bar
+chrome address
+expect keyboard up 8
+type-keys 'tel:312-555-0173'
+chrome kb-enter
+wait quiet 'loaderr failed=1\|createPage -> card' 3
+expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+pause 2000
+shoot-screen typed-tel
+card-away com.palm.app.phone
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+enyo: wait still 220,40,540,64 4
+enyo: expect region-equal 220,40,540,64 bar
+mochi: wait still 220,40,540,64 4
+mochi: expect region-equal 220,40,540,64 bar
+mojo: wait still 80,38,680,64 4
+mojo: expect region-equal 80,38,680,64 bar
+chrome address
+expect keyboard up 8
+type-keys 'sms:312-555-0174'
+chrome kb-enter
+wait quiet 'loaderr failed=1\|createPage -> card' 3
+expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+pause 2000
+shoot-screen typed-sms
+card-away com.palm.app.messaging
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+enyo: wait still 220,40,540,64 4
+enyo: expect region-equal 220,40,540,64 bar
+mochi: wait still 220,40,540,64 4
+mochi: expect region-equal 220,40,540,64 bar
+mojo: wait still 80,38,680,64 4
+mojo: expect region-equal 80,38,680,64 bar
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-ways.html
+inject title
+wait line 'inject title=\[jihad-links-ways\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

@@ -383,7 +383,6 @@ public:
   uint32_t pluginFrameSeq() { return mPage ? mPage->PluginFrameSeq() : 0; }   // T-584: the player's frames, all movies
   bool isFrozen() const { return mFrozen; }                                      // T-584: the card in the background
   int64_t pluginTouchMs() const { return mPluginTouchMs; }                       // T-584: the last pen down on a movie
-  void activateAhead();                                                          // T-584: a first tap's activation, made as the movie comes in front
   void notePluginTouch(int x, int y);   // content coords, as the flash rects
   bool gpuPage() const { return mPage && mPage->GpuPath() && mHadContent; }   // T-502 device rounds
 

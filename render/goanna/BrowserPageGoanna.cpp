@@ -3647,8 +3647,6 @@ void BrowserPageGoanna::queueInput(int type, int x, int y, int detail) {
   mPendingMouse.push_back(pm);
 }
 
-void BrowserPageGoanna::activateAhead() { if (mPage) mPage->ActivateAhead(); }
-
 // T-584: a pen down on a movie (content coords, as the flash rects): the core hold's touch trigger
 void BrowserPageGoanna::notePluginTouch(int x, int y) {
   for (const auto& kv : mEmittedFlashRects)

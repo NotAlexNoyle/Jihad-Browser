@@ -1,0 +1,37 @@
+# T-695 (2026-12-06, suite4): the video as a part of its page (R1: "it scrolls, zooms and rotates with the page, takes
+# CSS, sits under what the page lays over it, plays full screen"). The clip paused on one picture (3.3 s), the page
+# kept as shown at rest (rounded corners, a turn of three degrees, a label and a caption over the video), scrolled,
+# zoomed, in a landscape and in full screen. The software run; hw-page-compare.py sets its kept pages against its twin's:
+# the same picture under the same page is the same page.
+id: sw-page
+section: Media and sound
+item: An H.264 video is a part of its page: it scrolls, zooms and rotates with it, takes CSS, sits under what the page lays over it and plays full screen (the software decoder, the reference)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&page=1
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=false jihad.compat.trace=true
+wait text st "playing" 40
+probe c1 'HW.at(3.3)'
+wait text cap "cap t=3.300" 15
+wait settled 6
+shoot rest
+drag 384 800 384 560 700
+wait settled 6
+shoot scrolled
+pinch 384 500 120 230 700
+wait settled 8
+shoot zoomed
+turn left
+wait line 'emitGeometry.* win=1024x' 12
+wait settled 8
+shoot landscape
+turn up
+wait line 'emitGeometry.* win=768x' 12
+wait settled 8
+tap fs
+wait text info "fson" 8
+wait settled 8
+shoot full
+probe go 'HW.play()'
+wait text st "playing" 8
+wait quiet 'FATAL SIGNAL' 3

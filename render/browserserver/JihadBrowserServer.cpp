@@ -1117,13 +1117,9 @@ void JihadBrowserServer::tick() {
     // review of this change, F-1 and F-7)
     static int64_t sLiveSinceMs = 0;
     static const void* sLiveKey = nullptr;
-    if (liveKey != sLiveKey) {
-      sLiveKey = liveKey; sLiveSinceMs = liveKey ? t : 0;
-      // ... and the page's activation is made now, not under its first tap (GoannaRenderPage::ActivateAhead;
-      // JIHAD_PLUGIN_ACTIVATE_AHEAD=0: as before)
-      static const bool sAhead = !getenv("JIHAD_PLUGIN_ACTIVATE_AHEAD") || atoi(getenv("JIHAD_PLUGIN_ACTIVATE_AHEAD")) > 0;
-      if (sAhead && liveKey) for (auto* pg : snap) if (pg == liveKey) { pg->activateAhead(); fprintf(stderr, "[jihad-bs] core hold: a movie's page in front, activated ahead of its first tap\n"); break; }
-    }
+    // (Tried and taken out, probe82: the page's activation made here, ahead of its first tap. A first tap's picture
+    // came as late with it: Mojo 131 to 179 ms, Mochi 99, Enyo 101.)
+    if (liveKey != sLiveKey) { sLiveKey = liveKey; sLiveSinceMs = liveKey ? t : 0; }
     const int64_t cardMs = jihad::jihadCardInputMs();
     const bool waiting = live && ((sNewMs > 0 && t - sLiveSinceMs < sNewMs) || (sCardMs > 0 && cardMs && t - cardMs < sCardMs));
     jihad::LunaServiceCoreHold(live && (sHoldLive || waiting || (sMoveMs && t - sMoveMs < 3000) || touched) && jihad::LunaServiceDisplayOn() == 1);

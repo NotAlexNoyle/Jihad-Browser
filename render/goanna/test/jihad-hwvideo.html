@@ -4,6 +4,10 @@
      ?play=0          do not start by itself (default: muted start, so no gesture is needed)
      ?sound=1         start with sound (needs jihad.media.autoplayWithSound=true)
      ?w=W             the element's width in CSS pixels (default 480)
+     ?page=1          the video as part of a page (R1: "it scrolls, zooms and rotates with the page, takes CSS, sits under
+                      what the page lays over it, plays full screen"): rounded corners and a turn of three degrees by CSS, a
+                      label and a caption of the page's laid OVER it, text above and 1400 px of page below, a button
+                      (#fs) that asks for full screen
      ?mse=1           through Media Source Extensions: ?v is a fragmented file (make-media-assets.sh, NAME-frag.mp4: one
                       fragment a key picture, 2 s), fetched whole and appended fragment by fragment
      ?v2=FILE&at=T    with mse=1: from T seconds (a multiple of 2) the fragments are FILE's, its own init segment before
@@ -26,7 +30,9 @@
 div{white-space:pre-wrap;word-break:break-all;width:740px;margin-top:6px}#st{color:#ff0}#cap{color:#0ff}
 video{display:block;background:#000}canvas{display:none}</style></head>
 <body>
-<video id="m" preload="auto"></video>
+<div id="lead" style="display:none">The page above the video. A hardware picture is a part of this page like any other: it moves with it.</div>
+<div id="box" style="position:relative;display:inline-block;width:auto"><video id="m" preload="auto"></video><div id="over" style="display:none;position:absolute;left:30px;top:24px;width:220px;margin:0;padding:6px;background:rgba(255,0,0,.55);color:#fff;font:bold 20px sans-serif">LAID OVER</div><div id="capt" style="display:none;position:absolute;left:0;right:0;bottom:18px;width:auto;margin:0;text-align:center;color:#ff0;font:bold 22px sans-serif;text-shadow:0 0 4px #000">a caption of the page's</div></div>
+<button id="fs" style="display:none;font:20px sans-serif;padding:10px 18px;margin:8px 0">full screen</button>
 <div id="st">loading</div><div id="info"></div><div id="cap">cap none</div><div id="tm">tm none</div>
 <canvas id="c"></canvas>
 <script>
@@ -34,6 +40,16 @@ var q = function (k, d) { var m = location.search.match(new RegExp('[?&]' + k + 
 var v = document.getElementById('m'), st = document.getElementById('st'), info = document.getElementById('info'), capEl = document.getElementById('cap');
 var ev = [], t0 = performance.now(), firstFrameMs = -1;
 v.width = parseInt(q('w', '480'), 10);
+if (q('page', '0') === '1') {
+  ['lead', 'over', 'capt', 'fs'].forEach(function (i) { document.getElementById(i).style.display = 'block'; });
+  v.style.borderRadius = '28px'; document.getElementById('box').style.transform = 'rotate(3deg)'; document.getElementById('box').style.margin = '30px 40px';
+  document.body.style.minHeight = '2000px';
+  document.getElementById('fs').addEventListener('click', function () {
+    var f = v.requestFullscreen || v.mozRequestFullScreen || v.webkitRequestFullscreen;
+    if (f) f.call(v); else st.textContent = 'error:no full screen';
+  });
+  ['fullscreenchange', 'mozfullscreenchange'].forEach(function (n) { document.addEventListener(n, function () { ev.push('fs' + ((document.fullscreenElement || document.mozFullScreenElement) ? 'on' : 'off') + '+' + Math.round(performance.now() - t0)); }); });
+}
 v.muted = q('sound', '0') !== '1';
 ['loadedmetadata', 'canplay', 'playing', 'pause', 'waiting', 'stalled', 'seeking', 'seeked', 'ended', 'error', 'resize', 'emptied'].forEach(function (n) {
   v.addEventListener(n, function () {

@@ -369,7 +369,6 @@ public:
   void BlurFocusedEditable();                      // the field typed into gives up the focus
   bool Find(const char* text, bool forward);       // find in page (YAP: findString)
   void ForgetFind();                               // the find bar's Done: the next search is a new word
-  void ActivateAhead();                    // T-584: the activation a first tap would make, made before it (a movie in front)
   // Resolve what sits at CONTENT (x,y) into the isis HitTest.schema JSON (isNull/isLink/
   // isImage/linkUrl/linkText/imageUrl/altText/editable). The adapter GATES the long-press
   // gesture on this round-trip (asyncCmdHitTest -> msgHitTestResponse -> card eventFired ->

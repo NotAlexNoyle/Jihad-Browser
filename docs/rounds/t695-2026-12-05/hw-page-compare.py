@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 NotAlexNoyle. Apache-2.0.
-# hw-page-compare.py (T-695, suite4): the pages kept by hw-page against those kept by sw-page (the same clip paused on
+# hw-page-compare.py (T-695, suite4 and suite5): the frames kept by a hardware script (hw-*) against its software twin's (the same clip paused on
 # the same picture under the same page: at rest, scrolled, zoomed, in a landscape, in full screen).
 #   hw-page-compare.py ROUND_DIR [SHELL]
 # Per kept page: the sizes, the mean difference of the samples and the share of 16x16 blocks whose means differ by
@@ -11,8 +11,8 @@ import numpy as np
 from PIL import Image
 d = sys.argv[1]; shell = sys.argv[2] if len(sys.argv) > 2 else "*"
 bad = 0
-for hw in sorted(glob.glob(os.path.join(d, "kept", "%s-hw-page-*.jpg" % shell))):
-    sw = hw.replace("-hw-page-", "-sw-page-")
+for hw in sorted(glob.glob(os.path.join(d, "kept", "%s-hw-*.jpg" % shell))):
+    sw = hw.replace("-hw-", "-sw-", 1)
     name = os.path.basename(hw)[:-4]
     if not os.path.exists(sw): print("%-34s no software page beside it" % name); bad += 1; continue
     a = np.asarray(Image.open(hw).convert("RGB"), np.int16); b = np.asarray(Image.open(sw).convert("RGB"), np.int16)

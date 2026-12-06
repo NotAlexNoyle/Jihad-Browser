@@ -1,0 +1,20 @@
+# T-695 (2026-12-06, suite5): one part of R1's "the video is part of the page as before" at a time (suite4 had them all at
+# once and its frames came out half painted with either decoder): the video has rounded corners by CSS. The clip paused on one picture (3.3 s), the
+# frame kept once the video stands still. The hardware run; hw-page-compare.py sets its kept frames against its twin's.
+id: hw-round
+section: Media and sound
+item: An H.264 video takes CSS (rounded corners) (the hardware decoder)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&round=1
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+wait text st "playing" 40
+wait log 'jihad-omx. open: executing' 5
+probe c1 'HW.at(3.3)'
+wait text cap "cap t=3.300" 15
+wait settled 6
+wait still 'sel:video' 6
+shoot rest
+probe go 'HW.play()'
+wait text st "playing" 8
+wait quiet 'FATAL SIGNAL' 3

@@ -1,0 +1,178 @@
+2026-12-06 07:56:22 start battery: 96 % 4089 mV 4 mA (out), full 6347 mAh, up 9859 min
+2026-12-06 07:56:31 bundle: exit 0
+2026-12-06 07:58:15 engine push: exit 0 [engine-update] DONE
+== [enyo] hw-page: fail (14 lines, 6 kept, 107 s)
+CHECK FAIL 33-wait-text: info never read fson within the bound
+     
+   open: executing, 418 ms in all
+   give back: the video is paused
+   close: states walked down, OMX_FreeHandle 0x0, 100 ms (58 ms before the handle)
+   open: executing, 431 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 30 ms (8 ms before the handle)
+== [enyo] sw-page: fail (13 lines, 6 kept, 111 s)
+CHECK FAIL 32-wait-text: info never read fson within the bound
+     
+enyo-hw-page-33-wait-text_         no software page beside it
+enyo-hw-page-full_                 768x1024  mean difference 0.00 of 255, blocks that differ 0.0 %: the same page
+enyo-hw-page-landscape_            768x1024  mean difference 187.67 of 255, blocks that differ 88.0 %: DIFFERS
+enyo-hw-page-rest_                 768x1024  mean difference 32.34 of 255, blocks that differ 17.0 %: DIFFERS
+enyo-hw-page-scrolled_             768x1024  mean difference 1.67 of 255, blocks that differ 5.8 %: DIFFERS
+enyo-hw-page-zoomed_               768x1024  mean difference 24.55 of 255, blocks that differ 22.0 %: DIFFERS
+== [enyo] fb-open-fail: pass (5 lines, 0 kept, 81 s)
+   frames=898/100 first=984ms stall=106 ok 
+   fallback: the hardware decoder could not be opened (the open failed): software plays this video, 11 ms after the hardware was asked for
+== [enyo] fb-open-hang: pass (5 lines, 0 kept, 82 s)
+   frames=898/117 first=2338ms stall=110 ok 
+   fallback: the hardware decoder could not be opened (the open was not answered in time): software plays this video, 1500 ms after the hardware was aske
+   close: handle freed as it was, OMX_FreeHandle 0x0, 25 ms (0 ms before the handle)
+== [enyo] fb-error: pass (5 lines, 0 kept, 86 s)
+   frames=898/130 first=1512ms stall=62 ok 
+   open: executing, 451 ms in all
+   FAILED: the component reported error 0x80001009 (108 samples in, 100 pictures out)
+   close: handle freed as it was, OMX_FreeHandle 0x0, 32 ms (0 ms before the handle)
+   fallback: the hardware decoder was given up in mid-stream (the component reported error 0x80001009); the reader was told 34 ms after that, 43 ms after
+   not taken: the module is declining after a failure, software plays this video
+== [enyo] fb-no-picture: pass (5 lines, 0 kept, 82 s)
+   frames=898/183 first=1826ms stall=114 ok 
+   open: executing, 467 ms in all
+   FAILED: 174 samples in and no picture for 2001 ms (282 samples in, 100 pictures out)
+   close: handle freed as it was, OMX_FreeHandle 0x0, 36 ms (0 ms before the handle)
+   fallback: the hardware decoder was given up in mid-stream (174 samples in and no picture for 2001 ms); the reader was told 36 ms after that, 2057 ms a
+   not taken: the module is declining after a failure, software plays this video
+== [enyo] hw-sync: pass (9 lines, 0 kept, 94 s)
+   frames=0/0 first=1062ms stall=0 ok 
+   open: executing, 460 ms in all
+   give back: all of the video is decoded
+   close: states walked down, OMX_FreeHandle 0x0, 50 ms (17 ms before the handle)
+| enyo | hw-sync (rerun) | **pass** | 7 ok, 0 failed | CHECK ok 19-av-sync-late-max: the latest sound 50.3 ms after its picture, the median 22.6 (at most 100 late) 
+== [mochi] hw-360-main: pass (8 lines, 0 kept, 67 s)
+   frames=258/14 first=1786ms stall=156 ok 
+   open: executing, 430 ms in all
+   give back: all of the video is decoded
+   close: states walked down, OMX_FreeHandle 0x0, 26 ms (8 ms before the handle)
+== [mochi] sw-360-main: pass (7 lines, 0 kept, 67 s)
+   frames=295/147 first=1026ms stall=120 ok 
+== [mochi] hw-mse-switch: pass (9 lines, 0 kept, 76 s)
+   frames=93/28 first=4548ms stall=344 ok tm = ;tm seek=864 ok;
+   open: executing, 494 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 28 ms (3 ms before the handle)
+   open: executing, 428 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 43 ms (27 ms before the handle)
+   open: executing, 625 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 38 ms (15 ms before the handle)
+   open: executing, 454 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 32 ms (2 ms before the handle)
+== [mochi] hw-steps: pass (9 lines, 0 kept, 71 s)
+     tm = ;tm pause=4 ok;tm play=112 ok;tm seek=1108 slow;tm seek=1112 slow;tm seek=764 ok;
+   open: executing, 459 ms in all
+   give back: all of the video is decoded
+   close: states walked down, OMX_FreeHandle 0x0, 22 ms (3 ms before the handle)
+== [mochi] hw-sync: pass (9 lines, 0 kept, 91 s)
+   frames=0/0 first=1368ms stall=0 ok 
+   open: executing, 413 ms in all
+   give back: all of the video is decoded
+   close: states walked down, OMX_FreeHandle 0x0, 79 ms (11 ms before the handle)
+| mochi | hw-sync (rerun) | **pass** | 7 ok, 0 failed | CHECK ok 19-av-sync-late-max: the latest sound 60.3 ms after its picture, the median 30.2 (at most 100 late) 
+== [mochi] gb-pause: fail (10 lines, 2 kept, 96 s)
+CHECK FAIL 18-wait-text: info never read  t=8. within the bound
+CHECK FAIL 19-wait-text: st never read playing within the bound
+   frames=113/18 first=1964ms stall=62 ok tm = ;tm pause=38 ok;tm play=702 ok;
+   open: executing, 575 ms in all
+   give back: the video is paused
+   close: states walked down, OMX_FreeHandle 0x0, 32 ms (11 ms before the handle)
+   open: executing, 418 ms in all
+   give back: all of the video is decoded
+   close: states walked down, OMX_FreeHandle 0x0, 25 ms (7 ms before the handle)
+   open: executing, 480 ms in all
+   give back: the video is paused
+== [mochi] gb-behind: pass (9 lines, 0 kept, 70 s)
+   frames=521/97 first=1966ms stall=302 ok 
+   open: executing, 426 ms in all
+   give back: the video plays in a page that is not shown
+   close: states walked down, OMX_FreeHandle 0x0, 27 ms (3 ms before the handle)
+   open: executing, 778 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 29 ms (2 ms before the handle)
+== [mochi] two-videos: pass (5 lines, 0 kept, 59 s)
+     
+   open: executing, 874 ms in all
+   not taken: the hardware decoder is held, software plays this video
+   close: states walked down, OMX_FreeHandle 0x0, 31 ms (5 ms before the handle)
+== [mochi] fb-open-fail: pass (5 lines, 0 kept, 85 s)
+   frames=897/67 first=818ms stall=142 ok 
+   fallback: the hardware decoder could not be opened (the open failed): software plays this video, 3 ms after the hardware was asked for
+== [mochi] hw-page: fail (14 lines, 6 kept, 102 s)
+CHECK FAIL 33-wait-text: info never read fson within the bound
+     
+   open: executing, 824 ms in all
+   give back: the video is paused
+   close: states walked down, OMX_FreeHandle 0x0, 26 ms (3 ms before the handle)
+   open: executing, 430 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 44 ms (22 ms before the handle)
+== [mochi] sw-page: fail (13 lines, 6 kept, 107 s)
+CHECK FAIL 32-wait-text: info never read fson within the bound
+     
+mochi-hw-page-33-wait-text_        no software page beside it
+mochi-hw-page-full_                768x1024  mean difference 0.00 of 255, blocks that differ 0.0 %: the same page
+mochi-hw-page-landscape_           768x1024  mean difference 187.58 of 255, blocks that differ 87.9 %: DIFFERS
+mochi-hw-page-rest_                768x1024  mean difference 56.00 of 255, blocks that differ 29.5 %: DIFFERS
+mochi-hw-page-scrolled_            768x1024  mean difference 1.97 of 255, blocks that differ 5.9 %: DIFFERS
+mochi-hw-page-zoomed_              768x1024  mean difference 5.30 of 255, blocks that differ 18.8 %: DIFFERS
+== [mojo] hw-360-main: pass (8 lines, 0 kept, 67 s)
+   frames=258/15 first=2036ms stall=108 ok 
+   open: executing, 773 ms in all
+   give back: all of the video is decoded
+   close: states walked down, OMX_FreeHandle 0x0, 20 ms (3 ms before the handle)
+== [mojo] sw-360-main: pass (7 lines, 0 kept, 59 s)
+   frames=296/125 first=1022ms stall=56 ok 
+== [mojo] hw-mse-switch: pass (9 lines, 0 kept, 79 s)
+   frames=113/31 first=4840ms stall=250 ok tm = ;tm seek=786 ok;
+   open: executing, 463 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 24 ms (6 ms before the handle)
+   open: executing, 588 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 30 ms (9 ms before the handle)
+   open: executing, 482 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 33 ms (10 ms before the handle)
+   open: executing, 418 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 24 ms (8 ms before the handle)
+== [mojo] hw-steps: pass (9 lines, 0 kept, 70 s)
+     tm = ;tm pause=82 ok;tm play=128 ok;tm seek=1058 slow;tm seek=1112 slow;tm seek=766 ok;
+   open: executing, 531 ms in all
+   give back: all of the video is decoded
+   close: states walked down, OMX_FreeHandle 0x0, 37 ms (6 ms before the handle)
+== [mojo] hw-sync: pass (9 lines, 0 kept, 88 s)
+   frames=0/0 first=1720ms stall=0 ok 
+   open: executing, 436 ms in all
+   give back: all of the video is decoded
+   close: states walked down, OMX_FreeHandle 0x0, 54 ms (20 ms before the handle)
+| mojo | hw-sync (rerun) | **pass** | 7 ok, 0 failed | CHECK ok 19-av-sync-late-max: the latest sound 57.6 ms after its picture, the median 5.5 (at most 100 late) 
+== [mojo] gb-pause: pass (10 lines, 0 kept, 68 s)
+   frames=254/10 first=1424ms stall=734 ok tm = ;tm pause=26 ok;tm play=740 ok;
+   open: executing, 455 ms in all
+   give back: the video is paused
+   close: states walked down, OMX_FreeHandle 0x0, 26 ms (3 ms before the handle)
+   open: executing, 535 ms in all
+   give back: the video is paused
+   close: states walked down, OMX_FreeHandle 0x0, 37 ms (2 ms before the handle)
+== [mojo] gb-behind: pass (9 lines, 0 kept, 69 s)
+   frames=516/73 first=1806ms stall=524 ok 
+   open: executing, 716 ms in all
+   give back: the video plays in a page that is not shown
+   close: states walked down, OMX_FreeHandle 0x0, 21 ms (3 ms before the handle)
+   open: executing, 769 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 43 ms (25 ms before the handle)
+== [mojo] two-videos: pass (5 lines, 0 kept, 64 s)
+     
+   open: executing, 457 ms in all
+   not taken: the hardware decoder is held, software plays this video
+   close: states walked down, OMX_FreeHandle 0x0, 23 ms (4 ms before the handle)
+== [mojo] fb-open-fail: pass (5 lines, 0 kept, 80 s)
+   frames=898/119 first=870ms stall=110 ok 
+   fallback: the hardware decoder could not be opened (the open failed): software plays this video, 2 ms after the hardware was asked for
+== [mojo] hw-page: fail (14 lines, 6 kept, 108 s)
+CHECK FAIL 33-wait-text: info never read fson within the bound
+     
+   open: executing, 706 ms in all
+   give back: the video is paused
+   close: states walked down, OMX_FreeHandle 0x0, 71 ms (26 ms before the handle)
+   open: executing, 742 ms in all
+   close: states walked down, OMX_FreeHandle 0x0, 24 ms (3 ms before the handle)

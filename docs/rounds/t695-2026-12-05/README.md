@@ -185,3 +185,25 @@ compositor (T-505: `JihadCpuBands`, CompositorBridgeParent.cpp) composes a band 
 readback, and takes none of these because a video is an image layer it does not know (and this page's tiles are
 scaled by the page's zoom, 0.78). T-697's first lever: a video leaf there (planar YCbCr scaled and converted by
 libyuv into the band), being built behind a switch.
+
+## Mochi and Mojo for the first time, and the page (`hw8.sh`, 7:56 to 8:50 AM)
+
+The engine with T-696 (0147) and the sink's lead at 125 ms by the platform's prefs (0148), pushed to the three shells.
+
+- **Mochi and Mojo pass what Enyo passed:** the pictures (360 main) against software, Media Source with the change of
+  size (each part's first seek 786 to 864 ms), the steps (pause 4 to 82 ms, resume 112 and 128, seeks 1058 to 1112 and
+  764 to 766), the sound against the picture with the lead (Mochi median 30 ms after, latest 60; Mojo median 6,
+  latest 58; Enyo median 23, latest 50: the bar is 100), the give-back behind a card (the close 27 and 29 ms; Enyo's
+  9 to 13 s before bb3cc746), two videos, a failed open (software 2 to 11 ms after). Enyo's four fallbacks pass,
+  played to their ends (the longest stand-still of the clock 106 to 114 ms).
+- **Mochi's give-back at a pause failed once:** the resume reopened the decoder (418 ms) and the reader fed it the
+  rest of the clip from its key picture at 4.0 s, 780 pictures to the end of the stream in some seconds, while the
+  page's clock did not reach 8 s in 15. Enyo (three runs) and Mojo resumed and played on. Played again with the media
+  state machine's and the reader's own log (`suite6/gb-pause-log`, hw10).
+- **The page** (`suite4`): its frames came out half painted with either decoder (white where the page's dark
+  background is, the video's box black or empty), so they say nothing of the hardware's picture, which a plain page
+  shows right (hw2's frames during play). Split into one part at a time (`suite5`, hw9). And **full screen never
+  came**: `full-screen-api.enabled` is false in the engine's defaults, and the window of this embedding (a content
+  docshell with no chrome above it) refused every element's request besides. Being built: the engine finishes a
+  page's full screen inside the card's view, the daemon tells the card (`page-fullscreen`), the shells hide their
+  bars, and the card's back gesture leaves it.

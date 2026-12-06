@@ -1,0 +1,23 @@
+# T-696 (2026-12-06, hw10): suite3/gb-pause with the media state machine's and the reader's own log on (hw8: in Mochi once the resume after the give-back decoded the rest of the clip while the clock stood).
+# T-696 (2026-12-06, suite3): a paused video gives the hardware decoder back within five seconds and takes it again at play (the time to go on is in #tm).
+id: gb-pause-log
+section: Media and sound
+item: A paused H.264 video gives the hardware decoder back within five seconds and plays on with it when resumed
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+env: MOZ_LOG=MediaDecoder:4,MediaFormatReader:4,MediaDecoderStateMachine:4
+wait text st "playing" 40
+wait log 'jihad-omx. open: executing' 5
+wait text info " t=3." 12
+probe p1 'HW.t("pause")'
+wait text tm "tm pause=" 5
+wait log 'jihad-omx. give back: the video is paused' 6
+wait log 'hardware given back' 2
+probe p2 'HW.t("play")'
+wait text tm "tm play=" 10
+wait text info " t=8." 15
+wait text st "playing" 2
+probe c1 'HW.at(14.966667)'
+wait text cap "cap t=14.967" 15

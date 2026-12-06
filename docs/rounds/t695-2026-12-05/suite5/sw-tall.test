@@ -1,0 +1,35 @@
+# T-695 (2026-12-06, suite5): one part of R1's "the video is part of the page as before" at a time (suite4 had them all at
+# once and its frames came out half painted with either decoder): the video stands in a page of 2000 px: kept at rest, scrolled, zoomed and in a landscape. The clip paused on one picture (3.3 s), the
+# frame kept once the video stands still. The software run; hw-page-compare.py sets its kept frames against its twin's.
+id: sw-tall
+section: Media and sound
+item: An H.264 video scrolls, zooms and rotates with the page (the software decoder, the reference)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&tall=1
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=false jihad.compat.trace=true
+wait text st "playing" 40
+probe c1 'HW.at(3.3)'
+wait text cap "cap t=3.300" 15
+wait settled 6
+wait still 'sel:video' 6
+shoot rest
+drag 384 800 384 560 700
+wait settled 6
+wait still 'sel:video' 6
+shoot scrolled
+pinch 384 400 120 230 700
+wait settled 8
+wait still 'sel:video' 6
+shoot zoomed
+turn left
+wait line 'emitGeometry.* win=1024x' 12
+wait settled 8
+wait still 'sel:video' 6
+shoot landscape
+turn up
+wait line 'emitGeometry.* win=768x' 12
+wait settled 8
+probe go 'HW.play()'
+wait text st "playing" 8
+wait quiet 'FATAL SIGNAL' 3

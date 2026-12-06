@@ -40,10 +40,15 @@ var q = function (k, d) { var m = location.search.match(new RegExp('[?&]' + k + 
 var v = document.getElementById('m'), st = document.getElementById('st'), info = document.getElementById('info'), capEl = document.getElementById('cap');
 var ev = [], t0 = performance.now(), firstFrameMs = -1;
 v.width = parseInt(q('w', '480'), 10);
-if (q('page', '0') === '1') {
-  ['lead', 'over', 'capt', 'fs'].forEach(function (i) { document.getElementById(i).style.display = 'block'; });
-  v.style.borderRadius = '28px'; document.getElementById('box').style.transform = 'rotate(3deg)'; document.getElementById('box').style.margin = '30px 40px';
-  document.body.style.minHeight = '2000px';
+// ?page=1 is all of these at once; each alone: ?over=1 (the label and the caption over the video), ?round=1 (rounded
+// corners), ?rot=1 (a turn of three degrees), ?tall=1 (the text above and 2000 px of page), ?fs=1 (the button)
+var pageAll = q('page', '0') === '1', pf = function (k) { return pageAll || q(k, '0') === '1'; };
+if (pf('over')) { document.getElementById('over').style.display = 'block'; document.getElementById('capt').style.display = 'block'; }
+if (pf('round')) v.style.borderRadius = '28px';
+if (pf('rot')) { document.getElementById('box').style.transform = 'rotate(3deg)'; document.getElementById('box').style.margin = '30px 40px'; }
+if (pf('tall')) { document.getElementById('lead').style.display = 'block'; document.body.style.minHeight = '2000px'; }
+if (pf('fs')) {
+  document.getElementById('fs').style.display = 'block';
   document.getElementById('fs').addEventListener('click', function () {
     var f = v.requestFullscreen || v.mozRequestFullScreen || v.webkitRequestFullscreen;
     if (f) f.call(v); else st.textContent = 'error:no full screen';

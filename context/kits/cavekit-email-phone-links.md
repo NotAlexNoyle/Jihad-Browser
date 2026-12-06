@@ -45,17 +45,17 @@ cavekit-mochi-ui.md R2 and cavekit-mojo-ui.md R6 (each interface's hold menu), R
 **Description:** A hold on an email link or a phone link offers that link's own two entries, the same in Enyo, Mochi
 and Mojo, in that interface's own menu.
 **Acceptance Criteria:**
-- [ ] A hold on an email link (`mailto:`) raises that interface's own menu with **Send Email** and **Copy Email
+- [x] A hold on an email link (`mailto:`) raises that interface's own menu with **Send Email** and **Copy Email
   Address**, under those names in the three interfaces, and none of the web link's entries (no Open in New Card, no
-  Share Link, no copy of the whole link)
-- [ ] A hold on a `tel:` link offers **Call** and **Copy Phone Number**; a hold on an `sms:` link offers **Send
-  Message** and **Copy Phone Number**; none of the web link's entries
-- [ ] The menu is each interface's own control in that interface's own look (Enyo's popup menu, Mochi's sheet, Mojo's
-  submenu), not one menu drawn alike in all three; a worn Persona colours the bar and not this menu
-- [ ] An image inside an email link or a phone link offers that link's two entries and the image's four (Copy Image,
-  Copy Image Address, Copy To Photos, Set Wallpaper: cavekit-image-menu.md R1)
-- [ ] A hold on a web link offers what it offered before this kit, unchanged
-- [ ] A page that handles the hold itself gets no second menu (cavekit-ui-shell.md R7's rule)
+  Share Link, no copy of the whole link) *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] A hold on a `tel:` link offers **Call** and **Copy Phone Number**; a hold on an `sms:` link offers **Send
+  Message** and **Copy Phone Number**; none of the web link's entries *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] The menu is each interface's own control in that interface's own look (Enyo's popup menu, Mochi's sheet, Mojo's
+  submenu), not one menu drawn alike in all three; a worn Persona colours the bar and not this menu *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] An image inside an email link or a phone link offers that link's two entries and the image's four (Copy Image,
+  Copy Image Address, Copy To Photos, Set Wallpaper: cavekit-image-menu.md R1) *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] A hold on a web link offers what it offered before this kit, unchanged *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] A page that handles the hold itself gets no second menu (cavekit-ui-shell.md R7's rule) *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
 - [ ] Send Email, Call and Send Message do what a tap on the link does (R4, R6); each entry ends with the app opened
   or a word to the person, never silence, and never a menu that stays up or a card that stops answering
 - [ ] A link longer than the hold's bound (4096 characters, as the hold's answer carries it) is not opened from the
@@ -65,38 +65,38 @@ and Mojo, in that interface's own menu.
 ### R2: Copy Email Address
 **Description:** The address a person would type is copied, and nothing else of the link.
 **Acceptance Criteria:**
-- [ ] After Copy Email Address the system clipboard holds the link's address as text, without the scheme and without
+- [x] After Copy Email Address the system clipboard holds the link's address as text, without the scheme and without
   the link's fields (no `mailto:`, no `?subject=`, no body): Paste gives it in the address bar, in a page's field and
-  in another webOS app
-- [ ] Percent-escapes are undone as UTF-8 (`%40` is `@`, an escaped non-ASCII name comes out as written), a `+`
-  stays a `+` (`user+tag@example.com` is copied so), and blanks around an address are dropped
-- [ ] A recipient written with a name (`Name <a@b.c>`, escaped in the link) is copied as its address alone
-- [ ] A link with several recipients gives them all, in the link's order, separated by a comma and a space; the
+  in another webOS app *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] Percent-escapes are undone as UTF-8 (`%40` is `@`, an escaped non-ASCII name comes out as written), a `+`
+  stays a `+` (`user+tag@example.com` is copied so), and blanks around an address are dropped *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] A recipient written with a name (`Name <a@b.c>`, escaped in the link) is copied as its address alone *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] A link with several recipients gives them all, in the link's order, separated by a comma and a space; the
   recipients are told apart at the link's own commas before any escape is undone (an escaped comma belongs to its
   address), but for a comma inside a quoted name or a (comment) of RFC 5322 (`"Doe, John" <j@d.c>` is one recipient); recipients the link names only in a `to` field are among them, the field's name in any case (`?To=`);
-  `cc` and `bcc` recipients are not
-- [ ] A link with no recipient at all (only a subject or a body) copies nothing, leaves the clipboard as it was, and
-  says so
-- [ ] Nothing but addresses reaches the clipboard: a recipient holding an escaped line break or another control
+  `cc` and `bcc` recipients are not *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] A link with no recipient at all (only a subject or a body) copies nothing, leaves the clipboard as it was, and
+  says so *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] Nothing but addresses reaches the clipboard: a recipient holding an escaped line break or another control
   character is left out and the others are copied; when none is left, nothing is copied, the clipboard stays as it
-  was, and the person is told
-- [ ] An address list longer than the clipboard's bound (4096 characters, cavekit-image-menu.md R3) is not copied and
-  the person is told
-- [ ] The person is told when it is copied ("Email address copied")
+  was, and the person is told *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] An address list longer than the clipboard's bound (4096 characters, cavekit-image-menu.md R3) is not copied and
+  the person is told *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] The person is told when it is copied ("Email address copied") *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
 **Dependencies:** R1, cavekit-ui-shell.md R7 (the card's copy to the system clipboard)
 
 ### R3: Copy Phone Number
 **Description:** The number is copied as the link writes it.
 **Acceptance Criteria:**
-- [ ] After Copy Phone Number on a `tel:` link the system clipboard holds the number as the link writes it (its `+`,
+- [x] After Copy Phone Number on a `tel:` link the system clipboard holds the number as the link writes it (its `+`,
   digits and separators), without the scheme and without the link's parameters (what follows a `;`), percent-escapes
-  undone
-- [ ] On an `sms:` link it holds the number, without the scheme, without the message's body and without a number's
-  parameters; several numbers come out all, separated by a comma and a space
-- [ ] A link with no number (`tel:`, `tel://`, `sms:?body=`, `sms:?&body=`) copies nothing, leaves the clipboard as it
-  was, and says so; a number holding an escaped control character is left out as R2 has it for an address
-- [ ] Numbers longer together than the clipboard's bound (4096 characters) are not copied and the person is told
-- [ ] The person is told when it is copied ("Phone number copied")
+  undone *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] On an `sms:` link it holds the number, without the scheme, without the message's body and without a number's
+  parameters; several numbers come out all, separated by a comma and a space *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] A link with no number (`tel:`, `tel://`, `sms:?body=`, `sms:?&body=`) copies nothing, leaves the clipboard as it
+  was, and says so; a number holding an escaped control character is left out as R2 has it for an address *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] Numbers longer together than the clipboard's bound (4096 characters) are not copied and the person is told *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
+- [x] The person is told when it is copied ("Phone number copied") *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
 **Dependencies:** R1, cavekit-ui-shell.md R7 (the card's copy to the system clipboard)
 
 ### R4: `mailto:` opens the system's Email app, from every way in

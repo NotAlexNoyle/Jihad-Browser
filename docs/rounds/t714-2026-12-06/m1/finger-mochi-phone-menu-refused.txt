@@ -1,0 +1,63 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 0 s: line 14 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 154 landed on document y 76)
+CLOCK 2 s: line 15 expect
+CHECK ok 15-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 2 s: line 16 clipboard-set
+  the system clipboard set to [before-the-sms-none]
+CLOCK 2 s: line 17 hold-off
+  hold on sms-none +160,12 at 180 410
+CLOCK 4 s: line 18 pause
+  pause 1500 ms (the slow human)
+CLOCK 6 s: line 19 shoot-screen
+  screen kept: /media/internal/.jihad-finger/sms-none-menu_.screen.png
+CLOCK 7 s: line 21 dismiss
+  a tap to dismiss at 384,268
+CLOCK 7 s: line 23 wait
+WAIT ok 23-word: the card said [This link has no phone number to copy\.]
+CLOCK 7 s: line 24 expect
+CHECK ok 24-clipboard: the system clipboard holds [before-the-sms-none]
+CLOCK 7 s: line 25 clipboard-set
+  the system clipboard set to [before-the-tel-none]
+CLOCK 7 s: line 26 hold-off
+  hold on tel-none +160,12 at 180 498
+CLOCK 10 s: line 27 pause
+  pause 1500 ms (the slow human)
+CLOCK 12 s: line 29 dismiss
+  a tap to dismiss at 384,268
+CLOCK 12 s: line 31 wait
+WAIT ok 31-word: the card said [This link has no phone number to copy\.]
+CLOCK 12 s: line 32 expect
+CHECK ok 32-clipboard: the system clipboard holds [before-the-tel-none]
+CLOCK 12 s: line 33 clipboard-set
+  the system clipboard set to [before-the-unsafe]
+CLOCK 12 s: line 34 hold-off
+  hold on tel-unsafe +160,12 at 180 586
+CLOCK 15 s: line 35 pause
+  pause 1500 ms (the slow human)
+CLOCK 16 s: line 37 dismiss
+  a tap to dismiss at 384,268
+CLOCK 17 s: line 39 wait
+WAIT ok 39-word: the card said [This link.s phone number holds characters that cannot be copied\.]
+CLOCK 17 s: line 40 expect
+CHECK ok 40-clipboard: the system clipboard holds [before-the-unsafe]
+CLOCK 17 s: line 41 clipboard-set
+  the system clipboard set to [before-the-long-one]
+CLOCK 17 s: line 42 hold-off
+  hold on sms-long +160,12 at 180 674
+CLOCK 19 s: line 43 pause
+  pause 1500 ms (the slow human)
+CLOCK 21 s: line 44 shoot-screen
+  screen kept: /media/internal/.jihad-finger/sms-long-menu_.screen.png
+CLOCK 22 s: line 46 dismiss
+  a tap to dismiss at 384,268
+CLOCK 23 s: line 48 wait
+WAIT ok 48-word: the card said [This link.s phone numbers cannot be copied: the link is too long\.]
+CLOCK 23 s: line 49 expect
+CHECK ok 49-clipboard: the system clipboard holds [before-the-long-one]
+CLOCK 23 s: line 50 dwell
+  dwell 2000 ms (does it still hold?)
+CLOCK 25 s: line 51 expect
+CHECK ok 51-clipboard: the system clipboard holds [before-the-long-one]
+CHECKS 6 FAILS 0

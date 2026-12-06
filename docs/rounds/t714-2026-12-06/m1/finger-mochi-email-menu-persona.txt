@@ -1,0 +1,55 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect sel:#mine .card
+CLOCK 1 s: line 16 tap
+  tap at 106,500 -> clickAt 107 1902
+CLOCK 5 s: line 17 wait
+WAIT ok 17-rect sel:#files button
+CLOCK 6 s: line 18 tap
+  tap at 382,560 -> clickAt 383 1962
+CLOCK 9 s: line 19 expect
+CHECK ok 19-dialog: the dialog's reply pipe stands: /var/palm/jihad/mochi/dialog-1.fifo
+CLOCK 9 s: line 20 chrome
+  chrome dialog-ok tapped at 612 214
+CLOCK 9 s: line 21 expect
+CHECK ok 21-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 10 s: line 22 wait
+WAIT ok 22-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 11 s: line 23 launch
+WAIT ok 23-launch: load done
+CLOCK 13 s: line 24 wait
+WAIT ok 24-text state = [loaded]
+CLOCK 13 s: line 25 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 154 landed on document y 76)
+CLOCK 15 s: line 26 expect
+CHECK ok 26-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 16 s: line 27 clipboard-set
+  the system clipboard set to [before-the-persona]
+CLOCK 16 s: line 28 hold-off
+  hold on mail-every +160,12 at 180 410
+CLOCK 19 s: line 29 pause
+  pause 1500 ms (the slow human)
+CLOCK 20 s: line 30 shoot-screen
+  screen kept: /media/internal/.jihad-finger/email-menu-persona_.screen.png
+CLOCK 22 s: line 32 dismiss
+  a tap to dismiss at 384,268
+CLOCK 22 s: line 34 wait
+WAIT ok 34-word: the card said [Email address copied]
+CLOCK 22 s: line 35 expect
+CHECK ok 35-clipboard: the system clipboard holds [ann.quillon@example.com, chérie.quillon@example.com, bert+quillon@example.org]
+CLOCK 22 s: line 36 expect
+CHECK ok 36-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 23 s: line 37 clipboard-set
+  the system clipboard set to [before-the-phone]
+CLOCK 23 s: line 38 hold-off
+  hold on tel-ext +160,12 at 180 762
+CLOCK 26 s: line 39 pause
+  pause 1500 ms (the slow human)
+CLOCK 28 s: line 40 shoot-screen
+  screen kept: /media/internal/.jihad-finger/phone-menu-persona_.screen.png
+CLOCK 29 s: line 42 dismiss
+  a tap to dismiss at 384,268
+CLOCK 29 s: line 44 wait
+WAIT ok 44-word: the card said [Phone number copied]
+CLOCK 30 s: line 45 expect
+CHECK ok 45-clipboard: the system clipboard holds [+1-212-555-0147]
+CHECKS 6 FAILS 0

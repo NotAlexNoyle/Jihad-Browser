@@ -1,0 +1,46 @@
+CLOCK 0 s: line 17 wait
+WAIT ok 17-text state = [loaded]
+CLOCK 1 s: line 18 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 154 landed on document y 76)
+CLOCK 4 s: line 19 expect
+CHECK ok 19-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 4 s: line 20 wait
+WAIT ok 20-still 230,200,756,700
+CLOCK 5 s: line 21 sample
+  sample page of 230,200,756,700: hash 8ccbf15d
+CLOCK 5 s: line 22 hold-off
+  hold on mail-every +160,12 at 180 410
+CLOCK 9 s: line 23 wait
+WAIT ok 23-line: [jihad-bs] js-console (no source):0:0 page: hold: the page handled the contextmenu event itself, no menu
+CLOCK 9 s: line 24 wait
+WAIT ok 24-text note = [handled contextmenu=1]
+CLOCK 9 s: line 25 show-log
+  log: [jihad-bs] hold at 181,332 editable=0 wasFocused=0 (a link or image the page listens for holds on)
+  log: [jihad-bs] js-console (no source):0:0 page: hold: the page handled the contextmenu event itself, no menu
+CLOCK 9 s: line 26 shoot-screen
+  screen kept: /media/internal/.jihad-finger/handled_.screen.png
+CLOCK 11 s: line 27 expect
+CHECK ok 27-region-equal: region 230,200-756,700: colours 1 hash 8ccbf15d rows 500 uniform 500 light 200-699 blue none = the sample's hash
+CLOCK 11 s: line 28 launch
+WAIT ok 28-launch: load done
+CLOCK 12 s: line 29 wait
+WAIT ok 29-text state = [loaded]
+CLOCK 13 s: line 30 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 13 s: line 31 hold-off
+  hold on mail-every +160,12 at 180 410
+CLOCK 17 s: line 32 wait
+WAIT ok 32-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 17 s: line 33 wait
+WAIT ok 33-text note = [heard contextmenu=1]
+CLOCK 17 s: line 34 pause
+  pause 1500 ms (the slow human)
+CLOCK 19 s: line 35 shoot-screen
+  screen kept: /media/internal/.jihad-finger/heard-menu_.screen.png
+CLOCK 20 s: line 37 dismiss
+  a tap to dismiss at 384,268
+CLOCK 20 s: line 39 wait
+WAIT ok 39-word: the card said [Email address copied]
+CLOCK 21 s: line 40 expect
+CHECK ok 40-clipboard: the system clipboard holds [ann.quillon@example.com, chérie.quillon@example.com, bert+quillon@example.org]
+CHECKS 3 FAILS 0

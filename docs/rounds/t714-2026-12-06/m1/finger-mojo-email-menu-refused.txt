@@ -1,0 +1,53 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 0 s: line 14 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 5 s: line 15 expect
+CHECK ok 15-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 5 s: line 16 clipboard-set
+  the system clipboard set to [before-the-none]
+CLOCK 5 s: line 17 hold-off
+  hold on mail-none +160,12 at 180 493
+CLOCK 8 s: line 18 pause
+  pause 1500 ms (the slow human)
+CLOCK 10 s: line 19 shoot-screen
+  screen kept: /media/internal/.jihad-finger/none-menu_.screen.png
+CLOCK 11 s: line 22 dismiss
+  a tap to dismiss at 383,556
+CLOCK 11 s: line 23 wait
+WAIT ok 23-word: the card said [This link has no email address to copy\.]
+CLOCK 11 s: line 24 expect
+CHECK ok 24-clipboard: the system clipboard holds [before-the-none]
+CLOCK 11 s: line 25 clipboard-set
+  the system clipboard set to [before-the-unsafe]
+CLOCK 11 s: line 26 hold-off
+  hold on mail-unsafe +160,12 at 180 581
+CLOCK 14 s: line 27 pause
+  pause 1500 ms (the slow human)
+CLOCK 15 s: line 30 dismiss
+  a tap to dismiss at 383,556
+CLOCK 15 s: line 31 wait
+WAIT ok 31-word: the card said [This link.s email address holds characters that cannot be copied\.]
+CLOCK 16 s: line 32 expect
+CHECK ok 32-clipboard: the system clipboard holds [before-the-unsafe]
+CLOCK 16 s: line 33 clipboard-set
+  the system clipboard set to [before-the-long-one]
+CLOCK 16 s: line 34 hold-off
+  hold on mail-long +160,12 at 180 669
+CLOCK 18 s: line 35 pause
+  pause 1500 ms (the slow human)
+CLOCK 19 s: line 36 shoot-screen
+  screen kept: /media/internal/.jihad-finger/long-menu_.screen.png
+CLOCK 21 s: line 39 dismiss
+  a tap to dismiss at 383,556
+CLOCK 21 s: line 40 wait
+WAIT ok 40-word: the card said [This link.s email addresses cannot be copied: the link is too long\.]
+CLOCK 21 s: line 41 shoot-screen
+  screen kept: /media/internal/.jihad-finger/long-word_.screen.png
+CLOCK 23 s: line 42 expect
+CHECK ok 42-clipboard: the system clipboard holds [before-the-long-one]
+CLOCK 23 s: line 43 dwell
+  dwell 2000 ms (does it still hold?)
+CLOCK 25 s: line 44 expect
+CHECK ok 44-clipboard: the system clipboard holds [before-the-long-one]
+CHECKS 5 FAILS 0

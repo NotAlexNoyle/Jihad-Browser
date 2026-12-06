@@ -1,0 +1,23 @@
+CLOCK 0 s: line 22 wait
+WAIT ok 22-text state = [loaded]
+CLOCK 0 s: line 23 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 2 s: line 24 expect
+CHECK ok 24-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 3 s: line 25 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 3 s: line 26 hold-off
+  hold on mail-every +160,12 at 180 414
+CLOCK 5 s: line 27 pause
+  pause 1500 ms (the slow human)
+CLOCK 7 s: line 28 shoot-screen
+  screen kept: /media/internal/.jihad-finger/email-menu_.screen.png
+CLOCK 8 s: line 29 dismiss
+  a tap to dismiss at 272,449
+CLOCK 8 s: line 32 wait
+WAIT ok 32-word: the card said [Email address copied]
+CLOCK 9 s: line 33 expect
+CHECK ok 33-clipboard: the system clipboard holds [ann.quillon@example.com, chérie.quillon@example.com, bert+quillon@example.org]
+CLOCK 9 s: line 34 shoot-screen
+  screen kept: /media/internal/.jihad-finger/email-word_.screen.png
+CHECKS 2 FAILS 0

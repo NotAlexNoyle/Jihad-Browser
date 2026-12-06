@@ -1,0 +1,37 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text state = [loaded]
+CLOCK 0 s: line 15 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 2 s: line 16 expect
+CHECK ok 16-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 2 s: line 17 clipboard-set
+  the system clipboard set to [before-the-tel]
+CLOCK 2 s: line 18 hold-off
+  hold on tel-ext +160,12 at 180 766
+CLOCK 6 s: line 19 pause
+  pause 1500 ms (the slow human)
+CLOCK 7 s: line 20 shoot-screen
+  screen kept: /media/internal/.jihad-finger/tel-menu_.screen.png
+CLOCK 9 s: line 21 dismiss
+  a tap to dismiss at 272,801
+CLOCK 9 s: line 24 wait
+WAIT ok 24-word: the card said [Phone number copied]
+CLOCK 9 s: line 25 expect
+CHECK ok 25-clipboard: the system clipboard holds [+1-212-555-0147]
+CLOCK 9 s: line 26 expect
+CHECK ok 26-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 10 s: line 27 clipboard-set
+  the system clipboard set to [before-the-sms]
+CLOCK 10 s: line 28 hold-off
+  hold on sms-two +160,12 at 180 854
+CLOCK 13 s: line 29 pause
+  pause 1500 ms (the slow human)
+CLOCK 15 s: line 30 shoot-screen
+  screen kept: /media/internal/.jihad-finger/sms-menu_.screen.png
+CLOCK 16 s: line 31 dismiss
+  a tap to dismiss at 272,889
+CLOCK 16 s: line 34 wait
+WAIT ok 34-word: the card said [Phone number copied]
+CLOCK 17 s: line 35 expect
+CHECK ok 35-clipboard: the system clipboard holds [+1-212-555-0148, +1-212-555-0149]
+CHECKS 4 FAILS 0

@@ -1,0 +1,35 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 0 s: line 14 calibrate
+calibrated (mochi): the page's top on the screen 78 (the table said 78, the tap at y 154 landed on document y 76)
+CLOCK 3 s: line 15 expect
+CHECK ok 15-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 3 s: line 16 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 3 s: line 17 hold-off
+  hold on tel-img +160,32 at 180 250
+CLOCK 7 s: line 18 pause
+  pause 1500 ms (the slow human)
+CLOCK 8 s: line 19 shoot-screen
+  screen kept: /media/internal/.jihad-finger/phone-image-menu_.screen.png
+CLOCK 10 s: line 21 dismiss
+  a tap to dismiss at 384,268
+CLOCK 10 s: line 23 wait
+WAIT ok 23-word: the card said [Phone number copied]
+CLOCK 10 s: line 24 expect
+CHECK ok 24-clipboard: the system clipboard holds [+1-212-555-0150]
+CLOCK 10 s: line 25 clipboard-set
+  the system clipboard set to [before-the-image]
+CLOCK 10 s: line 26 hold-off
+  hold on tel-img +160,32 at 180 250
+CLOCK 13 s: line 27 pause
+  pause 1500 ms (the slow human)
+CLOCK 15 s: line 29 dismiss
+  a tap to dismiss at 384,364
+CLOCK 15 s: line 31 wait
+WAIT ok 31-line: [jihad-bs] imageInfo q=3: an image (200x150 image/svg+xml)
+CLOCK 15 s: line 32 expect
+CHECK ok 32-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-im-a.svg]
+CLOCK 15 s: line 33 wait
+WAIT ok 33-word: the card said [Image address copied]
+CHECKS 3 FAILS 0

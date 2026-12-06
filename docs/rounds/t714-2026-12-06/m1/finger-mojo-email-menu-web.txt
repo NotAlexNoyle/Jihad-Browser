@@ -1,0 +1,19 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text state = [loaded]
+CLOCK 1 s: line 14 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 6 s: line 15 expect
+CHECK ok 15-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 6 s: line 16 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 6 s: line 17 hold-off
+  hold on web-link +160,12 at 180 317
+CLOCK 8 s: line 18 pause
+  pause 1500 ms (the slow human)
+CLOCK 10 s: line 19 shoot-screen
+  screen kept: /media/internal/.jihad-finger/web-menu_.screen.png
+CLOCK 11 s: line 22 dismiss
+  a tap to dismiss at 383,582
+CLOCK 11 s: line 23 expect
+CHECK ok 23-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-image-one.html?k=plain]
+CHECKS 2 FAILS 0

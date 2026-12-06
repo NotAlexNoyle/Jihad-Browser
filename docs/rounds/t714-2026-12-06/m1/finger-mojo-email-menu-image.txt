@@ -1,0 +1,35 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text state = [loaded]
+CLOCK 0 s: line 15 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 5 s: line 16 expect
+CHECK ok 16-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 5 s: line 17 clipboard-set
+  the system clipboard set to [before-the-copy]
+CLOCK 5 s: line 18 hold-off
+  hold on mail-img +160,32 at 180 153
+CLOCK 7 s: line 19 pause
+  pause 1500 ms (the slow human)
+CLOCK 9 s: line 20 shoot-screen
+  screen kept: /media/internal/.jihad-finger/email-image-menu_.screen.png
+CLOCK 10 s: line 23 dismiss
+  a tap to dismiss at 383,429
+CLOCK 11 s: line 24 wait
+WAIT ok 24-word: the card said [Email address copied]
+CLOCK 11 s: line 25 expect
+CHECK ok 25-clipboard: the system clipboard holds [gail.quillon@example.com]
+CLOCK 11 s: line 26 clipboard-set
+  the system clipboard set to [before-the-image]
+CLOCK 11 s: line 27 hold-off
+  hold on mail-img +160,32 at 180 153
+CLOCK 13 s: line 28 pause
+  pause 1500 ms (the slow human)
+CLOCK 14 s: line 31 dismiss
+  a tap to dismiss at 383,582
+CLOCK 15 s: line 32 wait
+WAIT ok 32-line: [jihad-bs] imageInfo q=7: an image (2x2 image/png)
+CLOCK 15 s: line 33 expect
+CHECK ok 33-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]
+CLOCK 15 s: line 34 wait
+WAIT ok 34-word: the card said [Image address copied]
+CHECKS 3 FAILS 0

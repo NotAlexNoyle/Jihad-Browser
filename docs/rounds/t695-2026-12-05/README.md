@@ -207,3 +207,17 @@ The engine with T-696 (0147) and the sink's lead at 125 ms by the platform's pre
   docshell with no chrome above it) refused every element's request besides. Being built: the engine finishes a
   page's full screen inside the card's view, the daemon tells the card (`page-fullscreen`), the shells hide their
   bars, and the card's back gesture leaves it.
+
+## The video as a part of its page, one part at a time (`hw9.sh`, 9:27 AM)
+
+`suite5` on Enyo, each part in hardware and in software, the paused picture's frame kept from the screen:
+
+- a label and a caption laid over the video: drawn over it, the two decoders' frames the same (0.3 of 255);
+- rounded corners by CSS: the video clipped to them, the same in both (0.5);
+- a tall page: at rest and scrolled the same (0.6); zoomed by a pinch and turned to a landscape the video zooms and
+  turns with the page in both (the frames differ only in where the gestures left the page);
+- **a turn of three degrees by CSS: the video is not drawn at all, in hardware and in software alike** (the page's
+  text stands where it was, nothing where the video is). A renderer fault, not the decoder's: T-718.
+
+So R1's "part of the page as before" holds but for a rotated video (and suite4's half-painted frames were the
+rotation's). Full screen is on the device next (hw11).

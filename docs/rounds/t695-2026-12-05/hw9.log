@@ -1,0 +1,21 @@
+2026-12-06 09:27:41 start battery: 96 % 4084 mV 4 mA (out), full 6347 mAh, up 9950 min
+== [enyo] hw-over: pass (7 lines, 1 kept, 73 s)
+== [enyo] sw-over: pass (6 lines, 1 kept, 66 s)
+== [enyo] hw-round: pass (7 lines, 1 kept, 64 s)
+== [enyo] sw-round: pass (6 lines, 1 kept, 63 s)
+== [enyo] hw-rot: pass (7 lines, 1 kept, 69 s)
+== [enyo] sw-rot: pass (6 lines, 1 kept, 69 s)
+== [enyo] hw-tall: pass (16 lines, 4 kept, 92 s)
+== [enyo] sw-tall: fail (15 lines, 6 kept, 153 s)
+CHECK FAIL 23-wait-still: the region sel:video never held still
+CHECK FAIL 28-wait-still: the region sel:video never held still
+enyo-hw-over-rest_                 768x1024  mean difference 0.30 of 255, blocks that differ 1.6 %: the same page
+enyo-hw-rot-rest_                  768x1024  mean difference 0.71 of 255, blocks that differ 4.2 %: DIFFERS
+enyo-hw-round-rest_                768x1024  mean difference 0.50 of 255, blocks that differ 2.9 %: DIFFERS
+enyo-hw-tall-landscape_            768x1024  mean difference 20.66 of 255, blocks that differ 42.4 %: DIFFERS
+enyo-hw-tall-rest_                 768x1024  mean difference 0.66 of 255, blocks that differ 3.2 %: DIFFERS
+enyo-hw-tall-scrolled_             768x1024  mean difference 0.61 of 255, blocks that differ 3.7 %: DIFFERS
+enyo-hw-tall-zoomed_               768x1024  mean difference 19.58 of 255, blocks that differ 36.1 %: DIFFERS
+2026-12-06 09:41:41 ended battery: 96 % 4084 mV 4 mA (out), full 6347 mAh, up 9964 min
+usb-alert: none
+exit 0

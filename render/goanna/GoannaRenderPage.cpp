@@ -33,6 +33,7 @@
 #include "nsIWebBrowserChrome.h"
 #include "nsIWebBrowserChrome3.h"
 #include "JihadLogUri.h"   // T-686: an address as the log shows it   // ShouldLoadURI: the system's handoffs (mailto:, tel:, ...) before any channel
+#include "JihadHoldAnswer.h"   // T-707: the hit test's answer (a held email or phone link's kind and its copy)
 #include "nsIEmbeddingSiteWindow.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsIBaseWindow.h"
@@ -5211,36 +5212,20 @@ void GoannaRenderPage::HitTestAt(int x, int y, std::string* json, bool* withheld
     nsAutoString type; el->GetAttribute(NS_LITERAL_STRING("type"), type);
     if (type.LowerCaseEqualsLiteral("image")) editable = false;
   }
-  std::string t;
-  jihadJsonEscape(tag, &t, 32);
-  char buf[160];
-  snprintf(buf, sizeof buf, "{\"isNull\":false,\"x\":%d,\"y\":%d,\"isLink\":%s,\"isImage\":%s,\"editable\":%s,\"element\":\"",
-           x, y, href.IsEmpty() ? "false" : "true", imgSrc.IsEmpty() ? "false" : "true",
-           editable ? "true" : "false");
-  std::string out(buf);
-  out += t; out += "\"";
-  // The two addresses whole up to 4096 bytes (the clipboard's bound, cavekit-image-menu.md R3; the answer stays far
-  // inside a message's 16 KB): they were cut at 512 and the cards opened, shared and copied the cut ones as if whole
-  // (a signed address of a content network is longer; the review of 2026-11-30). One cut even so is 4096 bytes
-  // long, and a card takes an address of that length for incomplete. No field says so: the adapter checks this
-  // answer against its own schema, which allows no field it does not name, and an answer it rejects is an empty one
-  // (round 11's first run: with "imageUrlCut" in it a hold on a long data: image raised the page's menu).
-  const size_t kHoldAddressMax = 4096;
-  if (!href.IsEmpty())    { out += ",\"linkUrl\":\"";  jihadJsonEscape(href, &out, kHoldAddressMax);   out += "\""; }
-  if (!linkText.IsEmpty()){ out += ",\"linkText\":\""; jihadJsonEscape(linkText, &out, 256); out += "\""; }
-  if (!imgSrc.IsEmpty())  { out += ",\"imageUrl\":\""; jihadJsonEscape(imgSrc, &out, kHoldAddressMax); out += "\""; }
-  if (!imgAlt.IsEmpty())  { out += ",\"altText\":\"";  jihadJsonEscape(imgAlt, &out, 256);  out += "\""; }
-  out += "}";
-  if (withheld && (!href.IsEmpty() || !imgSrc.IsEmpty()) && jihadPageListensForHold(deep)) {
-    // the page's own turn first: the same answer with isLink and isImage false (the addresses stay in it for the card
-    // to keep), so no card claims the hold and it is passed on
-    *withheld = true;
-    snprintf(buf, sizeof buf, "{\"isNull\":false,\"x\":%d,\"y\":%d,\"isLink\":false,\"isImage\":false,\"editable\":%s,\"element\":\"",
-             x, y, editable ? "true" : "false");
-    const size_t tail = out.find("\"element\":\"");
-    if (tail != std::string::npos) out = std::string(buf) + out.substr(tail + 11);
-  }
-  *json = out;
+  // The answer is composed in JihadHoldAnswer.h (T-707: a pure function, its rules tested on the host by
+  // render/goanna/test/linkparts_test.cpp): the two addresses whole up to 4096 bytes, an email or phone link's kind and
+  // copy (cavekit-email-phone-links.md R1-R3, read from the WHOLE address), the answer inside one YAP message. The
+  // adapter's schema (kJihadHitTestSchema) names every field it writes, so this daemon and that adapter ship together.
+  auto utf8 = [](const nsAString& a) { const NS_ConvertUTF16toUTF8 s(a); return std::string(s.get(), s.Length()); };
+  jihad::HoldFacts facts;
+  facts.x = x; facts.y = y; facts.editable = editable;
+  facts.tag = utf8(tag); facts.href = utf8(href); facts.linkText = utf8(linkText);
+  facts.imgSrc = utf8(imgSrc); facts.imgAlt = utf8(imgAlt);
+  // the page's own turn first: the same answer with isLink and isImage false (the addresses stay in it for the card
+  // to keep), so no card claims the hold and it is passed on
+  const bool pageFirst = withheld && (!href.IsEmpty() || !imgSrc.IsEmpty()) && jihadPageListensForHold(deep);
+  if (pageFirst) *withheld = true;
+  *json = jihad::HoldAnswerJson(facts, pageFirst);
 }
 
 // T-687 (cavekit-image-menu.md): the element under a viewport point, frames entered: an <iframe> or <frame> at the point

@@ -71,7 +71,7 @@ and Mojo, in that interface's own menu.
 - [ ] A recipient written with a name (`Name <a@b.c>`, escaped in the link) is copied as its address alone
 - [ ] A link with several recipients gives them all, in the link's order, separated by a comma and a space; the
   recipients are told apart at the link's own commas before any escape is undone (an escaped comma belongs to its
-  address); recipients the link names only in a `to` field are among them, the field's name in any case (`?To=`);
+  address), but for a comma inside a quoted name or a (comment) of RFC 5322 (`"Doe, John" <j@d.c>` is one recipient); recipients the link names only in a `to` field are among them, the field's name in any case (`?To=`);
   `cc` and `bcc` recipients are not
 - [ ] A link with no recipient at all (only a subject or a body) copies nothing, leaves the clipboard as it was, and
   says so
@@ -179,6 +179,10 @@ criterion is a script's.
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 
 ## Changelog
+- 2026-12-06: T-707 built (one parser in the daemon, `render/goanna/JihadLinkParts.h`; the hold's answer gives the
+  card `linkKind`, `linkCopy` or `linkCopyRefused`). R2's comma rule made exact for quoted names and comments (its
+  review's F3); a recipient or number holding a Unicode line break (U+2028, U+2029) or a bidi or invisible format
+  character is left out as one holding a control character (F1, F2).
 - 2026-11-30: written at the owner's word ("new kit: copy email address. plus support mailto urls"), with three
   answers asked the same day (the email link's menu is Send Email and Copy Email Address only; phone links too; a
   script's `mailto:` always opens Email). Nothing built yet beyond the tapped link's handoff of 2026-11-28.

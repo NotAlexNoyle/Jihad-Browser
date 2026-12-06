@@ -6548,6 +6548,9 @@ BrowserAdapter::msgSpellingWidgetVisibleRectUpdate(int32_t rectX, int32_t rectY,
 // even "{}"), and a rejected parse leaves the hit-test object EMPTY, so the cards saw no link and no
 // image under any long-press and only ever offered the page's menu. Written in the dialect the
 // device's pbnjson reads ("optional", as packaging/conf/InteractiveWidgetRect.schema).
+// T-707 (cavekit-email-phone-links.md): linkKind, linkCopy and linkCopyRefused, an email or phone link's kind and its
+// copy, which the daemon's HitTestAt writes for those links only. Named here because an answer with a field this
+// schema does not name is rejected whole: this adapter and that daemon ship together.
 static const char kJihadHitTestSchema[] =
     "{\"type\":\"object\",\"properties\":{"
     "\"isNull\":{\"type\":\"boolean\",\"optional\":true},"
@@ -6565,11 +6568,45 @@ static const char kJihadHitTestSchema[] =
     "\"linkText\":{\"type\":\"string\",\"optional\":true},"
     "\"linkUrl\":{\"type\":\"string\",\"optional\":true},"
     "\"linkTitle\":{\"type\":\"string\",\"optional\":true},"
+    "\"linkKind\":{\"type\":\"string\",\"optional\":true},"
+    "\"linkCopy\":{\"type\":\"string\",\"optional\":true},"
+    "\"linkCopyRefused\":{\"type\":\"string\",\"optional\":true},"
     "\"altText\":{\"type\":\"string\",\"optional\":true},"
     "\"imageUrl\":{\"type\":\"string\",\"optional\":true},"
     "\"editable\":{\"type\":\"boolean\",\"optional\":true},"
     "\"selected\":{\"type\":\"boolean\",\"optional\":true}},"
     "\"additionalProperties\":false}";
+
+// T-707 (cavekit-email-phone-links.md R7): a rejected answer is logged by its size and its key names, never a value:
+// the answer holds a held link's address, an email address, a phone number, a link's words. Until 2026-12-06 this
+// line printed the answer's first 200 bytes, the link's address among them. A key that is not a plain word (a letter,
+// then letters, digits or '_', at most 32) is written as "?", so not even a broken answer puts a value here.
+static void jihadLogRejectedHitTest(FILE* lf, const char* json)
+{
+    char keys[400];
+    size_t k = 0;
+    keys[0] = 0;
+    const char* p = json;
+    while (p && *p) {
+        if (*p != '"') { ++p; continue; }
+        const char* s = ++p;                       // a string, to its closing quote
+        while (*p && *p != '"') { if (*p == '\\' && p[1]) ++p; ++p; }
+        const char* e = p;
+        if (*p) ++p;
+        const char* q = p;
+        while (*q == ' ') ++q;
+        if (*q != ':') continue;                   // a value: never written
+        bool word = e > s && e - s <= 32 && ((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z'));
+        for (const char* c = s; word && c < e; ++c)
+            word = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9') || *c == '_';
+        const int wrote = snprintf(keys + k, sizeof keys - k, "%s%.*s", k ? "," : "",
+                                   word ? (int)(e - s) : 1, word ? s : "?");
+        if (wrote < 0 || (size_t)wrote >= sizeof keys - k) break;
+        k += wrote;
+    }
+    fprintf(lf, "[hit-test] answer rejected by the schema: %u bytes, keys %s\n",
+            json ? (unsigned)strlen(json) : 0u, keys);
+}
 
 void BrowserAdapter::msgHitTestResponse(int32_t queryNum,
                                         const char *hitTestResultJson)
@@ -6596,8 +6633,7 @@ void BrowserAdapter::msgHitTestResponse(int32_t queryNum,
                     pbnjson::JSchemaFragment schema(kJihadHitTestSchema);
                     if (!static_cast<JsonNPObject *>(hitTest)->initialize(schema, hitTestResultJson)) {
                         if (FILE* lf = jihadPaintLog())
-                            fprintf(lf, "[hit-test] answer rejected by the schema: %.200s\n",
-                                    hitTestResultJson ? hitTestResultJson : "(null)");
+                            jihadLogRejectedHitTest(lf, hitTestResultJson);
                     }
                 }
 

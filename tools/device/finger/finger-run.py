@@ -554,14 +554,14 @@ def main():
                 for l in out.splitlines():
                     if l.startswith("CHECK ") or l.startswith("WAIT ") or l.startswith("CALIBRATION FAIL") or l.startswith("calibrated"):
                         rec["checks"].append(l)
-                    m = re.search(r"frame kept: (/media/internal/jihad-finger/\S+)", l)
+                    m = re.search(r"frame kept: (/media/internal/.jihad-finger/\S+)", l)
                     if m:
                         raw = os.path.join(tmp, os.path.basename(m.group(1)))
                         with open(raw, "wb") as fh: subprocess.run(["novacom", "get", "file://" + m.group(1)], stdout=fh)
                         jpg = os.path.join(round_dir, "kept", f"{shell}-{t['id']}-{os.path.basename(m.group(1)).replace('.last.raw', '')}.jpg")
                         if raw_to_jpg(raw, jpg): rec["kept"].append(os.path.relpath(jpg, round_dir))
                         os.unlink(raw)
-                    m = re.search(r"screen kept: (/media/internal/jihad-finger/\S+)", l)
+                    m = re.search(r"screen kept: (/media/internal/.jihad-finger/\S+)", l)
                     if m:   # the system's screenshot: 1024x768, on its side for a card in portrait
                         png = os.path.join(tmp, os.path.basename(m.group(1)))
                         with open(png, "wb") as fh: subprocess.run(["novacom", "get", "file://" + m.group(1)], stdout=fh)
@@ -575,7 +575,7 @@ def main():
                         os.unlink(png)
                 if any(v == "stream-stop" for _, v, _, _ in t["steps"]):   # the stream pulled and read (R6: the numbers in the report)
                     for ext in ("fbs", "fin"):
-                        with open(os.path.join(tmp, "stream." + ext), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/jihad-finger/stream." + ext], stdout=fh)
+                        with open(os.path.join(tmp, "stream." + ext), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/.jihad-finger/stream." + ext], stdout=fh)
                     if os.path.getsize(os.path.join(tmp, "stream.fbs")) > 100:
                         keep = os.path.join(round_dir, f"fs-{shell}-{t['id']}.fbs"); shutil.copy(os.path.join(tmp, "stream.fbs"), keep)
                         shutil.copy(os.path.join(tmp, "stream.fin"), keep[:-4] + ".fin")
@@ -603,11 +603,11 @@ def main():
                     else: rec["checks"].append("STREAM none pulled")
                 if any(v == "sound-record-end" for _, v, _, _ in t["steps"]):   # the sink's recording pulled and read (cavekit-flash.md R14)
                     for ext in ("raw", "fin", "raw.t"):
-                        with open(os.path.join(tmp, "sound." + ext), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/jihad-finger/sound." + ext], stdout=fh)
+                        with open(os.path.join(tmp, "sound." + ext), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/.jihad-finger/sound." + ext], stdout=fh)
                     want_sync = any(v == "expect" and split_args(r) and split_args(r)[0] == "av-sync" for _, v, r, _ in t["steps"])
                     if want_sync:
                         for f in ("pic.tl", "sink.lat"):
-                            with open(os.path.join(tmp, f), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/jihad-finger/" + f], stdout=fh)
+                            with open(os.path.join(tmp, f), "wb") as fh: subprocess.run(["novacom", "get", "file:///media/internal/.jihad-finger/" + f], stdout=fh)
                     m0 = re.search(r"pcm \S+ t0 (\d+) bytes (\d+)", out)
                     if m0 and os.path.getsize(os.path.join(tmp, "sound.raw")) == int(m0.group(2)) > 0:
                         # the taps: the trace's scans whose phase is 1 (a finger put down), in the recording's clock

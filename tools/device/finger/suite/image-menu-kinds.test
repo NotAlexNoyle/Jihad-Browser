@@ -33,23 +33,23 @@ inject imageinfo 120 775
 wait line 'inject imageinfo 120 775 -> image 64x48 image/png data=0 srclen=41' 5
 inject imageinfo 340 775
 wait line 'inject imageinfo 340 775 -> image 64x48 image/png data=0 srclen=51' 5
-inject saveimage 120 175 /media/internal/jihad-finger
+inject saveimage 120 175 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (174 bytes) in the folder asked, shown' 10
-inject saveimage 120 175 /media/internal/jihad-finger
+inject saveimage 120 175 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (174 bytes) in the folder asked, shown, a name of 11 characters' 10
-inject saveimage 340 175 /media/internal/jihad-finger
+inject saveimage 340 175 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved ([0-9]* bytes) in the folder asked, shown' 10
-inject saveimage 120 375 /media/internal/jihad-finger
+inject saveimage 120 375 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (313 bytes) in the folder asked, shown' 10
-inject saveimage 340 375 /media/internal/jihad-finger
+inject saveimage 340 375 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (561 bytes) in the folder asked, shown' 10
-inject saveimage 120 575 /media/internal/jihad-finger
+inject saveimage 120 575 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (79895 bytes) in the folder asked, shown' 15
-inject saveimage 340 575 /media/internal/jihad-finger
+inject saveimage 340 575 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved ([0-9]* bytes) in the folder asked, shown' 10
-inject saveimage 120 775 /media/internal/jihad-finger
+inject saveimage 120 775 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (364 bytes) in the folder asked, shown' 10
-inject saveimage 340 775 /media/internal/jihad-finger
+inject saveimage 340 775 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (364 bytes) in the folder asked, shown' 10
 # Copy Image over the kinds (R2): a blob: image and the cookie-gated one from what the engine loaded, the animated GIF
 # as the frame shown, the 6000x4000 one refused with its reason (too large to hold a second time) and the daemon up

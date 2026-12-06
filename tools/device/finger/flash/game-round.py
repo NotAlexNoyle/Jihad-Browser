@@ -227,12 +227,12 @@ spanlog() { since $D/daemon.log "${SB:-0}" $D/daemon.log.old; since $D/daemon-gp
         # each window's pictures with their times (fbstream -T): dropouts and clicks counted, and each tap's first changed
         # picture and first sound timed (tools/host/sound-read.py, tools/host/av-sync.py). On /media/internal: a minute
         # with its controls is some 20 MB. The recording is stopped by a file when the minute is over.
-        s.append(f"""SD=/media/internal/jihad-finger; mkdir -p $SD; rm -f $SD/game-sound.raw $SD/game-sound.raw.t $SD/game.fin $SD/game-pic.tl $SD/pic-w*.tl $SD/sink.lat $SD/game-sound.stop
+        s.append(f"""SD=/media/internal/.jihad-finger; mkdir -p $SD; rm -f $SD/game-sound.raw $SD/game-sound.raw.t $SD/game.fin $SD/game-pic.tl $SD/pic-w*.tl $SD/sink.lat $SD/game-sound.stop
 pactl list sinks 2>/dev/null | grep -i 'name:\\|state:\\|latency' | sed 's/^/before /' > $SD/sink.lat
 HWINPUT_STOP=$SD/game-sound.stop /tmp/hwinput record pcm_output.monitor {n * 30000 + 60000} hwinput $SD/game-sound.raw > /tmp/fl-gsnd.out 2>&1 & SRP=$!
 export FINGER_TRACE=$SD/game.fin; : > $SD/game.fin; usleep 500000
 """)
-    TLW = (lambda w_i: f" -T /media/internal/jihad-finger/pic-w{w_i}.tl") if SOUND else (lambda w_i: "")
+    TLW = (lambda w_i: f" -T /media/internal/.jihad-finger/pic-w{w_i}.tl") if SOUND else (lambda w_i: "")
     for w_i in range(n):
         s.append(f"""if [ -z "$AWAY" ]; then
 EC=$(cut -d' ' -f1 /proc/uptime)
@@ -311,7 +311,7 @@ def push_hwinput():
 def read_sound(d, name, id_, tmp, out):
     """--sound: the minute's recording pulled and read (dropouts, clicks, onsets), and each tap's first changed picture and
     first sound (av-sync's tap pairs). The files leave the device."""
-    SD = "/media/internal/jihad-finger/"; got = {}
+    SD = "/media/internal/.jihad-finger/"; got = {}
     for f in ("game-sound.raw", "game-sound.raw.t", "game.fin", "game-pic.tl", "sink.lat"):
         with open(os.path.join(tmp, f), "wb") as fh: subprocess.run(["novacom", "get", "file://" + SD + f], stdout=fh)
         got[f] = os.path.getsize(os.path.join(tmp, f))

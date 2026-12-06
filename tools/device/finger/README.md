@@ -159,7 +159,7 @@ strips the run's prefs). Its header lists every function; the shape:
   is up (`fl_kb`: the window server's last IME line, i.e. a field has the focus; `fl_vkb`: the system keyboard is on the
   screen, i.e. a field has it and no hardware keyboard keeps it down, for chrome targets that sit on the keyboard).
 - **Verdicts.** A check prints `CHECK ok NAME: evidence` or `CHECK FAIL NAME: evidence`; a failure keeps the shown
-  page under `/media/internal/jihad-finger/NAME.last.raw` (the host wrapper pulls it), a pass keeps nothing;
+  page under `/media/internal/.jihad-finger/NAME.last.raw` (the host wrapper pulls it), a pass keeps nothing;
   `fl_summary` prints `CHECKS n FAILS m` and exits 1 on a failure.
 
 `fingerlib-check.sh [shell] [plant]` is the library's own round: the long page (the calibration, every check once, a
@@ -229,7 +229,7 @@ fixed header with a button, `n-fixed` its taps), `?nomovie=1` (a box where the m
 element lies over the movie wherever it stands and counts its taps (`n-over`).
 
 `sound-record MS` … `sound-record-end` keep the output sink's samples over the gestures between (`hwinput record SOURCE MS
-STREAM FILE`: raw s16le stereo under `/media/internal/jihad-finger`, the first sample's time in the finger trace's clock);
+STREAM FILE`: raw s16le stereo under `/media/internal/.jihad-finger`, the first sample's time in the finger trace's clock);
 the runner pulls them and `tools/host/sound-read.py` reads them: dropouts (the wave stands still and goes on where it
 stopped) and clicks (one step far out of the wave's own, sound on both sides) are counted, cuts and edges (a sound that
 begins or ends between two samples: the content's own) are named, onsets timed. `expect sound-read dropouts|clicks N` (at

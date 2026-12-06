@@ -129,10 +129,10 @@ for PANE in $(cut -d'|' -f1 "$TMP/rows.txt" | awk '!seen[$0]++'); do
   echo "=== pane $PANE ($NP rows)" | tee -a "$OUT"
   "$ROOT/build/webos-oe/dev-sh.sh" -t $(( NP * 40 + 120 )) "$TMP/walk.sh" "$V" "$ID" "$PANE" 2>&1 | tee -a "$OUT" || echo "(the pane's session ended with status ${PIPESTATUS[0]})" | tee -a "$OUT"
 done
-for f in $(grep -a -o '/media/internal/jihad-finger/[^ ]*\.last\.raw' "$OUT" | sort -u); do
+for f in $(grep -a -o '/media/internal/.jihad-finger/[^ ]*\.last\.raw' "$OUT" | sort -u); do
   novacom get "file://$f" > "$D/walk-kept-$V-$(basename "$f" .last.raw).raw" && echo "pulled $f"
 done
-novacom run file://bin/rm -- -rf /media/internal/jihad-finger </dev/null >/dev/null 2>&1
+novacom run file://bin/rm -- -rf /media/internal/.jihad-finger </dev/null >/dev/null 2>&1
 "$ROOT/build/webos-oe/dev-sh.sh" -t 90 "$HERE/daemon-stop.sh" "$V" 2>/dev/null | tail -n 1
 cat > "$TMP/cmp.sh" <<EOS
 # every walked pref, before the walk and now (a line each way: the daemon rewrites the file in its own order); a pref

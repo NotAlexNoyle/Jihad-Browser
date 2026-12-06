@@ -31,15 +31,15 @@ inject imageinfo 340 575
 wait line 'inject imageinfo 340 575 -> image 200x150 image/svg.xml data=0 srclen=40' 5
 inject imageinfo 600 900
 wait line 'inject imageinfo 600 900 -> none' 5
-inject saveimage 120 175 /media/internal/jihad-finger
+inject saveimage 120 175 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (73 bytes)' 10
-inject saveimage 120 575 /media/internal/jihad-finger
+inject saveimage 120 575 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved' 10
-inject saveimage 340 575 /media/internal/jihad-finger
+inject saveimage 340 575 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: saved (215 bytes)' 10
 inject saveimage 120 175 /etc
 wait line 'saveImage q=-1: not begun (a folder not the card.s to name)' 5
-inject saveimage 600 900 /media/internal/jihad-finger
+inject saveimage 600 900 /media/internal/.jihad-finger
 wait line 'saveImage q=-1: not begun (no image there)' 5
 inject saveimage 120 175 jihad:clipboard
 wait line 'copyImage q=-1: on the clipboard' 5

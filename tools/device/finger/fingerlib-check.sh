@@ -49,9 +49,9 @@ BODY
 OUT="$D/fl-check-$V${PLANT:+-plant}.txt"
 "$ROOT/build/webos-oe/dev-sh.sh" -t 400 "$TMP/body.sh" "$V" 2>&1 | tee "$OUT"; RC=${PIPESTATUS[0]}
 # the kept frames of the failed checks
-for f in $(grep -a -o '/media/internal/jihad-finger/[^ ]*\.last\.raw' "$OUT" | sort -u); do
+for f in $(grep -a -o '/media/internal/.jihad-finger/[^ ]*\.last\.raw' "$OUT" | sort -u); do
   novacom get "file://$f" > "$D/fl-kept-$V-$(basename "$f" .last.raw).raw" && echo "pulled $f"
 done
-novacom run file://bin/rm -- -rf /media/internal/jihad-finger </dev/null >/dev/null 2>&1
+novacom run file://bin/rm -- -rf /media/internal/.jihad-finger </dev/null >/dev/null 2>&1
 "$ROOT/build/webos-oe/dev-sh.sh" -t 90 "$HERE/daemon-stop.sh" "$V" 2>&1 | tail -n 2
 echo "exit $RC: $OUT"; exit $RC

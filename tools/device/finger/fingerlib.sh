@@ -115,7 +115,7 @@ fl_bind() {
   FL_TOP0=$((FL_TOP0 + ${FL_PLANT_TOP:-0})); FL_TOP=$FL_TOP0
   FL_APP=/media/cryptofs/apps/usr/palm/applications/$FL_ID; FL_STATE=/var/palm/jihad/$FL_V
   FL_LOG=${FL_LOG:-$FL_STATE/daemon-gpu.log}; FL_INJ=$FL_STATE/inject.cmd; FL_SYS=/var/log/messages
-  FL_KEEP=${FL_KEEP:-/media/internal/jihad-finger}; mkdir -p $FL_KEEP
+  FL_KEEP=${FL_KEEP:-/media/internal/.jihad-finger}; mkdir -p $FL_KEEP
   # the picker rule. Enyo and Mochi: the card's list opens under its <select>, the first row's centre FL_PICK0 px
   # under the select's centre, FL_PICKROW px a row (measured 2026-10-25). Mojo: a popup centred on the card area
   # wherever the select is — x FL_PICK_CX, the rows FL_PICKROW tall around y FL_PICK_CY (measured 2026-11-04 on
@@ -558,7 +558,7 @@ fl_drag_slow() { local b; b=$(fl_card_scroll); /tmp/finger drag $1 $2 $3 $4 $(( 
 fl_drag_jitter() { local b; b=$(fl_card_scroll); FINGER_JITTER=2 /tmp/finger drag $1 $2 $3 $4 ${5:-600}; fl_wait_settled 6; fl_moved "$b"; }
 fl_drag_paused() { local b; b=$(fl_card_scroll); FINGER_PAUSE_MS=${5:-700} /tmp/finger drag $1 $2 $3 $4 ${6:-600}; fl_wait_settled 6; fl_moved "$b"; }
 # the frame sampler over the gestures that follow (T-565, R6: the stream's numbers in the report): the stream under
-# /media/internal/jihad-finger/stream.fbs, the finger's trace joined; fl_stream_stop waits for it
+# /media/internal/.jihad-finger/stream.fbs, the finger's trace joined; fl_stream_stop waits for it
 fl_stream_start() { # [SECONDS] [fbstream options...]
   local s; s=${1:-30}; shift 2>/dev/null; mkdir -p $FL_KEEP; rm -f $FL_KEEP/stream.fbs $FL_KEEP/stream.fin
   /tmp/fbstream $FL_KEEP/stream.fbs -s $s -f $FL_KEEP/stream.fin "$@" > /tmp/fl-stream.out 2>&1 & FL_SP=$!

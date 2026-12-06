@@ -96,34 +96,33 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-## STATE AT 2026-12-06 9:35 AM New York (read this block first; the blocks below are older)
+## STATE AT 2026-12-06 11:05 AM New York (read this block first; the blocks below are older)
 
-**Model and reviews:** the session runs on Opus 5.5 now (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38
-AM): subagents and the one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`.
+**Model and reviews:** Opus 5.5 (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38 AM): subagents and the
+one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`.
 
-**Uncommitted, all reviewed, fixes being built (9:30 AM):**
-- Engine (`third_party/uxp`): `dom/base/nsGlobalWindow.cpp` (a page's full screen inside this embedding's window, its
-  review's F7 guard) and `gfx/layers/**` (T-697: the CPU band compositor's video leaf behind `JIHAD_GPU_CPU_VIDEO`,
-  off; its review's F1-F4, F6 being applied by a builder). Export as two engine commits/patches: 0149 the full screen
-  (nsGlobalWindow.cpp alone), 0150 the video leaf; `patch-queue.sh --add`, `update-engine.sh --pins`, `--check`.
-- Daemon: `render/goanna` (the page's full screen: InDomFullscreen, `page-fullscreen` to the card, the back leaves it,
-  thaw re-tells it, a back crossing its end goes nowhere) and `JihadAlsaShim.c` (a stream's first writes paced 25 ms
-  apart under the gate, ON by default: probe87 eight usual starts of eight). Rebuild the daemon after the engine build.
-- Shells: `app/`, `app-mochi/`, `app-mojo/` (bars hidden on `page-fullscreen` 1, back routed to the daemon, Mochi's
-  dialogs keep their back, find ignored in full screen). `packaging/prefs`: `full-screen-api.enabled` true.
-- When all are built: `touch /tmp/claude-1000/s/261093294550/scratchpad/hw11.go` releases hw11 (it pushes the whole
-  engine, the daemon and each shell's card JS, then runs suite7 and suite8).
+**All work is committed** (unpushed; the owner pushes) but the `third_party/uxp` gitlink. Engine patches to 0150.
 
-**Device queue (detached):** t695 `hw9` (the page by part), `hw10` (Mochi's resume logged), `hw11` (waits for the go
-file), t584 `probe88` (page faults at a cold first tap), `probe89` (the paced start's regression round).
+**DEPLOY RULE from T-707 on:** the adapter and the daemon ship together (an older adapter refuses the hold's answer for
+email and phone links). A daemon push needs `build-adapter-pdk.sh enyo mochi mojo` and `push-adapter.sh enyo mochi
+mojo` with it; hw13 does both.
 
-**Where things stand:** T-584 R14: pause/seek and other clips met (kit ticked); the start's silence fixed at its root by
-the pace (to be confirmed by probe89); Mojo's cold first tap (sound 46-61 ms before the picture one run in two) still
-open, collections ruled out (probe86), page faults next (probe88). T-695/T-696: the decoder module works on the device
-in the three shells (pictures exact, MSE, a change of size, fallbacks, give-back, two videos, sync with the sink's
-lead); full screen built, untested on the device; Mochi's resume after a give-back failed once (hw10 logs it).
-T-697: a 480-row play drops 15 % because each frame is read back from the GPU (33 ms); the CPU video leaf addresses it.
-The kits' YouTube rows and the build site's T-695..T-697 rows are NOT updated yet.
+**Device queue (detached):** t584 `probe89` (the paced start's regression), t695 `hw12` (which elements a CSS
+rotation hides: T-718), `hw13` (deploys the adapter, daemon and every shell's changed card JS; full screen again;
+480-row plays at zoom 0.78 and 1 by the GPU's and the CPU's way with the pipeline's lines kept for analysis; the image
+hold menu's scripts as a regression).
+
+**Where things stand:**
+- T-584 R14: pause/seek and other clips met; the start's silence fixed at its root by the first writes' pace (eight
+  of eight; probe89 confirms); the cold first tap after a quiet spell: the excess is the Flash player's own first press
+  (probe88: not paging; also not core 1, beat, activation, card, compositor, collections). Mojo passes most runs.
+- T-695: decoder module done on the device in three shells; full screen works (left by the page's control; the
+  TouchPad has no Back for it); the page parts as software but a CSS-rotated video (T-718, both decoders).
+- T-696: give-back, fallbacks, two videos pass; a resume after the give-back takes 1.2 to 1.4 s (kit: 1 s; levers in
+  the t695 README); Mochi's one stall did not recur.
+- T-697: the CPU video leaf (0150, off) helps 360/720/software, not 480 at zoom 0.78; band frames come at ~24/s
+  either way: hw13's pipeline lines are to be analysed for what paces them.
+- T-707 DONE; T-708..T-710 built and reviewed, on the device in hw13 (regression) and T-714's scripts (being written).
 
 ## 2026-11-21 — the Mojo shell's 13 % fixed; the games round re-read; soaks; the inspector's review
 

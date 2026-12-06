@@ -1,0 +1,14 @@
+# T-697 (2026-12-06, suite10): the 480-row clip played 30 s straight through in hardware with the GPU way and the overlap; the page's own count
+# of frames at the end, against suite2/suite8's runs.
+id: hw-play-480-ov-gpu
+section: Media and sound
+item: An H.264 video (854x480 high profile) plays 30 s straight through; the frames shown and dropped (the GPU way and the overlap)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4
+kit: cavekit-youtube-acceleration.md R2
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+env: JIHAD_GPU_OVERLAP=1
+wait text st "playing" 40
+wait log 'jihad-omx. open: executing' 5
+wait text st "ended" 50
+wait text info "frames=" 3

@@ -1,0 +1,40 @@
+== the gate, the line 440 ms, the moment 55 ms past: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-gate /media/internal/.jihad-flash-omx-gate-extra /media/internal/.jihad-flash-omx-gate-for-sound-ms /media/internal/.jihad-flash-omx-gate-ms /media/internal/.jihad-flash-omx-trace /media/internal/.jihad-flash-video-gate-lead-ms /media/internal/.jihad-flash-video-start-hold-ms 
+[mochi] h264-sync-mp4: fail (12 lines, 1 kept, 120 s)
+   the gate: the hand-ins' floor reads the stream time 94 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 92 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 147 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 126 ms off the written clock (it was 58): kept
+   the gate: 717 pictures at their moment (longest wait 439 ms), 0 of them past it (by up to 0 ms), 4 sent early for want of buffers (8 extra), 0 more than 600 ms ahead, 0 held as without the gate; 0 resumes and 0 seeks followed, the stream time lost 0 times and moved 0, 58 ms off
+   PORT raise at the enable own=10; ALLOCB on the output port: 42
+   offsets: 128 133 124 124 112 126 141 110 101 142 122 126 153
+   the gate's wait, DLV - FBD (ms): n 719: min 0, median 161, p90 210, max 440 ; at once (under 3 ms): 1 of 719
+   pictures the player never handed in (a step in the timestamps): 1 steps [(0, 83)]
+   the decoder's hold, FBD - ETB (ms): n 719: min 12, median 231, p90 348, max 745
+[enyo] h264-sync-mp4: fail (12 lines, 1 kept, 115 s)
+   the gate: the hand-ins' floor reads the stream time 88 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 72 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 74 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 82 ms off the written clock (it was 58): kept
+   the gate: 709 pictures at their moment (longest wait 504 ms), 9 of them past it (by up to 87 ms), 0 sent early for want of buffers (8 extra), 0 more than 600 ms ahead, 0 held as without the gate; 0 resumes and 0 seeks followed, the stream time lost 0 times and moved 0, 58 ms of
+   PORT raise at the enable own=10; ALLOCB on the output port: 42
+   offsets: 45 56 65 71 21 47 77 66 37 -7 52 78 73
+   the gate's wait, DLV - FBD (ms): n 711: min 0, median 112, p90 161, max 506 ; at once (under 3 ms): 2 of 711
+   pictures the player never handed in (a step in the timestamps): 9 steps [(0, 83), (1083, 1166), (1208, 1291), (1333, 1416), (2041, 2125), (13041, 13125), (16125, 16208), (18000, 18083)]
+   the decoder's hold, FBD - ETB (ms): n 711: min 22, median 231, p90 348, max 680
+[mojo] h264-sync-mp4: fail (12 lines, 1 kept, 121 s)
+   the gate: the hand-ins' floor reads the stream time 130 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 194 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 153 ms off the written clock (it was 58): kept
+   the gate: the hand-ins' floor reads the stream time 155 ms off the written clock (it was 58): kept
+   the gate: 717 pictures at their moment (longest wait 518 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 more than 600 ms ahead, 0 held as without the gate; 0 resumes and 0 seeks followed, the stream time lost 0 times and moved 0, 58 ms off
+   PORT raise at the enable own=10; ALLOCB on the output port: 42
+   offsets: 64 20 60 38 64 62 78 62 63 74 87 32
+   the gate's wait, DLV - FBD (ms): n 719: min 0, median 186, p90 275, max 519 ; at once (under 3 ms): 1 of 719
+   pictures the player never handed in (a step in the timestamps): 1 steps [(0, 83)]
+   the decoder's hold, FBD - ETB (ms): n 719: min 12, median 229, p90 347, max 582
+   probe78-mp4-1-mochi the beeps' onsets in the frames written: 51300 126637 187274 
+   probe78-mp4-2-enyo the beeps' onsets in the frames written: 48228 123565 184202 
+   probe78-mp4-3-mojo the beeps' onsets in the frames written: 48228 123565 184202 
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

@@ -1,0 +1,38 @@
+{
+ "date": "2026-12-05T20:10:38",
+ "shells": [
+  "mochi"
+ ],
+ "tests": [
+  {
+   "shell": "mochi",
+   "id": "piano-legs",
+   "kit": "cavekit-flash.md R14",
+   "item": "A Flash app's tap sound against its picture (the piano): each key's note heard within 45 ms before and 125 ms after the key is drawn pressed, the key's picture within 250 ms of the tap, with no dropout or click at the sink",
+   "section": "Flash",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 15-rect m",
+    "WAIT ok 16-still m",
+    "CHECK ok 29-quiet: no line FATAL SIGNAL for 4 s",
+    "CHECK ok 38-plugin: plugin-container 19725: alive (state S, cpu ticks 411 to 428)",
+    "SOUND sound: 35.0 s, peak 14659: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 5 | onsets at ms: 1796519482158 1796519485552 1796519488802 1796519492194 1796519495582 | tap at 1796519478706 ms: the first sound 3452 ms after it | tap at 1796519482020 ms: the first sound 138 ms after it | tap at 1796519485364 ms: the first sound 188 ms after it | tap at 1796519488637 ms: the first sound 165 ms after it | tap at 1796519492008 ms: the first sound 186 ms after it | tap at 1796519495387 ms: the first sound 195 ms after it",
+    "CHECK ok 31-sound-onsets-min: 5 sounds begin (at least 5)",
+    "CHECK ok 32-sound-dropouts: dropouts 0 in 35.016 s (at most 0)",
+    "CHECK ok 33-sound-clicks: clicks 0 in 35.016 s (at most 0)",
+    "AVSYNC av-sync: first sample at 1796519477088.4 ms by the reads' lowest (1796519477118.7 by the first read's), pcm_output read but not running: nothing added, the recorder's own latency 0.0 ms; 5 sounds, 253 reads, 240 flips | 5 of 6 events paired: the sound 86.9 ms after its picture at the median, from 50.9 to 114.0 (negative: early) | the monitor's samples had gaps (time, ms late against the start): [(1796519478310.7, 3.2), (1796519512051.3, 14.1), (1796519512102.7, 21.8), (1796519512131.2, 27.1)] | without the sink's latency: from 50.9 to 114.0 | a tap's first changed picture 59.3 ms after it at the median, 258.9 at most | {\"tap\": 1796519478706.0, \"picture_wait\": 258.9, \"sound_wait\": null, \"offset\": null, \"offset_mixed\": null} | {\"tap\": 1796519482020.0, \"picture_wait\": 59.5, \"sound_wait\": 110.3, \"offset\": 50.9, \"offset_mixed\": 50.9} | {\"tap\": 1796519485364.0, \"picture_wait\": 59.1, \"sound_wai",
+    "CHECK ok 34-av-sync-events-min: 5 of 6 events with a sound and a picture (at least 4)",
+    "CHECK ok 35-av-sync-early-max: the earliest sound 50.9 ms against its picture without the sink's latency (50.9 with it), the median 86.9 (at most 45 early)",
+    "CHECK ok 36-av-sync-late-max: the latest sound 114.0 ms after its picture, the median 86.9 (at most 125 late)",
+    "CHECK FAIL 37-av-sync-picture-wait-max: a tap's first changed picture 59.3 ms after it at the median, 258.9 at most (at most 250)"
+   ],
+   "kept": [],
+   "seconds": 96,
+   "note": "",
+   "start": "mochi card on http://192.168.1.245:8097/title/virtual-piano: connected at +1 s, load done at +8 s, 6 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHA",
+   "restore": "mochi: (549306/221310929) jihad-mochi (start) running, process 22522; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (549307/194175521) jihad (start) running, process 9491\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (549312/568931520) jihad-mochi (start) running, process 22522\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (549318/373077889) jihad-mojo (start) running, process 20184\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 117
+}

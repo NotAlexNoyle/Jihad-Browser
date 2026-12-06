@@ -112,4 +112,8 @@ E=$(sync_exprs 30 426x240); V30=$(echo "$E" | sed -n 1p); A30=$(echo "$E" | sed 
 ff -f lavfi -i "$V30" -f lavfi -i "$A30" -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -b:v 300k -g 30 -c:a libmp3lame -ar 44100 -b:a 64k -flvflags add_keyframe_index "$OUT/gen-sync-h264-30.flv"
 E=$(sync_exprs 24 1280x720); V72=$(echo "$E" | sed -n 1p); A72=$(echo "$E" | sed -n 2p)
 ff -f lavfi -i "$V72" -f lavfi -i "$A72" -c:v libx264 -profile:v baseline -level 3.1 -pix_fmt yuv420p -b:v 1200k -g 24 -c:a libmp3lame -ar 44100 -b:a 64k -flvflags add_keyframe_index "$OUT/gen-sync-h264-720.flv"
+# the reordered clip as an MP4 (the same packets): there the sound begins at 0 and the first picture's time is 23 ms by
+# the file's edit list, 83 without it; which of the two this player goes by is what the clip is for (T-584, probe78)
+ff -i "$OUT/gen-sync-h264-main.flv" -c copy -movflags +faststart "$OUT/gen-sync-h264-main.mp4"
 for c in main 30 720; do sync_check "$OUT/gen-sync-h264-$c.flv" "gen-sync-h264-$c.flv" || exit 1; done
+sync_check "$OUT/gen-sync-h264-main.mp4" "gen-sync-h264-main.mp4" || exit 1

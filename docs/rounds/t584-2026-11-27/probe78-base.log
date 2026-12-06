@@ -1,0 +1,45 @@
+2026-12-05 23:10:54 bundle: exit 0
+2026-12-05 23:12:06 daemon push: exit 0 [engine-update] DONE
+== the gate, the line 440 ms, the moment 55 ms past: /media/internal/.jihad-flash-alsa-trace /media/internal/.jihad-flash-omx-gate /media/internal/.jihad-flash-omx-gate-extra /media/internal/.jihad-flash-omx-gate-for-sound-ms /media/internal/.jihad-flash-omx-gate-ms /media/internal/.jihad-flash-omx-trace /media/internal/.jihad-flash-video-gate-lead-ms /media/internal/.jihad-flash-video-start-hold-ms 
+[mochi] h264-legs: fail (12 lines, 0 kept, 87 s)
+   the gate: the hand-ins' floor reads the stream time 92 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time 86 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time -35 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time -81 ms off the written clock (it was 0): moved down by whole chunks of silence
+   the gate: 716 pictures at their moment (longest wait 490 ms), 0 of them past it (by up to 0 ms), 0 sent early for want of buffers (8 extra), 0 more than 600 ms ahead, 0 held as without the gate; 0 resumes and 0 seeks followed, the stream time lost 0 times and moved 1, -46 ms of
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 116 102 124 138 132 140 111 126 119 136 157 113 111 76
+   the gate's wait, DLV - FBD (ms): n 719: min 0, median 266, p90 333, max 499 ; at once (under 3 ms): 2 of 719
+   pictures the player never handed in (a step in the timestamps): 0 steps []
+   the decoder's hold, FBD - ETB (ms): n 719: min 5, median 90, p90 109, max 373
+[enyo] h264-legs: pass (12 lines, 0 kept, 88 s)
+   the gate: the hand-ins' floor reads the stream time -10 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time -5 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time -7 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time -14 ms off the written clock (it was 0): kept
+   the gate: 715 pictures at their moment (longest wait 474 ms), 0 of them past it (by up to 0 ms), 67 sent early for want of buffers (8 extra), 0 more than 600 ms ahead, 0 held as without the gate; 0 resumes and 0 seeks followed, the stream time lost 0 times and moved 0, 0 ms off
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 32 70 74 59 21 67 63 62 61 79 83
+   the gate's wait, DLV - FBD (ms): n 718: min 0, median 214, p90 341, max 482 ; at once (under 3 ms): 2 of 718
+   pictures the player never handed in (a step in the timestamps): 0 steps []
+   the decoder's hold, FBD - ETB (ms): n 718: min 8, median 90, p90 107, max 360
+[mojo] h264-legs: pass (12 lines, 0 kept, 89 s)
+   the gate: the hand-ins' floor reads the stream time 2 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time 36 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time 29 ms off the written clock (it was 0): kept
+   the gate: the hand-ins' floor reads the stream time 120 ms off the written clock (it was 0): kept
+   the gate: 716 pictures at their moment (longest wait 436 ms), 0 of them past it (by up to 0 ms), 108 sent early for want of buffers (8 extra), 0 more than 600 ms ahead, 0 held as without the gate; 0 resumes and 0 seeks followed, the stream time lost 0 times and moved 0, 0 ms of
+   PORT raise at the enable own=9; ALLOCB on the output port: 41
+   offsets: 53 65 53 74 -5 67 78 77 44 51 53 69 61
+   the gate's wait, DLV - FBD (ms): n 719: min 0, median 293, p90 380, max 460 ; at once (under 3 ms): 2 of 719
+   pictures the player never handed in (a step in the timestamps): 0 steps []
+   the decoder's hold, FBD - ETB (ms): n 719: min 5, median 89, p90 107, max 224
+   probe78-base-1-mochi the beeps' onsets in the frames written: 51350 126686 187322 
+   probe78-base-2-enyo the beeps' onsets in the frames written: 48278 123614 184250 
+   probe78-base-3-mojo the beeps' onsets in the frames written: 48278 123614 184250 
+probe78-base-1-mochi     c  115 (111..117, n 10) | cw  247 | dev  126 | sound's first write  242 ms after the first hand-in | top2    83 | offsets 76..157 median 124
+probe78-base-2-enyo      c   45 (39..46, n 10) | cw  176 | dev  127 | sound's first write  498 ms after the first hand-in | top2    72 | offsets 21..83 median 62
+probe78-base-3-mojo      c   43 (40..47, n 10) | cw  178 | dev  126 | sound's first write  296 ms after the first hand-in | top2    28 | offsets -4..78 median 61
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

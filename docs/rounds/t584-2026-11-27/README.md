@@ -839,3 +839,123 @@ Nine runs (reordered pictures with AAC; 30 pictures a second; 1280x720; each in 
 - Queued on the device and finishing by themselves: `../t695-2026-12-05/probe.sh` (the decoder asked for linear NV12),
   `probe77.sh` (a first tap's legs, keys and piano, nine runs), `../t695-2026-12-05/probe2.sh` (main and high
   profiles, 720 rows, dumps against FFmpeg, a flush, two decoders). Their logs are the next reading.
+
+## 2026-12-05, night: a first tap again; core 1 is off line under a still movie (`probe77`)
+
+The keys and the piano with every stage stamped, nine runs on today's build (engine 0144, the gate on):
+
+| run | first tap's picture | its legs: card in + player + to the card + card out | first sound after the tap | later taps |
+|---|---|---|---|---|
+| keys, Mochi | 87 ms | 16 + 39 + 7 + 25 | 98 ms (offset 11) | 40 to 68 |
+| keys, Enyo | 118 ms | (the pairing missed: 199, 68, 96, -245) | **291 ms** (offset 173: fail) | 38 to 62 |
+| keys, Mochi | 99 ms | 15 + 38 + 18 + 28 | 97 ms (offset -2) | 39 to 48 |
+| keys, Enyo | 85 ms | 12 + 60 + 27 + (-14) | 105 ms (offset 20) | 40 to 53 |
+| keys, Mojo | **157 ms** | 24 + 48 + 61 + 24 | 107 ms (offset -50: fail) | 40 to 56 |
+| piano, Mochi | **321 ms** | 16 + 215 + 38 + 52 | | 53 to 74 |
+| piano, Mochi | **259 ms** | 20 + 186 + 8 + 44 | | 54 to 72 |
+| piano, Mochi | **412 ms** | 45 + 332 + 12 + 23 | | 56 to 71 |
+| piano, Enyo | **713 ms** | 551 + 140 + 17 + 4 | | 56 to 69 |
+
+So on the keys a first tap's SOUND comes when a later tap's does (97 to 107 ms after the tap; once 291) and its
+PICTURE late (85 to 157 ms where 40 to 60 is usual): the sync check fails when the picture passes the sound by more
+than 45 ms (Mojo) and the picture-wait check never; the piano's first press fails the picture's own bar (250 ms), its
+longest leg the player's (140 to 332 ms; later presses 17 to 27).
+
+**Core 1 was off line at every one of these first taps.** The daemon's lines at the press, in each run kept
+(`probe77-*-first.txt`): "core hold: powerd's MPD rule asked off, core 1 held on line (a movie draws or was touched)",
+then "core hold: core 1 asked on line (1 so far)", which is printed only where core 1's `online` read 0. The hold's
+rule (settled 2026-12-01: a movie that draws 8 pictures a second, or was touched in the last 5 s) leaves a movie that
+stands still, as the keys and the piano do before their first press, without a hold: powerd has taken core 1 away in
+the quiet seconds, the first pen down asks it back, and the tap's own work in three processes runs on one core while
+the kernel brings the other on line (100 to 270 ms). probe29 said this of one run ("the hold is asked at the pen down
+but reaches powerd after powerd's own rule acted") and probe50's "core 1 on line at every first tap" was Mochi under
+the watcher's own load; here it is every run. `probe78` measures it: the same scripts with core 1 held from the
+movie's load (a measurement's switch in the daemon, JIHAD_CORE_HOLD_LIVE=1).
+
+## 2026-12-05, midnight: the stream's start, a pause without a finger, core 1 held, the beat (`probe78`)
+
+The daemon pushed with the stream time at a start taken from the first picture's timestamp (less 25 ms, the sound's
+priming: the plain clip 25 - 25 = 0, the reordered one 83 - 25 = 58) and a measurement's switch that holds core 1
+while a movie is in front.
+
+**The reordered clip** (`gen-sync-h264-main.flv`, and the same packets as an MP4): with the rule Mochi and Enyo pass
+the FLV (10 to 88, 33 to 80; in probe76 the medians were 7) and Enyo and Mojo are in the bar on the MP4 (-7 to 78,
+20 to 87: the player goes by the same times there, the first picture at 83 ms; their "fail" was the script's own
+check for "codec=7" where an MP4 says "avc1", corrected). The plain clip is unchanged by it (Enyo 21 to 83, Mojo -5
+to 78). Every other failing run of the twelve had the start's silence (below): Mochi's plain run, Mojo's FLV,
+Mochi's MP4, Mojo's pause script.
+
+**A pause, a resume and a seek with no finger** (`suite32`: the instrument movie's own clock pauses at 6 s, resumes
+at 9 s and seeks to 20 s at 17 s): Enyo 42 to 76 over all eleven events, Mochi 21 to 114, Mojo's first five 119 to 144
+(its start had three chunks more) and then 83 to 110 across the resume and the seek. No event early: what read early
+in suite30 (-41 to -190 before each tap) was the finger's own preparation with the recorders running. R14's
+criterion for a pause, a resume and a seek is met by the gate; what fails there is the start's silence.
+
+**The start's silence** came in 5 of these 12 runs and 9 of the night's 27 on Mochi and Mojo, never on Enyo, three
+chunks each time; the floor found it after 12 to 26 s, in one run never right (it read 92 and 86 ms HIGH for its
+first two windows, then moved two chunks where three were true). The floor cannot be the instrument. The next
+section's can.
+
+**A first tap with core 1 held from the load** (`suite33`, nine runs): the keys' first pictures 75 to 146 ms (probe77:
+85 to 157) and their first sounds as on time as before; the piano's 95 (Enyo), 132 (Mojo), 267 and 273 (Mochi)
+where probe77 had 259 to 713. So the held core takes the worst away (713, 412, 321, and the sound 291 ms late) and
+leaves the first tap's picture some 50 to 100 ms behind a later tap's, Mojo's keys failing as before (-57: the
+picture at 146 ms, the sound at 89).
+
+**What the rest of it is: the lane's beat.** In every first tap kept, the lane had been shut "the time is up" 100
+to 400 ms before the pen down and opened again after it: with the paint rects the beat (the whole frame taken by
+the compositor's way as a backstop) came 30 s after a lane's opening and every 40 s after, each time 200 to 380 ms
+of the movie's frames by the slower way, and a script's first tap, some 30 s after its movie loaded, fell into the
+first one every time. A person's tap meets it once in a hundred; a playing video met one every 40 s. The beat
+with the paint rects is now two minutes at first and doubles to ten while the page stands still
+(BrowserPageGoanna.cpp, "AND RARER STILL"), and the core is held for 30 s after a movie comes to be in front and
+20 s after anything a finger does in its card (JihadBrowserServer.cpp): both measured next.
+
+## 2026-12-06, small hours: the hand-ins' phase (`phase.py`, `probe79`)
+
+**What the start's silence is, from the writes.** The player's sound thread writes periods of 1176 frames; its first
+three or four come in one burst (15 to 30 ms) and fill the 80 ms buffer, the next waits 55 to 70 ms for room. In a
+usual run the stream's sound joins the mix at its third chunk of 1024, inside the burst; in a run with silence more
+it joins at the sixth or seventh, after the first wait. Nothing the shims see at the start tells the two apart: the
+component's first hand-in, its first picture out, the stream's open and its first writes fall alike in 60 usual and
+14 silent starts (the table is `phase.py`'s sibling in the scratch record; write 1 comes 6 to 13 ms after write 0 in
+12 of the 14 and in 18 of the 60).
+
+**What does tell: the phase.** The player hands a compressed picture in as its own stream clock crosses a frame's
+boundary, then up to some 25 ms late. So a hand-in's timestamp less the written clock, taken in the frame's cycle,
+sits in one arc with a sharp upper edge, whatever whole number of frames the hand-in's level wanders by (the
+floor's trouble: its windows read 92 ms high and 80 low in usual runs). Read over two seconds of hand-ins
+(`phase.py`: the arc's edge, the cycle cut in the middle of its emptiest third):
+
+| the start (by the beeps) | the edge, ms into the cycle | runs |
+|---|---|---|
+| usual, 24 pictures a second, plain and reordered, FLV and MP4 | 10 to 20 (mean 14.5) | 44 |
+| three chunks more | 25 to 33 (mean 28.5; 13.7 on is 3 x 23.22 less two frames) | 6 |
+| four chunks more | 1 to 12 (mean 6; 9.5 back) | 3 |
+| usual, 30 pictures a second | 13 to 18 | 1 |
+| three chunks more, 30 a second | 10 to 14 (three chunks are two frames and 3 ms: not told apart) | 2 |
+| usual, 1280x720 | 6 to 17 (the decoder is slow and the hand-ins rougher) | 2 |
+
+The reordered clip's edge taken on its raw timestamps stands at 31 to 34: 16.3 on, which is its 58 ms of stream start
+in the cycle. The phase reads the stream time itself modulo a frame.
+
+It is not there from the first second: for a stream's first 6 to 12 s the edge wanders and then climbs (6 to 9,
+then 12 to 15), as the delay the player is told swings (220, 16, 84 ms) and settles (125): the player's clock is its
+frames written less a smoothed reading of that delay.
+
+**`probe79`: the player told one steady delay (65 ms) under the gate, to still its clock from the start.** Dropped.
+With it the edge does stand from the second window on where nothing else disturbs (32.5, 33.7, 32.8, 34.9, 34.5,
+34.0), but the player hands its pictures in 90 to 200 ms earlier, the gate runs out of buffers (207 and 540 of 716
+pictures "sent early" in two runs of six) and events come 92 to 171 ms after their pictures; one run had an event 221
+ms early. The knob is out of the ALSA shim again.
+
+**The phase in the gate** (`JihadOmxShim.c`, THE HAND-INS' PHASE): from 7 s after a start, three windows of 36
+hand-ins in a row whose edges agree say 0 or 3 chunks more when the reading is within 3.5 ms of one (4 chunks only
+from 12 s and within 2.5 ms: a usual start's edge passes there on its climb); the stream time is moved down by them at
+once and the floor is not asked again for that start. Where the cycle cannot tell (30 pictures a second) it says
+nothing and the floor goes on. Replayed on the host through the shim's own code over 57 kept traces of the plain
+and reordered clips (a fake clock, the written clock rebuilt from each hand-in's reading): 40 of 42 usual starts
+read as usual and two left undecided, none moved; 4 of 6 three-chunk starts moved by three (one undecided; one, an
+MP4 run, read as usual: there the player's own clock did not know of the silence either, phase and floor both at
+their usual places while the beeps came 70 ms late); 3 of 3 four-chunk starts moved by four. The reading comes some
+14 s into the stream: no sooner than the floor's, but exact, and never a usual run moved.

@@ -70,3 +70,21 @@ addresses. Nothing upstream calls that pair of functions. Fixed in the engine: t
 (`gfx/layers/ipc/SharedPlanarYCbCrImage.h`), so the module takes its two-copy way (a scratch buffer, then the
 engine's own `CopyData`) for shared textures. One copy into a shared texture (the tiles cut to the texture's own
 strides) is an optimisation for later: at 720 rows the second copy is some 2 to 3 ms of a picture's 12.
+
+## The second run (`hw2.sh`, 2:45 AM): the same pictures as software, at every size
+
+Engine 0146 (the shared image answers what it is). Enyo, the four clips, three captures each after a seek and the
+play to the end (`hw2.log`, `hw2/`):
+
+- **The picture**: all twelve captures (360 base, 360 main, 480 high, 720 high; 3.3 s, 14.967 s, 25 s) are the
+  software run's to the number: the canvas sums differ by 0 parts in a million, the 8x8 grids by 0 of 255
+  (`hw-compare.py`). No tile, stripe or green edge can hide in that.
+- The open took 454 to 676 ms; a seek's flush 0 to 7 ms (the OMX flush, the buffers given back: fourteen of them, none
+  fell back to a reopen); the close 521 to 626 ms, `OMX_FreeHandle` 0; "errno 9" from the vendor's library: none; the
+  kernel's arena not lost.
+- Pictures go "through a scratch buffer and the image's CopyData" (two copies), as meant for a shared texture.
+- Every hardware script is marked "fail" by its own log wait: `wait line '[jihad-omx] open: executing'` is a grep
+  pattern and the brackets a set. The line is there in each run (`hw2-hw-*-omx.txt`); the pattern is corrected.
+- The page's frame counts over these runs (seeks in them, so not a rate): 360 main 506 with 40 dropped in hardware,
+  292 with 180 in software; 720 high 515 with 359 dropped in hardware, 292 with 246 in software. A straight play is
+  measured next (`suite2/*-play-*`, `hw3.sh`).

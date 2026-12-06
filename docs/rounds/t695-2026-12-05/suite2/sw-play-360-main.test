@@ -1,0 +1,13 @@
+# T-695 (2026-12-06, suite2): the 640x360 main profile clip played straight through, 30 s at 30 pictures a second, nothing asked of it: the
+# page's own count of frames (frames=total/dropped in #info, getVideoPlaybackQuality) at the end. The software run.
+id: sw-play-360-main
+section: Media and sound
+item: An H.264 video (640x360 main profile) plays 30 s straight through; its frames shown and dropped are the page's own count (the software decoder, the reference)
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=false jihad.compat.trace=true
+wait text st "playing" 40
+wait text st "ended" 50
+wait text info "frames=" 3
+wait text info "size=640x360" 3

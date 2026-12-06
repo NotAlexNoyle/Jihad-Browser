@@ -2689,7 +2689,7 @@ builds on RB_20261006 again (patch 0043); desktop tests `personas` 7/7, `media` 
   every image and glyph on the CPU: the Wikipedia pan lost 3-5 fps). `JIHAD_GPU_NO_RES=1`.
 - *DEAA (engine 0045):* Gecko's edge antialiasing is on for any non-integer transform, a scale too;
   its shader variants compile on first use, ~150 ms each on this GPU, and the first frame of a zoom
-  compiled two. No DEAA for axis-aligned scales on the GPU path (`JIHAD_GPU_DEAA=1` restores it).
+  compiled two. No DEAA on the GPU path at all since T-718 (2026-12-06: it drew rotated canvas and video layers as mirrored wedges on this GPU; `JIHAD_GPU_DEAA=1` restores Gecko's rule).
 - *Tools:* the Enyo test hook's `t<x>,<y>` is a double tap (the adapter's smartZoom);
   `JIHAD_GPU_ZOOM_DUMP=<path>` keeps the frame the card shows after each zoom; `JIHAD_GPU_PHASES`
   logs slow composites and draws.

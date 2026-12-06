@@ -136,7 +136,7 @@ The card's self-test hook (`render/goanna/test/enyo-selftest.js`) scripts a doub
 `t<x>,<y>` (the adapter's smartZoom) beside the pinch `g<scale>,<x>,<y>`.
 `tools/device/gpu-bench.c` sections 11-15 (`BENCH_ONLY=<n>`): back-to-back tile uploads, which
 writes wait, texture setups, the conversion kept across a re-specification, a clear-based conversion.
-Rounds 178-186: `JIHAD_GPU_DEAA=1` (Gecko's edge antialiasing for scaled layers back: its shader
+Rounds 178-186: `JIHAD_GPU_DEAA=1` (Gecko's edge antialiasing back; since T-718, 2026-12-06, off on the GPU path for every layer, rotated ones too, not only scaled ones: its shader
 variants compile on first use, ~150 ms each); with `JIHAD_GPU_PHASES=1` a composite of 80 ms or more
 logs its own phases and a draw of 5 ms or more logs its effect, texture and size (bounded).
 `gpu-bench.c` section 16: a texture filter switch after draws (no cost).

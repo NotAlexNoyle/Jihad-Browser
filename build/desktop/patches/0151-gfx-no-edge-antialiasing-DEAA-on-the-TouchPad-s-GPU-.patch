@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Sun, 6 Dec 2026 12:34:00 -0500
+Subject: [PATCH] gfx: no edge antialiasing (DEAA) on the TouchPad's GPU path
+ for any layer (T-718)
+
+A rotated <canvas> or <video> (a layer the compositor transforms) was
+drawn as a thin slanted sliver, or not at all: DEAA tests gl_FragCoord
+against the quad's edges in window space with y up, and on the Adreno
+220's framebuffer objects the test behaves as if gl_FragCoord.y counted
+from the top, so each pixel was tested against the quad mirrored about
+the target's middle row (a model of this fits the device's frames within
+2 px). DEAA was already off here for axis-aligned layers; it is now off
+for every layer, so rotated quads are drawn whole (stepped edges).
+JIHAD_GPU_DEAA=1 restores Gecko's rule. Reviewed (ck:inspector; a probe
+of gl_FragCoord itself and WebGL's exposure are T-719).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ gfx/layers/opengl/CompositorOGL.cpp | 22 ++++++++++++++--------
+ 1 file changed, 14 insertions(+), 8 deletions(-)
+
+diff --git a/gfx/layers/opengl/CompositorOGL.cpp b/gfx/layers/opengl/CompositorOGL.cpp
+index 0fdf528d83..455d8f78ec 100644
+--- a/gfx/layers/opengl/CompositorOGL.cpp
++++ b/gfx/layers/opengl/CompositorOGL.cpp
+@@ -1404,14 +1404,20 @@ CompositorOGL::DrawGeometry(const Geometry& aGeometry,
+   // Jihad T-504: on the GPU path an axis-aligned scale (the card's zoom, tiles painted at another
+   // resolution) gets no edge antialiasing: its edges stay axis-aligned, and DEAA's own shader
+   // variants were compiled on their first use, ~150 ms each on the Adreno 220, in the first frame
+-  // of a zoom (two of them: the first frame at a new zoom took 300-385 ms). Rotated and skewed
+-  // layers keep it.
+-  static const bool sJihadGpu = getenv("JIHAD_GPU_COMPOSITOR") && !getenv("JIHAD_GPU_DEAA");
+-  if (bEnableAA && sJihadGpu) {
+-    gfx::Matrix m2;
+-    if (aTransform.Is2D(&m2) && m2.PreservesAxisAlignedRectangles()) {
+-      bEnableAA = false;
+-    }
++  // of a zoom (two of them: the first frame at a new zoom took 300-385 ms).
++  // Jihad (T-718): nor does a rotated or skewed layer. DEAA weighs each fragment by its distance
++  // from the quad's edges, taken at gl_FragCoord against edges worked out in GL's window space (y
++  // up from the target's bottom row); in the Adreno 220's framebuffer objects, every target of the
++  // GPU path, gl_FragCoord.y counts from the top, so the edges a fragment is tested against are the
++  // quad's mirror about the target's middle row and only the rows the quad shares with its mirror
++  // were drawn: a canvas or video turned 3 degrees came out a thin wedge (the mirrored bottom edge
++  // over the real one, mirrored about row 612 of the 1224-row target, 128 of the 256-row band) or
++  // nothing where the two do not meet (docs/rounds/t695-2026-12-05/hw12). Without DEAA the quad is
++  // drawn whole, its slanted edges aliased; layers under a translation or a scale never had it here.
++  // JIHAD_GPU_DEAA=1 restores Gecko's rule.
++  static const bool sJihadGpu = getenv("JIHAD_GPU_COMPOSITOR") && !(getenv("JIHAD_GPU_DEAA") && atoi(getenv("JIHAD_GPU_DEAA")) > 0);   // =0 keeps it off
++  if (sJihadGpu) {
++    bEnableAA = false;
+   }
+ 
+   bool colorMatrix = aEffectChain.mSecondaryEffects[EffectTypes::COLOR_MATRIX];

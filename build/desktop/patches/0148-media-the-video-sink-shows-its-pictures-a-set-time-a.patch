@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Sun, 6 Dec 2026 07:22:06 -0500
+Subject: [PATCH] media: the video sink shows its pictures a set time ahead of
+ the sound's clock (media.jihad.video-lead-ms)
+
+A frame leaves this process some 100 ms before it is on the TouchPad's
+screen: a <video>'s sound was heard 103 to 111 ms before its picture at
+the median, with the hardware decoder and with software alike. With the
+lead at 110 ms the median is 1 to 10 ms after the picture
+(docs/rounds/t695-2026-12-05, hw3 and hw6). 0, the default: as upstream.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ dom/media/MediaPrefs.h            | 7 +++++++
+ dom/media/mediasink/VideoSink.cpp | 6 +++++-
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/dom/media/MediaPrefs.h b/dom/media/MediaPrefs.h
+index 7a45c95b8b..eda0abd4c0 100644
+--- a/dom/media/MediaPrefs.h
++++ b/dom/media/MediaPrefs.h
+@@ -142,6 +142,13 @@ private:
+   DECL_MEDIA_PREF("media.jihad-omx.test.open-hang-ms",        PDMJihadOmxTestOpenHangMs, AtomicUint32, 0);
+   DECL_MEDIA_PREF("media.jihad-omx.test.no-picture-after",    PDMJihadOmxTestNoPictureAfter, AtomicUint32, 0);
+   DECL_MEDIA_PREF("media.jihad-omx.test.error-after",         PDMJihadOmxTestErrorAfter, AtomicUint32, 0);
++  // Jihad (T-695): how far ahead of the sound's clock the video sink shows its
++  // pictures, in ms. A frame leaves this process some 100 ms before it is on
++  // the TouchPad's screen (the compositor, the card, the system's own
++  // compositor): a <video>'s sound was heard 110 ms BEFORE its picture at the
++  // median, hardware and software alike (docs/rounds/t695-2026-12-05, hw3).
++  // 0: as upstream. Set by the platform's prefs.
++  DECL_MEDIA_PREF("media.jihad.video-lead-ms",                JihadVideoLeadMs, AtomicUint32, 0);
+ #ifdef XP_WIN
+   DECL_MEDIA_PREF("media.wmf.enabled",                        PDMWMFEnabled, bool, true);
+   DECL_MEDIA_PREF("media.wmf.skip-blacklist",                 PDMWMFSkipBlacklist, bool, false);
+diff --git a/dom/media/mediasink/VideoSink.cpp b/dom/media/mediasink/VideoSink.cpp
+index c595264557..e9e135018e 100644
+--- a/dom/media/mediasink/VideoSink.cpp
++++ b/dom/media/mediasink/VideoSink.cpp
+@@ -407,7 +407,11 @@ VideoSink::UpdateRenderedVideoFrames()
+ 
+   // Get the current playback position.
+   TimeStamp nowTime;
+-  const int64_t clockTime = mAudioSink->GetPosition(&nowTime);
++  // Jihad (T-695): the pictures run media.jihad.video-lead-ms ahead of the
++  // sound's clock (MediaPrefs.h says why); the timestamps given to the
++  // compositor below are counted from the same shifted clock.
++  const int64_t clockTime = mAudioSink->GetPosition(&nowTime) +
++    int64_t(MediaPrefs::JihadVideoLeadMs()) * 1000;
+   NS_ASSERTION(clockTime >= 0, "Should have positive clock time.");
+ 
+   // Skip frames up to the playback position.

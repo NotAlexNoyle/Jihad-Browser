@@ -1,0 +1,149 @@
+2026-12-06 07:02:07 start battery: 96 % 4089 mV 4 mA (out), full 6347 mAh, up 9804 min
+2026-12-06 07:02:17 bundle: exit 0
+2026-12-06 07:03:58 engine push: exit 0 [engine-update] DONE
+== [enyo] gb-behind: pass (9 lines, 0 kept, 77 s)
+frames=560/123 first=1636ms
+stall=1072 ok
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 279 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 581 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] give back: the video plays in a page that is not shown
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 16 ms (2 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 16 ms; 294 samples in, 288 pictures out
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 558 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 872 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 3 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: nothing was fed since the open, the component is kept, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 34 ms (7 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 34 ms; 402 samples in, 390 pictures out
+== [enyo] gb-behind: pass (9 lines, 0 kept, 79 s)
+frames=525/70 first=1266ms
+stall=954 ok
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 135 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 434 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] give back: the video plays in a page that is not shown
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 16 ms (3 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 16 ms; 292 samples in, 283 pictures out
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 459 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 759 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: nothing was fed since the open, the component is kept, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 19 ms (3 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 19 ms; 335 samples in, 323 pictures out
+== [enyo] fb-error: fail (6 lines, 2 kept, 100 s)
+CHECK FAIL 11-wait-text: info never read  t=6. within the bound
+CHECK FAIL 12-wait-text: st never read playing within the bound
+frames=898/114 first=1948ms
+stall=68 ok
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 128 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 432 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] test: the component's error event is raised after 100 pictures (media.jihad-omx.test.error-after)
+[jihad-omx] FAILED: the component reported error 0x80001009 (106 samples in, 100 pictures out)
+[jihad-omx] no hardware decoding for the next 10000 ms: a decoder failed in mid-stream
+[jihad-omx] this video (container 0x417d0e20) stays with software from now on
+ Error in ioctl read next msg[jihad-omx] close: handle freed as it was, OMX_FreeHandle 0x0, 29 ms (0 ms before the handle)
+[jihad-omx] after the failure: the hardware given back, 29 ms
+[jihad-omx] fallback: the hardware decoder was given up in mid-stream (the component reported error 0x80001009); the reader was told 29 ms after that, 72 ms after the hardware's last picture (or its open or flush); software goes o
+[jihad-omx] shutdown: closed and the hardware given back, 0 ms; 106 samples in, 100 pictures out
+[jihad-omx] not taken: the module is declining after a failure, software plays this video
+== [enyo] gb-pause: pass (10 lines, 0 kept, 66 s)
+frames=246/37 first=1916ms
+stall=894 ok
+tm = ;tm pause=4 ok;tm play=828 ok;[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 331 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 635 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] give back: the video is paused
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 8 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 25 ms (4 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 25 ms; 138 samples in, 132 pictures out
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 216 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 517 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] give back: the video is paused
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 20 ms (2 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 20 ms; 212 samples in, 200 pictures out
+== [enyo] two-videos: pass (5 lines, 0 kept, 62 s)
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 245 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 546 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] not taken: the hardware decoder is held, software plays this video
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 3 ms
+[jihad-omx] flush: nothing was fed since the open, the component is kept, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 69 ms (42 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 69 ms; 318 samples in, 305 pictures out
+== [enyo] hw-play-360-main: pass (5 lines, 0 kept, 82 s)
+frames=899/40 first=1952ms
+stall=128 ok
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 212 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 511 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] drain: the end of the stream came out, 97 ms; 900 samples in, 900 pictures out
+[jihad-omx] give back: all of the video is decoded
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 43 ms (15 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 44 ms; 900 samples in, 900 pictures out
+== [enyo] hw-sync-lead: pass (9 lines, 0 kept, 95 s)
+frames=0/0 first=1094ms
+stall=0 ok
+[jihad-omx] create: 426x240 (shown 426x240), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 139 ms; input 2 buffers of 1048576 B; output 18 buffers of 196608 B, 426x240 stride 432 slice 240, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 440 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] drain: the end of the stream came out, 52 ms; 720 samples in, 720 pictures out
+[jihad-omx] give back: all of the video is decoded
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 31 ms (6 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 31 ms; 720 samples in, 720 pictures out
+the sound 9.5 ms after its picture at the median, from -55.6 to 24.6
+== [enyo] sw-sync-lead: pass (8 lines, 0 kept, 90 s)
+frames=0/0 first=766ms
+stall=0 ok
+the sound 1.0 ms after its picture at the median, from -56.8 to 31.5
+== [enyo] hw-sync: fail (9 lines, 0 kept, 95 s)
+frames=0/0 first=1204ms
+stall=0 ok
+[jihad-omx] create: 426x240 (shown 426x240), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 137 ms; input 2 buffers of 1048576 B; output 18 buffers of 196608 B, 426x240 stride 432 slice 240, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 437 ms in all
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] drain: the end of the stream came out, 52 ms; 720 samples in, 720 pictures out
+[jihad-omx] give back: all of the video is decoded
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 29 ms (6 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 29 ms; 720 samples in, 720 pictures out
+the sound -103.0 ms after its picture at the median, from -156.6 to -75.0
+== [enyo] sw-sync: fail (8 lines, 0 kept, 94 s)
+frames=0/0 first=854ms
+stall=0 ok
+the sound -101.9 ms after its picture at the median, from -176.8 to -83.9
+| enyo | hw-sync-lead (rerun) | **pass** | 7 ok, 0 failed | CHECK ok 20-av-sync-late-max: the latest sound 24.6 ms after its picture, the median 9.5 (at most 100 late) 
+| enyo | sw-sync-lead (rerun) | **pass** | 6 ok, 0 failed | CHECK ok 19-av-sync-late-max: the latest sound 31.5 ms after its picture, the median 1.0 (at most 100 late) 
+| enyo | hw-sync (rerun) | **fail** | 6 ok, 1 failed | CHECK FAIL 18-av-sync-early-max: the earliest sound -156.6 ms against its picture without the sink's latency (-156.6 with it), the median -103.0 (at most 100 early) 
+| enyo | sw-sync (rerun) | **fail** | 5 ok, 1 failed | CHECK FAIL 17-av-sync-early-max: the earliest sound -176.8 ms against its picture without the sink's latency (-176.8 with it), the median -101.9 (at most 100 early) 
+[589320.730807]  vid_dec_start_stop(): Calling vcd_stop()
+[589320.731093]  msm_vidc_dec: Sending VDEC_MSG_RESP_STOP_DONE to client
+[589320.731132] VIDC: vidc_freq = 48000000, req_perf_lvl = 37900
+[589320.735278]  msm_vidc_dec: Inside vid_dec_release()
+[589320.735297]  msm_vidc_dec: Inside vid_dec_close_client()
+[589320.756649]  msm_vidc_dec: Return from vid_dec_release()
+arena lost: 0
+2026-12-06 07:21:56 ended battery: 96 % 4089 mV 4 mA (out), full 6347 mAh, up 9824 min
+usb-alert: none
+exit 0

@@ -153,6 +153,14 @@ pref("media.webm.enabled", true);
 // engine got a narrower switch: with it false ffvpx declines VP8/VP9 and the next module takes them.
 pref("media.ffvpx.vpx.enabled", false);
 
+// A <video>'s pictures are shown this far ahead of the sound's clock (engine 0148, the video sink). A frame leaves the
+// daemon some 100 ms before it is on the TouchPad's screen (the compositor, the card, the system's compositor): the
+// sound was heard 103 to 111 ms BEFORE its picture at the median, hardware and software decoding alike, where
+// cavekit-youtube-acceleration.md R1 allows 100 either way; with 110 the median was 1 to 10 ms after the picture and
+// the earliest sound 57 ms before (docs/rounds/t695-2026-12-05, hw3 and hw6). 125: the middle a little on the side a
+// person notices least (a sound late, not early).
+pref("media.jihad.video-lead-ms", 125);
+
 // WHY AN UNDECODABLE CLIP NEEDS NO WORK FROM US: the GRE degrades visibly and the assets ship.
 // videocontrols' error branch shows its status overlay with the label picked off
 // video.error.code ("Video format or MIME type is not supported.") — seen on the device for an

@@ -143,3 +143,27 @@ of the earlier suites as a regression (`hw4.log`, `hw4/`).
 So criterion 5 (software by itself, no error) holds in the four cases; 7 (two videos) holds; 6 holds for a pause and
 fails behind another card on the close's time. Why OMX_FreeHandle takes 20 ms, half a second or nine to thirteen
 seconds is not known yet: `hw5.sh` reads what each thread of the daemon waits on during it.
+
+## The descriptor fix and the lead on the device (`hw5.sh`, `hw6.sh`, 6:40 to 7:22 AM)
+
+**Why OMX_FreeHandle stood 9 to 13 s** (`hw5`: every task of the daemon's name, state and kernel wait channel read
+through the close, three runs behind another card, one at a pause): 10.6, 11.1 and 13.1 s behind a card, 23 and 29
+ms at a pause. During it one "JihadOmx" thread waits on a futex (the worker, in the library's join) and one in
+`pipe_wait`: the vendor library's message thread, still reading its pipe after the library closed it. The daemon
+forks a script while a page's sound plays (the level's subscriber, `jihadExecScript`); the script inherited the
+write end of that pipe, so the thread saw no end until the script was replaced. A pause stops the sound and the
+script first: 23 ms. A clip's end: half a second (hw2, hw3). Fixed in the daemon: its children close every
+descriptor above the standard three (bb3cc746).
+
+**`hw6`, the daemon with it and the engine with the sink's lead:**
+
+| script | result | |
+|---|---|---|
+| `gb-behind`, twice | pass, pass | the close 16 and 16 ms (and 34, 19 at the clip's end); back in front the video takes the hardware again; the clock's longest stand-still 1072 and 954 ms |
+| `fb-error` | "fail" by the script | the close 29 ms where it was 13 s; the reader told 29 ms after the error, the clip played to its end (898 frames, the stand-still 68 ms). The script's wait for one second of the clock missed it: the fallback scripts play to "ended" now |
+| `gb-pause` | pass | the resume 828 ms (1504 in hw4) |
+| `two-videos`, `hw-play-360-main` | pass | 40 of 899 dropped, as hw3 |
+| the sync clip, lead 110 ms | pass, pass | hardware: the sound 9.5 ms after its picture at the median (-56 to 25); software: 1.0 (-57 to 32) |
+| the sync clip, no lead | fail | hardware -103 (-157 to -75) |
+
+The lead is engine patch 0148 and 125 ms in the platform's prefs. T-696 is engine patch 0147.

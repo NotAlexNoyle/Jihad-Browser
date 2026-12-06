@@ -1,0 +1,3858 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NotAlexNoyle <alexnoyle@icloud.com>
+Date: Sat, 5 Dec 2026 23:52:48 -0500
+Subject: [PATCH] media: a decoder module for the HP TouchPad's hardware H.264
+ decoder (off by default)
+
+platforms/jihadomx: a PlatformDecoderModule on the device's OpenMAX IL
+core (libOmxCore.so, OMX.qcom.video.decoder.avc), put before FFmpeg's
+when media.jihad-omx.enabled is set. The component is opened inside
+CreateVideoDecoder with every wait timed, and a null answer lets
+PDMFactory go on to FFmpeg; one decoder holds the hardware at a time.
+Its pictures come as 64x32 tiles in the Z order and are un-tiled into
+the image's planes in one pass (NEON for the chroma split); they come in
+display order with their own times. A flush is OMX_CommandFlush, the
+reopen its fallback. Only 8-bit 4:2:0 baseline, main and high streams up
+to 1280x720 are taken, asked in Supports() with the stream's headers.
+
+The reader: a decoder that asks for a new one after it gave pictures is
+followed by an internal seek to the last picture returned, where the
+stream was skipped to its next key picture or ended in a fatal error.
+H264Converter hands the options on and reports the module's own error.
+
+With the pref off nothing is made and nothing else changes.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ dom/media/MediaFormatReader.cpp               |   16 +
+ dom/media/MediaPrefs.h                        |    9 +
+ dom/media/platforms/PDMFactory.cpp            |   21 +
+ dom/media/platforms/PDMFactory.h              |    3 +
+ dom/media/platforms/jihadomx/JihadOmxCore.cpp |  212 +++
+ dom/media/platforms/jihadomx/JihadOmxCore.h   |   75 +
+ .../jihadomx/JihadOmxDecoderModule.cpp        |  243 +++
+ .../platforms/jihadomx/JihadOmxPicture.cpp    |  313 ++++
+ .../platforms/jihadomx/JihadOmxPicture.h      |   91 ++
+ .../platforms/jihadomx/JihadOmxSession.cpp    |  930 +++++++++++
+ .../platforms/jihadomx/JihadOmxSession.h      |  203 +++
+ .../jihadomx/JihadOmxVideoDecoder.cpp         | 1384 +++++++++++++++++
+ .../platforms/jihadomx/JihadOmxVideoDecoder.h |   60 +
+ dom/media/platforms/jihadomx/moz.build        |   26 +
+ dom/media/platforms/moz.build                 |    7 +
+ .../platforms/wrappers/H264Converter.cpp      |   31 +-
+ dom/media/platforms/wrappers/H264Converter.h  |    3 +
+ 17 files changed, 3621 insertions(+), 6 deletions(-)
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxCore.cpp
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxCore.h
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxDecoderModule.cpp
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxPicture.cpp
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxPicture.h
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxSession.cpp
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxSession.h
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxVideoDecoder.cpp
+ create mode 100644 dom/media/platforms/jihadomx/JihadOmxVideoDecoder.h
+ create mode 100644 dom/media/platforms/jihadomx/moz.build
+
+diff --git a/dom/media/MediaFormatReader.cpp b/dom/media/MediaFormatReader.cpp
+index 3a5d39939b..4677c893b7 100644
+--- a/dom/media/MediaFormatReader.cpp
++++ b/dom/media/MediaFormatReader.cpp
+@@ -1549,6 +1549,22 @@ MediaFormatReader::Update(TrackType aTrack)
+       return;
+     }
+ 
++    // Jihad (T-695): a decoder that asked for a new one after it had given
++    // pictures (the hardware H.264 decoder failing in mid-stream) is followed
++    // by a seek back to the last picture returned, that picture dropped, as
++    // the drain after a wait for data does above. The new decoder then goes
++    // on from where the old one stopped. Without this the stream was skipped
++    // to the next key picture (up to a GOP never shown), and a stream with
++    // no later key picture ended in a fatal error. Other errors, and a
++    // decoder that failed before its first picture, go the ways they went.
++    if (needsNewDecoder && decoder.mLastDecodedSampleTime) {
++      LOG("Need new decoder: seeking to the last sample returned: %lld",
++          decoder.mLastDecodedSampleTime.ref().mStart.ToMicroseconds());
++      InternalSeek(aTrack,
++                   InternalSeekTarget(decoder.mLastDecodedSampleTime.ref(), true));
++      return;
++    }
++
+     media::TimeUnit nextKeyframe;
+     if (aTrack == TrackType::kVideoTrack && !decoder.HasInternalSeekPending() &&
+         NS_SUCCEEDED(decoder.mTrackDemuxer->GetNextRandomAccessPoint(&nextKeyframe)) &&
+diff --git a/dom/media/MediaPrefs.h b/dom/media/MediaPrefs.h
+index 3363ca479a..07cf9e60af 100644
+--- a/dom/media/MediaPrefs.h
++++ b/dom/media/MediaPrefs.h
+@@ -115,6 +115,15 @@ private:
+ #ifdef MOZ_AV1
+   DECL_MEDIA_PREF("media.av1.enabled",                        AV1Enabled, bool, true);
+ #endif
++  // Jihad (T-695): H.264 on the HP TouchPad's hardware decoder (platforms/jihadomx).
++  // enabled: the module is put before FFmpeg's. swap-chroma: the decoder's chroma pairs are
++  // taken as Cr then Cb (they are Cb then Cr on the device). flush: 1 sends OMX_CommandFlush
++  // at a flush, 0 closes the component and opens a new one. split-headers: the parameter
++  // sets before the first key picture go in a buffer of their own.
++  DECL_MEDIA_PREF("media.jihad-omx.enabled",                  PDMJihadOmxEnabled, bool, false);
++  DECL_MEDIA_PREF("media.jihad-omx.swap-chroma",              PDMJihadOmxSwapChroma, bool, false);
++  DECL_MEDIA_PREF("media.jihad-omx.flush",                    PDMJihadOmxFlushMode, uint32_t, 1);
++  DECL_MEDIA_PREF("media.jihad-omx.split-headers",            PDMJihadOmxSplitHeaders, bool, true);
+ #ifdef XP_WIN
+   DECL_MEDIA_PREF("media.wmf.enabled",                        PDMWMFEnabled, bool, true);
+   DECL_MEDIA_PREF("media.wmf.skip-blacklist",                 PDMWMFSkipBlacklist, bool, false);
+diff --git a/dom/media/platforms/PDMFactory.cpp b/dom/media/platforms/PDMFactory.cpp
+index 02cbd3d92b..e049792a56 100644
+--- a/dom/media/platforms/PDMFactory.cpp
++++ b/dom/media/platforms/PDMFactory.cpp
+@@ -46,6 +46,9 @@ namespace mozilla {
+ 
+ extern already_AddRefed<PlatformDecoderModule> CreateAgnosticDecoderModule();
+ extern already_AddRefed<PlatformDecoderModule> CreateBlankDecoderModule();
++#ifdef MOZ_JIHAD_OMX
++extern already_AddRefed<PlatformDecoderModule> CreateJihadOmxDecoderModule();
++#endif
+ 
+ class PDMFactoryImpl final {
+ public:
+@@ -223,6 +226,13 @@ PDMFactory::CreateDecoder(const CreateDecoderParams& aParams)
+     if (!current->SupportsMimeType(config.mMimeType, diagnostics)) {
+       continue;
+     }
++    // Jihad (T-695): the hardware H.264 module is asked about the stream
++    // itself, not only its MIME type. It takes a stream only when its headers
++    // are known, its size is one the hardware takes and the hardware is free
++    // (JihadOmxDecoderModule::Supports). Otherwise the next module is asked.
++    if (current == mJihadOmxPDM && !current->Supports(config, diagnostics)) {
++      continue;
++    }
+     RefPtr<MediaDataDecoder> m = CreateDecoderWithPDM(current, aParams);
+     if (m) {
+       return m.forget();
+@@ -342,6 +352,17 @@ PDMFactory::CreatePDMs()
+     return;
+   }
+ 
++#ifdef MOZ_JIHAD_OMX
++  // Jihad (T-695): H.264 on the HP TouchPad's hardware decoder, before the
++  // software modules. Its CreateVideoDecoder answers null whenever the
++  // hardware cannot be had, and CreateDecoder then goes on to FFmpeg.
++  if (MediaPrefs::PDMJihadOmxEnabled()) {
++    m = CreateJihadOmxDecoderModule();
++    if (StartupPDM(m)) {
++      mJihadOmxPDM = m;
++    }
++  }
++#endif
+ #ifdef XP_WIN
+   if (MediaPrefs::PDMWMFEnabled()) {
+     m = new WMFDecoderModule();
+diff --git a/dom/media/platforms/PDMFactory.h b/dom/media/platforms/PDMFactory.h
+index 313633ab57..0a75b8ed10 100644
+--- a/dom/media/platforms/PDMFactory.h
++++ b/dom/media/platforms/PDMFactory.h
+@@ -57,6 +57,9 @@ private:
+ 
+   nsTArray<RefPtr<PlatformDecoderModule>> mCurrentPDMs;
+   RefPtr<PlatformDecoderModule> mBlankPDM;
++  // Jihad (T-695): the hardware H.264 module when media.jihad-omx.enabled put
++  // it in mCurrentPDMs, else null.
++  RefPtr<PlatformDecoderModule> mJihadOmxPDM;
+ 
+   bool mWMFFailedToLoad = false;
+   bool mFFmpegFailedToLoad = false;
+diff --git a/dom/media/platforms/jihadomx/JihadOmxCore.cpp b/dom/media/platforms/jihadomx/JihadOmxCore.cpp
+new file mode 100644
+index 0000000000..08d5930b4b
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxCore.cpp
+@@ -0,0 +1,212 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#include "JihadOmxCore.h"
++
++#include <dlfcn.h>
++#include <pthread.h>
++#include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <time.h>
++
++#include "mozilla/Atomics.h"
++
++namespace mozilla {
++namespace jihadomx {
++
++// The only core this module knows. webOS 3.0.5 and webOS CE 3.1.0 both have it.
++static const char kCorePath[] = "/usr/lib/libOmxCore.so";
++
++static pthread_mutex_t sCoreLock = PTHREAD_MUTEX_INITIALIZER;
++static bool sCoreLoaded = false;
++static Core sCore;
++
++static Atomic<bool> sTokenHeld(false);
++
++// mozilla::Atomic has no 64-bit type on a 32-bit target: a lock of its own.
++static pthread_mutex_t sDeclineLock = PTHREAD_MUTEX_INITIALIZER;
++static int64_t sDeclineUntilMs = 0;
++// Under sDeclineLock too.
++static uint32_t sOpenFailuresInARow = 0;
++static const uint32_t kMaxFailedContainers = 32;
++static const void* sFailedContainers[kMaxFailedContainers];
++static uint32_t sFailedContainerCount = 0;
++
++int64_t
++NowMs()
++{
++  struct timespec ts;
++  clock_gettime(CLOCK_MONOTONIC, &ts);
++  return int64_t(ts.tv_sec) * 1000 + ts.tv_nsec / 1000000;
++}
++
++void
++Log(const char* aFormat, ...)
++{
++  char line[512];
++  va_list args;
++  va_start(args, aFormat);
++  vsnprintf(line, sizeof(line), aFormat, args);
++  va_end(args);
++  fprintf(stderr, "[jihad-omx] %s\n", line);
++}
++
++bool
++TraceOn()
++{
++  static int sTrace = -1;
++  if (sTrace < 0) {
++    sTrace = getenv("JIHAD_OMX_TRACE") ? 1 : 0;
++  }
++  return sTrace == 1;
++}
++
++const Core*
++LoadCore()
++{
++  pthread_mutex_lock(&sCoreLock);
++  if (!sCoreLoaded) {
++    const int64_t t0 = NowMs();
++    // RTLD_GLOBAL as tools/device/omx-probe does: the core loads the
++    // component's library by itself and that library may look for the core's
++    // symbols. The handle is never closed.
++    void* lib = dlopen(kCorePath, RTLD_NOW | RTLD_GLOBAL);
++    if (!lib) {
++      Log("core: dlopen %s failed: %s", kCorePath, dlerror());
++    } else {
++      typedef OMX_ERRORTYPE (*InitFn)(void);
++      InitFn init = (InitFn)dlsym(lib, "OMX_Init");
++      sCore.mGetHandle =
++        (OMX_ERRORTYPE (*)(OMX_HANDLETYPE*, OMX_STRING, OMX_PTR,
++                           OMX_CALLBACKTYPE*))dlsym(lib, "OMX_GetHandle");
++      sCore.mFreeHandle =
++        (OMX_ERRORTYPE (*)(OMX_HANDLETYPE))dlsym(lib, "OMX_FreeHandle");
++      if (!init || !sCore.mGetHandle || !sCore.mFreeHandle) {
++        Log("core: %s lacks OMX_Init, OMX_GetHandle or OMX_FreeHandle",
++            kCorePath);
++      } else {
++        const OMX_ERRORTYPE r = init();
++        if (r != OMX_ErrorNone) {
++          Log("core: OMX_Init failed: 0x%x", unsigned(r));
++        } else {
++          sCoreLoaded = true;
++          Log("core: %s loaded, OMX_Init ok, %lld ms", kCorePath,
++              (long long)(NowMs() - t0));
++        }
++      }
++    }
++  }
++  const Core* core = sCoreLoaded ? &sCore : nullptr;
++  pthread_mutex_unlock(&sCoreLock);
++  return core;
++}
++
++bool
++TakeToken()
++{
++  return sTokenHeld.compareExchange(false, true);
++}
++
++void
++ReleaseToken()
++{
++  sTokenHeld = false;
++}
++
++bool
++TokenHeld()
++{
++  return sTokenHeld;
++}
++
++void
++DeclineFor(int64_t aMs, const char* aWhy)
++{
++  const int64_t until = NowMs() + aMs;
++  pthread_mutex_lock(&sDeclineLock);
++  // The later of the two times is kept.
++  if (until > sDeclineUntilMs) {
++    sDeclineUntilMs = until;
++  }
++  pthread_mutex_unlock(&sDeclineLock);
++  Log("no hardware decoding for the next %lld ms: %s", (long long)aMs, aWhy);
++}
++
++bool
++Declining()
++{
++  pthread_mutex_lock(&sDeclineLock);
++  const int64_t until = sDeclineUntilMs;
++  pthread_mutex_unlock(&sDeclineLock);
++  return NowMs() < until;
++}
++
++void
++DeclineAfterOpenFailure()
++{
++  pthread_mutex_lock(&sDeclineLock);
++  const uint32_t failures = ++sOpenFailuresInARow;
++  pthread_mutex_unlock(&sDeclineLock);
++  const int64_t ms = failures <= 1 ? 2000 : failures == 2 ? 10000 : 60000;
++  Log("the hardware could not be opened, %u time(s) in a row", failures);
++  DeclineFor(ms, "the hardware could not be opened");
++}
++
++void
++NoteOpenSuccess()
++{
++  pthread_mutex_lock(&sDeclineLock);
++  sOpenFailuresInARow = 0;
++  pthread_mutex_unlock(&sDeclineLock);
++}
++
++void
++RememberFailedContainer(const void* aContainer)
++{
++  if (!aContainer) {
++    return;
++  }
++  pthread_mutex_lock(&sDeclineLock);
++  bool known = false;
++  for (uint32_t i = 0; i < kMaxFailedContainers; i++) {
++    if (sFailedContainers[i] == aContainer) {
++      known = true;
++      break;
++    }
++  }
++  if (!known) {
++    // The oldest entry gives way once the list is full.
++    sFailedContainers[sFailedContainerCount % kMaxFailedContainers] =
++      aContainer;
++    sFailedContainerCount++;
++  }
++  pthread_mutex_unlock(&sDeclineLock);
++  if (!known) {
++    Log("this video (container %p) stays with software from now on",
++        aContainer);
++  }
++}
++
++bool
++IsFailedContainer(const void* aContainer)
++{
++  if (!aContainer) {
++    return false;
++  }
++  bool known = false;
++  pthread_mutex_lock(&sDeclineLock);
++  for (uint32_t i = 0; i < kMaxFailedContainers; i++) {
++    if (sFailedContainers[i] == aContainer) {
++      known = true;
++      break;
++    }
++  }
++  pthread_mutex_unlock(&sDeclineLock);
++  return known;
++}
++
++} // namespace jihadomx
++} // namespace mozilla
+diff --git a/dom/media/platforms/jihadomx/JihadOmxCore.h b/dom/media/platforms/jihadomx/JihadOmxCore.h
+new file mode 100644
+index 0000000000..bbcfb32365
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxCore.h
+@@ -0,0 +1,75 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#if !defined(JihadOmxCore_h_)
++#define JihadOmxCore_h_
++
++// Jihad (T-695): what the hardware H.264 decoder module shares across the
++// process. The device's OpenMAX IL core, loaded once and kept. The token that
++// lets one video at a time hold the hardware decoder. The time until which the
++// module declines new videos after a failure. The videos the hardware failed
++// on. The log line and the clock.
++
++#include <stdint.h>
++
++#include "mozilla/Attributes.h"
++
++#include "OMX_Core.h"
++
++namespace mozilla {
++namespace jihadomx {
++
++// Milliseconds on the monotonic clock.
++int64_t NowMs();
++
++// One line on stderr, "[jihad-omx] " before it and a newline after it.
++void Log(const char* aFormat, ...) MOZ_FORMAT_PRINTF(1, 2);
++
++// True when the environment has JIHAD_OMX_TRACE: one line per input buffer
++// and per picture is then logged. Read once.
++bool TraceOn();
++
++// The two calls of the core the module needs after OMX_Init.
++struct Core
++{
++  OMX_ERRORTYPE (*mGetHandle)(OMX_HANDLETYPE*, OMX_STRING, OMX_PTR,
++                              OMX_CALLBACKTYPE*);
++  OMX_ERRORTYPE (*mFreeHandle)(OMX_HANDLETYPE);
++};
++
++// The device's core (/usr/lib/libOmxCore.so), loaded and initialised at the
++// first call and kept for the life of the process. Null when it is not there
++// or OMX_Init failed. A failure is tried again at the next call. Any thread.
++const Core* LoadCore();
++
++// The single holder. TakeToken returns false when a decoder of this process
++// has it. Any thread.
++bool TakeToken();
++void ReleaseToken();
++bool TokenHeld();
++
++// The module takes no video for aMs milliseconds from now (a longer time
++// already set is kept). Any thread.
++void DeclineFor(int64_t aMs, const char* aWhy);
++bool Declining();
++
++// The decline after an open that failed or was not answered: 2 s after the
++// first, 10 s after the second in a row, 60 s from the third on, so that a
++// decoder that is dead or hangs does not cost every new video its wait. An
++// open that succeeds starts the count again. Any thread.
++void DeclineAfterOpenFailure();
++void NoteOpenSuccess();
++
++// The videos the hardware failed on after it had been given them, known by
++// their image container's address. The address is only compared, never used
++// as a pointer. A video in this list is software's for the rest of the
++// process's life (the newest 32 are kept). Null is never in the list.
++void RememberFailedContainer(const void* aContainer);
++bool IsFailedContainer(const void* aContainer);
++
++} // namespace jihadomx
++} // namespace mozilla
++
++#endif // JihadOmxCore_h_
+diff --git a/dom/media/platforms/jihadomx/JihadOmxDecoderModule.cpp b/dom/media/platforms/jihadomx/JihadOmxDecoderModule.cpp
+new file mode 100644
+index 0000000000..ad4d6c8f86
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxDecoderModule.cpp
+@@ -0,0 +1,243 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Jihad (T-695, cavekit-youtube-acceleration.md R1): the decoder module that
++// gives H.264 video to the HP TouchPad's hardware decoder through the
++// device's OpenMAX IL core. PDMFactory puts it before FFmpeg's module when
++// media.jihad-omx.enabled is true (default false).
++//
++// The rule that keeps the page free of errors: the module answers with a
++// decoder only when the hardware is open and executing. Everything else is a
++// null from CreateVideoDecoder, after which PDMFactory goes on to the next
++// module (FFmpeg, software) as if this one were not there.
++
++#include "JihadOmxCore.h"
++#include "JihadOmxPicture.h"
++#include "JihadOmxVideoDecoder.h"
++
++#include <stdlib.h>
++
++#include "MP4Decoder.h"
++#include "MediaInfo.h"
++#include "MediaPrefs.h"
++#include "MediaResult.h"
++#include "PlatformDecoderModule.h"
++#include "mp4_demuxer/AnnexB.h"
++#include "mp4_demuxer/H264.h"
++
++namespace mozilla {
++
++// The largest picture the module takes. Above it the video is software's.
++static const uint32_t kMaxWidth = 1280;
++static const uint32_t kMaxHeight = 720;
++// After a stream is refused in mid-stream (see CreateVideoDecoder) the module
++// takes no video for this long.
++static const int64_t kMidStreamDeclineMs = 10000;
++
++// Why the hardware does not take a stream of this kind, or null when it
++// does. Everything here is read from the stream's own headers (the SPS in
++// its extra data), so the answer is the same wherever it is asked: in
++// Supports(), before the module is given the stream, and in
++// CreateVideoDecoder(), which H264Converter also calls when a stream's
++// headers change in mid-stream.
++static const char*
++StreamNotTaken(const VideoInfo& aConfig)
++{
++  if (!mp4_demuxer::AnnexB::HasSPS(aConfig.mExtraData)) {
++    return "its headers are not known yet";
++  }
++  mp4_demuxer::SPSData sps;
++  if (!mp4_demuxer::H264::DecodeSPSFromExtraData(aConfig.mExtraData, sps)) {
++    return "its headers cannot be read";
++  }
++  // Baseline (66, constrained or not), main (77), extended (88) and high
++  // (100): the 8-bit 4:2:0 profiles. High 10 (110), 4:2:2 (122) and the
++  // others are software's. The track's own bit depth says nothing here: the
++  // SPS parser does not carry the depth to it.
++  if (sps.profile_idc != 66 && sps.profile_idc != 77 &&
++      sps.profile_idc != 88 && sps.profile_idc != 100) {
++    return "its profile is not baseline, main, extended or high";
++  }
++  if (sps.chroma_format_idc != 1) {
++    return "its chroma format is not 4:2:0";
++  }
++  // What the component gives for these has not been looked at.
++  if (sps.interlaced) {
++    return "it is interlaced";
++  }
++  if (sps.crop_left || sps.crop_top) {
++    return "it is cropped at the left or the top";
++  }
++  if (!sps.pic_width || !sps.pic_height || sps.pic_width > kMaxWidth ||
++      sps.pic_height > kMaxHeight) {
++    return "its size is outside what the module takes (up to 1280x720)";
++  }
++  if (aConfig.mImage.width <= 0 || aConfig.mImage.height <= 0 ||
++      uint32_t(aConfig.mImage.width) > kMaxWidth ||
++      uint32_t(aConfig.mImage.height) > kMaxHeight) {
++    return "its size is outside what the module takes (up to 1280x720)";
++  }
++  return nullptr;
++}
++
++class JihadOmxDecoderModule final : public PlatformDecoderModule
++{
++public:
++  JihadOmxDecoderModule() {}
++
++  // H.264 only, and only while the pref is on.
++  bool SupportsMimeType(const nsACString& aMimeType,
++                        DecoderDoctorDiagnostics* aDiagnostics) const override
++  {
++    return MediaPrefs::PDMJihadOmxEnabled() && MP4Decoder::IsH264(aMimeType);
++  }
++
++  // Stricter than the MIME type: PDMFactory asks this before it gives the
++  // module a stream (PDMFactory::CreateDecoder). The stream's headers must be
++  // known already (without them H264Converter would be kept with no decoder
++  // inside and make one at the first sample, where a refusal is not a quiet
++  // step to software), the stream must be of a kind the hardware takes, and
++  // the hardware must be free and not declined.
++  bool Supports(const TrackInfo& aTrackInfo,
++                DecoderDoctorDiagnostics* aDiagnostics) const override
++  {
++    if (!SupportsMimeType(aTrackInfo.mMimeType, aDiagnostics)) {
++      return false;
++    }
++    const VideoInfo* video = aTrackInfo.GetAsVideoInfo();
++    if (!video || StreamNotTaken(*video)) {
++      return false;
++    }
++    return !jihadomx::Declining() && !jihadomx::TokenHeld();
++  }
++
++  // The component takes Annex-B. Any answer but kNeedAVCC makes
++  // H264Converter convert each sample to Annex-B and put the parameter sets
++  // before the first key picture.
++  ConversionRequired
++  DecoderNeedsConversion(const TrackInfo& aConfig) const override
++  {
++    return ConversionRequired::kNeedAnnexB;
++  }
++
++  already_AddRefed<MediaDataDecoder>
++  CreateVideoDecoder(const CreateDecoderParams& aParams) override;
++
++  already_AddRefed<MediaDataDecoder>
++  CreateAudioDecoder(const CreateDecoderParams& aParams) override
++  {
++    return nullptr;
++  }
++
++private:
++  ~JihadOmxDecoderModule() {}
++};
++
++// Null, and the reason given to a caller that asked for it. H264Converter
++// reads it when it makes a decoder in mid-stream: it then tells the reader
++// that a new decoder is needed, where a plain null would end the playback.
++static already_AddRefed<MediaDataDecoder>
++NotTaken(const CreateDecoderParams& aParams)
++{
++  if (aParams.mError) {
++    *aParams.mError =
++      MediaResult(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER,
++                  RESULT_DETAIL("jihad omx: the hardware decoder is not "
++                                "taken for this stream"));
++  }
++  return nullptr;
++}
++
++already_AddRefed<MediaDataDecoder>
++JihadOmxDecoderModule::CreateVideoDecoder(const CreateDecoderParams& aParams)
++{
++  using jihadomx::Log;
++
++  if (!MediaPrefs::PDMJihadOmxEnabled()) {
++    return NotTaken(aParams);
++  }
++  // A decoder made without a callback is made only to be asked whether video
++  // is accelerated (MP4Decoder::IsVideoAccelerated). The hardware is not
++  // opened for that.
++  if (!aParams.mCallback) {
++    return NotTaken(aParams);
++  }
++  if (aParams.mOptions.contains(
++        CreateDecoderParams::Option::HardwareDecoderNotAllowed)) {
++    Log("not taken: the reader does not allow a hardware decoder");
++    return NotTaken(aParams);
++  }
++  // A video the hardware failed on is not given to it again, however many
++  // decoders the reader makes for it.
++  if (jihadomx::IsFailedContainer(aParams.mImageContainer)) {
++    Log("not taken: the hardware failed on this video before (container %p)",
++        static_cast<void*>(aParams.mImageContainer));
++    return NotTaken(aParams);
++  }
++
++  // The stream's kind. When a decoder is first made Supports() has refused
++  // these streams already, with the same headers, and this is not reached.
++  // It is reached when H264Converter makes a new decoder because the
++  // stream's headers changed in mid-stream, and the new headers are of a
++  // kind the hardware does not take. The reader then asks PDMFactory for a
++  // decoder again, with the container's old headers, which Supports() would
++  // pass: so the video is put in the list of those the hardware is not given
++  // again, and the module declines for a while as well.
++  const VideoInfo& config = aParams.VideoConfig();
++  if (const char* why = StreamNotTaken(config)) {
++    Log("not taken in mid-stream: %s", why);
++    jihadomx::RememberFailedContainer(aParams.mImageContainer);
++    jihadomx::DeclineFor(kMidStreamDeclineMs,
++                         "a stream was refused in mid-stream");
++    return NotTaken(aParams);
++  }
++
++  if (jihadomx::Declining()) {
++    Log("not taken: the module is declining after a failure");
++    return NotTaken(aParams);
++  }
++  // One video at a time has the hardware. A second one plays in software.
++  if (!jihadomx::TakeToken()) {
++    Log("not taken: another video of this process holds the hardware "
++        "decoder");
++    return NotTaken(aParams);
++  }
++  // From here the token belongs to the decoder's worker, which gives it back
++  // when the component is closed, also when the open fails.
++  RefPtr<MediaDataDecoder> decoder = JihadOmxVideoDecoder::Create(aParams);
++  if (!decoder) {
++    Log("not taken: the hardware decoder could not be opened, software "
++        "plays this video");
++    // 2 s, then 10 s, then 60 s for failures in a row.
++    jihadomx::DeclineAfterOpenFailure();
++    return NotTaken(aParams);
++  }
++  jihadomx::NoteOpenSuccess();
++  return decoder.forget();
++}
++
++already_AddRefed<PlatformDecoderModule>
++CreateJihadOmxDecoderModule()
++{
++  // JIHAD_OMX_SELFTEST in the environment: once a process, when the first
++  // module is made, the un-tiling is run on a made-up picture through the
++  // NEON path and the plain loop. One line says how it went. It decides
++  // nothing: the module is made either way.
++  static bool sSelfTestDone = false;
++  if (!sSelfTestDone) {
++    sSelfTestDone = true;
++    if (getenv("JIHAD_OMX_SELFTEST")) {
++      char result[256];
++      const int64_t t0 = jihadomx::NowMs();
++      jihadomx::SelfTest(result, sizeof(result));
++      jihadomx::Log("selftest: %s, %lld ms", result,
++                    (long long)(jihadomx::NowMs() - t0));
++    }
++  }
++  RefPtr<PlatformDecoderModule> module = new JihadOmxDecoderModule();
++  return module.forget();
++}
++
++} // namespace mozilla
+diff --git a/dom/media/platforms/jihadomx/JihadOmxPicture.cpp b/dom/media/platforms/jihadomx/JihadOmxPicture.cpp
+new file mode 100644
+index 0000000000..96fe33d220
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxPicture.cpp
+@@ -0,0 +1,313 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#include "JihadOmxPicture.h"
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#if defined(__ARM_NEON__) || defined(__ARM_NEON)
++#include <arm_neon.h>
++#define JIHAD_OMX_NEON 1
++#endif
++
++namespace mozilla {
++namespace jihadomx {
++
++static const uint32_t kTileWidth = 64;
++static const uint32_t kTileHeight = 32;
++static const uint32_t kTileBytes = kTileWidth * kTileHeight;
++// Each tiled plane starts on a multiple of this.
++static const uint32_t kPlaneAlign = 8192;
++
++static uint32_t
++RoundUp(uint32_t aValue, uint32_t aTo)
++{
++  return (aValue + aTo - 1) / aTo * aTo;
++}
++
++// The layout is the one tools/host/omx-picture-compare.py holds (tile_index,
++// detile_plane), written from the kernel's description of V4L2_PIX_FMT_NV12MT
++// and found exact against FFmpeg on dumps from the device at 640x360,
++// 854x480 and 1280x720 (docs/rounds/t695-2026-12-05/probe2.txt): tiles of
++// 64 x 32 bytes, the plane's width in tiles rounded up to even, the luma
++// plane first and rounded up to 8192 bytes, then the chroma plane, whose rows
++// are interleaved Cb Cr pairs and so as many bytes wide as the luma's. It is
++// computed from the stream's width and height, never from the port's stride.
++// It gives the buffer sizes the device reports: 368640, 663552 and 1433600.
++void
++TiledNv12Layout(uint32_t aWidth, uint32_t aHeight, TileLayout* aOut)
++{
++  uint32_t wide = (aWidth + kTileWidth - 1) / kTileWidth;
++  wide += wide & 1;
++  const uint32_t chromaRows = (aHeight + 1) / 2;
++  aOut->mTilesWide = wide;
++  aOut->mLumaTilesHigh = (aHeight + kTileHeight - 1) / kTileHeight;
++  aOut->mChromaTilesHigh = (chromaRows + kTileHeight - 1) / kTileHeight;
++  aOut->mChromaOffset =
++    RoundUp(wide * aOut->mLumaTilesHigh * kTileBytes, kPlaneAlign);
++  aOut->mBytesNeeded =
++    aOut->mChromaOffset + wide * aOut->mChromaTilesHigh * kTileBytes;
++
++  aOut->mHeight = aHeight;
++  aOut->mChromaHeight = chromaRows;
++  aOut->mYStride = wide * kTileWidth;
++  aOut->mCbCrStride = wide * (kTileWidth / 2);
++  aOut->mCbOffset = aOut->mYStride * aHeight;
++  aOut->mCrOffset = aOut->mCbOffset + aOut->mCbCrStride * chromaRows;
++  aOut->mPlanarBytes = aOut->mCrOffset + aOut->mCbCrStride * chromaRows;
++}
++
++// Z order, two rows of tiles at a time. In a pair of rows the upper row holds
++// places 0 1, 6 7 8 9, 14 15 16 17, ... and the lower row 2 3 4 5, 10 11 12 13,
++// ... A last row without a partner is stored straight.
++uint32_t
++TileIndex(uint32_t aX, uint32_t aY, uint32_t aTilesWide, uint32_t aTilesHigh)
++{
++  if ((aTilesHigh & 1) && aY == aTilesHigh - 1) {
++    return aY * aTilesWide + aX;
++  }
++  const uint32_t base = (aY & ~1u) * aTilesWide;
++  if (aY & 1) {
++    return base + aX + (aX & ~3u) + 2;
++  }
++  return base + aX + ((aX + 2) & ~3u);
++}
++
++// One row of a chroma tile, 32 pairs, pulled apart: the first byte of each
++// pair to aFirst, the second to aSecond. The plain loop.
++static inline void
++SplitPairsScalar(const uint8_t* aSrc, uint8_t* aFirst, uint8_t* aSecond)
++{
++  for (uint32_t i = 0; i < kTileWidth / 2; i++) {
++    aFirst[i] = aSrc[2 * i];
++    aSecond[i] = aSrc[2 * i + 1];
++  }
++}
++
++// The same with NEON where the build has it: 16 pairs a load.
++static inline void
++SplitPairsBest(const uint8_t* aSrc, uint8_t* aFirst, uint8_t* aSecond)
++{
++#ifdef JIHAD_OMX_NEON
++  for (uint32_t i = 0; i < kTileWidth / 2; i += 16) {
++    const uint8x16x2_t pairs = vld2q_u8(aSrc + 2 * i);
++    vst1q_u8(aFirst + i, pairs.val[0]);
++    vst1q_u8(aSecond + i, pairs.val[1]);
++  }
++#else
++  SplitPairsScalar(aSrc, aFirst, aSecond);
++#endif
++}
++
++bool
++NeonCompiled()
++{
++#ifdef JIHAD_OMX_NEON
++  return true;
++#else
++  return false;
++#endif
++}
++
++void
++DetileToPlanes(const uint8_t* aSrc, const TileLayout& aLayout,
++               bool aSwapChroma, uint8_t* aDst, bool aScalarOnly)
++{
++  const uint32_t wide = aLayout.mTilesWide;
++
++  // Luma: each row of each tile is one run of 64 bytes, copied to its place.
++  for (uint32_t ty = 0; ty < aLayout.mLumaTilesHigh; ty++) {
++    const uint32_t firstRow = ty * kTileHeight;
++    if (firstRow >= aLayout.mHeight) {
++      break;
++    }
++    const uint32_t rows = aLayout.mHeight - firstRow < kTileHeight
++                            ? aLayout.mHeight - firstRow : kTileHeight;
++    for (uint32_t tx = 0; tx < wide; tx++) {
++      const uint8_t* tile =
++        aSrc + size_t(TileIndex(tx, ty, wide, aLayout.mLumaTilesHigh)) *
++                 kTileBytes;
++      uint8_t* out =
++        aDst + size_t(firstRow) * aLayout.mYStride + tx * kTileWidth;
++      for (uint32_t r = 0; r < rows; r++) {
++        memcpy(out + size_t(r) * aLayout.mYStride, tile + r * kTileWidth,
++               kTileWidth);
++      }
++    }
++  }
++
++  // Chroma: each row of each tile is 32 pairs, pulled apart into the two
++  // planes as it is read.
++  const uint8_t* chroma = aSrc + aLayout.mChromaOffset;
++  uint8_t* first = aDst + (aSwapChroma ? aLayout.mCrOffset : aLayout.mCbOffset);
++  uint8_t* second =
++    aDst + (aSwapChroma ? aLayout.mCbOffset : aLayout.mCrOffset);
++  for (uint32_t ty = 0; ty < aLayout.mChromaTilesHigh; ty++) {
++    const uint32_t firstRow = ty * kTileHeight;
++    if (firstRow >= aLayout.mChromaHeight) {
++      break;
++    }
++    const uint32_t rows = aLayout.mChromaHeight - firstRow < kTileHeight
++                            ? aLayout.mChromaHeight - firstRow : kTileHeight;
++    for (uint32_t tx = 0; tx < wide; tx++) {
++      const uint8_t* tile =
++        chroma + size_t(TileIndex(tx, ty, wide, aLayout.mChromaTilesHigh)) *
++                   kTileBytes;
++      const size_t at =
++        size_t(firstRow) * aLayout.mCbCrStride + tx * (kTileWidth / 2);
++      if (aScalarOnly) {
++        for (uint32_t r = 0; r < rows; r++) {
++          SplitPairsScalar(tile + r * kTileWidth,
++                           first + at + size_t(r) * aLayout.mCbCrStride,
++                           second + at + size_t(r) * aLayout.mCbCrStride);
++        }
++      } else {
++        for (uint32_t r = 0; r < rows; r++) {
++          SplitPairsBest(tile + r * kTileWidth,
++                         first + at + size_t(r) * aLayout.mCbCrStride,
++                         second + at + size_t(r) * aLayout.mCbCrStride);
++        }
++      }
++    }
++  }
++}
++
++// The values of the self test's picture. Each depends on the place in a way
++// that differs from tile to tile, so a tile put in a wrong place shows.
++static inline uint8_t
++TestLuma(uint32_t aX, uint32_t aY)
++{
++  return uint8_t(aX * 131 + aY * 71 + (aX / kTileWidth) * 17 +
++                 (aY / kTileHeight) * 29);
++}
++
++static inline uint8_t
++TestChroma(uint32_t aX, uint32_t aY)
++{
++  return uint8_t(aX * 37 + aY * 101 + (aX / kTileWidth) * 53 +
++                 (aY / kTileHeight) * 11 + 7);
++}
++
++// One plane of the un-tiled picture against what it must hold. aStep 1 and
++// aFirst 0 for luma. For chroma aStep 2, aFirst 0 for the plane of the pairs'
++// first bytes and 1 for the other.
++static bool
++TestPlane(const uint8_t* aPlane, uint32_t aStride, uint32_t aWidth,
++          uint32_t aRows, bool aLuma, uint32_t aStep, uint32_t aFirst,
++          uint32_t* aRow, uint32_t* aColumn)
++{
++  for (uint32_t y = 0; y < aRows; y++) {
++    for (uint32_t x = 0; x < aWidth; x++) {
++      const uint8_t want = aLuma ? TestLuma(x, y)
++                                 : TestChroma(x * aStep + aFirst, y);
++      if (aPlane[size_t(y) * aStride + x] != want) {
++        *aRow = y;
++        *aColumn = x;
++        return false;
++      }
++    }
++  }
++  return true;
++}
++
++bool
++SelfTest(char* aResult, size_t aResultSize)
++{
++  static const uint32_t kSizes[4][2] = {
++    { 256, 144 }, { 426, 240 }, { 854, 480 }, { 1280, 720 }
++  };
++  for (uint32_t s = 0; s < 4; s++) {
++    const uint32_t width = kSizes[s][0];
++    const uint32_t height = kSizes[s][1];
++    TileLayout layout;
++    TiledNv12Layout(width, height, &layout);
++    uint8_t* tiles = static_cast<uint8_t*>(malloc(layout.mBytesNeeded));
++    uint8_t* planes = static_cast<uint8_t*>(malloc(layout.mPlanarBytes));
++    if (!tiles || !planes) {
++      free(tiles);
++      free(planes);
++      snprintf(aResult, aResultSize, "FAILED at %ux%u: no memory", width,
++               height);
++      return false;
++    }
++    // The picture put into tiles: each tile of each plane written at the
++    // place TileIndex gives it.
++    memset(tiles, 0xEE, layout.mBytesNeeded);
++    for (uint32_t ty = 0; ty < layout.mLumaTilesHigh; ty++) {
++      for (uint32_t tx = 0; tx < layout.mTilesWide; tx++) {
++        uint8_t* tile =
++          tiles + size_t(TileIndex(tx, ty, layout.mTilesWide,
++                                   layout.mLumaTilesHigh)) * kTileBytes;
++        for (uint32_t r = 0; r < kTileHeight; r++) {
++          for (uint32_t c = 0; c < kTileWidth; c++) {
++            tile[r * kTileWidth + c] =
++              TestLuma(tx * kTileWidth + c, ty * kTileHeight + r);
++          }
++        }
++      }
++    }
++    for (uint32_t ty = 0; ty < layout.mChromaTilesHigh; ty++) {
++      for (uint32_t tx = 0; tx < layout.mTilesWide; tx++) {
++        uint8_t* tile =
++          tiles + layout.mChromaOffset +
++          size_t(TileIndex(tx, ty, layout.mTilesWide,
++                           layout.mChromaTilesHigh)) * kTileBytes;
++        for (uint32_t r = 0; r < kTileHeight; r++) {
++          for (uint32_t c = 0; c < kTileWidth; c++) {
++            tile[r * kTileWidth + c] =
++              TestChroma(tx * kTileWidth + c, ty * kTileHeight + r);
++          }
++        }
++      }
++    }
++    // Taken out again, four ways: the build's best path and the plain loop,
++    // each with the pairs as Cb Cr and as Cr Cb.
++    const uint32_t chromaWidth = (width + 1) / 2;
++    for (uint32_t way = 0; way < 4; way++) {
++      const bool scalar = (way & 1) != 0;
++      const bool swap = (way & 2) != 0;
++      memset(planes, 0x5A, layout.mPlanarBytes);
++      DetileToPlanes(tiles, layout, swap, planes, scalar);
++      const char* plane = nullptr;
++      uint32_t row = 0;
++      uint32_t column = 0;
++      if (!TestPlane(planes, layout.mYStride, width, height, true, 1, 0, &row,
++                     &column)) {
++        plane = "Y";
++      } else if (!TestPlane(planes + layout.mCbOffset, layout.mCbCrStride,
++                            chromaWidth, layout.mChromaHeight, false, 2,
++                            swap ? 1 : 0, &row, &column)) {
++        plane = "Cb";
++      } else if (!TestPlane(planes + layout.mCrOffset, layout.mCbCrStride,
++                            chromaWidth, layout.mChromaHeight, false, 2,
++                            swap ? 0 : 1, &row, &column)) {
++        plane = "Cr";
++      }
++      if (plane) {
++        snprintf(aResult, aResultSize,
++                 "FAILED at %ux%u: the %s plane differs at row %u column %u, "
++                 "%s path, chroma %s", width, height, plane, row, column,
++                 scalar ? "plain loop" : (NeonCompiled() ? "NEON" : "plain "
++                 "loop (no NEON in this build)"),
++                 swap ? "swapped" : "as it is");
++        free(tiles);
++        free(planes);
++        return false;
++      }
++    }
++    free(tiles);
++    free(planes);
++  }
++  snprintf(aResult, aResultSize,
++           "ok (256x144, 426x240, 854x480, 1280x720; %s)",
++           NeonCompiled() ? "NEON path and plain loop agree"
++                          : "plain loop only, no NEON in this build");
++  return true;
++}
++
++} // namespace jihadomx
++} // namespace mozilla
+diff --git a/dom/media/platforms/jihadomx/JihadOmxPicture.h b/dom/media/platforms/jihadomx/JihadOmxPicture.h
+new file mode 100644
+index 0000000000..5375afe530
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxPicture.h
+@@ -0,0 +1,91 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#if !defined(JihadOmxPicture_h_)
++#define JihadOmxPicture_h_
++
++// Jihad (T-695): where the pixels are in a buffer the TouchPad's decoder
++// fills, and their way out of it. The decoder writes NV12 (a luma plane, then
++// one plane of interleaved Cb Cr pairs) cut into tiles of 64 x 32 bytes that
++// are stored in Z order. It has no other output: linear NV12 (0x15) is
++// refused with 0x80001019 (docs/rounds/t695-2026-12-05/probe.log). No engine
++// type is used here so that the arithmetic can be checked on its own.
++
++#include <stddef.h>
++#include <stdint.h>
++
++namespace mozilla {
++namespace jihadomx {
++
++// The output port as the component last described it. For the log only: the
++// layout below is computed from the stream's width and height. The port's
++// colour format is not to be trusted (it reads 0x15 after 0x15 was refused,
++// with the pictures still tiled).
++struct PortGeometry
++{
++  uint32_t mFrameWidth = 0;
++  uint32_t mFrameHeight = 0;
++  int32_t mStride = 0;
++  uint32_t mSliceHeight = 0;
++  uint32_t mBufferSize = 0;
++  uint32_t mBufferCount = 0;
++  uint32_t mColorFormat = 0;
++};
++
++// The tiled layout of a picture of a given width and height, and the planar
++// picture DetileToPlanes makes of it.
++struct TileLayout
++{
++  uint32_t mTilesWide = 0;
++  uint32_t mLumaTilesHigh = 0;
++  uint32_t mChromaTilesHigh = 0;
++  // Where the chroma plane starts in the component's buffer.
++  uint32_t mChromaOffset = 0;
++  // The component's buffer must hold at least this many bytes.
++  uint32_t mBytesNeeded = 0;
++
++  // The planar picture: a Y plane of mHeight rows, then a Cb plane and a Cr
++  // plane of mChromaHeight rows each. Rows are whole tiles long, so a row of
++  // a tile is copied without a cut: mYStride is mTilesWide * 64 and
++  // mCbCrStride half of that.
++  uint32_t mHeight = 0;
++  uint32_t mChromaHeight = 0;
++  uint32_t mYStride = 0;
++  uint32_t mCbCrStride = 0;
++  uint32_t mCbOffset = 0;
++  uint32_t mCrOffset = 0;
++  uint32_t mPlanarBytes = 0;
++};
++
++void TiledNv12Layout(uint32_t aWidth, uint32_t aHeight, TileLayout* aOut);
++
++// The place, in the stored order, of the tile in column aX of row aY, for a
++// plane of aTilesWide columns (even) and aTilesHigh rows.
++uint32_t TileIndex(uint32_t aX, uint32_t aY, uint32_t aTilesWide,
++                   uint32_t aTilesHigh);
++
++// aSrc: a tiled picture, mBytesNeeded bytes. aDst: mPlanarBytes bytes, filled
++// as TileLayout describes. Every byte of aSrc that belongs to a row of the
++// picture is read once. aSwapChroma: the pairs in aSrc are Cr then Cb.
++// aScalarOnly: the chroma pairs are pulled apart by the plain loop even where
++// NEON is compiled in (for SelfTest).
++void DetileToPlanes(const uint8_t* aSrc, const TileLayout& aLayout,
++                    bool aSwapChroma, uint8_t* aDst,
++                    bool aScalarOnly = false);
++
++// True when the chroma split has a NEON path in this build.
++bool NeonCompiled();
++
++// A picture with a known value at every place is put into tiles and taken
++// out again, by the NEON path and by the plain loop, at 256x144, 426x240,
++// 854x480 and 1280x720, both chroma orders. True when every byte of every
++// plane is right. aResult gets one line either way: "ok ..." or which size,
++// plane and path first differs.
++bool SelfTest(char* aResult, size_t aResultSize);
++
++} // namespace jihadomx
++} // namespace mozilla
++
++#endif // JihadOmxPicture_h_
+diff --git a/dom/media/platforms/jihadomx/JihadOmxSession.cpp b/dom/media/platforms/jihadomx/JihadOmxSession.cpp
+new file mode 100644
+index 0000000000..178f79f972
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxSession.cpp
+@@ -0,0 +1,930 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#include "JihadOmxSession.h"
++
++#include <errno.h>
++#include <string.h>
++#include <time.h>
++
++namespace mozilla {
++namespace jihadomx {
++
++static const char kComponent[] = "OMX.qcom.video.decoder.avc";
++
++// The longest any one wait on the component lasts, in milliseconds. (The
++// open has one limit for all its waits, given by the caller.)
++static const int kReconfigureWaitMs = 2000;
++static const int kFlushWaitMs = 1500;
++static const int kCloseWaitMs = 800;
++
++template<typename T>
++static void
++InitParam(T& aParam)
++{
++  memset(&aParam, 0, sizeof(T));
++  aParam.nSize = sizeof(T);
++  aParam.nVersion.s.nVersionMajor = 1;
++  aParam.nVersion.s.nVersionMinor = 1;
++  aParam.nVersion.s.nRevision = 2;
++  aParam.nVersion.s.nStep = 0;
++}
++
++// The sessions that are open, by the number their component was given in
++// place of their address. One video holds the hardware at a time, so one
++// entry is the rule. A session left behind with a component that never
++// answered keeps its entry.
++static pthread_mutex_t sLiveLock = PTHREAD_MUTEX_INITIALIZER;
++static const uint32_t kMaxLive = 8;
++static struct
++{
++  uintptr_t mId;
++  Session* mSession;
++} sLive[kMaxLive];
++static uintptr_t sLastId = 0;
++
++// 0 when the table is full.
++static uintptr_t
++RegisterLive(Session* aSession)
++{
++  uintptr_t id = 0;
++  pthread_mutex_lock(&sLiveLock);
++  for (uint32_t i = 0; i < kMaxLive; i++) {
++    if (!sLive[i].mId) {
++      if (++sLastId == 0) {
++        ++sLastId;
++      }
++      id = sLastId;
++      sLive[i].mId = id;
++      sLive[i].mSession = aSession;
++      break;
++    }
++  }
++  pthread_mutex_unlock(&sLiveLock);
++  return id;
++}
++
++// Returns once no callback is inside the session and none can enter it.
++static void
++UnregisterLive(uintptr_t aId)
++{
++  pthread_mutex_lock(&sLiveLock);
++  for (uint32_t i = 0; i < kMaxLive; i++) {
++    if (sLive[i].mId == aId) {
++      sLive[i].mId = 0;
++      sLive[i].mSession = nullptr;
++    }
++  }
++  pthread_mutex_unlock(&sLiveLock);
++}
++
++/* static */ Session*
++Session::EnterCallback(OMX_PTR aAppData)
++{
++  const uintptr_t id = reinterpret_cast<uintptr_t>(aAppData);
++  pthread_mutex_lock(&sLiveLock);
++  for (uint32_t i = 0; id && i < kMaxLive; i++) {
++    if (sLive[i].mId == id) {
++      return sLive[i].mSession;
++    }
++  }
++  pthread_mutex_unlock(&sLiveLock);
++  return nullptr;
++}
++
++/* static */ void
++Session::LeaveCallback()
++{
++  pthread_mutex_unlock(&sLiveLock);
++}
++
++class Session::Busy final
++{
++public:
++  Busy(Session* aSession, const char* aWhat)
++    : mSession(aSession)
++  {
++    mSession->Lock();
++    mSession->mBusySinceMs = NowMs();
++    mSession->mBusyWhat = aWhat;
++    mSession->Unlock();
++  }
++  ~Busy()
++  {
++    mSession->Lock();
++    mSession->mBusySinceMs = 0;
++    mSession->Unlock();
++  }
++
++private:
++  Session* mSession;
++};
++
++OMX_ERRORTYPE
++Session::Command(OMX_COMMANDTYPE aCommand, OMX_U32 aParam, const char* aWhat)
++{
++  Busy busy(this, aWhat);
++  return OMX_SendCommand(mHandle, aCommand, aParam, nullptr);
++}
++
++OMX_ERRORTYPE
++Session::GetParam(OMX_INDEXTYPE aIndex, OMX_PTR aParam)
++{
++  Busy busy(this, "OMX_GetParameter");
++  return OMX_GetParameter(mHandle, aIndex, aParam);
++}
++
++OMX_ERRORTYPE
++Session::SetParam(OMX_INDEXTYPE aIndex, OMX_PTR aParam)
++{
++  Busy busy(this, "OMX_SetParameter");
++  return OMX_SetParameter(mHandle, aIndex, aParam);
++}
++
++OMX_ERRORTYPE
++Session::Allocate(OMX_BUFFERHEADERTYPE** aHeader, OMX_U32 aPort,
++                  OMX_U32 aBytes)
++{
++  Busy busy(this, "OMX_AllocateBuffer");
++  return OMX_AllocateBuffer(mHandle, aHeader, aPort, nullptr, aBytes);
++}
++
++OMX_ERRORTYPE
++Session::Free(OMX_U32 aPort, OMX_BUFFERHEADERTYPE* aHeader)
++{
++  Busy busy(this, "OMX_FreeBuffer");
++  return OMX_FreeBuffer(mHandle, aPort, aHeader);
++}
++
++OMX_ERRORTYPE
++Session::Fill(OMX_BUFFERHEADERTYPE* aHeader)
++{
++  Busy busy(this, "OMX_FillThisBuffer");
++  return OMX_FillThisBuffer(mHandle, aHeader);
++}
++
++OMX_ERRORTYPE
++Session::Empty(OMX_BUFFERHEADERTYPE* aHeader)
++{
++  Busy busy(this, "OMX_EmptyThisBuffer");
++  return OMX_EmptyThisBuffer(mHandle, aHeader);
++}
++
++Session::Session()
++{
++  pthread_mutex_init(&mLock, nullptr);
++  // The waits are timed on the monotonic clock: a change of the wall clock
++  // must not stretch or cut them.
++  pthread_condattr_t attr;
++  pthread_condattr_init(&attr);
++  pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
++  pthread_cond_init(&mCond, &attr);
++  pthread_condattr_destroy(&attr);
++  ResetState();
++}
++
++Session::~Session()
++{
++  pthread_cond_destroy(&mCond);
++  pthread_mutex_destroy(&mLock);
++}
++
++// With the lock held, or before any callback can come.
++void
++Session::ResetState()
++{
++  mHandle = nullptr;
++  mPhase = 0;
++  mBroken = false;
++  mInBufferSize = 0;
++  mNumIn = 0;
++  mNumOut = 0;
++  mNumInFree = 0;
++  mNumOutDone = 0;
++  memset(mIn, 0, sizeof(mIn));
++  memset(mOut, 0, sizeof(mOut));
++  memset(mOutWithUs, 0, sizeof(mOutWithUs));
++  memset(mStateDone, 0, sizeof(mStateDone));
++  mPortDisableDone = 0;
++  mPortEnableDone = 0;
++  mFlushDone = 0;
++  mPortChanged = false;
++  mDisabling = false;
++  mErrors = 0;
++  mLastError = 0;
++  mEosEventAtMs = 0;
++  mBusySinceMs = 0;
++  mBusyWhat = "";
++  mStrayBuffers = 0;
++}
++
++bool
++Session::WaitUntilLocked(int64_t aDeadlineMs)
++{
++  struct timespec ts;
++  ts.tv_sec = time_t(aDeadlineMs / 1000);
++  ts.tv_nsec = long(aDeadlineMs % 1000) * 1000000L;
++  return pthread_cond_timedwait(&mCond, &mLock, &ts) != ETIMEDOUT;
++}
++
++bool
++Session::WaitCounter(const uint32_t* aCounter, uint32_t aWant, int aMs,
++                     bool aStopOnError)
++{
++  return WaitCounterUntil(aCounter, aWant, NowMs() + aMs, aStopOnError);
++}
++
++bool
++Session::WaitCounterUntil(const uint32_t* aCounter, uint32_t aWant,
++                          int64_t aDeadlineMs, bool aStopOnError)
++{
++  Lock();
++  const uint32_t errorsBefore = mErrors;
++  while (*aCounter < aWant) {
++    if (aStopOnError && mErrors != errorsBefore) {
++      break;
++    }
++    if (!WaitUntilLocked(aDeadlineMs) && NowMs() >= aDeadlineMs) {
++      break;
++    }
++  }
++  const bool reached = *aCounter >= aWant;
++  Unlock();
++  return reached;
++}
++
++// The component's threads. Nothing is done here but to write the event down
++// and wake the worker. A callback whose number names no open session is
++// dropped (EnterCallback). A buffer that is not one of this session's, or
++// that this session already holds, is dropped too. The lines for the log are
++// written after the locks are let go, so that a slow stderr holds nobody.
++/* static */ OMX_ERRORTYPE
++Session::OnEvent(OMX_HANDLETYPE aComponent, OMX_PTR aAppData,
++                 OMX_EVENTTYPE aEvent, OMX_U32 aData1, OMX_U32 aData2,
++                 OMX_PTR aEventData)
++{
++  Session* self = EnterCallback(aAppData);
++  if (!self) {
++    return OMX_ErrorNone;
++  }
++  self->Lock();
++  if (aEvent == OMX_EventCmdComplete) {
++    if (aData1 == OMX_CommandStateSet && aData2 < 8) {
++      self->mStateDone[aData2]++;
++    } else if (aData1 == OMX_CommandPortDisable) {
++      self->mPortDisableDone++;
++    } else if (aData1 == OMX_CommandPortEnable) {
++      self->mPortEnableDone++;
++    } else if (aData1 == OMX_CommandFlush) {
++      self->mFlushDone++;
++    }
++  } else if (aEvent == OMX_EventPortSettingsChanged) {
++    if (aData1 == self->mOutPort &&
++        (aData2 == 0 || aData2 == OMX_IndexParamPortDefinition)) {
++      self->mPortChanged = true;
++    }
++  } else if (aEvent == OMX_EventBufferFlag) {
++    if ((aData2 & OMX_BUFFERFLAG_EOS) && !self->mEosEventAtMs) {
++      self->mEosEventAtMs = NowMs();
++    }
++  } else if (aEvent == OMX_EventError) {
++    self->mErrors++;
++    self->mLastError = uint32_t(aData1);
++  }
++  self->NotifyLocked();
++  self->Unlock();
++  LeaveCallback();
++  if (aEvent == OMX_EventPortSettingsChanged) {
++    Log("event: port settings changed (port %lu, 0x%lx)",
++        (unsigned long)aData1, (unsigned long)aData2);
++  } else if (aEvent == OMX_EventError) {
++    Log("event: error 0x%lx (%lu)", (unsigned long)aData1,
++        (unsigned long)aData2);
++  }
++  return OMX_ErrorNone;
++}
++
++/* static */ OMX_ERRORTYPE
++Session::OnEmptyDone(OMX_HANDLETYPE aComponent, OMX_PTR aAppData,
++                     OMX_BUFFERHEADERTYPE* aBuffer)
++{
++  Session* self = EnterCallback(aAppData);
++  if (!self) {
++    return OMX_ErrorNone;
++  }
++  self->Lock();
++  bool ours = false;
++  for (uint32_t i = 0; i < self->mNumIn; i++) {
++    if (self->mIn[i] == aBuffer) {
++      ours = true;
++      break;
++    }
++  }
++  for (uint32_t i = 0; ours && i < self->mNumInFree; i++) {
++    if (self->mInFree[i] == aBuffer) {
++      ours = false;
++    }
++  }
++  if (ours && self->mNumInFree < kMaxBuffers) {
++    self->mInFree[self->mNumInFree++] = aBuffer;
++  }
++  const bool firstStray = !ours && self->mStrayBuffers++ == 0;
++  self->NotifyLocked();
++  self->Unlock();
++  LeaveCallback();
++  if (firstStray) {
++    Log("an input buffer came back that is not this session's or is held "
++        "already: dropped (logged once a session)");
++  }
++  return OMX_ErrorNone;
++}
++
++/* static */ OMX_ERRORTYPE
++Session::OnFillDone(OMX_HANDLETYPE aComponent, OMX_PTR aAppData,
++                    OMX_BUFFERHEADERTYPE* aBuffer)
++{
++  Session* self = EnterCallback(aAppData);
++  if (!self) {
++    return OMX_ErrorNone;
++  }
++  self->Lock();
++  bool ours = false;
++  for (uint32_t i = 0; i < self->mNumOut; i++) {
++    if (self->mOut[i] && self->mOut[i] == aBuffer) {
++      // A buffer this session holds already cannot come back.
++      if (!self->mOutWithUs[i]) {
++        self->mOutWithUs[i] = true;
++        ours = true;
++      }
++      break;
++    }
++  }
++  if (ours && self->mNumOutDone < kMaxBuffers) {
++    self->mOutDone[self->mNumOutDone++] = aBuffer;
++  }
++  const bool firstStray = !ours && self->mStrayBuffers++ == 0;
++  self->NotifyLocked();
++  self->Unlock();
++  LeaveCallback();
++  if (firstStray) {
++    Log("an output buffer came back that is not this session's or is held "
++        "already: dropped (logged once a session)");
++  }
++  return OMX_ErrorNone;
++}
++
++void
++Session::ReadGeometry(const OMX_PARAM_PORTDEFINITIONTYPE& aOut)
++{
++  mGeometry.mFrameWidth = aOut.format.video.nFrameWidth;
++  mGeometry.mFrameHeight = aOut.format.video.nFrameHeight;
++  mGeometry.mStride = aOut.format.video.nStride;
++  mGeometry.mSliceHeight = aOut.format.video.nSliceHeight;
++  mGeometry.mBufferSize = aOut.nBufferSize;
++  mGeometry.mBufferCount = aOut.nBufferCountActual;
++  mGeometry.mColorFormat = uint32_t(aOut.format.video.eColorFormat);
++}
++
++bool
++Session::Open(uint32_t aWidth, uint32_t aHeight, int aBudgetMs)
++{
++  if (mHandle) {
++    Log("open: already open");
++    return false;
++  }
++  const int64_t t0 = NowMs();
++  const int64_t deadline = t0 + aBudgetMs;
++  mCore = LoadCore();
++  if (!mCore) {
++    return false;
++  }
++  Lock();
++  ResetState();
++  Unlock();
++
++  // The component gets a number, not this session's address (see the header).
++  mCallbackId = RegisterLive(this);
++  if (!mCallbackId) {
++    Log("open: %u sessions are open or left behind already", kMaxLive);
++    return false;
++  }
++  static OMX_CALLBACKTYPE sCallbacks = { OnEvent, OnEmptyDone, OnFillDone };
++  OMX_HANDLETYPE handle = nullptr;
++  OMX_ERRORTYPE r;
++  {
++    Busy busy(this, "OMX_GetHandle");
++    r = mCore->mGetHandle(&handle, const_cast<char*>(kComponent),
++                          reinterpret_cast<OMX_PTR>(mCallbackId),
++                          &sCallbacks);
++  }
++  if (r != OMX_ErrorNone || !handle) {
++    Log("open: OMX_GetHandle %s failed: 0x%x, %lld ms", kComponent, unsigned(r),
++        (long long)(NowMs() - t0));
++    UnregisterLive(mCallbackId);
++    mCallbackId = 0;
++    return false;
++  }
++  mHandle = handle;
++  const int64_t handleMs = NowMs() - t0;
++
++  OMX_PORT_PARAM_TYPE ports;
++  InitParam(ports);
++  if (GetParam(OMX_IndexParamVideoInit, &ports) ==
++      OMX_ErrorNone) {
++    mInPort = ports.nStartPortNumber;
++    mOutPort = mInPort + 1;
++  }
++
++  // The input port: the stream's size, the height in whole macroblocks as the
++  // probe gives it.
++  OMX_PARAM_PORTDEFINITIONTYPE in;
++  OMX_PARAM_PORTDEFINITIONTYPE out;
++  InitParam(in);
++  InitParam(out);
++  in.nPortIndex = mInPort;
++  out.nPortIndex = mOutPort;
++  r = GetParam(OMX_IndexParamPortDefinition, &in);
++  if (r != OMX_ErrorNone) {
++    Log("open: the input port's definition not read: 0x%x", unsigned(r));
++    MarkBroken();
++    Close();
++    return false;
++  }
++  in.format.video.nFrameWidth = aWidth;
++  in.format.video.nFrameHeight = (aHeight + 15) & ~15u;
++  in.format.video.eCompressionFormat = OMX_VIDEO_CodingAVC;
++  r = SetParam(OMX_IndexParamPortDefinition, &in);
++  if (r != OMX_ErrorNone) {
++    Log("open: the input port refused %ux%u AVC: 0x%x", aWidth, aHeight,
++        unsigned(r));
++    MarkBroken();
++    Close();
++    return false;
++  }
++  GetParam(OMX_IndexParamPortDefinition, &in);
++
++  // The output port's size. This component refuses it here with 0x80001005
++  // (Flash's trace shows the same) and takes the size from the stream's
++  // headers later. The answer is logged and not acted on.
++  GetParam(OMX_IndexParamPortDefinition, &out);
++  out.format.video.nFrameWidth = aWidth;
++  out.format.video.nFrameHeight = aHeight;
++  const OMX_ERRORTYPE outSet =
++    SetParam(OMX_IndexParamPortDefinition, &out);
++
++  // The colour format is left alone. The component has one output, NV12 in
++  // tiles of 64 x 32 (0x7FA30C03). Asking for linear NV12 (0x15) was tried on
++  // the device: SetParameter answers 0x80001019, the pictures stay tiled, and
++  // the port then REPORTS 0x15 all the same. So nothing is asked and the
++  // port's colour format is logged and never acted on.
++  r = GetParam(OMX_IndexParamPortDefinition, &out);
++  if (r != OMX_ErrorNone) {
++    Log("open: the output port's definition not read: 0x%x", unsigned(r));
++    MarkBroken();
++    Close();
++    return false;
++  }
++  ReadGeometry(out);
++  Log("open: handle in %lld ms; input %lu buffers of %lu B; output %lu "
++      "buffers of %lu B, %ux%u stride %d slice %u, colour format 0x%x; the "
++      "output size set: 0x%x",
++      (long long)handleMs, (unsigned long)in.nBufferCountActual,
++      (unsigned long)in.nBufferSize, (unsigned long)out.nBufferCountActual,
++      (unsigned long)out.nBufferSize, mGeometry.mFrameWidth,
++      mGeometry.mFrameHeight, mGeometry.mStride, mGeometry.mSliceHeight,
++      mGeometry.mColorFormat, unsigned(outSet));
++  const uint32_t numIn = in.nBufferCountActual;
++  const uint32_t numOut = out.nBufferCountActual;
++  if (!numIn || !numOut || numIn > kMaxBuffers || numOut > kMaxBuffers) {
++    Log("open: buffer counts out of range (%u in, %u out)", numIn, numOut);
++    MarkBroken();
++    Close();
++    return false;
++  }
++  mInBufferSize = in.nBufferSize;
++
++  // To Idle: the command, then the buffers, then the wait (the component
++  // reaches Idle once every buffer is allocated).
++  r = Command(OMX_CommandStateSet, OMX_StateIdle, "OMX_SendCommand(Idle)");
++  if (r != OMX_ErrorNone) {
++    Log("open: the Idle command failed: 0x%x", unsigned(r));
++    MarkBroken();
++    Close();
++    return false;
++  }
++  mPhase = 1;
++  for (uint32_t i = 0; i < numIn; i++) {
++    OMX_BUFFERHEADERTYPE* header = nullptr;
++    r = Allocate(&header, mInPort, in.nBufferSize);
++    if (r != OMX_ErrorNone) {
++      Log("open: AllocateBuffer input %u failed: 0x%x", i, unsigned(r));
++      MarkBroken();
++      Close();
++      return false;
++    }
++    Lock();
++    mIn[i] = header;
++    mNumIn = i + 1;
++    Unlock();
++  }
++  for (uint32_t i = 0; i < numOut; i++) {
++    OMX_BUFFERHEADERTYPE* header = nullptr;
++    r = Allocate(&header, mOutPort, out.nBufferSize);
++    if (r != OMX_ErrorNone) {
++      Log("open: AllocateBuffer output %u failed: 0x%x", i, unsigned(r));
++      MarkBroken();
++      Close();
++      return false;
++    }
++    Lock();
++    mOut[i] = header;
++    mOutWithUs[i] = true;
++    mNumOut = i + 1;
++    Unlock();
++  }
++  // The two waits share what is left of the open's one time limit.
++  if (!WaitCounterUntil(&mStateDone[OMX_StateIdle], 1, deadline, true)) {
++    Log("open: no Idle within the open's %d ms (%lld ms gone, last error "
++        "0x%x)", aBudgetMs, (long long)(NowMs() - t0), mLastError);
++    MarkBroken();
++    Close();
++    return false;
++  }
++  r = Command(OMX_CommandStateSet, OMX_StateExecuting,
++              "OMX_SendCommand(Executing)");
++  if (r != OMX_ErrorNone ||
++      !WaitCounterUntil(&mStateDone[OMX_StateExecuting], 1, deadline, true)) {
++    Log("open: no Executing within the open's %d ms (%lld ms gone, command "
++        "0x%x, last error 0x%x)", aBudgetMs, (long long)(NowMs() - t0),
++        unsigned(r), mLastError);
++    MarkBroken();
++    Close();
++    return false;
++  }
++  mPhase = 2;
++
++  // Every input buffer is free. Every output buffer goes to the component.
++  Lock();
++  for (uint32_t i = 0; i < mNumIn; i++) {
++    mInFree[mNumInFree++] = mIn[i];
++  }
++  Unlock();
++  for (uint32_t i = 0; i < numOut; i++) {
++    Lock();
++    mOutWithUs[i] = false;
++    OMX_BUFFERHEADERTYPE* header = mOut[i];
++    Unlock();
++    r = Fill(header);
++    if (r != OMX_ErrorNone) {
++      Log("open: FillThisBuffer %u failed: 0x%x", i, unsigned(r));
++      MarkBroken();
++      Close();
++      return false;
++    }
++  }
++  Log("open: executing, %lld ms in all", (long long)(NowMs() - t0));
++  return true;
++}
++
++void
++Session::Close()
++{
++  if (!mHandle) {
++    return;
++  }
++  const int64_t t0 = NowMs();
++  bool walked = !mBroken;
++  OMX_ERRORTYPE r;
++
++  // The way down, as long as the component answers: both ports flushed (the
++  // Flash player's order), Idle, then Loaded with every buffer freed (the
++  // probe's order). The first step that does not answer in time ends the
++  // walk: the handle is then freed as it is, which makes the component drop
++  // its buffers and its driver by itself.
++  if (walked && mPhase == 2) {
++    Lock();
++    const uint32_t flushBefore = mFlushDone;
++    const uint32_t idleBefore = mStateDone[OMX_StateIdle];
++    Unlock();
++    r = Command(OMX_CommandFlush, OMX_ALL, "OMX_SendCommand(Flush)");
++    if (r != OMX_ErrorNone ||
++        !WaitCounter(&mFlushDone, flushBefore + 2, kCloseWaitMs, false)) {
++      Log("close: the flush did not finish in %d ms (command 0x%x)",
++          kCloseWaitMs, unsigned(r));
++      walked = false;
++    }
++    if (walked) {
++      r = Command(OMX_CommandStateSet, OMX_StateIdle, "OMX_SendCommand(Idle)");
++      if (r != OMX_ErrorNone ||
++          !WaitCounter(&mStateDone[OMX_StateIdle], idleBefore + 1,
++                       kCloseWaitMs, false)) {
++        Log("close: no Idle in %d ms (command 0x%x)", kCloseWaitMs,
++            unsigned(r));
++        walked = false;
++      }
++    }
++  }
++  if (walked && mPhase >= 1) {
++    Lock();
++    const uint32_t loadedBefore = mStateDone[OMX_StateLoaded];
++    Unlock();
++    r = Command(OMX_CommandStateSet, OMX_StateLoaded,
++                "OMX_SendCommand(Loaded)");
++    if (r != OMX_ErrorNone) {
++      Log("close: the Loaded command failed: 0x%x", unsigned(r));
++      walked = false;
++    } else {
++      for (uint32_t i = 0; i < mNumIn; i++) {
++        if (mIn[i]) {
++          Free(mInPort, mIn[i]);
++        }
++      }
++      for (uint32_t i = 0; i < mNumOut; i++) {
++        if (mOut[i]) {
++          Free(mOutPort, mOut[i]);
++        }
++      }
++      if (!WaitCounter(&mStateDone[OMX_StateLoaded], loadedBefore + 1,
++                       kCloseWaitMs, false)) {
++        Log("close: no Loaded in %d ms", kCloseWaitMs);
++        walked = false;
++      }
++    }
++  }
++  const int64_t walkMs = NowMs() - t0;
++  {
++    Busy busy(this, "OMX_FreeHandle");
++    r = mCore->mFreeHandle(mHandle);
++  }
++  Log("close: %s, OMX_FreeHandle 0x%x, %lld ms (%lld ms before the handle)",
++      walked ? "states walked down" : "handle freed as it was", unsigned(r),
++      (long long)(NowMs() - t0), (long long)walkMs);
++  // From here a callback of this component finds no session, also when
++  // OMX_FreeHandle failed and its threads live on.
++  UnregisterLive(mCallbackId);
++  mCallbackId = 0;
++  Lock();
++  ResetState();
++  Unlock();
++}
++
++bool
++Session::Reconfigure()
++{
++  const int64_t t0 = NowMs();
++  Lock();
++  mDisabling = true;
++  const uint32_t disabledBefore = mPortDisableDone;
++  const uint32_t enabledBefore = mPortEnableDone;
++  const uint32_t oldCount = mNumOut;
++  Unlock();
++  OMX_ERRORTYPE r = Command(OMX_CommandPortDisable, mOutPort,
++                            "OMX_SendCommand(PortDisable)");
++  if (r != OMX_ErrorNone) {
++    Log("reconfigure: the port disable command failed: 0x%x", unsigned(r));
++    return false;
++  }
++
++  // Atlas's rule, kept from the probe: after the event no output buffer goes
++  // back to the component. Every one is freed: those held here at once, the
++  // others as the component returns them. A buffer given back after the event
++  // leaks the decoder's memory and the new buffers then cannot be allocated
++  // above 320 rows.
++  uint32_t freed = 0;
++  const int64_t deadline = t0 + kReconfigureWaitMs;
++  Lock();
++  for (;;) {
++    for (uint32_t i = 0; i < oldCount; i++) {
++      if (mOut[i] && mOutWithUs[i]) {
++        OMX_BUFFERHEADERTYPE* header = mOut[i];
++        mOut[i] = nullptr;
++        Unlock();
++        r = Free(mOutPort, header);
++        if (r != OMX_ErrorNone) {
++          Log("reconfigure: FreeBuffer %u: 0x%x", i, unsigned(r));
++        }
++        freed++;
++        Lock();
++      }
++    }
++    if (freed >= oldCount) {
++      break;
++    }
++    if (!WaitUntilLocked(deadline) && NowMs() >= deadline) {
++      break;
++    }
++  }
++  mNumOutDone = 0;
++  Unlock();
++  if (freed < oldCount) {
++    Log("reconfigure: %u of %u output buffers came back in %d ms", freed,
++        oldCount, kReconfigureWaitMs);
++    return false;
++  }
++  if (!WaitCounter(&mPortDisableDone, disabledBefore + 1, kReconfigureWaitMs,
++                   true)) {
++    Log("reconfigure: the output port did not disable in %d ms",
++        kReconfigureWaitMs);
++    return false;
++  }
++
++  OMX_PARAM_PORTDEFINITIONTYPE out;
++  InitParam(out);
++  out.nPortIndex = mOutPort;
++  r = GetParam(OMX_IndexParamPortDefinition, &out);
++  if (r != OMX_ErrorNone) {
++    Log("reconfigure: the output port's definition not read: 0x%x",
++        unsigned(r));
++    return false;
++  }
++  const uint32_t count = out.nBufferCountActual;
++  if (!count || count > kMaxBuffers) {
++    Log("reconfigure: %u output buffers asked for, out of range", count);
++    return false;
++  }
++  // The definition set back as read, as the probe and Atlas's gst-omx do. A
++  // refusal is logged and not acted on.
++  r = SetParam(OMX_IndexParamPortDefinition, &out);
++  if (r != OMX_ErrorNone) {
++    Log("reconfigure: the output port's definition set back: 0x%x",
++        unsigned(r));
++  }
++  ReadGeometry(out);
++  Lock();
++  mNumOut = 0;
++  Unlock();
++  r = Command(OMX_CommandPortEnable, mOutPort, "OMX_SendCommand(PortEnable)");
++  if (r != OMX_ErrorNone) {
++    Log("reconfigure: the port enable command failed: 0x%x", unsigned(r));
++    return false;
++  }
++  for (uint32_t i = 0; i < count; i++) {
++    OMX_BUFFERHEADERTYPE* header = nullptr;
++    r = Allocate(&header, mOutPort, out.nBufferSize);
++    if (r != OMX_ErrorNone) {
++      Log("reconfigure: AllocateBuffer output %u of %u (%lu B) failed: 0x%x",
++          i, count, (unsigned long)out.nBufferSize, unsigned(r));
++      return false;
++    }
++    Lock();
++    mOut[i] = header;
++    mOutWithUs[i] = true;
++    mNumOut = i + 1;
++    Unlock();
++  }
++  if (!WaitCounter(&mPortEnableDone, enabledBefore + 1, kReconfigureWaitMs,
++                   true)) {
++    Log("reconfigure: the output port did not enable in %d ms",
++        kReconfigureWaitMs);
++    return false;
++  }
++  Lock();
++  mDisabling = false;
++  mPortChanged = false;
++  mNumOutDone = 0;
++  Unlock();
++  for (uint32_t i = 0; i < count; i++) {
++    Lock();
++    mOutWithUs[i] = false;
++    OMX_BUFFERHEADERTYPE* header = mOut[i];
++    Unlock();
++    r = Fill(header);
++    if (r != OMX_ErrorNone) {
++      Log("reconfigure: FillThisBuffer %u failed: 0x%x", i, unsigned(r));
++      return false;
++    }
++  }
++  Log("reconfigure: %ux%u stride %d slice %u, %u buffers of %u B, colour "
++      "format 0x%x (%u of %u old buffers freed), %lld ms",
++      mGeometry.mFrameWidth, mGeometry.mFrameHeight, mGeometry.mStride,
++      mGeometry.mSliceHeight, mGeometry.mBufferCount, mGeometry.mBufferSize,
++      mGeometry.mColorFormat, freed, oldCount, (long long)(NowMs() - t0));
++  return true;
++}
++
++bool
++Session::FlushPorts()
++{
++  Lock();
++  const uint32_t before = mFlushDone;
++  Unlock();
++  const OMX_ERRORTYPE r =
++    Command(OMX_CommandFlush, OMX_ALL, "OMX_SendCommand(Flush)");
++  if (r != OMX_ErrorNone) {
++    Log("flush: the command failed: 0x%x", unsigned(r));
++    return false;
++  }
++  // One completion a port.
++  if (!WaitCounter(&mFlushDone, before + 2, kFlushWaitMs, true)) {
++    Log("flush: both ports not flushed in %d ms", kFlushWaitMs);
++    return false;
++  }
++  return true;
++}
++
++OMX_ERRORTYPE
++Session::SendInput(const uint8_t* aData, uint32_t aLength, int64_t aTimeUs,
++                   uint32_t aFlags)
++{
++  Lock();
++  if (!mNumInFree) {
++    Unlock();
++    return OMX_ErrorNotReady;
++  }
++  OMX_BUFFERHEADERTYPE* buffer = mInFree[--mNumInFree];
++  Unlock();
++  if (aLength > buffer->nAllocLen) {
++    Lock();
++    mInFree[mNumInFree++] = buffer;
++    Unlock();
++    return OMX_ErrorOverflow;
++  }
++  if (aLength) {
++    memcpy(buffer->pBuffer, aData, aLength);
++  }
++  buffer->nOffset = 0;
++  buffer->nFilledLen = aLength;
++  buffer->nFlags = aFlags;
++  // Microseconds, the standard's unit, which is also the engine's.
++  buffer->nTimeStamp = OMX_TICKS(aTimeUs);
++  const OMX_ERRORTYPE r = Empty(buffer);
++  if (r != OMX_ErrorNone) {
++    Lock();
++    mInFree[mNumInFree++] = buffer;
++    Unlock();
++  }
++  return r;
++}
++
++OMX_BUFFERHEADERTYPE*
++Session::TakeDoneOutput()
++{
++  OMX_BUFFERHEADERTYPE* buffer = nullptr;
++  Lock();
++  if (mNumOutDone) {
++    buffer = mOutDone[0];
++    mNumOutDone--;
++    memmove(&mOutDone[0], &mOutDone[1],
++            mNumOutDone * sizeof(OMX_BUFFERHEADERTYPE*));
++  }
++  Unlock();
++  return buffer;
++}
++
++void
++Session::GiveBack(OMX_BUFFERHEADERTYPE* aBuffer)
++{
++  Lock();
++  // Atlas's rule: nothing goes back once the output port has changed.
++  if (mPortChanged || mDisabling) {
++    Unlock();
++    return;
++  }
++  uint32_t index = kMaxBuffers;
++  for (uint32_t i = 0; i < mNumOut; i++) {
++    if (mOut[i] == aBuffer) {
++      index = i;
++      break;
++    }
++  }
++  if (index == kMaxBuffers || !mOutWithUs[index]) {
++    Unlock();
++    return;
++  }
++  mOutWithUs[index] = false;
++  Unlock();
++  aBuffer->nFilledLen = 0;
++  aBuffer->nFlags = 0;
++  const OMX_ERRORTYPE r = Fill(aBuffer);
++  if (r != OMX_ErrorNone) {
++    Log("FillThisBuffer failed: 0x%x", unsigned(r));
++    Lock();
++    mOutWithUs[index] = true;
++    mErrors++;
++    mLastError = uint32_t(r);
++    Unlock();
++  }
++}
++
++void
++Session::GiveBackAll()
++{
++  OMX_BUFFERHEADERTYPE* held[kMaxBuffers];
++  uint32_t count = 0;
++  Lock();
++  mNumOutDone = 0;
++  for (uint32_t i = 0; i < mNumOut; i++) {
++    if (mOut[i] && mOutWithUs[i]) {
++      held[count++] = mOut[i];
++    }
++  }
++  Unlock();
++  for (uint32_t i = 0; i < count; i++) {
++    GiveBack(held[i]);
++  }
++}
++
++} // namespace jihadomx
++} // namespace mozilla
+diff --git a/dom/media/platforms/jihadomx/JihadOmxSession.h b/dom/media/platforms/jihadomx/JihadOmxSession.h
+new file mode 100644
+index 0000000000..a39bb18f02
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxSession.h
+@@ -0,0 +1,203 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#if !defined(JihadOmxSession_h_)
++#define JihadOmxSession_h_
++
++// Jihad (T-695): one use of the TouchPad's AVC decoder component through
++// OpenMAX IL, from OMX_GetHandle to OMX_FreeHandle. The order of calls is that
++// of tools/device/omx-probe/omx-probe.c, which decodes on the device, and of
++// the device's Flash player (docs/rounds/t584-2026-11-27/probe59-1-mochi-omx.txt).
++//
++// Threads. Every method that calls the component (Open, Close, Reconfigure,
++// FlushPorts, SendInput, GiveBack, GiveBackAll) belongs to ONE thread, the
++// decoder's worker. The component calls back on threads of its own: those
++// callbacks only write down what happened, under the lock, and wake the
++// waiter. They never call the component. Every wait has a time limit.
++//
++// Callbacks and the session's life. The component is not given the session's
++// address. It is given a number, new at each Open, that a table in the .cpp
++// maps to the session while the session is open. A callback that comes after
++// the Close, or from the component of an earlier Open, finds no entry and
++// does nothing, so it can never touch a session that was closed, opened
++// again or freed.
++
++#include <pthread.h>
++#include <stdint.h>
++
++#include "OMX_Component.h"
++#include "OMX_Core.h"
++#include "OMX_Video.h"
++
++#include "JihadOmxCore.h"
++#include "JihadOmxPicture.h"
++
++namespace mozilla {
++namespace jihadomx {
++
++class Session final
++{
++public:
++  // No port of this component has more buffers than this (it asks for 2 in,
++  // and 18 then 9 out).
++  static const uint32_t kMaxBuffers = 64;
++
++  Session();
++  ~Session();
++
++  // The lock and its condition. The decoder's worker keeps its own requests
++  // under the same lock so that one wait sees both a request and a callback.
++  void Lock() { pthread_mutex_lock(&mLock); }
++  void Unlock() { pthread_mutex_unlock(&mLock); }
++  void NotifyLocked() { pthread_cond_broadcast(&mCond); }
++  // Waits for a notification until aDeadlineMs (a NowMs() time). False when
++  // the time is up.
++  bool WaitUntilLocked(int64_t aDeadlineMs);
++
++  // The component opened for a stream of aWidth x aHeight and taken to
++  // Executing with its buffers, the output buffers handed to it. aBudgetMs
++  // is ONE time limit for the whole open: the waits for Idle and Executing
++  // end when it is used up, however it was shared between them. False on any
++  // refusal or time limit. Whatever was made is then closed already.
++  bool Open(uint32_t aWidth, uint32_t aHeight, int aBudgetMs);
++
++  // Everything given back and the handle freed. Does nothing when not open.
++  void Close();
++
++  bool IsOpen() const { return !!mHandle; }
++
++  // After this the next Close frees the handle without walking the states
++  // down. For a component that has stopped answering or reported an error.
++  void MarkBroken() { mBroken = true; }
++
++  // The answer to OMX_EventPortSettingsChanged on the output port. False on
++  // any refusal or time limit.
++  bool Reconfigure();
++
++  // OMX_CommandFlush on both ports, waited for. The output buffers come back
++  // and stay here until GiveBackAll.
++  bool FlushPorts();
++
++  // aLength bytes copied into a free input buffer and handed to the
++  // component. The caller has seen FreeInputsLocked() > 0.
++  OMX_ERRORTYPE SendInput(const uint8_t* aData, uint32_t aLength,
++                          int64_t aTimeUs, uint32_t aFlags);
++  uint32_t InputBufferSize() const { return mInBufferSize; }
++
++  // The next output buffer the component filled, oldest first, or null.
++  OMX_BUFFERHEADERTYPE* TakeDoneOutput();
++  // An output buffer back to the component. Not when the output port has
++  // changed: the buffer then stays here for Reconfigure to free.
++  void GiveBack(OMX_BUFFERHEADERTYPE* aBuffer);
++  // Every output buffer held here back to the component.
++  void GiveBackAll();
++
++  // The output port as last read. For the log: the pictures' layout is not
++  // taken from it (JihadOmxPicture.h).
++  const PortGeometry& Geometry() const { return mGeometry; }
++
++  // What the callbacks wrote down. Read these with the lock held.
++  uint32_t FreeInputsLocked() const { return mNumInFree; }
++  bool HasDoneOutputLocked() const { return mNumOutDone > 0; }
++  bool PortChangedLocked() const { return mPortChanged; }
++  uint32_t ErrorsLocked() const { return mErrors; }
++  uint32_t LastErrorLocked() const { return mLastError; }
++  // When the component reported the end of the stream as an event. 0: never.
++  int64_t EosEventAtMsLocked() const { return mEosEventAtMs; }
++  // Forgotten when a new drain begins, so that an old event does not end it.
++  void ClearEosEventLocked() { mEosEventAtMs = 0; }
++  // Since when the worker is inside a call of the component (a NowMs() time),
++  // and which. 0: it is not. A call that does not return shows here, where
++  // the reader's side can see it without the worker's help.
++  int64_t BusySinceMsLocked() const { return mBusySinceMs; }
++  const char* BusyWhatLocked() const { return mBusyWhat; }
++
++private:
++  static OMX_ERRORTYPE OnEvent(OMX_HANDLETYPE aComponent, OMX_PTR aAppData,
++                               OMX_EVENTTYPE aEvent, OMX_U32 aData1,
++                               OMX_U32 aData2, OMX_PTR aEventData);
++  static OMX_ERRORTYPE OnEmptyDone(OMX_HANDLETYPE aComponent, OMX_PTR aAppData,
++                                   OMX_BUFFERHEADERTYPE* aBuffer);
++  static OMX_ERRORTYPE OnFillDone(OMX_HANDLETYPE aComponent, OMX_PTR aAppData,
++                                  OMX_BUFFERHEADERTYPE* aBuffer);
++
++  // Marks the worker as inside a call of the component for its lifetime.
++  class Busy;
++  friend class Busy;
++
++  // The session a callback's aAppData names, with the table's lock held, or
++  // null (the lock then not held). LeaveCallback releases the lock.
++  static Session* EnterCallback(OMX_PTR aAppData);
++  static void LeaveCallback();
++
++  // Waits until *aCounter reaches aWant. False when the time is up first
++  // (aMs from now, or aDeadlineMs as a NowMs() time), or, with aStopOnError,
++  // when the component reports an error meanwhile.
++  bool WaitCounter(const uint32_t* aCounter, uint32_t aWant, int aMs,
++                   bool aStopOnError);
++  bool WaitCounterUntil(const uint32_t* aCounter, uint32_t aWant,
++                        int64_t aDeadlineMs, bool aStopOnError);
++  // The calls of the component, each marked as "busy" while it lasts.
++  OMX_ERRORTYPE Command(OMX_COMMANDTYPE aCommand, OMX_U32 aParam,
++                        const char* aWhat);
++  OMX_ERRORTYPE GetParam(OMX_INDEXTYPE aIndex, OMX_PTR aParam);
++  OMX_ERRORTYPE SetParam(OMX_INDEXTYPE aIndex, OMX_PTR aParam);
++  OMX_ERRORTYPE Allocate(OMX_BUFFERHEADERTYPE** aHeader, OMX_U32 aPort,
++                         OMX_U32 aBytes);
++  OMX_ERRORTYPE Free(OMX_U32 aPort, OMX_BUFFERHEADERTYPE* aHeader);
++  OMX_ERRORTYPE Fill(OMX_BUFFERHEADERTYPE* aHeader);
++  OMX_ERRORTYPE Empty(OMX_BUFFERHEADERTYPE* aHeader);
++
++  void ReadGeometry(const OMX_PARAM_PORTDEFINITIONTYPE& aOut);
++  void ResetState();
++
++  pthread_mutex_t mLock;
++  pthread_cond_t mCond;
++
++  // The worker thread's.
++  const Core* mCore = nullptr;
++  OMX_HANDLETYPE mHandle = nullptr;
++  // What the component has in place of this session's address. 0: not open.
++  uintptr_t mCallbackId = 0;
++  OMX_U32 mInPort = 0;
++  OMX_U32 mOutPort = 1;
++  // 0: Loaded. 1: Idle asked for. 2: Executing.
++  int mPhase = 0;
++  bool mBroken = false;
++  uint32_t mInBufferSize = 0;
++  PortGeometry mGeometry;
++
++  // Under mLock. mOut[i] is null once freed.
++  OMX_BUFFERHEADERTYPE* mIn[kMaxBuffers];
++  uint32_t mNumIn = 0;
++  OMX_BUFFERHEADERTYPE* mOut[kMaxBuffers];
++  // True while the buffer is not with the component.
++  bool mOutWithUs[kMaxBuffers];
++  uint32_t mNumOut = 0;
++  OMX_BUFFERHEADERTYPE* mInFree[kMaxBuffers];
++  uint32_t mNumInFree = 0;
++  OMX_BUFFERHEADERTYPE* mOutDone[kMaxBuffers];
++  uint32_t mNumOutDone = 0;
++  // OMX_CommandStateSet completions, by state.
++  uint32_t mStateDone[8];
++  uint32_t mPortDisableDone = 0;
++  uint32_t mPortEnableDone = 0;
++  uint32_t mFlushDone = 0;
++  bool mPortChanged = false;
++  // The output port is being disabled for Reconfigure.
++  bool mDisabling = false;
++  uint32_t mErrors = 0;
++  uint32_t mLastError = 0;
++  int64_t mEosEventAtMs = 0;
++  int64_t mBusySinceMs = 0;
++  const char* mBusyWhat = "";
++  // Buffers the component handed back that are not this session's.
++  uint32_t mStrayBuffers = 0;
++};
++
++} // namespace jihadomx
++} // namespace mozilla
++
++#endif // JihadOmxSession_h_
+diff --git a/dom/media/platforms/jihadomx/JihadOmxVideoDecoder.cpp b/dom/media/platforms/jihadomx/JihadOmxVideoDecoder.cpp
+new file mode 100644
+index 0000000000..149c7a8e15
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxVideoDecoder.cpp
+@@ -0,0 +1,1384 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#include "JihadOmxVideoDecoder.h"
++
++#include <pthread.h>
++#include <stdarg.h>
++#include <stdio.h>
++
++#include "ImageContainer.h"
++#include "MediaData.h"
++#include "MediaInfo.h"
++#include "MediaPrefs.h"
++#include "MediaResult.h"
++#include "mozilla/UniquePtr.h"
++#include "mozilla/layers/KnowsCompositor.h"
++#include "mp4_demuxer/H264.h"
++#include "nsTArray.h"
++#include "prthread.h"
++
++#include "JihadOmxCore.h"
++#include "JihadOmxPicture.h"
++#include "JihadOmxSession.h"
++
++namespace mozilla {
++namespace jihadomx {
++
++// How long the reader's side waits for the worker's answer, in milliseconds.
++// When the time is up the reader goes on and the worker is left to finish.
++static const int kOpenAnswerMs = 1500;
++static const int kFlushAnswerMs = 2000;
++static const int kShutdownAnswerMs = 3000;
++// The same for a worker the reader has given up on already: it was waited
++// for once, it is not waited for again.
++static const int kGaveUpAnswerMs = 100;
++// The one time limit of the worker's open (JihadOmxSession's Open), under the
++// reader's wait so that a failed open is usually answered, not timed out.
++static const int kOpenBudgetMs = 1300;
++// The worker inside one call of the component for this long has stopped: the
++// reader gives the decoder up at its next input.
++static const int kBusyGiveUpMs = 3000;
++// How long a drain waits for the end of the stream to come out.
++static const int kDrainMs = 3000;
++// How long after the component's end-of-stream event the drain still waits
++// for a last buffer that carries the flag.
++static const int kEosEventGraceMs = 250;
++// A sample waiting this long for an input buffer means the component has
++// stopped taking input.
++static const int kStallMs = 3000;
++// The component takes samples and gives no picture: this many samples in
++// since the last picture (or since the open or flush), and this long.
++static const uint32_t kNoPictureSamples = 30;
++static const int kNoPictureMs = 2000;
++// After a failure in mid-stream the module takes no video for this long.
++static const int kFailDeclineMs = 10000;
++// The most samples whose times are remembered while they are in the decoder.
++static const uint32_t kMaxTimes = 64;
++
++// The switches, read once when a decoder is made.
++struct Settings
++{
++  // media.jihad-omx.swap-chroma: the chroma pairs are taken as Cr then Cb.
++  // On the device they are Cb then Cr (dumps against FFmpeg, 2026-12-05).
++  bool mSwapChroma = false;
++  // media.jihad-omx.flush: 1 sends OMX_CommandFlush on both ports (12 ms on
++  // the device, the component usable after it). 0 closes the component and
++  // opens a new one, which is also what follows a flush that fails.
++  uint32_t mFlushMode = 1;
++  // media.jihad-omx.split-headers: the parameter sets that lead the first
++  // sample go in a buffer of their own.
++  bool mSplitHeaders = true;
++};
++
++// What is kept of a sample while its picture is in the decoder.
++struct SampleTime
++{
++  int64_t mTime = 0;
++  int64_t mDuration = 0;
++  int64_t mOffset = 0;
++  bool mKeyframe = false;
++};
++
++// Where the first NAL unit that is not a parameter set (SPS, PPS) starts in
++// an Annex-B sample. 0 when the sample does not begin with a parameter set.
++// aSize when it holds nothing else.
++static size_t
++LeadingParameterSets(const uint8_t* aData, size_t aSize)
++{
++  size_t pos = 0;
++  for (;;) {
++    size_t code = 0;
++    if (pos + 4 <= aSize && aData[pos] == 0 && aData[pos + 1] == 0 &&
++        aData[pos + 2] == 0 && aData[pos + 3] == 1) {
++      code = 4;
++    } else if (pos + 3 <= aSize && aData[pos] == 0 && aData[pos + 1] == 0 &&
++               aData[pos + 2] == 1) {
++      code = 3;
++    }
++    if (!code || pos + code >= aSize) {
++      return pos;
++    }
++    const uint8_t type = aData[pos + code] & 0x1f;
++    if (type != 7 && type != 8) {
++      return pos;
++    }
++    // The next start code, of three bytes or four.
++    size_t next = pos + code + 1;
++    while (next + 3 <= aSize &&
++           !(aData[next] == 0 && aData[next + 1] == 0 &&
++             (aData[next + 2] == 1 ||
++              (next + 4 <= aSize && aData[next + 2] == 0 &&
++               aData[next + 3] == 1)))) {
++      next++;
++    }
++    if (next + 3 > aSize) {
++      return aSize;
++    }
++    pos = next;
++  }
++}
++
++// The worker: the component's session, the thread that drives it, and what
++// the reader's side and that thread tell each other.
++//
++// Locks. The session's lock guards everything marked "under the lock" below.
++// mCallbackLock guards mCallback alone and is held across each call of the
++// reader's callback, so that Shutdown, which clears mCallback under it, knows
++// no call is in flight or can follow when it returns.
++//
++// Errors. The reader is told of a failure only in answer to an input, where
++// it expects InputExhausted. A failure at another moment is kept until the
++// next input. And the worker tells the reader nothing at all (no picture, no
++// InputExhausted, no error, no end of a drain) while a flush is asked for,
++// after the reader gave it up, or after Shutdown: the reader asserts that no
++// error reaches it during an internal seek, which begins with a flush.
++class Worker final
++{
++public:
++  NS_INLINE_DECL_THREADSAFE_REFCOUNTING(Worker)
++
++  Worker(const VideoInfo& aInfo, MediaDataDecoderCallback* aCallback,
++         layers::ImageContainer* aImageContainer,
++         layers::KnowsCompositor* aImageAllocator, const Settings& aSettings,
++         YUVColorSpace aColorSpace, ColorRange aColorRange);
++
++  // The reader's side.
++  bool Start();
++  void Input(MediaRawData* aSample);
++  void Drain();
++  void Flush();
++  void Shutdown();
++
++private:
++  ~Worker();
++
++  // The worker's thread.
++  static void ThreadMain(void* aArg);
++  void Run();
++  void Loop();
++  bool HasWorkLocked() const;
++  void Step();
++  bool PrepareForInput();
++  bool Feed();
++  void StepDrain(int64_t aNowMs);
++  void FinishDrain(const char* aWhy);
++  void DoFlush();
++  bool ResetComponent(const char* aWhy);
++  void LogPort(const char* aWhen);
++  bool DeliverPicture(OMX_BUFFERHEADERTYPE* aBuffer);
++  void Fail(const char* aFormat, ...) MOZ_FORMAT_PRINTF(2, 3);
++  void AnswerDead();
++
++  // The worker's calls of the reader's callback. Each is dropped when
++  // WorkerMayCall() says no, and takes mCallbackLock.
++  bool WorkerMayCall();
++  void CallOutput(MediaData* aData);
++  void CallInputExhausted();
++  void CallDrainComplete();
++  void CallError();
++  // The reader's own thread answering itself, for a worker given up.
++  void ReaderGivesUp(const char* aWhy);
++  void ReaderCallError();
++  void ReaderCallDrainComplete();
++
++  // Set when the worker is made, never changed.
++  const VideoInfo mInfo;
++  const uint32_t mWidth;
++  const uint32_t mHeight;
++  const Settings mSettings;
++  const YUVColorSpace mColorSpace;
++  const ColorRange mColorRange;
++  RefPtr<layers::ImageContainer> mImageContainer;
++  RefPtr<layers::KnowsCompositor> mImageAllocator;
++
++  Session mSession;
++
++  pthread_mutex_t mCallbackLock;
++  MediaDataDecoderCallback* mCallback;
++
++  // Under the lock (the session's): what the reader asks, what the worker
++  // answers.
++  nsTArray<RefPtr<MediaRawData>> mInputs;
++  bool mDrainRequested = false;
++  bool mFlushRequested = false;
++  uint32_t mFlushesDone = 0;
++  bool mQuit = false;
++  // 0: opening. 1: open. -1: the open failed.
++  int mOpenState = 0;
++  bool mExited = false;
++  // The reader's side stopped waiting for this worker: it answers every
++  // input with an error from then on.
++  bool mGaveUp = false;
++
++  // The worker thread's own.
++  RefPtr<MediaRawData> mCurrent;
++  size_t mCurrentPos = 0;
++  size_t mHeaderEnd = 0;
++  // The sample is with the component and InputExhausted is not sent yet.
++  bool mOwesExhausted = false;
++  // The reader is owed an error in place of InputExhausted.
++  bool mErrorOwed = false;
++  bool mFedSinceOpen = false;
++  // A flush closed the component: it is opened again for the next sample.
++  bool mNeedOpen = false;
++  // The end of the stream was signalled to the component: it is reset before
++  // it gets more input.
++  bool mAfterEos = false;
++  bool mDead = false;
++  bool mHoldsToken = true;
++  bool mDraining = false;
++  bool mEosSent = false;
++  bool mEosOut = false;
++  int64_t mDrainStartMs = 0;
++  int64_t mStallSinceMs = 0;
++  nsTArray<SampleTime> mTimes;
++  int64_t mLastDuration = 0;
++  // The latest end (time plus duration) of the samples fed: the time the
++  // end-of-stream buffer carries.
++  int64_t mMaxFedEnd = 0;
++  // Samples handed over since the last picture came out (or since the open
++  // or flush), and when the first of them went in. 0: none waits.
++  uint32_t mSamplesSincePicture = 0;
++  int64_t mNoPictureSinceMs = 0;
++  // Where the pixels are in the component's buffers, from the stream's
++  // width and height. Set when the worker is made.
++  TileLayout mLayout;
++  // Holds the planes of one picture when they cannot be written straight
++  // into the image (DeliverPicture). Made at the first need.
++  UniquePtr<uint8_t[]> mScratch;
++  uint32_t mPicturesOut = 0;
++  uint32_t mSamplesIn = 0;
++  bool mLogNextPicture = true;
++  bool mWarnedUnknownTime = false;
++  bool mWarnedLong = false;
++  // 0: no picture yet. 1: the last picture was written straight into its
++  // image. 2: it went through mScratch. For one log line at each change.
++  int mLastWay = 0;
++  // The container gave a shared texture image once: from then on no image
++  // is made here to find that out again.
++  bool mSharedImages = false;
++};
++
++Worker::Worker(const VideoInfo& aInfo, MediaDataDecoderCallback* aCallback,
++               layers::ImageContainer* aImageContainer,
++               layers::KnowsCompositor* aImageAllocator,
++               const Settings& aSettings, YUVColorSpace aColorSpace,
++               ColorRange aColorRange)
++  : mInfo(aInfo)
++  , mWidth(uint32_t(aInfo.mImage.width))
++  , mHeight(uint32_t(aInfo.mImage.height))
++  , mSettings(aSettings)
++  , mColorSpace(aColorSpace)
++  , mColorRange(aColorRange)
++  , mImageContainer(aImageContainer)
++  , mImageAllocator(aImageAllocator)
++  , mCallback(aCallback)
++{
++  pthread_mutex_init(&mCallbackLock, nullptr);
++  TiledNv12Layout(mWidth, mHeight, &mLayout);
++}
++
++Worker::~Worker()
++{
++  pthread_mutex_destroy(&mCallbackLock);
++}
++
++// ---------------------------------------------------------------------------
++// The reader's side.
++
++bool
++Worker::Start()
++{
++  // The thread holds a reference of its own until it ends. It is not joined:
++  // its end is told through mExited.
++  AddRef();
++  PRThread* thread =
++    PR_CreateThread(PR_USER_THREAD, ThreadMain, this, PR_PRIORITY_NORMAL,
++                    PR_GLOBAL_THREAD, PR_UNJOINABLE_THREAD, 0);
++  if (!thread) {
++    Log("open: no thread for the worker");
++    Release();
++    ReleaseToken();
++    return false;
++  }
++  const int64_t deadline = NowMs() + kOpenAnswerMs;
++  mSession.Lock();
++  while (mOpenState == 0) {
++    if (!mSession.WaitUntilLocked(deadline) && NowMs() >= deadline) {
++      break;
++    }
++  }
++  const int state = mOpenState;
++  if (state != 1) {
++    // The worker closes whatever it has and gives the token back by itself.
++    mQuit = true;
++    mSession.NotifyLocked();
++  }
++  mSession.Unlock();
++  if (state == 0) {
++    Log("open: no answer in %d ms: not used. The worker is left to finish by "
++        "itself and holds the hardware until it does.", kOpenAnswerMs);
++    mSession.Lock();
++    const int64_t busySince = mSession.BusySinceMsLocked();
++    const char* busyWhat = mSession.BusyWhatLocked();
++    mSession.Unlock();
++    if (busySince) {
++      Log("open: the worker has been inside %s for %lld ms", busyWhat,
++          (long long)(NowMs() - busySince));
++    }
++  }
++  return state == 1;
++}
++
++// The reader stops waiting for this worker, for good. Called with no lock.
++void
++Worker::ReaderGivesUp(const char* aWhy)
++{
++  mSession.Lock();
++  const bool already = mGaveUp;
++  mGaveUp = true;
++  const int64_t busySince = mSession.BusySinceMsLocked();
++  const char* busyWhat = mSession.BusyWhatLocked();
++  mSession.Unlock();
++  if (already) {
++    return;
++  }
++  Log("GIVEN UP: %s. Every input from here is answered with an error and "
++      "software takes over.", aWhy);
++  if (busySince) {
++    Log("the worker has been inside %s for %lld ms", busyWhat,
++        (long long)(NowMs() - busySince));
++  }
++  DeclineFor(kFailDeclineMs, "a decoder was given up");
++  RememberFailedContainer(mImageContainer.get());
++}
++
++void
++Worker::Input(MediaRawData* aSample)
++{
++  mSession.Lock();
++  bool gaveUp = mGaveUp;
++  // The worker cannot watch itself when it is stuck inside the component:
++  // the reader looks at how long its present call has lasted.
++  const int64_t busySince = mSession.BusySinceMsLocked();
++  const bool stuck = !gaveUp && busySince &&
++                     NowMs() - busySince > kBusyGiveUpMs;
++  if (!gaveUp && !stuck) {
++    mInputs.AppendElement(aSample);
++    mSession.NotifyLocked();
++  }
++  mSession.Unlock();
++  if (stuck) {
++    ReaderGivesUp("the worker is stuck inside a call of the component");
++    gaveUp = true;
++  }
++  if (gaveUp) {
++    ReaderCallError();
++  }
++}
++
++void
++Worker::Drain()
++{
++  mSession.Lock();
++  const bool gaveUp = mGaveUp;
++  if (!gaveUp) {
++    mDrainRequested = true;
++    mSession.NotifyLocked();
++  }
++  mSession.Unlock();
++  if (gaveUp) {
++    ReaderCallDrainComplete();
++  }
++}
++
++void
++Worker::Flush()
++{
++  const int64_t deadline = NowMs() + kFlushAnswerMs;
++  mSession.Lock();
++  // What the reader queued before the flush is dropped here. The worker
++  // drops what it holds itself when it sees the request.
++  mInputs.Clear();
++  mDrainRequested = false;
++  if (mGaveUp || mExited) {
++    mSession.Unlock();
++    return;
++  }
++  mFlushRequested = true;
++  const uint32_t want = mFlushesDone + 1;
++  mSession.NotifyLocked();
++  while (mFlushesDone < want && !mExited) {
++    if (!mSession.WaitUntilLocked(deadline) && NowMs() >= deadline) {
++      break;
++    }
++  }
++  const bool done = mFlushesDone >= want || mExited;
++  mSession.Unlock();
++  if (!done) {
++    ReaderGivesUp("the worker did not answer a flush in 2000 ms");
++  }
++}
++
++void
++Worker::Shutdown()
++{
++  // No call of the reader's callback is in flight after this, and none
++  // follows.
++  pthread_mutex_lock(&mCallbackLock);
++  mCallback = nullptr;
++  pthread_mutex_unlock(&mCallbackLock);
++
++  mSession.Lock();
++  // A worker the reader has given up on was waited for already (the flush's
++  // 2000 ms): it gets a moment more, not a second full wait.
++  const int waitMs = mGaveUp ? kGaveUpAnswerMs : kShutdownAnswerMs;
++  const int64_t deadline = NowMs() + waitMs;
++  mQuit = true;
++  mInputs.Clear();
++  mSession.NotifyLocked();
++  while (!mExited) {
++    if (!mSession.WaitUntilLocked(deadline) && NowMs() >= deadline) {
++      break;
++    }
++  }
++  const bool exited = mExited;
++  const int64_t busySince = mSession.BusySinceMsLocked();
++  const char* busyWhat = mSession.BusyWhatLocked();
++  mSession.Unlock();
++  if (!exited) {
++    Log("shutdown: the component did not close in %d ms: left behind. The "
++        "hardware decoder stays unavailable to this process until it does.",
++        waitMs);
++    if (busySince) {
++      Log("shutdown: the worker has been inside %s for %lld ms", busyWhat,
++          (long long)(NowMs() - busySince));
++    }
++  }
++}
++
++// ---------------------------------------------------------------------------
++// The callback, from either side.
++
++bool
++Worker::WorkerMayCall()
++{
++  mSession.Lock();
++  const bool allowed = !mFlushRequested && !mQuit && !mGaveUp;
++  mSession.Unlock();
++  return allowed;
++}
++
++void
++Worker::CallOutput(MediaData* aData)
++{
++  if (!WorkerMayCall()) {
++    return;
++  }
++  pthread_mutex_lock(&mCallbackLock);
++  if (mCallback) {
++    mCallback->Output(aData);
++  }
++  pthread_mutex_unlock(&mCallbackLock);
++}
++
++void
++Worker::CallInputExhausted()
++{
++  if (!WorkerMayCall()) {
++    return;
++  }
++  pthread_mutex_lock(&mCallbackLock);
++  if (mCallback) {
++    mCallback->InputExhausted();
++  }
++  pthread_mutex_unlock(&mCallbackLock);
++}
++
++void
++Worker::CallDrainComplete()
++{
++  if (!WorkerMayCall()) {
++    return;
++  }
++  pthread_mutex_lock(&mCallbackLock);
++  if (mCallback) {
++    mCallback->DrainComplete();
++  }
++  pthread_mutex_unlock(&mCallbackLock);
++}
++
++void
++Worker::CallError()
++{
++  // A flush that is asked for drops the error here. The decoder stays
++  // failed, and the first input after the flush is answered with it.
++  if (!WorkerMayCall()) {
++    return;
++  }
++  ReaderCallError();
++}
++
++void
++Worker::ReaderCallError()
++{
++  // The reader shuts this decoder down, makes a new one and goes on from
++  // the last picture it showed. The module declines for a while and keeps
++  // this video in its list, so the new one is software's.
++  pthread_mutex_lock(&mCallbackLock);
++  if (mCallback) {
++    mCallback->Error(
++      MediaResult(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER,
++                  RESULT_DETAIL("jihad omx: the hardware decoder failed")));
++  }
++  pthread_mutex_unlock(&mCallbackLock);
++}
++
++void
++Worker::ReaderCallDrainComplete()
++{
++  pthread_mutex_lock(&mCallbackLock);
++  if (mCallback) {
++    mCallback->DrainComplete();
++  }
++  pthread_mutex_unlock(&mCallbackLock);
++}
++
++// ---------------------------------------------------------------------------
++// The worker's thread.
++
++/* static */ void
++Worker::ThreadMain(void* aArg)
++{
++  // Takes over the reference Start() added.
++  RefPtr<Worker> self = dont_AddRef(static_cast<Worker*>(aArg));
++  PR_SetCurrentThreadName("JihadOmx");
++  self->Run();
++}
++
++void
++Worker::Run()
++{
++  const bool opened = mSession.Open(mWidth, mHeight, kOpenBudgetMs);
++  if (opened) {
++    LogPort("open");
++  }
++  mSession.Lock();
++  mOpenState = opened ? 1 : -1;
++  mSession.NotifyLocked();
++  mSession.Unlock();
++
++  if (opened) {
++    Loop();
++  }
++
++  const int64_t t0 = NowMs();
++  mSession.Close();
++  mCurrent = nullptr;
++  if (mHoldsToken) {
++    mHoldsToken = false;
++    ReleaseToken();
++  }
++  Log("shutdown: closed and the hardware given back, %lld ms; %u samples in, "
++      "%u pictures out", (long long)(NowMs() - t0), mSamplesIn, mPicturesOut);
++  mSession.Lock();
++  mInputs.Clear();
++  mExited = true;
++  mSession.NotifyLocked();
++  mSession.Unlock();
++}
++
++void
++Worker::Loop()
++{
++  for (;;) {
++    mSession.Lock();
++    for (;;) {
++      if (mQuit || mFlushRequested || HasWorkLocked()) {
++        break;
++      }
++      // While a time limit runs (a sample waiting for a buffer, a drain) the
++      // worker looks again every 50 ms. Otherwise it sleeps until it is
++      // notified, a second at a time.
++      const bool timed =
++        !mDead && (!!mCurrent || mOwesExhausted || mDraining ||
++                   mSamplesSincePicture >= kNoPictureSamples);
++      mSession.WaitUntilLocked(NowMs() + (timed ? 50 : 1000));
++      if (timed) {
++        break;
++      }
++    }
++    const bool quit = mQuit;
++    const bool flush = mFlushRequested;
++    mSession.Unlock();
++    if (quit) {
++      return;
++    }
++    if (flush) {
++      DoFlush();
++      continue;
++    }
++    Step();
++  }
++}
++
++// True when Step() has something to do now. Every condition here is one that
++// Step() ends, so the loop cannot spin.
++bool
++Worker::HasWorkLocked() const
++{
++  if (mDead) {
++    return !mInputs.IsEmpty() || mDrainRequested;
++  }
++  if (mSession.ErrorsLocked() || mSession.HasDoneOutputLocked() ||
++      mSession.PortChangedLocked()) {
++    return true;
++  }
++  const bool freeInput = mSession.FreeInputsLocked() > 0;
++  if (!mCurrent && !mOwesExhausted && !mInputs.IsEmpty()) {
++    return true;
++  }
++  if (mCurrent && (freeInput || mNeedOpen || mAfterEos)) {
++    return true;
++  }
++  if (mOwesExhausted && freeInput) {
++    return true;
++  }
++  if (mDrainRequested && !mDraining) {
++    return true;
++  }
++  if (mDraining && !mEosSent && !mCurrent && freeInput) {
++    return true;
++  }
++  return false;
++}
++
++void
++Worker::Step()
++{
++  if (mDead) {
++    AnswerDead();
++    return;
++  }
++
++  // 1. An error the component reported.
++  mSession.Lock();
++  const uint32_t errors = mSession.ErrorsLocked();
++  const uint32_t lastError = mSession.LastErrorLocked();
++  mSession.Unlock();
++  if (errors) {
++    Fail("the component reported error 0x%x", lastError);
++    return;
++  }
++
++  // 2. The pictures the component filled, oldest first. Each buffer goes
++  // back to the component as soon as its picture is copied out.
++  while (OMX_BUFFERHEADERTYPE* buffer = mSession.TakeDoneOutput()) {
++    const bool eos = !!(buffer->nFlags & OMX_BUFFERFLAG_EOS);
++    if (buffer->nFilledLen > 0) {
++      // The last buffer of a stream can carry a picture and the end-of-stream
++      // flag together (the Flash player's trace: len 196608, flags 0x11).
++      if (!DeliverPicture(buffer)) {
++        return;
++      }
++    } else if (TraceOn()) {
++      Log("out: an empty buffer, flags 0x%lx", (unsigned long)buffer->nFlags);
++    }
++    if (eos) {
++      // Nothing more is asked of the component until it is reset.
++      mEosOut = true;
++      mAfterEos = true;
++    } else {
++      mSession.GiveBack(buffer);
++    }
++  }
++
++  // 3. The output port changed (the stream's real size is known).
++  mSession.Lock();
++  const bool portChanged = mSession.PortChangedLocked();
++  mSession.Unlock();
++  if (portChanged) {
++    if (!mSession.Reconfigure()) {
++      Fail("the output port could not be reconfigured");
++      return;
++    }
++    LogPort("reconfigure");
++  }
++
++  // 4. The next sample, one at a time.
++  if (!mCurrent && !mOwesExhausted) {
++    mSession.Lock();
++    if (!mInputs.IsEmpty()) {
++      mCurrent = mInputs[0];
++      mInputs.RemoveElementAt(0);
++    }
++    mSession.Unlock();
++    mCurrentPos = 0;
++    mHeaderEnd = 0;
++  }
++  if (mCurrent) {
++    if (!PrepareForInput() || !Feed()) {
++      return;
++    }
++  }
++
++  // 5. InputExhausted, once the sample is with the component AND an input
++  // buffer is free for the next one. It does not wait for a picture: the
++  // component keeps two pictures inside before the first comes out.
++  mSession.Lock();
++  const bool freeInput = mSession.FreeInputsLocked() > 0;
++  mSession.Unlock();
++  if (mOwesExhausted && freeInput) {
++    mOwesExhausted = false;
++    mStallSinceMs = 0;
++    CallInputExhausted();
++  }
++
++  // 6. The component has stopped taking input when a sample waits too long
++  // for an input buffer. The clock starts again at each buffer handed over
++  // (Feed) and each InputExhausted.
++  const int64_t now = NowMs();
++  if (mCurrent || mOwesExhausted) {
++    if (!mStallSinceMs) {
++      mStallSinceMs = now;
++    } else if (now - mStallSinceMs > kStallMs) {
++      Fail("no input buffer came back in %d ms", kStallMs);
++      return;
++    }
++  } else {
++    mStallSinceMs = 0;
++  }
++
++  // 7. The component takes samples and gives no picture. Input buffers
++  // come back and the stall rule above sees nothing wrong, so this one
++  // counts samples against pictures.
++  if (mSamplesSincePicture >= kNoPictureSamples && mNoPictureSinceMs &&
++      now - mNoPictureSinceMs > kNoPictureMs) {
++    Fail("%u samples in and no picture for %lld ms", mSamplesSincePicture,
++         (long long)(now - mNoPictureSinceMs));
++    return;
++  }
++
++  // 8. The drain.
++  StepDrain(now);
++}
++
++// The component made ready for the sample in mCurrent. False after Fail().
++bool
++Worker::PrepareForInput()
++{
++  if (mNeedOpen) {
++    const int64_t t0 = NowMs();
++    if (!mSession.Open(mWidth, mHeight, kOpenBudgetMs)) {
++      Fail("the component could not be opened again after a flush");
++      return false;
++    }
++    LogPort("reopen");
++    mNeedOpen = false;
++    mAfterEos = false;
++    mFedSinceOpen = false;
++    mEosOut = false;
++    mSamplesSincePicture = 0;
++    mNoPictureSinceMs = 0;
++    Log("reopen: the component is open again for the input after a flush, "
++        "%lld ms", (long long)(NowMs() - t0));
++  } else if (mAfterEos) {
++    if (!ResetComponent("input after the end of the stream")) {
++      Fail("the component could not be reset after the end of the stream");
++      return false;
++    }
++  }
++  return true;
++}
++
++// The sample in mCurrent handed to the component, as far as free input
++// buffers allow. False after Fail().
++bool
++Worker::Feed()
++{
++  while (mCurrent) {
++    mSession.Lock();
++    const bool freeInput = mSession.FreeInputsLocked() > 0;
++    mSession.Unlock();
++    if (!freeInput) {
++      return true;
++    }
++    const uint8_t* data = mCurrent->Data();
++    const size_t size = mCurrent->Size();
++    if (!data || !size) {
++      // Nothing to decode in it: answered like any sample.
++      mCurrent = nullptr;
++      mOwesExhausted = true;
++      return true;
++    }
++    if (mCurrentPos == 0) {
++      // The parameter sets H264Converter puts before the first key picture
++      // after a decoder is made or flushed go in a buffer of their own,
++      // marked as codec configuration, as the probe sends them. Later
++      // samples go whole, parameter sets included.
++      mHeaderEnd = 0;
++      if (mSettings.mSplitHeaders && !mFedSinceOpen) {
++        mHeaderEnd = LeadingParameterSets(data, size);
++        if (mHeaderEnd >= size) {
++          mHeaderEnd = 0;
++        }
++      }
++      SampleTime time;
++      time.mTime = mCurrent->mTime;
++      time.mDuration = mCurrent->mDuration;
++      time.mOffset = mCurrent->mOffset;
++      time.mKeyframe = mCurrent->mKeyframe;
++      if (time.mTime + time.mDuration > mMaxFedEnd) {
++        mMaxFedEnd = time.mTime + time.mDuration;
++      }
++      if (mTimes.Length() >= kMaxTimes) {
++        mTimes.RemoveElementAt(0);
++      }
++      mTimes.AppendElement(time);
++    }
++    size_t end = size;
++    uint32_t flags = OMX_BUFFERFLAG_ENDOFFRAME;
++    if (mCurrentPos < mHeaderEnd) {
++      end = mHeaderEnd;
++      flags |= OMX_BUFFERFLAG_CODECCONFIG;
++    }
++    const size_t length = end - mCurrentPos;
++    if (length > mSession.InputBufferSize()) {
++      Fail("a sample of %u bytes is larger than the input buffer (%u)",
++           unsigned(length), mSession.InputBufferSize());
++      return false;
++    }
++    const OMX_ERRORTYPE r =
++      mSession.SendInput(data + mCurrentPos, uint32_t(length), mCurrent->mTime,
++                         flags);
++    if (r != OMX_ErrorNone) {
++      Fail("EmptyThisBuffer failed: 0x%x", unsigned(r));
++      return false;
++    }
++    if (TraceOn()) {
++      Log("in: time %lld us, %u B, flags 0x%x, key %d",
++          (long long)mCurrent->mTime, unsigned(length), flags,
++          int(mCurrent->mKeyframe));
++    }
++    mCurrentPos = end;
++    mStallSinceMs = 0;
++    if (mCurrentPos >= size) {
++      mCurrent = nullptr;
++      mOwesExhausted = true;
++      mFedSinceOpen = true;
++      mSamplesIn++;
++      if (mSamplesSincePicture++ == 0) {
++        mNoPictureSinceMs = NowMs();
++      }
++    }
++  }
++  return true;
++}
++
++void
++Worker::StepDrain(int64_t aNowMs)
++{
++  mSession.Lock();
++  if (mDrainRequested && !mDraining) {
++    mDraining = true;
++    mEosSent = false;
++    mEosOut = false;
++    mDrainStartMs = aNowMs;
++    mSession.ClearEosEventLocked();
++  }
++  const bool freeInput = mSession.FreeInputsLocked() > 0;
++  const int64_t eosEventAt = mSession.EosEventAtMsLocked();
++  mSession.Unlock();
++  if (!mDraining) {
++    return;
++  }
++  if (!mEosSent && !mCurrent) {
++    if (!mFedSinceOpen || mNeedOpen || mAfterEos) {
++      FinishDrain("nothing is inside the component");
++      return;
++    }
++    if (freeInput) {
++      // An empty buffer with the end-of-stream flag, as the probe sends,
++      // and stamped as the probe stamps it: with a time of its own after
++      // every sample's (not 0, which a component that keeps its times in
++      // order could hand to a picture).
++      const OMX_ERRORTYPE r =
++        mSession.SendInput(nullptr, 0, mMaxFedEnd, OMX_BUFFERFLAG_EOS);
++      if (r != OMX_ErrorNone) {
++        // Fail() completes the drain.
++        Fail("the end-of-stream buffer was refused: 0x%x", unsigned(r));
++        return;
++      }
++      mEosSent = true;
++      mAfterEos = true;
++      if (TraceOn()) {
++        Log("in: end of stream");
++      }
++    }
++  }
++  if (mEosOut) {
++    FinishDrain("the end of the stream came out");
++  } else if (mEosSent && eosEventAt &&
++             aNowMs - eosEventAt > kEosEventGraceMs) {
++    FinishDrain("the end-of-stream event came, with no last buffer after it");
++  } else if (aNowMs - mDrainStartMs > kDrainMs) {
++    FinishDrain("TIMED OUT, completed anyway");
++  }
++}
++
++void
++Worker::FinishDrain(const char* aWhy)
++{
++  mDraining = false;
++  mSession.Lock();
++  mDrainRequested = false;
++  mSession.Unlock();
++  Log("drain: %s, %lld ms; %u samples in, %u pictures out", aWhy,
++      (long long)(NowMs() - mDrainStartMs), mSamplesIn, mPicturesOut);
++  CallDrainComplete();
++}
++
++// The reader's Flush(). It waits for this (kFlushAnswerMs at most).
++void
++Worker::DoFlush()
++{
++  const int64_t t0 = NowMs();
++  mCurrent = nullptr;
++  mCurrentPos = 0;
++  mOwesExhausted = false;
++  mErrorOwed = false;
++  mStallSinceMs = 0;
++  mDraining = false;
++  mEosSent = false;
++  mEosOut = false;
++  mTimes.Clear();
++  mMaxFedEnd = 0;
++  mSamplesSincePicture = 0;
++  mNoPictureSinceMs = 0;
++
++  const char* what;
++  if (mDead) {
++    what = "the decoder has failed, nothing to do";
++  } else if (mNeedOpen) {
++    what = "the component is closed already";
++  } else if (!mFedSinceOpen && !mAfterEos) {
++    // A flush right after the decoder is made, or two in a row.
++    what = "nothing was fed since the open, the component is kept";
++  } else {
++    // OMX_CommandFlush on both ports: every buffer comes back, the output's
++    // are handed to the component again. On the device this takes 12 ms and
++    // the first picture comes 46 ms after it, fed from the next key picture
++    // with the parameter sets before it (H264Converter does that). It is not
++    // used once the end of the stream was signalled: whether the component
++    // decodes again after that and a flush has not been seen on the device.
++    const bool tryFlush = mSettings.mFlushMode == 1 && !mAfterEos;
++    if (tryFlush && mSession.FlushPorts()) {
++      mSession.GiveBackAll();
++      mFedSinceOpen = false;
++      what = "OMX flush on both ports, the output buffers given back";
++    } else {
++      // The other way, and what follows an OMX flush that failed: the
++      // component is freed and a new one taken, as the Flash player does for
++      // a seek. The close is done here. The open waits for the next input,
++      // so a flush that is followed by Shutdown, or by a pause, does not take
++      // the hardware again for nothing.
++      if (tryFlush) {
++        mSession.MarkBroken();
++      }
++      mSession.Close();
++      mNeedOpen = true;
++      what = tryFlush
++               ? "the OMX flush FAILED: closed, opened again at the next input"
++               : "closed, opened again at the next input";
++    }
++  }
++
++  mSession.Lock();
++  mFlushRequested = false;
++  mFlushesDone++;
++  mSession.NotifyLocked();
++  mSession.Unlock();
++  Log("flush: %s, %lld ms", what, (long long)(NowMs() - t0));
++}
++
++// The component made new without a flush from the reader: for input that
++// comes after the end of the stream was signalled. Always a close and an open
++// (see DoFlush for why not an OMX flush).
++bool
++Worker::ResetComponent(const char* aWhy)
++{
++  const int64_t t0 = NowMs();
++  mSession.Close();
++  const bool ok = mSession.Open(mWidth, mHeight, kOpenBudgetMs);
++  if (ok) {
++    LogPort("reset");
++  }
++  mAfterEos = false;
++  mFedSinceOpen = false;
++  mEosOut = false;
++  mSamplesSincePicture = 0;
++  mNoPictureSinceMs = 0;
++  Log("reset (%s): closed and opened again, %s, %lld ms", aWhy,
++      ok ? "ok" : "FAILED", (long long)(NowMs() - t0));
++  return ok;
++}
++
++// One line that sets what the port says beside what this module reads. The
++// two are independent: the layout comes from the stream's width and height.
++void
++Worker::LogPort(const char* aWhen)
++{
++  const PortGeometry& port = mSession.Geometry();
++  mLogNextPicture = true;
++  Log("%s: the port says %ux%u stride %d slice %u, %u buffers of %u B, "
++      "colour format 0x%x (not acted on). Read as tiles for %ux%u: %u "
++      "across, %u rows of luma tiles, %u of chroma, chroma at %u, %u B a "
++      "picture%s",
++      aWhen, port.mFrameWidth, port.mFrameHeight, port.mStride,
++      port.mSliceHeight, port.mBufferCount, port.mBufferSize,
++      port.mColorFormat, mWidth, mHeight, mLayout.mTilesWide,
++      mLayout.mLumaTilesHigh, mLayout.mChromaTilesHigh, mLayout.mChromaOffset,
++      mLayout.mBytesNeeded,
++      port.mBufferSize < mLayout.mBytesNeeded
++        ? " (MORE than a buffer holds: expected before the port's change, "
++          "a failure after it)" : "");
++}
++
++// One filled output buffer made into a picture for the reader. The buffer is
++// only read here: the caller gives it back. False after Fail().
++//
++// Copies. The decoder's buffer is slow to read (118 to 184 MB/s measured on
++// the device), so each of its bytes is read once, by DetileToPlanes, which
++// writes the Y, Cb and Cr planes in one pass. Where the image lets its buffer
++// be written directly that pass is the only copy. Where it does not (an image
++// backed by a texture shared with the compositor, which must come from its
++// recycler) the planes go to mScratch first and the image copies them from
++// there: a second copy, from ordinary memory.
++bool
++Worker::DeliverPicture(OMX_BUFFERHEADERTYPE* aBuffer)
++{
++  const int64_t time = int64_t(aBuffer->nTimeStamp);
++
++  // What the sample of this time carried in.
++  SampleTime sample;
++  bool known = false;
++  for (uint32_t i = 0; i < mTimes.Length(); i++) {
++    if (mTimes[i].mTime == time) {
++      sample = mTimes[i];
++      mTimes.RemoveElementAt(i);
++      known = true;
++      break;
++    }
++  }
++  if (known) {
++    mLastDuration = sample.mDuration;
++  } else {
++    sample.mTime = time;
++    sample.mDuration = mLastDuration;
++    sample.mOffset = 0;
++    sample.mKeyframe = false;
++    if (!mWarnedUnknownTime) {
++      mWarnedUnknownTime = true;
++      Log("picture: time %lld us is not the time of a sample fed. Durations "
++          "are guessed for such pictures (logged once)", (long long)time);
++    }
++  }
++
++  const uint32_t available =
++    aBuffer->nAllocLen > aBuffer->nOffset
++      ? uint32_t(aBuffer->nAllocLen - aBuffer->nOffset) : 0;
++  const uint32_t filled = uint32_t(aBuffer->nFilledLen);
++  if (mLogNextPicture || TraceOn()) {
++    mLogNextPicture = false;
++    Log("out: time %lld us, %lu B filled of %lu, offset %lu, flags 0x%lx; "
++        "%u B read; the sample is %s",
++        (long long)time, (unsigned long)aBuffer->nFilledLen,
++        (unsigned long)aBuffer->nAllocLen, (unsigned long)aBuffer->nOffset,
++        (unsigned long)aBuffer->nFlags, mLayout.mBytesNeeded,
++        known ? "known" : "UNKNOWN");
++  }
++  // Never read past the buffer or past what the component filled. On the
++  // device a picture fills its buffer exactly (368640, 663552, 1433600 B).
++  if (mLayout.mBytesNeeded > available || mLayout.mBytesNeeded > filled) {
++    Fail("a picture of %ux%u is %u B in tiles and the buffer holds %u, %u "
++         "of them filled", mWidth, mHeight, mLayout.mBytesNeeded, available,
++         filled);
++    return false;
++  }
++  if (filled > mLayout.mBytesNeeded && !mWarnedLong) {
++    mWarnedLong = true;
++    Log("picture: the component filled %u B and a picture of %ux%u is %u B "
++        "in tiles: the layout may not be this stream's (logged once)", filled,
++        mWidth, mHeight, mLayout.mBytesNeeded);
++  }
++  const uint8_t* tiles = aBuffer->pBuffer + aBuffer->nOffset;
++  const gfx::IntRect pictureRect = mInfo.ScaledImageRect(mWidth, mHeight);
++  const uint32_t chromaWidth = (mWidth + 1) / 2;
++
++  RefPtr<VideoData> picture;
++  RefPtr<layers::PlanarYCbCrImage> image;
++  uint8_t* direct = nullptr;
++  if (mImageContainer && !mSharedImages) {
++    image = mImageContainer->CreatePlanarYCbCrImage();
++    if (image && image->AsSharedPlanarYCbCrImage()) {
++      // Found out once. From here no image is made only to be asked its
++      // class and thrown away: CreateAndCopyData makes the one that is used.
++      mSharedImages = true;
++      image = nullptr;
++    } else if (image) {
++      direct = image->AllocateAndGetNewBuffer(mLayout.mPlanarBytes);
++    }
++  }
++  if (direct) {
++    // The one-copy way: the planes are written into the image's own buffer
++    // and the image is told where they are.
++    DetileToPlanes(tiles, mLayout, mSettings.mSwapChroma, direct);
++    layers::PlanarYCbCrData data;
++    data.mYChannel = direct;
++    data.mYStride = int32_t(mLayout.mYStride);
++    data.mYSize = gfx::IntSize(int32_t(mWidth), int32_t(mHeight));
++    data.mYSkip = 0;
++    data.mCbChannel = direct + mLayout.mCbOffset;
++    data.mCrChannel = direct + mLayout.mCrOffset;
++    data.mCbCrStride = int32_t(mLayout.mCbCrStride);
++    data.mCbCrSize =
++      gfx::IntSize(int32_t(chromaWidth), int32_t(mLayout.mChromaHeight));
++    data.mCbSkip = 0;
++    data.mCrSkip = 0;
++    data.mPicX = pictureRect.x;
++    data.mPicY = pictureRect.y;
++    data.mPicSize = pictureRect.Size();
++    data.mStereoMode = mInfo.mStereoMode;
++    data.mYUVColorSpace = mColorSpace;
++    data.mColorRange = mColorRange;
++    // As VideoData::SetVideoDataToImage does: no conversion to RGB now.
++    image->SetDelayedConversion(true);
++    if (!image->AdoptData(data)) {
++      Fail("the image did not take a picture of %ux%u", mWidth, mHeight);
++      return false;
++    }
++    picture =
++      VideoData::CreateFromImage(mInfo, sample.mOffset, time, sample.mDuration,
++                                 image, sample.mKeyframe, -1, pictureRect);
++  } else {
++    // The two-copy way, through the engine's own CreateAndCopyData, which
++    // also covers a reader without an image container.
++    if (!mScratch) {
++      mScratch.reset(new (fallible) uint8_t[mLayout.mPlanarBytes]);
++      if (!mScratch) {
++        Fail("no memory for a picture's planes (%u B)", mLayout.mPlanarBytes);
++        return false;
++      }
++    }
++    DetileToPlanes(tiles, mLayout, mSettings.mSwapChroma, mScratch.get());
++    VideoData::YCbCrBuffer b;
++    b.mPlanes[0].mData = mScratch.get();
++    b.mPlanes[0].mWidth = mWidth;
++    b.mPlanes[0].mHeight = mHeight;
++    b.mPlanes[0].mStride = mLayout.mYStride;
++    b.mPlanes[0].mOffset = 0;
++    b.mPlanes[0].mSkip = 0;
++    b.mPlanes[1].mData = mScratch.get() + mLayout.mCbOffset;
++    b.mPlanes[1].mWidth = chromaWidth;
++    b.mPlanes[1].mHeight = mLayout.mChromaHeight;
++    b.mPlanes[1].mStride = mLayout.mCbCrStride;
++    b.mPlanes[1].mOffset = 0;
++    b.mPlanes[1].mSkip = 0;
++    b.mPlanes[2] = b.mPlanes[1];
++    b.mPlanes[2].mData = mScratch.get() + mLayout.mCrOffset;
++    b.mYUVColorSpace = mColorSpace;
++    b.mColorRange = mColorRange;
++    picture =
++      VideoData::CreateAndCopyData(mInfo, mImageContainer, sample.mOffset,
++                                   time, sample.mDuration, b, sample.mKeyframe,
++                                   -1, pictureRect, mImageAllocator);
++  }
++  if (!picture) {
++    Fail("no image for a picture of %ux%u", mWidth, mHeight);
++    return false;
++  }
++  const int way = direct ? 1 : 2;
++  if (way != mLastWay) {
++    mLastWay = way;
++    Log("picture: %s", direct
++          ? "written straight into the image's buffer (one copy)"
++          : "through a scratch buffer and the image's CopyData (two copies: "
++            "the image is a shared texture, or there is no container)");
++  }
++  mPicturesOut++;
++  mSamplesSincePicture = 0;
++  mNoPictureSinceMs = 0;
++  // The reader wants pictures in presentation order, and the device's
++  // decoder gives them so, each with the time of its sample (900 of 900 with
++  // B pictures, main and high profile): they go on as they come.
++  CallOutput(picture);
++  return true;
++}
++
++// A failure after the decoder was given to the reader. The component is
++// closed at once, the hardware given back, and the module declines new
++// videos for a while so that the decoder the reader makes next is software's.
++void
++Worker::Fail(const char* aFormat, ...)
++{
++  char reason[256];
++  va_list args;
++  va_start(args, aFormat);
++  vsnprintf(reason, sizeof(reason), aFormat, args);
++  va_end(args);
++  Log("FAILED: %s (%u samples in, %u pictures out)", reason, mSamplesIn,
++      mPicturesOut);
++  DeclineFor(kFailDeclineMs, "a decoder failed in mid-stream");
++  // This video is software's from now on, at every decoder made for it.
++  RememberFailedContainer(mImageContainer.get());
++
++  const int64_t t0 = NowMs();
++  mSession.MarkBroken();
++  mSession.Close();
++  if (mHoldsToken) {
++    mHoldsToken = false;
++    ReleaseToken();
++  }
++  Log("after the failure: the hardware given back, %lld ms",
++      (long long)(NowMs() - t0));
++
++  mDead = true;
++  mNeedOpen = false;
++  mErrorOwed = mErrorOwed || !!mCurrent || mOwesExhausted;
++  mCurrent = nullptr;
++  mOwesExhausted = false;
++  mTimes.Clear();
++  mSamplesSincePicture = 0;
++  mNoPictureSinceMs = 0;
++  AnswerDead();
++}
++
++// The reader's requests answered by a decoder that has failed: an error for
++// an input, a completion for a drain.
++void
++Worker::AnswerDead()
++{
++  mSession.Lock();
++  const bool inputs = !mInputs.IsEmpty();
++  mInputs.Clear();
++  const bool drain = mDrainRequested;
++  mDrainRequested = false;
++  mSession.Unlock();
++  mDraining = false;
++  if (inputs || mErrorOwed) {
++    mErrorOwed = false;
++    CallError();
++  }
++  if (drain) {
++    CallDrainComplete();
++  }
++}
++
++} // namespace jihadomx
++
++// ---------------------------------------------------------------------------
++// The shell the reader holds.
++
++/* static */ already_AddRefed<MediaDataDecoder>
++JihadOmxVideoDecoder::Create(const CreateDecoderParams& aParams)
++{
++  using namespace jihadomx;
++  const VideoInfo& config = aParams.VideoConfig();
++
++  Settings settings;
++  settings.mSwapChroma = MediaPrefs::PDMJihadOmxSwapChroma();
++  settings.mFlushMode = MediaPrefs::PDMJihadOmxFlushMode();
++  settings.mSplitHeaders = MediaPrefs::PDMJihadOmxSplitHeaders();
++
++  // The colour space and range FFmpeg's decoder would set for this stream
++  // (FFmpegVideoDecoder::CreateImage), read from the stream's headers.
++  YUVColorSpace colorSpace = YUVColorSpace::BT601;
++  ColorRange colorRange = ColorRange::LIMITED;
++  mp4_demuxer::SPSData sps;
++  if (mp4_demuxer::H264::DecodeSPSFromExtraData(config.mExtraData, sps)) {
++    if (sps.colour_description_present_flag) {
++      if (sps.matrix_coefficients == 1) {
++        colorSpace = YUVColorSpace::BT709;
++      } else if (sps.matrix_coefficients == 5 ||
++                 sps.matrix_coefficients == 6) {
++        colorSpace = YUVColorSpace::BT601;
++      }
++    }
++    if (sps.video_full_range_flag) {
++      colorRange = ColorRange::FULL;
++    }
++  }
++
++  Log("create: %dx%d (shown %dx%d), %s, %s range; swap-chroma %d, flush mode "
++      "%u, split-headers %d",
++      config.mImage.width, config.mImage.height, config.mDisplay.width,
++      config.mDisplay.height,
++      colorSpace == YUVColorSpace::BT709 ? "BT.709" : "BT.601",
++      colorRange == ColorRange::FULL ? "full" : "limited",
++      int(settings.mSwapChroma), settings.mFlushMode,
++      int(settings.mSplitHeaders));
++
++  RefPtr<Worker> worker =
++    new Worker(config, aParams.mCallback, aParams.mImageContainer,
++               aParams.mKnowsCompositor, settings, colorSpace, colorRange);
++  if (!worker->Start()) {
++    return nullptr;
++  }
++  RefPtr<MediaDataDecoder> decoder = new JihadOmxVideoDecoder(worker);
++  return decoder.forget();
++}
++
++JihadOmxVideoDecoder::JihadOmxVideoDecoder(jihadomx::Worker* aWorker)
++  : mWorker(aWorker)
++{
++}
++
++JihadOmxVideoDecoder::~JihadOmxVideoDecoder()
++{
++  // A decoder let go without Shutdown would leave its thread, the token and
++  // the reader's callback behind.
++  Shutdown();
++}
++
++RefPtr<MediaDataDecoder::InitPromise>
++JihadOmxVideoDecoder::Init()
++{
++  // The component is open and executing since Create(): there is nothing
++  // left that could fail here, and a rejection here would be an error to the
++  // page.
++  return InitPromise::CreateAndResolve(TrackInfo::kVideoTrack, __func__);
++}
++
++void
++JihadOmxVideoDecoder::Input(MediaRawData* aSample)
++{
++  mWorker->Input(aSample);
++}
++
++void
++JihadOmxVideoDecoder::Flush()
++{
++  mWorker->Flush();
++}
++
++void
++JihadOmxVideoDecoder::Drain()
++{
++  mWorker->Drain();
++}
++
++void
++JihadOmxVideoDecoder::Shutdown()
++{
++  // Once: the destructor calls this too.
++  if (mShutdown) {
++    return;
++  }
++  mShutdown = true;
++  mWorker->Shutdown();
++}
++
++} // namespace mozilla
+diff --git a/dom/media/platforms/jihadomx/JihadOmxVideoDecoder.h b/dom/media/platforms/jihadomx/JihadOmxVideoDecoder.h
+new file mode 100644
+index 0000000000..041d38b262
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/JihadOmxVideoDecoder.h
+@@ -0,0 +1,60 @@
++/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#if !defined(JihadOmxVideoDecoder_h_)
++#define JihadOmxVideoDecoder_h_
++
++// Jihad (T-695): H.264 decoded by the TouchPad's hardware decoder. The
++// decoder object the reader holds is a thin shell. The work is done by a
++// worker with a thread of its own (JihadOmxVideoDecoder.cpp), the only thread
++// that calls the OpenMAX component. The shell asks the worker and waits a
++// bounded time for its answer, so a component that stops answering costs a
++// thread left behind and never a blocked reader.
++
++#include "PlatformDecoderModule.h"
++#include "mozilla/RefPtr.h"
++
++namespace mozilla {
++
++namespace jihadomx {
++class Worker;
++} // namespace jihadomx
++
++class JihadOmxVideoDecoder final : public MediaDataDecoder
++{
++public:
++  // The component opened and taken to Executing before this returns. Null
++  // when it could not be, with nothing left open. The caller holds the
++  // module's token. It is given back by the worker when the component is
++  // closed, also when this returns null.
++  static already_AddRefed<MediaDataDecoder>
++  Create(const CreateDecoderParams& aParams);
++
++  RefPtr<InitPromise> Init() override;
++  void Input(MediaRawData* aSample) override;
++  void Flush() override;
++  void Drain() override;
++  void Shutdown() override;
++  bool IsHardwareAccelerated(nsACString& aFailureReason) const override
++  {
++    return true;
++  }
++  const char* GetDescriptionName() const override
++  {
++    return "jihad omx h264 hardware decoder";
++  }
++
++private:
++  explicit JihadOmxVideoDecoder(jihadomx::Worker* aWorker);
++  ~JihadOmxVideoDecoder();
++
++  RefPtr<jihadomx::Worker> mWorker;
++  // The reader's thread only (Shutdown and the destructor).
++  bool mShutdown = false;
++};
++
++} // namespace mozilla
++
++#endif // JihadOmxVideoDecoder_h_
+diff --git a/dom/media/platforms/jihadomx/moz.build b/dom/media/platforms/jihadomx/moz.build
+new file mode 100644
+index 0000000000..8ab450d78f
+--- /dev/null
++++ b/dom/media/platforms/jihadomx/moz.build
+@@ -0,0 +1,26 @@
++# -*- Mode: python; indent-tabs-mode: nil; tab-width: 40 -*-
++# This Source Code Form is subject to the terms of the Mozilla Public
++# License, v. 2.0. If a copy of the MPL was not distributed with this
++# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++
++# Jihad (T-695): H.264 on the HP TouchPad's hardware decoder through the
++# device's OpenMAX IL core. Not unified: each file is small and stands alone.
++SOURCES += [
++    'JihadOmxCore.cpp',
++    'JihadOmxDecoderModule.cpp',
++    'JihadOmxPicture.cpp',
++    'JihadOmxSession.cpp',
++    'JihadOmxVideoDecoder.cpp',
++]
++
++LOCAL_INCLUDES += [
++    '/dom/media/platforms',
++    '/media/openmax_il/il112',
++]
++
++include('/ipc/chromium/chromium-config.mozbuild')
++
++FINAL_LIBRARY = 'xul'
++
++if CONFIG['GNU_CXX']:
++    CXXFLAGS += ['-Wno-error=shadow']
+diff --git a/dom/media/platforms/moz.build b/dom/media/platforms/moz.build
+index f11159c1f8..cfeb2fb1e9 100644
+--- a/dom/media/platforms/moz.build
++++ b/dom/media/platforms/moz.build
+@@ -32,6 +32,13 @@ DIRS += [
+     'omx'
+ ]
+ 
++# Jihad (T-695): the HP TouchPad's hardware H.264 decoder. The module loads the
++# device's OpenMAX IL core at run time and is off unless media.jihad-omx.enabled
++# is set, so it is built for every Linux target.
++if CONFIG['OS_TARGET'] == 'Linux':
++    DIRS += ['jihadomx']
++    DEFINES['MOZ_JIHAD_OMX'] = True
++
+ if CONFIG['MOZ_GMP']:
+     DIRS += ['agnostic/gmp']
+ 
+diff --git a/dom/media/platforms/wrappers/H264Converter.cpp b/dom/media/platforms/wrappers/H264Converter.cpp
+index caeecc66a9..e46b363bed 100644
+--- a/dom/media/platforms/wrappers/H264Converter.cpp
++++ b/dom/media/platforms/wrappers/H264Converter.cpp
+@@ -30,6 +30,7 @@ H264Converter::H264Converter(PlatformDecoderModule* aPDM,
+ #endif
+   , mNeedAVCC(aPDM->DecoderNeedsConversion(aParams.mConfig)
+       == PlatformDecoderModule::ConversionRequired::kNeedAVCC)
++  , mDecoderOptions(aParams.mOptions)
+   , mLastError(NS_OK)
+ {
+   CreateDecoder(aParams.mDiagnostics);
+@@ -96,6 +97,17 @@ H264Converter::Input(MediaRawData* aSample)
+     }
+   }
+   if (NS_FAILED(rv)) {
++    // Jihad (T-695): a module whose decoder is hardware that may be busy or
++    // gone (platforms/jihadomx) says so when it is asked for a decoder in
++    // mid-stream and has none. The reader then makes a new decoder through
++    // PDMFactory, which ends at the next module, where the plain failure
++    // would end the playback with an error.
++    if (rv == NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER) {
++      mCallback->Error(
++        MediaResult(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER,
++                    RESULT_DETAIL("The H264 decoder asks for another one")));
++      return;
++    }
+     mCallback->Error(
+       MediaResult(NS_ERROR_DOM_MEDIA_FATAL_ERR,
+                   RESULT_DETAIL("Unable to create H264 decoder")));
+@@ -197,23 +209,30 @@ H264Converter::CreateDecoder(DecoderDoctorDiagnostics* aDiagnostics)
+     return NS_ERROR_FAILURE;
+   }
+ 
++  // Jihad (T-695): the reader's options go on to the module (they stopped
++  // here before), and the module can say why it gave no decoder.
++  MediaResult error = NS_OK;
+   mDecoder = mPDM->CreateVideoDecoder({
+     mCurrentConfig,
+     mTaskQueue,
+     mCallback,
+     aDiagnostics,
+     mImageContainer,
+-#ifdef MOZ_GMP
+     mKnowsCompositor,
+-    mGMPCrashHelper
+-#else
+-    mKnowsCompositor
++#ifdef MOZ_GMP
++    mGMPCrashHelper,
+ #endif
++    &error,
++    mDecoderOptions
+   });
+ 
+   if (!mDecoder) {
+-    mLastError = NS_ERROR_FAILURE;
+-    return NS_ERROR_FAILURE;
++    // Jihad (T-695): "a new decoder is needed" is kept apart from the plain
++    // failure. Input() reports it as such. PDMFactory treats both alike when
++    // the decoder is first made: it goes on to the next module.
++    mLastError = error == NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER
++                   ? NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER : NS_ERROR_FAILURE;
++    return mLastError;
+   }
+ 
+   mNeedKeyframe = true;
+diff --git a/dom/media/platforms/wrappers/H264Converter.h b/dom/media/platforms/wrappers/H264Converter.h
+index 10ac232c7a..6251401da2 100644
+--- a/dom/media/platforms/wrappers/H264Converter.h
++++ b/dom/media/platforms/wrappers/H264Converter.h
+@@ -66,6 +66,9 @@ private:
+   RefPtr<GMPCrashHelper> mGMPCrashHelper;
+ #endif
+   bool mNeedAVCC;
++  // Jihad (T-695): the reader's options (HardwareDecoderNotAllowed), handed on
++  // to each decoder made here.
++  const CreateDecoderParams::OptionSet mDecoderOptions;
+   nsresult mLastError;
+   bool mNeedKeyframe = true;
+ };

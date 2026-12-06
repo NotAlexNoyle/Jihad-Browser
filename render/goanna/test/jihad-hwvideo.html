@@ -1,0 +1,80 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>jihad-hwvideo</title>
+<!-- T-695 (cavekit-youtube-acceleration.md R1): one H.264 video, its state in text and its pictures as numbers.
+     ?v=FILE          the clip (default clip30h264-360-main.mp4)
+     ?play=0          do not start by itself (default: muted start, so no gesture is needed)
+     ?sound=1         start with sound (needs jihad.media.autoplayWithSound=true)
+     ?w=W             the element's width in CSS pixels (default 480)
+     #st              loading | playing | paused | ended | error:<code>
+     #info            size, time, the frame counts (total/dropped), the events seen
+     #cap             the last capture: "cap t=<time> <w>x<h> sum=<sum of the canvas bytes> grid=<8x8 means, hex>"
+     HW.cap()         capture the frame shown now; HW.at(T) pauses, seeks to T s and captures when the seek is done;
+     HW.pause(), HW.play(), HW.seek(T), HW.src(FILE) (a change of source, as a change of size in mid-stream is not:
+     that needs Media Source Extensions; jihad-mse-probe.html)
+     The capture is the frame drawn to a canvas at the video's own size and read back: the same numbers from the
+     hardware decoder and from FFmpeg mean the same picture reached the page. -->
+<style>body{margin:0;background:#111;color:#0f0;font:16px monospace;padding:12px}
+div{white-space:pre-wrap;word-break:break-all;width:740px;margin-top:6px}#st{color:#ff0}#cap{color:#0ff}
+video{display:block;background:#000}canvas{display:none}</style></head>
+<body>
+<video id="m" preload="auto"></video>
+<div id="st">loading</div><div id="info"></div><div id="cap">cap none</div>
+<canvas id="c"></canvas>
+<script>
+var q = function (k, d) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? decodeURIComponent(m[1]) : d; };
+var v = document.getElementById('m'), st = document.getElementById('st'), info = document.getElementById('info'), capEl = document.getElementById('cap');
+var ev = [], t0 = performance.now(), firstFrameMs = -1;
+v.width = parseInt(q('w', '480'), 10);
+v.muted = q('sound', '0') !== '1';
+['loadedmetadata', 'canplay', 'playing', 'pause', 'waiting', 'stalled', 'seeking', 'seeked', 'ended', 'error', 'resize', 'emptied'].forEach(function (n) {
+  v.addEventListener(n, function () {
+    if (ev.length < 60) ev.push(n + '@' + v.currentTime.toFixed(2) + '+' + Math.round(performance.now() - t0));
+    if (n === 'playing') st.textContent = 'playing';
+    else if (n === 'pause' && !v.ended) st.textContent = 'paused';
+    else if (n === 'ended') st.textContent = 'ended';
+    else if (n === 'error') st.textContent = 'error:' + (v.error ? v.error.code : '?');
+  });
+});
+function tick() {
+  var qy = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : null;
+  if (firstFrameMs < 0 && v.readyState >= 2) firstFrameMs = Math.round(performance.now() - t0);
+  info.textContent = 'size=' + v.videoWidth + 'x' + v.videoHeight + ' t=' + v.currentTime.toFixed(3) + ' dur=' + (v.duration || 0).toFixed(2) + ' rs=' + v.readyState +
+    ' frames=' + (qy ? qy.totalVideoFrames + '/' + qy.droppedVideoFrames : '?') + ' first=' + firstFrameMs + 'ms' + ' painted=' + (v.mozPaintedFrames || 0) +
+    ' decoded=' + (v.mozDecodedFrames || 0) + '\nEV ' + ev.slice(-10).join(' ');
+}
+setInterval(tick, 250);
+var HW = {
+  cap: function () {
+    var c = document.getElementById('c'), w = v.videoWidth, h = v.videoHeight;
+    if (!w || !h) { capEl.textContent = 'cap none (no size)'; return capEl.textContent; }
+    c.width = w; c.height = h;
+    var x = c.getContext('2d'); x.drawImage(v, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data, sum = 0, G = 8, cells = new Array(G * G * 3).fill(0), cnt = new Array(G * G).fill(0);
+    for (var y = 0; y < h; y++) {
+      var gy = Math.floor(y * G / h);
+      for (var xx = 0; xx < w; xx++) {
+        var i = (y * w + xx) * 4, g = gy * G + Math.floor(xx * G / w);
+        sum += d[i] + d[i + 1] + d[i + 2];
+        cells[g * 3] += d[i]; cells[g * 3 + 1] += d[i + 1]; cells[g * 3 + 2] += d[i + 2]; cnt[g]++;
+      }
+    }
+    var hex = '';
+    for (var k = 0; k < G * G; k++) for (var j = 0; j < 3; j++) { var m = Math.round(cells[k * 3 + j] / cnt[k]); hex += (m < 16 ? '0' : '') + m.toString(16); }
+    capEl.textContent = 'cap t=' + v.currentTime.toFixed(3) + ' ' + w + 'x' + h + ' sum=' + sum + ' grid=' + hex;
+    return capEl.textContent;
+  },
+  at: function (t) {
+    capEl.textContent = 'cap pending';
+    v.pause();
+    var done = function () { v.removeEventListener('seeked', done); setTimeout(function () { HW.cap(); }, 150); };
+    v.addEventListener('seeked', done);
+    v.currentTime = t;
+    return 'asked ' + t;
+  },
+  pause: function () { v.pause(); return 'pause'; },
+  play: function () { var p = v.play(); if (p && p.catch) p.catch(function (e) { st.textContent = 'error:play ' + e.name; }); return 'play'; },
+  seek: function (t) { v.currentTime = t; return 'seek ' + t; },
+  src: function (f) { firstFrameMs = -1; t0 = performance.now(); v.src = f; HW.play(); return 'src ' + f; }
+};
+v.src = q('v', 'clip30h264-360-main.mp4');
+if (q('play', '1') !== '0') HW.play();
+</script></body></html>

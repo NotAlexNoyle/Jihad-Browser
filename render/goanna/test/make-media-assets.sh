@@ -35,12 +35,14 @@ ff -f lavfi -i "testsrc2=size=854x480:rate=30:duration=30" -c:v libx264 -profile
 # profiles (B pictures, CABAC; high: 8x8 transforms) and at 720 rows, each with its pictures' presentation times in the
 # stream's order beside it (NAME.pts, us a line: the probe gives each unit its own time and reads whether the pictures
 # come out in display order). Made as MP4 first: a raw stream holds no times.
+# The MP4 is kept, with a tone (AAC), for the page's own <video> (jihad-hwvideo.html: the same pictures through the
+# engine's decoder module as through the probe); the baseline profile too (no B pictures given: x264 makes none there).
 h264x() {   # NAME SIZE PROFILE LEVEL BITRATE
-  ff -f lavfi -i "testsrc2=size=$2:rate=30:duration=30" -c:v libx264 -profile:v "$3" -level "$4" -bf 2 -g 60 -pix_fmt yuv420p -b:v "$5" -an "$1.mp4"
-  ff -i "$1.mp4" -c copy -bsf:v h264_mp4toannexb -f h264 "$1.h264"
+  ff -f lavfi -i "testsrc2=size=$2:rate=30:duration=30" -f lavfi -i "sine=frequency=440:duration=30" -c:v libx264 -profile:v "$3" -level "$4" -bf 2 -g 60 -pix_fmt yuv420p -b:v "$5" -c:a aac -b:a 96k -movflags +faststart "$1.mp4"
+  ff -i "$1.mp4" -an -c copy -bsf:v h264_mp4toannexb -f h264 "$1.h264"
   ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 "$1.mp4" | awk '{printf "%d\n", $1 * 1000000 + 0.5}' > "$1.pts"
-  rm -f "$1.mp4"
 }
+h264x clip30h264-360-base 640x360 baseline 3.0 700k
 h264x clip30h264-360-main 640x360 main 3.0 700k
 h264x clip30h264-480-high 854x480 high 3.1 1200k
 h264x clip30h264-720-high 1280x720 high 3.1 2500k
@@ -84,6 +86,10 @@ check clip10.ogv     theora 150
 check clip10h264.mp4 h264   150
 check clip30h264-360.h264 h264 900
 check clip30h264-480.h264 h264 900
+check clip30h264-360-base.mp4 h264 900
+check clip30h264-360-main.mp4 h264 900
+check clip30h264-480-high.mp4 h264 900
+check clip30h264-720-high.mp4 h264 900
 check clip30h264-360-main.h264 h264 900
 check clip30h264-480-high.h264 h264 900
 check clip30h264-720-high.h264 h264 900

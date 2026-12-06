@@ -1,0 +1,16 @@
+# T-697 (hw19): the 480-row play started five seconds after the page's load (as a person taps play on a loaded page;
+# hw16-hw18: a play started with the load falls behind in its first 1.6 s and loses 70 to 90 pictures there).
+id: hw-play-480-late
+section: Media and sound
+item: An H.264 video (854x480 high profile) started 5 s after its page's load plays 30 s straight through; the frames shown and dropped
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4&play=0
+kit: cavekit-youtube-acceleration.md R2
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+env: JIHAD_LATE_RUN=1 JIHAD_GPU_CPU_VIDEO=1 JIHAD_GPU_CPU_SCALE=1
+wait text info "size=854x480" 40
+wait quiet 'FATAL SIGNAL' 5
+probe go 'HW.play()'
+wait text st "playing" 10
+wait text st "ended" 50
+wait text info "frames=" 3

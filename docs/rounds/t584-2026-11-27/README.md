@@ -1155,3 +1155,17 @@ ms without the tap before and 76 with it, every run passing; the excess sat in t
 a later key's is 8 to 10): the Flash player's handling of its first press after a quiet spell, in its own process.
 Ruled out so far: core 1, the lane's beat, the daemon's activation, the card's and the system compositor's main
 threads, the engine's collections, paging.
+
+## 2026-12-06, 11 AM: the pace on by default, the longer round (`probe89`)
+
+The daemon of hw11 (the first writes paced 25 ms apart by default under the gate). The plain clip eight times: seven
+usual starts and one, Mojo's, with **ten** chunks more (232 ms: the onsets at 58518), which the phase read as three (a
+frame's modulo: ten chunks sit where three do) and the clip stayed 185 to 289 ms late. The other clips, three shells:
+reordered FLV 19 to 93 ms (pass x3); 30 a second: Enyo and Mojo pass, Mochi's first six events 238 to 276 ms late
+then 28 to 72; 720 rows: Enyo and Mochi pass, Mojo's first three 216 to 284 then -25 to 50; the straight MP4: Enyo and
+Mochi pass, Mojo's first six 127 to 162 then 56 to 97. So four starts of twenty had a silence of 8 to 10 chunks with
+the pace, where no start of some 130 traced without it had more than four (93 ms): the pace makes a start's silence
+rarer (probe87: none in eight; here four in twenty, against about one in three without) and much larger, and a large
+one is far easier to notice. **The pace's default is off again** (its switch kept). What stays: the floor moves a
+start once more after the phase has read it, for a silence the phase cannot tell (two readings 130 ms or more below;
+replayed over 131 traces it moves that run alone). A start's silence stays open (R14's "from its first second").

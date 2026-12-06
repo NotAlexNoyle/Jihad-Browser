@@ -221,3 +221,15 @@ The engine with T-696 (0147) and the sink's lead at 125 ms by the platform's pre
 
 So R1's "part of the page as before" holds but for a rotated video (and suite4's half-painted frames were the
 rotation's). Full screen is on the device next (hw11).
+
+## Mochi's resume after the give-back, three more times (`hw10.sh`, 9:41 AM)
+
+Three runs pass: the decoder given back 4 s after the pause, taken again at play, the clock on. The stall of hw8 (the
+reader fed the rest of the clip while the clock stood) did not come again: one run in nine resumes over the three
+shells. The media state machine's log asked for (MOZ_LOG) did not appear in the daemon's log, so that run's cause is
+not read; it stays open, to be looked at if it comes again. **Each resume took 1.2 to 1.4 s** (the page's own timing:
+from play() to a new frame with the clock moving), against R1's "within a second": a new open (0.4 to 0.9 s) and the
+decode from the key picture before the position. The kit's criteria meet here: the decoder given back within five
+seconds of a pause, and a resume within a second. Levers: show the key picture at once on a resume after the
+give-back (a fast seek, the picture a moment back) and decode on; or keep the decoder through a pause until another
+video asks for it (against the "within five seconds" of the kit).

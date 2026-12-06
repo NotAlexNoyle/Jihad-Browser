@@ -138,8 +138,9 @@ const WEB_SCHEMES = {http: 1, https: 1, about: 1, data: 1, blob: 1, file: 1, jav
 // the card's top window: the top window itself is the context of a top-level load, a frame's element that of a frame's.
 // HANDED (1): a handoff rule took it, the card opens the app. DROPPED (2): taken, and the daemon's gate dropped it (a
 // page's launches without a tap: one in 3 s; a script's new windows: one a tap). REFUSED (3): asked from a sandboxed
-// frame (T-711 review F2). Each stops the load; 0 lets it go on. kind: "popup" for a script's new window.
-const HANDED = 1, DROPPED = 2, REFUSED = 3;
+// frame (T-711 review F2). TOOLONG (4): too long to hand off (T-712: the daemon's "3", nothing opened). Each stops the
+// load; 0 lets it go on. kind: "popup" for a script's new window.
+const HANDED = 1, DROPPED = 2, REFUSED = 3, TOOLONG = 4;
 // T-711 review F2: a frame sandboxed with neither allow-popups nor allow-top-navigation (its docshell's sandbox flags
 // SANDBOXED_AUXILIARY_NAVIGATION 0x2 and SANDBOXED_TOPLEVEL_NAVIGATION 0x4, nsSandboxFlags.h) opens no app: the
 // docshell's own sandbox check for a new window comes after the content policy, and the stopped popup's event before it
@@ -172,10 +173,10 @@ function handedOff(location, context, kind) {
     let q = Cc["@mozilla.org/supports-string;1"].createInstance(Ci.nsISupportsString);
     q.data = id + " " + location.spec;
     Services.obs.notifyObservers(q, "jihad-handoff-ask", kind || null);
-    return q.data === "1" ? HANDED : q.data === "2" ? DROPPED : 0;
+    return q.data === "1" ? HANDED : q.data === "2" ? DROPPED : q.data === "3" ? TOOLONG : 0;
   } catch (e) { return 0; }
 }    // the document itself; a download the user asked for
-const HANDOFF_WORDS = {1: "handed off", 2: "dropped (the daemon's gate)", 3: "refused (a sandboxed frame)"};
+const HANDOFF_WORDS = {1: "handed off", 2: "dropped (the daemon's gate)", 3: "refused (a sandboxed frame)", 4: "refused (too long)"};
 
 // T-711, T-713 (cavekit-email-phone-links.md R4, R6, R7): the links that open the system's Email, Phone and Messaging
 // apps, which two ways in here reach the card's handoff as a link to them does (handedOff). Any other scheme a page

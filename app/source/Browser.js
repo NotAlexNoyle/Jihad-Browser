@@ -302,7 +302,7 @@ enyo.kind({
 		var personal = enyo.uri.personalLink(this.url);
 		if (personal) {
 			this.url = this._committedUrl || inOldUrl || "";
-			this.doUrlRedirected(personal);
+			this.doUrlRedirected(enyo.uri.cleanPersonalLink(personal, 8192) || personal);   // T-712: cleaned once, here
 			return;
 		}
 		// (isis logged every address here: into the system's log, which is not the browser's to fill with where a person goes or what they type: F-163)
@@ -399,7 +399,8 @@ enyo.kind({
 		// the system's handoff, as a tap on such a link does (onUrlRedirected: BrowserApp.openResource, which says when no
 		// app opens it); it never becomes the card's address, and the page stays
 		if (enyo.uri.personalLink(inUrl)) {
-			this.doUrlRedirected(enyo.uri.personalLink(inUrl));
+			// T-712: as its app is handed it (cleaned once, here); one too long passes on as written and the open says so
+			this.doUrlRedirected(enyo.uri.cleanPersonalLink(enyo.uri.personalLink(inUrl), 8192) || enyo.uri.personalLink(inUrl));
 			return;
 		}
 		//this.$.popup.openAtTap({centerX: 100, centerY: 100});
@@ -768,10 +769,11 @@ enyo.kind({
 	},
 	//* T-708 (cavekit-email-phone-links.md R1): Send Email, Call or Send Message opens the link as a tap on it does, by
 	//* the system's handoff (onUrlRedirected: BrowserApp.openResource). An address the hit test cut (4096 bytes,
-	//* wholeHoldAddress) is not the link and is not opened.
+	//* wholeHoldAddress) is not the link and is not opened. T-712: the hit test gives it as its app is handed it (under
+	//* 4096 bytes); one it could not give so is the link as written, refused here by the same rule (never opened raw).
 	contactOpenClick: function(inTapInfo) {
 		var url = this.wholeHoldAddress(inTapInfo && inTapInfo.linkUrl);
-		if (!url) {
+		if (!url || enyo.uri.cleanPersonalLink(url, 4095) === null) {
 			enyo.jihadToast.show("info", $L("This link is too long to open from here; tap the link instead."), true);
 			return;
 		}

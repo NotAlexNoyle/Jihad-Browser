@@ -128,7 +128,8 @@ MainAssistant.prototype.setupWebView = function () {
 	} else if (JihadUrl.personalLink(this.params.url)) {
 		// T-711 review F6: launched with a mailto:, tel: or sms: target (another app's link): its app opened by the
 		// system's handoff, and the card shows its start page, never that address
-		this.handleUrlRedirect({url: JihadUrl.personalLink(this.params.url)});
+		var launched = JihadUrl.personalLink(this.params.url);
+		this.handleUrlRedirect({url: JihadUrl.cleanPersonalLink(launched, 8192) || launched});   // T-712: cleaned once, here
 		attributes.url = this.startPageUrl();
 	} else {
 		attributes.url = JihadUrl.normalize(this.params.url) || this.startPageUrl();
@@ -1282,6 +1283,12 @@ MainAssistant.prototype.handleNotification = function (response) {
 		this.pageFullScreen(response.text === "1");
 		return;
 	}
+	// T-712: a page's mailto:, tel: or sms: address too long to hand to its app (the daemon opened nothing): said by the
+	// card in front
+	if (response.category === "link-refused") {
+		if (this.cardInFront !== false) { JihadToast.show("info", $L("This link is too long to open."), true); }
+		return;
+	}
 	if (response.category === "chrome-clear-history") {
 		JihadHistory.clear();
 	}
@@ -1612,7 +1619,9 @@ MainAssistant.prototype.handleHoldChoice = function (command) {
 //* system's handoff (handleUrlRedirect). An address the hit test cut (4096 bytes) is not the link and is not opened.
 MainAssistant.prototype.openHeldContact = function (held) {
 	var url = String((held && held.linkUrl) || "");
-	if (url.length >= 4096) {
+	// T-712: the hit test gives it as its app is handed it (under 4096 bytes); one it could not is the link as written,
+	// refused here by the same rule (never opened raw)
+	if (url.length >= 4096 || JihadUrl.cleanPersonalLink(url, 4095) === null) {
 		JihadToast.show("info", $L("This link is too long to open from here; tap the link instead."), true);
 		return;
 	}
@@ -2069,7 +2078,7 @@ MainAssistant.prototype.openUrl = function (text) {
 	// address. The field goes back to the page's address (syncChrome).
 	var personal = JihadUrl.personalLink(text);
 	if (personal) {
-		this.handleUrlRedirect({url: personal});
+		this.handleUrlRedirect({url: JihadUrl.cleanPersonalLink(personal, 8192) || personal});   // T-712: cleaned once, here
 		this.syncChrome();
 		return;
 	}
@@ -2611,6 +2620,14 @@ MainAssistant.prototype.registerSystemHandoffs = function (inTry) {
 MainAssistant.prototype.handleUrlRedirect = function (event) {
 	var url = event && event.url;
 	if (!url) { return; }
+	// T-712 (cavekit-email-phone-links.md R5): every way to a mailto:, tel: or sms: address comes here, already as its app
+	// is handed it (JihadUrl.cleanPersonalLink: by the daemon for a tap, a script, a redirect and the hold menu; by the card
+	// for the bar, a bookmark, a launch). Not cleaned again: the body's markup would be escaped twice. One too long even
+	// without its body (the card's own, passed on as written) opens nothing and is said.
+	if (JihadUrl.cleanPersonalLink(url, 8192) === null) {
+		JihadToast.show("info", $L("This link is too long to open."), true);
+		return;
+	}
 	// T-710 (cavekit-email-phone-links.md R1, R7): a link no app opened (a tap or the hold menu's Send Email, Call, Send
 	// Message) is said, never silence; the word holds no link
 	this.controller.serviceRequest("palm://com.palm.applicationManager", {method: "open", parameters: {target: String(url)},

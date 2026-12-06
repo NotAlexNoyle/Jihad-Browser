@@ -308,6 +308,9 @@ enyo.kind({
 		if (inResponse.category === "video-playing") { this.videoPlaying(inResponse.text === "1"); return; }
 		// T-695: the page's element went into HTML5 full screen ("1") or left it ("0"): the bars and the status bar
 		if (inResponse.category === "page-fullscreen") { this.pageFullScreen(inResponse.text === "1"); return; }
+		// T-712: a page's mailto:, tel: or sms: address too long to hand to its app (the daemon opened nothing): said by
+		// the card in front
+		if (inResponse.category === "link-refused") { if (this._cardInFront !== false) { enyo.jihadToast.show("info", $L("This link is too long to open."), true); } return; }
 		// cavekit-find-on-page.md: the count of a search, and Ctrl+F on a keyboard (to the card in front)
 		if (inResponse.category === "find-result") { if (this._cardInFront !== false) { this.$.browser.findResult(inResponse.text); } return; }
 		if (inResponse.category === "find-open") { if (this._cardInFront !== false && !this.$.browser.isPageFullScreen()) { this.showFindOnPage(); } return; }   // not over a page in full screen: its bar is hidden there (T-695)
@@ -746,7 +749,7 @@ enyo.kind({
 		var personal = enyo.uri.personalLink(this.url);
 		if (personal) {
 			this.url = inOldUrl || "";
-			this.openResource(this, personal);
+			this.openResource(this, enyo.uri.cleanPersonalLink(personal, 8192) || personal);   // T-712: cleaned once, here
 			if (!this.isBrowserShowing()) {
 				this.gotoView("startPage");
 			}
@@ -919,7 +922,16 @@ enyo.kind({
 		this.downloads.unshift(inObj);
 		return 0;
 	},
+	//* T-712 (cavekit-email-phone-links.md R5): every way to a mailto:, tel: or sms: address ends here, the address
+	//* already as its app is handed it (enyo.uri.cleanPersonalLink: by the daemon for a tap, a script, a frame, a
+	//* redirect and the hold menu; by the card for the bar, a bookmark, a launch). Not cleaned again: the body's markup
+	//* would be escaped twice. One too long even without its body (the card's own, passed on as written) opens nothing
+	//* and is said.
 	openResource: function(inSender, inUrl) {
+		if (enyo.uri.cleanPersonalLink(inUrl, 8192) === null) {
+			enyo.jihadToast.show("info", $L("This link is too long to open."), true);
+			return;
+		}
 		this.$.launchApplicationService.call({target: inUrl});
 	},
 	openResourceWithApp: function(inAppId, inUrl, inMime) {

@@ -275,7 +275,8 @@ public:
   // a link or a script's navigation to a scheme the web does not load, asked by the docshell's ShouldLoadURI and the
   // content policy (jihad-handoff-ask): 1 when one of the card's handoff rules took it (and the card was told,
   // msgUrlRedirected), 2 when taken and dropped by the gate (handoffGate: nothing launched, the load stopped), 0 when
-  // none did; a miss is logged with the scheme and the number of rules the card gave. fromPopup: a script's new window
+  // none did, 3 when taken and refused as too long to hand off (T-712: nothing opened, the load stopped); a miss is
+  // logged with the scheme and the number of rules the card gave. fromPopup: a script's new window
   int handOffUrl(const char* url, bool fromPopup = false);
   // T-711 review F1: the launches a page may make (one a tap; without a tap, one in 3 s) and the tap they read
   bool handoffGate(const char* url, bool fromPopup);
@@ -283,6 +284,10 @@ public:
   // T-711, T-713: a mailto:, tel: or sms: address no rule took, given to the card all the same (no app named): the card
   // opens it by the system or says no app opens it. False for any other address.
   bool handOffPersonalLink(const char* url);
+  // T-712: a mailto:, tel: or sms: address too long to hand off: nothing opens or loads, the scheme logged, and the
+  // cards told ("link-refused") only when this page's own tap made it (review F2: a script's in a card behind would
+  // make the card in front say it)
+  void personalRefused(const char* url);
   void MarkScriptStoppedForMemory() { mScriptStoppedForMemory = true; }
   void shedForMemory();
   void clearHistory();                        // YAP: clearHistory
@@ -987,6 +992,7 @@ private:
   // the last launch made with no tap
   std::atomic<int64_t> mGestureMs{0};
   int64_t mGestureLaunchMs = 0, mNoTapLaunchMs = 0;
+  bool mHandoffRefused = false;   // T-712: the last handoff was refused as too long (handOffUrl's 3)
   // T-711 review F3: where the page stood when a navigation's reset moved it (resetScrollForNavigation), put back when
   // the load ends in a handoff with no document (restoreViewAfterHandoff); dropped at any other load's end
   struct HandoffView { bool valid = false; int64_t atMs = 0; int ex = 0, ey = 0, ax = 0, ay = 0; double px = 0, py = 0; };

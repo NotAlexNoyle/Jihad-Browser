@@ -25,6 +25,7 @@
 // - sms: (RFC 5724): the numbers at the link's own commas, each without its parameters, and the `body` field; a '#'
 //   ends the link's text, as in a mailto: (a fragment is no part of a number).
 // - tel:// and sms:// (a "//" some pages write) are the scheme alone. A mailto: keeps it: "//a" is a valid local part.
+// - The address handed to the link's app is CleanPersonalLink's (T-712, at the end of this file).
 // - Escapes are undone as UTF-8; a '+' stays a '+' (these are not form fields). An escape that is not UTF-8 (an
 //   overlong form, a surrogate, a lone or missing continuation byte, past U+10FFFF) is U+FFFD, never the character an
 //   overlong form spells: %C0%8A is not a line break and %C0%AC is not a comma.
@@ -41,6 +42,8 @@
 //   line breaks kept as "\n" (CR LF, CR, LF, U+2028, U+2029), a tab kept, every other control character dropped.
 #pragma once
 #include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -211,11 +214,19 @@ inline bool AngleAddress(const std::string& s, size_t* a, size_t* z) {
   return true;
 }
 
-// Where a list goes: the list, and for the copy's own list (`to`, `numbers`) the parts that count and bound it.
+// Where a list goes: the list, and for the copy's own list (`to`, `numbers`) the parts that count and bound it. For the
+// handoff (T-712, CleanPersonalLink) `to`, `cc` and `bcc` all count, under one bound in the address's bytes.
 struct Into {
   std::vector<std::string>* list;
-  LinkParts* copy;   // nullptr for cc and bcc
+  LinkParts* copy;   // nullptr for cc and bcc (the copy)
+  size_t max;        // the bound: kLinkCopyMax characters for the copy; the address's bytes for the handoff
+  size_t sep;        // what one more recipient's separator counts: ", " for the copy, "," for the handoff
+  bool handoff;      // the handoff's reading (T-712)
 };
+
+// T-712: a recipient list (the address part, or one to, cc or bcc field) longer in the link than this many times the
+// handoff's bound is not read: the handoff is refused (the reading's cost stays a few times the bound).
+static const size_t kHandoffListPerBound = 4;
 
 // One recipient or number, its escapes still in: decoded, trimmed, a named address read as its address (email only).
 // Added when something is left and it fits the bound; counted in leftOut when it is unsafe; nothing when it is blank.
@@ -230,9 +241,15 @@ inline void AddOne(const char* s, size_t n, bool named, Into into) {
     v = Trim(v.substr(a, z - a));
     if (v.empty()) return;
   }
+  // T-712 (review F3): the Email app divides its To, Cc and Bcc at every ',' and ';' after undoing escapes
+  // (Composition.js _setFromURL): a recipient holding one would arrive as two, so the handoff leaves it out (the copy
+  // keeps it)
+  if (into.handoff && v.find_first_of(",;") != std::string::npos) { ++into.copy->leftOut; return; }
   if (into.copy) {
-    const size_t add = (into.list->empty() ? 0 : 2) + Utf16Length(v);
-    if (into.copy->units + add > kLinkCopyMax) { into.copy->past = true; return; }
+    // each recipient's characters and its separator: for the handoff never more than its bytes once escaped, so
+    // one past the bound is an address past it
+    const size_t add = (into.list->empty() ? 0 : into.sep) + Utf16Length(v);
+    if (into.copy->units + add > into.max) { into.copy->past = true; return; }
     into.copy->units += add;
   }
   into.list->push_back(v);
@@ -277,6 +294,8 @@ inline std::vector<size_t> EmailCommas(const char* s, size_t n) {
 
 // The list at the link's own commas (the escapes still in), each one as AddOne; a phone number cut at its ';'.
 inline void AddList(const char* s, size_t n, bool named, bool cutParams, Into into) {
+  if (into.copy && into.copy->past) return;
+  if (into.handoff && n > kHandoffListPerBound * into.max) { into.copy->past = true; return; }   // never divided
   std::vector<size_t> cuts;
   if (named) cuts = EmailCommas(s, n);
   else for (size_t i = 0; i < n; ++i) if (s[i] == ',') cuts.push_back(i);
@@ -292,8 +311,10 @@ inline void AddList(const char* s, size_t n, bool named, bool cutParams, Into in
   }
 }
 
-// A field's name, decoded and lowered (ASCII); "" when it is not plain text.
+// A field's name, decoded and lowered (ASCII); "" when it is not plain text, or longer in the link than any of the
+// five names can be (seven characters, each escaped: a long name is never decoded).
 inline std::string FieldName(const char* s, size_t n) {
+  if (n > 21) return std::string();
   bool bad = false;
   std::string v = Decode(s, n, &bad);
   if (bad || HasUnsafe(v)) return std::string();
@@ -359,9 +380,22 @@ inline void EachField(const char* s, size_t n, F f) {
 
 }  // namespace linkparts_detail
 
+// What the handoff's reading (T-712, CleanPersonalLink) keeps of a mailto:'s first subject and first body: where they
+// are in the link, read later one character at a time only as far as the address's bound reaches.
+struct HandoffText {
+  const char* subject = nullptr;
+  size_t subjectN = 0;
+  const char* body = nullptr;
+  size_t bodyN = 0;
+};
+
 // Reads a mailto:, tel: or sms: address (its scheme in any case) into *out. False, and out->kind kOther, for any
-// other address; the parts of a link it reads may all be empty (a bare mailto:).
-inline bool ReadLinkParts(const char* url, size_t n, LinkParts* out) {
+// other address; the parts of a link it reads may all be empty (a bare mailto:). copyMax bounds `to` or `numbers` as
+// the clipboard's. With handoff (a mailto:, T-712): `to`, `cc` and `bcc` under one bound of copyMax bytes (past it,
+// `past` and the reading stops), a list longer than kHandoffListPerBound times it not read, a recipient holding ',' or
+// ';' left out, and the subject and body not read but found (*handoff).
+inline bool ReadLinkParts(const char* url, size_t n, LinkParts* out, size_t copyMax = kLinkCopyMax,
+                          HandoffText* handoff = nullptr) {
   using namespace linkparts_detail;
   *out = LinkParts();
   if (!url) return false;
@@ -377,7 +411,9 @@ inline bool ReadLinkParts(const char* url, size_t n, LinkParts* out) {
   if (out->kind == LinkParts::kEmail) {
     size_t q = 0;
     while (q < len && s[q] != '?') ++q;
-    const Into to = {&out->to, out}, cc = {&out->cc, nullptr}, bcc = {&out->bcc, nullptr};
+    const bool h = handoff != nullptr;
+    const Into to = {&out->to, out, copyMax, h ? 1u : 2u, h};
+    const Into cc = {&out->cc, h ? out : nullptr, h ? copyMax : 0, 1, h}, bcc = {&out->bcc, h ? out : nullptr, h ? copyMax : 0, 1, h};
     AddList(s, q, /*named*/true, /*cutParams*/false, to);
     if (q < len) {
       bool haveSubject = false, haveBody = false;
@@ -385,8 +421,13 @@ inline bool ReadLinkParts(const char* url, size_t n, LinkParts* out) {
         if (name == "to") AddList(v, vn, true, false, to);
         else if (name == "cc") AddList(v, vn, true, false, cc);
         else if (name == "bcc") AddList(v, vn, true, false, bcc);
-        else if (name == "subject" && !haveSubject) { out->subject = Subject(v, vn); haveSubject = true; }
-        else if (name == "body" && !haveBody) { out->body = Body(v, vn); haveBody = true; }
+        else if (name == "subject" && !haveSubject) {
+          haveSubject = true;
+          if (h) { handoff->subject = v; handoff->subjectN = vn; } else out->subject = Subject(v, vn);
+        } else if (name == "body" && !haveBody) {
+          haveBody = true;
+          if (h) { handoff->body = v; handoff->bodyN = vn; } else out->body = Body(v, vn);
+        }
         // anything else (attach, from, in-reply-to, ...) is dropped: R5
       });
     }
@@ -395,7 +436,7 @@ inline bool ReadLinkParts(const char* url, size_t n, LinkParts* out) {
   if (len >= 2 && s[0] == '/' && s[1] == '/') { s += 2; len -= 2; }   // tel:// and sms://
   size_t q = 0;
   while (q < len && s[q] != '?') ++q;
-  const Into numbers = {&out->numbers, out};
+  const Into numbers = {&out->numbers, out, copyMax, 2, false};
   if (out->kind == LinkParts::kTel) {
     size_t z = 0;
     while (z < q && s[z] != ';') ++z;
@@ -424,6 +465,258 @@ inline const char* LinkCopyRefused(const LinkParts& p, std::string* text) {
   if (p.kind == LinkParts::kOther || list.empty()) return p.leftOut ? "unsafe" : "none";
   for (size_t i = 0; i < list.size(); ++i) { if (i) text->append(", "); text->append(list[i]); }
   return nullptr;
+}
+
+// T-712 (cavekit-email-phone-links.md R5): the address a mailto:, sms: or tel: link is handed to its app as, by the
+// daemon (8192 bytes: the YAP packet's), in the hold's answer (under 4096) and by each shell (8192: app/source/util.js
+// cleanPersonalLink, app-mochi/source/JihadWebView.js, app-mojo/app/models/jihad-url.js, which give the same output;
+// render/goanna/test/personal-link-clean.json holds the cases both sides pass).
+// - A mailto: is rebuilt from ReadLinkParts' reading, so the Email app gets what the hold menu reads: "mailto:", the
+//   `to` addresses alone (each recipient's addr-spec, a name or comment gone, one left out by the reader dropped, and
+//   one holding ',' or ';', which the Email app would divide in two), then "?cc=", "&bcc=" (likewise), "&subject=" (a
+//   run of line breaks and control characters one space) and "&body=" as there are any; every other field and a '#'
+//   with what follows dropped; nothing left, a bare "mailto:". Each is escaped as encodeURIComponent does ('@' kept in
+//   an address). The reading stops at the bound (review F1): recipients past it refuse the address, a list longer than
+//   kHandoffListPerBound times it is not divided, and the subject and body are read only as far as they are written.
+// - The body is HTML in com.palm.app.email's new message (Compose.js puts it into a RichText as markup): a page's
+//   <img onerror> would run inside the Email app. So it is handed on as text: & < > " ' written as &amp; &lt; &gt;
+//   &quot; &#39;, each line break (CR LF, CR, LF, U+2028, U+2029) as <br>, a tab and a space that follows a space or
+//   starts a line as &nbsp; (the RichText folds them), other control characters dropped.
+// - An sms: is "sms:", the numbers part as written (sms:// the scheme alone) and "?body=" with the first body when it is
+//   not empty; its other fields and a '#' dropped. Its escapes are made ones decodeURIComponent takes: a '%' without
+//   two hex digits written %25, escapes that are not UTF-8 written as U+FFFD (%EF%BF%BD) each time Decode reads one.
+//   The Messaging app does not read an sms: address's body as markup (it reads no launch's address at all). A tel: is
+//   as written, its '#' a dial-pad key.
+// - The bound in bytes: the body, always last, is cut to fit at a whole character (never inside an escape, a
+//   character's escapes or bytes, an entity or a <br>). When what is left without the body is still past the bound,
+//   refused. An &nbsp; is never cut either.
+enum class PersonalLinkClean { kOther = 0, kClean, kRefused };
+
+namespace linkparts_detail {
+
+// One piece of an sms: as handed on, from s[i] (n its end): the bytes of the link it takes (returned) and what is
+// written for it (*tok): a character's escapes or bytes as written, "%25" for a '%' without two hex digits,
+// "%EF%BF%BD" for escapes that are not UTF-8 (one each time Decode writes U+FFFD). Raw bytes that are not UTF-8 (never
+// from the engine, whose addresses come from UTF-16) are kept one by one.
+inline size_t CleanToken(const char* s, size_t n, size_t i, std::string* tok) {
+  const unsigned char c = (unsigned char)s[i];
+  auto escAt = [s, n](size_t k) -> int {   // the byte of an escape at s[k], or -1
+    if (k + 2 >= n || s[k] != '%') return -1;
+    const int hi = Hex((unsigned char)s[k + 1]), lo = Hex((unsigned char)s[k + 2]);
+    return hi >= 0 && lo >= 0 ? hi * 16 + lo : -1;
+  };
+  int need = 0;
+  unsigned char lo = 0x80, hi = 0xBF;
+  auto lead = [&need, &lo, &hi](unsigned char b) {   // as Decode: the bytes that follow and the first one's range
+    need = 0; lo = 0x80; hi = 0xBF;
+    if (b >= 0xC2 && b <= 0xDF) need = 1;
+    else if (b == 0xE0) { need = 2; lo = 0xA0; }
+    else if ((b >= 0xE1 && b <= 0xEC) || b == 0xEE || b == 0xEF) need = 2;
+    else if (b == 0xED) { need = 2; hi = 0x9F; }
+    else if (b == 0xF0) { need = 3; lo = 0x90; }
+    else if (b >= 0xF1 && b <= 0xF3) need = 3;
+    else if (b == 0xF4) { need = 3; hi = 0x8F; }
+    else return false;
+    return true;
+  };
+  if (c == '%') {
+    const int b = escAt(i);
+    if (b < 0) { tok->assign("%25"); return 1; }
+    if (b < 0x80) { tok->assign(s + i, 3); return 3; }
+    size_t j = i + 3;
+    int k = 0;
+    if (lead((unsigned char)b))
+      for (; k < need; ++k, j += 3) {
+        const int nb = escAt(j);
+        if (nb < lo || nb > hi) break;
+        lo = 0x80; hi = 0xBF;
+      }
+    if (need && k == need) tok->assign(s + i, j - i);
+    else tok->assign("%EF%BF%BD");
+    return j - i;
+  }
+  if (c < 0x80) { tok->assign(1, (char)c); return 1; }
+  size_t j = i + 1;
+  int k = 0;
+  if (lead(c))
+    for (; k < need && j < n; ++k, ++j) {
+      const unsigned char nb = (unsigned char)s[j];
+      if (nb < lo || nb > hi) break;
+      lo = 0x80; hi = 0xBF;
+    }
+  if (!need || k < need) { tok->assign(1, (char)c); return 1; }
+  tok->assign(s + i, j - i);
+  return j - i;
+}
+
+// s[0, n) as handed on (CleanToken), appended to *out while the part appended stays within max bytes.
+inline void AppendClean(const char* s, size_t n, std::string* out, size_t max = (size_t)-1) {
+  std::string tok;
+  size_t used = 0;
+  for (size_t i = 0; i < n;) {
+    i += CleanToken(s, n, i, &tok);
+    if (used + tok.size() > max) return;
+    used += tok.size();
+    out->append(tok);
+  }
+}
+
+// UTF-8 text escaped as encodeURIComponent does (A-Z a-z 0-9 - _ . ! ~ * ' ( ) kept, every other byte %XX), with at
+// an '@' kept too (an address).
+inline void UriEncode(const std::string& s, bool at, std::string* out) {
+  static const char kHexUp[] = "0123456789ABCDEF";
+  for (unsigned char c : s) {
+    if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (c && strchr("-_.!~*'()", c)) ||
+        (at && c == '@'))
+      out->push_back((char)c);
+    else { out->push_back('%'); out->push_back(kHexUp[c >> 4]); out->push_back(kHexUp[c & 15]); }
+  }
+}
+
+// A code point's UTF-8 escaped as UriEncode does.
+inline void AppendEncoded(uint32_t c, std::string* out) {
+  std::string u;
+  if (c < 0x80) u.push_back((char)c);
+  else if (c < 0x800) { u.push_back((char)(0xC0 | c >> 6)); u.push_back((char)(0x80 | (c & 0x3F))); }
+  else if (c < 0x10000) {
+    u.push_back((char)(0xE0 | c >> 12)); u.push_back((char)(0x80 | ((c >> 6) & 0x3F))); u.push_back((char)(0x80 | (c & 0x3F)));
+  } else {
+    u.push_back((char)(0xF0 | c >> 18)); u.push_back((char)(0x80 | ((c >> 12) & 0x3F)));
+    u.push_back((char)(0x80 | ((c >> 6) & 0x3F))); u.push_back((char)(0x80 | (c & 0x3F)));
+  }
+  UriEncode(u, false, out);
+}
+
+// s[0, n) one character at a time as Decode reads it (escapes undone, the bytes read as UTF-8, U+FFFD for each part
+// that is not), handed to f(code point) until f returns false: the text is never built whole (T-712, review F1).
+template <class F>
+inline void EachChar(const char* s, size_t n, F f) {
+  size_t i = 0, len;
+  while (i < n) {
+    const int c = TokenAt(s, n, i, &len);
+    i += len;
+    if (c < 0x80) { if (!f((uint32_t)c)) return; continue; }
+    int need = 0;
+    int lo = 0x80, hi = 0xBF;
+    if (c >= 0xC2 && c <= 0xDF) need = 1;
+    else if (c == 0xE0) { need = 2; lo = 0xA0; }
+    else if ((c >= 0xE1 && c <= 0xEC) || c == 0xEE || c == 0xEF) need = 2;
+    else if (c == 0xED) { need = 2; hi = 0x9F; }
+    else if (c == 0xF0) { need = 3; lo = 0x90; }
+    else if (c >= 0xF1 && c <= 0xF3) need = 3;
+    else if (c == 0xF4) { need = 3; hi = 0x8F; }
+    else { if (!f(0xFFFD)) return; continue; }   // C0, C1, F5..FF, or a continuation byte alone
+    uint32_t cp = (uint32_t)c & (need == 1 ? 0x1F : need == 2 ? 0x0F : 0x07);
+    int k = 0;
+    while (k < need && i < n) {
+      const int b = TokenAt(s, n, i, &len);
+      if (b < lo || b > hi) break;   // that byte is read again as a lead
+      cp = cp << 6 | (uint32_t)(b & 0x3F);
+      i += len; ++k; lo = 0x80; hi = 0xBF;
+    }
+    if (!f(k == need ? cp : 0xFFFD)) return;
+  }
+}
+
+// A line break or control character as ControlAt has them: C0, DEL, C1, U+2028, U+2029.
+inline bool IsControl(uint32_t c) { return c < 0x20 || c == 0x7F || (c >= 0x80 && c <= 0x9F) || c == 0x2028 || c == 0x2029; }
+
+// A first body (its escapes still in) written as text in the Email app's markup and escaped, appended to *out one
+// character at a time while the part appended stays within max bytes: the body as Body reads it (line breaks one each,
+// a tab kept, other control characters gone), & < > " ' as entities, a line break a <br>, a tab and a space that
+// follows a space or starts a line &nbsp; (the RichText would fold them, review F4).
+inline void AppendBodyHtml(const char* s, size_t n, std::string* out, size_t max) {
+  size_t used = 0;
+  bool afterCR = false, lineStart = true, afterSpace = false;
+  std::string tok;
+  EachChar(s, n, [&](uint32_t c) {
+    if (afterCR) { afterCR = false; if (c == '\n') return true; }   // CR LF: one line break
+    if (c == '\r') { afterCR = true; c = '\n'; }
+    tok.clear();
+    if (c == '\n' || c == 0x2028 || c == 0x2029) tok = "%3Cbr%3E";
+    else if (c == '\t' || (c == ' ' && (lineStart || afterSpace))) tok = "%26nbsp%3B";
+    else if (IsControl(c)) return true;   // dropped
+    else if (c == '&') tok = "%26amp%3B";
+    else if (c == '<') tok = "%26lt%3B";
+    else if (c == '>') tok = "%26gt%3B";
+    else if (c == '"') tok = "%26quot%3B";
+    else if (c == '\'') tok = "%26%2339%3B";
+    else AppendEncoded(c, &tok);
+    if (used + tok.size() > max) return false;
+    used += tok.size();
+    out->append(tok);
+    lineStart = tok == "%3Cbr%3E";
+    afterSpace = c == ' ';
+    return true;
+  });
+}
+
+}  // namespace linkparts_detail
+
+// The address to hand a mailto:, sms: or tel: link's app (*out) within bound bytes: kClean; kRefused (*out empty) when
+// it cannot fit without its body; kOther for any other address.
+inline PersonalLinkClean CleanPersonalLink(const char* url, size_t n, size_t bound, std::string* out) {
+  using namespace linkparts_detail;
+  out->clear();
+  if (!url) return PersonalLinkClean::kOther;
+  const bool mail = StartsNoCase(url, n, "mailto:");
+  const bool tel = !mail && StartsNoCase(url, n, "tel:");
+  if (!mail && !tel && !StartsNoCase(url, n, "sms:")) return PersonalLinkClean::kOther;
+  if (tel) {   // as written
+    out->assign("tel:").append(url + 4, n - 4);
+    if (out->size() <= bound) return PersonalLinkClean::kClean;
+    out->clear();
+    return PersonalLinkClean::kRefused;
+  }
+  std::string head, body;
+  bool any = false;
+  auto field = [&](const char* name) { head += any ? "&" : "?"; any = true; head += name; head += "="; };
+  if (mail) {
+    // read under the bound (review F1): a recipient past it, or a list too long to divide, and it is refused
+    LinkParts p;
+    HandoffText t;
+    ReadLinkParts(url, n, &p, bound, &t);
+    if (p.past) return PersonalLinkClean::kRefused;
+    auto list = [&](const std::vector<std::string>& v) {
+      for (size_t i = 0; i < v.size(); ++i) { if (i) head += ","; UriEncode(v[i], true, &head); }
+    };
+    head = "mailto:";
+    list(p.to);
+    if (!p.cc.empty()) { field("cc"); list(p.cc); }
+    if (!p.bcc.empty()) { field("bcc"); list(p.bcc); }
+    if (t.subjectN) {   // as Subject reads it (a run of control characters one space), stopping once past the bound
+      field("subject");
+      bool run = false;
+      EachChar(t.subject, t.subjectN, [&](uint32_t c) {
+        if (!IsControl(c)) { AppendEncoded(c, &head); run = false; }
+        else if (!run) { head += "%20"; run = true; }
+        return head.size() <= bound;
+      });
+    }
+    if (head.size() > bound) return PersonalLinkClean::kRefused;
+    if (t.bodyN && head.size() + 6 < bound) AppendBodyHtml(t.body, t.bodyN, &body, bound - head.size() - 6);
+  } else {
+    const char* s = url + 4;
+    size_t len = n - 4;
+    for (size_t i = 0; i < len; ++i) if (s[i] == '#') { len = i; break; }
+    if (len >= 2 && s[0] == '/' && s[1] == '/') { s += 2; len -= 2; }   // sms://
+    size_t q = 0;
+    while (q < len && s[q] != '?') ++q;
+    const char* bv = nullptr;
+    size_t bn = 0;
+    bool haveBody = false;
+    if (q < len)
+      EachField(s + q + 1, len - q - 1, [&](const std::string& name, const char* v, size_t vn) {
+        if (name == "body" && !haveBody) { haveBody = true; bv = v; bn = vn; }
+      });
+    head = "sms:";
+    AppendClean(s, q, &head);
+    if (head.size() > bound) return PersonalLinkClean::kRefused;
+    if (bn && head.size() + 6 < bound) AppendClean(bv, bn, &body, bound - head.size() - 6);
+  }
+  *out = head;
+  if (!body.empty()) { field("body"); *out = head + body; }
+  return PersonalLinkClean::kClean;
 }
 
 }  // namespace jihad

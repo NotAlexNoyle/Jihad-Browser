@@ -73,14 +73,24 @@ inline std::string HoldAnswerJson(const HoldFacts& f, bool withheld) {
   std::string out(buf);
   JsonEscape(f.tag, &out, 32);
   out += "\"";
-  if (!f.href.empty()) { out += ",\"linkUrl\":\""; JsonEscape(f.href, &out, kHoldAddressMax); out += "\""; }
+  LinkParts parts;
+  const char* refused = nullptr;
+  const bool linkKind = !f.href.empty() && ReadLinkParts(f.href.data(), f.href.size(), &parts);
+  // T-712 (cavekit-email-phone-links.md R5): an email or phone link's linkUrl is the address its app is given (Send
+  // Email, Call, Send Message open it), shorter than 4096 bytes so a card takes it for whole. One that cannot be
+  // given in that (its recipients, subject or number alone past it) is cut at 4096 as before: the card says so.
+  std::string clean;
+  if (linkKind && CleanPersonalLink(f.href.data(), f.href.size(), kHoldAddressMax - 1, &clean) != PersonalLinkClean::kClean)
+    clean.clear();
+  if (!f.href.empty()) {
+    out += ",\"linkUrl\":\"";
+    JsonEscape(clean.empty() ? f.href : clean, &out, kHoldAddressMax);
+    out += "\"";
+  }
   std::string text, tail, kind, copy;   // the link's words apart: they are what gives way to the copy
   if (!f.linkText.empty()) JsonEscape(f.linkText, &text, kHoldWordsMax);
   if (!f.imgSrc.empty()) { tail += ",\"imageUrl\":\""; JsonEscape(f.imgSrc, &tail, kHoldAddressMax); tail += "\""; }
   if (!f.imgAlt.empty()) { tail += ",\"altText\":\"";  JsonEscape(f.imgAlt, &tail, kHoldWordsMax);  tail += "\""; }
-  LinkParts parts;
-  const char* refused = nullptr;
-  const bool linkKind = !f.href.empty() && ReadLinkParts(f.href.data(), f.href.size(), &parts);
   if (linkKind) {
     kind = parts.kind == LinkParts::kEmail ? ",\"linkKind\":\"email\""
          : parts.kind == LinkParts::kTel   ? ",\"linkKind\":\"tel\"" : ",\"linkKind\":\"sms\"";

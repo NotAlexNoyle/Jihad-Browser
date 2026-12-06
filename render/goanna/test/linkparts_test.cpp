@@ -439,8 +439,11 @@ static void Answer() {
     auto m = Parsed(jihad::HoldAnswerJson(Facts(u, "Mail us"), false));
     Eq(m["linkKind"], "email", "mailto: linkKind");
     Eq(m["linkCopy"], "jane@example.com, bob@example.org, x@example.net", "mailto: linkCopy, parsed back");
-    CHECK(!m.count("linkCopyRefused") && m["linkUrl"] == u && m["linkText"] == "Mail us" && m["isLink"] == "true",
-          "mailto: the link's own fields kept");
+    // T-712: linkUrl is the address the Email app is handed (the addresses alone, attach dropped, the body as markup)
+    CHECK(!m.count("linkCopyRefused") && m["linkText"] == "Mail us" && m["isLink"] == "true" &&
+          m["linkUrl"] == "mailto:jane@example.com,bob@example.org,x@example.net?cc=c@example.com&bcc=b@example.com"
+                          "&subject=Hello&body=Line%201%3Cbr%3ELine%202",
+          "mailto: the link's own fields kept, linkUrl cleaned");
     auto w = Parsed(jihad::HoldAnswerJson(Facts(u, "Mail us"), true));
     CHECK(w["isLink"] == "false" && w["linkKind"] == "email" && w["linkCopy"] == m["linkCopy"],
           "withheld mailto: flags false, the three fields kept for the card");

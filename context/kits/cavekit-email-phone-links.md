@@ -131,7 +131,19 @@ else is dropped.
 - [ ] A field that is none of those five is dropped: no field of a link attaches a file, names a sender or an
   account, or does anything but fill To, Cc, Bcc, Subject and Body
 - [ ] A link with a very long body opens the message with the body whole or cut at a bound written in the kit when
-  built; the browser and its daemon stay up
+  built; the browser and its daemon stay up. The bound (T-712): the address handed to the app is at most 8192 bytes
+  (a tap, a script, a frame, a redirect, the address bar, a bookmark, a launch) and under 4096 from the hold menu's
+  Send Email, Call or Send Message; the body is cut to fit at a whole character; a link whose recipients, subject or
+  number alone pass the bound opens nothing, and the person is told when their own tap or entry made it (R7)
+- [ ] No markup from a link runs or renders in the Email app's new message: a body's `<script>`, `<img onerror>`,
+  `<iframe>` or `<style>` shows as its text, an `&lt;` the page wrote shows as `&lt;`, and the body's runs of spaces,
+  a line's leading spaces and its tabs are kept. The Email app (com.palm.app.email) puts the body into its editor as
+  markup, so the body is handed to it as text written in HTML; that form is for com.palm.app.email alone (the T-712
+  review, F5)
+- [ ] A recipient the Email app would divide in two (one holding `,` or `;` once its escapes are undone: it splits
+  To, Cc and Bcc there) is left out of the handoff; Copy Email Address keeps its own rule (R2)
+- [ ] Reading a link to hand it off stops at its bound: a link of several megabytes (a script's location with two
+  million recipients, a huge body, subject or field name) costs the browser a few times the bound, not the link's size
 **Dependencies:** R4
 
 ### R6: Phone links open the system's own apps
@@ -144,6 +156,9 @@ else is dropped.
 - [ ] The same from the address bar, from a page's script, from a form, from a frame, from a link that asks for a new
   card (no empty card left) and from a server's redirect, as R4 has it for `mailto:`
 - [ ] A `tel:` or `sms:` address never becomes the card's address or title or an entry of the history
+- [ ] The Messaging app is never handed markup it would render. The SDK's webOS 3.0 Messaging app reads no launch's
+  address at all (its source, 2026-12-06), so an `sms:` body goes as written; to be checked against webOS CE 3.1.0's
+  Messaging on the device
 **Dependencies:** cavekit-navigation-events.md R6
 
 ### R7: Told, private, inside the contract, proven by instruments
@@ -176,6 +191,8 @@ criterion is a script's.
 - [ ] A sandboxed frame allowed neither popups nor top navigation opens none of these apps (F2)
 - [ ] A page that a link's redirect sends to one of these apps stays as it was: its scroll, zoom and a movie's rects
   (F3)
+- [ ] A link refused as too long to open is said ("This link is too long to open.") by the card whose page made it,
+  after that page's own tap; a page's script, in that card or another, makes no card say it (the T-712 review, F2)
 **Dependencies:** R1 to R6, cavekit-ipc-contract.md, cavekit-finger-testing.md
 
 ## Cross-references
@@ -187,6 +204,14 @@ criterion is a script's.
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 
 ## Changelog
+- 2026-12-06: the T-712 review's minor findings taken in: R5 gains three criteria (no markup from a link runs or
+  renders in the Email app, a literal `&lt;` shown as written, spaces and tabs kept; a recipient the Email app would
+  divide left out of the handoff; reading a link to hand it off stops at its bound), R6 one (Messaging never handed
+  markup it would render, to check on CE 3.1.0), R7 one (a refusal said by the card whose page made it, after that
+  page's own tap, never in another card).
+- 2026-12-06: R5's long body's bound written (T-712, host): 8192 bytes for the address handed to the app, under 4096
+  from the hold menu; the address the app gets is rebuilt from what the hold menu reads (the recipients' addresses
+  alone, one subject on one line, one body), the body handed on as text because the Email app shows it as markup.
 - 2026-12-06: R7 gains three criteria from T-711's review: no launches without a tap more than once in three
   seconds, none from a sandboxed frame without popups or top navigation, the page kept as it was after a redirect's
   handoff (a protective default: a script's mailto: still opens Email, once).

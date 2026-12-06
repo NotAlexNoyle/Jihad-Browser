@@ -27,6 +27,7 @@ extern bool gJihadViewportFollow;   // EngineHost.cpp: jihad.viewport.followOver
 #include "JihadCertStore.h"         // webOS platform certificate store (R5)
 #include "JihadFrameLock.h"         // T-515: the express lane's frame lock
 #include "JihadLogUri.h"           // T-686: an address as the log shows it (no query, fragment or user part)
+#include "JihadLinkParts.h"         // T-712: the address a mailto:, tel: or sms: link's app is handed (CleanPersonalLink)
 
 #include <cstdio>
 #include <sys/time.h>   // gettimeofday (paint render timing)
@@ -1286,13 +1287,37 @@ void BrowserPageGoanna::addUrlRedirect(const char* urlRe, int /*type*/,
           redirect ? "" : " (noted, not handed off)");
 }
 
+// T-712 (cavekit-email-phone-links.md R5): a mailto:, tel: or sms: address as its app is handed it, inside the YAP
+// packet's 8 KiB (JihadLinkParts.h CleanPersonalLink: the body cut at a whole character, other fields dropped); false
+// when it cannot fit without its body (personalRefused). Not cut by jihadBoundedUri: a cut inside an escape and the
+// Email app shows the whole body escaped.
+static bool jihadPersonalHandoff(const char* url, std::string* out) {
+  return jihad::CleanPersonalLink(url, strlen(url), 8192, out) != jihad::PersonalLinkClean::kRefused;
+}
+
+// T-712: refused as too long. The scheme alone in the log (R7); the cards told ("link-refused", "long": the one in front
+// says "This link is too long to open.", R7's first criterion; the contract has no message of its own for it) only
+// after this page's own tap in the last second, as handoffGate reads one (review F2).
+void BrowserPageGoanna::personalRefused(const char* url) {
+  mHandoffRefused = true;
+  const int64_t g = mGestureMs.load(std::memory_order_relaxed);
+  const bool tap = g && jihadMonoMs() - g < 1000;
+  fprintf(stderr, "[jihad-bs] url handoff: a %s: address too long to hand off (past 8 KiB without its body), %s\n",
+          jihad::PersonalLinkScheme(url), tap ? "the card told" : "not told (no tap on this page)");
+  if (tap) jihad::PostNotification("link-refused", "long");
+}
+
 bool BrowserPageGoanna::applyRedirectRules(const char* url) {
   for (UrlRule* r : mRedirectRules) {
     if (regexec(&r->re, url, 0, nullptr, 0) == 0) {   // matched
+      // T-712: a mailto:, tel: or sms: address goes as its app is handed it; one too long opens and loads nothing
+      std::string wire;
+      if (jihad::PersonalLinkScheme(url) && !jihadPersonalHandoff(url, &wire)) { personalRefused(url); return true; }
+      if (wire.empty()) wire = jihadBoundedUri(url ? url : "");
       // the scheme and the app only: a mailto: or tel: address is a person's
       const char* colon = url ? strchr(url, ':') : nullptr;
       fprintf(stderr, "[jihad-bs] url handed off: %.*s to %.60s\n", colon ? (int)(colon - url) : 0, url ? url : "", r->userData.c_str());
-      mSink.msgUrlRedirected(jihadBoundedUri(url ? url : "").c_str(), r->userData.c_str());   // R6: notify the client
+      mSink.msgUrlRedirected(wire.c_str(), r->userData.c_str());   // R6: notify the client
       if (r->redirect) return true;   // handled externally; do not load it here
       break;
     }
@@ -1307,8 +1332,10 @@ bool BrowserPageGoanna::applyRedirectRules(const char* url) {
 bool BrowserPageGoanna::handOffPersonalLink(const char* url) {
   const char* k = jihad::PersonalLinkScheme(url);
   if (!k) return false;
+  std::string wire;   // T-712: as its app is handed it; one too long is said and opens nothing (handled all the same)
+  if (!jihadPersonalHandoff(url, &wire)) { personalRefused(url); return true; }
   fprintf(stderr, "[jihad-bs] url handed off: %s to the card, no rule of the card's for it (the system's app, or a word)\n", k);
-  mSink.msgUrlRedirected(jihadBoundedUri(url).c_str(), "");
+  mSink.msgUrlRedirected(wire.c_str(), "");
   return true;
 }
 
@@ -1346,7 +1373,8 @@ int BrowserPageGoanna::handOffUrl(const char* url, bool fromPopup) {
   for (UrlRule* r : mRedirectRules)
     if (regexec(&r->re, url, 0, nullptr, 0) == 0) { launches = launches || r->redirect; break; }
   if (launches && !handoffGate(url, fromPopup)) return 2;
-  if (applyRedirectRules(url) || handOffPersonalLink(url)) return 1;
+  mHandoffRefused = false;
+  if (applyRedirectRules(url) || handOffPersonalLink(url)) return mHandoffRefused ? 3 : 1;   // 3: too long (T-712)
   // the scheme only, and how many rules the card gave (0: the card's list never reached the daemon)
   const char* colon = strchr(url, ':');
   fprintf(stderr, "[jihad-bs] url handoff: none of the card's %zu rules took the %.*s address\n", mRedirectRules.size(),
@@ -3395,7 +3423,8 @@ public:
       for (BrowserPageGoanna* p : jihadLivePages())
         if (p->TopOuterWindowId() == id) { found = true; took = p->handOffUrl(end + 1, fromPopup); break; }
     if (!found) fprintf(stderr, "[jihad-bs] url handoff: no page has the window %llu\n", (unsigned long long)id);
-    q->SetData(took == 1 ? NS_LITERAL_STRING("1") : took == 2 ? NS_LITERAL_STRING("2") : NS_LITERAL_STRING("0"));
+    q->SetData(took == 1 ? NS_LITERAL_STRING("1") : took == 2 ? NS_LITERAL_STRING("2") : took == 3 ? NS_LITERAL_STRING("3")
+                                                                                           : NS_LITERAL_STRING("0"));
     return NS_OK;
   }
 private:

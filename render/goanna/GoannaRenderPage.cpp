@@ -338,8 +338,8 @@ NS_IMPL_ISUPPORTS(PageChrome, nsIWebBrowserChrome, nsIWebBrowserChrome2, nsIWebB
 
 // The card's handoff rules asked for an address (the daemon's JihadHandoffWatch, BrowserPageGoanna.cpp, by the page's
 // top outer window id): 1 when one took it (the card was told and opens the app), 2 when one took it and the daemon's
-// gate dropped it (nothing launched, the load stopped all the same), 0 when none did, -1 when the page has no window to
-// ask for. Logs nothing: its callers say the scheme alone (cavekit-email-phone-links.md R7).
+// gate dropped it (nothing launched, the load stopped all the same), 3 when it was too long to hand off (T-712: nothing
+// opened, the load stopped), 0 when none did, -1 when the page has no window to ask for. Logs nothing: its callers say the scheme alone (cavekit-email-phone-links.md R7).
 // aKind: "popup" for a script's new window (the daemon's gate lets one launch through for each tap, T-711 review F1).
 static int JihadAskHandoff(nsIWebBrowser* browser, const nsACString& spec, const char16_t* aKind = nullptr) {
   nsCOMPtr<nsIDOMWindowUtils> u = browser ? GetWindowUtils(browser) : nullptr;
@@ -353,7 +353,7 @@ static int JihadAskHandoff(nsIWebBrowser* browser, const nsACString& spec, const
   q->SetData(NS_ConvertUTF8toUTF16(ask));
   obs->NotifyObservers(q, "jihad-handoff-ask", aKind);
   nsAutoString a; q->GetData(a);
-  return a.EqualsLiteral("1") ? 1 : a.EqualsLiteral("2") ? 2 : 0;   // 2: taken and dropped by the gate (nothing launched)
+  return a.EqualsLiteral("1") ? 1 : a.EqualsLiteral("2") ? 2 : a.EqualsLiteral("3") ? 3 : 0;   // 2 dropped, 3 too long
 }
 
 // A page asked for a new window. The engine consults the embedder's nsIWindowProvider (reached
@@ -398,7 +398,7 @@ NS_IMETHODIMP PageChrome::ProvideWindow(mozIDOMWindowProxy* aParent, uint32_t, b
     // window.open the popup blocker stops never gets here; jihadContentBlocker.js hands that one off (DOMPopupBlocked).
     const int took = JihadAskHandoff(mBrowser, spec, u"popup");
     fprintf(stderr, "[jihad-bs] window.open: a %s: address %s\n", scheme.get(),
-            took == 1 ? "handed off, no card" : took == 2 ? "dropped, no card" :
+            took == 1 ? "handed off, no card" : took == 2 ? "dropped, no card" : took == 3 ? "refused (too long), no card" :
             took < 0 ? "refused (no window to ask for)" : "refused (not handed off)");
   } else {
     fprintf(stderr, "[jihad-bs] window.open: refused (scheme [%s])\n", scheme.get());
@@ -496,7 +496,8 @@ NS_IMETHODIMP PageChrome::ShouldLoadURI(nsIDocShell* aDocShell, nsIURI* aURI, ns
   const bool took = asked > 0;
   // the scheme only: the address is a person's
   fprintf(stderr, "[jihad-bs] navigation to a %s: address: %s\n", scheme.get(),
-          asked == 2 ? "dropped, not loaded" : took ? "handed off, not loaded" : "no rule took it, loaded");
+          asked == 2 ? "dropped, not loaded" : asked == 3 ? "refused (too long), not loaded" :
+          took ? "handed off, not loaded" : "no rule took it, loaded");
   *r = !took;
   return NS_OK;
 }

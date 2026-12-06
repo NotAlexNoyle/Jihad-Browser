@@ -532,6 +532,9 @@ enyo.kind({
 				if (resp.category === "video-playing") { this.videoPlaying(resp.text === "1"); return; }
 				// T-695: the page's element went into HTML5 full screen ("1") or left it ("0"): the bars and the status bar
 				if (resp.category === "page-fullscreen") { this.pageFullScreen(resp.text === "1"); return; }
+				// T-712: a page's mailto:, tel: or sms: address too long to hand to its app (the daemon opened nothing):
+				// said by the card in front
+				if (resp.category === "link-refused") { if (this._cardInFront !== false) { enyo.jihad.toast("info", "This link is too long to open.", true); } return; }
 				// cavekit-find-on-page.md: the count of a search, and Ctrl+F on a keyboard (to the card in front)
 				if (resp.category === "find-result") { this.findResult(resp.text); return; }
 				if (resp.category === "find-open") { if (this._cardInFront !== false && !this._pageFs) { this.showFindBar(); } return; }   // not over a page in full screen: its bar is hidden there (T-695)
@@ -590,7 +593,7 @@ enyo.kind({
 		if (!v) {
 			return false;
 		}
-		this.$.view.urlRedirected(v);
+		this.$.view.urlRedirected(this.$.view.cleanPersonalLink(v, 8192) || v);   // T-712: cleaned once, here (too long: as written, refused there)
 		this.$.address.setValue(this.addressTextFor(this.url));
 		this._lastSubmit = this.$.address.getValue();
 		return true;
@@ -1560,7 +1563,9 @@ enyo.kind({
 	//* is not opened.
 	holdContactOpen: function(e) {
 		var url = String((e && e.linkUrl) || "");
-		if (url.length >= 4096) { enyo.jihad.toast("info", "This link is too long to open from here; tap the link instead.", true); return; }
+		// T-712: the hit test gives it as its app is handed it (under 4096 bytes); one it could not is the link as written,
+		// refused here by the same rule (never opened raw)
+		if (url.length >= 4096 || this.$.view.cleanPersonalLink(url, 4095) === null) { enyo.jihad.toast("info", "This link is too long to open from here; tap the link instead.", true); return; }
 		this.$.view.urlRedirected(url);
 	},
 	//* T-709 (R2, R3): Copy Email Address or Copy Phone Number puts the daemon's copy (T-707: the addresses or numbers

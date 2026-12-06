@@ -1,0 +1,82 @@
+pid 21392
+/tmp/dev-sh.19886.pid.sh: line 1: can't open /proc/27082/cmdline: no such file
+/tmp/dev-sh.19886.pid.sh: line 1: can't open /proc/27105/cmdline: no such file
+-rwxr-xr-x    1 root     root         27676 Dec  1 14:37 /tmp/fl-pcwatch
+== 1 [mojo] legs-keys: fail (13 lines, 0 kept, 129 s)
+  tap 1: picture 155 ms = card in   20 + player   33 + to the card   23     + card out   79   (the main thread's receipt   21 after the show)
+  tap 2: picture  56 ms = card in   11 + player   19 + to the card    3     + card out   23   (the main thread's receipt    2 after the show)
+  59967 samples
+tap 1 (picture 155 ms): 109 samples, states {'S': 94, 'R': 15}
+    82 S libc-2.8.so            
+    12 S libpthread-2.8.so      
+     7 R librt-2.8.so           
+     3 R libQtGui.so.4.8.0      
+     2 R libc-2.8.so            
+     1 R libQtCore.so.4.8.0     
+     1 R libmemcpy.so           
+     1 R libGLESv2.so           
+tap 2 (picture 56 ms): 128 samples, states {'S': 109, 'R': 19}
+   101 S libc-2.8.so            
+     8 S libpthread-2.8.so      
+     6 R librt-2.8.so           
+     5 R libc-2.8.so            
+     3 R libGLESv2.so           
+     1 R libglib-2.0.so.0.1600. 
+     1 R libQtCore.so.4.8.0     
+     1 R libQtGui.so.4.8.0      
+     1 R libQtOpenGL.so.4.8.0   
+     1 R ?                      
+== 2 [mojo] legs-keys: fail (13 lines, 0 kept, 120 s)
+  tap 1: picture 150 ms = card in   21 + player   38 + to the card   19     + card out   71   (the main thread's receipt   17 after the show)
+  tap 2: picture  44 ms = card in    9 + player    8 + to the card    5     + card out   22   (the main thread's receipt    2 after the show)
+  59808 samples
+tap 1 (picture 150 ms): 115 samples, states {'S': 98, 'R': 16, 'D': 1}
+    91 S libc-2.8.so            
+     7 S libpthread-2.8.so      
+     5 R librt-2.8.so           
+     4 R libc-2.8.so            
+     2 R libQtOpenGL.so.4.8.0   
+     2 R libgcc_s.so.1          
+     1 D libc-2.8.so            
+     1 R libGLESv2.so           
+     1 R libEGL.so              
+     1 R libmemcpy.so           
+tap 2 (picture 44 ms): 125 samples, states {'S': 103, 'R': 22}
+    97 S libc-2.8.so            
+     9 R libc-2.8.so            
+     6 S libpthread-2.8.so      
+     5 R librt-2.8.so           
+     2 R libGLESv2.so           
+     2 R libQtCore.so.4.8.0     
+     1 R libptmalloc3.so        
+     1 R libpthread-2.8.so      
+     1 R ld-2.8.so              
+     1 R libmemcpy.so           
+== 3 [mojo] legs-keys: pass (13 lines, 0 kept, 128 s)
+  tap 1: picture 137 ms = card in   17 + player   74 + to the card    3     + card out   43   (the main thread's receipt    1 after the show)
+  tap 2: picture  46 ms = card in   14 + player    6 + to the card    4     + card out   22   (the main thread's receipt    3 after the show)
+  59619 samples
+tap 1 (picture 137 ms): 116 samples, states {'S': 83, 'R': 33}
+    76 S libc-2.8.so            
+    17 R libc-2.8.so            
+     8 R libQtCore.so.4.8.0     
+     7 S libpthread-2.8.so      
+     4 R librt-2.8.so           
+     1 R libptmalloc3.so        
+     1 R libQtGui.so.4.8.0      
+     1 R libmemcpy.so           
+     1 R libQtOpenGL.so.4.8.0   
+tap 2 (picture 46 ms): 122 samples, states {'S': 97, 'R': 25}
+    90 S libc-2.8.so            
+     8 R libc-2.8.so            
+     7 S libpthread-2.8.so      
+     6 R librt-2.8.so           
+     4 R libQtGui.so.4.8.0      
+     2 R libptmalloc3.so        
+     2 R libpthread-2.8.so      
+     1 R libglib-2.0.so.0.1600. 
+     1 R libGLESv2.so           
+     1 R libeglwebos.so         
+usb-alert: none
+exit 0
+the round's end: {"returnValue":true} 

@@ -1,0 +1,263 @@
+2026-12-06 05:30:09 start battery: 96 % 4089 mV 4 mA (out), full 6355 mAh, up 9713 min
+== [enyo] hw-360-base: fail (8 lines, 1 kept, 80 s)
+CHECK FAIL 15-wait-line: no line jihad-omx. open: executing within the bound
+frames=501/24 first=2496ms
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 290 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 606 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 9 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 14 ms
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 3 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 3 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] drain: the end of the stream came out, 25 ms; 619 samples in, 613 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 636 ms (2 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 637 ms; 619 samples in, 613 pictures out
+== [enyo] sw-360-base: pass (7 lines, 0 kept, 68 s)
+frames=317/149 first=936ms
+== [enyo] hw-360-main: fail (8 lines, 1 kept, 77 s)
+CHECK FAIL 15-wait-line: no line jihad-omx. open: executing within the bound
+frames=519/50 first=1520ms
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 274 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 579 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 6 ms
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] drain: the end of the stream came out, 66 ms; 650 samples in, 632 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 468 ms (5 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 468 ms; 650 samples in, 632 pictures out
+== [enyo] sw-360-main: pass (7 lines, 0 kept, 67 s)
+frames=313/117 first=1108ms
+== [enyo] hw-480-high: fail (8 lines, 1 kept, 74 s)
+CHECK FAIL 15-wait-line: no line jihad-omx. open: executing within the bound
+frames=497/159 first=1644ms
+[jihad-omx] create: 854x480 (shown 854x480), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 118 ms; input 2 buffers of 1048576 B; output 18 buffers of 663552 B, 854x480 stride 864 slice 480, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 418 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+[jihad-omx] reconfigure: 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 24 ms
+[jihad-omx] out: time 0 us, 663552 B filled of 663552, offset 0, flags 0x10; 663552 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 10 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] drain: the end of the stream came out, 98 ms; 548 samples in, 524 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 434 ms (38 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 434 ms; 548 samples in, 524 pictures out
+== [enyo] sw-480-high: pass (7 lines, 0 kept, 73 s)
+frames=299/209 first=1338ms
+== [enyo] hw-720-high: fail (8 lines, 1 kept, 75 s)
+CHECK FAIL 15-wait-line: no line jihad-omx. open: executing within the bound
+frames=488/313 first=2106ms
+[jihad-omx] create: 1280x720 (shown 1280x720), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 281 ms; input 2 buffers of 1048576 B; output 11 buffers of 1433600 B, 1280x720 stride 1280 slice 720, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 592 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 245760 and alignment: 8192[jihad-omx] reconfigure: 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (11 of 11 old buffers freed), 25
+[jihad-omx] out: time 0 us, 1433600 B filled of 1433600, offset 0, flags 0x10; 1433600 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] drain: the end of the stream came out, 137 ms; 523 samples in, 499 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 341 ms (24 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 342 ms; 523 samples in, 499 pictures out
+== [enyo] sw-720-high: pass (7 lines, 0 kept, 74 s)
+frames=290/238 first=1630ms
+== [enyo] hw-mse-360: pass (8 lines, 0 kept, 66 s)
+frames=169/0 first=2786ms
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 277 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 579 ms in all
+[jihad-omx] flush: nothing was fed since the open, the component is kept, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 31 ms (11 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 31 ms; 0 samples in, 0 pictures out
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 236 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 539 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 28 ms
+[jihad-omx] out: time 66666 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 13 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 4 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] drain: the end of the stream came out, 70 ms; 298 samples in, 277 pictures out
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 39 ms (17 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 39 ms; 298 samples in, 277 pictures out
+== [enyo] sw-mse-360: pass (6 lines, 0 kept, 63 s)
+frames=220/0 first=1348ms
+== [enyo] hw-mse-switch: pass (9 lines, 0 kept, 72 s)
+frames=100/22 first=4584ms
+tm = ;tm seek=810 ok;[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 152 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 464 ms in all
+[jihad-omx] flush: nothing was fed since the open, the component is kept, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 37 ms (15 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 38 ms; 0 samples in, 0 pictures out
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 166 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 474 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 11 ms
+[jihad-omx] out: time 66666 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 6 ms
+[jihad-omx] flush: nothing was fed since the open, the component is kept, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 37 ms (15 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 37 ms; 87 samples in, 75 pictures out
+[jihad-omx] create: 854x480 (shown 854x480), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 150 ms; input 2 buffers of 1048576 B; output 18 buffers of 663552 B, 854x480 stride 864 slice 480, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 461 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192[jihad-omx] reconfigure: 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 5 ms
+[jihad-omx] out: time 14066666 us, 663552 B filled of 663552, offset 0, flags 0x10; 663552 B read; the sample is known
+== [enyo] sw-mse-switch: fail (7 lines, 1 kept, 78 s)
+CHECK FAIL 20-wait-text: tm never read ok within the bound
+frames=93/0 first=3300ms
+== [enyo] hw-play-360-main: pass (5 lines, 0 kept, 84 s)
+frames=899/40 first=1300ms
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 126 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 428 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 8 ms
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] drain: the end of the stream came out, 128 ms; 900 samples in, 900 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 461 ms (18 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 461 ms; 900 samples in, 900 pictures out
+== [enyo] sw-play-360-main: pass (4 lines, 0 kept, 87 s)
+frames=898/109 first=1100ms
+== [enyo] hw-play-480-high: pass (5 lines, 0 kept, 84 s)
+frames=900/139 first=1824ms
+[jihad-omx] create: 854x480 (shown 854x480), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 149 ms; input 2 buffers of 1048576 B; output 18 buffers of 663552 B, 854x480 stride 864 slice 480, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 449 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192[jihad-omx] reconfigure: 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 19 ms
+[jihad-omx] out: time 0 us, 663552 B filled of 663552, offset 0, flags 0x10; 663552 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 3 ms
+[jihad-omx] drain: the end of the stream came out, 274 ms; 830 samples in, 823 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 318 ms (30 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 318 ms; 830 samples in, 823 pictures out
+== [enyo] sw-play-480-high: pass (4 lines, 0 kept, 82 s)
+frames=900/632 first=1204ms
+== [enyo] hw-play-720-high: pass (5 lines, 0 kept, 80 s)
+frames=902/633 first=1388ms
+[jihad-omx] create: 1280x720 (shown 1280x720), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 191 ms; input 2 buffers of 1048576 B; output 11 buffers of 1433600 B, 1280x720 stride 1280 slice 720, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 496 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 245760 and alignment: 8192[jihad-omx] reconfigure: 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (11 of 11 old buffers freed), 15
+[jihad-omx] out: time 0 us, 1433600 B filled of 1433600, offset 0, flags 0x10; 1433600 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 4 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] drain: the end of the stream came out, 132 ms; 692 samples in, 674 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 394 ms (31 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 394 ms; 692 samples in, 674 pictures out
+== [enyo] sw-play-720-high: pass (4 lines, 0 kept, 83 s)
+frames=905/798 first=1460ms
+== [enyo] hw-steps: fail (18 lines, 8 kept, 179 s)
+CHECK FAIL 19-wait-text: info never read  t=5. within the bound
+CHECK FAIL 22-wait-text: tm never read ok within the bound
+CHECK FAIL 23-wait-text: info never read  t=21. within the bound
+CHECK FAIL 25-wait-text: tm never read tm seek= within the bound
+CHECK FAIL 26-wait-text: tm never read ok within the bound
+CHECK FAIL 27-wait-text: info never read  t=6. within the bound
+CHECK FAIL 30-wait-text: tm never read ok within the bound
+CHECK FAIL 33-wait-text: cap never read cap t=30.0 within the bound
+frames=109/40 first=1474ms
+tm = ;tm pause=12 ok;tm play=352 ok;tm seek= within;tm seek=1128 slow;tm seek=never slow;[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 223 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 521 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 4 ms
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 10 ms
+[jihad-omx] drain: the end of the stream came out, 76 ms; 1198 samples in, 1192 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 648 ms (17 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 648 ms; 1198 samples in, 1192 pictures out
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 167 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 477 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 31 ms
+[jihad-omx] out: time 4000000 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 32 ms (5 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 32 ms; 41 samples in, 35 pictures out
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 112 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 420 ms in all
+== [enyo] sw-steps: fail (17 lines, 7 kept, 149 s)
+CHECK FAIL 21-wait-text: tm never read ok within the bound
+CHECK FAIL 22-wait-text: info never read  t=21. within the bound
+CHECK FAIL 25-wait-text: tm never read ok within the bound
+CHECK FAIL 26-wait-text: info never read  t=6. within the bound
+CHECK FAIL 28-wait-text: tm never read tm seek= within the bound
+CHECK FAIL 29-wait-text: tm never read ok within the bound
+CHECK FAIL 32-wait-text: cap never read cap t=30.0 within the bound
+frames=166/89 first=1570ms
+tm = ;tm pause=4 ok;tm play=420 ok;tm seek= within;tm seek=1194 slow;tm seek=never slow;== [enyo] hw-sync: fail (9 lines, 0 kept, 93 s)
+frames=0/0 first=1588ms
+[jihad-omx] create: 426x240 (shown 426x240), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 114 ms; input 2 buffers of 1048576 B; output 18 buffers of 196608 B, 426x240 stride 432 slice 240, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 417 ms in all
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 32768 and alignment: 8192[jihad-omx] reconfigure: 426x240 stride 432 slice 240, 10 buffers of 196608 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 12 ms
+[jihad-omx] out: time 23000 us, 196608 B filled of 196608, offset 0, flags 0x10; 196608 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] drain: the end of the stream came out, 53 ms; 720 samples in, 720 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 516 ms (4 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 516 ms; 720 samples in, 720 pictures out
+== [enyo] sw-sync: fail (8 lines, 0 kept, 86 s)
+frames=0/0 first=760ms
+enyo-hw-360-base       t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-360-base       t=14.967  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-360-base       t=25.000  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-360-main       t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-360-main       t=14.967  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-360-main       t=25.000  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-480-high       t=3.300   854x480 / 854x480  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-480-high       t=14.967  854x480 / 854x480  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-480-high       t=25.000  854x480 / 854x480  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-720-high       t=3.300   1280x720 / 1280x720  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-720-high       t=14.967  1280x720 / 1280x720  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-720-high       t=25.000  1280x720 / 1280x720  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-mse-360        t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-mse-360        t=14.967  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-mse-360        t=25.000  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-mse-switch     t=3.300   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-mse-switch     t=8.500   640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-mse-switch     t=14.967  854x480 / 854x480  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-play-360-main  captures: hardware 0, software 0
+enyo-hw-play-480-high  captures: hardware 0, software 0
+enyo-hw-play-720-high  captures: hardware 0, software 0
+enyo-hw-steps          t=26.000  640x360 / 640x360  sums differ 0 ppm, the grids by 0 of 255 at most: the same picture
+enyo-hw-sync           captures: hardware 0, software 0
+[585020.065337]  vid_dec_start_stop(): Calling vcd_stop()
+[585020.065615]  msm_vidc_dec: Sending VDEC_MSG_RESP_STOP_DONE to client
+[585020.065646] VIDC: vidc_freq = 48000000, req_perf_lvl = 37900
+[585020.555326]  msm_vidc_dec: Inside vid_dec_release()
+[585020.555363]  msm_vidc_dec: Inside vid_dec_close_client()
+[585020.577227]  msm_vidc_dec: Return from vid_dec_release()
+arena lost: 0
+2026-12-06 06:10:07 ended battery: 96 % 4089 mV 4 mA (out), full 6347 mAh, up 9752 min
+usb-alert: none
+exit 0

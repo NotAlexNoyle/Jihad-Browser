@@ -88,3 +88,58 @@ play to the end (`hw2.log`, `hw2/`):
 - The page's frame counts over these runs (seeks in them, so not a rate): 360 main 506 with 40 dropped in hardware,
   292 with 180 in software; 720 high 515 with 359 dropped in hardware, 292 with 246 in software. A straight play is
   measured next (`suite2/*-play-*`, `hw3.sh`).
+
+## The third run (`hw3.sh`, 5:30 to 6:10 AM): Media Source, a change of size, a straight play, the sound
+
+Engine 0146, Enyo, the first suite again and `suite2`, each script in hardware and in software (`hw3.log`, `hw3/`).
+
+- **The picture, 19 captures**: the software run's to the number in every one (the first suite's twelve again;
+  through Media Source Extensions at 3.3, 14.967 and 25 s; and across a change of size in one source buffer, 640x360
+  main profile to 10 s then 854x480 high profile: 3.3 s and 8.5 s at 640x360, 14.967 s at 854x480; the last picture
+  after a seek to 26 s). The module is made anew at the change (`create: 854x480`), the page told `resize`.
+- 18 opens (417 to 606 ms), 28 OMX flushes, none failed, nothing "not taken"; the arena not lost.
+- **A straight play, 30 s at 30 pictures a second** (the page's own count, `getVideoPlaybackQuality`):
+
+  | clip | hardware: dropped of shown | software |
+  |---|---|---|
+  | 640x360 main | 40 of 899 (4.4 %) | 109 of 898 (12 %) |
+  | 854x480 high | 139 of 900 (15 %) | 632 of 900 (70 %) |
+  | 1280x720 high | 633 of 902 (70 %) | 798 of 905 (88 %) |
+
+  The decoder itself does 103 pictures a second at 480 rows (the probe): what drops 15 % there is after it (two
+  copies of a picture, its upload as three textures, the page's frame to the card). R2's bar is under 5 % at 480
+  rows: the next thing to measure is where a 480-row picture's 33 ms go.
+- **The first picture** comes 0.2 to 1.5 s later in hardware than in software in these runs (1.3 to 2.5 s after the
+  page's start against 0.9 to 1.6): the open's half second and more. R2 asks "no longer than before".
+- **The sound against the picture** (`*-sync`: the sync clip in a `<video>` with sound; 13 events paired): the sound
+  is heard BEFORE its picture, 111 ms at the median in hardware (70 to 230) and 109 in software (to 162). Not the
+  decoder's: every `<video>`'s pictures reach the screen some 110 ms after the sink's clock shows them (the
+  compositor, the card, the system's compositor). The kit's bar is 100 ms either way. The engine's video sink gets a
+  lead for it (`media.jihad.video-lead-ms`, VideoSink.cpp), set by the platform's prefs and measured next.
+- **A pause, a resume, seeks, timed by the page** (`*-steps`): the pause 12 ms, the resume 352 ms in hardware (4 and
+  420 in software); the first seek 1128 ms in hardware and 1194 in software ("a new frame painted with the time
+  moving" after `seeked`). The script's waits for a second of the clock between its steps missed it and the clip
+  ran out under the later seeks, in both runs: rewritten with no wait between the steps.
+- The hardware scripts' "fail" on their log wait was the verb: `wait line` reads what came after the last mark,
+  `wait log` the whole log. Corrected in the three suites.
+
+## T-696 on the device (`hw4.sh`, 6:20 to 6:38 AM): software by itself, the give-back, two videos
+
+The engine with T-696's change and its review's fixes (`review-t696-2026-12-06.md`), Enyo, `suite3` and four scripts
+of the earlier suites as a regression (`hw4.log`, `hw4/`).
+
+| script | result | what the log and the page say |
+|---|---|---|
+| `fb-open-fail` (the open made to fail) | pass | software 8 ms after the hardware was asked for; the clock's longest stand-still 2 ms; no error to the page; "no hardware decoding for the next 2000 ms" |
+| `fb-open-hang` (the open stays 5 s in OMX_GetHandle) | pass | given up at 1500 ms, software plays (stand-still 90 ms once playing; the first picture 2.4 s after the page's start); the stuck open ends by itself at 5.2 s and is closed |
+| `fb-error` (the component's error after 100 pictures) | pass | software goes on, the clock's longest stand-still 60 ms. But the close, "freed as it was", stayed 13.0 s inside OMX_FreeHandle (the watcher gave the worker up at 1.58 s and answered the reader) |
+| `fb-no-picture` (pictures thrown away after 100) | pass | failed by the rule at 2004 ms, software on; stand-still 94 ms; the close 3 ms |
+| `gb-pause` | pass | "give back: the video is paused" 4 s after the pause, the close 21 ms; the resume 1504 ms ("slow": a new open, 708 ms, and the seek's decode); the capture after it right |
+| `gb-behind` (the card behind another app) | **fail** | "give back: the video plays in a page that is not shown", then the close stayed 9.19 s inside OMX_FreeHandle (the kernel: STOP_DONE, nothing for 9.17 s, the driver's release). Back in front within that time the video was "not taken: the hardware decoder is held" and went on in software |
+| `two-videos` | pass | the first in hardware, the second "not taken: the hardware decoder is held, software plays this video", both clocks moving |
+| `hw-360-main`, `hw-720-high`, `hw-mse-switch` | pass | as hw3 (the first two with their log wait corrected) |
+| `hw-steps` (rewritten) | pass | the pause 10 ms, the resume 96 ms, three seeks 1048, 1132 and 720 ms |
+
+So criterion 5 (software by itself, no error) holds in the four cases; 7 (two videos) holds; 6 holds for a pause and
+fails behind another card on the close's time. Why OMX_FreeHandle takes 20 ms, half a second or nine to thirteen
+seconds is not known yet: `hw5.sh` reads what each thread of the daemon waits on during it.

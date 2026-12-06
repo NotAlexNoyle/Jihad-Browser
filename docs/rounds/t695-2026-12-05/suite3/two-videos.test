@@ -7,7 +7,7 @@ page: http://192.168.1.245:8078/jihad-hwvideo2.html
 kit: cavekit-youtube-acceleration.md R1
 prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
 wait text st "A:playing B:playing" 40
-wait line 'jihad-omx. open: executing' 5
-wait line 'jihad-omx. not taken: the hardware decoder is held' 5
+wait log 'jihad-omx. open: executing' 5
+wait log 'jihad-omx. not taken: the hardware decoder is held' 5
 wait text info "both moving" 15
 wait text st "A:playing B:playing" 2

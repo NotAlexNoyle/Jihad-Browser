@@ -1053,3 +1053,15 @@ front (`probe82.sh`, `probe82.log`).
 - **A pause, a resume and a seek with no finger** (`suite32`): the three shells pass, every event -3 to 84 ms.
 - The core hold ends now (F-1): "core 1 asked on line" once a run, as before; what the taps cost with the core let go
   between them is in these numbers (later taps 40 to 60 ms, as with it held for good).
+
+## 2026-12-06, 6:10 AM: the cards' process at Mojo's first tap (`probe83`)
+
+`pcwatch` on the cards' process (the second LunaSysMgr, "-s": every card's WebKit; its maps hold libWebKitLuna) beside
+the stamped keys in Mojo, three runs: the first key's picture at 155, 150 and 137 ms (card out 79, 71, 43; player 33,
+38, 74), and in the 60 ms before to 260 ms after that tap the card's main thread is ASLEEP in 94 of 109, 98 of 115
+and 83 of 116 samples, as at the second tap (109 of 128, 103 of 125, 97 of 122), where the picture takes 44 to 56 ms.
+What runs is Qt, GL and a copy: a frame drawn. So the card is not busy at its first tap, in Mojo as in Mochi
+(probe49); the time is spent waiting. **Which process that was is not sure:** both LunaSysMgr processes carry "-s" in
+their command lines and the lowest pid was taken; its running samples sit in Qt's GL and EGL, the system
+compositor's work more than a card's WebKit. `probe84` samples the one whose parent is a LunaSysMgr (the cards') and
+plays the keys with the page tapped thirty seconds before (does what a tap warms cool again).

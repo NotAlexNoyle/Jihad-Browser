@@ -47,6 +47,10 @@ void jihadExpressStop(); // BrowserPageGoanna.cpp: the express thread ended (the
 // 100-270 ms (synchronize_sched, kthread_create): the core hold wrote it from the main thread at a first press, and the
 // gesture path from the card's reader thread. Returns at once; never a cpufreq file of core 1's.
 void jihadCoreUpAsync();
+// BrowserPageGoanna.cpp (T-584): the last moment the card gave this daemon a pen down or a gesture's position, on any
+// page (ms, jihadNowMs's clock; 0: none yet). The core hold reads it: a person at the card is about to touch again.
+int64_t jihadCardInputMs();
+void jihadCardInputNote();
 
 class FrameLock {
 public:

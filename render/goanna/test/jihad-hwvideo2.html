@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>jihad-hwvideo2</title>
+<!-- T-696 (cavekit-youtube-acceleration.md R1: "two videos at once: one has the hardware and the other plays in
+     software; neither fails"): two H.264 videos in one page, both started muted, each one's state and time in text.
+     ?a=FILE ?b=FILE   the two clips (default clip30h264-360-main.mp4 and clip30h264-360-base.mp4)
+     ?gap=MS           the second starts MS after the first (default 1500: the first has its decoder by then)
+     #st               "A:<state> B:<state>": loading | playing | paused | ended | error:<code>
+     #info             each one's size, time and frame counts; "both moving" once both times have gone on by a second
+     W.pause(k), W.play(k) for k = 0 or 1. Copyright 2026 NotAlexNoyle. Apache-2.0. -->
+<style>body{margin:0;background:#111;color:#0f0;font:16px monospace;padding:12px}
+div{white-space:pre-wrap;width:740px;margin-top:6px}#st{color:#ff0}video{background:#000;margin-right:8px}</style></head>
+<body>
+<video id="m" preload="auto" width="340" muted></video><video id="n" preload="auto" width="340" muted></video>
+<div id="st">A:loading B:loading</div><div id="info"></div>
+<script>
+var q = function (k, d) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? decodeURIComponent(m[1]) : d; };
+var vs = [document.getElementById('m'), document.getElementById('n')], state = ['loading', 'loading'], t0 = [-1, -1];
+var st = document.getElementById('st'), info = document.getElementById('info');
+vs.forEach(function (v, k) {
+  v.muted = true;
+  ['playing', 'pause', 'ended', 'error'].forEach(function (n) {
+    v.addEventListener(n, function () {
+      state[k] = n === 'playing' ? 'playing' : n === 'pause' ? (v.ended ? 'ended' : 'paused') : n === 'ended' ? 'ended' : 'error:' + (v.error ? v.error.code : '?');
+      if (n === 'playing' && t0[k] < 0) t0[k] = v.currentTime;
+      st.textContent = 'A:' + state[0] + ' B:' + state[1];
+    });
+  });
+});
+setInterval(function () {
+  var s = vs.map(function (v, k) {
+    var qy = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : null;
+    return 'AB'[k] + ' size=' + v.videoWidth + 'x' + v.videoHeight + ' t=' + v.currentTime.toFixed(2) + ' frames=' + (qy ? qy.totalVideoFrames + '/' + qy.droppedVideoFrames : '?');
+  }).join('\n');
+  var both = t0[0] >= 0 && t0[1] >= 0 && vs[0].currentTime > t0[0] + 1 && vs[1].currentTime > t0[1] + 1;
+  info.textContent = s + '\n' + (both ? 'both moving' : 'waiting');
+}, 250);
+var W = {
+  pause: function (k) { vs[k].pause(); return 'pause ' + k; },
+  play: function (k) { var p = vs[k].play(); if (p && p.catch) p.catch(function (e) { state[k] = 'error:play ' + e.name; st.textContent = 'A:' + state[0] + ' B:' + state[1]; }); return 'play ' + k; }
+};
+vs[0].src = q('a', 'clip30h264-360-main.mp4'); W.play(0);
+setTimeout(function () { vs[1].src = q('b', 'clip30h264-360-base.mp4'); W.play(1); }, parseInt(q('gap', '1500'), 10));
+</script></body></html>

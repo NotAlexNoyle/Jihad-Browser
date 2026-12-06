@@ -51,6 +51,7 @@ static snd_pcm_uframes_t gBufFrames;  // the buffer the device gave the last cap
 typedef long snd_pcm_sframes_t;
 static long gDelayOffUs = -1;       // the delay knob, in us (delayOffUs below); -1: not read for this stream yet
 static int gDelayNeg = -1;          // the answer may go below 0 (delayNeg below); -1: not read for this stream yet
+static long gSteadyUs = -1;         // the steady answer under the gate, in us (steadyUs below; a measurement's switch); -1: not read for this stream yet
 
 static long capUs(void) {
   if (gCapUs >= 0) return gCapUs;
@@ -83,7 +84,7 @@ int snd_pcm_hw_params_set_rate_near(snd_pcm_t* pcm, snd_pcm_hw_params_t* p, unsi
   if (!f) return -1;
   int r = f(pcm, p, val, dir);
   if (r >= 0 && val && *val) gRate = *val;
-  gDelayOffUs = -1; gDelayNeg = -1;   // a new stream: the delay knobs read again (an A/B needs no new player)
+  gDelayOffUs = -1; gDelayNeg = -1; gSteadyUs = -1;   // a new stream: the delay knobs read again (an A/B needs no new player)
   return r;
 }
 
@@ -190,6 +191,7 @@ static long leadUs(void) {
     gLeadUs = ms > 1000 ? 1000000 : ms > 0 ? ms * 1000 : 0;
     return gLeadUs;
   }
+
   const char* e = getenv("JIHAD_FLASH_VIDEO_LEAD_MS");
   if (e && *e) ms = atol(e);
   else {
@@ -680,6 +682,26 @@ int snd_pcm_close(snd_pcm_t* pcm) {
   return r;
 }
 
+// (Tried and dropped, T-584 probe79: under the gate the player told one steady delay, 65 ms, from the stream's start,
+// so that its own clock would stand still from the first second. It hands its pictures in 90 to 200 ms earlier then,
+// the gate runs out of buffers (207 and 540 pictures of 716 sent early in two runs of six) and the sync is worse.)
+// A measurement's switch for it again (2026-12-06, probe84): the gate holds 16 pictures now where it held 9, and what
+// was told was 65 ms where the player's own smoothed reading settles at some 125 (its hand-ins that much later). The
+// file /media/internal/.jihad-flash-alsa-steady-ms (else JIHAD_FLASH_ALSA_STEADY_MS; 0 or absent: off, the default):
+// under the gate the answer is that many ms from a stream's first asking, so that the hand-ins' phase could be read
+// from a stream's first seconds and not from its twelfth. Read at each stream's setup, as the delay knobs are.
+static long steadyUs(void) {
+  if (gSteadyUs >= 0) return gSteadyUs;
+  long ms = 0;
+  const char* e = getenv("JIHAD_FLASH_ALSA_STEADY_MS");
+  if (e && *e) ms = atol(e);
+  else {
+    FILE* f = fopen("/media/internal/.jihad-flash-alsa-steady-ms", "r");
+    if (f) { long v; if (fscanf(f, "%ld", &v) == 1 && v >= 0 && v <= 1000) ms = v; fclose(f); }
+  }
+  gSteadyUs = ms > 0 && gateOn() ? ms * 1000 : 0;
+  return gSteadyUs;
+}
 int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {
   // looked up once: the player may ask at every write (the others are asked once a stream)
   static int (*f)(snd_pcm_t*, snd_pcm_sframes_t*);
@@ -692,6 +714,7 @@ int snd_pcm_delay(snd_pcm_t* pcm, snd_pcm_sframes_t* d) {
     const long asked = *d, off = (long)((unsigned long long)delayOffUs() * gRate / 1000000ULL);
     if (pcm == gFlashPcm) clockNote(pcm, asked < 0 ? 0 : asked);
     if (off) *d = (*d > off || delayNeg()) ? *d - off : 0;
+    if (pcm == gFlashPcm && steadyUs() > 0) *d = (snd_pcm_sframes_t)((unsigned long long)steadyUs() * gRate / 1000000ULL);
     if (pcm == gFlashPcm) gLastAnswer = (long)*d;
     if (calls == 1 || calls == 1000)
       fprintf(stderr, "[jihad-alsa] the player's delay read (%lu calls): %ld frames, given %ld (%ld ms off)\n", calls, asked, *d, gDelayOffUs / 1000);

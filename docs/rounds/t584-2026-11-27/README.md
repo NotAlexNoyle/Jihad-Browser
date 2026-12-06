@@ -1003,3 +1003,53 @@ level for seconds at a time (the longest waits of these runs 430 to 589 ms), and
 further after its picture (118 and 117 in the run with 534; 134 and 144 in the two that fail). `probe69` had none
 with the same 8 and `probe78`'s runs had 0 to 407 (why the level runs higher on some runs is not known). The default
 is now 15 more (24 buffers in all at most, 12 MB at most: 15 at 240 and 480 rows, 8 at 720), `probe81`.
+
+## 2026-12-06, 1:50 to 2:45 AM: 15 buffers, a tap on the page before the first key (`probe81`)
+
+- **The gate with 15 buffers more** (six runs of the plain clip): no picture sent early in any (0 of 716 six times;
+  the longest waits 302 to 568 ms), every event 1 to 88 ms after its picture, six usual starts read as usual.
+  `flash-sync-video-h264` passes in the three shells.
+- **Mojo's first key** (`suite34`: one tap on the page under the movie four seconds before): 58 and 66 ms with the
+  tap before (card in 10, player 20 and 24, to the card 6 and 11, card out 22 and 21: a later tap's legs), 146 and
+  125 ms without (card in 49 and 17, player 59 and 73, "off the main thread"); Mochi 75 and Enyo 66 with it. So the
+  excess is the card's first tap of its life, not the movie's, and it is in the daemon: `ActivateContent`
+  (GoannaRenderPage.cpp: the browser made active, its content window focused, the docShell active) runs under a page's
+  first tap. In the cold run's log the main thread is away while the player's frame waits, a composite is asked
+  "that nothing painted explains" and the lane shuts 300 ms after the tap. The activation is now made when a movie's
+  page comes to be in front (`ActivateAhead`, with the core hold's "live since"; no element is focused: the movie is
+  handed no keys), `probe82`.
+- **The sync scripts, 15 runs:** 14 pass (the piano in the three shells, the two clips, the controls); Mojo's keys
+  fail on the first key as above.
+- The one review of this change came back at 2 AM (`review-2026-12-06.md`): its F-1 means these first taps and
+  probe80's were read with core 1 held for good after a first touch; measured again in `probe82`.
+
+## 2026-12-06, 4:10 to 5:30 AM: the review's fixes, the activation ahead, a file encoded straight to MP4 (`probe82`)
+
+The daemon with the review's eight fixes (`review-2026-12-06.md`) and a movie's page activated when it comes to be in
+front (`probe82.sh`, `probe82.log`).
+
+- **The plain clip, three runs.** Mojo's start had three chunks of silence more (the beeps at 51350): the phase read
+  "3 chunk(s) of silence more (the edge 26.3 ms into a cycle of 41.6)" and moved the stream time, its first five
+  events 105 to 153 ms and the eight after 38 to 86. The first catch on the device, and right. Mochi and Enyo usual,
+  read as usual, in the bar (-21 to 90). No picture sent early in any (15 more).
+- **The first tap is not the daemon's activation.** With `ActivateAhead` (one "activated ahead" line a shell) the
+  first key's picture came at 179, 131 and 143 ms in Mojo (card in 19, 40, 18; player 33, 47, 33; to the card 24,
+  28, 20; card out 103, 16, 72), 99 in Mochi, 101 in Enyo: as without it. One Mojo run of three fails (-46.7 ms where
+  -45 is the bar). What a tap on the page before it warms is elsewhere; Mojo's is mostly the card's own time
+  (`probe83`: the cards' process sampled at the first tap).
+- **The first lane knows its paints** (F-5): "the next whole frame in 120000 ms (the first value)" at every first
+  lane; no beat near any tap.
+- **The regression, 30 runs** (the sync, lane, two-card, controls, 480-row, focus and keys scripts in the three
+  shells): 27 pass. Mochi's piano fails on one note 129 ms after its picture (the piano's notes sit 72 to 129 ms
+  after their pictures in every shell, the keys' 38 to 91: the title's own sound is some 50 ms later than the
+  control movie's; with the activation tap before the recording all six presses are paired now). Mochi's 480-row
+  clip drew 9.2 pictures a second where the script wants 9.3 (Enyo 12.5, Mojo 12.2; once, watched). Mojo's keys:
+  the first tap, as above.
+- **The clip encoded straight to MP4** (`suite35`, sound from 0, the first picture's raw time 83 ms; the start rule
+  takes 58): Mochi 7 to 80 ms (median 60), Mojo 41 to 84 (63): the rule holds for such a file. Enyo's run was late
+  throughout (92 to 168, then 67 to 102 from its ninth event): a start with silence more by its shape, moved late
+  and short (the phase is rougher on reordered hand-ins; no trace was taken in this script: `probe84` plays it with
+  the traces).
+- **A pause, a resume and a seek with no finger** (`suite32`): the three shells pass, every event -3 to 84 ms.
+- The core hold ends now (F-1): "core 1 asked on line" once a run, as before; what the taps cost with the core let go
+  between them is in these numbers (later taps 40 to 60 ms, as with it held for good).

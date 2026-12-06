@@ -1,0 +1,14 @@
+# T-696 (2026-12-06, suite3): the hardware decoder cannot be opened (media.jihad-omx.test.open-fail: the module's own failed-open path): the video plays in software, the page told of no error; the longest stand-still of its clock is in #info (stall=).
+id: fb-open-fail
+section: Media and sound
+item: When the hardware decoder cannot be opened an H.264 video plays in software within three seconds and the page is told of no error
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true media.jihad-omx.test.open-fail=1
+wait text st "playing" 40
+wait line 'jihad-omx. fallback: the hardware decoder could not be opened (the open failed)' 12
+wait text info " t=6." 20
+wait text st "playing" 2
+wait text info "stall=" 2
+wait quiet 'FATAL SIGNAL' 2

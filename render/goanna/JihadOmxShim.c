@@ -98,6 +98,7 @@ typedef struct {
   int extra;                        // output buffers asked beyond the component's own count
   int cramped;                      // too few buffers to gate with (the raise refused, or cut by its limits): held as without the gate
   OMX_U32 raiseTo;                  // the raised count still to be set into the component, at the port's enable
+  OMX_U32 toldCount;                // the output port's count as last told to the player (its own and the extra)
   // the stream time
   int etbN; long long startTs, lastTs; int tsDiv;   // hand-ins so far, the second one's timestamp, the last; 1000 when they are in us
   long long gen;                    // the sound stream's generation this component goes with; -1 not yet
@@ -105,6 +106,10 @@ typedef struct {
   int soft;                         // the stream time came from the hand-ins alone: moved freely
   long long thetaUs;                // the stream time less the written clock (0: a stream's usual start)
   long long hxFromUs; int hx[144], hxN, hxReads, hxLast, hxRun;   // THE HAND-INS' FLOOR: its window, the last reading, readings in a row on one side
+  // THE HAND-INS' PHASE: the frame's period by regression (sums over the hand-ins' frame numbers), the window of
+  // phases (us in the cycle), the last window's edge, windows read, whether it has decided this start
+  double phSkk, phSkt, phFrame; int phSeen; int ph[36], phN, phLast, phFirst, phRun, phReads, phDone, phSaid; long long phFromUs;
+  int rows;                         // the pictures' height by the output port (0 not known): the phase is read to 480 rows
   int lateRun, farRun, resumes, seeks, moved, lost;   // pictures past or far before their moment in a row; what it followed
   unsigned long gated, late, far, early, plain; long maxWaitMs, maxLateMs;   // told at FreeHandle
 } Ctx;
@@ -191,13 +196,16 @@ static int knob(const char* env, const char* file, int dflt, int lo, int hi) {
   }
   return v < lo ? lo : v > hi ? hi : v;
 }
-static int gGateOn = -1, gGatePastMs, gGateFloorMs, gPlainLeadMs, gGateExtra;
+static int gGateOn = -1, gGatePastMs, gGateFloorMs, gPlainLeadMs, gGateExtra, gGateStartMs, gGatePhaseMs, gGatePhaseFromMs;
 static int gateKnob(void) {
   if (gGateOn < 0) {
     gGatePastMs = knob("JIHAD_FLASH_OMX_GATE_MS", "/media/internal/.jihad-flash-omx-gate-ms", 55, -200, 500);
     gGateFloorMs = knob("JIHAD_FLASH_OMX_GATE_FLOOR_MS", "/media/internal/.jihad-flash-omx-gate-floor-ms", -194, -1000, 1000);
     gPlainLeadMs = knob("JIHAD_FLASH_VIDEO_LEAD_MS", "/media/internal/.jihad-flash-video-lead-ms", 220, 0, 1000);
-    gGateExtra = knob("JIHAD_FLASH_OMX_GATE_EXTRA", "/media/internal/.jihad-flash-omx-gate-extra", 8, 0, 15);
+    gGateExtra = knob("JIHAD_FLASH_OMX_GATE_EXTRA", "/media/internal/.jihad-flash-omx-gate-extra", 15, 0, 15);
+    gGateStartMs = knob("JIHAD_FLASH_OMX_GATE_START_MS", "/media/internal/.jihad-flash-omx-gate-start-ms", 25, -1, 250);
+    gGatePhaseMs = knob("JIHAD_FLASH_OMX_GATE_PHASE_MS", "/media/internal/.jihad-flash-omx-gate-phase-ms", 15, -1, 100);
+    gGatePhaseFromMs = knob("JIHAD_FLASH_OMX_GATE_PHASE_FROM_MS", "/media/internal/.jihad-flash-omx-gate-phase-from-ms", 7000, 0, 60000);
     gGateOn = knob("JIHAD_FLASH_OMX_GATE", "/media/internal/.jihad-flash-omx-gate", 1, 0, 1);
   }
   return gGateOn;
@@ -272,17 +280,126 @@ static void gateFollow(Ctx* c, const long long* v) {
       // a start: frame 0 is the stream's beginning when the component's timestamps began there (the first buffer is
       // the stream's parameters at 0 whatever follows: the second tells). A component taken while the sound was
       // closed (a seek made in a pause) or a stream that begins elsewhere is read from the hand-ins.
-      if (c->etbN >= 2 && c->startTs < 1000) { c->state = 1; c->soft = 0; c->thetaUs = 0; floorAnew(c); }
-      else floorOnly(c);
+      // Where the stream's sound begins is not 0 in every file: one with reordered pictures has its first picture at
+      // 83 ms and its sound from 60 (the pictures' decode times cannot go below 0, so the whole stream is moved), and
+      // the player writes that sound from the stream's first frame: taken as 0, every picture came 60 ms late
+      // (probe76). The first picture's timestamp tells it: 25 ms after the sound's first in the plain clip and 23 in
+      // the reordered one (the sound's priming), so up to a quarter second the stream time at a start is the first
+      // picture's timestamp less 25 ms (JIHAD_FLASH_OMX_GATE_START_MS, else
+      // /media/internal/.jihad-flash-omx-gate-start-ms; -1: taken as 0 as before).
+      // Up to 130 ms, not the quarter second written above (the review of 2026-12-06, F-4): what the rule reads is a
+      // reordered stream's delay of two or three pictures (83 ms at 24 a second, 100 at 30, 133 at 15), and a file
+      // whose pictures truly begin later than its sound from 0 would be shown that much early by it.
+      if (c->etbN >= 2 && c->startTs < 1000) {
+        c->state = 1; c->soft = 0;
+        c->thetaUs = gGateStartMs >= 0 && c->startTs > gGateStartMs && c->startTs <= 130 ? (c->startTs - gGateStartMs) * 1000 : 0;
+        if (gTrace) trace("START ts=%lld theta=%lld", c->startTs, c->thetaUs / 1000);
+        c->phFromUs = monoUs() + (long long)gGatePhaseFromMs * 1000; c->phN = 0; c->phReads = 0; c->phDone = 0; c->phSaid = 0; c->phLast = -1; c->phRun = 0;
+        floorAnew(c);
+      } else floorOnly(c);
     }
   } else if (c->gen != v[1]) {
     // the sound stream opened anew under this component: a resume, when the stream before this one was the one this
     // component went with and left its count (a click's stream opened and closed in the pause is another's count)
     const int resume = c->state == 1 && v[6] > 0 && v[5] > 0 && v[7] == c->gen && v[1] == c->gen + 1;
     c->gen = v[1]; gGenBound = v[1];
+    c->phDone = 1;                                     // the phase reads a start only: its window does not span a pause (what it has SAID stands: phSaid; if it had said nothing the floor goes on, the review's F-2)
     if (resume) { c->thetaUs += (v[6] / 1024) * 1024 * 1000000LL / v[5]; ++c->resumes; floorAnew(c); }
     else floorOnly(c);
   }
+}
+
+// THE HAND-INS' PHASE (probe78's traces, phase.py). The player hands a compressed picture in as its own stream clock
+// crosses a frame's boundary, then up to some 25 ms late: so a hand-in's timestamp less the written clock, taken in
+// the frame's cycle, sits in one arc with a sharp upper edge whatever whole number of frames the hand-in's level
+// wanders by (the floor's trouble). With the stream time right the edge stands 15 ms into the cycle (24 and 30
+// pictures a second, 240 to 720 rows, plain and reordered streams: 10 to 20 over two seconds of hand-ins); a start's
+// extra silence of n chunks moves it by n chunks in the cycle, and it was read where the silence was known from the
+// beeps: 28 ms with three chunks more (13.7 on: 3 * 23.22 less two frames), 6 ms with four (9.5 back). So at a start
+// three windows of 36 hand-ins in a row whose edges agree within 4 ms say which of 0, 3 or 4 chunks more this start
+// had, when the reading is within 3.5 ms of one of them: the stream time is moved down by those chunks at once and
+// the floor's slow reading is not asked for this start. Where the cycle cannot tell them apart (30 pictures a
+// second: three chunks are two frames and 3 ms) it decides nothing and the floor goes on. The frame's period is the regression of the timestamps on their frame numbers from the first
+// picture. Read from JIHAD_FLASH_OMX_GATE_PHASE_FROM_MS after the start (7000: until then the player's own clock
+// swings with the delay it is told), the edge's place JIHAD_FLASH_OMX_GATE_PHASE_MS (15; -1: no phase reading), each
+// else /media/internal/.jihad-flash-omx-gate-phase-from-ms and -phase-ms. Under the lock.
+static int phaseEdge(const int* p, int n, int frameUs, int* inGap) {
+  int bestN = n + 1, bestS = 0;
+  for (int s0 = 0; s0 < frameUs; s0 += 500) {         // the emptiest third of the cycle
+    int cnt = 0;
+    for (int i = 0; i < n; ++i) { int d = p[i] - s0; if (d < 0) d += frameUs; if (d < frameUs / 3) ++cnt; }
+    if (cnt < bestN) { bestN = cnt; bestS = s0; }
+  }
+  const int cut = (bestS + frameUs / 6) % frameUs;    // the cycle cut in its middle
+  int un[36];
+  for (int i = 0; i < n; ++i) { int d = p[i] - cut; if (d < 0) d += frameUs; int j = i; while (j > 0 && un[j - 1] > d) { un[j] = un[j - 1]; --j; } un[j] = d; }
+  *inGap = bestN;
+  return (un[n * 9 / 10] + cut) % frameUs;            // the arc's upper edge: nine tenths of the way round from the cut
+}
+static int wrapUs(long long x, int frameUs) { x %= frameUs; if (x > frameUs / 2) x -= frameUs; if (x <= -frameUs / 2) x += frameUs; return (int)x; }
+// the frame's period, from every hand-in after the first picture (on the player's thread, sound or none)
+static void phasePeriod(Ctx* c, long long ts) {
+  const double t = (double)(ts - c->startTs);         // ms from the first picture
+  if (t <= 0) return;
+  // the first hand-ins: the least step from the first picture is one frame (in a reordered stream too: the picture
+  // after the first in display order is among the first few handed in); then the regression through the start
+  if (c->phSeen < 8) { if (c->phFrame <= 0 || t < c->phFrame) c->phFrame = t; }
+  ++c->phSeen;
+  if (c->phSeen >= 8 && c->phFrame >= 10) {
+    const double f = c->phSkk > 0 ? c->phSkt / c->phSkk : c->phFrame;
+    const double k = (double)(long long)(t / f + 0.5);
+    if (k >= 1) { c->phSkk += k * k; c->phSkt += k * t; }
+  }
+}
+static void phaseNote(Ctx* c, long long ts, long long now, const long long* v) {
+  if (gGatePhaseMs < 0 || c->state != 1 || c->soft) return;
+  if (c->phDone || c->phSkk <= 0 || now < c->phFromUs || c->phReads >= 40) return;
+  // to 480 rows: at 720 the decoder is slow, the hand-ins rougher and a usual start's edge was read at 6 to 17 ms in
+  // the two runs kept, across where four chunks more are read (3 to 8): not replayed there, so not read there (F-3)
+  if (c->rows > 480) return;
+  const int frameUs = (int)(c->phSkt / c->phSkk * 1000.0 + 0.5);
+  if (frameUs < 10000 || frameUs > 100000) return;
+  long long x = (ts * 1000 - c->thetaUs) - (now - v[0]);
+  x %= frameUs; if (x < 0) x += frameUs;
+  c->ph[c->phN++] = (int)x;
+  if (c->phN < 36) return;
+  int inGap = 0; const int edge = phaseEdge(c->ph, 36, frameUs, &inGap);
+  c->phN = 0; ++c->phReads;
+  const int good = inGap <= 4;
+  int n = -1, err = 0;
+  // three windows in a row, each within 4 ms of the one before: the middle of the first and the last is the reading
+  if (good && c->phLast >= 0 && abs(wrapUs((long long)edge - c->phLast, frameUs)) <= 4000) ++c->phRun; else { c->phRun = good ? 1 : 0; c->phFirst = edge; }
+  if (c->phRun >= 3 && abs(wrapUs((long long)edge - c->phFirst, frameUs)) <= 6000) {
+    const int mid = ((c->phFirst + wrapUs((long long)edge - c->phFirst, frameUs) / 2) % frameUs + frameUs) % frameUs;
+    err = wrapUs((long long)mid - (long long)gGatePhaseMs * 1000, frameUs);
+    const long chunk = v[5] > 0 ? 1024L * 1000000L / (long)v[5] : 23220;   // us
+    // which count of chunks: 0, 3 or 4 (one chunk more was seen once in some sixty starts and sits 4.8 ms from three
+    // in a cycle of 41.67: not told apart, left to the floor), and only where the cycle sets the one read at least
+    // 8 ms from each other (at 30 pictures a second three chunks are 3 ms from none: nothing is decided there)
+    static const int kTry[3] = { 0, 3, 4 };
+    int best = 1 << 30, bestN = -1, apart = 1 << 30;
+    for (int i = 0; i < 3; ++i) {
+      const int d = abs(wrapUs((long long)err + (long long)kTry[i] * chunk, frameUs));   // the edge moves back by n chunks
+      if (d < best) { best = d; bestN = kTry[i]; }
+    }
+    for (int i = 0; i < 3; ++i) if (kTry[i] != bestN) {
+      const int d = abs(wrapUs((long long)(kTry[i] - bestN) * chunk, frameUs));
+      if (d < apart) apart = d;
+    }
+    // four chunks more put the edge 9.5 ms back, where a usual start's own edge passes in its first twelve seconds
+    // (it climbs from 6 to 15 as the delay the player is told settles) and near where a 720-row clip's sits (11):
+    // read only from twelve seconds on and within 2.5 ms
+    const int four = bestN == 4;
+    if (best <= (four ? 2500 : 3500) && apart >= 8000 && (!four || now - c->phFromUs >= 12000000LL - (long long)gGatePhaseFromMs * 1000)) {
+      n = bestN; c->phDone = 1; c->phSaid = 1;
+      if (n > 0) { c->thetaUs -= (long long)n * chunk; ++c->moved; }
+      if (n > 0 || gTrace)
+        fprintf(stderr, "[jihad-omx] the gate: the hand-ins' phase reads %d chunk(s) of silence more at this start (the edge %d.%d ms into a cycle of %d.%d): the stream time %s\n",
+                n, mid / 1000, abs(mid % 1000) / 100, frameUs / 1000, frameUs % 1000 / 100, n > 0 ? "moved down by them" : "kept");
+    }
+  }
+  if (gTrace) trace("PHASE edge=%d gap=%d frame=%d err=%d n=%d theta=%lld read=%d", edge, inGap, frameUs, err, n, c->thetaUs / 1000, c->phReads);
+  c->phLast = good ? edge : -1;
 }
 
 // a compressed picture handed in: its timestamp (ms) less the written clock kept, and every window read
@@ -293,6 +410,7 @@ static void floorNote(Ctx* c, long long ts) {
   if (now - v[3] > 200000) return;                   // the sound is not being written
   pthread_mutex_lock(&gAnchorLock);
   gateFollow(c, v);
+  phaseNote(c, ts, now, v);
   if (now >= c->hxFromUs && c->hxN < 144) c->hx[c->hxN++] = (int)((ts * 1000 - (now - v[0])) / 1000);
   const int want = c->state == 2 ? 36 : 144;
   if (c->hxN >= want) {
@@ -305,10 +423,11 @@ static void floorNote(Ctx* c, long long ts) {
       if (c->hxReads && labs(est - (long)c->hxLast) <= 25) { to = (est > c->hxLast ? est : (long)c->hxLast) * 1000LL; c->state = 1; c->soft = 1; c->hxRun = 0; how = "taken from the hand-ins"; }
       else how = "waited for (no stream time yet)";
     } else if (!c->soft) {                           // known but for the silence: down by whole chunks, on two readings
-      if (dev <= -35) {
+      if (c->phSaid) how = "kept (the phase has read this start)";
+      else if (dev <= -35) {
         if (c->hxRun < 0) {
           const long hi = est > c->hxLast ? est : (long)c->hxLast, k = ((hi - was) * 1000 - chunk / 2) / chunk;
-          if (k < 0) { to = c->thetaUs + k * chunk; how = "moved down by whole chunks of silence"; }
+          if (k < 0) { to = c->thetaUs + k * chunk; how = "moved down by whole chunks of silence"; c->phDone = 1; }
           c->hxRun = 0;
         } else c->hxRun = -1;
       } else c->hxRun = 0;
@@ -550,6 +669,7 @@ static OMX_ERRORTYPE myEtb(OMX_HANDLETYPE h, OMX_BUFFERHEADERTYPE* b) {
     const long long ts = raw / (c->tsDiv ? c->tsDiv : 1);
     if (c->etbN == 2) c->startTs = raw;
     c->lastTs = raw;
+    if (c->etbN >= 3) phasePeriod(c, ts);
     if (c->etbN >= 3 && !c->cramped) floorNote(c, ts);
   }
   if (gTrace && b) {
@@ -612,7 +732,11 @@ static OMX_ERRORTYPE myGetp(OMX_HANDLETYPE h, OMX_INDEXTYPE idx, OMX_PTR data) {
   // THE BUFFERS. A picture that waits at the gate keeps its output buffer, and the port has few: after the stream's
   // sizes are known the component asks 9 (its least 5; the player keeps 3 for itself), and the player allocates the
   // count it reads here. For a gated component the output port's count is raised by JIHAD_FLASH_OMX_GATE_EXTRA (else
-  // the file /media/internal/.jihad-flash-omx-gate-extra, else 8; no more than 12 MB of them, 24 buffers in all): set
+  // the file /media/internal/.jihad-flash-omx-gate-extra, else 15; no more than 12 MB of them, 24 buffers in all: 15 at
+  // 240 and 480 rows, 8 at 720. It was 8 until 2026-12-06: the player hands its pictures in up to 200 ms ahead of its
+  // usual level for seconds at a time, a picture then waits 460 to 590 ms where nine pictures at 24 a second are 375,
+  // and 20 to 534 of a run's 716 went "early for want of buffers", their events 60 to 90 ms further after their
+  // pictures (probe80: 118, 134 and 144 ms where 125 is the bar)): set
   // into the component first, and the player reads the raised count. After the stream's sizes are known the component
   // refuses the set (the port is still enabled: OMX_ErrorIncorrectStateOperation, probe63) though the player reads the
   // count just then, before it disables the port: the player is told the raised count all the same and the component is
@@ -623,7 +747,12 @@ static OMX_ERRORTYPE myGetp(OMX_HANDLETYPE h, OMX_INDEXTYPE idx, OMX_PTR data) {
   if (r == OMX_ErrorNone && idx == OMX_IndexParamPortDefinition && data && c->queued) {
     OMX_PARAM_PORTDEFINITIONTYPE* d = (OMX_PARAM_PORTDEFINITIONTYPE*)data;
     if (d->nPortIndex == 1 && d->eDir == OMX_DirOutput && d->nBufferSize) {
-      const OMX_U32 own = d->nBufferCountActual;
+      OMX_U32 own = d->nBufferCountActual;
+      if (d->format.video.nFrameHeight) c->rows = (int)d->format.video.nFrameHeight;
+      // read again after the raise was set: the component's own count is what it was, not the raised one (with 15
+      // more a second read took 24 for the component's own, added none and called the port too cramped to gate; with
+      // 8 it added seven more to seventeen: the review, F-8)
+      if (c->extra > 0 && own > (OMX_U32)c->extra && own == c->toldCount) own -= (OMX_U32)c->extra;
       int extra = gGateExtra;
       while (extra > 0 && ((unsigned long long)extra * d->nBufferSize > 12u * 1024 * 1024 || own + (OMX_U32)extra > 24)) --extra;
       if (extra > 0) {
@@ -634,7 +763,7 @@ static OMX_ERRORTYPE myGetp(OMX_HANDLETYPE h, OMX_INDEXTYPE idx, OMX_PTR data) {
         if (gTrace) trace("PORT raise port=1 own=%lu extra=%d result=%x", (unsigned long)own, extra, (unsigned)r2);
       }
       pthread_mutex_lock(&gQLock);
-      c->extra = extra; c->maxHeld = extra + 1; c->cramped = extra < 6;
+      c->extra = extra; c->maxHeld = extra + 1; c->cramped = extra < 6; c->toldCount = own + (OMX_U32)extra;
       pthread_mutex_unlock(&gQLock);
     }
   }

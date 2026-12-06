@@ -577,6 +577,14 @@ static int64_t jihadNowMs() {
   struct timeval tv; gettimeofday(&tv, NULL);
   return (int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000;
 }
+// The clock of the stamps the daemon's tick reads (JihadBrowserServer.cpp's core hold: the last pen down on a movie,
+// the last input of a card): its own, CLOCK_MONOTONIC. They were taken with jihadNowMs() until 2026-12-06, the wall
+// clock against the tick's monotonic one: "now less the stamp" was minus 1.8e12 ms, under any bound, and core 1 was
+// held from a movie's first touch for as long as it stood in front (the review of probe80's change, F-1).
+static int64_t jihadMonoMs() {
+  struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+  return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
 
 // T-637 (JIHAD_GPU_DRAG565=1, the GPU path only): while the card is dragged, the engine composes a frame into an
 // RGB565 target and reads it in that format (CompositorOGL.cpp: about half the draw and well under half the read
@@ -3349,6 +3357,7 @@ void BrowserPageGoanna::clickAt(int x, int y, int numClicks) {
   if (!mPage) return;
   mWithheldHit = false;   // T-690: that hit test was a tap's (the adapter asks one before a click too), not a hold's
   notePluginTouch(x, y);   // T-584: the core hold's touch trigger
+  jihadCardInputNote();
   fprintf(stderr, "[jihad-bs] clickAt x=%d y=%d n=%d\n", x, y, numClicks);
   // The adapter already sends CONTENT coords (asyncCmdClickAt contentX/contentY =
   // (scroll+event)/zoom). The old mapToContent re-divided by zoom + re-added scroll, so
@@ -3630,12 +3639,14 @@ void BrowserPageGoanna::queueInput(int type, int x, int y, int detail) {
   mPendingMouse.push_back(pm);
 }
 
+void BrowserPageGoanna::activateAhead() { if (mPage) mPage->ActivateAhead(); }
+
 // T-584: a pen down on a movie (content coords, as the flash rects): the core hold's touch trigger
 void BrowserPageGoanna::notePluginTouch(int x, int y) {
   for (const auto& kv : mEmittedFlashRects)
     if (x >= kv.second.l && x < kv.second.r && y >= kv.second.t && y < kv.second.b) {
-      const bool fresh = !mPluginTouchMs || jihadNowMs() - mPluginTouchMs > 300;   // a tap's down, then its click
-      mPluginTouchMs = jihadNowMs();
+      const bool fresh = !mPluginTouchMs || jihadMonoMs() - mPluginTouchMs > 300;   // a tap's down, then its click
+      mPluginTouchMs = jihadMonoMs();
       // with JIHAD_FRAME_GAP_MS, the pen down's wall clock beside the stages' (the card's leg: the tap to here)
       static const int sGapMs = getenv("JIHAD_FRAME_GAP_MS") ? atoi(getenv("JIHAD_FRAME_GAP_MS")) : 0;
       if (sGapMs > 0 && fresh) {
@@ -3655,7 +3666,7 @@ void BrowserPageGoanna::mouseEvent(int type, int x, int y, int /*detail*/) {
   // RECORD ONLY (F-9) — see mPendingMouse in the header for why this must not dispatch here.
   // x,y are already CONTENT coords (see clickAt) -- do not re-map.
   int t = (type == 0) ? PM_DOWN : (type == 1) ? PM_UP : PM_MOVE;
-  if (t == PM_DOWN) notePluginTouch(x, y);   // T-584: the core hold's touch trigger
+  if (t == PM_DOWN) { notePluginTouch(x, y); jihadCardInputNote(); }   // T-584: the core hold's touch triggers
   // T-575: how many moves a press sent, against how many reach the engine (the move loop in pump)
   {
     const int64_t now = jihadNowMs();
@@ -6567,6 +6578,10 @@ void jihadCoreUpAsync() {
   gCoreUpWake.notify_one();
 }
 
+namespace { std::atomic<int64_t> gCardInputMs{0}; }
+int64_t jihadCardInputMs() { return gCardInputMs.load(std::memory_order_relaxed); }
+void jihadCardInputNote() { gCardInputMs.store(jihadMonoMs(), std::memory_order_relaxed); }
+
 static void jihadSecondCoreUp() {
   static const bool sOff = getenv("JIHAD_NO_CPU_UP") != nullptr;
   static int64_t sLastMs = 0;
@@ -6596,6 +6611,7 @@ void BrowserPageGoanna::expressWant(int x, int y, double zoom, bool hasZoom, uin
   if (!(z >= 0.05 && z <= 20.0)) z = (mXZoomNow >= 0.05 && mXZoomNow <= 20.0) ? mXZoomNow : 1.0;
   if (hasZoom && z != mXWant.zoom) { mXZoomWantMs = now; ++mXZoomDumpN; }
   jihadSecondCoreUp();   // T-516: the gesture's frames on two cores
+  jihadCardInputNote();   // T-584: the core hold's "a person is at the card"
   {
     // T-527: the card's scroll speed from its positions (a kinetic coast sends one every few ms)
     const int64_t dt = now - mXWant.ms;
@@ -7476,7 +7492,7 @@ void BrowserPageGoanna::pluginLaneClose(const char* why) {
 // T-584: how long a composite asked is looked into for the paint that explains it (the engine's fallback timer tells
 // of a paint some 100 ms after it), and how often the component is asked meanwhile
 static const int64_t kLaneLookMs = 200;
-static const int64_t kLaneLateLookMs = 1000;   // after the blind time
+static const int64_t kLaneLateLookMs = 3000;   // after the blind time (1000 until 2026-12-06: with the beat at two to ten minutes a paint told later than the look stays off the card that long; the review of probe80's change, F-6)
 static const int64_t kLaneAskMs = 40;
 
 bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size_t hdr, int w, int h, double Zeff) {
@@ -7668,6 +7684,10 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
     const bool afterBeat = P.byBeat && now - P.beatCloseMs < 1000;
     P.proofDue = now + (afterBeat ? std::max<int64_t>(100, sBeatBlindMs) : 100);
     mPage->PaintedOutside(0, 0, 0, 0, false);   // what was painted before this lane is not its concern (and the watch begins, when it is on)
+    // the first asking of a page begins the watch and is answered nothing; the second is answered. Asked here so a
+    // page's FIRST lane knows its paints too: it took the five-second beat else (every first lane of probe80's nine
+    // runs: "5000 ms (the first value)"), a stall some five seconds after a movie's first frames (the review, F-5)
+    if (!mPage->PaintRectsOn()) mPage->PaintedOutside(0, 0, 0, 0, false);
     P.lookUntil = 0; P.lookNext = 0; P.explained = true;
     P.openMs = now;
     P.pageDirty = false;
@@ -7705,17 +7725,28 @@ bool BrowserPageGoanna::pluginLaneFrame(unsigned char* buf, size_t segSize, size
       // WITH THE PAINT RECTS (T-584, 2026-12-01) the lane learns of each change of the page's by the engine's own
       // paints, the blind time's too (a second's look after it), and of a composite no paint explains: the beat is
       // then a backstop only (for a change the compositor alone makes inside the blind time, which no paint tells), and each beat was a picture or two late by the compositor's way (h264y: one 218 ms late, 196
-      // ms after the lane opened again from a beat). Its first value is 30 s and the look is not taken
+      // ms after the lane opened again from a beat). Its first value was 30 s then (two minutes now, below) and the look is not taken
       // (JIHAD_PLUGIN_LANE_BEAT_MS and JIHAD_PLUGIN_LANE_LOOK_MS still set them).
+      //
+      // AND RARER STILL (T-584, 2026-12-05, probe77 and probe78): a beat shuts the lane for 200 to 380 ms (the whole
+      // frame by the compositor's way, then the lane's opening again), and at 30 s and every 40 s after it was a
+      // movie's stall of that length for as long as it played; every script's first tap on a still movie, some 30 s
+      // after its lane opened, fell into the first one (the lane "closed: the time is up" 100 to 400 ms before the
+      // pen down in each run kept, the tap's picture then 110 to 157 ms after it where 45 is usual). What the beat
+      // is a backstop for is narrow: a change the compositor alone makes and ends inside a lane's blind tenth of a
+      // second (half a second after a beat), with no paint and no composite after it. So with the paint rects its
+      // first value is two minutes and it doubles to ten while the page stands still, not to 40 s
+      // (JIHAD_PLUGIN_LANE_BEAT_MS and JIHAD_PLUGIN_LANE_BEAT_CAP_MS set them as before).
       const bool rectsKnow = mPage->PaintRectsOn();
-      const int64_t beat0 = (rectsKnow && !getenv("JIHAD_PLUGIN_LANE_BEAT_MS")) ? 30000 : sBeatMs;
+      const int64_t beat0 = (rectsKnow && !getenv("JIHAD_PLUGIN_LANE_BEAT_MS")) ? 120000 : sBeatMs;
+      const int64_t beatCap = (rectsKnow && !getenv("JIHAD_PLUGIN_LANE_BEAT_CAP_MS")) ? 600000 : sBeatCapMs;
       static const int64_t sLookMs = getenv("JIHAD_PLUGIN_LANE_LOOK_MS") ? atol(getenv("JIHAD_PLUGIN_LANE_LOOK_MS")) : 800;
       const int64_t lookMs = (rectsKnow && !getenv("JIHAD_PLUGIN_LANE_LOOK_MS")) ? 0 : sLookMs;
       const bool same = P.byBeat && hsh == P.baseHash && !memcmp(geom, P.hashGeom, sizeof(geom));
       const bool look = lookMs > 0 && (P.afterChange || (P.byBeat && P.look && !same));
       const int64_t was = P.beatMs;
       if (look) P.beatMs = std::min<int64_t>(lookMs, beat0);
-      else P.beatMs = (same && !P.look && P.beatMs > 0) ? std::min<int64_t>(P.beatMs * 2, std::max<int64_t>(sBeatCapMs, beat0)) : beat0;
+      else P.beatMs = (same && !P.look && P.beatMs > 0) ? std::max<int64_t>(beat0, std::min<int64_t>(P.beatMs * 2, std::max<int64_t>(beatCap, beat0))) : beat0;   // never under the first value (a lane begun on five seconds doubled from there: F-5)
       P.baseHash = hsh; memcpy(P.hashGeom, geom, sizeof(geom)); P.byBeat = false; P.look = look; P.afterChange = false;
       if (P.beatMs != was) fprintf(stderr, "[jihad-bs] plugin lane: the next whole frame in %lld ms (%s)\n", (long long)P.beatMs, look ? "a look after a change of the page's" : same ? "the page stood still" : "the first value");
     }

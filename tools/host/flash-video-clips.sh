@@ -115,5 +115,10 @@ ff -f lavfi -i "$V72" -f lavfi -i "$A72" -c:v libx264 -profile:v baseline -level
 # the reordered clip as an MP4 (the same packets): there the sound begins at 0 and the first picture's time is 23 ms by
 # the file's edit list, 83 without it; which of the two this player goes by is what the clip is for (T-584, probe78)
 ff -i "$OUT/gen-sync-h264-main.flv" -c copy -movflags +faststart "$OUT/gen-sync-h264-main.mp4"
+# and encoded straight to an MP4 (not the FLV's packets): the sound's first packet at 0 by the file and the first
+# picture's raw time two pictures in (83 ms), 0 by the edit list. What the gate's start rule makes of such a file
+# (the stream time 83 - 25) was its review's question (2026-12-06, F-4; probe82)
+ff -f lavfi -i "$V24" -f lavfi -i "$A24" -c:v libx264 -profile:v main -level 3.0 -bf 2 -pix_fmt yuv420p -b:v 300k -g 24 -c:a aac -ar 44100 -b:a 96k -movflags +faststart "$OUT/gen-sync-h264-direct.mp4"
 for c in main 30 720; do sync_check "$OUT/gen-sync-h264-$c.flv" "gen-sync-h264-$c.flv" || exit 1; done
 sync_check "$OUT/gen-sync-h264-main.mp4" "gen-sync-h264-main.mp4" || exit 1
+sync_check "$OUT/gen-sync-h264-direct.mp4" "gen-sync-h264-direct.mp4" || exit 1

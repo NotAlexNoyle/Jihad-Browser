@@ -1,0 +1,22 @@
+# T-696 (2026-12-06, suite3): a card behind another app gives the hardware decoder back within five seconds; back in front the video plays on with the right picture (a capture after a seek, as hw-360-main's).
+id: gb-behind
+section: Media and sound
+item: An H.264 video in a card behind another gives the hardware decoder back within five seconds and plays on when its card is in front again
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true
+wait text st "playing" 40
+wait line 'jihad-omx. open: executing' 5
+wait text info " t=3." 12
+card-away com.palm.app.notes
+wait line 'jihad-omx. give back: the video plays in a page that is not shown' 6
+wait line 'hardware given back' 2
+card-back
+wait text st "playing" 5
+probe c0 'HW.cap()'
+wait text cap "cap t=" 5
+probe c1 'HW.at(14.966667)'
+wait text cap "cap t=14.967" 15
+probe go 'HW.play()'
+wait text info " t=17." 12

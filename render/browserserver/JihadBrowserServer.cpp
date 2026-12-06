@@ -1088,9 +1088,10 @@ void JihadBrowserServer::tick() {
     const int64_t t = jihadTickNowMs();
     bool live = false, touched = false;
     uint32_t seq = 0;
+    const void* liveKey = nullptr;                    // the first movie's page in front: whose 30 s these are (below)
     for (auto* pg : snap) if (pg->hasPlugin()) {
       seq = pg->pluginFrameSeq();
-      if (!pg->isFrozen()) { live = true; if (pg->pluginTouchMs() && t - pg->pluginTouchMs() < 5000) touched = true; }
+      if (!pg->isFrozen()) { live = true; if (!liveKey) liveKey = pg; if (pg->pluginTouchMs() && t - pg->pluginTouchMs() < 5000) touched = true; }
     }
     if (!sRateMs) { sRateMs = t; sRateSeq = seq; }
     else if (t - sRateMs >= 1000) { sFps = (int)((int64_t)(uint32_t)(seq - sRateSeq) * 1000 / (t - sRateMs)); sRateMs = t; sRateSeq = seq; }
@@ -1098,7 +1099,34 @@ void JihadBrowserServer::tick() {
     // ... or touched: a pen down on a movie in the last 5 s (an app that stands still between taps never reaches 8
     // frames a second, and a tap's picture came late now and then under core 1's flapping; Codex's advice, 12-01:
     // touch-active OR playback-active, one hold)
-    jihad::LunaServiceCoreHold(live && ((sMoveMs && t - sMoveMs < 3000) || touched) && jihad::LunaServiceDisplayOn() == 1);
+    // ... or a movie that stands still and waits for its first touch (probe77, probe78): the keys and the piano draw
+    // nothing before their first press, so no hold stood, powerd had taken core 1 away in the quiet seconds, and the
+    // first pen down asked it back under the tap's own work in three processes (first taps' pictures at 157 to 713
+    // ms, the sound ahead of them; with core 1 on line from the load the same taps 75 to 132 but for the piano's own
+    // first press in Mochi). The touch cannot be foreseen, but its likely seconds can: held too for 30 s after a
+    // movie comes to be on a card in front (a page loaded, a card brought forward) and for 20 s after anything the
+    // card sends of a finger, on the movie or beside it (a page scrolled or zoomed to its movie, a tap elsewhere).
+    // A movie left alone for longer has its first tap on one core, as every app on this device has.
+    // JIHAD_CORE_HOLD_NEW_MS and JIHAD_CORE_HOLD_CARD_MS (0: not for that); JIHAD_CORE_HOLD_LIVE=1: while any movie is
+    // in front (a measurement's switch).
+    static const bool sHoldLive = getenv("JIHAD_CORE_HOLD_LIVE") && atoi(getenv("JIHAD_CORE_HOLD_LIVE")) > 0;
+    static const int64_t sNewMs = getenv("JIHAD_CORE_HOLD_NEW_MS") ? atoll(getenv("JIHAD_CORE_HOLD_NEW_MS")) : 30000;
+    static const int64_t sCardMs = getenv("JIHAD_CORE_HOLD_CARD_MS") ? atoll(getenv("JIHAD_CORE_HOLD_CARD_MS")) : 20000;
+    // (the stamps are this tick's clock, CLOCK_MONOTONIC: BrowserPageGoanna.cpp's jihadMonoMs. The 30 s are a page's:
+    // another movie's card brought forward begins them anew, though "live" never read false between the two; the
+    // review of this change, F-1 and F-7)
+    static int64_t sLiveSinceMs = 0;
+    static const void* sLiveKey = nullptr;
+    if (liveKey != sLiveKey) {
+      sLiveKey = liveKey; sLiveSinceMs = liveKey ? t : 0;
+      // ... and the page's activation is made now, not under its first tap (GoannaRenderPage::ActivateAhead;
+      // JIHAD_PLUGIN_ACTIVATE_AHEAD=0: as before)
+      static const bool sAhead = !getenv("JIHAD_PLUGIN_ACTIVATE_AHEAD") || atoi(getenv("JIHAD_PLUGIN_ACTIVATE_AHEAD")) > 0;
+      if (sAhead && liveKey) for (auto* pg : snap) if (pg == liveKey) { pg->activateAhead(); fprintf(stderr, "[jihad-bs] core hold: a movie's page in front, activated ahead of its first tap\n"); break; }
+    }
+    const int64_t cardMs = jihad::jihadCardInputMs();
+    const bool waiting = live && ((sNewMs > 0 && t - sLiveSinceMs < sNewMs) || (sCardMs > 0 && cardMs && t - cardMs < sCardMs));
+    jihad::LunaServiceCoreHold(live && (sHoldLive || waiting || (sMoveMs && t - sMoveMs < 3000) || touched) && jihad::LunaServiceDisplayOn() == 1);
   }
   int64_t tickT1 = jihadTickNowMs();
   if (sLongMs > 0) {

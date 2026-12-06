@@ -2271,6 +2271,17 @@ void GoannaRenderPage::FocusNextField(bool backward) {
 // but nsCaret is only painted for an active, focused window). Activate the browser + focus its
 // content window, and disable blink so the caret is a SOLID bar (the offscreen refresh driver
 // does not tick a blink reliably, which would otherwise leave the caret invisible most of the time).
+// T-584 (2026-12-06, probe81): the activation a tap makes first (ActivateContent, below: the browser active, its
+// content window the focused one, the docShell active), made when a movie comes to be in front. A page's first tap
+// did it under the tap itself: the main thread away while the player's frame waited, a composite asked that nothing
+// painted explains and the lane shut after it; Mojo's first key was drawn 125 to 153 ms after its tap, its sound 46
+// to 61 ms before the picture, where the same key after one tap anywhere on the page took 58 and 66. No element is
+// focused by it: the movie is handed no keys (cavekit-flash.md R5).
+static void ActivateContent(nsIWebBrowser* wb);
+void GoannaRenderPage::ActivateAhead() {
+  if (mChrome && mChrome->mBrowser) ActivateContent(mChrome->mBrowser);
+}
+
 void GoannaRenderPage::ActivateEditorCaret() {
   if (!mChrome) return;
   nsCOMPtr<nsIWebBrowserFocus> focus = do_QueryInterface(mChrome->mBrowser);

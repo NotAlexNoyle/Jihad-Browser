@@ -10,6 +10,9 @@
                       them: a change of size in mid-stream as an adaptive stream makes it ("resize" in EV, size= in #info)
      #st              loading | playing | paused | ended | error:<code>
      #info            size, time, the frame counts (total/dropped), the events seen
+     #info also       stall=<ms> ok|long: the longest time the clock stood still while the element was playing (not
+                      paused, not seeking, not ended, after its first advance), read every 50 ms; ok to 3000 ms (T-696: software
+                      within three seconds when the hardware fails)
      #cap             the last capture: "cap t=<time> <w>x<h> sum=<sum of the canvas bytes> grid=<8x8 means, hex>"
      #tm              the last timed step: "tm <step>=<ms> ok|slow" (HW.t("pause"), HW.t("play"), HW.t("seek", T): from the
                       call to the element's own sign that it went on: the pause event; for play and a seek while playing,
@@ -46,9 +49,16 @@ function tick() {
   if (firstFrameMs < 0 && v.readyState >= 2) firstFrameMs = Math.round(performance.now() - t0);
   info.textContent = 'size=' + v.videoWidth + 'x' + v.videoHeight + ' t=' + v.currentTime.toFixed(3) + ' dur=' + (v.duration || 0).toFixed(2) + ' rs=' + v.readyState +
     ' frames=' + (qy ? qy.totalVideoFrames + '/' + qy.droppedVideoFrames : '?') + ' first=' + firstFrameMs + 'ms' + ' painted=' + (v.mozPaintedFrames || 0) +
-    ' decoded=' + (v.mozDecodedFrames || 0) + '\nEV ' + ev.slice(-10).join(' ');
+    ' decoded=' + (v.mozDecodedFrames || 0) + ' stall=' + stallMax + (stallMax <= 3000 ? ' ok' : ' long') + '\nEV ' + ev.slice(-10).join(' ');
 }
 setInterval(tick, 250);
+var stallMax = 0, lastT = -1, lastAt = 0;
+setInterval(function () {
+  var n = performance.now();
+  if (v.paused || v.seeking || v.ended || v.readyState < 1) { lastT = -1; return; }
+  if (v.currentTime !== lastT) { lastT = v.currentTime; lastAt = n; return; }
+  if (lastT > 0 && n - lastAt > stallMax) stallMax = Math.round(n - lastAt);
+}, 50);
 var HW = {
   cap: function () {
     var c = document.getElementById('c'), w = v.videoWidth, h = v.videoHeight;

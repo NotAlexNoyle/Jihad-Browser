@@ -302,3 +302,17 @@ image hold menu's scripts (copy, linked, page-hold, Persona) pass in the three s
 changes and their keeping out of a Persona's colours broke nothing. The 480-row plays (this engine without the skip
 threshold): by the CPU's way 86 of 899 dropped (hw11: 167), at zoom 1 by the CPU's way 114, by the GPU's way 190: a
 run varies by tens of frames, so a lever needs repeats to be judged (hw14 on).
+
+## The rotation fix, the threshold, the overlap's first measure (`hw14.sh`, 1:26 to 1:44 PM)
+
+- **Rotation (T-718)**: with engine 0151 the turned canvas and the turned video are drawn whole beside the turned box
+  and image, hardware and software (`hw14/kept/*-rotate-rows_.jpg`).
+- **The skip threshold (0152)** did not prevent the skips: the daemon's new line says why: at a play's start the video
+  is **460 to 860 ms behind the clock**, asking again and again until the key picture comes. Not a short lag.
+- **The overlap** (the version before its review's fixes): 69 of 150 frames posted while the one before was composed,
+  42 waiting for a buffer the card had not returned; the drops unchanged (155 to 173 at 480 rows by either way). A
+  verify run of it dropped 42 (its rows differ where the video moves, as a reference composed later must).
+- What the page counts as dropped is not the compositor's pace: the video falls behind at the start. Suspect: a
+  hardware decoder cuts the state machine's decoded-picture queue from 10 to 3 (`media.video-queue.hw-accel-size`,
+  T-695's first review's F-005, never set), so a pause of the reader or the main thread starves it. hw15 measures 3
+  against 10, three times each way.

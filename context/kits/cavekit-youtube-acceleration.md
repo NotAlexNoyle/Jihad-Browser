@@ -45,10 +45,10 @@ video.
 - [ ] An H.264 `<video>` (baseline, main and high profile, up to 1280 x 720 at 30 frames a second), from a file, over
   HTTP and through Media Source Extensions, is decoded by the device's hardware decoder; which decoder a playing
   video uses can be read by a tool (and is shown on the engine's media page)
-- [ ] The picture is right: frames of a reference clip decoded in hardware match the same frames decoded in software
-  within a stated tolerance (colours, no tiles or stripes, no green edge), at 360, 480 and 720 rows
-- [ ] The video is part of the page as before: it scrolls, zooms and rotates with the page, takes CSS, sits under
-  what the page lays over it (controls, captions), plays full screen, and its sound stays within 100 ms of its picture
+- [x] The picture is right: frames of a reference clip decoded in hardware match the same frames decoded in software
+  within a stated tolerance (colours, no tiles or stripes, no green edge), at 360, 480 and 720 rows *(2026-12-06, T-695: every capture of the hardware's picture is the software decoder's to the number at 640x360, 854x480 and 1280x720, from a file, through Media Source Extensions and across a change of size: docs/rounds/t695-2026-12-05, hw2, hw3, hw8)*
+- [x] The video is part of the page as before: it scrolls, zooms and rotates with the page, takes CSS, sits under
+  what the page lays over it (controls, captions), plays full screen, and its sound stays within 100 ms of its picture *(2026-12-06, T-695/T-718: the hardware video under a label and a caption, with rounded corners, a tall page scrolled, zoomed and turned to a landscape: as software's (hw9); under a CSS rotation drawn whole since engine 0151 (hw14; it collapsed before, with either decoder); full screen in Enyo, Mochi and Mojo (engine 0149, hw11, hw13); the sound within 100 ms of its picture in the three shells with the sink's lead (engine 0148, hw6, hw8): docs/rounds/t695-2026-12-05)*
 - [ ] Pause, resume, a seek, the clip's end and a change of size in mid-stream (360 to 480 rows, as an adaptive
   stream does) each go on within a second, with no stale or torn frame shown
 - [ ] **Software is the fallback, by itself**: when the hardware decoder cannot be opened (dead since a boot, held by
@@ -56,8 +56,8 @@ video.
   error, and the next video tries the hardware again
 - [ ] The decoder is held only while a video plays in a card in front: a paused video, a card behind another and a
   closed card give it and its memory back within five seconds, and Flash video in another card plays after
-- [ ] Two videos at once (one page, or two cards): one has the hardware and the other plays in software; neither
-  fails
+- [x] Two videos at once (one page, or two cards): one has the hardware and the other plays in software; neither
+  fails *(2026-12-06, T-696: the second video told "the hardware decoder is held" and plays in software, both clocks moving, in Enyo, Mochi and Mojo: hw4, hw8)*
 - [ ] A setting turns hardware decoding off, and it is on by default only when the criteria above are met
 - [ ] webOS CE 3.1.0 on the bench's TouchPad is where this is proven; for webOS 3.0.5 nothing is used that only CE
   has, and the proof there waits for a stock device (the owner is asked then)

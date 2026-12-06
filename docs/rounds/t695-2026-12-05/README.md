@@ -233,3 +233,34 @@ decode from the key picture before the position. The kit's criteria meet here: t
 seconds of a pause, and a resume within a second. Levers: show the key picture at once on a resume after the
 give-back (a fast seek, the picture a moment back) and decode on; or keep the decoder through a pause until another
 video asks for it (against the "within five seconds" of the kit).
+
+## Full screen, and the CPU's video leaf (`hw11.sh`, 9:46 to 10:47 AM)
+
+Engines 0149 (a page's full screen in the card's view) and 0150 (the CPU band compositor's video leaf, behind
+`JIHAD_GPU_CPU_VIDEO`), the daemon telling the card `page-fullscreen`, the shells hiding their bars; pushed whole, each
+shell's card JS proven reloaded.
+
+**Full screen** (`suite7`, hardware and software, the three shells): the video's button fills the whole card with it
+(the window 768x1024: the shell's bars and the system's status bar gone, the shell's log "page full screen on ... bars
+hidden, system full screen on"), it plays on, a turn to a landscape fills 1024x768 with it, and the page's 0.78 zoom
+does not crop it (the review's F1 for this page). Leaving it: the page's own exit (as a player's button calls it) left
+it in every shell ("page full screen off ... bars back"); the emulated keyboard's Escape did not (webOS takes Escape
+for its Back, and the TouchPad has no gesture area: the shells' back handler is reached by a Back the TouchPad lacks).
+Mojo passed all three scripts; Enyo's and Mochi's runs failed on that Escape step and on the 30 s clip ending under
+the long scripts (looped now: `?loop=1`). A person on a TouchPad leaves by the page's control.
+
+**The video leaf** (Enyo, each clip once with the leaf and once without):
+
+| clip | dropped, the GPU's way | dropped, the CPU's way | band frames in 30 s (GPU / CPU) |
+|---|---|---|---|
+| 640x360 hardware | 52 of 899 | 36 | 700 / 840 |
+| 854x480 hardware | 161 of 900 | 167 | 620 / 720 |
+| 1280x720 hardware | 452 of 901 | 325 | 420 / 540 |
+| 854x480 software | 696 of 898 | 499 | 300 / 420 |
+
+Every band frame went the CPU's way with the switch (700 of 700), its draw 19 to 23 ms where the GPU's was 33 to 37,
+and the paused picture on the screen the GPU's within 1 of 255 (`hw-shot-*`: 3.5 to 4.2 % of blocks over 8 levels,
+the chroma at the test pattern's sharp edges). More frames reach the card at 360 and 720 rows and in software, but not
+at 480 rows: this page stands at zoom 0.78, so the CPU also scales the page's tiles under the video in every band
+frame, and the band frames still come at some 24 a second. What sets that pace is read next from the frame
+pipeline's own lines (`hw13`).

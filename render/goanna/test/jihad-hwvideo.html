@@ -56,6 +56,7 @@ if (pf('fs')) {
   ['fullscreenchange', 'mozfullscreenchange'].forEach(function (n) { document.addEventListener(n, function () { ev.push('fs' + ((document.fullscreenElement || document.mozFullScreenElement) ? 'on' : 'off') + '+' + Math.round(performance.now() - t0)); }); });
 }
 v.muted = q('sound', '0') !== '1';
+v.loop = q('loop', '0') === '1';   // ?loop=1: the clip starts again at its end (a long script's "playing" stays true)
 ['loadedmetadata', 'canplay', 'playing', 'pause', 'waiting', 'stalled', 'seeking', 'seeked', 'ended', 'error', 'resize', 'emptied'].forEach(function (n) {
   v.addEventListener(n, function () {
     if (ev.length < 60) ev.push(n + '@' + v.currentTime.toFixed(2) + '+' + Math.round(performance.now() - t0));
@@ -125,6 +126,7 @@ var HW = {
   pause: function () { v.pause(); return 'pause'; },
   play: function () { var p = v.play(); if (p && p.catch) p.catch(function (e) { st.textContent = 'error:play ' + e.name; }); return 'play'; },
   seek: function (t) { v.currentTime = t; return 'seek ' + t; },
+  exitfs: function () { var f = document.exitFullscreen || document.mozCancelFullScreen; if (f) f.call(document); return 'exit full screen'; },   // the page's own exit control, as a player's button calls it
   src: function (f) { firstFrameMs = -1; t0 = performance.now(); v.src = f; HW.play(); return 'src ' + f; }
 };
 function boxes(buf) {

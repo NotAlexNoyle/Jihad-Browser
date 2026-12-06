@@ -1,0 +1,13 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text info = [size=854x480 t=0.000 dur=30.02 rs=4 frames=0/0 first=1974ms painted=1 decoded=11 stall=0 ok EV resize@0.00+1318 loadedmetadata@0.00+1318 canplay@0.00+2092]
+CLOCK 0 s: line 12 wait
+CHECK ok 12-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 5 s: line 13 probe
+  probe go: play
+CLOCK 6 s: line 14 wait
+WAIT ok 14-text st = [playing]
+CLOCK 6 s: line 15 wait
+WAIT ok 15-text st = [ended]
+CLOCK 37 s: line 16 wait
+WAIT ok 16-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=899/11 first=1974ms painted=706 decoded=911 stall=112 ok EV resize@0.00+1318 loadedmetadata@0.00+1318 canplay@0.00+2092 playing@0.00+8968 pause@30.02+40144 ended@30.02+40144]
+CHECKS 1 FAILS 0

@@ -114,13 +114,25 @@ if email_drafts; then BE=$OUT; SE="email drafts read ok: $(count "$BE") at the s
 if message_drafts; then BM=$OUT; SM="message drafts read ok: $(count "$BM") at the start"; else BM=""; SM="message drafts unreadable at the start: $WHY"; fi
 if history; then BH=$OUT; SH="history read ok: $(count "$BH") mailto:, tel: or sms: entries at the start"; else BH=""; SH="history not read: $WHY"; fi
 CALLN=0; CALLS=""; call_read
-r=$(q palm://com.palm.applicationManager/running '{}'); ON=""
+# Email, Phone and Messaging run in the background on this device (m2, 2026-12-06: all three were listed at every
+# script's start, so no opening was ever counted): one running at the start is closed by its process numbers, as
+# card-back closes it after each opening, and then counted shut; one that will not close stays resident (noted).
+r=$(q palm://com.palm.applicationManager/running '{}'); ON=""; CL=""
+for a in $APPS; do
+  case "$r" in
+    *"\"$a\""*)
+      for pid in $(echo "$r" | tr ',' '\012' | grep -A1 "\"$a\"" | grep processid | sed 's/.*"processid": *"\([0-9]*\)".*/\1/'); do
+        q palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' > /dev/null; done
+      CL="$CL $a";;
+  esac
+done
+[ -n "$CL" ] && sleep 3 && r=$(q palm://com.palm.applicationManager/running '{}')
 for a in $APPS; do
   echo "opened 0" > $D/$a.opened
   case "$r" in *"\"$a\""*) ON="$ON $a"; : > $D/$a.resident;; *) echo shut > $D/$a.shut;; esac
 done
 printf '%s\n%s\n%s\n' "$SE" "$SM" "$SH" > $D/reads.state
-echo "app watch ($V): $SE; $SM; $SH; $(cat $D/calls.state); running at the start:${ON:- none}" > $D/start.txt
+echo "app watch ($V): $SE; $SM; $SH; $(cat $D/calls.state); closed at the start:${CL:- none}; still running:${ON:- none}" > $D/start.txt
 : > $D/ready
 READS=0; QUIET=0
 read_all() {

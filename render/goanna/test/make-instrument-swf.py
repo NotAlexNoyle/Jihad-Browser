@@ -455,6 +455,19 @@ def build_avm2():
                      " fps=", lambda y: y.this().get("ns").get("currentFPS"))
         x.if_false(vid)
     f.if_false(every)
+    # the player's controls by the clock, no finger (T-584, 2026-12-05: a tap's own work, the stage's geometry asked of
+    # the daemon with the recorders running, made the pictures before it late; a pause, a resume and a seek are R14's
+    # too): FlashVars pa=, ra=, sa= are the frame counts (30 a second from the movie's start) at which the video is
+    # paused, resumed and sought to seek= seconds, each said as a press's is
+    def auto(name, act):
+        def body(x):
+            x.this().get("fr"); x.this().get("loaderInfo").get("parameters").get(name); x.raw(0xAB)   # equals: the count against the text
+            x.if_false(act)
+        f.this().get("ns"); f.if_false(body)
+    auto("pa", lambda z: (z.this().get("ns"), z.callvoid("pause", 0), z.report("vctl pause t=", vt, " auto")))
+    auto("ra", lambda z: (z.this().get("ns"), z.callvoid("resume", 0), z.report("vctl resume t=", vt, " auto")))
+    auto("sa", lambda z: (z.this().get("ns"), z.this().get("loaderInfo").get("parameters").get("seek"), z.callvoid("seek", 1),
+                          z.report("vctl seek ", lambda q: q.this().get("loaderInfo").get("parameters").get("seek"), " t=", vt, " auto")))
     f.this(); f.callvoid("send", 0); f.ret()
     mFrame = a.method(1, f.b)
     # a video's metadata and status

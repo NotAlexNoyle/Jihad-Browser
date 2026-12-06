@@ -68,3 +68,48 @@ if len(on) != want or len(fl) != want or max(abs(o) for o in off) > 5: print("FA
 print("%s: %d beeps on %d white frames at irregular moments, its own offset %.1f to %.1f ms" % (sys.argv[3], want, want, min(off), max(off)))
 PY
 done
+# The same check as a function (a clip's file, its name), for the variants below
+sync_check() {
+  ffmpeg -v error -i "$1" -map 0:a -ac 1 -f s16le -ar 44100 - > "$T/a.pcm"
+  ffmpeg -v error -i "$1" -map 0:v -vf "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=$T/y.txt" -f null -
+  python3 -I - "$T/a.pcm" "$T/y.txt" "$2" "$HERE_TOOLS/sound-read.py" "$SYNC_T" <<'PY'
+import importlib.util, re, sys
+import numpy as np
+spec = importlib.util.spec_from_file_location("sound_read", sys.argv[4]); SR = importlib.util.module_from_spec(spec); spec.loader.exec_module(SR)
+a = np.fromfile(sys.argv[1], dtype="<i2").astype(np.int32)
+on = [x / 44100.0 for x in SR.onsets(a, 44100)]
+txt = open(sys.argv[2]).read(); fl = []; prev = 0.0
+for t, y in zip(re.findall(r"pts_time:([0-9.]+)", txt), re.findall(r"YAVG=([0-9.]+)", txt)):
+    if float(y) > 128 and prev <= 128: fl.append(float(t))
+    prev = float(y)
+want = len(sys.argv[5].split())
+off = [(x - y) * 1000 for x, y in zip(on, fl)]
+if len(on) != want or len(fl) != want or max(abs(o) for o in off) > 12: print("FAIL %s: %d beeps, %d flashes (%d wanted), offsets %s" % (sys.argv[3], len(on), len(fl), want, off)); sys.exit(1)
+print("%s: %d beeps on %d white frames at irregular moments, its own offset %.1f to %.1f ms" % (sys.argv[3], want, want, min(off), max(off)))
+PY
+}
+# The sync clip's variants (T-584, 2026-12-05: the pictures' gate was measured on gen-sync-h264.flv alone: 426x240, 24 a
+# second, baseline, MP3; cavekit-flash.md R14's criterion asks reordered pictures with AAC sound, 30 pictures a second,
+# and the review a larger picture). Each has the fourteen events at the same moments (on its own frames), and its own
+# offset checked as above (within 12 ms: AAC's frames are longer than MP3's windows).
+#   gen-sync-h264-main.flv   main profile, two B pictures between references (the decoder hands pictures back in
+#                            another order than it takes them), AAC sound
+#   gen-sync-h264-30.flv     30 pictures a second, baseline, MP3
+#   gen-sync-h264-720.flv    1280x720 at 24, baseline, MP3 (an output buffer of 1.4 MB against 0.2)
+sync_exprs() {   # FPS SIZE: prints two lines, the picture's and the sound's lavfi sources, the events on that rate's frames
+  python3 -I - "$1" "$2" <<'PY'
+import sys
+fps = int(sys.argv[1]); size = sys.argv[2]
+f24 = [24, 65, 98, 166, 199, 254, 293, 358, 394, 451, 492, 554, 590, 648]
+fr = [int(x * fps / 24.0) for x in f24]
+print("color=c=black:s=%s:r=%d:d=30,drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='%s'" % (size, fps, "+".join("between(t,%d/%d-0.02,%d/%d+0.07)" % (n, fps, n, fps) for n in fr)))
+print("aevalsrc='0.8*sin(2*PI*1000*t)*(%s)':s=44100:d=30" % "+".join("between(t\\,%d/%d\\,%d/%d+0.08)" % (n, fps, n, fps) for n in fr))
+PY
+}
+E=$(sync_exprs 24 426x240); V24=$(echo "$E" | sed -n 1p); A24=$(echo "$E" | sed -n 2p)
+ff -f lavfi -i "$V24" -f lavfi -i "$A24" -c:v libx264 -profile:v main -level 3.0 -bf 2 -pix_fmt yuv420p -b:v 300k -g 24 -c:a aac -ar 44100 -b:a 96k -flvflags add_keyframe_index "$OUT/gen-sync-h264-main.flv"
+E=$(sync_exprs 30 426x240); V30=$(echo "$E" | sed -n 1p); A30=$(echo "$E" | sed -n 2p)
+ff -f lavfi -i "$V30" -f lavfi -i "$A30" -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -b:v 300k -g 30 -c:a libmp3lame -ar 44100 -b:a 64k -flvflags add_keyframe_index "$OUT/gen-sync-h264-30.flv"
+E=$(sync_exprs 24 1280x720); V72=$(echo "$E" | sed -n 1p); A72=$(echo "$E" | sed -n 2p)
+ff -f lavfi -i "$V72" -f lavfi -i "$A72" -c:v libx264 -profile:v baseline -level 3.1 -pix_fmt yuv420p -b:v 1200k -g 24 -c:a libmp3lame -ar 44100 -b:a 64k -flvflags add_keyframe_index "$OUT/gen-sync-h264-720.flv"
+for c in main 30 720; do sync_check "$OUT/gen-sync-h264-$c.flv" "gen-sync-h264-$c.flv" || exit 1; done

@@ -1,0 +1,20 @@
+# T-584 (2026-12-05): the H.264 sync clip paused, resumed and sought by the movie's own clock, no finger (the
+# instrument movie's FlashVars pa=, ra=, sa=: frame counts at 30 a second from the movie's start): in suite30 the
+# events just before each tap read early in every shell, the pictures having left the gate on time; with no tap
+# prepared while the recorders run, what is left is the pause's, the resume's and the seek's own. Paused at 6 s,
+# resumed at 9 s, sought to 20 s at 17 s. The bar is R14's.
+id: h264-auto-pause-seek
+section: Flash
+item: A H.264 video paused, resumed and sought by its movie: each white frame's beep within 45 ms before and 125 ms after the frame is shown
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-flash-instr.html?v=2&quiet=1&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-sync-h264.flv%26seek=20%26pa=180%26ra=270%26sa=510
+kit: cavekit-flash.md R14
+env: JIHAD_FRAME_GAP_MS=1
+wait rect m 30
+sound-record 34000 m
+wait quiet 'FATAL SIGNAL' 30
+sound-record-end
+expect av-sync flashes-min 8
+expect av-sync early-max 45
+expect av-sync late-max 125
+expect plugin 3 alive

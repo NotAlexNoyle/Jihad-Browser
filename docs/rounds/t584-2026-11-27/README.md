@@ -810,3 +810,32 @@ the beep in a usual run, 43 in a run with three chunks more), so what is written
 clip; and the floor read over six seconds still wanders (a usual run of probe74: -182, -122, -230, -207 where -194
 is the truth), so its two windows cannot be made one or shorter without moving usual runs. The cost stays a run's
 first 12 to 15 s in about one run of five until something in the player's own start tells the chunks.
+
+## 2026-12-05, 8 PM: the gate on the clip's three variants (`probe76.sh`, `suite31-*`); what is queued
+
+Nine runs (reordered pictures with AAC; 30 pictures a second; 1280x720; each in the three shells): 5 pass.
+- **Reordered with AAC** (`gen-sync-h264-main.flv`): Enyo passes; the events sit some 45 ms lower than the plain clip's
+  (median 7 against 45; Mochi fails on one at -50, Mojo on its first at -196). The cause is read, not yet fixed: this
+  file's sound begins at 60 ms (its first sound packet; the pictures' first time is 83 ms, not 25), the player writes
+  it from the stream's first frame, and the gate takes the stream time as 0 at a start: every picture is shown 60 ms
+  late, and waits 60 ms longer at the gate (77 to 297 pictures of 716 "sent early for want of buffers"). The fix to
+  try: at a start the stream time is the first picture's timestamp less 25 ms when that is small (the plain clip:
+  25 - 25 = 0; this one 83 - 25 = 58), behind a knob, proven on this clip and on an MP4 with reordered pictures (where
+  the sound may begin at 0: then the rule is wrong by the same 58 ms and must not be used). The hand-ins' floor
+  cannot tell it: reordered hand-ins read 134 to 309 ms off.
+- **30 pictures a second**: Enyo passes (21 to 75); Mochi and Mojo had the start's silence (three chunks more, by the
+  beeps: 51350), their first four or five events 116 to 156 ms, then moved down by 69 ms and 57 to 78.
+- **1280x720**: Mochi and Enyo pass (14 to 76); Mojo had the start's silence too (moved down by 92 ms where 70 was
+  true: this clip's floor sits some 25 ms lower than -194, so one chunk too many; the events after it 8 to 46), and
+  one event 121 ms early: the picture left the gate on time and the player took 296 ms to show it (38 to 68 usual).
+- The floor is not one number: -194 ms on the plain clip, about -170 at 30 pictures a second, about -220 at 720 rows.
+- The start's silence came in 4 runs of 12 tonight (never Enyo), three chunks each time. Over all gated runs of the
+  plain clip the usual events' median is 45 ms (194 events, -29 to 95) where the bar's middle is 40.
+
+**Not yet run or installed when this was written (the session's usage ran out at 8:05 PM):**
+- `render/goanna/test/make-instrument-swf.py` has the player's controls by the clock (FlashVars pa=, ra=, sa=) but
+  `jihad-instr-avm2.swf` is NOT regenerated: run `python3 -I render/goanna/test/make-instrument-swf.py`, then
+  `suite32/h264-auto-pause-seek.test` (a pause, a resume and a seek with no finger) in the three shells.
+- Queued on the device and finishing by themselves: `../t695-2026-12-05/probe.sh` (the decoder asked for linear NV12),
+  `probe77.sh` (a first tap's legs, keys and piano, nine runs), `../t695-2026-12-05/probe2.sh` (main and high
+  profiles, 720 rows, dumps against FFmpeg, a flush, two decoders). Their logs are the next reading.

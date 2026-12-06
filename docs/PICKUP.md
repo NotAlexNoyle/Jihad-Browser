@@ -96,6 +96,22 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
+**STATE AT 2026-12-05 8:05 PM New York (the session's usage limit reached; this block is newer than the one below, whose "6:15 PM" was written at about 5:56 PM)**
+- Commits since b8afeb96, unpushed: ea85ce93 (reg1: the gate on by default breaks no Flash script; 54 of 60, the six
+  are the open residues and T-699), 6bb6e5e5 (T-695's brief, probe switches, clips, picture compare), 78398b56 (T-717
+  DONE), 05ea2f96 (T-699: a failed rss-within keeps the daemon's mappings and whole log), and this record's commit.
+- The device queue was still running by itself: `docs/rounds/t695-2026-12-05/probe.sh`, then
+  `docs/rounds/t584-2026-11-27/probe77.sh` (first-tap legs), then `docs/rounds/t695-2026-12-05/probe2.sh`. Each ends
+  with close-usb-alert; read `probe.txt`, `probe77.log`, `probe2.log` first. Check with pgrep that none is still
+  running before touching the device.
+- T-584: read the README's last section (`docs/rounds/t584-2026-11-27/README.md`, "8 PM"): the reordered clip's
+  60 ms (a fix to try in JihadOmxShim.c's start, `c->startTs`), the start's silence (4 runs of 12, never Enyo), the
+  SWF with the clock's controls NOT regenerated yet, suite32 not run.
+- T-695: a builder agent was writing the decoder module in `third_party/uxp/dom/media/platforms/jihadomx/`
+  (uncommitted, pref off) and was told to stop and leave the tree compiling; its notes, if written, are
+  `docs/rounds/t695-2026-12-05/module-notes.md`. VERIFY the engine tree builds (and what the PDMFactory hook's state
+  is) before any engine build for the device. Nothing of it is committed or in the patch queue.
+
 **STATE AT 2026-12-05 6:15 PM New York** (the blocks below hold where this does not speak).
 
 - **T-584, residue 2 (H.264's sync): found and gated.** The belief "the hardware decoder holds each picture 154-332

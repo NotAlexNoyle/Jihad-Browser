@@ -684,6 +684,24 @@ bool jihadExpressOn() {
                           getenv("JIHAD_GPU_COMPOSITOR") != nullptr;
   return sOn;
 }
+
+// T-697 (lever 2): JIHAD_GPU_OVERLAP=1 posts a playing video's next band job while the one before it is still composed
+// (gpuOverlapTry), so a frame's period is the longer of the compositor's job and the main thread's publish, not their
+// sum (hw7/hw11: 21-33 ms and 15-20 ms in series, some 24 frames a second where the video has 30). 0 or unset, the
+// default: the frame cycle as it was. Read once. Not with the read on a thread of its own (JIHAD_GPU_READ_THREAD: its
+// jobs answer "composed, being read" and round 130's second job serves them) nor one job deep (JIHAD_GPU_ONE_DEEP)
+static bool jihadGpuOverlapOn() {
+  static const bool sOn = [] {
+    const char* e = getenv("JIHAD_GPU_OVERLAP");
+    const bool asked = e && atoi(e) != 0;
+    const bool on = asked && !getenv("JIHAD_GPU_READ_THREAD") && !getenv("JIHAD_GPU_ONE_DEEP");
+    if (asked)
+      fprintf(stderr, "[jihad-gpu] T-697 overlap %s\n", on ? "on: a playing video's next band job posted while the one before it is composed"
+                                                         : "asked for but off (JIHAD_GPU_READ_THREAD or JIHAD_GPU_ONE_DEEP is set)");
+    return on;
+  }();
+  return sOn;
+}
 namespace {
 std::mutex gXWakeLock;
 std::condition_variable gXWake;
@@ -6270,6 +6288,17 @@ bool BrowserPageGoanna::gpuJobStart(int slot, int key, unsigned char* pixels, si
       sLo = n > 0 ? iv[0][0] : 0; sHi = n > 0 ? iv[0][1] : 0; s2Lo = n > 1 ? iv[1][0] : 0; s2Hi = n > 1 ? iv[1][1] : 0;
     }
   }
+  // T-697 (JIHAD_GPU_OVERLAP): a frame posted while the one before it is composed builds on its own slot's frame in
+  // place, at the same row as that one (no copy of 3.7 MB from another slot: under the overlap the compositor's time IS
+  // the period), or is not posted. That one's change is not known until it is done: gpuOverlapTry adds the rows the
+  // recent frames changed to the slot's stale rows, and gpuOverBaseOk keeps the frame only if every row that one
+  // changed was read. Not the newest finished frame: it lacks that change too and is a copy. Nor a slot stale whole
+  // (a whole read costs more than the copy it saves: the frame is left to the cycle as it was)
+  if (mGpuOverNeedBase && !sWhole &&
+      !(slot >= 0 && mGpuSlotValid[slot] && mSlotParts[slot].kind == kindNow && mGpuSlotX[slot] == x && mGpuSlotZoom[slot] == zoom &&
+        mGpuSlotW[slot] == w && mGpuSlotH[slot] == h && mGpuSlotY[slot] == y && y == mGpuOverY &&
+        (mGpuStaleHi[slot] - mGpuStaleLo[slot]) + (mGpuStale2Hi[slot] - mGpuStale2Lo[slot]) < h))
+    return false;
   const int L = mGpuLatestSlot;
   int latestWhy = 0;   // T-505 diagnostic: 1 tried, 2 attached
   // the slot's own frame is the cheaper base when it is at this very scroll with little stale (an
@@ -6294,7 +6323,7 @@ bool BrowserPageGoanna::gpuJobStart(int slot, int key, unsigned char* pixels, si
   const bool ownWin = winOn && slot >= 0 && mGpuSlotValid[slot] && mSlotParts[slot].kind == kindNow && mGpuSlotX[slot] == x && mGpuSlotZoom[slot] == zoom &&
       mGpuSlotW[slot] == w && mGpuSlotH[slot] == h && mGpuSlotY[slot] != y && labs((long)y - mGpuSlotY[slot]) < h / 2 &&
       ownStale - std::min(ownStale, recentInv) < h / 3 && ownNotWhole && mGpuFixedHi <= mGpuFixedLo && !mGpuSlotFixed[slot];
-  if (!src && !sWhole && !sNoLatest && !ownCheap && !ownWin && L >= 0 && L != slot && L < 3 && mGpuSlotValid[L] && mSlotParts[L].kind == kindNow && mGpuSlotX[L] == x &&
+  if (!src && !sWhole && !sNoLatest && !ownCheap && !ownWin && !mGpuOverNeedBase && L >= 0 && L != slot && L < 3 && mGpuSlotValid[L] && mSlotParts[L].kind == kindNow && mGpuSlotX[L] == x &&
       mGpuSlotZoom[L] == zoom && mGpuSlotW[L] == w && mGpuSlotH[L] == h &&
       mGpuStaleHi[L] <= mGpuStaleLo[L] && mGpuStale2Hi[L] <= mGpuStale2Lo[L] && mGpuFixedHi >= mGpuFixedLo) {
     const long dy = (long)y - mGpuSlotY[L];
@@ -6399,6 +6428,8 @@ bool BrowserPageGoanna::gpuJobStart(int slot, int key, unsigned char* pixels, si
   if (sWhiteLog) JIHAD_GPU_LOG("[jihad-gpu] white before job: slot %d (y %d -> %d, shift %ld, bands %ld..%ld %ld..%ld): rows%s\n",
                          slot, slot >= 0 ? mGpuSlotY[slot] : -1, y, shift, sLo, sHi, s2Lo, s2Hi,
                          jihadWhiteRuns(pixels + (size_t)(winMoved ? mGpuSlotWin[slot] : win) * stride, w, h).c_str());
+  // T-697: whole rows (no column read), so the rows it reads are whole and the check at its poll is by rows
+  if (mGpuOverNeedBase) { colX0 = 0; colX1 = -1; }
   if (mGpuNextExtraHi > mGpuNextExtraLo && !(sLo == 0 && sHi >= h)) {
     // round 116: the rows the job in flight changed, into the two bands (the hull with the
     // nearer one when they do not touch and both are taken)
@@ -6443,7 +6474,9 @@ bool BrowserPageGoanna::gpuJobStart(int slot, int key, unsigned char* pixels, si
   if (!token) {
     // T-509: a compositor that takes no job (no GL context: EGL failed) — three in a row and the
     // daemon renders in software for good
-    if (++mGpuRefusals >= 3 && !mGpuNextSecond) gpuFallBack("the compositor took no frame three times");
+    // (T-697: not an overlap post's: it is not tried again for the same frame in flight, and the next frame's own post
+    // counts as before)
+    if (!mGpuOverNeedBase && ++mGpuRefusals >= 3 && !mGpuNextSecond) gpuFallBack("the compositor took no frame three times");
     return false;
   }
   GpuJob j;
@@ -6455,6 +6488,7 @@ bool BrowserPageGoanna::gpuJobStart(int slot, int key, unsigned char* pixels, si
   j.cmdDone = mXCmdDone;
   j.lostN = mGpuLostN;
   j.contentOnly = co; j.srcSlot = baseSlot; j.srcY = baseY;   // T-505
+  if (mGpuOverNeedBase) { j.overBase = mGpuOverBaseToken; j.overY = y; }   // T-697: posted behind that job
   // T-513 (R2's fast flick): JIHAD_GPU_VERIFY's reference, the whole frame composed right behind this
   // job, on the same layer tree at the same view. Composed at the job's poll instead, it met a tree
   // the pan had moved on from (the displayport's tiles above the view dropped) and called the right
@@ -6491,14 +6525,14 @@ void BrowserPageGoanna::gpuForget(const GpuJob& j) {
 
 // The frame after the one in flight, into the slot after it, while the read thread has the
 // first: the compositor composes one frame while the other is read back.
-void BrowserPageGoanna::gpuJobStartNext(int x, int y, double zoom, int w, int h, size_t segSize, size_t hdr) {
-  if (mLane.drain) return;   // T-576: the plugin lane opens when these run out
+int BrowserPageGoanna::gpuJobStartNext(int x, int y, double zoom, int w, int h, size_t segSize, size_t hdr) {
+  if (mLane.drain) return 5;   // T-576: the plugin lane opens when these run out
   // A job started before the one in flight finished must read that job's changed rows (its base
   // frame and its stale bands predate them: mGpuNextExtra, round 116) and builds on a frame that is
   // not the previous composite, so it takes no shift from the diff (mGpuNextSecond).
   static const bool sOneDeep = getenv("JIHAD_GPU_ONE_DEEP") != nullptr;   // round 116: on again, made correct
-  if (sOneDeep) return;
-  if (mGpuJobs.size() != 1) return;
+  if (sOneDeep) return 5;
+  if (mGpuJobs.size() != 1) return 5;
   static uint32_t sWhy[5] = {0, 0, 0, 0, 0};
   static int64_t sLastWhy = 0;
   // Any slot the adapter does not hold, other than the job's: the publish order follows the
@@ -6513,7 +6547,9 @@ void BrowserPageGoanna::gpuJobStartNext(int x, int y, double zoom, int w, int h,
   }
   int why = -1;
   unsigned char* buf2 = nullptr;
-  if (slot2 < 0 || key2 == mGpuJobs[0].key || key2 == mShownKey) why = 0;
+  // T-697 (JIHAD_GPU_OVERLAP): nor a slot the express lane composes into now (its frame is published from it)
+  const bool xSlot = mGpuOverNeedBase && slot2 >= 0 && ((mXJob.on && mXJob.slot == slot2) || (mXJob2.on && mXJob2.slot == slot2));
+  if (slot2 < 0 || key2 == mGpuJobs[0].key || key2 == mShownKey || xSlot) why = 0;
   else if (mInFlight[slot2] && jihadNowMs() - mPaintMs[slot2] < 2000) why = 1;   // the adapter holds it
   else if (!(buf2 = attachShm(key2))) why = 2;
   else if (segSize < hdr + (size_t)w * h * 4) why = 3;
@@ -6527,6 +6563,94 @@ void BrowserPageGoanna::gpuJobStartNext(int x, int y, double zoom, int w, int h,
               sWhy[0], sWhy[1], sWhy[2], sWhy[3], sWhy[4]);
     }
   }
+  return why;
+}
+
+// T-697 (lever 2, JIHAD_GPU_OVERLAP=1). The main lane's frame cycle was one job at a time: a job posted, composed and read
+// on the compositor thread (21-33 ms a 480-row video frame), the done pipe waking the tick, the tick's pump, the poll,
+// the publish, and only then the next job posted (15-20 ms): the compositor idle while the main thread turned round.
+// Here, at a poll that finds the job still composed, the next job is posted at once when the compositor has asked for
+// another frame since (a video's next picture), so the compositor thread reaches it the moment the first is done.
+// It builds on its own slot's frame in place, at the same row as the first (gpuJobStart: no copy from another slot,
+// whose 3.7 MB on the compositor thread would be most of the period). That frame lacks the rows changed since it was
+// made: the slot's record holds those up to the composite before the first; the first's own change is not known until
+// it is done, so the rows the last eight frames changed at this row are read too (a video's box, a player's clock), and
+// the first's poll hands its change to the second (overNeed*). The second is kept only if it read every one of those
+// rows (gpuOverBaseOk), else it is dropped at its poll as an express-lane drop is (its slot's record with it). What else
+// that asks for:
+//   - the first is the newest composite posted (its verify reference after it changes no baseline), and the express lane
+//     has no frame in flight and no card waiting or moving: every earlier composite's change is in the slot's record,
+//     and the engine's diff for the second is against the first;
+//   - a free buffer for the second: never the card's (shown or not yet returned), the first's, or one the express lane
+//     composes into (gpuJobStartNext); with none free it waits, and the next poll (a tick, or the card's return of a
+//     buffer, returnBuffer) tries again;
+//   - the layers painted with the frame lock let go of (as the main lane's first job), then all of it checked again;
+//   - a video plays on the page or in one of its frames (read once a second), so pages and their animations keep the
+//     cycle as it was.
+// The first's slot is not read, so nothing written into it at its poll (its dress, a popup) touches the second. The
+// publish order is the jobs' order (the second's slot is the active key once the first is out, or once the first is
+// dropped); the express lane never adopts a second (its check needs the poll's rows), and a first it adopts hands its
+// change over as the main lane's poll does (xPoll); the plugin lane gets none.
+void BrowserPageGoanna::gpuOverlapTry(const GpuJob& oldest, int x, int y, double zoom, int w, int h, size_t segSize, size_t hdr) {
+  if (!mPage || mGpuJobs.size() != 1 || mLane.on || mLane.drain) return;
+  if (mGpuOverNoBaseToken == oldest.token) return;   // refused once behind this job (no base, or the compositor): not every tick
+  if (mPage->CompositorSeq() == oldest.seq) return;   // nothing asked for since it was posted
+  // the express lane's rules: while the card moves or waits, or the lane has a frame in flight, the main lane posts
+  // nothing beside its own job (the express lane makes those frames)
+  auto expressBusy = [&]() {
+    if (!jihadExpressOn()) return false;
+    if (mXJob.on || mXJob2.on || xLeads(jihadNowMs())) return true;
+    std::lock_guard<std::mutex> l(jihadWantLock());
+    return mXWaitSinceMs != 0;
+  };
+  if (expressBusy()) return;
+  const int64_t now = jihadNowMs();
+  if (now - mGpuOverVideoMs >= 1000) { mGpuOverVideoMs = now; mGpuOverVideo = mPage->VideoPlayingInFrames(); }
+  if (!mGpuOverVideo) return;
+  auto newest = [&]() { return mXLastPostToken == oldest.token || (oldest.vToken && mXLastPostToken == oldest.vToken); };
+  auto refused = [&]() { mGpuOverNoBaseToken = oldest.token; ++mGpuOverN.noBase; };
+  // of one kind (with or without its parts): the first's change is reported for its kind's composite
+  if (!newest() || oldest.slot < 0 || oldest.w != w || oldest.h != h || oldest.y != y || oldest.zoom != zoom ||
+      cpuPartsFor() != oldest.contentOnly) { refused(); return; }
+  bool painted = false;
+  if (mPage->ExpressReady()) {
+    { const int64_t p0 = jihadNowMs(); FrameLockRelease unlocked; painted = mPage->PaintLayers(); jihadTimelineMain("layer paint (overlap)", (long)(jihadNowMs() - p0)); }
+    // the frame lock was let go of: the express lane may have posted, adopted or given up a frame meanwhile
+    if (mGpuJobs.size() != 1 || mGpuJobs[0].token != oldest.token || mLane.on || mLane.drain || expressBusy()) return;
+    if (!newest()) { refused(); return; }
+  }
+  // the rows the last frames changed at this row and zoom: the guess at the first's change
+  long pLo = 0, pHi = 0;
+  for (const OverChg& c : mGpuOverChg) {
+    if (c.hi <= c.lo || c.y != y || c.zoom != zoom) continue;
+    if (pHi <= pLo) { pLo = c.lo; pHi = c.hi; } else { pLo = std::min(pLo, c.lo); pHi = std::max(pHi, c.hi); }
+  }
+  mGpuNextExtraLo = pLo; mGpuNextExtraHi = pHi; mGpuNextExtraX0 = mGpuNextExtraX1 = 0;   // whole rows
+  mGpuOverBaseToken = oldest.token; mGpuOverY = oldest.y;
+  mGpuOverNeedBase = true; mGpuPainted = painted;   // painted: posted without a second paint (ComposePost)
+  const int why = gpuJobStartNext(x, y, zoom, w, h, segSize, hdr);
+  mGpuOverNeedBase = false; mGpuPainted = false;
+  mGpuNextExtraLo = mGpuNextExtraHi = 0; mGpuNextExtraX0 = mGpuNextExtraX1 = 0; mGpuOverBaseToken = 0;
+  if (why < 0) ++mGpuOverN.posted;
+  else if (why == 1) { if (mGpuOverWaitToken != oldest.token) { mGpuOverWaitToken = oldest.token; ++mGpuOverN.waits; } }
+  else refused();
+}
+
+bool BrowserPageGoanna::gpuOverBaseOk(const GpuJob& j, const GoannaRenderPage::ComposeResult* cr) const {
+  if (!j.overBase) return true;   // not posted behind a job in flight
+  if (!cr || !j.overSeen || !j.overOk) return false;   // that job's change not known (failed, given up, adopted)
+  const long a = std::max(0L, j.overNeedLo), b = std::min((long)j.h, j.overNeedHi);
+  if (b <= a) return true;   // it changed nothing
+  return (cr->readLo <= a && b <= cr->readHi) || (cr->read2Lo <= a && b <= cr->read2Hi);   // whole rows (gpuJobStart)
+}
+
+void BrowserPageGoanna::gpuOverlapNote() {
+  if (++mGpuOverN.frames < 150) return;
+  fprintf(stderr, "[jihad-gpu] T-697 overlap: of the last %u frames %u were posted while the one before was composed; "
+                  "%u waited for a buffer the card had not returned, %u dropped at their poll (the frame under them not out as "
+                  "built on), %u not posted (no exact base, or no slot but the card's and the express lane's)\n",
+          mGpuOverN.frames, mGpuOverN.posted, mGpuOverN.waits, mGpuOverN.dropped, mGpuOverN.noBase);
+  mGpuOverN = decltype(mGpuOverN)();
 }
 
 // T-515, the express lane (JihadFrameLock.h). The main lane makes the frames as before; when the
@@ -6731,6 +6855,7 @@ bool BrowserPageGoanna::expressStep(int64_t now) {
     if (away && now - away >= sTakeover && gj.xFrames == mXFrames && !gj.vToken && gj.slot >= 0 && gj.slot < 3 &&
         mLoadWasDone && gj.lostN == mGpuLostN &&
         gj.w == S.w && gj.h == S.frameH && gj.viewRow == S.os && S.base[gj.slot] && S.keys[gj.slot] == gj.key &&
+        gpuOverBaseOk(gj, nullptr) &&   // T-697: never a job posted behind another (its check is its poll's)
         mPage->ComposePeek(gj.token) == 1) {
       XJob& j = mXJob;
       j = XJob();
@@ -7215,6 +7340,14 @@ bool BrowserPageGoanna::xPoll(int64_t now) {
   unsigned char* pixels = mXJob.pixels;
   if (!mXJob.contentOnly) cr.holdKnown = false;   // T-505: the hold set is a frame without its parts' only
   const int frameY = cr.frameYValid ? (int)cr.frameY : mXJob.y;   // round 115: where the engine composed it
+  if (mXJob.adopted && !mGpuJobs.empty() && mGpuJobs[0].overBase && mGpuJobs[0].overBase == mXJob.token) {
+    // T-697: a main-lane job adopted with one posted behind it (JIHAD_GPU_OVERLAP): its change for that one's check, as
+    // the main lane's poll hands it over
+    GpuJob& q = mGpuJobs[0];
+    q.overSeen = true;
+    q.overOk = frameY == q.overY && mXJob.x == q.x && mXJob.zoom == q.zoom && H == q.h;
+    q.overNeedLo = cr.invLo; q.overNeedHi = cr.invHi;
+  }
   if (mXJob.shift) mPage->CleanRows(pixels, 0, H);   // the shifted rows: the compositor thread's writes
   // the frame's rows outside the page white, as the main lane does (T-505)
   const long pageEnd = mXSnap.contentH > 0 ? (long)((double)mXSnap.contentH * mXJob.zoom) - frameY : (long)H;
@@ -8728,10 +8861,29 @@ void BrowserPageGoanna::paintToSharedBuffer() {
             mGpuNextSecond = false; mGpuNextExtraLo = mGpuNextExtraHi = 0; mGpuNextBaseKey = 0;
             mGpuNextExtraX0 = mGpuNextExtraX1 = 0;
           }
+          // T-697 (JIHAD_GPU_OVERLAP=1): still being composed, and the compositor asked for another frame since it was
+          // posted (a video's next picture): the next job behind it now, so the compositor goes on to it while this
+          // thread publishes this one
+          static const bool sOverlap = jihadGpuOverlapOn();
+          if (sOverlap && r == -2) gpuOverlapTry(oldest, (int)bandX, (int)gpuLo, Zeff, w, h, segSize, hdr);
           ++mGpuJobPolls; mNeedsPaint = true;
           return;
         }
         mGpuJobs.erase(mGpuJobs.begin());
+        // T-697 (JIHAD_GPU_OVERLAP): the job posted behind this one on its own slot must have read every row this one
+        // changed (in its frame: the same row, zoom and column); and the rows it changed, the next ones' guess
+        if (!mGpuJobs.empty() && mGpuJobs[0].overBase && mGpuJobs[0].overBase == oldest.token) {
+          GpuJob& q = mGpuJobs[0];
+          const int fy = cr.frameYValid ? (int)cr.frameY : oldest.y;
+          q.overSeen = true;
+          q.overOk = r >= 0 && fy == q.overY && oldest.x == q.x && oldest.zoom == q.zoom && oldest.h == q.h;
+          q.overNeedLo = il; q.overNeedHi = ih;
+        }
+        if (r >= 0 && jihadGpuOverlapOn()) {
+          OverChg& c = mGpuOverChg[mGpuOverChgAt];
+          mGpuOverChgAt = (mGpuOverChgAt + 1) % 8;
+          c.lo = il; c.hi = ih; c.y = cr.frameYValid ? (int)cr.frameY : oldest.y; c.zoom = oldest.zoom;
+        }
         // T-513: its verify reference's buffer goes back to the pool when this tick is done with it
         // (given up, and kept aside a while, unless the verify below polled it complete)
         struct VerifyRefForget {
@@ -8746,7 +8898,10 @@ void BrowserPageGoanna::paintToSharedBuffer() {
         nb = r;
         // T-515: the express lane published after this job was posted: its frames are newer and its
         // composite the newest; this one is dropped (its slot's record with it)
-        const bool xDropped = r >= 0 && oldest.xFrames != mXFrames;
+        // T-697: and a job posted behind the one before it that did not read every row that one changed (or that one's
+        // change is not known: failed, given up, adopted)
+        const bool overLost = r >= 0 && !gpuOverBaseOk(oldest, &cr);
+        const bool xDropped = r >= 0 && (oldest.xFrames != mXFrames || overLost);
         // T-527: its composite's change, into the change since the last published frame
         // T-505 (E2): its parts buffer back to the pool once this poll is through; the hold set its kind's only
         struct PartsBack { BrowserPageGoanna* p; uint32_t t; ~PartsBack() { p->partsBufReturn(t); } } partsBack{this, oldest.token};
@@ -8760,7 +8915,11 @@ void BrowserPageGoanna::paintToSharedBuffer() {
           // express lane keeps them now, where it used to drop them all on its publish)
           gpuStaleAdd(gslot, il, ih, cr, cr.frameYValid ? (int)cr.frameY : oldest.y, oldest.x, oldest.zoom, w, h);
           static uint32_t sXD = 0;
-          if (sXD++ < 20 || (sXD % 50) == 0)
+          if (overLost) {
+            // T-697: its slot's frame lacks rows (its record goes, above); its own change is known and in the other
+            // slots' records and the card's next update, as any dropped frame's
+            ++mGpuOverN.dropped;
+          } else if (sXD++ < 20 || (sXD % 50) == 0)
             JIHAD_GPU_LOG("[jihad-gpu] main lane's frame dropped: the express lane published %u frame(s) since it was posted\n",
                     mXFrames - oldest.xFrames);
           nb = -1;
@@ -8884,7 +9043,9 @@ void BrowserPageGoanna::paintToSharedBuffer() {
           // (a late reference, composed here, not of a frame made at another zoom than the card's
           // now: it uses the current view, so a frame from before a zoom change would compare as all
           // wrong; the reference composed behind the job has the job's own view)
-          if (sVerify && (oldest.askHi - oldest.askLo < h || oldest.shift) && (oldest.vToken || oldest.zoom == mZoom)) {
+          // (T-697: no late reference with a job posted behind this one: it would be composed after that one, on its tree)
+          if (sVerify && (oldest.askHi - oldest.askLo < h || oldest.shift) && (oldest.vToken || oldest.zoom == mZoom) &&
+              (oldest.vToken || mGpuJobs.empty() || !mGpuJobs[0].overBase)) {
             static std::vector<unsigned char> sScratch;
             const size_t bytes = (size_t)w * h * 4;
             const unsigned char* refPx = nullptr;
@@ -9170,7 +9331,10 @@ void BrowserPageGoanna::paintToSharedBuffer() {
   // Every path that returns WITHOUT publishing must also drop this slot's frame record.
   // Otherwise a record from two frames ago keeps the slot eligible for a damage-only
   // repaint into a buffer whose current contents we did not write.
-  if (nb < 0) { invalidateBufRecord(); return; }
+  // T-697: a frame not published with a job posted behind it on its own slot (JIHAD_GPU_OVERLAP): that job's slot is
+  // the active key now, so its poll takes it (kept or dropped by its own check) instead of the slot test draining it
+  auto overNext = [&]() { if (!mGpuJobs.empty() && mGpuJobs[0].overBase) mActiveKey = mGpuJobs[0].key; };
+  if (nb < 0) { invalidateBufRecord(); overNext(); return; }
   // Blank-over-good suppression (review #7 P1): a mid-reflow render fills the target white
   // (nb==0). Do NOT push that over a previously-good frame — keep the last valid frame on
   // screen and retry next tick (leave mNeedsPaint set, do NOT flip the active buffer). This
@@ -9217,6 +9381,7 @@ void BrowserPageGoanna::paintToSharedBuffer() {
       // must go too: this buffer holds white, and a damage-only repaint into it would publish
       // that white.
       invalidateBufRecord();
+      overNext();   // T-697
       mBlankRetryAtMs = now + kJihadBlankRetryMs;
       return;
     }
@@ -9320,6 +9485,7 @@ void BrowserPageGoanna::paintToSharedBuffer() {
     }
     { const int ps = slotForKey(mActiveKey); if (ps >= 0) mSlotParts[ps].kind = gpuFinished ? (gpuPartsCpu ? 1 : 0) : -1; }   // T-505: whose parts
     if (!(gpuFinished && jihadNoPublish())) { mSink.msgPainted(mActiveKey); noteShown(mActiveKey); }
+    if (gpuFinished && jihadGpuOverlapOn()) gpuOverlapNote();   // T-697: the rate-limited line
     const int64_t b = jihadNowMs();
     jihadTimelinePublish("main", gpuFinished ? paintT0 : 0, gpuFinished ? mGpuJobY : paintedTop, oi->contentZoom);
     static int sN = 0;

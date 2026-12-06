@@ -3471,6 +3471,39 @@ bool GoannaRenderPage::VideoPlaying() {
   return false;
 }
 
+// T-697: as VideoPlaying, in the page's frames too (an embedded player, YouTube's in an iframe): every docshell of the
+// page, each document's <video> elements. The overlap's gate (BrowserPageGoanna), read once a second. VideoPlaying stays
+// the top document's (T-602's screen-lock notice is what it was)
+bool GoannaRenderPage::VideoPlayingInFrames() {
+  if (!mChrome) return false;
+  nsCOMPtr<nsIDocShell> rootDs = GetDocShell(mChrome->mBrowser);
+  if (!rootDs) return false;
+  nsCOMPtr<nsISimpleEnumerator> en;
+  rootDs->GetDocShellEnumerator(nsIDocShellTreeItem::typeAll, nsIDocShell::ENUMERATE_FORWARDS, getter_AddRefs(en));
+  bool more = false;
+  while (en && NS_SUCCEEDED(en->HasMoreElements(&more)) && more) {
+    nsCOMPtr<nsISupports> item;
+    if (NS_FAILED(en->GetNext(getter_AddRefs(item)))) break;
+    nsCOMPtr<nsIDocShell> ds = do_QueryInterface(item);
+    if (!ds) continue;
+    nsCOMPtr<nsIContentViewer> cv; ds->GetContentViewer(getter_AddRefs(cv));
+    if (!cv) continue;
+    nsCOMPtr<nsIDOMDocument> doc; cv->GetDOMDocument(getter_AddRefs(doc));
+    if (!doc) continue;
+    nsCOMPtr<nsIDOMNodeList> list;
+    if (NS_FAILED(doc->QuerySelectorAll(NS_LITERAL_STRING("video"), getter_AddRefs(list))) || !list) continue;
+    uint32_t n = 0; list->GetLength(&n);
+    for (uint32_t i = 0; i < n; i++) {
+      nsCOMPtr<nsIDOMNode> node; list->Item(i, getter_AddRefs(node));
+      nsCOMPtr<nsIDOMHTMLMediaElement> m = do_QueryInterface(node);
+      if (!m) continue;
+      bool paused = true, ended = false; m->GetPaused(&paused); m->GetEnded(&ended);
+      if (!paused && !ended) return true;
+    }
+  }
+  return false;
+}
+
 // T-695: the engine (patch 0149) lets a page's element go full screen inside this embedding's window: it fills the
 // view, and the card is told (BrowserPageGoanna's tick, "page-fullscreen") to hide its own bars.
 bool GoannaRenderPage::InDomFullscreen() {

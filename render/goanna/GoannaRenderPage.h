@@ -553,6 +553,7 @@ public:
   // T-602: whether a <video> of the page is playing (not paused, not ended) — the card's screen lock shows for video
   // alone, and a silent video holds the screen on too (T-599's audio poll hears only sound)
   bool VideoPlaying();
+  bool VideoPlayingInFrames();   // T-697: the same, in every frame of the page (the overlap's gate)
   // Whether the main document was redirected during the last load (R4).
   bool DidRedirect() const;
   // If a content-initiated (link) navigation was seen, return its URL and clear

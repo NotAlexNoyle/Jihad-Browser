@@ -525,8 +525,29 @@ private:
     uint32_t vToken = 0; int vBuf = -1;   // T-513: JIHAD_GPU_VERIFY's reference, composed right behind the job
     uint32_t lostN = 0;     // T-527: mGpuLostN when it was posted (a composite lost since: not adopted)
     bool contentOnly = false; int srcSlot = -1; long srcY = 0;   // T-505: without its parts; the frame it was built on
+    // T-697 (JIHAD_GPU_OVERLAP): posted while the job before it (that token; 0: not such a job) was still composed, on
+    // its own slot's frame at row overY; that job's poll says whether its change is known (overSeen, overOk) and which
+    // rows it changed (overNeed*, this frame's rows), every one of which this job must have read
+    uint32_t overBase = 0; int overY = 0;
+    bool overSeen = false, overOk = false; long overNeedLo = 0, overNeedHi = 0;
   };
   void gpuForget(const GpuJob& j);   // the job and its verify reference given up
+  // T-697 (lever 2, JIHAD_GPU_OVERLAP=1): while a video plays, the next band job is posted as soon as the compositor
+  // asks for another frame, while the one before it is still composed, so the compositor composes the next frame while
+  // the main thread publishes the last; built on its own slot's frame in place. gpuOverlapTry posts it; gpuOverBaseOk
+  // (cr: its poll's result; null: no poll, never kept) says whether it read every row the one before it changed
+  void gpuOverlapTry(const GpuJob& oldest, int x, int y, double zoom, int w, int h, size_t segSize, size_t hdr);
+  bool gpuOverBaseOk(const GpuJob& j, const GoannaRenderPage::ComposeResult* cr) const;
+  void gpuOverlapNote();   // a main-lane frame published: the rate-limited line
+  bool mGpuOverNeedBase = false;   // gpuJobStart posts only on its slot's own frame at mGpuOverY (else nothing)
+  uint32_t mGpuOverBaseToken = 0; int mGpuOverY = 0;   // the job in flight it is posted behind, and its row
+  bool mGpuOverVideo = false; int64_t mGpuOverVideoMs = 0;   // a video plays on this page (read once a second)
+  uint32_t mGpuOverWaitToken = 0, mGpuOverNoBaseToken = 0;   // the job whose overlap waited for a buffer, or had no base (counted once)
+  struct { uint32_t frames = 0, posted = 0, waits = 0, dropped = 0, noBase = 0; } mGpuOverN;
+  // the rows the last main-lane composites changed (frame rows, at their row and zoom): the next frame's guess at
+  // the change of the one in flight
+  struct OverChg { long lo = 0, hi = 0; int y = 0; double zoom = 0.0; };
+  OverChg mGpuOverChg[8]; int mGpuOverChgAt = 0;
   // T-505: the view's row in the GPU frame and the residual offset last asked of the compositor
   int mGpuViewRow = 0;
   int mGpuJobViewRow = 0;   // T-507: the published GPU frame's view row (thumbnails)
@@ -539,7 +560,7 @@ private:
   void gpuSetView(double z, double rx, double ry);
   std::vector<GpuJob> mGpuJobs;              // oldest first, at most two in flight
   bool gpuJobStart(int slot, int key, unsigned char* pixels, size_t bytes, int x, int y, double zoom, int w, int h);
-  void gpuJobStartNext(int x, int y, double zoom, int w, int h, size_t segSize, size_t hdr);
+  int gpuJobStartNext(int x, int y, double zoom, int w, int h, size_t segSize, size_t hdr);   // -1 started, else why not (0..4; 5 no second)
   int keyAfter(int key) const;
   int                mGpuJobX = 0, mGpuJobY = 0;   // the geometry of the frame being published
   double             mGpuJobZoom = 1.0;

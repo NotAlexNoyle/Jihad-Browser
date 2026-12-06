@@ -1,0 +1,16 @@
+# T-697 (hw18): the skip threshold at 1500 ms (hw17: one skip at a play's start threw away some 75 pictures, the decoder slow while the page's load ends).
+# T-697 (2026-12-06, suite11): the 480-row play in hardware with the state machine's decoded-picture queue for a
+# hardware decoder at 10 (media.video-queue.hw-accel-size; upstream 3, the software queue 10), the cpu way of composing:
+# hw14 found the video 460 to 860 ms behind the clock at a play's start, skipping to the next key picture.
+id: hw-play-480-sk1500
+section: Media and sound
+item: An H.264 video (854x480 high profile) plays 30 s straight through with 10 decoded pictures queued; the frames shown and dropped
+shells: enyo mochi mojo
+page: http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4
+kit: cavekit-youtube-acceleration.md R2
+prefs: media.jihad-omx.enabled=true jihad.compat.trace=true media.video-queue.hw-accel-size=10 media.jihad-omx.skip-behind-ms=1500
+env: JIHAD_SKIP_RUN=1500 JIHAD_GPU_CPU_VIDEO=1 JIHAD_GPU_CPU_SCALE=1
+wait text st "playing" 40
+wait log 'jihad-omx. open: executing' 5
+wait text st "ended" 50
+wait text info "frames=" 3

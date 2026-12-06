@@ -330,3 +330,15 @@ memory) against 10 (the software queue), each by the GPU's and the CPU's way of 
 A third fewer frames dropped with 10 in every pairing; set in the platform's prefs. Still some 11 %: the video still
 falls behind the clock at the start (each run 5 to 20 skips to a key picture asked, the first 400 to 485 ms behind),
 about the hardware decoder's open time (0.42 s). `hw16` keeps a play's first seconds whole to see where.
+
+## Where the dropped frames come from (`hw16.sh`, `hw17.sh`, 2:05 to 2:15 PM)
+
+The 480-row play with the decoded queue at 10, the timeline and the long ticks, and (hw17) the module's per-picture
+trace, its daemon log from the decoder's making kept whole. In the play's first 1.6 s the hardware's pictures come out
+at only 17 to 20 a second: the page's load is still ending on both cores (the main thread's pumps 117 to 461 ms, its
+layer paints 131 ms) and the reader feeds the decoder slowly. The video falls behind the clock, 430 to 980 ms within a
+second, and the state machine asks again and again to skip; the one skip it makes jumps from 1.6 s of the clip to
+4.1 s: some **75 pictures thrown away, most of the run's 98**. After that the pictures keep real time to the end. In
+hw17's second run there was one skip and 51 dropped. So the lever is the start: not to skip there but let the
+decoder catch up (it runs three times faster than real time once the load is done). `hw18` sets the threshold at
+400, 1500 and 4000 ms, three runs each.

@@ -170,6 +170,12 @@ criterion is a script's.
 - [ ] A finger script per criterion of R1 to R6 passes in Enyo, Mochi and Mojo on webOS CE 3.1.0, with a kept frame
   of each interface's menu for an email link and for a phone link and of the Email app's new message; a round leaves
   no draft in the Email app and the clipboard's text as a later script expects it
+- [ ] A page cannot open the Email, Phone or Messaging app more than once in three seconds without a person's tap or key
+  (a script's loop, a refresh or redirect loop, many frames or popups); a tap's own link always opens (the T-711
+  review, F1, 2026-12-06)
+- [ ] A sandboxed frame allowed neither popups nor top navigation opens none of these apps (F2)
+- [ ] A page that a link's redirect sends to one of these apps stays as it was: its scroll, zoom and a movie's rects
+  (F3)
 **Dependencies:** R1 to R6, cavekit-ipc-contract.md, cavekit-finger-testing.md
 
 ## Cross-references
@@ -181,6 +187,9 @@ criterion is a script's.
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 
 ## Changelog
+- 2026-12-06: R7 gains three criteria from T-711's review: no launches without a tap more than once in three
+  seconds, none from a sandboxed frame without popups or top navigation, the page kept as it was after a redirect's
+  handoff (a protective default: a script's mailto: still opens Email, once).
 - 2026-12-06: T-707 built (one parser in the daemon, `render/goanna/JihadLinkParts.h`; the hold's answer gives the
   card `linkKind`, `linkCopy` or `linkCopyRefused`). R2's comma rule made exact for quoted names and comments (its
   review's F3); a recipient or number holding a Unicode line break (U+2028, U+2029) or a bidi or invisible format

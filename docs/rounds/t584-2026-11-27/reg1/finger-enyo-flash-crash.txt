@@ -1,0 +1,109 @@
+CLOCK 0 s: line 21 wait
+WAIT ok 21-rect sel:embed
+CLOCK 0 s: line 22 expect
+CHECK ok 22-plugin: plugin-container 15757: alive (state S, cpu ticks 142 to 185)
+CLOCK 3 s: line 23 expect
+CHECK ok 23-audio: the movie's audio: open running audible
+CLOCK 4 s: line 24 rss-mark
+  the daemon's resident memory marked: 129496 kB (process 15551)
+CLOCK 4 s: line 25 probe
+  probe title: marked by flash-crash
+CLOCK 5 s: line 26 expect
+CHECK ok 26-probe-has: the probe's answer holds [marked]
+CLOCK 5 s: line 27 sample
+  sample live of sel:embed: hash 128941ee
+CLOCK 7 s: line 28 plugin-signal
+  plugin-container sent KILL
+CLOCK 7 s: line 29 expect
+CHECK ok 29-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 7 s: line 30 wait
+WAIT ok 30-line: [jihad-flash] the player stopped (1 of the 3 that hold it)
+CLOCK 7 s: line 31 wait
+WAIT ok 31-differs sel:embed
+CLOCK 8 s: line 32 wait
+WAIT ok 32-still sel:embed
+CLOCK 10 s: line 33 wait
+WAIT ok 33-content sel:embed
+CLOCK 11 s: line 34 shoot
+  frame kept: /media/internal/jihad-finger/stopped_.last.raw
+CLOCK 11 s: line 35 tap
+  tap at 157,240 -> clickAt 201 201
+CLOCK 13 s: line 36 wait
+WAIT ok 36-line: [jihad-flash] a tap on a stopped movie's box: that movie is started again
+CLOCK 14 s: line 37 wait
+WAIT ok 37-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 15 s: line 38 expect
+CHECK ok 38-plugin: plugin-container 16654: alive (state S, cpu ticks 94 to 176)
+CLOCK 20 s: line 39 expect
+CHECK ok 39-audio: the movie's audio: open running audible
+CLOCK 20 s: line 40 wait
+WAIT ok 40-changed sel:embed
+CLOCK 23 s: line 41 probe
+  probe title: marked by flash-crash
+CLOCK 23 s: line 42 expect
+CHECK ok 42-probe-has: the probe's answer holds [marked]
+CLOCK 23 s: line 43 plugin-signal
+  plugin-container sent KILL
+CLOCK 24 s: line 44 expect
+CHECK ok 44-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 24 s: line 45 wait
+WAIT ok 45-line: [jihad-flash] the player stopped (2 of the 3 that hold it)
+CLOCK 24 s: line 46 chrome
+  chrome reload tapped at 582 52
+CLOCK 24 s: line 47 wait
+WAIT ok 47-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 27 s: line 48 expect
+CHECK ok 48-plugin: plugin-container 17105: alive (state S, cpu ticks 71 to 157)
+CLOCK 32 s: line 49 expect
+CHECK ok 49-audio: the movie's audio: open running audible
+CLOCK 33 s: line 50 plugin-signal
+  plugin-container sent KILL
+CLOCK 33 s: line 51 expect
+CHECK ok 51-plugin: plugin-container none: gone (state ?, cpu ticks ? to ?)
+CLOCK 33 s: line 52 wait
+WAIT ok 52-line: [jihad-flash] the player stopped 3 times in 60 s: no player is started for 60 s
+CLOCK 33 s: line 53 tap
+  tap at 157,240 -> clickAt 201 201
+CLOCK 35 s: line 54 wait
+WAIT ok 54-line: [jihad-flash] a tap on a stopped movie's box while Flash is held: the box says so
+CLOCK 35 s: line 55 wait
+CHECK ok 55-quiet: no line InstantiatePluginInstance for 6 s
+CLOCK 41 s: line 56 expect
+CHECK ok 56-plugins: plugin-containers: none (at most 0)
+CLOCK 41 s: line 57 wait
+WAIT ok 57-content sel:embed
+CLOCK 42 s: line 58 shoot
+  frame kept: /media/internal/jihad-finger/held_.last.raw
+CLOCK 42 s: line 59 chrome
+  chrome reload tapped at 582 52
+CLOCK 43 s: line 60 wait
+WAIT ok 60-load
+CLOCK 44 s: line 61 wait
+WAIT ok 61-rect sel:embed
+CLOCK 44 s: line 62 wait
+CHECK ok 62-quiet: no line InstantiatePluginInstance for 6 s
+CLOCK 50 s: line 63 expect
+CHECK ok 63-plugins: plugin-containers: none (at most 0)
+CLOCK 50 s: line 64 wait
+WAIT ok 64-content sel:embed
+CLOCK 50 s: line 65 wait
+CHECK ok 65-quiet: no line InstantiatePluginInstance for 46 s
+CLOCK 96 s: line 66 tap
+  tap at 157,240 -> clickAt 201 201
+CLOCK 99 s: line 67 wait
+WAIT ok 67-line: [jihad-flash] a tap on a stopped movie's box: that movie is started again
+CLOCK 99 s: line 68 wait
+WAIT ok 68-line: [jihad-npapi] pluginHost->InstantiatePluginInstance rv=0x0 owner=1
+CLOCK 100 s: line 69 expect
+CHECK ok 69-plugin: plugin-container 19202: alive (state S, cpu ticks 92 to 162)
+CLOCK 106 s: line 70 expect
+CHECK ok 70-audio: the movie's audio: open running audible
+CLOCK 106 s: line 71 wait
+WAIT ok 71-changed sel:embed
+CLOCK 109 s: line 72 expect
+CHECK ok 72-plugins: plugin-containers: 19202:S (at most 1)
+CLOCK 109 s: line 73 expect
+CHECK FAIL 73-rss-within: the daemon's resident memory 164168 kB, 34672 kB over the mark (at most 30720)
+  frame kept: /media/internal/jihad-finger/73-rss-within_.last.raw
+CHECKS 20 FAILS 1
+novacom: unexpected EOF from server

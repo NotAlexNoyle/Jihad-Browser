@@ -1,0 +1,27 @@
+CLOCK 0 s: line 8 wait
+WAIT ok 8-text ready = [ready features ver=WEB 10,3,185,65 stage=400x300]
+CLOCK 0 s: line 9 wait
+WAIT ok 9-text kid = [kid w=376]
+CLOCK 3 s: line 10 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 272
+CLOCK 5 s: line 11 wait
+WAIT ok 11-text fs = [fs fullScreen]
+CLOCK 6 s: line 12 shoot
+  frame kept: /media/internal/jihad-finger/fullscreen_.last.raw
+CLOCK 6 s: line 13 dismiss
+  a tap to dismiss at 384,400
+CLOCK 6 s: line 14 wait
+WAIT ok 14-text fs = [fs normal]
+CLOCK 6 s: line 15 pause
+  pause 3000 ms (the slow human)
+CLOCK 10 s: line 16 dismiss
+  a tap to dismiss at 384,400
+CLOCK 10 s: line 17 wait
+WAIT ok 17-text fs = [fs fullScreen]
+CLOCK 10 s: line 18 launch
+WAIT ok 18-launch: load done
+CLOCK 12 s: line 19 wait
+WAIT ok 19-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 14 s: line 20 expect
+CHECK ok 20-flash-behind: the colour 00ff00 in 180 of 192 cells (wanted yes)
+CHECKS 1 FAILS 0

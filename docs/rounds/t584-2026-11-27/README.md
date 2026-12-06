@@ -783,3 +783,30 @@ events BEFORE the pause's tap (-157, -41, -190; -124), as probe74p's did in ever
 time ("0 of them past it"); what is late there is after the gate, in the seconds in which the finger's tap on the
 movie is being prepared (the stage's geometry asked of the daemon) with the recorders running. Not seen in any plain
 run; to be told apart by a script that pauses without a finger (open, with the kit's criterion).
+
+## 2026-12-05, 7:30 PM: the gate on by default against the Flash suite (`reg1.sh`, `reg1/`)
+
+No switch file on the device; 22 Flash scripts (the crash, the lane, full screen, the sound's close, the four sync
+scripts, fourteen video scripts) in the three shells, 5:54 to 7:29 PM, the battery 97 % at both ends. Sixty runs: 54
+pass, 6 fail, the three scripts that need the internet not run. Every video script passes in every shell (H.264 at
+240, 360, 480, the MP4, the two real players, Spark, VP6, the slow link, the controls): the gate costs no clip its
+pictures, its player or its plugin-container. The six:
+
+| shell | script | the check | what it is |
+|---|---|---|---|
+| Enyo, Mochi | `flash-crash` | the daemon 34.7 and 89.9 MB over its mark at the end (30 MB allowed); Mojo 17.9 | T-699's rise, until now seen in Mojo only (four runs of ten there); no video in the script, the shim not loaded |
+| Enyo | `flash-sync-app-keys` | the first key's sound 152 ms after its picture; the other nine 48 to 83 | residue 1, a page's first tap |
+| Mochi | `flash-sync-app-keys` | the first key's sound 46 ms before its picture (its picture 170 ms after the tap; the others 38 to 64) | residue 1 |
+| Mochi | `flash-sync-app-piano` | the first tap's picture 420 ms after it; the others 54 to 68 | residue 1 |
+| Mochi | `flash-sync-video-h264` | the first five events 153, 127, 145, 140, 131 ms; then 75, 75, 58, 37, 74, 28, 80 | the start's silence more (three or four chunks), taken off by the floor's second window |
+
+Enyo's and Mojo's H.264 sync runs pass (41 to 81; Mojo's as usual). So nothing new is broken by the default; what
+fails is what was open: the first tap (three runs of nine app runs), the start's silence (one run of three), and
+T-699, which is no longer Mojo's alone.
+
+**The start's silence, once more from the traces at hand.** The clip's own first second is digital silence and comes
+out of the player as exact zeros, as the player's own silent chunks do (`probe72-*-alsa.txt`: 40 writes of 0 before
+the beep in a usual run, 43 in a run with three chunks more), so what is written cannot tell the chunks apart on this
+clip; and the floor read over six seconds still wanders (a usual run of probe74: -182, -122, -230, -207 where -194
+is the truth), so its two windows cannot be made one or shorter without moving usual runs. The cost stays a run's
+first 12 to 15 s in about one run of five until something in the player's own start tells the chunks.

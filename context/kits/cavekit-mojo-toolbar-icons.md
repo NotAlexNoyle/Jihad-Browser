@@ -17,31 +17,60 @@ pressed. Their icons mix three looks:
 - the framework's own embossed grey: back, forward and new card;
 - flat white silhouettes: home, share and find;
 - a stock grey bookmark: the library.
-A worn Persona whose text colour is dark swaps in a dark copy set that is itself mixed: some icons shaded, some solid
-black, and a different new card glyph.
+A worn Persona whose icon colour (else its text colour) is dark swaps in a dark copy set that is itself mixed: some
+icons shaded, some solid black, and a different new card glyph.
 
-**The owner's three answers, 2026-12-07 (asked the same day):**
+**The owner's answers, 2026-12-07 (the first three asked when the kit was written, the fourth after its review):**
 1. The look every icon shares: **webOS embossed grey**, the stock Mojo look of the framework's back, forward and new
    card glyphs (a soft grey gradient with a bevel), redrawn for every icon.
-2. What a worn Persona does: **tinted to the theme**: one set, recoloured to each theme's own text colour (a red
-   Persona gets red embossed icons), the shading kept.
+2. What a worn Persona does: **tinted to the theme**: one set, recoloured to the theme's own colour (a red Persona gets
+   red embossed icons), the shading kept.
 3. Where: **the bottom command bar only**.
+4. Which colour tints them: **"Icon colour, else text"**: the theme's icon colour (the Persona's `icons` slot) where it
+   names one, else its text colour. This keeps today's rule of cavekit-persona-formats.md R3, whose glyphs "follow
+   `icons` when given", else the text colour; only the light or dark set that rule chose between becomes one tinted set.
 
 **How an icon is read** (the words R1 to R4 use; each is measured on a frame of the bar a script takes):
-- An icon's **box** is the area its picture fills on its button, as the card lays it out. Its **glyph** is the pixels
-  of the box whose colour differs from its circle's own (read on the same row just outside the box) by more than 8
-  levels of 255 in any channel, less that region's outermost 1 px ring, so the circle's colour blended at the edge is
-  not counted.
+- An icon's **box** is the area its picture fills on its button, as the card lays it out: one frame of the framework's
+  icon canvas, the 32x64 two-frame picture of cavekit-mojo-ui.md R6, which this kit keeps for the icons it redraws.
+- Its **glyph** is found on a frame with no Persona worn: the pixels of the box whose colour differs from its circle's
+  own by more than 8 levels of 255 in any channel, less that region's outermost 1 px ring, so the circle's colour
+  blended at the edge is not counted. The circle's own colour is read on the same row, 2 px to the left of the box.
+  Under a Persona every measure reads those same pixel positions, not a glyph found afresh against that Persona's
+  circle (R2's shape criterion alone applies the rule afresh, to the picture's opaque and clear pixels only).
+- An icon's **picture** with no Persona worn is the device's framework file for back, forward and new card, and the
+  package's own for the four redrawn; a pixel is **opaque** there at an alpha over 128 of 255 and **clear** at 0.
 - **Lightness**, **saturation** and **hue** are HSL's (lightness and saturation 0 to 100, hue 0 to 360 degrees); a
-  difference of lightness is in points of that scale. An icon's **mid-tone** is the mean colour of its glyph's pixels.
-- An icon's **light ratio** is the mean lightness of its glyph's top third over that of its bottom third (thirds of
-  the glyph's own height). "Within 10 % of" a value is between 0.9 and 1.1 times it.
+  difference of lightness is in points of that scale; a difference of hue is the shorter way around the circle, so 0
+  and 360 are the same hue. A colour's **channel spread** is the largest of its R, G and B less the smallest, in levels
+  of 255; a colour **has a hue** when its spread is 12 or more and **has none** when it is under 12 (saturation is not
+  used for this: near white or near black it jumps on a few levels).
+- An icon's **mid-tone** is the mean colour of its glyph's pixels. Its **light ratio** is the mean lightness of its
+  glyph's top third over that of its bottom third (thirds of the glyph's own height). "Within 10 % of" a value is
+  between 0.9 and 1.1 times it. A **dark tint** is a tint colour of lightness under 20 (Black's): there lightness is
+  compared by differences in points, not ratios, which near black swing on a level or two.
+- A side's **outermost glyph pixels** are each glyph row's leftmost glyph pixel (the left side), each row's rightmost
+  (the right side), each glyph column's topmost (the top) and each column's bottommost (the bottom).
 - The **reference frame** is a frame of the bar as it is today, with no Persona worn, kept before anything of this
   kit is built (R4); the **framework's glyphs** are back, forward and new card as that frame shows them.
-- The theme's **text colour** is the colour a worn Persona gives the bar's text (its toolbar text colour where it
-  names one, else its text colour: cavekit-persona-formats.md R3).
-- The **four test Personas** have these text colours: near white and near black (both of saturation under 10), a
-  saturated red and a saturated blue (both of saturation 80 or more).
+- The theme's **tint colour** is its icon colour where it names one, else its **text colour**: its toolbar text colour
+  where it names one, else its text colour (cavekit-persona-formats.md R3). Its **accent** is the colour its circles
+  wear (cavekit-mojo-ui.md R6).
+- An icon is **in R1's grey** when its mid-tone has no hue and a lightness within 6 points of its own with no Persona
+  worn. It is **in a tint** T (a tint colour with a hue) when its mid-tone has a hue, a saturation of 25 or more, a hue
+  within 8 degrees of T's and a lightness on T's side of 50 (above 50 when T's is, at most 50 when it is not). A
+  mid-tone cannot both have a hue and have none, and the test tints' hues lie 132 degrees apart, so an icon is in at
+  most one of these at a time.
+- The **four test Personas** each name a text colour and an accent; White a toolbar text colour too, Blue-icons an
+  icon colour too. Each accent lies 30 or more points of lightness from its Persona's tint colour; White's text colour
+  has a hue and Blue-icons' lies 177 degrees of hue from its icon colour, so icons that took the text colour show it.
+
+| Test Persona | Text colour | Toolbar text colour | Icon colour | Accent (the circles) | Tint colour |
+|--------------|-------------|---------------------|-------------|----------------------|-------------|
+| White | #A000A0 (purple, hue 300, lightness 31) | #F0F0F0 (no hue, lightness 94) | none | #1E4620 (dark green, lightness 20) | its toolbar text colour |
+| Black | #141414 (no hue, lightness 8) | none | none | #F0E68C (khaki, lightness 75) | its text colour |
+| Red | #C01010 (hue 0, saturation 85, lightness 41) | none | none | #A0E0E0 (pale cyan, lightness 75) | its text colour |
+| Blue-icons | #F0D020 (yellow, hue 51, lightness 53) | none | #6080FF (hue 228, saturation 100, lightness 69) | #503000 (dark brown, lightness 16) | its icon colour |
 
 **Out of scope:** the address bar's refresh, stop, padlock and saved-login key; the video screen-lock button; icons in
 menus, in dialogs and in the library's views; Enyo and Mochi, each with its own look (cavekit-ui-shell.md,
@@ -50,23 +79,27 @@ theme (cavekit-mojo-ui.md R6).
 
 Reference: cavekit-mojo-ui.md R6 (the bar, its buttons and circles), cavekit-persona-formats.md R3 (the colours a
 theme gives the bar), cavekit-personas-ui.md R2 (wearing and taking off a Persona), cavekit-chrome-look.md R1 (each
-shell's own look), cavekit-finger-testing.md (instruments only).
+shell's own look; Palm's framework files are not copied), cavekit-finger-testing.md (instruments only).
 
 ## Requirements
 
 ### R1: One look for the seven
 **Description:** Every icon on the bar is in the webOS embossed grey of the framework's back, forward and new card
 glyphs: the same box and optical size, the same grey gradient and bevel, the same light direction and padding, as if
-the seven were one set. Back, forward and new card keep the framework's own glyphs; home, the library's bookmark,
-share and find are redrawn to match them. Measured with no Persona worn (R2 holds it under one).
+the seven were one set. Back, forward and new card keep the framework's own glyphs, as the device has them; home, the
+library's bookmark, share and find are redrawn to match them, on the framework's icon canvas. Measured with no Persona
+worn (R2 holds it under one).
 **Acceptance Criteria:**
 - [ ] Back, forward and new card are the framework's own glyphs: each one's glyph matches the same glyph in the
   reference frame, every pixel within 8 levels of 255 a channel
+- [ ] The package ships no picture of the framework's back, forward or new card, grey or tinted: no image in the
+  installed package has the shape of the device's own framework picture of one of them (its pixels of alpha over half
+  the same, within 1 px at the outline)
 - [ ] Each of the seven icons' boxes is the size of the framework back icon's box, to the pixel
 - [ ] Each glyph's width and its height lie within 2 px of the span of the framework's three glyphs: no less than the
   smallest of them less 2 px, no more than the largest plus 2 px
 - [ ] Each glyph's centre, measured from its own box's corner, lies within 2 px of the framework back glyph's
-- [ ] Each icon's mid-tone is grey: its saturation under 10
+- [ ] Each icon's mid-tone has no hue: its channel spread under 12
 - [ ] Each glyph's top third and its bottom third each have a mean lightness within 6 points of the framework back
   glyph's same third (the same grey gradient)
 - [ ] Each icon's light ratio is within 10 % of the framework back icon's (the light running top to bottom the same
@@ -74,24 +107,32 @@ share and find are redrawn to match them. Measured with no Persona worn (R2 hold
 - [ ] Each glyph's bevel highlight is on the same side as the framework back glyph's: of its four sides, the one whose
   outermost glyph pixels are lightest on average is the same side as the back glyph's
 - [ ] A picture of the seven side by side, with no Persona worn, is kept with the round's record
-**Dependencies:** cavekit-mojo-ui.md R6
+**Dependencies:** cavekit-mojo-ui.md R6, cavekit-chrome-look.md R1
 
 ### R2: Tinted to the theme
-**Description:** With no Persona worn the icons are R1's embossed grey; with one worn, all seven take the theme's text
-colour, their light and shade kept, and no icon is ever in a second look. Each criterion holds under each of the four
-test Personas.
+**Description:** With no Persona worn the icons are R1's embossed grey; with one worn, all seven take the theme's tint
+colour (its icon colour, else its text colour), their light and shade kept, and no icon is ever in a second look. Each
+criterion holds under each of the four test Personas unless it names fewer, read on the glyph positions found with no
+Persona worn.
 **Acceptance Criteria:**
-- [ ] Where the text colour has a hue (saturation 10 or more), each icon's mid-tone hue is within 8 degrees of it
-- [ ] Where the text colour has no hue (saturation under 10), each icon's mid-tone has none either (saturation under
-  10)
-- [ ] Where the text colour has no hue, the icons are light for a light text colour and dark for a dark one: each
-  mid-tone's lightness above 50 when the text colour's is, at most 50 when it is not
-- [ ] The seven are one tint: their mid-tone hues lie within 4 degrees of one another (a text colour with a hue)
+- [ ] Where the tint colour has a hue (Red, Blue-icons), each icon's mid-tone has a hue and a saturation of 25 or more
+- [ ] Where the tint colour has a hue, each icon's mid-tone hue is within 8 degrees of the tint colour's
+- [ ] Where the tint colour has no hue (White, Black), each icon's mid-tone has none either
+- [ ] Each icon's mid-tone lightness is on the tint colour's side of 50: above 50 when the tint colour's is (White,
+  Blue-icons), at most 50 when it is not (Black, Red)
+- [ ] The icon colour comes before the text colour: under Blue-icons, each icon's mid-tone hue is more than 90 degrees
+  from its text colour's
+- [ ] The toolbar text colour comes before the text colour: under White, each icon's mid-tone has no hue, though its
+  text colour has one
+- [ ] The seven are one tint: where the tint colour has a hue, their mid-tone hues lie within 4 degrees of one another
 - [ ] The seven are one shade: each glyph's top third and bottom third have a mean lightness within 6 points of the
   back glyph's same third under the same Persona
-- [ ] The shading is kept: each icon's light ratio is within 10 % of its own with no Persona worn
-- [ ] No icon is in a second look: each glyph has the shape it has with no Persona worn (the same pixels are glyph,
-  within 1 px at its outline), under a dark text colour as under a light one
+- [ ] The shading is kept: each icon's light ratio is within 10 % of its own with no Persona worn; under a dark tint
+  (Black), instead, its glyph's top third and bottom third differ in mean lightness by at least 4 points, the same way
+  round as with no Persona worn
+- [ ] No icon is in a second look: by the Scope's 8-level rule against that Persona's circle, every pixel opaque in
+  the icon's picture is glyph and every pixel clear there is not, but for 1 px at the outline (the pixels between, a
+  soft shadow or the edge's blend, are not judged)
 - [ ] Taking the Persona off (Default look) gives back R1's grey: each glyph within 8 levels of 255 a channel of its
   frame with no Persona worn, taken before the round's first Persona
 - [ ] The tint holds through the card's own changes: after a page load, and in a new card opened while the Persona is
@@ -100,20 +141,22 @@ test Personas.
 **Dependencies:** R1, cavekit-persona-formats.md R3, cavekit-personas-ui.md R2
 
 ### R3: Every state alike
-**Description:** Pressed, disabled and a change of theme alter the seven the same way, and together.
+**Description:** Pressed, disabled and a change of theme alter the seven the same way, and together. The changes of
+theme read are three: from no Persona to Red, from Red to Blue-icons, and from Blue-icons to none.
 **Acceptance Criteria:**
 - [ ] Disabled: back, forward and share, each disabled, keep the same fraction of their enabled glyph's mean lightness
-  (disabled over enabled), the three fractions within 10 % of one another, with no Persona worn and under each test
+  (disabled over enabled), the three fractions within 10 % of one another (under a dark tint, the three changes in
+  mean lightness, disabled less enabled, within 3 points of one another), with no Persona worn and under each test
   Persona
 - [ ] Pressed: each of the seven, held under a finger, keeps the same fraction of its glyph's mean lightness (pressed
-  over not pressed), the seven fractions within 10 % of one another, with no Persona worn and under each test Persona
-- [ ] A theme change reaches every icon: 2 s after a Persona is worn, after a change from one Persona to another and
-  after the Persona is taken off, all seven meet R2's measures for the new theme (or R1's for none) and no icon keeps
-  the previous theme's colour
-- [ ] The seven change together: on the changes from no Persona to the red test Persona and from the red to the blue,
-  no frame of the bar sampled from the change to 2 s after it (the frame stream, cavekit-finger-testing.md R2) shows
-  some icons in the new tint while others are still in the previous one (an icon is in a tint when its mid-tone hue is
-  within 8 degrees of that tint's hue, and in R1's grey when its saturation is under 10)
+  over not pressed), the seven fractions within 10 % of one another (under a dark tint, the seven changes in mean
+  lightness, pressed less not pressed, within 3 points of one another), with no Persona worn and under each test
+  Persona
+- [ ] A theme change reaches every icon: 2 s after each of the three changes, all seven meet R2's measures for the new
+  theme (R1's for none) and none is in the previous theme's state (in R1's grey, or in the previous Persona's tint)
+- [ ] The seven change together: on each of the three changes, no frame of the bar sampled from the change to 2 s after
+  it (the frame stream, cavekit-finger-testing.md R2) shows one icon in the new theme's state and another still in the
+  previous one (the states are the Scope's, in R1's grey and in a tint, which exclude one another)
 **Dependencies:** R1, R2
 
 ### R4: Proven on the device
@@ -122,7 +165,7 @@ leaves the device's look as it found it.
 **Acceptance Criteria:**
 - [ ] The reference frame (the bar as it is today, no Persona worn) is taken and kept before anything of this kit is
   built
-- [ ] The four test Personas exist as the round's own fixtures, with the text colours the scope names
+- [ ] The four test Personas exist as the round's own fixtures, with the colours the Scope's table names
 - [ ] A script of the emulated finger (cavekit-finger-testing.md) reads the bar's seven icons with no Persona worn and
   with each test Persona worn, in Mojo on webOS CE 3.1.0, and applies R1 to R3's measures; each criterion of R1 to R3
   cites that script
@@ -133,17 +176,26 @@ leaves the device's look as it found it.
 **Dependencies:** R1 to R3, cavekit-finger-testing.md, cavekit-ipc-contract.md
 
 ## Cross-references
-- cavekit-mojo-ui.md R6 (the bar's buttons, the circles that wear the theme's accent; its criteria on the app's own
-  two-frame icons and on the glyph set chosen for the text colour are what this kit changes)
-- cavekit-persona-formats.md R3 (the colours a theme gives the bar; its light or dark glyph set for Mojo's second bar
-  is what R2 replaces with one tinted set)
+- cavekit-mojo-ui.md R6 (the bar, its circles; its notes: this kit supersedes two criteria, the 32x64 canvas kept)
+- cavekit-persona-formats.md R3 (the bar's colours; its note: R2's one tinted set, the `icons`-else-text rule kept)
 - cavekit-personas-ui.md R2 (wearing a Persona, Default look)
-- cavekit-chrome-look.md R1 (each shell's own look, on Jihad's own pages)
+- cavekit-chrome-look.md R1 (Palm's framework files are not copied, so R1 ships no copy of the framework's three)
 - cavekit-ui-shell.md, cavekit-mochi-ui.md (Enyo's and Mochi's own looks, out of scope here)
 - cavekit-finger-testing.md R1, R2, R5 (instruments only, the frame stream, the device left as found)
 - cavekit-ipc-contract.md (the frozen contract)
 
 ## Changelog
+- 2026-12-07 (second review): under a dark tint (lightness under 20, Black's) the shading kept (thirds 4 points apart,
+  the same way round) and R3's disabled and pressed alike (changes within 3 points) are read in points, not ratios;
+  R2's shape check judges only the picture's opaque and clear pixels, so a soft shadow against a light circle is not
+  counted; White names a toolbar text colour over a hued text colour, with a criterion that the icons take it. 33
+  criteria, none met.
+- 2026-12-07 (later): revised after the kit's review, with the owner's fourth answer ("Icon colour, else text",
+  cavekit-persona-formats.md R3's rule kept): a tinted icon's saturation and side of 50 checked, hues compared around
+  the circle, hueless by channel spread; the test Personas' accents named, Blue-icons' icon colour added; measures
+  under a Persona read the no-Persona glyph; the circle's sample and a side's outermost pixels defined; R1 keeps the
+  framework's icon canvas and ships no copy of its three; R3's states exclusive. Neighbours' supersede notes added. 32
+  criteria, none met.
 - 2026-12-07: written at the owner's word ("new kit: make all the mojo toolbar icons in the exact same style and color
   so that when themes change them no buttons look out of place"), with three answers asked the same day (webOS
   embossed grey for every icon; tinted to the theme's text colour, the shading kept; the bottom command bar only).

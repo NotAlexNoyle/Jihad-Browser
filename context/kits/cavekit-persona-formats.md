@@ -124,7 +124,10 @@ palette theme does not stop at the toolbar.
   menu's frame kept; a web link's menu is the same control in each shell, not scripted with a Persona on its own)*
 - [x] A shell's second bar (Mojo's command menu, Mochi's lower bar where shown) takes `toolbar` and
   `toolbar_text`; the glyph set (light or dark) follows `icons` when given, else the text colour.
-  *(Device, Mojo; Enyo and Mochi have no second bar.)*
+  *(Device, Mojo; Enyo and Mochi have no second bar.)* *(The light or dark glyph set: superseded for
+  the bottom bar's seven icons by cavekit-mojo-toolbar-icons.md (2026-12-07), its R2, when built:
+  one set tinted to `icons` when given, else the text colour, this criterion's order kept (the
+  owner's "Icon colour, else text").)*
 - [x] The start page, in the shells that have one, takes `ntp_background` and `ntp_text`. *(Device:
   Enyo and Mojo on screen; Mochi's computed colour, its overlay not showing over a loaded page.)*
 - [x] Wearing a classic Persona, or Default look, puts every one of those parts back as it was.
@@ -174,8 +177,13 @@ palette theme does not stop at the toolbar.
 - cavekit-personas-ui.md R1, R3, R4, R8: the pane, Undo, conversion, the gallery.
 - cavekit-addons-extensions.md R10: install security for Personas.
 - cavekit-addons-site.md: the site's Personas carry the classic fields and may carry these.
+- cavekit-mojo-toolbar-icons.md: Mojo's bottom bar's seven icons tinted as one set to `icons`, else the
+  text colour (R3's second-bar criterion).
 
 ## Changelog
+- 2026-12-07 (later): R3's second-bar criterion carries a note: its light or dark glyph set is superseded for Mojo's
+  bottom bar's seven icons by cavekit-mojo-toolbar-icons.md when it is built (one set tinted to `icons`, else the text
+  colour: the owner's "Icon colour, else text" keeps this criterion's order). It stays met as built.
 - 2026-12-07: R3 gains a criterion, met: a hold menu (a link's, an image's, an email or phone link's) is never
   coloured by a Persona, each interface's own look kept (the owner's "Per interface", 2026-11-30; T-708..T-710, their
   review's F2; t714 m1 and t695 hw13 in the three shells). The menus criterion above it was reworded on 2026-12-06 to

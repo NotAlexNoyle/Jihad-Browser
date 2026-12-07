@@ -1,0 +1,19 @@
+# T-697 (yt3): YouTube's watch page with the hardware decoder and the module's per-picture trace. yt2 (2026-12-07): in
+# three hardware runs of three the video stayed at 0:00 with its spinner, the module logging decoders created and
+# opened, one given back as "all of the video is decoded" (the state machine's Completed), and a fourth created that
+# never said it opened; the software runs played. The daemon's log from the first decoder's creation is kept.
+id: yt-hw-trace
+section: Media and sound
+item: YouTube's mobile watch page plays with the hardware H.264 decoder (the module traced)
+shells: enyo
+page: https://m.youtube.com/watch?v=ZgZM0ewM4lU
+kit: cavekit-youtube-acceleration.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true
+env: JIHAD_OMX_TRACE=1
+wait rect 'sel:video' 60
+dismiss 384 346
+wait line 'jihad-omx. create' 20
+wait quiet 'FATAL SIGNAL' 40
+probe after-40s '(function(){var v=document.querySelector("video");var q=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality():null;var b=[];for(var i=0;i<v.buffered.length;i++)b.push(v.buffered.start(i).toFixed(1)+"-"+v.buffered.end(i).toFixed(1));return JSON.stringify({paused:v.paused,t:v.currentTime.toFixed(2),rs:v.readyState,ns:v.networkState,err:v.error?v.error.code:0,buf:b.join(","),total:q?q.totalVideoFrames:-1,dropped:q?q.droppedVideoFrames:-1,w:v.videoWidth});})()'
+expect probe-has '"paused":false'

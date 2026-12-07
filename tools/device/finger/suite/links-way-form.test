@@ -25,7 +25,7 @@ expect zoom 1.0 0.05
 wait still 0,140,756,930 4
 sample page 0,140,756,930
 tap form-get-go
-wait line 'url handed off: mailto to com.palm.app.email' 15
+wait line 'url handed off: mailto to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
 pause 2000
@@ -38,7 +38,7 @@ wait text state "ready" 10
 wait still 0,140,756,930 5
 expect region-equal 0,140,756,930 page
 tap form-post-go
-wait line 'url handed off: mailto to com.palm.app.email' 15
+wait line 'url handed off: mailto to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 2$'
 pause 2000
@@ -51,7 +51,7 @@ wait text state "ready" 10
 wait still 0,140,756,930 5
 expect region-equal 0,140,756,930 page
 tap form-sms-go
-wait line 'url handed off: sms to com.palm.app.messaging' 15
+wait line 'url handed off: sms to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
 pause 2000
@@ -64,7 +64,7 @@ wait text state "ready" 10
 wait still 0,140,756,930 5
 expect region-equal 0,140,756,930 page
 launch http://192.168.1.245:8077/jihad-links-ways.html?k=timer&do=form-get
-wait line 'url handed off: mailto to com.palm.app.email' 15
+wait line 'url handed off: mailto to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 3$'
 card-away com.palm.app.email

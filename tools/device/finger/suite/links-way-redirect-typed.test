@@ -35,7 +35,7 @@ expect keyboard up 8
 type-keys 'http://192.168.1.245:8087/r/mail'
 chrome kb-enter
 wait line 'a server.s redirect of the page to a mailto: address: handed off, its load ended with no document' 20
-wait line 'url handed off: mailto to com.palm.app.email' 15
+wait line 'url handed off: mailto to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
 pause 2000
@@ -58,7 +58,7 @@ expect keyboard up 8
 type-keys 'http://192.168.1.245:8087/r/tel'
 chrome kb-enter
 wait line 'a server.s redirect of the page to a tel: address: handed off, its load ended with no document' 20
-wait line 'url handed off: tel to com.palm.app.phone' 15
+wait line 'url handed off: tel to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
 card-away com.palm.app.phone

@@ -1462,10 +1462,21 @@ fl_card_away() { # OTHER_APP_ID
 }
 # Back: the app in front closed (the system then shows its card view, this card in the middle) and the card tapped there,
 # as a person does. A launch with no target is NOT a way back: both this browser and the stock one open a new card for it.
+# Two ways this went wrong (t714 m2 and m5, 2026-12-06/07): the system went straight back to this card when the other
+# app closed, and the tap in the middle hit the page (a link); the other app's card was still closing in the middle of
+# the card view, and the tap opened it again, this card left frozen behind. So: the log marked before the close, the
+# other app waited for until it is off the running list, and the tap made only when this card has not come to the front
+# by itself (the daemon's "card thawed"); then the thaw waited for, and said when it does not come.
 fl_card_back() {
-  local pid
-  for pid in $(fl_app_pids "$(cat /tmp/fl-other-app 2>/dev/null)"); do luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1; done
-  rm -f /tmp/fl-other-app; sleep 3; /tmp/finger tap 384 512; fl_mark; fl_cs > /tmp/fl-back-at; echo "  the other app closed and the card tapped in the card view (the log marked)"
+  local pid o i=0 how
+  o=$(cat /tmp/fl-other-app 2>/dev/null)
+  fl_mark
+  for pid in $(fl_app_pids "$o"); do luna-send -n 1 palm://com.palm.applicationManager/close '{"processId":"'"$pid"'"}' >/dev/null 2>&1; done
+  while [ -n "$o" ] && [ -n "$(fl_app_pids "$o")" ] && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done
+  rm -f /tmp/fl-other-app; sleep 3
+  if fl_wait 'card thawed' 1 >/dev/null; then how="the card came to the front by itself, no tap"
+  else /tmp/finger tap 384 512; if fl_wait 'card thawed' 6 >/dev/null; then how="the card tapped in the card view"; else how="the card tapped in the card view, NO thaw within 6 s (another card in front?)"; fi; fi
+  fl_mark; fl_cs > /tmp/fl-back-at; echo "  the other app closed ($i s off the list), $how (the log marked)"
 }
 # Two cards at once (cavekit-flash.md R10). A second card of this shell on URL beside the one there. Mochi and Mojo:
 # the shell's new-card button, then the address through the inject channel (a launch with a target takes the page

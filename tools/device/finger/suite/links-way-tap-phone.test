@@ -27,7 +27,7 @@ expect zoom 1.0 0.05
 wait still 0,140,756,930 4
 sample page 0,140,756,930
 tap tel-link
-wait line 'url handed off: tel to com.palm.app.phone' 15
+wait line 'url handed off: tel to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
 pause 2000
@@ -40,7 +40,7 @@ wait text state "ready" 10
 wait still 0,140,756,930 5
 expect region-equal 0,140,756,930 page
 tap sms-link
-wait line 'url handed off: sms to com.palm.app.messaging' 15
+wait line 'url handed off: sms to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
 pause 2000

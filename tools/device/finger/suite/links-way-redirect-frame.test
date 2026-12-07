@@ -26,7 +26,7 @@ wait still 0,140,756,930 4
 sample page 0,140,756,930
 launch http://192.168.1.245:8077/jihad-links-ways.html?k=redir-frame&to=mail
 wait line 'a server.s redirect of a frame to a mailto: address: handed off, its load ended with no document' 15
-wait line 'url handed off: mailto to com.palm.app.email' 15
+wait line 'url handed off: mailto to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
 pause 2000
@@ -38,7 +38,7 @@ expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
 wait text state "ready" 10
 launch http://192.168.1.245:8077/jihad-links-ways.html?k=redir-frame&to=tel
 wait line 'a server.s redirect of a frame to a tel: address: handed off, its load ended with no document' 15
-wait line 'url handed off: tel to com.palm.app.phone' 15
+wait line 'url handed off: tel to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
 card-away com.palm.app.phone
@@ -48,7 +48,7 @@ expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
 wait text state "ready" 10
 launch http://192.168.1.245:8077/jihad-links-ways.html?k=redir-frame&to=sms
 wait line 'a server.s redirect of a frame to a sms: address: handed off, its load ended with no document' 15
-wait line 'url handed off: sms to com.palm.app.messaging' 15
+wait line 'url handed off: sms to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
 card-away com.palm.app.messaging

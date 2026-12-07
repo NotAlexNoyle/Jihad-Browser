@@ -42,7 +42,7 @@ expect zoom 1.0 0.05
 wait still 0,140,756,930 4
 sample page 0,140,756,930
 tap hostile
-wait line 'url handed off: mailto to com.palm.app.email' 15
+wait line 'url handed off: mailto to' 15
 expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
 wait quiet 'loaderr failed=1\|createPage -> card' 6

@@ -112,14 +112,31 @@ const YT_QUIET = String.raw`
   ["mousedown", "click", "keydown"].forEach(function (t) { W.addEventListener(t, arm, true); });
   var P = W.HTMLMediaElement.prototype, play = P.play;
   if (typeof play !== "function") return [];
+  // A start the person made, retried by the player (T-697, 2026-12-07): on this device the watch page's player calls
+  // play() 17-23 s after the tap, the state machine may reach its end before a picture is shown, and the player calls
+  // play() again: past the window that retry was refused and the video stayed at 0:00 (yt4). So an element a gesture's
+  // play() started may play again for twice the window after that start, until it has played 2 s of its media: a
+  // video that played and ended (autonav's next one) and a feed preview (never started by a gesture) are refused as before.
+  var starts = new W.WeakMap();
+  function started(el) {
+    var g = { at: now(), from: el.currentTime || 0, done: false };
+    starts.set(el, g);
+    var moved = function () { if ((el.currentTime || 0) - g.from >= 2) { g.done = true; el.removeEventListener("timeupdate", moved); } };
+    el.addEventListener("timeupdate", moved);
+  }
   P.play = function () {
-    var since = now() - last;
+    var since = now() - last, g = starts.get(this);
     if (since > windowMs) {
+      if (g && !g.done && now() - g.at < 2 * windowMs) {
+        if (trace) trace("play() allowed: the player's own retry of a start " + Math.round((now() - g.at) / 1000) + " s ago (" + kind + " " + Math.round(since / 1000) + " s ago)");
+        return play.apply(this, arguments);
+      }
       if (trace) trace("play() refused: " + Math.round(since / 1000) + " s since the last gesture (" + kind + ")" + (this.muted ? ", muted" : ""));
       var err; try { err = new W.DOMException("Only a tap starts a video (the browser's YouTube setting)", "NotAllowedError"); } catch (e) { err = new W.Error("NotAllowedError"); }
       return W.Promise.reject(err);
     }
     if (trace) trace("play() allowed: " + Math.round(since) + " ms after a " + kind);
+    if (!g || g.done || now() - g.at >= 2 * windowMs) started(this);
     return play.apply(this, arguments);
   };
   return ["youtube: play by gesture only"];

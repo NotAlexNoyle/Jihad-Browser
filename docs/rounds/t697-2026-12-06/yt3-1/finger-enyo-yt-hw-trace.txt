@@ -1,0 +1,13 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:video
+CLOCK 0 s: line 15 dismiss
+  a tap to dismiss at 384,346
+CLOCK 0 s: line 16 wait
+WAIT ok 16-line: [jihad-omx] create: 640x360 (shown 640x360), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 8 s: line 17 wait
+CHECK ok 17-quiet: no line FATAL SIGNAL for 40 s
+CLOCK 48 s: line 18 probe
+  probe after-40s: {"paused":false,"t":"19.94","rs":4,"ns":2,"err":0,"buf":"0.0-45.6","total":618,"dropped":2,"w":640}
+CLOCK 51 s: line 19 expect
+CHECK ok 19-probe-has: the probe's answer holds ["paused":false]
+CHECKS 2 FAILS 0

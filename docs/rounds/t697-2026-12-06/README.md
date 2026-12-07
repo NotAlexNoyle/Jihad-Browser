@@ -13,3 +13,16 @@ after its root.
   `-b` at the end). The module logged decoders created and opened, one given back as "all of the video is decoded"
   (the state machine's Completed, which releases decoders: upstream's own rule) and another created that never said
   it opened. yt3 traces it (JIHAD_OMX_TRACE, the daemon log kept from the first decoder).
+
+## yt3, yt4: why the hardware runs stayed at 0:00 (6:00 AM)
+
+yt3 (the finger tool's own daemon, the tap on the video's rect, the module traced): **2 of 2 played**, 618 frames with
+2 dropped and 1290 with 2 dropped (0.3 %, 0.15 %). yt4 (yt-play-hw.sh with the job daemon's log kept): one at 0:00,
+one played (984, 2 dropped). The failing run's log: the player's `play()` came 23 s after the tap (allowed), the
+decoder opened, the state machine reached its end at once ("give back: all of the video is decoded": Completed,
+upstream's release), and the player called `play()` again at 35 s, **refused by the YouTube play gate** (30 s since
+the last gesture). The playing runs met the same early end with the retry inside 30 s. The gate now lets an element a
+gesture started play again for twice the window, until it has played 2 s of its media (`jihadWebCompat.js` YT_QUIET;
+a host harness: the retry allowed, autonav after a real play, a preview with no gesture and a retry after 60 s refused).
+Why the state machine ends before the first picture is still to be found (it happens with the hardware decoder in
+every run read; software runs have no log).

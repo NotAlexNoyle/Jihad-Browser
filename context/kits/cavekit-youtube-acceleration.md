@@ -1,6 +1,6 @@
 ---
 created: "2026-11-23"
-last_edited: "2026-11-23"
+last_edited: "2026-12-07"
 complexity: thorough
 ---
 
@@ -21,6 +21,18 @@ and not tried (T-611), and the page levers were deferred as an optimisation (T-5
 1. Accelerate **hardware video decoding** and **the pages themselves**. Not a watch page of the browser's own in
    YouTube's place (offered, not chosen).
 2. The playback bar is **480p**: a 60-second play that drops under 5 % of its frames, by default.
+
+**Where it stands (2026-12-07, 11:30 AM New York):** the device's hardware H.264 decoder plays a page's video (engine
+patches 0145 to 0152; T-695, T-696), its pictures the software decoder's to the number at 360, 480 and 720 rows (Enyo;
+360 rows in Mochi and Mojo). YouTube plays on it at 480p in landscape full screen in the three shells, under 2 % of its frames
+dropped in every 60 s window of nine runs, the daemon at 124 to 128 % of a core and 271 to 370 MB (T-697,
+docs/rounds/t697-2026-12-06 yt13). It is off by default: Settings' Hardware video decoding row waits for R1. Met: 4 of
+26 criteria (R1's picture, the page, two videos; R2's 480 rows). Open in R1: a seek and a resume after the give-back
+within a second, the engine's media page, the next video's hardware after a failure, a closed card's give-back, the
+HTML half of the Flash-after run (hw21, being run again), the setting's device round (hw22, queued), webOS 3.0.5 (a
+stock device). Open in R2: the screen's content rate, 720p (not offered in a
+576-row box), the first frame's time, a seek and a quality change, ten minutes (the last three being measured: yt14).
+R3 not begun; R4 waits for T-698.
 
 This kit takes over cavekit-device-headroom.md's open YouTube criteria (its R3, and R4's play bar and two hardware
 decoding criteria); that kit keeps the device's headroom (R1), the probe (R2) and what is already met.
@@ -44,21 +56,47 @@ video.
 **Acceptance Criteria:**
 - [ ] An H.264 `<video>` (baseline, main and high profile, up to 1280 x 720 at 30 frames a second), from a file, over
   HTTP and through Media Source Extensions, is decoded by the device's hardware decoder; which decoder a playing
-  video uses can be read by a tool (and is shown on the engine's media page)
+  video uses can be read by a tool (and is shown on the engine's media page) *(2026-12-07, T-695: decoded in hardware
+  from a file served over HTTP and through Media Source Extensions at 640x360 (baseline and main), 854x480 and 1280x720
+  (high), 30 pictures a second: every size in Enyo (hw2, hw3), 360 rows and Media Source in Mochi and Mojo (hw8,
+  docs/rounds/t695-2026-12-05); YouTube's own Media Source stream in the three shells (docs/rounds/t697-2026-12-06
+  yt7, yt13). Which decoder plays is read by a tool from the daemon's log, the module's "open: executing" and "not
+  taken" lines that the suite's scripts wait on. Left: the engine's media page names no decoder)*
 - [x] The picture is right: frames of a reference clip decoded in hardware match the same frames decoded in software
   within a stated tolerance (colours, no tiles or stripes, no green edge), at 360, 480 and 720 rows *(2026-12-06, T-695: every capture of the hardware's picture is the software decoder's to the number at 640x360, 854x480 and 1280x720, from a file, through Media Source Extensions and across a change of size: docs/rounds/t695-2026-12-05, hw2, hw3, hw8)*
 - [x] The video is part of the page as before: it scrolls, zooms and rotates with the page, takes CSS, sits under
   what the page lays over it (controls, captions), plays full screen, and its sound stays within 100 ms of its picture *(2026-12-06, T-695/T-718: the hardware video under a label and a caption, with rounded corners, a tall page scrolled, zoomed and turned to a landscape: as software's (hw9); under a CSS rotation drawn whole since engine 0151 (hw14; it collapsed before, with either decoder); full screen in Enyo, Mochi and Mojo (engine 0149, hw11, hw13); the sound within 100 ms of its picture in the three shells with the sink's lead (engine 0148, hw6, hw8): docs/rounds/t695-2026-12-05)*
 - [ ] Pause, resume, a seek, the clip's end and a change of size in mid-stream (360 to 480 rows, as an adaptive
-  stream does) each go on within a second, with no stale or torn frame shown
+  stream does) each go on within a second, with no stale or torn frame shown *(2026-12-06, T-695/T-696: a pause 4 to
+  82 ms and a resume 96 to 352 ms (hw3, hw4, hw8); the change of size in one source buffer (640x360 main to 854x480
+  high) with the pictures still the software decoder's to the number (hw3, hw8); the clip played to its end in the
+  straight plays (hw3, hw6); a seek 720 to 1132 ms in the three shells, the software decoder's alike (1194 ms, hw3); a
+  resume after the decoder was given back 1.2 to 1.4 s (a new open and the decode from the key picture before the
+  position, hw10). Left: a seek, and a resume after the give-back, within a second)*
 - [ ] **Software is the fallback, by itself**: when the hardware decoder cannot be opened (dead since a boot, held by
   another process, refusing the stream), the video plays in software within three seconds, the page is told of no
-  error, and the next video tries the hardware again
+  error, and the next video tries the hardware again *(2026-12-06, T-696, engine 0147: an open refused, an open that
+  hangs, the component's error and pictures that stop in mid-stream each go on in software inside the three seconds (2
+  to 11 ms after a refused open, the hung one given up at 1.5 s, the stopped pictures at 2.0 s), the page told of no
+  error, the clock's longest stand-still 2 to 114 ms (Enyo, hw4, hw6, hw8; a refused open in Mochi and Mojo, hw8); a
+  second video while the first holds the decoder plays in software (the three shells, hw4, hw8). After a failure the
+  module asks no hardware for 2000 ms. Left: the next video taking the hardware again after a failure, read on the
+  device)*
 - [ ] The decoder is held only while a video plays in a card in front: a paused video, a card behind another and a
   closed card give it and its memory back within five seconds, and Flash video in another card plays after
+  *(2026-12-06/07, T-696: given back 4 s after a pause in the three shells (hw4, hw8; Mochi three of three in hw10)
+  and behind another app, the close 16 to 29 ms (hw6, hw8; 9 to 13 s before the daemon's children stopped holding
+  its pipe, bb3cc746), the hardware taken again back in front. A Flash H.264 video in a second card played to its end,
+  drawn, after an HTML video on the hardware decoder was paused, in Enyo, Mochi and Mojo (`flash-after-html-video`,
+  hw20); the HTML video's own checks missed its start (it began during the page's load), so that half is being run
+  again (hw21). Left: a closed card, and hw21's HTML half)*
 - [x] Two videos at once (one page, or two cards): one has the hardware and the other plays in software; neither
   fails *(2026-12-06, T-696: the second video told "the hardware decoder is held" and plays in software, both clocks moving, in Enyo, Mochi and Mojo: hw4, hw8)*
 - [ ] A setting turns hardware decoding off, and it is on by default only when the criteria above are met
+  *(2026-12-07, T-696: the Hardware video decoding row in the three shells' about:settings, bound to
+  `media.jihad-omx.enabled`, its default written in the platform's prefs as the engine's own, off, until this
+  requirement is met; a host test passes 9 of 9 (`prefs-hwvideo-row`). Left: its device round, `settings-hwvideo-row`
+  in the three shells (hw22, queued))*
 - [ ] webOS CE 3.1.0 on the bench's TouchPad is where this is proven; for webOS 3.0.5 nothing is used that only CE
   has, and the proof there waits for a stock device (the owner is asked then)
 **Dependencies:** cavekit-gpu-rendering.md, cavekit-modern-web.md R6
@@ -81,12 +119,26 @@ video.
   360p in the card: 1.0-1.2 cores, the main thread 35-84 %, 220-251 MB, 22.7 % dropped). From the play's start, with
   the turn and the change from 360p in it, two Mochi runs reached 8 % and 11 %. Left: the screen's content rate)*
 - [ ] 720p can be picked and is measured the same way; its numbers are recorded, and it is offered by YouTube's own
-  menu only if it too stays under 10 %
-- [ ] From the tap on a video to its first frame takes no longer than before the change, recorded
+  menu only if it too stays under 10 % *(2026-12-07, T-697: not offered on this device: YouTube offers no level
+  taller than its player's box, and the tallest box here, landscape full screen, is 1024x576, its levels 480p and
+  under (yt11). Open)*
+- [ ] From the tap on a video to its first frame takes no longer than before the change, recorded *(2026-12-07:
+  `youtube-first-frame-hw` and `-sw` written, being measured in Enyo (yt14). On the clip page the hardware's first
+  picture came 0.2 to 1.5 s later than software's, the open's half second (docs/rounds/t695-2026-12-05 hw3))*
 - [ ] A seek, a change of quality, full screen and a rotation of the device each leave the video playing
+  *(2026-12-07: full screen and a turn to landscape, with the player's own change from 360p to 480p after them, left
+  the video playing in nine runs of nine (yt13). A seek, a change of quality from the player's menu, leaving full
+  screen and turning back: `youtube-seek-quality`, being measured in the three shells (yt14))*
 - [ ] Ten minutes of play: memory does not grow by more than 20 MB after the first minute, the dropped frames stay
-  under the bar, and the device answers throughout (cavekit-device-headroom.md R1's probes)
+  under the bar, and the device answers throughout (cavekit-device-headroom.md R1's probes) *(2026-12-07:
+  `youtube-10min` written, being measured in Enyo (yt14))*
 - [ ] What is already met stays met: nothing plays by itself (`youtube-no-next`, `youtube-feed-no-preview`)
+  *(2026-12-07, T-697: the play gate (`jihadWebCompat.js` YT_QUIET) lets a start the person made carry on for 60 s
+  while the page keeps the watch address it had at that start, so a pre-roll ad and then the video play (it had
+  refused the video itself and left it at 0:00: yt3 to yt7); autonav moves the address first and a feed preview never
+  had a person's start, so neither plays. `youtube-no-next` passes in Enyo on the new gate, reading the page's own
+  address (yt12; the daemon's load line no longer carries the query since T-711). Left: the three shells and
+  `youtube-feed-no-preview`, at the end (R4))*
 **Dependencies:** R1, cavekit-device-headroom.md R2, R4
 
 ### R3: YouTube's pages load and settle faster
@@ -115,7 +167,11 @@ video.
 - [ ] One table in the docs: the 2026-11-08 baseline, the new baseline, and each of R1 to R3's results in the same
   columns (frames dropped, CPU, memory, times), with the round each number came from
 - [ ] The same clips played outside YouTube (the project's own test page: 360, 480 and 720 rows) meet R2's bar, so
-  the gain is the browser's and not one site's
+  the gain is the browser's and not one site's *(2026-12-06, T-695, the hardware decoder, 30 s at 30 pictures a
+  second: 480 rows started 5 s after the page's load 11 and 16 of 899 dropped (1.2 to 1.8 %, hw19), started with the
+  load 91 to 129 (hw18, hw19: the start shares both cores with the load); 360 rows 36 to 52 of 899 (4.0 to 5.8 %, hw3,
+  hw11); 720 rows 325 to 633 of 902 (36 to 70 %, hw3, hw11). docs/rounds/t695-2026-12-05. Left: 720 rows, and 360
+  rows read again after the load)*
 - [ ] cavekit-device-headroom.md R1's ten-minute stress (a heavy Flash game beside a YouTube page) holds with
   hardware decoding on: the device answers, and the guard sheds as before
 - [ ] The suite's `youtube-*` scripts pass in the three interfaces at the end, and a change of YouTube's that breaks
@@ -130,9 +186,18 @@ video.
 - cavekit-finger-testing.md (instruments only), cavekit-preferences-ui.md (the settings rows)
 
 ## Changelog
-- 2026-12-07: R2's first criterion met (480p started in a box tall enough for it, the browser's default written into
-  YouTube's quality preference); its second measured in the three shells by the page's count (under 2 % in every 60 s
-  window), the screen's content rate left.
+- 2026-12-07: everything since 2026-11-23. The hardware decoder module built and run on the device (engine 0145 to
+  0152: the module, the shared planar image, the give-back, the video sink's lead (125 ms by the platform's prefs), a page's full screen in the
+  card, the CPU band compositor's video leaf (off), no edge antialiasing on the GPU path, the skip threshold; T-695,
+  T-696, T-718). R1: the picture, the page and two videos met (2026-12-06, hw2 to hw14); evidence and what is left
+  added to the format, the steps, the fallback, the give-back (the Flash part of `flash-after-html-video` played in the
+  three shells, hw20; its HTML half run again in hw21) and the setting (the Settings row, default off; hw22 queued).
+  R2: the first criterion met (YouTube offers no level taller than its box; the browser's 480 rows written into
+  YouTube's quality preference when none is kept; 480p in landscape full screen in the three shells); the second
+  measured by the page's count in nine runs (under 2 % dropped in every 60 s window, the daemon 124 to 128 % of a core,
+  271 to 370 MB), the screen's content rate left; the play gate keyed on the watch address (a pre-roll ad then the
+  video); the first frame, a seek and quality, and ten minutes being measured (yt14). R4: the project's clips read at
+  360, 480 and 720 rows. A status paragraph added under the owner's answers.
 - 2026-11-23: written at the owner's word, with two answers asked the same day (hardware decoding and the pages;
   480p under 5 % dropped). Takes over cavekit-device-headroom.md's open YouTube criteria. Nothing built yet beyond
   T-594's probe.

@@ -4,11 +4,14 @@ Jihad Browser renders with **Goanna**, the web engine of the **UXP** platform (P
 document is for the person who has to change or update that engine. Read it before touching
 `third_party/uxp`, `render/goanna/` or the engine parts of `build/`.
 
-Status (2026-10-12): **the engine is on UXP's release `RB_20261006`** (it was on master
-`b2594a4` of 2026-06-30, five releases and about 170 upstream changes behind). The update was done
-with the procedure in §6, which is now two commands (`build/engine/update-engine.sh`): our 39
-commits carried across with git's three-way merge and no conflict, six files changed on both sides
-read by hand, `check-engine-api.py` 0 FAIL. The build is a release build in Thumb-2 (§4.5).
+Status (2026-12-07): **the engine is on UXP's release `RB_20261027`** (`6b18be9`), since 2026-11-03:
+12 upstream commits past `RB_20261006`, one overlapping our queue (`certdata.txt`, byte-identical,
+so that patch was dropped; `docs/ENGINE-SOURCE.md`, "The move to RB_20261027"). The move before it,
+on 2026-10-12, took the engine from master `b2594a4` of 2026-06-30 to `RB_20261006`, five releases
+and about 170 upstream changes. Both were made with the procedure in §6, which is two commands
+(`build/engine/update-engine.sh`). Our branch `jihad/uxp-RB_20261027` is at `9d923367` with **152
+patches** (0001 to 0152); `patch-queue.sh --check` reproduces it exactly (2026-12-07). The device
+build is a release build in Thumb-2 at `-O2` with PGO (§4.5).
 
 ---
 
@@ -39,9 +42,9 @@ build/engine/patch-queue.sh --check          # the queue applied to UXP_BASE == 
 ```
 
 `--check` applies the whole queue to `UXP_BASE` in a scratch git index and compares the result
-with `UXP_PIN`'s tree (seconds, no checkout). It passes today: 39 patches reproduce the pin
-exactly. (Until 2026-10-08 the queue had drifted: eight commits and part of the squashed series
-were missing, so the desktop build lacked, among others, the switch that turns the Flash child's
+with `UXP_PIN`'s tree (about a minute, no checkout). It passes (2026-12-07): the 152 patches
+reproduce the pin exactly. (Until 2026-10-08 the queue had drifted: eight commits and part of the
+squashed series were missing, so the desktop build lacked, among others, the switch that turns the Flash child's
 own repaint timer off.)
 
 Never author an engine change as a patch file by hand, and never edit `third_party/uxp`
@@ -49,21 +52,29 @@ without committing there: the device build compiles the committed tree.
 
 ## 3. What our branch changes (the delta)
 
-One commit per patch, 0001–0042 (until 2026-10-12 the first 31 were one squashed commit; they
-were split when the engine moved to `RB_20261006`, so each carries across on its own). Full list
-with files: `docs/ENGINE-SOURCE.md`.
+One commit per patch, 0001–0152 (until 2026-10-12 the first 31 were one squashed commit; they
+were split when the engine moved to `RB_20261006`, so each carries across on its own; the 0060 of
+before 2026-11-03, the built-in roots, was dropped at the move to `RB_20261027` and the patches
+after it moved up one number). The list with files: `docs/ENGINE-SOURCE.md` (to 0074 as of
+2026-12-07; the patch files' own messages say what each later one does).
 
 | Area | Patches | What and why |
 |---|---|---|
-| Toolchain | 0001, 0002 | GCC 9 `-Wformat-overflow` |
+| Toolchain | 0001, 0002, 0106 | GCC 9 `-Wformat-overflow`; ICU's `<typeinfo>` with default visibility before `gcc_hidden.h` (GCC 12 on ARM EABI) |
 | Offscreen rendering | 0003, 0005, 0012 | Paint into memory with no window: `JIHAD_DISABLE_OMTC`, gfx started inside `XRE_InitEmbedding2`, the PuppetWidget offscreen path and its `jihad_offscreen_*` exports, damage tracking, popups |
 | GPU: the Adreno 220 | 0041 | whole-texture uploads on the Adreno 2xx (`CanUploadSubTextures`), BGRA uploads on EGL, a shared pbuffer context for a readback thread |
-| GPU compositor (T-502) | 0040, 0042 | `JIHAD_GPU_COMPOSITOR`: an in-process OpenGL compositor on an EGL pbuffer behind the offscreen widget, pulled a frame at a time by the daemon (`jihad_offscreen_compose_start/_poll`), band readbacks from the layer tree's diff, tiled layers by default; the card's scroll applied in the compositor as APZ would (0042: root scroll metadata and the scrollport as a scroll clip for a root scroll frame with a displayport, the displayport set from layout, no intermediate surface for a scaled container, two read bands and a row shift per request, scroll-only frames composed into a band-sized target); off without the env (`docs/RENDERING-OPTIONS.md`, "T-502, the spike") |
+| GPU compositor (T-502 on) | 0040, 0042, 0044–0050, 0052–0058, 0062, 0064, 0066–0077, 0085, 0086, 0090–0092, 0094, 0095, 0104, 0105, 0107, 0108, 0116, 0150, 0151 | `JIHAD_GPU_COMPOSITOR`: an in-process OpenGL compositor on an EGL pbuffer behind the offscreen widget, pulled a frame at a time by the daemon (`jihad_offscreen_compose_*`), band readbacks from the layer tree's diff, the card's scroll applied in the compositor as APZ would (0042). Then: tile textures converted at 1x1 and pooled (0044), overscan (0046), a job's bound and the test stalls (0047, 0107), the frame's paint and its compose apart for the express lane, a composite acknowledged after its widget is gone (0048, 0049), column reads and kept rects (0052–0054), regions in one composite and tiles culled (0055, 0056), diagnostics behind one gate (0057), a tall band surface (0062), the frame's fixed and stuck rects (0067), the overview for a zoom back (0068), frames without their parts and the parts' pictures by part (0069–0073, 0090–0092, 0094), the band frames composed on the CPU from the tiles, the default since 0077, scaled layers there too (0086) and a video's planar YCbCr by libyuv (0150, `JIHAD_GPU_CPU_VIDEO`, off), RGB565 frames under a drag and Palm native-pixmap tiles (0104, 0105, switches), nothing on the main thread waiting on a compositor (0108), a refused pbuffer context as the software path (0116), no edge antialiasing on the GPU path (0045 for an axis-aligned scale, 0151 for every layer: rotated canvas and video drawn whole); `docs/RENDERING-OPTIONS.md` |
+| Layout and paint on the GPU path | 0059, 0061, 0063, 0065 | the root's displayport and clip at a zoom's resolution, the daemon's displayport base kept by the paint, a layer paint with nothing pending skipped and done again after a change of resolution |
+| WebGL | 0051, 0120–0122, 0125 | contexts on the device's GPU in one share group, zero copy to the compositor (0051); `"webgl"` as the context's name in this build (0120); a WebIDL object that is not nsISupports as a WeakMap key (0121); ANGLE's function-like macros expanded again, with a bounded budget (0122, 0125). The last three for EaglercraftX 1.8.8 |
 | Headless toolkit | 0004, 0006, 0008, 0009 | Run with no X server: GTK guards, `MOZ_WIDGET_TOOLKIT=headless`, plugin IPC types |
-| Embedding without a browser window | 0007, 0013, 0014, 0015, 0019, 0036, 0039 | NSS start-up on the main thread, add-on installs and certificate errors reach the embedder, null guards, `.xpi` links, AppCompat matching |
+| Embedding without a browser window | 0007, 0013, 0014, 0015, 0019, 0036, 0039, 0149 | NSS start-up on the main thread, add-on installs and certificate errors reach the embedder, null guards, `.xpi` links, AppCompat matching, a page's full screen finished inside the embedding's own window (0149, `jihad.fullscreen.in-window`) |
 | Branding | 0010, 0011 | Pale Moon / Basilisk branding removed; the AppCompat GUID |
-| NPAPI / Flash | 0016–0018, 0020–0029, 0031, 0037, 0038 | Palm's NPAPI host: the `NPEvent` union, input, the child loader, compositing without ImageBridge, frame pull and pacing, CPU boost, the PmLog semaphore shim |
-| Media | 0030, 0032–0035 | Pulse sink and stream count for webOS audio; video controls fixes; a YCbCr copy fix |
+| Security | 0060 | a certificate error is never retried at a lower TLS version (the TLS floor) |
+| JavaScript, DOM and layout speed | 0087, 0097–0102, 0109–0111, 0123, 0124, 0138 | the JS helper threads sized and placed from the environment (0087), switches from the low-power research (0097–0101: source compression, TenFourFox's GC timers, text-frame property flags, short Latin-1 strings inline, bidi skipped for left-to-right text), the ARM assembler's fast paths (0102), helper-thread starvation fixed (0109–0111), the cores the system has, not the ones awake (0123), the embedder's stop of a running content script for the slow-script guard (0124), a synthesized key's name (0138) |
+| Images | 0084, 0088 | lazy loading for `<img>` (UXP Issue #3030), deferred lazy images checked on scroll behind a pref |
+| NPAPI / Flash | 0016–0018, 0020–0029, 0031, 0037, 0038, 0043, 0078–0082, 0103, 0112–0115, 0117–0119, 0126–0137, 0139–0141, 0143, 0144 | Palm's NPAPI host: the `NPEvent` union, input, the child loader, compositing without ImageBridge, frame pull and pacing, CPU boost, the PmLog semaphore shim. Then: the plugin lane (frames without the wait, the child's own surface, off the main thread: 0078–0080, 0130, 0143), `<param name="movie">` (0081), keys and the arrows (0082), pen events, clicks and drags as the stock browser's (0112, 0128, 0129, 0131, 0133), a movie's new-window link to a new card (0113), the plugin folders scanned out of process (0118, 0127), the CPU boost and webOS's app CPU group (0119, 0126), the Flash guard's hold (0134), focus as Palm's (0135, 0136, 0144), a computing player not taken for a hung one (0137), Adobe's signed runtime libraries (0139), the ALSA shim told of movies and teardowns (0140, 0141), no further tick of a movie before the draw it asked for (0114), switches and counters (0103, 0115, 0117, 0132) |
+| IPC | 0142 | the waits on an answer counted for the daemon (`jihad_ipc_waits`) |
+| Media | 0030, 0032–0035, 0083, 0089, 0093, 0096, 0145–0148, 0152 | Pulse sink and stream count for webOS audio; video controls fixes (0083: the bar stays while paused); a YCbCr copy fix; autoplay with sound as a pref (0089); VP8/VP9 to libvpx (0093); FFmpeg audio in S16 (0096). The TouchPad's hardware H.264 decoder: a decoder module on the device's OpenMAX core (0145, `media.jihad-omx.enabled`, off by default, the Settings row "Hardware video decoding"), a shared planar image that says what it is (0146), the decoder given back after a pause or behind another card and a watcher for a stuck worker (0147), the video sink's lead (0148, `media.jihad.video-lead-ms`, 125 ms by the platform's prefs), its own threshold for skipping to a key picture (0152, `media.jihad-omx.skip-behind-ms`, 400) |
 
 ## 4. Where Jihad touches the engine (touchpoints)
 
@@ -71,12 +82,12 @@ Ordered by how likely an update is to break them. "Silent" means a break would n
 build — those are what `check-engine-api.py` exists for.
 
 ### 4.1 Our own engine exports — `render/goanna/EngineCompat.h`
-The daemon calls 18 `jihad_*` C functions that only our branch defines (offscreen paint,
-popups, plugin pacing, NSS start-up, audio). They are declared **only** in `EngineCompat.h`:
-seven required (a libxul without them fails to load) and eleven optional (weak; the feature
-falls back). At start-up the daemon logs which optional ones the running libxul lacks
-(`[jihad-bs] engine: N of 11 optional jihad_* exports present`). A rebase that drops one is
-otherwise **silent**.
+The daemon calls `jihad_*` C functions that only our branch defines (offscreen paint, the GPU
+compositor's jobs, popups, plugin pacing and the plugin lane, NSS start-up, audio, the IPC wait
+count). They are declared **only** in `EngineCompat.h`: seven required (a libxul without them fails
+to load) and, as of 2026-12-07, 34 optional (weak; the feature falls back). At start-up the daemon
+names each optional one the running libxul lacks and logs `[jihad-bs] engine: N of M optional
+jihad_* exports present`. A rebase that drops one is otherwise **silent**.
 
 ### 4.2 Engine internals the daemon calls — `render/goanna/*.cpp`
 The daemon is built "frozen-API" style (external strings, `libxpcomglue_s.a`, `-lxul`), but it
@@ -115,14 +126,18 @@ the checker): DNT (UXP dropped it; `EngineHost.cpp` sends the header) and `plugi
 - mozconfigs (`mozconfig.goanna*`): `--enable-application=xulrunner`, `cairo-headless` (our
   patch 0006), audio options; the device's `mozconfig.goanna-arm` is a **release** build
   (`--enable-release --enable-gold`: per-function sections, the linker's dead-code removal and
-  identical-code folding, all off in "developer" mode) in **Thumb-2** (`--with-thumb=yes`), at
-  `-Os`. (`--disable-npapi-gtk2` went with `RB_20261006`: upstream no longer offers GTK2 NPAPI to a
-  headless toolkit.)
+  identical-code folding, all off in "developer" mode) in **Thumb-2** (`--with-thumb=yes`). The
+  engine the device bundle takes is the PGO build (`mozconfig.goanna-arm-pgo`, its use phase, at
+  `-O2`, the profile trained on the TouchPad: `build/webos-oe/engine-dist.sh` picks it when it
+  exists and no plain build is newer; an engine change builds incrementally on the old profile);
+  the plain `mozconfig.goanna-arm` build is at `-Os`. (`--disable-npapi-gtk2` went with
+  `RB_20261006`: upstream no longer offers GTK2 NPAPI to a headless toolkit.)
 - `build-daemon-arm.sh` assumes the dist layout (`dist/{bin,include,sdk/lib}`).
 - `make-device-bundle.sh` reads the ICU data file's name from `engine-version.env` (`ICU_DATA`) and
   hard-codes the dlopened NSS and ffvpx libraries, the GRE file list, and the component manifests.
-- `push-engine-update.sh` pushes the engine JS we change as loose files; today it names only
-  `XPIProvider.jsm` explicitly — an engine change to other JS/XUL needs a full push.
+- `push-engine-update.sh` pushes the engine's loose files our branch changes (script modules,
+  components, chrome bindings), derived from the branch's diff by `engine-loose-files.py` (since
+  2026-10-18, T-387); a file the release itself changed still needs a full push (§6).
 
 ### 4.6 Version strings
 `engine-version.env` holds them; `check-engine-pins.sh` checks the user agent and start pages
@@ -214,6 +229,9 @@ enabled); a Persona installs and paints the toolbar; about:addons, about:config 
 about:settings open; printing finds the test sink (`render/goanna/test/ipp-sink.py`).
 
 ## 8. Next steps (not done yet)
+
+- `docs/ENGINE-SOURCE.md`, the MPL record, names patches 0001 to 0074; 0075 to 0152 are to be
+  written into it with their files (2026-12-07).
 
 - The rest of the desktop suite (§7) re-run on the `RB_20261006` desktop engine: `prefsui`, `personas`
   and `media` were (2026-10-18, T-387); the others were last run on the old base.

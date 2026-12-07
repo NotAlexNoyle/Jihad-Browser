@@ -22,10 +22,18 @@ Site-by-site details, with causes and what was tried, are in `docs/MODERN-WEB.md
   login page, DuckDuckGo's full results page) takes tens of seconds of script on this CPU, and the
   page is frozen while it runs.
 - **YouTube works, but it's heavy.** Its mobile watch page keeps one of the two cores busy for as
-  long as it's open and grows past 200 MB, and video plays at 144p to 360p, decoded in software. The
-  TouchPad has a hardware H.264 decoder that Jihad doesn't use yet. When a video ends, YouTube still
-  moves on to the next one's page by itself (that is its own navigation, which nothing in the page's
-  settings turns off from here); the video on it waits for a tap.
+  long as it's open and grows past 200 MB. By default its video is decoded in software, at 360p in
+  the upright card (YouTube offers no quality taller than its player's box), and drops 15 to 28 % of
+  its frames. The TouchPad's hardware H.264 decoder is built in and off by default while its last
+  checks run (Settings, Hardware video decoding): with it on, YouTube in landscape full screen plays
+  480p and drops under 2 % of its frames in all three interfaces (`docs/rounds/t697-2026-12-06`).
+  When a video ends nothing else plays by itself.
+- **Video in a page is decoded in software unless the hardware decoder is on.** In software a
+  480-row H.264 video drops 55 to 78 % of its frames on this CPU; with the hardware decoder one
+  started on a loaded page drops 1 to 2 %, one started while its page is still loading 10 to 14 %,
+  and a 720-row one 36 to 70 % (`docs/rounds/t695-2026-12-05`). A seek takes about a second with
+  either. A video's full screen is left by the page's own control: the TouchPad has no Back gesture,
+  and webOS takes a keyboard's Escape as its Back.
 - **Two heavy cards don't fit.** A big Flash game beside a YouTube page pushes a 1 GB tablet, with
   the system's own memory already swapped out, into swapping so hard that the flash chip's queue
   stalls every process on it — the freeze and the dropped USB link of early November. The guard now
@@ -59,11 +67,24 @@ Site-by-site details, with causes and what was tried, are in `docs/MODERN-WEB.md
   fall short are within a frame or two a second (Raft Wars 13 to 15 against 16, Age of War 15 to
   17.6 against 17.4) or hold the rate with less even spacing: three or four frames a second reach
   the card and are not shown (`docs/rounds/t576-games-2026-11-23`, `docs/rounds/t576-count-2026-11-22`).
+- **A Flash H.264 video's sound can trail its picture for its first seconds.** In about one start
+  in three in Mochi and Mojo (rarely in Enyo) the device's Flash Player writes a little more silence
+  before the sound, and for the first 12 to 14 s the sound comes 105 to 160 ms after its picture,
+  past the 125 ms at which a lag can be noticed; after that it is in sync
+  (`docs/rounds/t584-2026-11-27`).
 - **A Flash video on a page that keeps changing** (a counter beside the clip, a busy chat) drops
   frames at each change: 17 to 19 of a 24-frame clip's frames a second, against 22 to 23 on a page
   that stands still (`docs/rounds/t578-lane-2026-11-22`).
-- **The image menu's Copy To Photos and Set Wallpaper do nothing yet**, and the three interfaces
-  offer different entries on an image. Specified (`context/kits/cavekit-image-menu.md`), not built.
+- **Copy Image's picture pastes into Jihad's cards only.** webOS's clipboard carries text, so
+  another app pastes the image's address. The image menu (Copy Image, Copy Image Address, Copy To
+  Photos, Set Wallpaper) is proven on webOS CE 3.1.0; on stock 3.0.5 it waits for a device
+  (`context/kits/cavekit-image-menu.md` R6, `docs/IMAGE-MENU-CALLS.md`).
+- **A text-message link opens Messaging at its list.** On webOS CE 3.1.0 the Messaging app reads no
+  number or text from a link, so an `sms:` link opens the app, not a new message to that number.
+- **Very long email links are cut.** A `mailto:` link is handed to the Email app at 8 KB at most, its
+  body cut at a whole character; one whose addresses alone are longer opens nothing, and after your
+  tap the card says "This link is too long to open." A page that asks before you leave it ("leave this page?")
+  asks before an email or phone link opens its app too.
 - **Eaglercraft doesn't play yet.** EaglercraftX 1.8.8 gets past its launch, but its start takes
   15-20 minutes: its Java longs run as JavaScript BigInts, which this engine runs about sixty times
   slower than numbers. On the way it can run the tablet out of memory, and then the memory guard

@@ -1,6 +1,6 @@
 ---
 created: "2026-10-08"
-last_edited: "2026-10-13"
+last_edited: "2026-12-07"
 complexity: complex
 ---
 
@@ -19,6 +19,12 @@ version strings in six places, and no way to tell before building what a candida
 Reference: `docs/ENGINE.md` (the guide), `docs/ENGINE-SOURCE.md` (the MPL record),
 `build/engine/` (the tools), `render/goanna/EngineCompat.h`.
 
+**Where it stands (2026-12-07):** the engine is on `RB_20261027` since 2026-11-03 (cavekit-engine-release-2026-10.md,
+made with this kit's two commands), our branch `jihad/uxp-RB_20261027` at `9d923367` with 152 patches. On the host
+today `patch-queue.sh --check` reproduces that commit exactly and `check-engine-pins.sh` agrees on every pin but the
+gitlink, which the owner bumps. Open: R2's generation of the pins. Stale beside it: `docs/ENGINE-SOURCE.md`'s table
+names patches 0001 to 0074 only (R5).
+
 ## Requirements
 
 ### R1: One source of truth for the engine's changes
@@ -26,7 +32,8 @@ Reference: `docs/ENGINE.md` (the guide), `docs/ENGINE-SOURCE.md` (the MPL record
 - [x] The rule is written down: every engine change is a commit on `jihad-engine-mods`; the patch
   queue is generated from those commits. (`docs/ENGINE.md` §2)
 - [x] A check proves the queue, applied to the upstream base, reproduces the pinned engine tree
-  exactly, without a checkout: `build/engine/patch-queue.sh --check` — passes (39 patches).
+  exactly, without a checkout: `build/engine/patch-queue.sh --check` — passes (39 patches). *(2026-12-07, on the
+  host: "the 152 patches reproduce UXP_PIN (9d923367) exactly")*
 - [x] A new engine commit becomes the next patch with one command (`patch-queue.sh --add`).
 - [x] The queue's drift is repaired (0031 the squash remainder, 0032–0039 the later commits) and
   its obsolete files (a never-applied snapshot, a WIP patch, the hand-diff script and its
@@ -84,7 +91,9 @@ Reference: `docs/ENGINE.md` (the guide), `docs/ENGINE-SOURCE.md` (the MPL record
   procedure, which tests guard which touchpoint, a device checklist, and what is not done yet.
 - [x] `docs/ENGINE-SOURCE.md` (the MPL-2.0 record) lists every one of the 39 changes with its
   files; `docs/UXP.md` and `build/desktop/README.md` point at `ENGINE.md` instead of describing
-  the old setup.
+  the old setup. *(2026-12-07: the queue is 152 patches and the record's table stops at 0074 (with the move to
+  RB_20261027 recorded): 0075 to 0152 are still to be written into it. `docs/ENGINE.md` names the queue to 0152 by
+  area)*
 **Dependencies:** R1–R4
 
 ### R6: Builds that cannot drift
@@ -156,6 +165,9 @@ items, `:has()` (off in releases, a switch in Settings), typing speed, fewer lea
 - (Until 2026-10-12: updating the engine itself. The owner started that on 2026-10-12 — R7, R8.)
 
 ## Changelog
+- 2026-12-07: a status paragraph (the engine on `RB_20261027` since 2026-11-03, 152 patches, the queue check and the
+  pins check run on the host); R1's queue check and R5's record annotated with today's count (the record behind:
+  0075 to 0152 not in it); `docs/ENGINE.md` brought to the release, the count and the delta by area to 0152.
 - 2026-11-07: Scope and R8's device evidence compressed; the removed text is verbatim in
   `archive/engine-update-history.md`.
 - 2026-10-13: Round 22 (inspector): R7's safety criterion; R8's device evidence completed; the

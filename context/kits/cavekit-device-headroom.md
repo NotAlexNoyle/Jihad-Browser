@@ -1,6 +1,6 @@
 ---
 created: "2026-11-07"
-last_edited: "2026-11-23"
+last_edited: "2026-12-07"
 complexity: thorough
 ---
 
@@ -21,6 +21,10 @@ moves (59 loads, no request loop: the cost is script). Atlas on the same address
 cores for 45 s, reaches 483 MB and still shows grey placeholders; it has no YouTube-specific code (its levers are
 general: a JS heap budget, 16-bit tiles, two malloc arenas, hardware H.264 through gst-omx, a content blocker, an
 autoplay switch). This kit covers the device's headroom against any page, and YouTube's cost in this browser.
+
+**Where it stands (2026-12-07):** every criterion still counted here is met (12 of 12): R1's last two (the daemons
+started at first launch, T-613; no `LD_LIBRARY_PATH`, T-609) were done in November and are ticked now. YouTube's open
+work (its pages' levers, the 480p bar, hardware decoding) is cavekit-youtube-acceleration.md's since 2026-11-23.
 
 ## Requirements
 
@@ -72,12 +76,19 @@ autoplay switch). This kit covers the device's headroom against any page, and Yo
   ended its player at 374 MB together, Enyo's stopped the watch page at 421 MB, then 9 minutes at load 2-4 with 330 MB
   available; 73 of 73 probes answered, the worst 274 ms, the application manager under 0.5 s, the witness never late.
   The next video was allowed to start in all three. docs/rounds/headroom-2026-11-08/notes.txt)*
-- [ ] Each shell's daemon starts at that shell's first launch, not at boot, so a shell never opened costs no RAM
+- [x] Each shell's daemon starts at that shell's first launch, not at boot, so a shell never opened costs no RAM
   (the owner, 2026-11-11: "jihad browsers daemons should start at first launch"; the first launch waits for the
-  engine to come up)
-- [ ] No daemon carries `LD_LIBRARY_PATH` in its environment: the loader's `--library-path` serves it, and a crash
+  engine to come up) *(2026-11-12, T-613: the three jobs carry no `start on`; the adapter starts its shell's job at a
+  failed connect. Each shell's daemon stopped and a card launched: connected at +12.2 s (Mojo), +12.6 s (Mochi) and
+  +13.8 s (Enyo), the target page on the screen within 12 s of the connect in all three (chain 23,
+  docs/rounds/first-launch-2026-11-11))*
+- [x] No daemon carries `LD_LIBRARY_PATH` in its environment: the loader's `--library-path` serves it, and a crash
   cannot replay the bundled glibc into busybox tools (Atlas's lockup of 2026-07-12); Flash, audio, video and the
-  self-test checked without it
+  self-test checked without it *(2026-11-11, T-609: the three shells pushed with the regenerated jobs, each daemon run
+  as `ld-2.23.so --library-path`, nothing in its environment, the self-test (default-check) 0 faults (docs/PICKUP.md,
+  2026-11-11 later). Every Flash, sound and video round since runs on those jobs: Flash video
+  docs/rounds/t578-2026-11-23, Flash sound docs/rounds/t579-2026-11-25, HTML video with the hardware decoder
+  docs/rounds/t695-2026-12-05)*
 **Dependencies:** cavekit-flash.md R10
 
 ### R2: YouTube measured the same way every time
@@ -115,7 +126,12 @@ autoplay switch). This kit covers the device's headroom against any page, and Yo
 - [x] On YouTube the player is offered H.264 only, at no more than 30 fps and 480 rows by default (the h264ify
   technique, built into the browser's site shim); a setting turns it off *(2026-11-07, T-593: `jihad.youtube.lite`,
   components/jihadWebCompat.js, the settings row under content blocking; asked from the page on the device: VP9 false,
-  H.264 360p true, H.264 720p false. YouTube already chose 144p-360p H.264 here without it. 2026-11-08: the row cap is the pref jihad.youtube.maxRows (480); the codec part holds (VP9 refused), the height part is answered but not obeyed by this site's player: it picked 360p under a 240 cap)*
+  H.264 360p true, H.264 720p false. YouTube already chose 144p-360p H.264 here without it. 2026-11-08: the row cap is the pref jihad.youtube.maxRows (480); the codec part holds (VP9 refused), the height part is answered but not obeyed by this site's player: it picked 360p under a 240 cap)* *(2026-12-07,
+  T-697: why 360p: YouTube's player offers no level taller than its box (768x432 in the portrait card: 360p at most;
+  1024x576 in landscape full screen: up to 480p), and its bandwidth estimate (4.9 Mbit/s) caps nothing. The browser now
+  writes its 480 rows into YouTube's own quality preference when none is kept (a person's pick never written over),
+  and the player starts at 480p in landscape full screen in the three shells (docs/rounds/t697-2026-12-06 yt8 to
+  yt13; cavekit-youtube-acceleration.md R2)*
 - [x] Previews and the next video do not play by themselves *(2026-11-07: the stress run's hang came at about the
   trailer's end, where the next video starts by itself. 2026-11-08, T-593: `jihad.youtube.stopAutoplay` (default on,
   a settings row): on youtube.com a play() is refused with NotAllowedError unless a TRUSTED mousedown, click or keydown
@@ -126,7 +142,12 @@ autoplay switch). This kit covers the device's headroom against any page, and Yo
   with the gate off YouTube navigates to a "mix" by itself (nothing in the page's persisted state stops that: the PREF
   cookie's f5 bit is rewritten by YouTube, no autonav toggle exists in this site's DOM), and with it on it does not
   even navigate. The mobile feed has no video elements at all (`youtube-feed-no-preview`). docs/rounds/finger-2026-11-08/,
-  docs/rounds/headroom-2026-11-08/notes.txt)*
+  docs/rounds/headroom-2026-11-08/notes.txt)* *(2026-12-07, T-697: the gate refused the player's own retry after a
+  pre-roll ad and left YouTube's video at 0:00 with the hardware decoder; it now lets a start a person made carry on
+  for 60 s while the page keeps the watch address it had at that start (`jihadWebCompat.js` YT_QUIET; autonav changes
+  the address first, a feed preview never had a person's start). `youtube-no-next` passes in Enyo on it: nothing
+  played after the video's end, the page paused at its end on its own address, read from the page
+  (docs/rounds/t697-2026-12-06 yt7, yt12))*
 - *(moved 2026-11-23 to cavekit-youtube-acceleration.md R2, at 480p by the owner's answer; no longer counted here)* A 60 s play at the default quality drops under 5 % of its frames, with its CPU and memory recorded *(2026-11-08,
   T-593, tools/device/finger/yt-play.sh: at 360p (640x360, YouTube's own choice) 361 of 1593 frames dropped, 22.7 %;
   the main thread 35-84 % of a core, the daemon 1.0-1.2 cores, 220-251 MB. The row cap (jihad.youtube.maxRows, 480)
@@ -160,5 +181,10 @@ autoplay switch). This kit covers the device's headroom against any page, and Yo
 - cavekit-content-blocking.md (the blocker whose trace R2 uses)
 
 ## Changelog
+- 2026-12-07: R1's two open criteria ticked on their November rounds (T-613's first launch, chain 23; T-609's jobs
+  without `LD_LIBRARY_PATH`, the self-test and every media round since). R4: the first criterion's 360p explained (the
+  player offers no level taller than its box) and the browser's 480 rows now written into YouTube's own quality
+  preference (T-697); the second's gate changed to let a person's start carry on past a pre-roll ad on the same watch
+  address, `youtube-no-next` passing on it in Enyo (yt12). A status line added.
 - 2026-11-29: the web-compat component reads the top windows it keeps for its probe through a guard: a weak reference whose compartment was cut away threw (NS_ERROR_XPC_BAD_CONVERT_NATIVE) and failed the next page's whole shim install (5401b230; found by site-logins-switches after about:logins).
 - 2026-11-07: created from the owner's two requests of the day; R1's priority criterion reworded from the measurement

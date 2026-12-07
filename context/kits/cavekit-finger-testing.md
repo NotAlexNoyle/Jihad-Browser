@@ -1,6 +1,6 @@
 ---
 created: "2026-11-03"
-last_edited: "2026-11-03"
+last_edited: "2026-12-07"
 ---
 
 # Autonomous finger testing — the finger round that judges itself
@@ -35,6 +35,17 @@ failure, it never passes a test.
 - [x] A check library offers at least: the scroll (engine and card) within a tolerance; the zoom; the element at a point (`rect`); a field's text; the URL; a dialog present or answered; the keyboard up or down; content present in a frame region (at least 8 distinct colours and the expected text or element, never a darkness threshold); a region equal across samples (a fixed part held still); a region changed since a sample *(2026-11-04, T-563: `tools/device/finger/fingerlib.sh` — fl_check_scroll / _card_scroll, _zoom, _hit and _element_at, _text and _text_has, _url, _dialog, _keyboard (the window server's IME line), _content (8+ distinct colours by `fbstream -Q` AND the element's rect meeting the region, its text when given), fl_sample + _region_equal / _changed; `fingerlib-check.sh` runs each once on the three shells: `docs/rounds/finger-2026-11-04/notes.txt` "T-563")*
 - [x] A failed check's report names the oracle line or the sample it read and keeps the frame it judged; a passed check keeps nothing *(2026-11-04: every `CHECK ok|FAIL NAME: evidence` line carries the oracle line or the region's numbers; a failure writes the shown page to `/media/internal/.jihad-finger/NAME.last.raw` and the host wrapper pulls it — the deliberate failure of each round kept its frame (looked at), the passes kept none)*
 - [x] The darkness-heuristic class cannot recur: no check in the library accepts a frame as content by brightness alone *(2026-11-04: the library has no brightness measure at all — `fbstream -Q` reports distinct colours, a hash and one-colour rows, and fl_check_content wants 8+ colours AND the element's rect)*
+
+**Oracles added since (2026-12-05 to 2026-12-07; `tools/device/finger/README.md`):** `cpu-mark` … `cpu-say NAME`, the
+daemon's CPU over a window (its threads together and its main thread, from `/proc`), its resident memory and the load,
+or a word that the daemon is another process than at the mark (youtube-480, cavekit-youtube-acceleration.md R2);
+`wait quiet-word TEXT SECS`, no card of the browser says a word since the mark (a refusal a page's script must not
+bring: cavekit-email-phone-links.md R7); the `app-watch` fixture, what the system's Email, Phone and Messaging apps did,
+read outside the browser's logs (the system's running list, the call state, the apps' drafts, the card's history,
+bookmarks and thumbnails, the test pages' words in the card's localStorage); a failed `expect rss-within` keeps the
+daemon's mappings and its whole log (T-699). The daemon's log writes no address's query (T-686) and a `mailto:`, `tel:`
+or `sms:` address as its scheme and length (T-711), so `expect url` cannot judge a query: the page's `location` is read
+by `probe`.
 **Dependencies:** cavekit-finger-emulation.md R1, R2
 
 ## R2: The frame stream — what the card showed, sampled while the finger moved
@@ -74,6 +85,13 @@ a drag that pauses mid-way, a tap held longer than a tap and shorter than a hold
 - [x] No bare `sleep N` stands between a gesture and its check in the suite's scripts (a lint over the suite says so); every wait names its mark and its bound, and a wait that times out is a failed check, not a skipped one *(2026-11-05, T-564: the script form has no sleep verb; `finger-run.py --lint` refuses a `sleep`, a plain `expect` after a gesture with no mark of its own (chrome, hold, dtap, pinch) with no `wait` between, a tap at a coordinate and a wrong arity — `suite/self/lint-bad.test.off` is the fixture, four findings; every `wait` names its mark (load, painted, zoom, settled, rect, line, still) with a bound and compiles to a failed check on its timeout; `docs/rounds/finger-2026-11-05/notes.txt`)*
 - [x] The dialog test answers at 8 s and passes; the persistence tests stop the job with `stop <job>` and check after `start` *(2026-11-06, T-565: `dialog-slow-answer` (the confirm answered after a dwell of 8 s), `settings-persist` (`daemon-restart`: the daemon stopped as upstart does, started on the profile as it is, the pref read back); all three shells, `docs/rounds/finger-2026-11-05/t565/finger-report.md`)*
 - [x] The pan test runs at three speeds (a slow drag of 2 px a scan, the 600 ms drag, the 160 ms flick) and reports each; a jittered path (±2 px) and a paused drag are gestures of the library *(2026-11-06, T-565: `pan-speeds` under one stream, per gesture in its report; `fl_drag_slow`, `fl_drag_jitter`, `fl_drag_paused`)*
+
+**Marks and bounds changed by the device's evidence (2026-12-07):** a tap waits 8 s for its `clickAt` and says how long
+after the tap it came (after another app's return and a drag a click came past the 4 s it waited, and the link was
+followed all the same: t714 m12 to m14); `card-back` waits for the other app to leave the system's running list and
+taps the card in the card view only when the daemon has not said `card thawed` since the close, then waits for the thaw
+and says when none comes (its fixed 3 s and blind tap in the middle hit the page's link once and re-opened the closing
+Email card once, the browser's card frozen behind: t714 m2, m5).
 **Dependencies:** R1, R2
 
 ## R5: One language, one runner, the device left as found
@@ -87,7 +105,7 @@ frames of the failures, the round's numbers.
 - [x] The whole suite runs unattended on the three shells from one command and ends with the device as it began (the jobs running on their upstart daemons, no hand daemon, no gate file, Default look, No proxy, `/tmp` clear), checked by the runner itself at the end *(2026-11-05, T-564: `finger-run.py` — one command, the three shells, `daemon-stop.sh` after every script (the profile's prefs put back whole), `device-check.sh` at the end: 13 runs in 11 minutes — 9 passes (pan-long-drag, keyboard-address and settings-tabs on each of Enyo, Mochi and Mojo), 3 a person's (the accelerometer), 1 failure (the deliberate one of suite/self, its frame kept as kept/enyo-deliberate-fail-7-text_.jpg) — and the device check 26 of 26 ok at the end)*
 - [x] The runner refuses to start while `/tmp/jihad-owner-testing` exists on the device and says so *(2026-11-05: "REFUSED: /tmp/jihad-owner-testing exists on the device — the owner is testing; remove it when done", exit 3)*
 - [x] A report under `docs/rounds/finger-<date>/` lists every test with pass / fail / a person's and the evidence line; the pictures kept are the failures' and the cited ones only *(2026-11-05: `docs/rounds/finger-2026-11-05/finger-report.md` — the table of runs with the verdict, the counts and the evidence line, every run's lines, the device check; `kept/<shell>-<test>-<check>.jpg` for the failures (the deliberate one of `suite/self/`) and `shoot`s only; a `person:` script is listed as a person's with its reason)*
-- [ ] A device script that changes device-wide state (core affinity, CPU groups, open cards) puts it back on a hang-up, an interrupt, a termination or a broken pipe as well as on its exit, and never takes a state a lost run left as the original; no tool deletes `/media/internal/jihad-stream` while another may still be writing there, and one that writes there makes it first *(the inspector's review, 2026-11-21, F-005, F-006, F-011: `game-round.py`'s pin experiments, `headroom-players.sh`, the mmaptrace run; fixed in those tools; the shared directory's deletion by `daemon-stop.sh` is open)*
+- [ ] A device script that changes device-wide state (core affinity, CPU groups, open cards) puts it back on a hang-up, an interrupt, a termination or a broken pipe as well as on its exit, and never takes a state a lost run left as the original; no tool deletes `/media/internal/jihad-stream` while another may still be writing there, and one that writes there makes it first *(the inspector's review, 2026-11-21, F-005, F-006, F-011: `game-round.py`'s pin experiments, `headroom-players.sh`, the mmaptrace run; fixed in those tools; the shared directory's deletion by `daemon-stop.sh` is open)* *(2026-12-06/07, still open: a pid of 1, given by hand to the app watcher, which ended the number it was given, sent SIGTERM to init; the TouchPad's upstart 0.3.8 re-executes itself on SIGTERM and lost every job's state, and the bench was rebooted (`docs/rounds/t714-2026-12-06/README.md`). The watcher now ends only its own pipe holder, a pid above 1 whose command line is still `sleep 4300`; a device script signals no number given from outside or read without that check (`docs/DRIVING-THE-DEVICE.md`). The `app-watch` fixture closes Email, Phone and Messaging when they run in the background at its start and does not start them again at its down. `mail-account` removes only the bench and account its own up made; `redirect-server` is stopped by its pid. The device check's leftover-script reading could not see a leftover from 2026-11-28 to 2026-12-07 (the device's BusyBox 1.17.3 has no `grep -x`; a loop since, 9a1def73).)*
 **Dependencies:** R1-R4
 
 ## R6: Coverage — the finger list as scripts, the kits citing them
@@ -125,6 +143,7 @@ a tool is built or learned until they do, and the item's verdict is an instrumen
 - `context/kits/cavekit-finger-emulation.md` — the finger on the real path (R1, R2 met)
 - `docs/FINGER-TESTS.md` — the list this kit turns into scripts
 - `tools/device/finger/README.md`, `tools/device/t502/README.md` — the tools and the daemon's switches
+- `docs/DRIVING-THE-DEVICE.md`: the device's shell (BusyBox 1.17.3), dev-sh's cleanup and the placeholder-pid trap
 - memories: `verify-device-frames-by-eye`, `verify-pans-by-dumps`, `device-test-limits`, `finger-walk-geometry`,
   `jihad-harness-passes-human-fails`, `one-novacom-session-at-a-time`, `owner-tests-clash-with-pan-runs`,
   `clear-screenshots-when-done`, `jihad-screen-capture`
@@ -139,4 +158,5 @@ a tool is built or learned until they do, and the item's verdict is an instrumen
 - 2026-11-16 (later): R7's tools work in the three shells (T-653 done): the sink read through libpulse-simple, the muted route, the volume alert, the launch from Notes, the turn, the smoothness bars; reviewed by ck:inspector, its findings fixed.
 - 2026-11-16: R7 rewritten by the owner's word: no owner-driven finger tests; the comparison round (T-566) withdrawn, the four person's items become tools' (T-653).
 - 2026-11-29: the inject channel's readers (gettext, rect, the chrome probes) follow `inject target` (9bca6894); `fl_inject` sends one command at a time, the previous one taken first and the file written whole (9cfc8e06); the USB alert closer's device calls bounded to 30 s (a8f67633); finger-run says a daemon start with no answer instead of crashing (4be1b522); the finger tools touch cpu0's cpufreq files alone (6f491f2e); chrome points for the landscape sheet (`login-later-left`) and bookmarks (`bm-add`, `bm-menu`, `bm-row1`).
+- 2026-12-07: brought to the tools' state. R1: `cpu-mark`/`cpu-say`, `wait quiet-word`, the `app-watch` fixture's readings outside the browser's logs, a failed `rss-within`'s mappings kept, and a query read by probe (the daemon's log holds none). R4: the tap's 8 s bound and its delay said (1294d143), `card-back`'s waits (f8ee3725). R5's open criterion: the init signalled through a placeholder pid of 1 (2026-12-06), the fixtures `app-watch`, `mail-account`, `redirect-server`, the device check's `grep -x` (9a1def73). No criterion changed state.
 

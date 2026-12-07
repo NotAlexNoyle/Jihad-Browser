@@ -1,27 +1,75 @@
 ---
 created: "2026-06-30"
-last_edited: "2026-11-19"
+last_edited: "2026-12-07"
 ---
 
 # Implementation Overview
 
-> **State as of 2026-11-19.** The per-domain status lives in `context/kits/cavekit-overview.md` (the Status column,
-> counted from each kit's criteria, recounted 2026-11-19) and the day-by-day record in `docs/PICKUP.md` (its
-> "HANDOFF 2026-11-19" section is the current state); this file's domain sections below are the history up to
-> 2026-08-15 and are not updated per task any more. The build site (`context/plans/build-site.md`) and the registry
-> (`.cavekit/task-status.json`) hold the task state; `tools/host/cavekit-sync.py` keeps them aligned. Each round's
-> evidence is a directory of `docs/rounds/` with its README.
-
-> **STALE AS A STATUS DOCUMENT — read `docs/PICKUP.md` and `context/kits/` first (2026-08-10).**
-> This file stops at 2026-08-03 and therefore predates all of the Flash work: NPAPI windowless,
-> input, audio, the CPU-governor fix, and the whole frame-rate/pacing investigation. Where it
-> disagrees with a kit criterion or with PICKUP, **it is wrong** — it is kept for the per-session
-> engineering detail it records (the causes, the traps, the measurements), not for its status.
-> It also names `impl-NEXT-AGENT-START-HERE.md`, which was folded into `docs/PICKUP.md` and
-> deleted; PICKUP is the only current handoff.
+> **Authoritative elsewhere (2026-12-07).** The kits (`context/kits/`, each criterion's state with its evidence,
+> counted in `cavekit-overview.md`) and `docs/PICKUP.md` (the current handoff: its first block is the state now) are
+> authoritative; where this file disagrees with them, this file is wrong. The task state is the build site
+> (`context/plans/build-site.md`, its status column) and the registry (`.cavekit/task-status.json`), kept aligned by
+> `tools/host/cavekit-sync.py`; each round's evidence is a directory of `docs/rounds/` with its README. The dated
+> sections below stop at 2026-08-15: they are kept for the causes, traps and measurements they record, not for status.
+> They predate the Flash work, the GPU path, the finger suite and every kit after 2026-08. They also name
+> `impl-NEXT-AGENT-START-HERE.md`, which was folded into `docs/PICKUP.md` and deleted.
 >
-> The traps recorded below are still true and still load-bearing — the `novacom` stdin-EOF output
-> loss and the WebAppMgr JS cache in particular.
+> The traps recorded below are still true and still load-bearing: the `novacom` stdin-EOF output loss and the
+> WebAppMgr JS cache in particular. The device scripts' traps of 2026-12-06/07 (BusyBox 1.17.3 without `mkfifo` or
+> `grep -x`, dev-sh's cleanup ending a `( )` subshell, a placeholder pid of 1 that signalled init) are in
+> `docs/DRIVING-THE-DEVICE.md`.
+
+## Domain status, 2026-12-07 11:30 AM (copied from cavekit-overview.md's table; recount there)
+
+The kit criteria are counted from each kit's `- [x]`, `- [~]` and `- [ ]` lines; the build site column is the status
+of the kit's rows; the rows marked deferred wait for the browser to be finished (the owner, 2026-11-13). Being worked
+on the device this morning: T-714 (the email and phone links' last scripts) and T-695 to T-697 (the hardware H.264
+decoder, YouTube at 480p). What comes next, in order, is PICKUP's first block.
+
+| Domain | Kit criteria | Build site |
+|--------|--------------|------------|
+| GPU Rendering (the pick: 2 + 4) | 🟢 48 met / 3 partial / 1 open | T-605, T-606 in progress; T-715, T-719 pending (found in Tier 100); T-505, T-656 deferred (optimisation after the browser is finished) |
+| The Modern Web | 🟢 27 met / 3 partial / 1 open | T-655 in progress (Etsy's segfault, not reproduced); T-629 (the scoreboard) deferred |
+| Content Blocking | 🟢 30 met / 1 partial / 1 open | rows done |
+| UI Shell (Enyo) | ✅ 40 met / 0 partial / 0 open | rows done |
+| Mochi UI Variant | ✅ 40 met / 0 partial / 0 open | rows done |
+| Mojo UI Variant | 🟢 41 met / 2 partial / 0 open | rows done |
+| IPC Contract Preservation | ✅ 16 met / 0 partial / 0 open | rows done |
+| Engine Embedding & Build | ✅ 15 met / 0 partial / 0 open | rows done |
+| Offscreen Rendering | 🟢 35 met / 0 partial / 1 open | rows done |
+| Input Bridging | ✅ 47 met / 0 partial / 0 open | rows done |
+| Navigation, Loading & Events | ✅ 20 met / 0 partial / 0 open | rows done |
+| Add-ons & Extensions | 🟢 50 met / 1 partial / 1 open | rows done |
+| Browser Services | ✅ 22 met / 0 partial / 0 open | rows done |
+| Desktop Build & PoC Harness | ✅ 11 met / 0 partial / 0 open | rows done |
+| Device Build & Packaging | 🟢 71 met / 4 partial / 0 open | T-652 (memory under the stock browser's) deferred |
+| GRE Widget Bindings | 🟢 25 met / 5 partial / 0 open | rows done |
+| In-Browser Preferences | 🟢 39 met / 2 partial / 1 open | rows done |
+| Licensing & Branding | ✅ 12 met / 0 partial / 0 open | rows done |
+| Tabbed Browsing | ⬜ 0 met / 0 partial / 27 open | groundwork only (Tier 71): not built until the owner says |
+| Personas UI | ✅ 46 met / 0 partial / 0 open | rows done |
+| Look of Jihad's pages | 🟡 11 met / 4 partial / 0 open | rows done |
+| Engine Update Readiness | 🟢 25 met / 1 partial / 0 open | rows done |
+| More Persona Formats | 🟢 20 met / 3 partial / 0 open | rows done |
+| Add-on Site | 🟢 57 met / 2 partial / 0 open | rows done |
+| Proxies & Certificates | 🟢 24 met / 2 partial / 0 open | rows done |
+| Certificate Trust | ✅ 20 met / 0 partial / 0 open | rows done |
+| Finger Emulation | 🟢 13 met / 2 partial / 0 open | rows done (the round's method is the finger-testing kit's since 2026-11-03) |
+| Device Headroom and YouTube | ✅ 12 met / 0 partial / 0 open | T-651 in progress (Atlas's frame-buffer leak, a fix staged in atlas-wpe-backend); its YouTube rows moved to Tier 101 |
+| Flash, Finished | 🟢 66 met / 1 partial / 12 open | T-576, T-583, T-584, T-706 in progress; T-699 pending |
+| Autonomous Finger Testing | 🟢 24 met / 0 partial / 1 open | rows done |
+| Low-Power Engine Tuning | ✅ 20 met / 0 partial / 0 open | T-604, T-628 deferred |
+| The Engine's Next Release | 🟢 11 met / 1 partial / 0 open | rows done |
+| The webOS SDK at Its Latest | 🟢 10 met / 0 partial / 1 open | rows done |
+| Saved Logins and Site Data | ✅ 35 met / 0 partial / 0 open | Tier 97's T-661 to T-664 done |
+| Eaglercraft | 🟡 3 met / 0 partial / 18 open | Tier 97: T-665, T-672 done; T-666 to T-671 pending; T-673 deferred |
+| Find on Page, in Each Interface | ✅ 19 met / 0 partial / 0 open | Tier 98 done |
+| Password Autofill and the Offer by the Padlock | ✅ 37 met / 0 partial / 0 open | Tier 99 done |
+| The Image's Menu | 🟢 29 met / 0 partial / 4 open | Tier 100: T-687 to T-693 done on CE 3.1.0; T-694 (stock 3.0.5, LuneOS) blocked-external |
+| YouTube Acceleration | 🟡 4 met / 0 partial / 22 open | Tier 101: T-695, T-696, T-697, T-611 in progress; T-698 pending; T-592 pending, deferred as an optimisation until this kit's rows |
+| Email and Phone Links | 🟢 44 met / 0 partial / 7 open | Tier 102: T-707 to T-713 done; T-714 in progress |
+| Global Jihad (after Jihad Browser) | ⬜ 0 met / 0 partial / 11 open | begins when Jihad Browser is finished |
+| The Atlas References, Current | ✅ 9 met / 0 partial / 0 open | rows done |
 
 ## 2026-08-15 — HOST-SIDE CLOSE-OUT WAVE (no device all session)
 
@@ -244,7 +292,7 @@ drives the Jihad daemon on-screen — IPC R4/R5, UI-Shell R4, Device-Build R3/R4
 on-device input/gestures (Input R2/R3); download progress + SSL-accept + device cert
 store (Services R4/R5); TouchPad Go / Opal (Device-Build R6).
 
-## Domain Status
+## Domain status in July 2026 (history: the table at the top is current)
 | Domain | Tasks Done | Tasks Total | Status |
 |--------|-----------|-------------|--------|
 | IPC Contract Preservation | R1–R3 done; R4/R5 device | 5 | T-004/T-005/T-006 build + run: real daemon links the unchanged BrowserServerBase (byte-identical YAP) with the Goanna backend; ROUND-TRIP + FREEZE-THAW PASS on desktop AND on-device. R4 device LunaService + R5 real NPAPI BrowserAdapter are the remaining device-integration items. (See the "IPC Contract / Daemon" row below for detail.) |

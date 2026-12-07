@@ -53,3 +53,46 @@ command answers `inject: no page`, because the start page is card-side HTML and 
 `BrowserPageGoanna` exists yet. Kill the ad-hoc daemon with **SIGTERM** (not `-9`) when you are
 done, or the add-on database and prefs never flush, and restart the job. Its process name is
 `ld-2.23.so`, so `killall jihad-browserserver` matches nothing.
+
+**The daemon's log holds no web address's query.** Since T-686 (2026-11-28) every address the daemon logs (openUrl,
+link clicked, load done, `titleAndUrl`) is cut at its query and fragment, their lengths kept, an `about:` address
+alone whole (`render/goanna/JihadLogUri.h`); since T-711 a `mailto:`, `tel:` or `sms:` address is its scheme and length
+only. A check that reads the address
+from the log (the finger suite's `expect url`, `wait url`) cannot see a query: read the page's own `location` through
+the compat component's probe (`tools/device/finger/README.md`, "A probe inside a page").
+
+### Device scripts: the bench's traps (2026-12-06/07)
+
+Each of these cost a round or the bench itself; none is visible from the source.
+
+**The device's shell is BusyBox 1.17.3.** It has no `mkfifo` (the app watcher's FIFO came out a plain empty file and
+its watcher read the end of its stdin at once, t714 m2b) and no `grep -x` (the finger suite's device check printed
+grep's usage on every run from 2026-11-28 to 2026-12-07 and saw no leftover script). Join processes by a pipe, compare
+whole lines with `case` in a loop, and declare a function's variables `local`.
+
+**dev-sh ends what the host has left, a subshell included.** `build/webos-oe/dev-sh.sh` removes its script file when a
+call is done, and the next call's device wrapper (`dev-sh-wrap.sh`) ends every process whose command line names a
+`/tmp/dev-sh.N` file that is gone, with everything under it (this is what ends the loops of a lost novacom link). A
+`( … ) &` subshell is a fork of the script's shell and keeps its command line, so it dies at the next call. Something
+that must outlive its call starts as a plain background pipeline of commands that exec their own command lines, each
+writing its pid for the call that ends it (the app watcher: `sh -c "echo \$\$ > holder; exec sleep 4300" | sh watch.sh &`).
+
+**Never signal a placeholder pid.** On 2026-12-06 the agent, debugging the app watcher by hand, gave it `1` as its pipe
+holder's pid; the watcher's exit ended its holder with `kill`, and SIGTERM went to init. The TouchPad's upstart 0.3.8
+re-executes itself on SIGTERM and loses every job's state: `status` then says stop/waiting for LunaSysMgr, novacomd
+and the jihad jobs while their processes run (it re-executed twice that day). A script ends only a process it
+started, by the number that process wrote, after checking that the number is above 1 and its `/proc/N/cmdline` is
+still the one it started; never a number given on a command line or read from a file unchecked, and never by a
+pattern (memory: never kill by your own pattern). Recovery: a reboot by the power service
+(`palm://com.palm.power/shutdown/machineReboot`); after it the host's novacomd may not list the device again until it
+is restarted (`pkexec`, the owner's password) or the cable is replugged. Then check the charger's `currentlimit` and
+the battery, `status LunaSysMgr` (running) and the three jihad jobs before any round.
+
+**Another app's card and the way back.** When a test opens the system's Email, Phone or Messaging app and closes it,
+the system may go straight back to the browser's card instead of the card view, so a tap in the middle of the screen
+lands on the page; or the closing app's card is still in the middle of the card view, and the tap opens it again
+with the browser's card frozen behind. Wait until the app is off the running list
+(`palm://com.palm.applicationManager/running`), and tap only when the daemon has not logged `card thawed` since the
+close (the finger suite's `card-back`). On this device Email, Phone and Messaging were found running in the
+background at every script's start (t714 m2): a test that counts an app's opening closes them first (the `app-watch`
+fixture). A launch of the browser with no target is not a way back: it opens a new card.

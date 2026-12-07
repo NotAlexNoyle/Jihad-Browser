@@ -132,8 +132,10 @@ strips the run's prefs). Its header lists every function; the shape:
 - **Oracles, never an eye.** `fl_rect`, `fl_text`, `fl_pref`, `fl_zoom`, `fl_url`, `fl_card_scroll` read the inject
   channel's answers and the daemon log (the channel takes one command at a time: `fl_inject` waits for the daemon to
   take the last one and writes the next whole, 2026-11-29; its readers act on the card `inject target first|last|focus`
-  chose; the daemon logs an address without its query, so a check of a query reads the page's own `location.search` by a
-  probe); `fl_check_keyboard` reads the window server's syslog (`IME: Window got focus
+  chose; the daemon's log writes an address without its query or fragment, their lengths only (T-686, 2026-11-28), and
+  a `mailto:`, `tel:` or `sms:` address as its scheme and length only (T-711), so `expect url` and `wait url`, which read
+  the log's `titleAndUrl` and `load done` lines, never see a query: a check of a query reads the page's own `location`
+  by `probe`, as youtube-no-next does since 2026-12-07); `fl_check_keyboard` reads the window server's syslog (`IME: Window got focus
   change in sysmgr <app id> focused: 1|0`); `fl_check_dialog` the daemon's `dialog …: card picked up` / `dialog … ->`
   lines; the frame checks (`fl_check_content`, `fl_sample` + `fl_check_region_equal` / `_changed`) read the shown page
   through `fbstream -Q X0,Y0,X1,Y1` (one shot: distinct colours, an order-sensitive hash, one-colour rows). Content is
@@ -143,6 +145,9 @@ strips the run's prefs). Its header lists every function; the shape:
 - **Waits on marks.** `fl_mark` notes the log's size; `fl_wait PATTERN BOUND` polls five times a second for the line
   since the mark and fails at the bound; `fl_wait_pref`, `fl_wait_rect`, `fl_wait_settled` (the card's scroll read
   twice the same), `fl_wait_load`, `fl_wait_painted`, `fl_wait_zoom` are the named waits. No sleep stands for a check.
+  A tap (`fl_tap`, `fl_tap_at`) waits 8 s for the daemon's `clickAt` and says how long after the tap it came: on
+  2026-12-07, after another app's return and a drag, a click came past the 4 s the tap used to wait and the link was
+  followed all the same (t714 m12 to m14), so the delay is a reading, not a failure.
 - **Geometry derived (R3).** A tap names an element: `fl_screen SEL` = its rect (document px: the viewport rect plus the
   engine's scroll) times the zoom, less the card's scroll, plus the shell's page top, less Mojo's 45 px header once the
   card is scrolled — re-read every time. `fl_calibrate SEL` taps a known element aimed with the shell's table constant
@@ -192,7 +197,8 @@ session — `daemon-start.sh` on the script's page (the profile's prefs copied f
 dumps and scratch removed, a leftover device script killed, the job back) — and at the end `device-check.sh`: the
 three jobs running, no daemon with the inject channel, no test hook, no adapter gate, no gate file or device script
 or dump in `/tmp`, no scratch under `/media/internal`, the Default look (each daemon's `getTheme`), No proxy (no proxy
-user pref). The report `<round>/finger-report.md` (+ `.json`) lists every run with its verdict (pass / fail / a
+user pref). The leftover device scripts are read by a shell loop since 2026-12-07: from 2026-11-28 the check used
+`grep -x`, which the device's BusyBox lacks, so it printed grep's usage and could not see a leftover. The report `<round>/finger-report.md` (+ `.json`) lists every run with its verdict (pass / fail / a
 person's), its checks' lines and the kept frames, then the device check; the pictures kept are the failures' and
 the `shoot`s only. `suite/self/` holds the suite's own scripts (a deliberate failure for the report's path), run
 with `--self`.
@@ -204,7 +210,20 @@ is `docs/FINGER-TESTS-2026-10.md`), `fixture: NAME` (`suite/fixtures/NAME.sh up|
 sideloaded test extensions; `xpi`, the test extension served for an install by the page and removed from the profile after;
 `persona-file`, a Persona in the downloads folder; `auth-proxy`, the login proxy on the host; `kernel-kbd`, the emulated
 hardware keyboard, which keeps the system keyboard down while it stands: the fixture ends any it finds before and
-after, for one a failed teardown left hid the system keyboard from every later script (2026-11-19)),
+after, for one a failed teardown left hid the system keyboard from every later script (2026-11-19); `app-watch`, what
+the system's Email, Phone and Messaging apps did, read outside the browser's logs (cavekit-email-phone-links.md R7): a
+watcher on the device reads the system's running list once a second and writes `APP.shut`, `APP.opened` and
+`APP.resident`, the call state while Phone runs, and after each opened app has closed the Email and Messaging drafts,
+the card's history and bookmarks (Enyo and Mochi's db8 kinds), the bookmarks' thumbnails and the words of the test
+pages in the card's localStorage (Mojo's history and bookmarks are there), each new one a `new-*` file under
+`/tmp/jihad-fl-apps` for `expect file` and `expect no-file`; it closes any of the three apps running in the background
+at its start (they all are on this device, and an opening was never counted, t714 m2), removes nothing a person has,
+and its watcher and the pipe holder that keeps its stdin open end by the numbers they wrote, each checked against its
+command line; `mail-account`, the mail bench's throwaway account (`tools/host/mail-bench/README.md`: dovecot and mailpit
+on 192.168.1.245, a made-up user) for the Email app's new message (links-r5-*): up refuses when the bench's ports are
+held by anything else, keeps a bench and account that are already up, and down removes only what its own up made
+(15 to 50 s each way); `redirect-server`, `tools/host/jihad-redirect-serve.py` on 192.168.1.245:8087, whose `/r/mail`,
+`/r/tel` and `/r/sms` answer 302 to fixed made-up addresses (never one from the request), stopped by its pid),
 `needs: internet` (run with `--with internet`), `tool:` and `skip:` with their reason, and `known: T-NNN WORD` (failures all
 holding WORD are that open defect's: the verdict reads `known`, not `fail`). `touch SEL` taps an element's centre and awaits no clickAt (a control the daemon reports as interactive takes the pen pair itself; the wait after it is its mark). A step for ONE shell carries its name:
 `mojo: wait content 10,90,400,300 5` runs on Mojo only (its Downloads panel lies full-width at the left where the
@@ -219,6 +238,22 @@ by finger; `fl_kb_key` is its map), `daemon-restart URL` (stopped as upstart sto
 and `stream-stop` with `expect stream stale|uniform|still|lag-max|error-max VALUE` read on the host, and `dwell MS` between a
 check and the same check (does it still hold?). `pause MS` is the human's delay before a gesture only: the lint refuses it as a
 guard before a check.
+
+Another app and back: `card-away APP` brings the app to the front by the application manager's launch (the log
+marked); `card-back` marks the log, closes it by its process numbers, waits up to 10 s for it to leave the system's
+running list and 3 s more, and taps the card in the card view only when the card has not come to the front by itself
+(no `card thawed` in the daemon's log since the close), then waits 6 s for the thaw and says so when none comes. It used to close the app, sleep 3 s and tap
+the middle of the screen: the system sometimes went straight back to the card and the tap hit a link of the page, and
+sometimes the other app's card was still closing in the middle and the tap opened it again, the browser's card left
+frozen behind (t714 m2, m5). A launch with no target is not a way back: it opens a new card. With a mail account the
+Email app stays resident and its Inbox can come to the front after card-back (Mochi and Mojo, t714 m6: open).
+
+Readings over a window: `cpu-mark` … `cpu-say NAME` prints `cpu NAME:` the daemon's CPU over the time between (its
+threads together and its main thread, in % of a core, from `/proc` jiffies), its resident memory and the load average,
+or says that the daemon is another process than at the mark (youtube-480, youtube-10min; cavekit-youtube-acceleration.md
+R2). `rss-mark` … `expect rss-within KB` checks the daemon's resident memory against the mark, the same process; a
+failure since 2026-12-05 keeps the daemon's mappings at the mark and now and its whole log, pulled into the round as
+`rss-<shell>-<id>-smaps0.txt`, `-smaps1.txt` and `-daemon.log.gz` (T-699).
 
 `expect verify-outside SEL` (a script with `env: JIHAD_GPU_VERIFY=1`) reads the verify mode's lines since the mark: a frame
 against its whole composite, and no structurally wrong block of rows outside SEL's rows (a playing movie's own rows differ
@@ -236,6 +271,10 @@ stopped) and clicks (one step far out of the wave's own, sound on both sides) ar
 begins or ends between two samples: the content's own) are named, onsets timed. `expect sound-read dropouts|clicks N` (at
 most), `seconds-min`, `peak-min`, `onsets-min` (at least), `tap-sound-max MS` (every tap's sound within MS). `sound-read.py
 --self` plants each fault and each look-alike (a drum, a fade, beeps, a tone cut off) and reads them back.
+`sound-record MS REGION` keeps the region's pictures over the same time, and `expect av-sync events-min|early-max|late-max|
+picture-wait-max|flashes-min VALUE` reads each sound against the picture of its event (`tools/host/av-sync.py`; with taps
+in the recording the taps are the events, and `flashes-min` (2026-12-05) counts the clip's white flashes as the events
+all the same).
 
 **The corpus in the suite (cavekit-flash.md R13, T-582).** A game of the corpus is a script with the header `corpus: game ID
 [hw]` and no steps: `flash-title-<id>.test`, and `-hw` for a keys game's minute from the emulated hardware keyboard
@@ -279,6 +318,26 @@ up (a tap too soon lands on the other button) and its login sheet stands on the 
 from its measured top. Its circles stand over the foot of the page and its bar moves the fixed header: `stream-mojo:` gives its
 stream reading other rows. `--merge` runs some scripts again into the round's report, marked (rerun). A network that answers
 `SSL_ERROR_RX_MALFORMED_SERVER_HELLO` or fails a name for a few minutes fails every real site's script: read the frame first.
+
+## Device scripts: what the device's shell does not do (2026-12-06/07)
+
+Every device script here and every fixture's device half runs under the TouchPad's BusyBox 1.17.3 `sh`, through
+`build/webos-oe/dev-sh.sh`. Three things cost rounds and, once, the bench itself; `docs/DRIVING-THE-DEVICE.md` has
+the whole account.
+- **No `mkfifo`, no `grep -x`.** The app watcher's `mkfifo` failed, its `hold` was a plain empty file, and the watcher
+  read it as its stdin (t714 m2b); the device check's `grep -x` printed grep's usage on every run. Join two processes by a pipe (`a | b &`), and
+  compare whole lines with `case` in a loop.
+- **dev-sh's cleanup ends what the host has left.** Each call first ends every process whose command line names a
+  `/tmp/dev-sh.N` script file that is gone, and everything under it. A `( … ) &` subshell is a fork that keeps the
+  script's command line, so the next call ends it once the script's file is removed (t714 m4: the watcher and its
+  holder died right after their start). Start what must outlive the call as a plain background pipeline of commands
+  that exec their own command lines (`sh -c "…; exec sleep N" | sh watcher.sh &`).
+- **Never signal a placeholder or an unchecked pid.** On 2026-12-06 a pid of 1, given by hand to a script that ends
+  the number it is given, sent SIGTERM to init: the TouchPad's upstart 0.3.8 re-executes itself on SIGTERM and loses
+  every job's state (`status` says stop/waiting while LunaSysMgr, novacomd and the jobs run). A script ends only a
+  process it started, by the number it wrote, after checking that number's `/proc/N/cmdline` is still its own (the app
+  watcher's holder: more than 1 and `sleep 4300`). Recovery is a reboot by `palm://com.palm.power/shutdown/machineReboot`;
+  the host's novacomd may need a restart, or the cable a replug, before the device is listed again.
 
 ## A round
 

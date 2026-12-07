@@ -1,0 +1,85 @@
+# cavekit-youtube-acceleration.md R2: "ten minutes of play: memory does not grow by more than 20 MB after the first
+# minute, the dropped frames stay under the bar, and the device answers throughout". youtube-480's start (the device
+# turned left, the player in full screen from a probe, the hardware decoder, YouTube at large: 480p), the first minute
+# played, then the daemon's resident memory and CPU marked (rss-mark, cpu-mark) and ten minutes read once a minute: the
+# page's own frames and dropped frames of that minute (getVideoPlaybackQuality; a minute with 5 % or more dropped, or
+# with no new frame, is BAD; a count that went back to 0 when the player reloaded is a reset, the minute counted from
+# it and said in its line) and cpu-say (the daemon's CPU since the mark, its main thread's, its resident memory, the
+# load). At the end: no BAD minute of ten, the video playing at large, and the daemon's resident memory within 20 MB
+# (20480 kB) of the mark.
+# Each minute's wait fails on a crash and on YouTube's play gate refusing the player's play() (jihadWebCompat.js
+# YT_QUIET lets the player's own play() through for 60 s after the tap's start): a mid-roll ad's end or a stall's
+# retry past that would leave the video paused, and the failing minute says when.
+# The video: jfKfPfyJRdk, Lofi Girl's 24/7 "lofi hip hop radio", ended on 2026-05-20 and is now "This live stream
+# recording is not available" (read on the host 2026-12-07); the same stream runs since 2026-08-19 as rFZHOHl-L8A, and
+# the channel's streams page names the next one when it moves again. A live stream's formats differ from a video's and
+# are kept: DASH live segments in H.264 only (itags 133-137 and 160; 480p is 854x480 at 30 frames a second; no VP9 or
+# AV1 for the browser's filter to take away), no end and no seek. Should the stream be gone, Sintel (eRsGyueVLvQ,
+# Blender's own upload, 14:48, H.264 at 480p) lasts long enough, but its 2.39:1 picture makes its 480p 854x364.
+# NOT EXPRESSIBLE here: R1's probes of cavekit-device-headroom.md (a novacom command every 10 s answered within 3 s, the
+# application manager within 2 s, the USB link never down). `expect memory-left` needs a Flash player (it fails when
+# none runs) and no verb times a call; detached-run.sh does it from the host. What stands for it: every minute's probe
+# answered within 30 s, the load in each cpu-say, and the runner's look at the device after the script (a USB drop is
+# said with the seconds it was away).
+id: youtube-10min
+section: Media and sound
+item: YouTube in landscape full screen at 480p with the hardware decoder for ten minutes: no minute at 5 % dropped or more, the daemon's memory within 20 MB of the first minute's, the video still playing
+shells: enyo
+page: https://m.youtube.com/watch?v=rFZHOHl-L8A
+kit: cavekit-youtube-acceleration.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true full-screen-api.allow-trusted-requests-only=false
+wait rect 'sel:video' 60
+dismiss 384 346
+wait line 'jihad-omx. create' 40
+wait quiet 'FATAL SIGNAL' 20
+turn left
+wait quiet 'FATAL SIGNAL' 5
+probe fs '(function(){var p=document.getElementById("movie_player")||document.querySelector("video");var f=p.requestFullscreen||p.mozRequestFullScreen;if(!f)return "no request";f.call(p);return "asked";})()'
+wait quiet 'FATAL SIGNAL' 20
+probe levels '(function(){var p=document.getElementById("movie_player");var l=p&&p.getAvailableQualityLevels?p.getAvailableQualityLevels().join(" "):"no api";var q=p&&p.getPlaybackQuality?p.getPlaybackQuality():"?";var v=document.querySelector("video");var fe=document.fullscreenElement||document.mozFullScreenElement;return "fs="+(fe?fe.id||fe.tagName:"none")+" levels="+l+" now="+q+" video="+(v?v.videoWidth+"x"+v.videoHeight+" box "+v.clientWidth+"x"+v.clientHeight:"none");})()'
+expect probe-has 'now=large'
+# the first minute, then the marks
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+rss-mark
+cpu-mark
+probe m0 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window;w.__ymT=q.totalVideoFrames;w.__ymD=q.droppedVideoFrames;w.__ymN=0;w.__ymBad=0;w.__ymST=0;w.__ymSD=0;w.__ymR=0;return "m0 total="+w.__ymT+" dropped="+w.__ymD+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+expect probe-has 'paused=false'
+# ten minutes, read once a minute
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m1
+probe m1 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m2
+probe m2 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m3
+probe m3 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m4
+probe m4 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m5
+probe m5 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m6
+probe m6 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m7
+probe m7 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m8
+probe m8 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m9
+probe m9 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m10
+probe m10 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+probe all '(function(){var v=document.querySelector("video"),p=document.getElementById("movie_player"),w=window,s=w.__ymST,k=w.__ymSD;return "all dropped "+k+" of "+s+" ("+(s>0?(100*k/s).toFixed(1):"?")+" %) bad="+w.__ymBad+" of "+w.__ymN+" resets="+w.__ymR+" paused="+v.paused+" now="+(p&&p.getPlaybackQuality?p.getPlaybackQuality():"?")+" "+v.videoWidth+"x"+v.videoHeight;})()'
+expect rss-within 20480
+shoot yt-10min
+turn up
+expect probe-has 'bad=0 of 10'
+expect probe-has 'paused=false'
+expect probe-has 'now=large'

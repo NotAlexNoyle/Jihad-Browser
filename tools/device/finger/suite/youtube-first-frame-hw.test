@@ -1,0 +1,32 @@
+# cavekit-youtube-acceleration.md R2: "from the tap on a video to its first frame takes no longer than before the
+# change, recorded". This is the hardware decoder's run; youtube-first-frame-sw is the same with
+# media.jihad-omx.enabled=false, the decoding before the change, so the two are the after and the before (compared on
+# the host from the probe lines of both: one script cannot hold the other's number). The page's own clock: before the
+# tap a probe puts on the page a capture listener on window for the tap's own mousedown (isTrusted: the adapter's tap
+# comes as mouse events), a capture listener for "playing", and a requestAnimationFrame loop that watches the video
+# element's getVideoPlaybackQuality().totalVideoFrames pass its count at the tap; each keeps performance.now() once, and
+# a later probe reads them as ms from the tap. A pre-roll ad may play first: "first" is the first picture of any media
+# (the ad's when there is one, its length in s in "dur"), "video" the first picture of a media longer than 60 s, the
+# video's own; "playing" the first playing event; "pre" the frames the element had at the tap. Portrait, the poster
+# tapped as a person does in the card (360p there, t697 yt9). YouTube's player calls play() 17-26 s after the tap here:
+# the waits give it 45 s, 30 s more, then 15 s for the picture.
+id: youtube-first-frame-hw
+section: Media and sound
+item: YouTube's watch page with the hardware decoder: the time from the tap on the poster to the first frame shown, by the page's own clock (compared with youtube-first-frame-sw)
+shells: enyo
+page: https://m.youtube.com/watch?v=dQw4w9WgXcQ
+kit: cavekit-youtube-acceleration.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true
+wait rect 'sel:video' 60
+probe arm '(function(){var w=window,d=document;function now(){return w.performance.now();}function fr(){var v=d.querySelector("video");return v?v.getVideoPlaybackQuality().totalVideoFrames:0;}w.__yfTap=0;w.__yfPre=-1;w.__yfFirst=0;w.__yfDur=-1;w.__yfVid=0;w.__yfPlay=0;w.addEventListener("mousedown",function(e){if(e.isTrusted&&!w.__yfTap){w.__yfTap=now();w.__yfPre=fr();}},true);w.addEventListener("playing",function(){if(w.__yfTap&&!w.__yfPlay)w.__yfPlay=now();},true);var n=0;function tick(){var v=d.querySelector("video");if(v&&w.__yfTap){var t=v.getVideoPlaybackQuality().totalVideoFrames,s=now();if(t>w.__yfPre&&!w.__yfFirst){w.__yfFirst=s;w.__yfDur=Math.round(v.duration);}if(t>w.__yfPre&&v.duration>60&&!w.__yfVid)w.__yfVid=s;}if(!w.__yfVid&&++n<20000)w.requestAnimationFrame(tick);}w.requestAnimationFrame(tick);return "armed "+(d.querySelector("video")?"video":"none");})()'
+expect probe-has 'armed video'
+dismiss 384 346
+wait quiet 'FATAL SIGNAL\|play() refused' 45
+wait line 'play() allowed' 30
+wait line 'jihad-omx. create' 5
+wait quiet 'FATAL SIGNAL\|play() refused' 15
+probe first '(function(){var w=window,a=w.__yfTap;function d(x){return a&&x?Math.round(x-a):"none";}return "tap="+(a?"ok":"none")+" pre="+w.__yfPre+" first="+d(w.__yfFirst)+" dur="+w.__yfDur+" video="+d(w.__yfVid)+" playing="+d(w.__yfPlay);})()'
+shoot yt-first-hw
+expect probe-has 'tap=ok'
+expect probe-lacks 'first=none'

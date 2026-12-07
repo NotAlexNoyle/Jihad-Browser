@@ -1,0 +1,74 @@
+# cavekit-youtube-acceleration.md R2: "a seek, a change of quality, full screen and a rotation of the device each leave
+# the video playing". youtube-480's start (the device turned left, the player put in full screen from a probe with
+# full-screen-api.allow-trusted-requests-only off, YouTube's levels and pick read from movie_player), then each step
+# from a probe and read by a short probe after it (the page's own frame count, getVideoPlaybackQuality, "grew" against
+# the count at the step): the player's seekTo(90, true), 10 s later playing past 90 s; the quality set to medium, 15 s
+# later medium and playing, then back to large the same way; full screen left (document.mozCancelFullScreen) and still
+# playing; the device turned up and still playing. Every step's wait fails on a crash and on YouTube's play gate
+# refusing the player's play() (jihadWebCompat.js YT_QUIET), which would leave the video paused.
+# The quality API: the element's own setters are read first (setters=...). In YouTube's mobile player (player 05692067,
+# player-plasma-ias-phone, read on the host 2026-12-07) movie_player carries the internal API beside the public one:
+# setPlaybackQuality is an empty function (the public API's, kept for old callers), and setPlaybackQualityRange(min,
+# max) sets a manual constraint, as the quality menu does; so setPlaybackQualityRange("medium", "medium"), then
+# ("large", "large"). The constraint also writes YouTube's kept quality (localStorage yt-player-quality), which the
+# browser's 480-row default never writes over: the probe after each change puts back the value found before the first,
+# so only a run cut short inside those 15 s leaves a 360p pick behind (youtube-480 would then start at 360p).
+# dQw4w9WgXcQ is 3:33: from the seek to 90 s the steps take some 80 to 90 s of it.
+id: youtube-seek-quality
+section: Media and sound
+item: YouTube in landscape full screen with the hardware decoder: a seek, the quality changed to 360p and back to 480p, full screen left and the device turned up, the video playing on after each
+shells: enyo mochi mojo
+page: https://m.youtube.com/watch?v=dQw4w9WgXcQ
+kit: cavekit-youtube-acceleration.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true full-screen-api.allow-trusted-requests-only=false
+wait rect 'sel:video' 60
+dismiss 384 346
+wait line 'jihad-omx. create' 40
+wait quiet 'FATAL SIGNAL' 20
+turn left
+wait quiet 'FATAL SIGNAL' 5
+probe fs '(function(){var p=document.getElementById("movie_player")||document.querySelector("video");var f=p.requestFullscreen||p.mozRequestFullScreen;if(!f)return "no request";f.call(p);return "asked";})()'
+wait quiet 'FATAL SIGNAL' 20
+probe levels '(function(){var p=document.getElementById("movie_player");var l=p&&p.getAvailableQualityLevels?p.getAvailableQualityLevels().join(" "):"no api";var q=p&&p.getPlaybackQuality?p.getPlaybackQuality():"?";var v=document.querySelector("video");var fe=document.fullscreenElement||document.mozFullScreenElement;return "fs="+(fe?fe.id||fe.tagName:"none")+" levels="+l+" now="+q+" video="+(v?v.videoWidth+"x"+v.videoHeight+" box "+v.clientWidth+"x"+v.clientHeight:"none");})()'
+expect probe-has 'now=large'
+# the seek
+probe seek '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video");if(!p||!p.seekTo)return "no api";window.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;var t=v.currentTime;p.seekTo(90,true);return "seek from "+t.toFixed(1)+" fwd="+(t<85)+" ad="+(p.getAdState?p.getAdState():"?");})()'
+expect probe-has 'fwd=true'
+wait quiet 'FATAL SIGNAL\|play() refused' 10
+probe seeked '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+expect probe-has 'paused=false'
+expect probe-has 'past90=true'
+expect probe-has 'grew=true'
+# the quality: medium, then large
+probe setters '(function(){var p=document.getElementById("movie_player");return p?"setters="+Object.keys(p).filter(function(k){return /^set.*Quality/.test(k);}).join(","):"no player";})()'
+expect probe-has 'setPlaybackQualityRange'
+probe medium '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window;if(!p||!p.setPlaybackQualityRange)return "no range api";if(!w.__yq0s){w.__yq0s=1;w.__yq0=localStorage.getItem("yt-player-quality");}w.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;var q=p.getPlaybackQuality();p.setPlaybackQualityRange("medium","medium");return "asked medium, was "+q;})()'
+expect probe-has 'asked medium'
+wait quiet 'FATAL SIGNAL\|play() refused' 15
+probe at-medium '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+expect probe-has 'now=medium'
+expect probe-has 'grew=true'
+expect probe-has 'paused=false'
+probe large '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window;if(!p||!p.setPlaybackQualityRange)return "no range api";w.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;var q=p.getPlaybackQuality();p.setPlaybackQualityRange("large","large");return "asked large, was "+q;})()'
+expect probe-has 'asked large'
+wait quiet 'FATAL SIGNAL\|play() refused' 15
+probe at-large '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+expect probe-has 'now=large'
+expect probe-has 'grew=true'
+expect probe-has 'paused=false'
+# full screen left
+probe exit-fs '(function(){var d=document,f=d.mozCancelFullScreen||d.exitFullscreen;if(!f)return "no exit";window.__ysF=d.querySelector("video").getVideoPlaybackQuality().totalVideoFrames;f.call(d);return "asked to leave";})()'
+expect probe-has 'asked to leave'
+wait quiet 'FATAL SIGNAL\|play() refused' 10
+probe left-fs '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+expect probe-has 'fs=none'
+expect probe-has 'paused=false'
+expect probe-has 'grew=true'
+# the device turned up (the count to grow from is the last probe's)
+turn up
+wait quiet 'FATAL SIGNAL\|play() refused' 10
+probe turned-up '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+shoot yt-turned-up
+expect probe-has 'paused=false'
+expect probe-has 'grew=true'

@@ -590,10 +590,12 @@ fl_daemon_restart() { # URL
 # Mojo's address bar back: the card at the page's top, then a drag down there (120 px, more than the bar)
 fl_pull_header() { [ $FL_HEADER -gt 0 ] || return 0; fl_card_to 0; /tmp/finger drag 480 300 480 420 300; FL_HDR=0; FL_PB=""; fl_wait_settled 5; }
 fl_tap_at() { # X Y: a tap, the clickAt read back into FL_HIT (document px); 1 when none
-  local l
-  FL_TX=$1; FL_TY=$2; fl_mark; /tmp/finger tap $1 $2
-  l=$(fl_wait 'clickAt x=' 4) || { FL_HIT=""; echo "  tap at $1,$2: no clickAt"; return 1; }
-  FL_HIT=$(echo "$l" | sed -n 's/.*clickAt x=\(-*[0-9]*\) y=\(-*[0-9]*\).*/\1 \2/p'); echo "  tap at $1,$2 -> clickAt $FL_HIT"
+  local l t0
+  FL_TX=$1; FL_TY=$2; fl_mark; t0=$(fl_cs); /tmp/finger tap $1 $2
+  # 8 s, and the time it took said (t714 m12-m14, 2026-12-07: after another app's return and a drag the tap's clickAt
+  # came past the 4 s this waited, the link followed all the same; how late is the measure)
+  l=$(fl_wait 'clickAt x=' 8) || { FL_HIT=""; echo "  tap at $1,$2: no clickAt in 8 s"; return 1; }
+  FL_HIT=$(echo "$l" | sed -n 's/.*clickAt x=\(-*[0-9]*\) y=\(-*[0-9]*\).*/\1 \2/p'); echo "  tap at $1,$2 -> clickAt $FL_HIT, seen $(( ($(fl_cs) - t0) * 10 )) ms after the tap"
 }
 fl_tap_off() { # SEL DX DY: a tap at an offset in document px from the element's top left (a field inside a frame the rect cannot see)
   local p r

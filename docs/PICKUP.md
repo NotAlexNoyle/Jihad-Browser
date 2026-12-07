@@ -96,7 +96,7 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-## STATE AT 2026-12-07 11:35 AM New York (read this block first; the blocks below are older)
+## STATE AT 2026-12-07 11:25 AM New York (read this block first; the blocks below are older)
 
 **Model and reviews:** Opus 5.5 (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38 AM): subagents and the
 one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`. All work committed

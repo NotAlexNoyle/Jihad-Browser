@@ -1,0 +1,60 @@
+# T-721 (cavekit-modern-web.md R2): YouTube's live streams fail. The 24/7 stream (rFZHOHl-L8A) gives the player's
+# "Something went wrong. Refresh or try again later." after its first minute with the hardware decoder and before any
+# picture in software (docs/rounds/t697-2026-12-06 yt14, yt15), and the page's own console, where the player says why,
+# was not in the daemon's log. jihad.compat.consoleHosts=m.youtube.com writes it (components/jihadWebCompat.js): the
+# page's console.error, console.warn and failed console.assert, the engine's errors and warnings for the page and its
+# uncaught exceptions (`compat: page [m.youtube.com] KIND SOURCE:LINE:COL TEXT`), and its media pipeline (`... media
+# ...`: the <video>'s error code and message with the decoder's state, each MediaSource's sourceopen, sourceended and
+# sourceclose, its SourceBuffers' types, errors and refused appends, the player's endOfStream). Each line has its
+# addresses cut to their host and is at most 300 bytes; at most 50 console and 30 media lines a 10 s, then a line each
+# of how many were not. youtube-live-diag-plain runs the same with trace mode off.
+# The stream in software (yt15's case), as yt-live-sw played it (docs/rounds/t697-2026-12-06/suite12): the play tapped,
+# turned left, full screen, three minutes. Each stretch's page lines are kept in the run's text by show-log (since the
+# stretch's mark, its last 40, 230 characters each; a probe's own seconds are not); the daemon's whole log, pulled
+# after the run as that round's yt15.sh does, holds every line whole. Its checks are the diagnosis's own (the bridge
+# on, the stream's MediaSource seen, a line of the page's console come, no crash): the stream failing is the finding it
+# records, not a failure.
+id: youtube-live-diag
+section: Media and sound
+item: The live stream in software for three minutes with the page's console in the daemon's log (T-721): the player's errors and warnings, its uncaught exceptions and the media pipeline's states kept
+shells: enyo
+page: https://m.youtube.com/watch?v=rFZHOHl-L8A
+kit: cavekit-modern-web.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=false jihad.compat.consoleHosts=m.youtube.com jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true full-screen-api.allow-trusted-requests-only=false
+wait log 'compat: page console on for m.youtube.com' 30
+wait rect 'sel:video' 60
+# the page's lines kept after every stretch: a wait's mark is its own start, a probe's its own (fingerlib's fl_probe),
+# so each show-log stands right after the wait whose stretch it reads
+show-log 'compat: page'
+# the play
+dismiss 384 346
+wait log 'compat: page \[m\.youtube\.com\] media MediaSource [0-9]* sourceopen' 60
+show-log 'compat: page'
+wait quiet 'FATAL SIGNAL\|play() refused' 20
+show-log 'compat: page'
+turn left
+wait quiet 'FATAL SIGNAL' 5
+probe fs '(function(){var p=document.getElementById("movie_player")||document.querySelector("video");var f=p.requestFullscreen||p.mozRequestFullScreen;if(!f)return "no request";f.call(p);return "asked";})()'
+wait quiet 'FATAL SIGNAL' 20
+show-log 'compat: page'
+probe levels '(function(){var p=document.getElementById("movie_player");var l=p&&p.getAvailableQualityLevels?p.getAvailableQualityLevels().join(" "):"no api";var q=p&&p.getPlaybackQuality?p.getPlaybackQuality():"?";var v=document.querySelector("video");var fe=document.fullscreenElement||document.mozFullScreenElement;return "fs="+(fe?fe.id||fe.tagName:"none")+" levels="+l+" now="+q+" video="+(v?v.videoWidth+"x"+v.videoHeight+" box "+v.clientWidth+"x"+v.clientHeight:"none");})()'
+# three minutes
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+show-log 'compat: page'
+probe m1 '(function(){var v=document.querySelector("video");if(!v)return "m1 no video";var q=v.getVideoPlaybackQuality();return "m1 frames="+q.totalVideoFrames+" dropped="+q.droppedVideoFrames+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight+" at="+v.currentTime.toFixed(1)+" err="+(v.error?v.error.code:0);})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+show-log 'compat: page'
+probe m2 '(function(){var v=document.querySelector("video");if(!v)return "m2 no video";var q=v.getVideoPlaybackQuality();return "m2 frames="+q.totalVideoFrames+" dropped="+q.droppedVideoFrames+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight+" at="+v.currentTime.toFixed(1)+" err="+(v.error?v.error.code:0);})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+show-log 'compat: page'
+probe after '(function(){var v=document.querySelector("video");var e=document.querySelector(".ytp-error,.player-error,ytm-player-error-message-renderer");return "paused="+(v?v.paused:"none")+" size="+(v?v.videoWidth+"x"+v.videoHeight:"none")+" err="+(v&&v.error?v.error.code:0)+" msg="+(e?e.textContent.trim().slice(0,60):"none");})()'
+show-log 'compat: page'
+# the player's own word (the T-721 review's F4): its reason is in its beacons, not its console, and at HAVE_NOTHING the
+# decoder's dump says "reader: none". playabilityStatus (status, reason, the error screen's subreason) and the error
+# fields of getDebugText(), the answer scrubbed and cut to 300 bytes as a page console line is (a named host's probe)
+probe player '(function(){var p=document.getElementById("movie_player");if(!p)return "player none";var o=[],r=null,d=null;try{r=p.getPlayerResponse&&p.getPlayerResponse();}catch(e){o.push("response threw "+e.name);}var s=r&&r.playabilityStatus;if(s){o.push("status="+s.status);if(s.reason)o.push("reason="+s.reason);var es=s.errorScreen,pe=es&&es.playerErrorMessageRenderer,sr=pe&&pe.subreason;if(sr)o.push("subreason="+(sr.simpleText||(sr.runs||[]).map(function(x){return x.text;}).join("")));}else o.push("playabilityStatus none");try{d=p.getDebugText&&p.getDebugText(true);}catch(e){o.push("debug threw "+e.name);}if(d){var j=null;try{j=JSON.parse(d);}catch(e){}if(j){var k=Object.keys(j).filter(function(x){return /error/i.test(x);});o.push("debug "+(k.length?k.map(function(x){return x+"="+String(j[x]).slice(0,80);}).join(" "):"error none"));}else{var m=/"?[a-z_]*error[a-z_]*"?\s*[:=]\s*"?([^",}\n]*)/i.exec(d);o.push("debug error="+(m?m[1]:"none"));}}else o.push("debug none");return "player "+o.join(" | ");})()'
+# the page's console said something in the three minutes: an exception, an engine error or warning, or a console call
+wait log 'compat: page \[m\.youtube\.com\] \(exception\|error\|warning\|console\.\)' 5
+shoot youtube-live-diag
+turn up

@@ -21,7 +21,9 @@
  * registered once. jihad.compat.enabled turns the shims off; jihad.compat.trace (off by default,
  * a diagnosis tool) also wraps the engine calls that can throw an XPCOM result to a page and logs
  * which one threw, with the page's own stack — the console bridge sees such a throw only as
- * "NS_ERROR_NOT_INITIALIZED: " at column 0.
+ * "NS_ERROR_NOT_INITIALIZED: " at column 0. jihad.compat.consoleHosts (empty by default, a
+ * diagnosis tool, T-721) writes the page console of the hosts it names into the daemon's log,
+ * addresses cut to their host and every line bounded (PageLog below).
  */
 
 "use strict";
@@ -44,6 +46,8 @@ const PREF_YT_STOP = "jihad.youtube.stopAutoplay";
 const PREF_YT_ROWS = "jihad.youtube.maxRows";       // the tallest format offered (480); 240 for a measurement or a slower device
 // diagnosis only (cavekit-device-headroom.md R2/R3): what a top document's script does with the main thread, every 10 s
 const PREF_ACTIVITY = "jihad.compat.activity";
+// diagnosis only (T-721, cavekit-modern-web.md R2): the hosts, a comma list, whose pages' console reaches the daemon's log
+const PREF_CONSOLE_HOSTS = "jihad.compat.consoleHosts";
 const YT_HOSTS = ["youtube.com", "youtube-nocookie.com"];   // trace mode only: base64 of a script run in each top document 25 s after its root, its result logged
 
 function log(s) { try { Services.console.logStringMessage("compat: " + s); } catch (e) {} }
@@ -576,6 +580,235 @@ const TRACE = String.raw`
 })
 `;
 
+// ── The page's console, for the hosts named in jihad.compat.consoleHosts (T-721, cavekit-modern-web.md R2) ──
+//
+// WHY: the daemon's console bridge (EngineHost.cpp, JihadConsoleListener) prints our chrome's lines only. A page's errors
+// are the site's business and could echo page data into the persistent log (F-163), so when YouTube's player said
+// "Something went wrong" on its live streams (t697 yt14, yt15) the reason it wrote to its console was thrown away.
+// This bridge is opt-in by host (a comma list, empty by default: never on unless named; a name takes its subdomains
+// too) and writes, for a page whose TOP document is on a named host: its console.error, console.warn and failed
+// console.assert calls (the console API's "console-api-log-event"), the engine's errors and warnings for the page and
+// its uncaught exceptions (an nsIScriptError with the page's inner window; the style sheets' parse warnings left out:
+// hundreds a page, they would take the whole bound), and its media pipeline (_watchMedia). Emptied at run time, it
+// stops at once, the pages already loaded included.
+//
+// PRIVACY (render/goanna/JihadLogUri.h, cavekit-email-phone-links.md R7's log rule, tighter), the page's words only
+// (the engine's own numbers and states are written as they are): every address is cut to its scheme and host, what
+// follows the host written as its length ("https://host/<57 bytes>"), a user:password@ as its length, an escaped
+// "https:\/\/" the same; a mailto:, tel:, sms:, data: or javascript: address is its scheme and its length; a query
+// (?a=b) anywhere, and a run of a=b&c=d pairs without one, is its length; an ip= or ip/ value, an IPv4 or IPv6
+// address, an email address (also with its @ written %40 or %2540, also with letters past ASCII) and a run of seven
+// digits or more (spaces, dots, dashes, + and parentheses between: a phone number) are their lengths. A script's
+// source is its scheme and host and its path's length, its last segment kept only when it is a .js file's name that
+// holds nothing like a person's (no @, no run of seven digits): an inline script's source is the page's own address
+// (a channel's /@name). Control characters become spaces (a page's newline must not write a line of its own into the
+// log a finger script reads). A line is at most 300 bytes with its "compat: " (cut with "..."); at most 50 console
+// lines and, a budget of their own, 30 media lines are written in 10 s, then one line each says how many were not.
+// (No lookbehind, named group or \p in these expressions: the engine's SpiderMonkey is ES2017's.)
+const PAGE_LINE_BYTES = 300, PAGE_WINDOW_MS = 10000;
+const PAGE_BUDGET = {console: 50, media: 30};
+const PAGE_OPAQUE_RE = /\b(mailto|tel|sms|data|javascript):([^\s"'<>`]+)/gi;
+const PAGE_ADDR_RE = /([a-z][a-z0-9+.-]*:)?(\/\/|\\\/\\\/)([^\s\/\\?#"'<>`]*)([^\s"'<>`]*)/gi;
+const PAGE_QUERY_RE = /\?[^\s"'<>`]*=[^\s"'<>`]*/g;
+const PAGE_PAIRS_RE = /[a-z0-9_.-]+=[^\s&\\"'<>`]*(?:(?:&amp;|&|\\u0026)[a-z0-9_.-]+=[^\s&\\"'<>`]*)+/gi;
+const PAGE_IP_PARAM_RE = /(^|[^a-z0-9])(ip[=\/])([^\s&\/\\"'<>`]+)/gi;
+const PAGE_EMAIL_RE = /[a-z0-9._%+\u00a0-\uffff-]+(?:@|%40|%2540)[a-z0-9\u00a0-\uffff-]+(?:\.[a-z0-9\u00a0-\uffff-]+)+/gi;
+const PAGE_IPV4_RE = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+const PAGE_IPV6_RE = /(^|[^0-9a-z:.%])((?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?:%[0-9a-z]+)?)(?![0-9a-z:])/gi;
+const PAGE_DIGITS_RE = /\+?\(?\d(?:[ \t.()+-]{0,2}\d){6,}\)?/g;
+
+// UTF-8 bytes of a string (a lone surrogate is written as U+FFFD, three bytes)
+function utf8Len(s) {
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    let c = s.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c < 0xdc00 && i + 1 < s.length && (s.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { n += 4; i++; }
+    else n += 3;
+  }
+  return n;
+}
+// at most MAX bytes: cut on a character's edge and "..." put after
+function cutBytes(s, max) {
+  if (utf8Len(s) <= max) return s;
+  let n = 0, i = 0;
+  while (i < s.length) {
+    let c = s.charCodeAt(i), b = 3, w = 1;
+    if (c < 0x80) b = 1;
+    else if (c < 0x800) b = 2;
+    else if (c >= 0xd800 && c < 0xdc00 && i + 1 < s.length && (s.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { b = 4; w = 2; }
+    if (n + b > max - 3) break;
+    n += b; i += w;
+  }
+  return s.slice(0, i) + "...";
+}
+// at most N characters, cut at a space so that no address is cut in two and half of it kept (the scrub reads whole
+// addresses); a text with no space in its first N characters is dropped
+function cutAtSpace(s, n) {
+  if (s.length <= n) return s;
+  s = s.slice(0, n);
+  let sp = s.search(/\s\S*$/);
+  return (sp > 0 ? s.slice(0, sp) : "") + " ...";
+}
+function oneLine(s) { return String(s).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " "); }
+function lenOf(s) { return "<" + utf8Len(s) + " bytes>"; }
+// IPv4 and IPv6 addresses to their lengths (an IPv6 candidate is one with "::" and a hex digit, or of six groups or
+// more: a time's 12:34:56 and a C++ name's a::B are not)
+function ipScrub(s) {
+  return s.replace(PAGE_IPV4_RE, a => lenOf(a))
+    .replace(PAGE_IPV6_RE, (a, pre, c) => ((/::/.test(c) && /[0-9a-f]/i.test(c)) || c.split(":").length >= 6) ? pre + lenOf(c) : a);
+}
+// a page's words as the log may hold them (the rules above)
+function scrubText(s) {
+  return ipScrub(String(s)
+    .replace(PAGE_OPAQUE_RE, (a, k, v) => k.toLowerCase() + ":" + lenOf(v))
+    .replace(PAGE_ADDR_RE, (a, scheme, sep, auth, rest) => {
+      if (!scheme && !auth) return a;
+      let at = auth.lastIndexOf("@");
+      if (at >= 0) auth = lenOf(auth.slice(0, at)) + "@" + auth.slice(at + 1);
+      let lead = rest.slice(0, rest.charAt(0) === "\\" ? 2 : 1);
+      return (scheme || "") + sep + auth + (rest ? lead + (rest.length > lead.length ? lenOf(rest.slice(lead.length)) : "") : "");
+    })
+    .replace(PAGE_QUERY_RE, a => "?" + lenOf(a.slice(1)))
+    .replace(PAGE_PAIRS_RE, a => lenOf(a))
+    .replace(PAGE_IP_PARAM_RE, (a, pre, k, v) => pre + k + lenOf(v))
+    .replace(PAGE_EMAIL_RE, a => lenOf(a)))
+    .replace(PAGE_DIGITS_RE, a => lenOf(a));
+}
+// something of a person's in a name: an @ (or %40), or a run of seven digits
+function personLike(s) { return /@|%40/i.test(s) || /\d(?:[ .()+-]{0,2}\d){6,}/.test(s); }
+// a script's source as the log may hold it: its scheme and host, its path's length, and the last segment when it is a
+// .js file's name with nothing of a person's in it; our own sandboxes' names (jihad-web-compat.js) as they are
+function srcName(s) {
+  s = oneLine(s || "").trim();
+  if (!s) return "";
+  let k = /^(mailto|tel|sms|data|javascript):/i.exec(s);
+  if (k) return k[1].toLowerCase() + ":" + lenOf(s.slice(k[0].length));
+  let m = /^((?:blob:)?[a-z][a-z0-9+.-]*:\/\/)([^\/?#\s]*)(\S*)/i.exec(s);
+  if (!m) return /^[a-z0-9_.-]{1,60}\.js$/i.test(s) && !personLike(s) ? s : lenOf(s);
+  let host = ipScrub(m[2].slice(m[2].lastIndexOf("@") + 1)), path = m[3].replace(/[?#].*$/, "");
+  if (path === "" || path === "/") return m[1] + host + path;
+  let cut = path.lastIndexOf("/"), last = path.slice(cut + 1);
+  if (/^[^\/]{1,80}\.js$/i.test(last) && !personLike(last))
+    return m[1] + host + (cut > 0 ? "/" + lenOf(path.slice(1, cut)) : "") + "/" + last;
+  return m[1] + host + "/" + lenOf(path.slice(1));
+}
+function srcWhere(src, line, col) { let s = srcName(src); return s ? s + ":" + (line >>> 0) + ":" + (col >>> 0) : "-"; }
+// an error as text, read through the Xray only (the binding's getters or an Error's own data, never the page's code)
+function errText(e) {
+  try {
+    if (e === null || e === undefined) return "";
+    if (typeof e !== "object" && typeof e !== "function") return String(e);
+    let n = e.name, m = e.message;
+    return (typeof n === "string" && n ? n : "Error") + (typeof m === "string" ? ": " + m : "");
+  } catch (x) { return "?"; }
+}
+// a console call's argument as text, never running the page's own code: a string as it is, an error's name and message
+// through the Xray, any other object as its class
+function argText(a) {
+  try {
+    if (a === null) return "null";
+    let t = typeof a;
+    if (t === "string") return cutAtSpace(a, 1500);
+    if (t !== "object" && t !== "function") return String(a);
+    if (typeof a.message === "string") return errText(a);
+    return Object.prototype.toString.call(a);
+  } catch (e) { return "[?]"; }
+}
+function secs(x) { return typeof x === "number" && isFinite(x) ? x.toFixed(1) : String(x); }
+function rangesOf(tr) {
+  try { let a = []; for (let i = 0; i < tr.length && i < 4; i++) a.push(tr.start(i).toFixed(1) + "-" + tr.end(i).toFixed(1)); return a.join(" ") || "none"; }
+  catch (e) { return "?"; }
+}
+function bufferedOf(sb) { try { return rangesOf(sb.buffered); } catch (e) { return "?"; } }
+// an object's class as the engine made it (a DOM object's interface: "SourceBuffer"), read from the object itself and not
+// from anything a page can redefine (its toString, its Symbol.toStringTag)
+function classOf(o) { try { return Cu.getClassName(o, true); } catch (e) { return "?"; } }
+
+const PageLog = {
+  used: {console: 0, media: 0}, dropped: {console: 0, media: 0}, timer: null, queue: [], pending: false,
+  // one line for a page of a named host. BUCKET: "console" or "media", each with its budget (a burst of the player's
+  // console must not take the element's error and its decoder lines). KIND: exception, error, warning, console.error,
+  // media … WHERE: the script's source, line and column, or "". PARTS: the page's words as a string, or [text, page]
+  // pairs, PAGE false for the engine's own (numbers, states, the decoder's dump: as they are; the digit rule would take
+  // the buffered ranges) and true for the page's (scrubbed)
+  line: function (bucket, host, kind, where, parts) {
+    if (!this.timer) this.timer = setTimeout(() => this.windowEnd(), PAGE_WINDOW_MS);
+    if (this.used[bucket] >= PAGE_BUDGET[bucket]) { this.dropped[bucket]++; return; }
+    this.used[bucket]++;
+    if (!Array.isArray(parts)) parts = [[parts, true]];
+    // a long text cut before the scrub (its cost) at a space, so that no address is cut in two and half of it kept
+    let text = parts.map(p => p[1] ? scrubText(cutAtSpace(String(p[0]), 1500)) : String(p[0])).join("");
+    this.emit(cutBytes(oneLine("page [" + host + "] " + kind + (where ? " " + where : "") + " " + text), PAGE_LINE_BYTES - 8));
+  },
+  windowEnd: function () {
+    this.timer = null;
+    for (let b of ["console", "media"]) {
+      if (this.dropped[b]) this.emit("page: " + this.dropped[b] + " more " + b + " line(s) in the last 10 s not written (the bound: " + PAGE_BUDGET[b] + " a 10 s)");
+      this.used[b] = 0; this.dropped[b] = 0;
+    }
+  },
+  // written after the call that made the line: the console service refuses a line logged by a listener while it
+  // delivers a message (nsConsoleService's reentrancy check drops it), and the console listener is where most come from
+  emit: function (s) {
+    this.queue.push(s);
+    if (this.pending) return;
+    this.pending = true;
+    setTimeout(() => { this.pending = false; let q = this.queue; this.queue = []; for (let x of q) log(x); }, 0);
+  }
+};
+
+// The media pipeline's throws that only the page's own caller sees (T-721): an append the engine refused
+// (QuotaExceededError: the buffer full and nothing evictable; InvalidStateError: after an error), a type addSourceBuffer
+// refused, and the player's own endOfStream (its "decode" or "network" is a player giving up); each new SourceBuffer is
+// named with its type. The page sees what it saw before: the original is called first with the page's own `this` and
+// arguments, its result or its throw handed back unchanged; then `out(kind, this, result or error, first argument)`,
+// the component's, inside a try (a cross-origin `this` makes it throw), builds the text from the objects through its
+// Xrays (no page getter, no page toString). Each wrapper is a method (no prototype, not a constructor) with the
+// original's name and length.
+const MEDIA_WATCH = String.raw`
+(function (W, out) {
+  "use strict";
+  var SB = W.SourceBuffer && W.SourceBuffer.prototype, MS = W.MediaSource && W.MediaSource.prototype, done = [];
+  function like(fn, orig) {
+    try { Object.defineProperty(fn, "name", {value: orig.name, configurable: true}); } catch (x) {}
+    try { Object.defineProperty(fn, "length", {value: orig.length, configurable: true}); } catch (x) {}
+    return fn;
+  }
+  if (SB && typeof SB.appendBuffer === "function") {
+    var append = SB.appendBuffer;
+    SB.appendBuffer = like({ appendBuffer() {
+      try { return append.apply(this, arguments); }
+      catch (e) { try { out("append-threw", this, e, arguments[0]); } catch (x) {} throw e; }
+    } }.appendBuffer, append);
+    done.push("appendBuffer");
+  }
+  if (MS && typeof MS.addSourceBuffer === "function") {
+    var add = MS.addSourceBuffer;
+    MS.addSourceBuffer = like({ addSourceBuffer() {
+      var sb;
+      try { sb = add.apply(this, arguments); }
+      catch (e) { try { out("add-threw", this, e, arguments[0]); } catch (x) {} throw e; }
+      try { out("add", this, sb, arguments[0]); } catch (x) {}
+      return sb;
+    } }.addSourceBuffer, add);
+    done.push("addSourceBuffer");
+  }
+  if (MS && typeof MS.endOfStream === "function") {
+    var eos = MS.endOfStream;
+    MS.endOfStream = like({ endOfStream() {
+      var r;
+      try { r = eos.apply(this, arguments); }
+      catch (e) { try { out("end-threw", this, e, arguments[0]); } catch (x) {} throw e; }
+      try { out("end", this, null, arguments[0]); } catch (x) {}
+      return r;
+    } }.endOfStream, eos);
+    done.push("endOfStream");
+  }
+  return done;
+})`;
+
 function JihadWebCompat() {
   this.wrappedJSObject = this;
   this._enabled = boolPref(PREF_ENABLED, true);
@@ -584,6 +817,11 @@ function JihadWebCompat() {
   this._ytLite = boolPref(PREF_YT_LITE, true);
   this._ytStop = boolPref(PREF_YT_STOP, true);
   this._activity = boolPref(PREF_ACTIVITY, false);
+  this._hosts = hostList(charPref(PREF_CONSOLE_HOSTS, ""));   // T-721: the page console's hosts (none: off)
+  this._pageConsole = null;             // the console listener while a host is named
+  this._mediaSources = 0;               // the media watch's MediaSource numbers, in the order first seen
+  this._msNumbers = new WeakMap();      // a MediaSource → its number
+  this._sbNames = new WeakMap();        // a SourceBuffer → "MediaSource N SourceBuffer K"
   this._documents = 0;
   this._installed = new Map();          // shim name → documents it was installed in
   this._tops = [];                      // the live top documents' windows (weak) and hosts, for a probe on demand
@@ -592,8 +830,22 @@ function JihadWebCompat() {
   try { Services.prefs.addObserver("jihad.youtube.", this, false); } catch (e) {}
   try { Services.obs.addObserver(this, "document-element-inserted", false); } catch (e) {}
   this._registerSheet();
+  this._consoleSync(false);
   let self = this;
-  setTimeout(function () { log("ready: shims " + (self._enabled ? "on" : "off") + (self._trace ? ", trace on" : "")); }, 4000);
+  // (the daemon's console bridge is installed after this component is made: a line logged now would reach no one)
+  setTimeout(function () {
+    log("ready: shims " + (self._enabled ? "on" : "off") + (self._trace ? ", trace on" : ""));
+    if (self._pageConsole) self._consoleSync(true);
+  }, 4000);
+}
+
+// "a.com, B.org." → ["a.com", "b.org"]: a host name's letters, digits, dots and hyphens, nothing else
+function hostList(s) {
+  return String(s || "").split(",").map(h => h.trim().toLowerCase().replace(/^\.+|\.+$/g, "")).filter(h => /^[a-z0-9.-]+$/.test(h));
+}
+function isMedia(t) {
+  try { return !!t && (t.localName === "video" || t.localName === "audio") && t.namespaceURI === "http://www.w3.org/1999/xhtml"; }
+  catch (e) { return false; }
 }
 
 JihadWebCompat.prototype = {
@@ -615,24 +867,191 @@ JihadWebCompat.prototype = {
       else if (data === PREF_TRACE) this._trace = boolPref(PREF_TRACE, false);
       else if (data === PREF_PROBE) {
         this._probe = charPref(PREF_PROBE, "");
-        // on demand (trace mode): a new probe runs at once in every live top document — the device's set-prefs or the
-        // inject channel's `setpref s jihad.compat.probe <base64>`. The inject channel's javascript: URL is refused
-        // without a word by a page's Content-Security-Policy (YouTube's, 2026-11-08); this sandbox is not.
-        if (this._trace && this._probe) {
+        // on demand: a new probe runs at once in every live top document — the device's set-prefs or the inject
+        // channel's `setpref s jihad.compat.probe <base64>`. The inject channel's javascript: URL is refused without a
+        // word by a page's Content-Security-Policy (YouTube's, 2026-11-08); this sandbox is not. In trace mode in every
+        // top document; with trace off in those on a host jihad.compat.consoleHosts names (T-721: the page console's
+        // own diagnosis, its answer scrubbed and bounded as the page console's lines are)
+        if (this._probe) {
           this._tops = this._tops.filter(t => liveTop(t.ref));
-          for (let t of this._tops) { let w = liveTop(t.ref); if (w) this._runProbe(w, t.host); }
+          for (let t of this._tops) { let w = liveTop(t.ref); if (w && (this._trace || this._named(t.host))) this._runProbe(w, t.host); }
         }
       }
       else if (data === PREF_YT_LITE) this._ytLite = boolPref(PREF_YT_LITE, true);
       else if (data === PREF_YT_STOP) this._ytStop = boolPref(PREF_YT_STOP, true);
       else if (data === PREF_ACTIVITY) this._activity = boolPref(PREF_ACTIVITY, false);
+      else if (data === PREF_CONSOLE_HOSTS) {
+        let was = this._hosts.join(",");
+        this._hosts = hostList(charPref(PREF_CONSOLE_HOSTS, ""));
+        if (this._hosts.join(",") !== was) this._consoleSync(true);
+      }
       return;
     }
     if (topic === "document-element-inserted") this._onDocument(subject);
+    else if (topic === "console-api-log-event") { try { this._onConsoleApi(subject); } catch (e) {} }
+  },
+
+  // ── the page console (T-721; PageLog above has the rules) ──
+  // On while jihad.compat.consoleHosts names a host: the console service's listener (the engine's errors, warnings and
+  // uncaught exceptions) and the console API's observer (console.error and the like). SAY: write that it is on or off.
+  _consoleSync: function (say) {
+    let want = this._hosts.length > 0, self = this;
+    if (want && !this._pageConsole) {
+      this._pageConsole = {
+        observe: function (m) { try { self._onConsoleMessage(m); } catch (e) {} },
+        QueryInterface: XPCOMUtils.generateQI([Ci.nsIConsoleListener])
+      };
+      try { Services.console.registerListener(this._pageConsole); } catch (e) { log("page console: no console service: " + e); }
+      try { Services.obs.addObserver(this, "console-api-log-event", false); } catch (e) { log("page console: no console API events: " + e); }
+    } else if (!want && this._pageConsole) {
+      try { Services.console.unregisterListener(this._pageConsole); } catch (e) {}
+      try { Services.obs.removeObserver(this, "console-api-log-event"); } catch (e) {}
+      this._pageConsole = null;
+    }
+    if (say) log(want ? "page console on for " + this._hosts.join(", ") + " (a line at most " + PAGE_LINE_BYTES + " bytes, at most " +
+                        PAGE_BUDGET.console + " console and " + PAGE_BUDGET.media + " media lines a 10 s, an address cut to its host)"
+                      : "page console off");
+  },
+
+  // whether host H is one jihad.compat.consoleHosts names now (itself or a subdomain)
+  _named: function (h) {
+    h = String(h || "").toLowerCase();
+    return !!h && this._hosts.some(d => h === d || h.endsWith("." + d));
+  },
+  // the named host of the top document of window W, or null (not a named host, not http or https, or gone)
+  _listedHostOf: function (w) {
+    try {
+      let uri = w.top.document.documentURIObject;
+      if (!uri || (uri.scheme !== "http" && uri.scheme !== "https")) return null;
+      let h = uri.asciiHost.toLowerCase();
+      return this._named(h) ? h : null;
+    } catch (e) { return null; }
+  },
+  _listedHostOfInner: function (id) {
+    if (!(id > 0) || !this._hosts.length) return null;
+    let w = null;
+    try { w = Services.wm.getCurrentInnerWindowWithId(id); } catch (e) { return null; }
+    return w ? this._listedHostOf(w) : null;
+  },
+
+  // the console service's message: an engine error or warning, or an uncaught exception, of a named host's page
+  _onConsoleMessage: function (m) {
+    if (!(m instanceof Ci.nsIScriptError)) return;          // a plain message is the browser's own (these lines among them)
+    let flags = m.flags, cat = m.category || "";
+    if (flags & Ci.nsIScriptError.infoFlag) return;
+    if (/^CSS/.test(cat)) return;                            // the style sheets' parse warnings (see above)
+    let host = this._listedHostOfInner(m.innerWindowID);
+    if (!host) return;
+    let kind = (flags & Ci.nsIScriptError.exceptionFlag) ? "exception" : (flags & Ci.nsIScriptError.warningFlag) ? "warning" : "error";
+    if (cat && cat !== "content javascript") kind += " (" + oneLine(cat).slice(0, 40) + ")";
+    PageLog.line("console", host, kind, srcWhere(m.sourceName, m.lineNumber, m.columnNumber), m.errorMessage);
+  },
+
+  // the console API's call: console.error, console.warn, a failed console.assert, console.exception
+  _onConsoleApi: function (subject) {
+    let ev = subject && (subject.wrappedJSObject || subject);
+    if (!ev) return;
+    let level = String(ev.level || "");
+    if (level !== "error" && level !== "warn" && level !== "assert" && level !== "exception") return;
+    let host = this._listedHostOfInner(Number(ev.innerID));
+    if (!host) return;
+    let args = ev.arguments || [], parts = [];
+    for (let i = 0; i < args.length && i < 8; i++) parts.push(argText(args[i]));
+    PageLog.line("console", host, "console." + level, srcWhere(ev.filename, ev.lineNumber, ev.columnNumber), parts.join(" "));
+  },
+
+  // ── the media pipeline of a named host's page (T-721) ──
+  // What the engine gives chrome: the element's error (MediaError's code and message) and, ChromeOnly, the MediaSource
+  // behind an element (mozMediaSourceObject) and the decoder's state (mozDebugReaderData: the decoders, frames decoded,
+  // the demuxer's buffers). From the MediaSource: its sourceopen, sourceended and sourceclose with its readyState, and
+  // each SourceBuffer's "error" (an append the engine could not parse or decode). What only the page's caller sees (an
+  // append or addSourceBuffer that threw, the player's endOfStream) comes from MEDIA_WATCH in the page. Every line asks
+  // first whether the host is still named: the pref emptied stops the pages already loaded too.
+  _watchMedia: function (win, host, sandbox, raw) {
+    let self = this;
+    let say = parts => { if (self._named(host)) PageLog.line("media", host, "media", "", parts); };
+    let out = Cu.exportFunction(function (kind, target, extra, arg) {
+      if (!self._named(host)) return;
+      try {
+        // the first argument: a string is the page's (scrubbed); anything else is named by its type only
+        let a = typeof arg === "string" ? [arg, true] : [arg === undefined ? "" : "[" + typeof arg + "]", false];
+        let msName = () => classOf(target) === "MediaSource" ? "MediaSource " + self._hookMediaSource(target, say, "") : "(not a MediaSource)";
+        if (kind === "append-threw") {
+          let name = classOf(target) === "SourceBuffer" ? self._sbName(target, null, say) : "(not a SourceBuffer)";
+          let n = "?"; try { let b = arg && arg.byteLength; if (typeof b === "number") n = String(b); } catch (x) {}
+          say([[name + " appendBuffer threw ", false], [errText(extra), true], [" (" + n + " bytes; buffered " + bufferedOf(target) + ")", false]]);
+        } else if (kind === "add") {
+          let name = classOf(extra) === "SourceBuffer" && classOf(target) === "MediaSource" ? self._sbName(extra, target, say) : "(not a SourceBuffer)";
+          say([[name + " made by addSourceBuffer(", false], a, [")", false]]);
+        } else if (kind === "add-threw") {
+          say([[msName() + " addSourceBuffer(", false], a, [") threw ", false], [errText(extra), true]]);
+        } else if (kind === "end") {
+          say([[msName() + " endOfStream(", false], a, [") called: readyState now " + target.readyState, false]]);
+        } else if (kind === "end-threw") {
+          say([[msName() + " endOfStream(", false], a, [") threw ", false], [errText(extra), true]]);
+        }
+      } catch (e) {}
+    }, sandbox);
+    Cu.evalInSandbox(MEDIA_WATCH, sandbox, "latest", "jihad-web-compat-media.js", 1)(raw, out);
+    // capture on the window: a media element's events do not bubble; the window's capture sees them first
+    win.addEventListener("loadstart", function (ev) {
+      try { let t = ev.target; if (self._named(host) && isMedia(t) && t.mozMediaSourceObject) self._hookMediaSource(t.mozMediaSourceObject, say, t.localName); } catch (e) {}
+    }, true);
+    win.addEventListener("error", function (ev) { try { if (self._named(host)) self._mediaError(ev.target, say); } catch (e) {} }, true);
+  },
+
+  // MS's number; the first time, its state changes and its SourceBuffers' errors watched (ON: the element's name)
+  _hookMediaSource: function (ms, say, on) {
+    let n = this._msNumbers.get(ms);
+    if (n) return n;
+    n = ++this._mediaSources;
+    this._msNumbers.set(ms, n);
+    let self = this, state = type => function () {
+      try { say([["MediaSource " + n + " " + type + ": readyState " + ms.readyState + ", duration " + secs(ms.duration) + ", " + ms.sourceBuffers.length + " SourceBuffer(s)", false]]); } catch (e) {}
+    };
+    for (let type of ["sourceopen", "sourceended", "sourceclose"]) ms.addEventListener(type, state(type), false);
+    let list = ms.sourceBuffers;
+    let all = function () { try { for (let i = 0; i < list.length; i++) self._sbName(list[i], ms, say); } catch (e) {} };
+    list.addEventListener("addsourcebuffer", all, false);
+    all();
+    if (on) say([["MediaSource " + n + " on a <" + on + ">: readyState " + ms.readyState, false]]);
+    return n;
+  },
+
+  // "MediaSource N SourceBuffer K" for SB (K its place in MS's list); the first time, its "error" watched
+  _sbName: function (sb, ms, say) {
+    let name = this._sbNames.get(sb);
+    if (name) return name;
+    let n = ms ? this._hookMediaSource(ms, say, "") : "?", k = "?";
+    try { let list = ms.sourceBuffers; for (let i = 0; i < list.length; i++) if (list[i] === sb) { k = i; break; } } catch (e) {}
+    name = "MediaSource " + n + " SourceBuffer " + k;
+    this._sbNames.set(sb, name);
+    sb.addEventListener("error", function () {
+      try { say([[name + " error: an append the engine could not use (buffered " + bufferedOf(sb) + (ms ? ", readyState " + ms.readyState : "") + ")", false]]); } catch (e) {}
+    }, false);
+    return name;
+  },
+
+  // a media element's error: its code and message, where it stood, and the decoder's state as the engine dumps it
+  _mediaError: function (t, say) {
+    if (!isMedia(t)) return;
+    let e = t.error;
+    if (!e) return;                       // an error event with no error: a <source> child's (the element tries the next)
+    const NAMES = {1: "MEDIA_ERR_ABORTED", 2: "MEDIA_ERR_NETWORK", 3: "MEDIA_ERR_DECODE", 4: "MEDIA_ERR_SRC_NOT_SUPPORTED"};
+    let ms = null; try { ms = t.mozMediaSourceObject; } catch (x) {}
+    let msn = ms ? ", MediaSource " + this._hookMediaSource(ms, say, "") + " " + ms.readyState : "";
+    // (a space after each address: a character next to it, a parenthesis or a comma, would be counted into its length)
+    say([["<" + t.localName + "> error " + e.code + " " + (NAMES[e.code] || "?") + ", readyState " + t.readyState + ", networkState " +
+          t.networkState + ", at " + secs(t.currentTime) + " s" + msn + " | message ", false], [e.message || "none", true],
+         [" | src ", false], [t.currentSrc, true]]);
+    let d = ""; try { d = String(t.mozDebugReaderData || ""); } catch (x) {}
+    let lines = d.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!lines.length) say([["reader: none (the element has no decoder now)", false]]);
+    for (let l of lines.slice(0, 16)) say([["reader: " + l, false]]);
   },
 
   _onDocument: function (doc) {
-    if (!this._enabled && !this._trace && !this._activity) return;
+    if (!this._enabled && !this._trace && !this._activity && !this._hosts.length) return;
     let uri = null, win = null;
     try { uri = doc.documentURIObject; win = doc.defaultView; } catch (e) { return; }
     if (!uri || !win || (uri.scheme !== "http" && uri.scheme !== "https")) return;
@@ -643,24 +1062,27 @@ JihadWebCompat.prototype = {
       // proxy and refused the page's window as its receiver, first trace round 2026-10-16).
       let raw = ("wrappedJSObject" in win) ? win.wrappedJSObject : win;
       let sandbox = Cu.Sandbox(win, {wantXrays: false, sameZoneAs: win, sandboxName: "jihad-web-compat"});
+      // the page console's host (T-721): the top document's, when jihad.compat.consoleHosts names it
+      let named = this._hosts.length ? this._listedHostOf(win) : null;
       if (this._trace) {
         let host = uri.asciiHost;
         Cu.exportFunction(function (s) { log("trace [" + host + "] " + s); }, sandbox, {defineAs: "__jihadTrace"});
         Cu.evalInSandbox(TRACE, sandbox, "latest", "jihad-web-compat-trace.js", 1)(raw);
-        // the probe: a diagnosis script from the pref, in the top document, once the page has had
-        // 25 s; what it returns is logged (page-controlled text — trace mode only). Its sandbox
-        // has the window as prototype so the script's bare names (document, getComputedStyle)
-        // resolve as in a page.
-        if (win === win.top) {
-          // one entry per window: a tab's window is the same object from one page to the next, and listed once per
-          // page it ran the next probe once per page — three form submissions for one (site-logins-switches, 2026-11-18)
-          this._tops = this._tops.filter(t => { let w = liveTop(t.ref); return w && w !== win; });
-          this._tops.push({ref: Cu.getWeakReference(win), host: host});
-          if (this._tops.length > 16) this._tops = this._tops.filter(t => liveTop(t.ref));
-          if (this._probe) {
-            let self = this;
-            setTimeout(function () { self._runProbe(win, host); }, (function () { try { return Services.prefs.getIntPref(PREF_PROBE_MS); } catch (e) { return 25000; } })());
-          }
+      }
+      // the probe: a diagnosis script from the pref, in the top document (trace mode, or a named host's page: then on
+      // demand only); what it returns is logged. Its sandbox has the window as prototype so the script's bare names
+      // (document, getComputedStyle) resolve as in a page.
+      if (win === win.top && (this._trace || named)) {
+        let host = uri.asciiHost;
+        // one entry per window: a tab's window is the same object from one page to the next, and listed once per
+        // page it ran the next probe once per page — three form submissions for one (site-logins-switches, 2026-11-18)
+        this._tops = this._tops.filter(t => { let w = liveTop(t.ref); return w && w !== win; });
+        this._tops.push({ref: Cu.getWeakReference(win), host: host});
+        if (this._tops.length > 16) this._tops = this._tops.filter(t => liveTop(t.ref));
+        // trace mode only: the probe set before the page runs in it once the page has had 25 s
+        if (this._trace && this._probe) {
+          let self = this;
+          setTimeout(function () { self._runProbe(win, host); }, (function () { try { return Services.prefs.getIntPref(PREF_PROBE_MS); } catch (e) { return 25000; } })());
         }
       }
       if (this._activity && win === win.top) {
@@ -690,22 +1112,30 @@ JihadWebCompat.prototype = {
         for (let n of names) this._installed.set(n, (this._installed.get(n) || 0) + 1);
         if (this._documents <= 3 || this._trace) log(uri.asciiHost + ": " + (names.length ? names.join(", ") : "nothing needed"));
       }
+      // the page console's media watch (T-721), every document of a page whose top document is on a named host: after
+      // the shims and in its own try, so that a failure of its own takes nothing else from the page
+      if (named) {
+        try { this._watchMedia(win, named, sandbox, raw); }
+        catch (e) { log("page media watch failed on " + named + ": " + oneLine(String(e)).slice(0, 200)); }
+      }
     } catch (e) { log("shims failed on " + String(uri.spec).replace(/[?#].*$/, "").replace(/^([a-z][a-z0-9+.-]*:\/\/)[^\/@]*@/i, "$1").slice(0, 100) + ": " + e); }
   },
 
   // the probe: a diagnosis script from the pref (base64), in a top document; what it returns is logged (page-controlled
-  // text — trace mode only). Its sandbox has the window as prototype so the script's bare names (document,
-  // getComputedStyle) resolve as in a page.
+  // text: trace mode, or a named host's page, where it is scrubbed and bounded as a page console line is). Its sandbox
+  // has the window as prototype so the script's bare names (document, getComputedStyle) resolve as in a page.
   _runProbe: function (win, host) {
     let src = "";
     try { src = atob(this._probe); } catch (e) { log("probe: the pref is not base64"); return; }
     if (!src) return;
+    let said = s => this._named(host) ? cutBytes(oneLine("probe [" + host + "] " + scrubText(cutAtSpace(s, 1500))), PAGE_LINE_BYTES - 8)
+                                       : "probe [" + host + "] " + s.slice(0, 6000);
     try {
       if (!win || win.closed) return;
       let psb = Cu.Sandbox(win, {sandboxPrototype: win, wantXrays: false, sameZoneAs: win, sandboxName: "jihad-web-compat-probe"});
       let r = Cu.evalInSandbox(src, psb, "latest", "jihad-web-compat-probe.js", 1);
-      log("probe [" + host + "] " + String(r).slice(0, 6000));
-    } catch (e) { log("probe [" + host + "] threw " + e); }
+      log(said(String(r)));
+    } catch (e) { log(said("threw " + e)); }
   },
 
   // for the settings page (wrappedJSObject)

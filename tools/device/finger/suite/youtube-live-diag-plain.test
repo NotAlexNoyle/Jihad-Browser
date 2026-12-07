@@ -1,0 +1,44 @@
+# T-721 (cavekit-modern-web.md R2): youtube-live-diag without trace mode (the review's F5). That script runs with
+# jihad.compat.trace=true, which wraps some hundred of the engine's calls in the page (TRACE in
+# components/jihadWebCompat.js); this one runs the same stream the same way with trace off, so that a failure seen in
+# both is not the trace's. The same page console (jihad.compat.consoleHosts=m.youtube.com: the page's console errors and
+# warnings, its uncaught exceptions and its media pipeline, every line scrubbed and bounded), the play tapped, turned
+# left, three minutes; no full screen (that was a probe's) and no probe but the last: the player's own word,
+# playabilityStatus and getDebugText()'s error fields (youtube-live-diag's "player" probe, the same script). A `probe`
+# step needs trace mode, so it is sent as what a probe step sends, the probe pref by the inject channel (base64, a
+# comment of its own at its end): on a page of a host jihad.compat.consoleHosts names the component runs it with
+# trace off, its answer scrubbed and cut to 300 bytes as a page console line is. The pref is left set: the run's prefs
+# are put back by daemon-stop.sh, and with trace off it runs on demand only, never again on a page's load.
+id: youtube-live-diag-plain
+section: Media and sound
+item: The live stream in software for three minutes with the page's console in the daemon's log and trace mode off (T-721): whatever youtube-live-diag records, without the trace's wrappers
+shells: enyo
+page: https://m.youtube.com/watch?v=rFZHOHl-L8A
+kit: cavekit-modern-web.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=false jihad.compat.consoleHosts=m.youtube.com jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=false
+wait log 'compat: page console on for m.youtube.com' 30
+wait rect 'sel:video' 60
+# each show-log stands right after the wait whose stretch it reads (a wait's mark is its own start)
+show-log 'compat: page'
+# the play
+dismiss 384 346
+wait log 'compat: page \[m\.youtube\.com\] media MediaSource [0-9]* sourceopen' 60
+show-log 'compat: page'
+wait quiet 'FATAL SIGNAL' 20
+show-log 'compat: page'
+turn left
+# three minutes
+wait quiet 'FATAL SIGNAL' 60
+show-log 'compat: page'
+wait quiet 'FATAL SIGNAL' 60
+show-log 'compat: page'
+wait quiet 'FATAL SIGNAL' 60
+show-log 'compat: page'
+# the player's own word: the one probe, by the probe pref
+setpref s jihad.compat.probe KGZ1bmN0aW9uKCl7dmFyIHA9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoIm1vdmllX3BsYXllciIpO2lmKCFwKXJldHVybiAicGxheWVyIG5vbmUiO3ZhciBvPVtdLHI9bnVsbCxkPW51bGw7dHJ5e3I9cC5nZXRQbGF5ZXJSZXNwb25zZSYmcC5nZXRQbGF5ZXJSZXNwb25zZSgpO31jYXRjaChlKXtvLnB1c2goInJlc3BvbnNlIHRocmV3ICIrZS5uYW1lKTt9dmFyIHM9ciYmci5wbGF5YWJpbGl0eVN0YXR1cztpZihzKXtvLnB1c2goInN0YXR1cz0iK3Muc3RhdHVzKTtpZihzLnJlYXNvbilvLnB1c2goInJlYXNvbj0iK3MucmVhc29uKTt2YXIgZXM9cy5lcnJvclNjcmVlbixwZT1lcyYmZXMucGxheWVyRXJyb3JNZXNzYWdlUmVuZGVyZXIsc3I9cGUmJnBlLnN1YnJlYXNvbjtpZihzcilvLnB1c2goInN1YnJlYXNvbj0iKyhzci5zaW1wbGVUZXh0fHwoc3IucnVuc3x8W10pLm1hcChmdW5jdGlvbih4KXtyZXR1cm4geC50ZXh0O30pLmpvaW4oIiIpKSk7fWVsc2Ugby5wdXNoKCJwbGF5YWJpbGl0eVN0YXR1cyBub25lIik7dHJ5e2Q9cC5nZXREZWJ1Z1RleHQmJnAuZ2V0RGVidWdUZXh0KHRydWUpO31jYXRjaChlKXtvLnB1c2goImRlYnVnIHRocmV3ICIrZS5uYW1lKTt9aWYoZCl7dmFyIGo9bnVsbDt0cnl7aj1KU09OLnBhcnNlKGQpO31jYXRjaChlKXt9aWYoail7dmFyIGs9T2JqZWN0LmtleXMoaikuZmlsdGVyKGZ1bmN0aW9uKHgpe3JldHVybiAvZXJyb3IvaS50ZXN0KHgpO30pO28ucHVzaCgiZGVidWcgIisoay5sZW5ndGg/ay5tYXAoZnVuY3Rpb24oeCl7cmV0dXJuIHgrIj0iK1N0cmluZyhqW3hdKS5zbGljZSgwLDgwKTt9KS5qb2luKCIgIik6ImVycm9yIG5vbmUiKSk7fWVsc2V7dmFyIG09LyI/W2Etel9dKmVycm9yW2Etel9dKiI/XHMqWzo9XVxzKiI/KFteIix9XG5dKikvaS5leGVjKGQpO28ucHVzaCgiZGVidWcgZXJyb3I9IisobT9tWzFdOiJub25lIikpO319ZWxzZSBvLnB1c2goImRlYnVnIG5vbmUiKTtyZXR1cm4gInBsYXllciAiK28uam9pbigiIHwgIik7fSkoKQovL3lvdXR1YmUtbGl2ZS1kaWFnLXBsYWlu
+wait line 'compat: probe \[m\.youtube\.com\] player' 30
+# the page's console said something in the three minutes: an exception, an engine error or warning, or a console call
+wait log 'compat: page \[m\.youtube\.com\] \(exception\|error\|warning\|console\.\)' 5
+shoot youtube-live-diag-plain
+turn up

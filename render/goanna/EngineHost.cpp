@@ -900,7 +900,13 @@ static void InstallClipboardHelper()
 // SCOPE, deliberate: only messages whose source is OUR chrome are printed. Errors from web content
 // are the site's business, would be high-volume on real browsing, and could echo page data into the
 // log, which F-163 forbids. $JIHAD_JS_CONSOLE=all lifts the filter for a debugging session; =0
-// turns the bridge off entirely.
+// turns the bridge off entirely. A page's own console for a diagnosis is the web-compat component's
+// (components/jihadWebCompat.js, T-721): jihad.compat.consoleHosts names the hosts, empty by default,
+// and it writes their pages' errors, warnings, uncaught exceptions and media states as plain console
+// messages ("compat: page [host] ..."), which this filter passes as the component's own, already
+// scrubbed (an address in a message cut to its scheme and host; a script's source to its scheme,
+// host and path's length, its last segment kept only when it is a .js file's name), cut to 300
+// bytes and held to 50 console and 30 media lines a 10 s.
 //
 // F-8 tightening — the first version of this filter passed `about:` wholesale and passed EVERY
 // empty source, and both are reachable by content: `about:blank` (and `about:srcdoc`) are the

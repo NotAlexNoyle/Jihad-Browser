@@ -300,6 +300,14 @@ pref("jihad.blocking.extra", "");
 // eMMC saturated by the swap and the cache's writes together (cavekit-device-headroom.md R1)
 pref("jihad.cache.noDiskPaths", "googlevideo.com/videoplayback");
 pref("jihad.compat.trace", false);         // a diagnosis mode: logs which engine call threw an XPCOM result to the page, with the page's stack
+// a diagnosis mode (T-721, components/jihadWebCompat.js): the hosts, a comma list ("m.youtube.com"; a name takes its
+// subdomains), whose pages' console errors and warnings, uncaught exceptions and media states (the element's error, the
+// MediaSource's states, a SourceBuffer's errors) reach the daemon's log as "compat: page [host] ..." lines: an address
+// and a script's source cut to scheme and host and its path's length (a source's .js file name kept), a query, an IP
+// address, an email address, a run of seven digits or more and a mailto:/tel:/sms:/data:/javascript: address to their
+// length, each line at most 300 bytes, at most 50 console lines and 30 media lines a 10 s; the finger tool's on-demand
+// probe also runs on these hosts' pages. Empty: off, as it ships.
+pref("jihad.compat.consoleHosts", "");
 
 // --- CSS :has() (the owner, 2026-10-16: "enable :has() by default in all 3 variants") — the engine
 // implements the selector but ships it off (layout/style/nsCSSPseudoClassList.h gates it on this

@@ -1,0 +1,24 @@
+# T-697 (yt10): YouTube in full screen with the hardware decoder. yt9: the inline player (768x432 at a ratio of 1) is
+# offered "medium tiny auto" only (360p at most: YouTube offers no level taller than the player's box); in full screen
+# the box is the screen's. The player is put in full screen from the probe (full-screen-api.allow-trusted-requests-only
+# off for this run: a probe is no gesture), then its levels and choice are read, and 60 s of its frames counted.
+id: yt-fs-480
+section: Media and sound
+item: YouTube's watch page in full screen with the hardware decoder: the levels offered, the one picked, 60 s of frames
+shells: enyo
+page: https://m.youtube.com/watch?v=ZgZM0ewM4lU
+kit: cavekit-youtube-acceleration.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true full-screen-api.allow-trusted-requests-only=false
+wait rect 'sel:video' 60
+dismiss 384 346
+wait line 'jihad-omx. create' 40
+wait quiet 'FATAL SIGNAL' 25
+probe fs '(function(){var p=document.getElementById("movie_player")||document.querySelector("video");var f=p.requestFullscreen||p.mozRequestFullScreen;if(!f)return "no request";f.call(p);return "asked";})()'
+wait quiet 'FATAL SIGNAL' 20
+probe levels '(function(){var p=document.getElementById("movie_player");var l=p&&p.getAvailableQualityLevels?p.getAvailableQualityLevels().join(" "):"no api";var q=p&&p.getPlaybackQuality?p.getPlaybackQuality():"?";var v=document.querySelector("video");var fe=document.fullscreenElement||document.mozFullScreenElement;return "fs="+(fe?fe.id||fe.tagName:"none")+" levels="+l+" now="+q+" video="+(v?v.videoWidth+"x"+v.videoHeight+" box "+v.clientWidth+"x"+v.clientHeight:"none");})()'
+probe frames0 '(function(){var v=document.querySelector("video");var q=v.getVideoPlaybackQuality();return "t="+v.currentTime.toFixed(1)+" total="+q.totalVideoFrames+" dropped="+q.droppedVideoFrames+" paused="+v.paused+" size="+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL' 60
+probe frames60 '(function(){var v=document.querySelector("video");var q=v.getVideoPlaybackQuality();return "t="+v.currentTime.toFixed(1)+" total="+q.totalVideoFrames+" dropped="+q.droppedVideoFrames+" paused="+v.paused+" size="+v.videoWidth+"x"+v.videoHeight;})()'
+shoot yt-fs
+expect probe-has 'paused=false'

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     The protective rules of the email and phone links (cavekit-email-phone-links.md R7: the T-711 review's F1, F2, F3 and
+     the T-712 review's F2; T-714; the scripts tools/device/finger/suite/links-guard-*.test). Every control at a fixed
+     place of the document (CSS px, the page not scaled: width=device-width), 180x60 in columns at x 20 and x 420; nothing
+     at x 384 (where card-back taps the card view when the system does not go straight back to this card). Only made-up
+     addresses and numbers (example.com, 555-01xx); every address holds "zandavel" and every number "312-555-01", the
+     words the log checks look for (the same as jihad-links-ways.html's, which no script reads together with this page).
+     The page writes nothing to its console: no line of it can reach a log (a window.open a sandbox refuses is caught).
+     Nothing changes on the page after "ready" below document y 56: no hover, focus or active style, no caret.
+       #state   430,8              "ready" once the page and its frames are in
+       #note    430,30             what the page's own timers did (above every compared picture)
+       #calib   430,56   300x40    a plain block for the calibration tap (no link)
+     LONG below: a mailto: of 400 recipients (long0.zandavel@example.com, ...), some 11 KB: its recipients alone pass the
+     8 KiB the daemon hands an app (T-712), so it opens nothing.
+     ?k=idle (the default): the three above only
+     ?k=burst: 3 s after the load, with no tap, the location set five times 300 ms apart (all five timers set at the load:
+       a card behind another app clamps a timer set then, not one already set): sms:+1-312-555-0183, then
+       tel:+1-312-555-0184, mailto:burst.zandavel@example.com, tel:+1-312-555-0185, mailto:burst2.zandavel@example.com.
+       The first is let through; the four after it name the other two apps, so the system's list of running apps tells
+       each of them apart from the first (an app already open is not opened again). #note "burst: N of 5"
+     ?k=frames: 3 s after the load one hidden frame of tel:+1-312-555-0186 ("frames: 1"), 200 ms later nineteen more,
+       mailto:framesN.zandavel@example.com and sms:+1-312-555-0187 in turn ("frames: 20")
+     ?k=refresh&n=N&t0=T: a meta refresh loop the parser reads (no script runs at its time): n=0 goes to n=1 after 2 s;
+       n=1 (T taken then) to n=4 each go to the next after 1 s, n=4 is the last. Each of n=1..3 parsed within 2.2 s of T
+       holds a hidden frame ?k=refresh-inner&to=mail|tel|sms (n=1 mail, 2 tel, 3 sms) whose own meta refresh goes at once
+       to mailto:refresh.zandavel@example.com, tel:+1-312-555-0188 or sms:+1-312-555-0189: every launch of the loop falls
+       inside 3 s of its first. #note "refresh: N" ("refresh: 4 (the last)")
+     ?k=window: #tel-link 20,60, tel:+1-312-555-0181; 3 s after the load, with no tap, the location set to LONG (let
+       through by the rate, refused as too long, nothing opened, not said), 300 ms later to sms:+1-312-555-0182 (held:
+       inside 3 s of the one before); a tap on #tel-link after that is its own launch
+     ?k=long[&do=timer&wait=S]: #long-mail 20,60, a link to LONG; with do=timer the location set to LONG S seconds (3 by
+       default) after the load, with no tap (#note "long: armed", "long: fired")
+     ?k=sandbox: three frames, their sandbox set before their address
+       #sb-plain   20,60   340x200  sandbox="allow-scripts": ?k=sb-inner&box=plain
+       #sb-popups  20,300  340x200  sandbox="allow-scripts allow-popups": ?k=sb-inner&box=popups
+       #sb-src     420,60  160x80   sandbox="allow-scripts", its own address sms:+1-312-555-0190
+     ?k=sb-inner&box=plain|popups (inside a frame): #inner-mail at 10,10 160x80 (a tap at the frame's 90,50), a mailto:
+       link (sandbox.zandavel@example.com, popups.zandavel@example.com); #inner-open at 180,10 160x80 (260,50), a button
+       whose onclick is window.open of mailto:sandbox-open.zandavel@example.com. box=plain only, with no tap: 3 s after
+       its load its location set to tel:+1-312-555-0191, 500 ms later window.open of
+       mailto:sandbox-timer.zandavel@example.com
+     ?k=view[&movie=1]: a long page (4200 px) of coloured bands 100 px tall, each its own colour and "line N" at x 620, so a
+       picture tells one scroll from another. Its links go to the redirect responder on port 8087 of this host
+       (tools/host/jihad-redirect-serve.py: a 302 to a fixed mailto:, tel: or sms: address), below the first screen:
+       #view-mail  20,1650   /r/mail
+       #view-tel   20,1750   /r/tel
+       #view-sms   420,1760  /r/sms
+       #movie      420,1480  320x240 (movie=1): jihad-plant-frozen.swf, a still movie of ten coloured squares
+       Without the movie nothing stands at the document's 300..470 x 1640..1740 (a pinch's two fingers at the screen's
+       309,560 and 459,560 with the card at 1200, which puts that point under them in the three shells). -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-links-guard</title>
+<script>
+var q = location.search;
+function arg(name, re) { var m = new RegExp("[?&]" + name + "=(" + re + ")").exec(q); return m ? m[1] : ""; }
+var k = arg("k", "[a-z-]+") || "idle";
+var n = +(arg("n", "[0-9]+") || 0), t0 = +(arg("t0", "[0-9]+") || 0);
+// ?k=refresh: the loop's next load, a meta refresh written while the page is parsed
+if (k === "refresh") {
+  if (n === 1) { t0 = Date.now(); }
+  if (n < 4) {
+    document.write('<meta http-equiv="refresh" content="' + (n === 0 ? 2 : 1) + ';url=' + location.pathname +
+                   '?k=refresh&amp;n=' + (n + 1) + '&amp;t0=' + t0 + '">');
+  }
+}
+var INNER = {mail: "mailto:refresh.zandavel@example.com", tel: "tel:+1-312-555-0188", sms: "sms:+1-312-555-0189"};
+if (k === "refresh-inner" && INNER[arg("to", "[a-z]+")]) {
+  document.write('<meta http-equiv="refresh" content="0;url=' + INNER[arg("to", "[a-z]+")] + '">');
+}
+</script>
+<style>
+body{margin:0;background:#fff;color:#000;font:16px sans-serif}
+.t{position:absolute;width:180px;height:60px;margin:0;padding:0;border:0;display:block;background:#dfe9ff;color:#036;
+   text-decoration:none;font:16px/60px sans-serif;text-align:center;white-space:nowrap;overflow:hidden;border-radius:6px;
+   -moz-appearance:none;cursor:default}
+button.t{background:#e4f2dc;color:#163}
+a:focus,a:hover,a:active,button:focus,button:hover,button:active{outline:none}
+button::-moz-focus-inner{border:0;padding:0}
+#calib{position:absolute;left:430px;top:56px;width:300px;height:40px;line-height:40px;background:#f4f4f4;color:#333}
+.inner{top:10px;width:160px;height:80px;line-height:80px}
+.band{position:absolute;left:0;width:100%;height:100px;margin:0}
+.line{position:absolute;left:620px;font:16px sans-serif;color:#222}
+iframe.box{position:absolute;border:0;margin:0;padding:0}
+</style></head>
+<body>
+<div id="state" style="position:absolute;left:430px;top:8px">-</div>
+<div id="note" style="position:absolute;left:430px;top:30px">-</div>
+<div id="calib">Calibration (not a link)</div>
+<script>
+function el(id) { return document.getElementById(id); }
+function note(s) { el("note").textContent = s; }
+function longMail() {
+  var a = [];
+  for (var i = 0; i < 400; i++) { a.push("long" + i + ".zandavel@example.com"); }
+  return "mailto:" + a.join(",");
+}
+// a control of the page: an <a> or a <button> of the class t at x, y
+function control(tag, id, x, y, text, extra) {
+  document.body.insertAdjacentHTML("beforeend", "<" + tag + ' id="' + id + '" class="t" style="left:' + x + "px;top:" + y +
+    'px"' + (tag === "button" ? ' type="button"' : "") + (extra || "") + ">" + text + "</" + tag + ">");
+  return el(id);
+}
+function hidden(src) {
+  var f = document.createElement("iframe");
+  f.src = src;
+  f.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;border:0;visibility:hidden";
+  document.body.appendChild(f);
+}
+function sandboxed(id, flags, src, x, y, w, h) {
+  var f = document.createElement("iframe");
+  f.id = id; f.className = "box";
+  f.setAttribute("sandbox", flags);   // before the address: the flags of the frame's first load
+  f.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px";
+  f.src = src;
+  document.body.appendChild(f);
+}
+// the redirect responder (tools/host/jihad-redirect-serve.py, started by the fixture redirect-server) on this host
+var redir = "http://" + location.hostname + ":8087/r/";
+var here = location.pathname;
+var box = arg("box", "[a-z]+");
+if (k === "window") {
+  control("a", "tel-link", 20, 60, "Phone link").href = "tel:+1-312-555-0181";
+} else if (k === "long") {
+  control("a", "long-mail", 20, 60, "Email, too long").href = longMail();
+} else if (k === "sandbox") {
+  sandboxed("sb-plain", "allow-scripts", here + "?k=sb-inner&box=plain", 20, 60, 340, 200);
+  sandboxed("sb-popups", "allow-scripts allow-popups", here + "?k=sb-inner&box=popups", 20, 300, 340, 200);
+  sandboxed("sb-src", "allow-scripts", "sms:+1-312-555-0190", 420, 60, 160, 80);
+} else if (k === "sb-inner") {
+  document.body.style.background = box === "popups" ? "#eef8e8" : "#fbeeee";
+  el("calib").style.display = "none";
+  control("a", "inner-mail", 10, 10, "Email link", "").href =
+    box === "popups" ? "mailto:popups.zandavel@example.com" : "mailto:sandbox.zandavel@example.com";
+  el("inner-mail").className = "t inner";
+  control("button", "inner-open", 180, 10, "Email, window.open").className = "t inner";
+  el("inner-open").onclick = function () {
+    try { window.open("mailto:sandbox-open.zandavel@example.com"); } catch (e) {}
+  };
+} else if (k === "view") {
+  for (var b = 2; b < 42; b++) {
+    document.body.insertAdjacentHTML("beforeend", '<div class="band" style="top:' + b * 100 + "px;background:hsl(" +
+      (b * 47) % 360 + ',55%,82%)"></div><div class="line" style="top:' + (b * 100 + 40) + 'px">line ' + b + "</div>");
+  }
+  document.body.insertAdjacentHTML("beforeend", '<div style="height:4200px"></div>');
+  control("a", "view-mail", 20, 1650, "Redirect to Email").href = redir + "mail";
+  control("a", "view-tel", 20, 1750, "Redirect to Phone").href = redir + "tel";
+  control("a", "view-sms", 420, 1760, "Redirect to Text").href = redir + "sms";
+  if (arg("movie", "1")) {
+    document.body.insertAdjacentHTML("beforeend", '<embed id="movie" src="jihad-plant-frozen.swf" ' +
+      'type="application/x-shockwave-flash" width="320" height="240" style="position:absolute;left:420px;top:1480px;margin:0">');
+  }
+} else if (k === "refresh") {
+  // the loop's launches: a frame whose own meta refresh goes to the app's address, while within 2.2 s of the first
+  if (n >= 1 && n <= 3 && Date.now() - t0 < 2200) { hidden(here + "?k=refresh-inner&to=" + ["", "mail", "tel", "sms"][n]); }
+  note("refresh: " + n + (n === 4 ? " (the last)" : ""));
+}
+var BURST = ["sms:+1-312-555-0183", "tel:+1-312-555-0184", "mailto:burst.zandavel@example.com", "tel:+1-312-555-0185",
+             "mailto:burst2.zandavel@example.com"];
+function later(ms, f) { setTimeout(f, ms); }
+window.addEventListener("load", function () {
+  el("state").textContent = "ready";
+  if (k === "burst") {
+    note("burst: armed");
+    BURST.forEach(function (to, i) {
+      later(3000 + 300 * i, function () { note("burst: " + (i + 1) + " of 5"); location.href = to; });
+    });
+  } else if (k === "frames") {
+    note("frames: armed");
+    later(3000, function () { hidden("tel:+1-312-555-0186"); note("frames: 1"); });
+    later(3200, function () {
+      for (var i = 1; i < 20; i++) { hidden(i % 2 ? "mailto:frames" + i + ".zandavel@example.com" : "sms:+1-312-555-0187"); }
+      note("frames: 20");
+    });
+  } else if (k === "window") {
+    note("window: armed");
+    later(3000, function () { note("window: long"); location.href = longMail(); });
+    later(3300, function () { note("window: sms"); location.href = "sms:+1-312-555-0182"; });
+  } else if (k === "long" && arg("do", "[a-z]+") === "timer") {
+    note("long: armed");
+    later(1000 * (+arg("wait", "[0-9]+") || 3), function () { note("long: fired"); location.href = longMail(); });
+  } else if (k === "sb-inner" && box === "plain") {
+    later(3000, function () { location.href = "tel:+1-312-555-0191"; });
+    later(3500, function () { try { window.open("mailto:sandbox-timer.zandavel@example.com"); } catch (e) {} });
+  }
+});
+</script>
+</body></html>

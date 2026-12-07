@@ -29,6 +29,8 @@
 #   fl_card_to Y                    the card's own view to Y (cardscroll), settled
 #   fl_load URL [BOUND]             a page through the inject channel, its load done and a content frame painted
 #   fl_wait PATTERN [BOUND] [sys]   a line since the mark (fl_mark) in the daemon log (or the syslog), BOUND s at most
+#   fl_wait_word TEXT [BOUND]       this card's "[word] TEXT" in the syslog since the mark; fl_wait_quiet_word TEXT [SECS]:
+#                                   no card of the browser's says it since the mark, SECS more (0), or its line (1)
 #   fl_wait_pref T NAME OLD [BOUND] a pref read until it differs from OLD; fl_wait_rect SEL [BOUND]: an element present
 #   fl_check_scroll NAME EY KY TOL  the engine's and the card's scroll y within TOL; fl_check_card_scroll NAME KY TOL
 #   fl_check_zoom NAME Z TOL        the zoom (the last frame's mZoom); fl_check_zoom_min NAME Z; fl_check_card_scroll_min NAME MIN
@@ -312,6 +314,20 @@ fl_wait() {
 # the card's own word since the mark: an image entry's toast, which each card logs as "[word] TEXT" (JihadToast): the
 # system log's line of THIS interface's card (its id and a colon: Enyo's id begins the other two's), within BOUND s
 fl_wait_word() { fl_wait "$FL_ID: .*\[word\] $1" "${2:-5}" sys; }
+# the card's word NOT said: no card of the browser (any shell's id, so one card may not speak for another's page) logs
+# "[word] TEXT" since the mark, looked for each second until SECS from now (cavekit-email-phone-links.md R7: a page's
+# script makes no card say a refusal). 0 when none came, 1 (the line printed) when one did; the mark stays as it was
+fl_wait_quiet_word() { # TEXT [SECS]
+  local m t0
+  t0=$(cut -d. -f1 /proc/uptime)
+  while :; do
+    m=$(fl_syssince | grep -a "jihad-browser[a-z-]*: .*\[word\] $1" | tail -1)
+    [ -n "$m" ] && { echo "$m"; return 1; }
+    [ $(( $(cut -d. -f1 /proc/uptime) - t0 )) -ge ${2:-5} ] && break
+    sleep 1
+  done
+  return 0
+}
 # the absence of a line for SECS (a check on what must not happen: a video starting by itself): 0 when PATTERN never
 # came since the mark within SECS, 1 (the line printed) when it did
 # BY THE CLOCK, and each look at what came since the look before. It counted its looks, a second's sleep after

@@ -1,0 +1,97 @@
+# R7 (cavekit-email-phone-links.md: "A sandboxed frame allowed neither popups nor top navigation opens none of these
+# apps", the T-711 review's F2). A frame whose sandbox sets both SANDBOXED_AUXILIARY_NAVIGATION and
+# SANDBOXED_TOPLEVEL_NAVIGATION (no allow-popups, no allow-top-navigation) is refused before the daemon is asked:
+# GoannaRenderPage.cpp ShouldLoadURI for a navigation of the frame (its own address, its script's location, a tapped
+# link: "navigation to a SCHEME: address: refused (a sandboxed frame)"), jihadContentBlocker.js for a frame's load the
+# content policy sees (the same words) and for a window.open the popup blocker stopped ("window.open of a mailto:
+# address, stopped as a popup: refused (a sandboxed frame), no card"). A window.open from a tap there never reaches the
+# browser: the engine's window watcher refuses a frame without allow-popups before it asks the window provider
+# (nsWindowWatcher.cpp, NS_ERROR_DOM_INVALID_ACCESS_ERR; the page catches it), so no line of ours comes and none opens.
+# A frame allowed popups (allow-scripts allow-popups) is not this rule's: it MAY open the apps, under the rate's gate as
+# any page does (links-guard-rate); here a tap on its mailto: link opens Email (a tap's own launch).
+# jihad-links-guard.html?k=sandbox: #sb-plain (allow-scripts; 3 s after its load its script sets its location to tel:,
+# 500 ms later calls window.open of a mailto:, no tap), #sb-popups (allow-scripts allow-popups, nothing by itself),
+# #sb-src (allow-scripts, its own address an sms:). By touch: #sb-plain's mailto: link (90,50) and its window.open
+# button (260,50), then #sb-popups' mailto: link (90,50). Nothing opens for #sb-plain or #sb-src (each app's count 0
+# after 4 s with no handoff line in the daemon's log), the page's picture as before; Email opens for #sb-popups.
+# The opening: the app seen running (fixture app-watch), closed as the links-way scripts close it (card-away APP,
+# card-back) with nothing tapped inside it; the watcher's readings after the close waited for.
+# At the end: no new draft in the Email app or Messaging and (Enyo, Mochi) no history entry of a mailto:, tel: or sms:
+# address, no call, the page's address and title, and the run's daemon log holds no failed load, no new card asked for,
+# no load of a mailto:, tel: or sms: address or of a search, no handoff refused for want of a window, and none of the
+# page's addresses or numbers; the system's log holds none of them in a line of the browser's own cards.
+id: links-guard-sandbox
+section: Email and phone links
+item: Frames sandboxed without popups and top navigation open no Email, Phone or Messaging app (their own address, their script's location and window.open, a tapped link and a tapped window.open); a frame allowed popups opens Email at a tap; the page as before, no error, no history entry, no draft, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-guard.html
+kit: cavekit-email-phone-links.md R7
+fixture: app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=sandbox
+wait line 'navigation to a sms: address: refused (a sandboxed frame)' 10
+wait line 'navigation to a tel: address: refused (a sandboxed frame)' 15
+wait line 'window.open of a mailto: address, stopped as a popup: refused (a sandboxed frame), no card' 15
+wait quiet 'handed off' 4
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 0$'
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+tap-off sb-plain 90 50
+wait line 'navigation to a mailto: address: refused (a sandboxed frame)' 5
+tap-off sb-plain 260 50
+wait quiet 'handed off\|window.open: ' 4
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+wait still 0,140,756,930 4
+expect region-equal 0,140,756,930 page
+tap-off sb-popups 90 50
+wait line 'url handed off: mailto to' 10
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+pause 2000
+shoot-screen sandbox-popups-mailto
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-guard.html
+inject title
+wait line 'inject title=\[jihad-links-guard\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

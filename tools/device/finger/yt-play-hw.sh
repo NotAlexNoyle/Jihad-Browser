@@ -33,6 +33,8 @@ mkdir -p /media/internal/jihad-stream; luna-send -n 1 palm://com.palm.systemmana
 tail -n +$n0 $L | grep -a -o 'trace taken [a-z]* https://[^ ]*googlevideo.com/videoplayback[^ ]*' | grep -o -E '(itag|mime)=[^&]*' | sort | uniq -c | head -8
 tail -n +$n0 $L | grep -a 'probe \[' | sed 's/.*probe /probe /' | head -3
 tail -n +$n0 $L | grep -a 'youtube: ' | head -2 | cut -c1-160
+tail -n +$n0 $L | grep -a 'play() \(allowed\|refused\|blocked\)\|autoplay\|MediaDecodeError\|media error\|NS_ERROR_DOM_MEDIA' | head -12 | cut -c1-170
+tail -n +$n0 $L | gzip > /tmp/fl-ytlog-$TAG.gz   # the run's whole daemon log, for the host to take
 tail -n +$n0 $L | grep -a 'jihad-omx\] \(open: executing\|not taken\|fallback\|create\|give back\|FAILED\)' | head -8 | cut -c1-160
 close_all; sleep 3
 sh /tmp/set-prefs.sh enyo "$P" >/dev/null 2>&1

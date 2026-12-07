@@ -1,0 +1,125 @@
+# R7 (cavekit-email-phone-links.md: "A page cannot open the Email, Phone or Messaging app more than once in three
+# seconds without a person's tap or key (a script's loop, a refresh or redirect loop, many frames or popups); a tap's own
+# link always opens", the T-711 review's F1). The daemon's gate (BrowserPageGoanna.cpp handoffGate): a page's launch with
+# no tap goes when the page launched none without a tap in the last 3 s, else it is dropped and said by its scheme alone
+# ("url handoff: a SCHEME: address dropped (a page's launches without a tap, one in 3 s)"); the first launch of a tap or
+# key on the page within the second after it always goes. On jihad-links-guard.html, with no tap:
+#   ?k=burst     the location set five times 300 ms apart: sms:, then tel:, mailto:, tel:, mailto:
+#   ?k=frames    a hidden frame of tel:, 200 ms later nineteen more of mailto: and sms:
+#   ?k=refresh   a meta refresh loop (a load a second, four loads) whose first loads hold a frame whose own meta refresh
+#                goes to mailto:, then tel: (then sms:), every launch within 3 s of the first
+# In each the first launch opens its app and every later one names one of the other two apps, so the system's own list
+# of running apps (fixture app-watch, outside the browser's logs) tells them apart: an app opened by a later launch would
+# be counted (an app already open would not be opened a second time, so the same scheme again would prove nothing). After
+# the flood: the daemon's drop lines, 4 s with no handoff line, then each other app's count unchanged. Then ?k=window: with
+# no tap a launch let through (a mailto: too long to open: nothing opens, nothing said, the 3 s begun) and 300 ms later
+# one held (sms:); a tap on a tel: link right after, inside the 3 s the page's scripts are held for, opens the Phone app.
+# The counts go on through the script: Messaging 1 (burst), Phone 1 (frames), Email 1 (refresh), Phone 2 (the tap).
+# Each opening: the app seen running (its APP.shut gone, APP.opened counting it), then it is closed as the links-way
+# scripts close it (card-away APP, card-back) with nothing tapped inside it; the watcher's readings after the close are
+# waited for (reads.owed gone) and the app is seen shut.
+# At the end: no new draft in the Email app or Messaging and (Enyo, Mochi) no history entry of a mailto:, tel: or sms:
+# address (no new-* file), no call, the page's address and title, and the run's daemon log (emptied at the script's
+# start) holds no failed load, no new card asked for, no load of a mailto:, tel: or sms: address or of a search, no
+# handoff refused, and none of the page's addresses or numbers; the system's log holds none of them in a line of the
+# browser's own cards.
+id: links-guard-rate
+section: Email and phone links
+item: A page's script, its frames and a refresh loop launching the Email, Phone or Messaging app with no tap open one app in three seconds, the rest dropped; a tap on a link right after still opens; no error, no history entry, no draft, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-guard.html
+kit: cavekit-email-phone-links.md R7
+fixture: app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=burst
+wait line 'url handed off: sms to' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+wait line 'url handoff: a tel: address dropped (a page.s launches without a tap, one in 3 s)' 5
+wait line 'url handoff: a mailto: address dropped (a page.s launches without a tap, one in 3 s)' 5
+wait text note "burst: 5 of 5" 10
+wait quiet 'handed off' 4
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+card-away com.palm.app.messaging
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=frames
+wait line 'url handed off: tel to' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+wait line 'url handoff: a mailto: address dropped (a page.s launches without a tap, one in 3 s)' 5
+wait line 'url handoff: a sms: address dropped (a page.s launches without a tap, one in 3 s)' 5
+wait text note "frames: 20" 10
+wait quiet 'handed off' 4
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+card-away com.palm.app.phone
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=refresh&n=0
+wait line 'url handed off: mailto to' 20
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+wait line 'url handoff: a tel: address dropped (a page.s launches without a tap, one in 3 s)' 10
+wait text note "refresh: 4 (the last)" 15
+wait quiet 'handed off' 4
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=window
+wait line 'url handoff: a mailto: address too long to hand off (past 8 KiB without its body), not told (no tap on this page)' 15
+wait line 'url handoff: a sms: address dropped (a page.s launches without a tap, one in 3 s)' 5
+tap tel-link
+wait line 'url handed off: tel to' 5
+expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 2$'
+pause 2000
+shoot-screen window-tap-tel
+card-away com.palm.app.phone
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+wait text state "ready" 10
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-guard.html
+inject title
+wait line 'inject title=\[jihad-links-guard\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

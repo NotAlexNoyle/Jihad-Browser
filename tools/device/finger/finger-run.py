@@ -26,6 +26,8 @@
 #   wait load|painted|zoom|settled [BOUND]      a mark with a bound (a wait that times out is a FAILED check)
 #   wait word TEXT [BOUND]              the card's own word since the last gesture: an image entry's toast, which each card
 #                                       logs as "[word] TEXT" (the system's log, this interface's card's lines only)
+#   wait quiet-word TEXT SECS           no card of the browser (any shell's) says TEXT since the last mark, for SECS from
+#                                       now: a word a page's script must not bring (the system's log); its coming FAILS
 #   wait rect SEL [BOUND] | wait line PATTERN [BOUND] | wait still REGION [BOUND] | wait changed REGION [BOUND] |
 #   wait text SEL TEXT [BOUND]
 #   calibrate SEL [TOL]                 the page-top calibration tap (the round stops on a disagreement)
@@ -172,7 +174,7 @@ def lint(tests):
             if verb in ("sleep", "usleep"):
                 errs.append(f"{t['id']}:{n}: `{verb}` is not a verb of the form (wait on a mark)")
             elif verb == "wait":
-                if not a or a[0] not in ("load", "painted", "zoom", "settled", "rect", "rect-ok", "dialogs-ok", "gone", "line", "still", "changed", "content", "differs", "text", "url", "pref", "log", "quiet", "word"):
+                if not a or a[0] not in ("load", "painted", "zoom", "settled", "rect", "rect-ok", "dialogs-ok", "gone", "line", "still", "changed", "content", "differs", "text", "url", "pref", "log", "quiet", "word", "quiet-word"):
                     errs.append(f"{t['id']}:{n}: wait needs a mark: load|painted|zoom|settled|rect SEL|gone SEL|line PATTERN|still REGION|changed REGION|differs REGION SAMPLE|text SEL TEXT|url PART|pref T NAME TEXT|quiet PATTERN SECS")
                 pending = None
             elif verb in GESTURES:
@@ -267,6 +269,8 @@ def compile_steps(t, shell=None):
                 out.append(f'fl_wait_word {q[1]} {b or 5} >/dev/null && echo "WAIT ok {n}-word: the card said [{m[1]}]" || fl_check FAIL "{n}-wait-word" "the card never said {m[1]} within the bound"')
             elif mark == "quiet":
                 out.append(f'fl_mark; l=$(fl_wait_quiet {q[1]} {b or 10}) && fl_check ok "{n}-quiet" "no line {m[1]} for {b or 10} s" || fl_check FAIL "{n}-wait-quiet" "the line came: $l"')
+            elif mark == "quiet-word":     # since the last mark, not a new one: a word said before this step counts
+                out.append(f'l=$(fl_wait_quiet_word {q[1]} {b or 5}) && fl_check ok "{n}-quiet-word" "no card said {m[1]} (since the mark, {b or 5} s more)" || fl_check FAIL "{n}-wait-quiet-word" "a card said it: $l"')
             elif mark == "still":
                 out.append(f'fl_wait_still {q[1]} {b or 4} && echo "WAIT ok {n}-still {m[1]}" || fl_check FAIL "{n}-wait-still" "the region {m[1]} never held still"')
             elif mark == "log":

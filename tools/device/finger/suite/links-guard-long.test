@@ -1,0 +1,84 @@
+# R7 (cavekit-email-phone-links.md: "A link refused as too long to open is said ("This link is too long to open.") by
+# the card whose page made it, after that page's own tap; a page's script, in that card or another, makes no card say
+# it", the T-712 review's F2). A mailto:, tel: or sms: address whose recipients, subject or number alone pass the 8 KiB
+# the daemon hands an app opens nothing (BrowserPageGoanna.cpp personalRefused); the cards are told ("link-refused",
+# "long": the card in front says the words, a toast each shell logs as "[word] TEXT", which `wait word` reads in the
+# system's log under this interface's id, and `shoot-screen` keeps as the screen shows it) only when this page had a tap
+# or key in the last second: "url handoff: a mailto: address too long to hand off (past 8 KiB without its body), the
+# card told" or "..., not told (no tap on this page)". jihad-links-guard.html?k=long: #long-mail, a mailto: of 400
+# recipients (some 11 KB, their addresses alone past 8 KiB); with do=timer the page's script sets its location to the
+# same address with no tap.
+#   1. the script with no tap, in the one card: the daemon's "not told", no card of the browser says the words
+#      (`wait quiet-word`: the system's log since the launch, 5 s more), nothing opens
+#   2. a tap on #long-mail: "the card told", the card says "This link is too long to open." (its screen kept), nothing
+#      opens (4 s with no handoff line, Email's count 0)
+#   3. another card: the first card's page sets the timer (30 s), a second card of the shell comes in front of it (the
+#      inject channel speaks to the second); the first card's script, behind, is "not told", and no card says the words
+#      (the second, in front, would say them if the daemon told the cards)
+# The script language cannot tell which of two cards of one shell said a word (both log under the shell's one id), so
+# "by the card whose page made it" stands on the daemon's line and the card in front only.
+# At the end: no app opened, no new draft and (Enyo, Mochi) no history entry, no call, the page's address and title, and
+# the run's daemon log holds no failed load, no new card asked for, no load of a mailto:, tel: or sms: address or of a
+# search, no handoff refused for want of a window, and none of the page's addresses; the system's log holds none in a
+# line of the browser's own cards.
+id: links-guard-long
+section: Email and phone links
+item: A mailto: link too long to open: a tap opens nothing and the card says "This link is too long to open."; the same address set by a page's script, in that card or in a card behind another, opens nothing and no card says it; no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-guard.html
+kit: cavekit-email-phone-links.md R7
+fixture: app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=long&do=timer
+wait line 'url handoff: a mailto: address too long to hand off (past 8 KiB without its body), not told (no tap on this page)' 15
+wait line 'navigation to a mailto: address: refused (too long), not loaded' 5
+wait quiet-word 'This link is too long to open\.' 5
+wait text note "long: fired" 5
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=long
+wait text state "ready" 20
+tap long-mail
+wait line 'url handoff: a mailto: address too long to hand off (past 8 KiB without its body), the card told' 10
+wait word 'This link is too long to open\.' 5
+shoot-screen long-tap-word
+wait quiet 'handed off' 4
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=long&do=timer&wait=30
+wait text note "long: armed" 10
+card-second http://192.168.1.245:8077/jihad-links-guard.html 40
+wait text state "ready" 20
+wait line 'url handoff: a mailto: address too long to hand off (past 8 KiB without its body), not told (no tap on this page)' 40
+wait quiet-word 'This link is too long to open\.' 5
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-guard.html
+inject title
+wait line 'inject title=\[jihad-links-guard\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'

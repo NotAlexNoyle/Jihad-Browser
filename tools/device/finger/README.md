@@ -209,7 +209,8 @@ after, for one a failed teardown left hid the system keyboard from every later s
 holding WORD are that open defect's: the verdict reads `known`, not `fail`). `touch SEL` taps an element's centre and awaits no clickAt (a control the daemon reports as interactive takes the pen pair itself; the wait after it is its mark). A step for ONE shell carries its name:
 `mojo: wait content 10,90,400,300 5` runs on Mojo only (its Downloads panel lies full-width at the left where the
 Enyo and Mochi panels stand at the right); the lint reads every such line. Marks: `wait gone SEL`, `url PART`, `pref T NAME
-TEXT`, `differs REGION SAMPLE` (a menu that came up during a hold), `changed REGION`, `text SEL TEXT`; `expect file GLOB TEXT` (the newest
+TEXT`, `differs REGION SAMPLE` (a menu that came up during a hold), `changed REGION`, `text SEL TEXT`, `quiet-word TEXT SECS` (no card
+of the browser says TEXT since the last mark, SECS more: a refusal a page's script must not bring); `expect file GLOB TEXT` (the newest
 file the glob names on the device holds the text: a download's bytes over USB). Gestures: `hold-on SEL`,
 `dismiss X Y` (a tap that closes a menu reaches no page, so no clickAt is awaited), `tap-off SEL DX DY` (inside a frame the
 rect cannot see), `drag-off SEL DX0 DY0 DX1 DY1 [MS]` (a drag between two offsets from an element's top left: a slider's

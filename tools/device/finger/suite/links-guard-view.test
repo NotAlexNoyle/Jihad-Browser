@@ -1,0 +1,165 @@
+# R7 (cavekit-email-phone-links.md: "A page that a link's redirect sends to one of these apps stays as it was: its
+# scroll, zoom and a movie's rects", the T-711 review's F3). A load's start resets the page shown (to the top, the card
+# too: resetScrollForNavigation); one that ends in a handoff puts no document up, and the daemon puts the view back
+# (BrowserPageGoanna.cpp restoreViewAfterHandoff: "the load ended in a handoff: the page's view put back as it stood").
+# jihad-links-guard.html?k=view is 4200 px of bands, each its own colour and "line N" (a picture tells one scroll from
+# another); its links below the first screen go to the redirect responder (fixture redirect-server, a 302 to a fixed
+# mailto:, tel: or sms: address). The page is moved four ways before the tap on such a link, and after its app was
+# opened and closed the card is where it was:
+#   1. the card's own scroll (card-to 1200, the card's view as a person's scroll leaves it): the card's scroll 1200
+#      again and the picture equal, then Email
+#   2. a person's drag from there (300 px up, lifted at rest): the picture equal (the scroll a drag gives is not exact,
+#      so it is the picture, and the card's scroll is still past 1300), then Phone
+#   3. a pinch (150 to 300 px apart, about 1.57 in each shell) on the card at 1200: the zoom still above 1.3 and the
+#      picture near its sample (region-near: a frame at a zoom other than 1 may be composed afresh a level apart), then
+#      Messaging
+#   4. ?k=view&movie=1: a still movie (jihad-plant-frozen.swf) beside the link, the card at 1200: the movie drawn where
+#      its element now is (8 or more colours there) and near its sample, the card's scroll 1200, the page beside it
+#      equal, then Email again
+# The script language has no "the scroll as before" against a value read earlier: the card-to's own number and the
+# picture stand for it. Each opening: the app seen running (fixture app-watch), closed as the links-way scripts close it
+# (card-away APP, card-back) with nothing tapped inside it; the watcher's readings after the close waited for.
+# At the end: no new draft in the Email app or Messaging and (Enyo, Mochi) no history entry of a mailto:, tel: or sms:
+# address, no call, the page's address and title, and the run's daemon log holds no failed load, no new card asked for,
+# no load of a mailto:, tel: or sms: address or of a search, no handoff refused, and none of the page's addresses or
+# numbers; the system's log holds none of them in a line of the browser's own cards.
+id: links-guard-view
+section: Email and phone links
+item: A tap on a link a server redirects to Email, Phone or Messaging on a page scrolled by the card, dragged, pinched in, and beside a movie: the page's scroll, zoom and the movie's place as before once the app is closed; no error, no history entry, no draft, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-guard.html?k=view
+kit: cavekit-email-phone-links.md R7
+fixture: redirect-server app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+card-to 1200
+expect card-scroll 1200 10
+wait still 0,140,756,930 4
+sample view1 0,140,756,930
+tap view-mail
+wait line 'a server.s redirect of the page to a mailto: address: handed off, its load ended with no document' 15
+wait line 'the load ended in a handoff (a redirect to an app.s address): no document, the page stays' 15
+wait line 'the load ended in a handoff: the page.s view put back as it stood' 15
+wait line 'url handed off: mailto to' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+pause 2000
+shoot-screen view-scrolled-mailto
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect card-scroll 1200 10
+expect zoom 1.0 0.05
+expect region-equal 0,140,756,930 view1
+drag 384 700 384 400
+wait still 0,140,756,930 4
+expect card-scroll-min 1300
+sample view2 0,140,756,930
+tap view-tel
+wait line 'a server.s redirect of the page to a tel: address: handed off, its load ended with no document' 15
+wait line 'the load ended in a handoff: the page.s view put back as it stood' 15
+wait line 'url handed off: tel to' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+card-away com.palm.app.phone
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect card-scroll-min 1300
+expect zoom 1.0 0.05
+expect region-equal 0,140,756,930 view2
+card-to 1200
+wait still 0,140,756,930 4
+pinch 384 560 150 300
+wait zoom 10
+wait settled 6
+expect zoom-min 1.3
+expect visible view-sms
+wait still 0,140,756,930 4
+sample view3 0,140,756,930
+tap view-sms
+wait line 'a server.s redirect of the page to a sms: address: handed off, its load ended with no document' 15
+wait line 'the load ended in a handoff: the page.s view put back as it stood' 15
+wait line 'url handed off: sms to' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+pause 2000
+shoot-screen view-zoomed-sms
+card-away com.palm.app.messaging
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect zoom-min 1.3
+expect region-near 0,140,756,930 view3
+launch http://192.168.1.245:8077/jihad-links-guard.html?k=view&movie=1
+wait text state "ready" 20
+wait still 0,140,756,930 6
+expect zoom 1.0 0.05
+wait rect movie 20
+card-to 1200
+wait content movie 30
+wait still movie 8
+expect flash-drawn movie yes
+sample movie4 movie
+wait still 0,140,400,930 4
+sample view4 0,140,400,930
+tap view-mail
+wait line 'a server.s redirect of the page to a mailto: address: handed off, its load ended with no document' 15
+wait line 'the load ended in a handoff: the page.s view put back as it stood' 15
+wait line 'url handed off: mailto to' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 2$'
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait content movie 30
+wait still movie 8
+expect card-scroll 1200 10
+expect zoom 1.0 0.05
+expect flash-drawn movie yes
+expect region-near movie movie4
+expect region-equal 0,140,400,930 view4
+shoot view-movie-back
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-guard.html
+inject title
+wait line 'inject title=\[jihad-links-guard\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window\|its view left as it is'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window\|its view left as it is'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window\|its view left as it is'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

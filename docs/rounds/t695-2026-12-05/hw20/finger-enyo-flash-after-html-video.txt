@@ -1,0 +1,39 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text info = [size=854x480 t=2.323 dur=30.02 rs=4 frames=121/107 first=1592ms painted=11 decoded=55 stall=60 ok EV waiting@0.00+152 resize@0.00+694 loadedmetadata@0.00+696 canplay@0.00+1422 playing@0.00+1432]
+CLOCK 1 s: line 14 wait
+CHECK FAIL 14-wait-line: no line jihad-omx. open: executing within the bound
+  frame kept: /media/internal/.jihad-finger/14-wait-line_.last.raw
+CLOCK 39 s: line 15 wait
+CHECK FAIL 15-wait-text: st never read playing within the bound
+  frame kept: /media/internal/.jihad-finger/15-wait-text_.last.raw
+CLOCK 56 s: line 16 wait
+CHECK ok 16-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 60 s: line 17 probe
+  probe pause: pause
+CLOCK 61 s: line 18 wait
+CHECK FAIL 18-wait-text: st never read paused within the bound
+  frame kept: /media/internal/.jihad-finger/18-wait-text_.last.raw
+CLOCK 69 s: line 19 wait
+CHECK FAIL 19-wait-line: no line jihad-omx. give back: the video is paused within the bound
+  frame kept: /media/internal/.jihad-finger/19-wait-line_.last.raw
+CLOCK 80 s: line 20 card-second
+  card-second: a second card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-360.flv
+WAIT ok 20-card-second: load done
+CLOCK 86 s: line 21 wait
+WAIT ok 21-text vmeta = [vmeta codec=7 w=640 h=360 d=20.025]
+CLOCK 90 s: line 22 wait
+WAIT ok 22-text video = [video t=0.627 dropped=0 fps=63.829787234042556]
+CLOCK 90 s: line 23 expect
+CHECK ok 23-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CLOCK 90 s: line 24 expect
+CHECK ok 24-flash-drawn: drawn: region 40,123-440,421: colours 3753 hash 4e833bb5 rows 298 uniform 0 light none blue 123-420
+CLOCK 92 s: line 25 wait
+WAIT ok 25-text vend = [vend NetStream.Play.Stop t=20.01 after video t=19.226 dropped=38 fps=52.26480836236934 846 ms before]
+CLOCK 110 s: line 26 expect
+CHECK ok 26-number: vendtime = 19.226 (wanted 17.5..20.5)
+CLOCK 110 s: line 27 expect
+CHECK ok 27-flash-drawn: drawn: region 40,123-440,421: colours 3686 hash 9b9f2ee5 rows 298 uniform 0 light none blue 123-420
+CLOCK 111 s: line 28 expect
+CHECK ok 28-plugin: plugin-container 28031: alive (state S, cpu ticks 1524 to 1544)
+CHECKS 10 FAILS 4
+novacom: unexpected EOF from server

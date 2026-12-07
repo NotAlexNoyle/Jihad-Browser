@@ -96,32 +96,32 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-## STATE AT 2026-12-06 2:35 PM New York (read this block first; the blocks below are older)
+## STATE AT 2026-12-07 2:55 AM New York (read this block first; the blocks below are older)
 
-**Model and reviews:** Opus 5.5 (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38 AM): subagents and the
-one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`.
+**THE BENCH IS DOWN.** 2026-12-06 3:15 PM the agent, debugging the link scripts' app watcher by hand, gave the
+watcher `1` as its holder pid; its exit `kill`ed it: SIGTERM to init, upstart 0.3.8 re-executed itself twice and lost
+every job's state. Rebooted with `machineReboot` at 3:16 PM; by 3:24 the device was on USB (mass storage + novacom
+interface) but the host's novacomd (pid 4583, root, 9 days up) never listed it; `pkexec /usr/bin/kill 4583` waited
+for the owner's password and timed out ("Not authorized"); by 2:53 AM the device was gone from USB altogether
+(battery? the USB-driver panic?). **To resume:** the owner restarts the host's novacomd (`pkexec /usr/bin/kill <pid>`,
+then `cd / && pkexec /opt/nova/bin/novacomd` in the background) and/or replugs the TouchPad and powers it on; then read
+`/sys/power/charger/currentlimit` and the battery, `status LunaSysMgr` (must say running) and the three jihad jobs.
 
-**All work committed** (unpushed) but the `third_party/uxp` gitlink. Engine patches to 0152. **Deploy rule:** the
-adapter ships with the daemon (`build-adapter-pdk.sh` + `push-adapter.sh`), and changed shell JS by `push-card-js.sh`.
+**Model and reviews:** Opus 5.5 (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38 AM). Trailer:
+`Co-Authored-By: Claude Opus 5.5`. All work committed (unpushed) but the `third_party/uxp` gitlink.
 
-**On the device now:** t695 `hw19` (deploys T-711/T-713, the overlap's fixes, the decoded queue 10; then a 480-row play
-started 5 s after the load against one started with it; T-714's eleven `links-way-*` scripts in the three shells into
-`docs/rounds/t714-2026-12-06/m2`; the menus' regression into `m3`).
+**Next on the device, in order:**
+1. The app watcher (tools/device/finger/suite/fixtures/app-watch.sh) failed to start in m2b: its folder held `hold`
+   as a PLAIN file (mkfifo failed?) and no start reading; check `mkfifo` on the device first.
+2. Deploy T-712 (d17cb6e6: daemon, content component, three shells' card JS; the adapter ships with the daemon), then
+   `links-way-*` in Enyo (t714 m2b.sh), then Mochi and Mojo; the menus' regression (m3).
+3. The mail bench (tools/host/mail-bench/mail-bench.sh up; account add) for R5's picture of the Email app's new message
+   (escaped body, line breaks, recipients); account remove after.
+4. T-697 YouTube 480p with the hardware decoder: docs/rounds/t697-2026-12-06/yt1.sh.
 
-**Where things stand:**
-- Tier 102 (email and phone links): T-707..T-710 DONE (menus proven 30/30 on the device); T-711, T-713 built and
-  reviewed, first device run in hw19; T-712 (the Email app's message whole: what it takes, R5's fields) not started;
-  T-714 half (menus done; ways in running). Kit R7 gained three protective criteria (launch gate, sandboxed frames,
-  the page kept after a redirect).
-- T-697 (YouTube at 480p under 5 % dropped): the drops are a play's start (the decoder slow while the page's load ends:
-  70-90 pictures lost there, by a skip or by the sink), not the compositor; the decoded queue 10 cut a third (set);
-  skip threshold 0152 matters little; the CPU video leaf (0150) and the overlap (daemon) are built, off; YouTube itself
-  not yet played. hw19's "late" runs say whether a play started after the load meets 5 %.
-- T-718 DONE (rotated canvas/video), T-719 found (WebGL gl_FragCoord probe).
-- T-584: the start's silence (one start in three, 70-93 ms, read at 12-14 s; the pace tried and turned off); the cold
-  first tap is the Flash player's own (not ours by every probe).
-- T-695/T-696: full screen, page integration, fallbacks, give-back pass in three shells; open: the resume after the
-  give-back takes 1.2-1.4 s (kit: 1 s), the setting in the shells and the default on, Flash video after.
+**Where things stand:** Tier 102: T-707..T-710 DONE; T-711, T-713 in progress (typed and pasted ways proven on the
+device); T-712 built and reviewed (one cleaning rule; a mailto body can no longer run as HTML in the Email app); T-714
+half. T-697: a 480p play started after its page's load drops 1.2-1.8 % (under R2's 5 %). T-584, T-695, T-696 as below.
 
 ## 2026-11-21 — the Mojo shell's 13 % fixed; the games round re-read; soaks; the inspector's review
 

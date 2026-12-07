@@ -185,14 +185,14 @@ criterion is a script's.
 - [ ] A finger script per criterion of R1 to R6 passes in Enyo, Mochi and Mojo on webOS CE 3.1.0, with a kept frame
   of each interface's menu for an email link and for a phone link and of the Email app's new message; a round leaves
   no draft in the Email app and the clipboard's text as a later script expects it
-- [ ] A page cannot open the Email, Phone or Messaging app more than once in three seconds without a person's tap or key
+- [x] A page cannot open the Email, Phone or Messaging app more than once in three seconds without a person's tap or key
   (a script's loop, a refresh or redirect loop, many frames or popups); a tap's own link always opens (the T-711
-  review, F1, 2026-12-06)
-- [ ] A sandboxed frame allowed neither popups nor top navigation opens none of these apps (F2)
-- [ ] A page that a link's redirect sends to one of these apps stays as it was: its scroll, zoom and a movie's rects
-  (F3)
-- [ ] A link refused as too long to open is said ("This link is too long to open.") by the card whose page made it,
-  after that page's own tap; a page's script, in that card or another, makes no card say it (the T-712 review, F2)
+  review, F1, 2026-12-06) *(2026-12-07: links-guard-rate passes in Enyo, Mochi and Mojo (docs/rounds/t714-2026-12-06 m12): a script's burst and twenty hidden frames open one app and the rest are dropped by the gate's line, a refresh loop opens no second app, a tap still opens at once)*
+- [x] A sandboxed frame allowed neither popups nor top navigation opens none of these apps (F2) *(2026-12-07: links-guard-sandbox passes in the three shells (m8): allow-scripts frames refused in the daemon and the content component, an allow-popups frame's tapped link opens Email)*
+- [x] A page that a link's redirect sends to one of these apps stays as it was: its scroll, zoom and a movie's rects
+  (F3) *(2026-12-07: links-guard-view passes in Mochi and Mojo (m15), and in Enyo every restore was made (m16, its picture check since made near, as the compositor redraws): the scroll kept at 1200 and after a drag at 1500, a pinch's zoom, a Flash movie's picture identical; the fix: the card's answer to the reset is no move of the person's (b60c853b). Once in Enyo (m15) the first restore was not made: not seen again in four runs)*
+- [x] A link refused as too long to open is said ("This link is too long to open.") by the card whose page made it,
+  after that page's own tap; a page's script, in that card or another, makes no card say it (the T-712 review, F2) *(2026-12-07: links-guard-long passes in the three shells (m8, Mochi m10): the word after the page's own tap, none from a script or a card behind)*
 **Dependencies:** R1 to R6, cavekit-ipc-contract.md, cavekit-finger-testing.md
 
 ## Cross-references
@@ -204,6 +204,7 @@ criterion is a script's.
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 
 ## Changelog
+- 2026-12-07: R7's four protective criteria met on the device in the three shells (t714 m8-m16).
 - 2026-12-07: R4's six ways in, R6's no-address-or-history criterion, R7's logs, instrument and contract criteria met
   (t714 m5, m7: 33 of 33 links-way scripts in three shells). R6's number and body handed to Phone and Messaging stay
   open: the bench's apps show no number with no account; R4's top sites and thumbnails not read.

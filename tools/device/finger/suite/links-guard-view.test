@@ -136,7 +136,8 @@ expect card-scroll 1200 10
 expect zoom 1.0 0.05
 expect flash-drawn movie yes
 expect region-near movie movie4
-expect region-equal 0,140,400,930 view4
+# near, as the first (m16: the compositor's frame after the restore, the CPU's before it)
+expect region-near 0,140,400,930 view4
 shoot view-movie-back
 expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
 expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'

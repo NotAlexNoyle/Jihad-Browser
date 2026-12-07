@@ -140,7 +140,9 @@ API paused the video: no gesture, the gate; the software first frame run showed 
 items (the first picture 0.2-1.5 s later than software, the resume after a give-back 1.2-1.4 s against the kit's 1 s,
 Mochi's resume glitch once, which decoder plays readable by a tool) and then R1's default on; T-698 (the table, the
 project's clips, the ten-minute stress, the youtube-* scripts in the three shells); T-584 (the start silence, the cold
-first tap); then T-583, T-699, T-706, T-655, T-715, T-719; then Tier 97 (Eaglercraft).
+first tap); then T-583, T-699, T-706, T-655, T-715, T-719, T-720 (the no-app word's hook), T-721 (YouTube live
+streams); then Tier 97 (Eaglercraft); then Tier 103 (the Mojo toolbar icons, T-722..T-724: the owner's kit of
+2026-12-07, approved).
 
 ## 2026-11-21 — the Mojo shell's 13 % fixed; the games round re-read; soaks; the inspector's review
 

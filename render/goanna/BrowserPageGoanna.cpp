@@ -1781,7 +1781,7 @@ void BrowserPageGoanna::restoreViewAfterHandoff() {
   if (!mPage || !mHandoffView.valid) return;
   const HandoffView v = mHandoffView;
   mHandoffView.valid = false;
-  if (mLastScrollMs && mLastScrollMs > v.atMs) {
+  if (v.moved) {
     fprintf(stderr, "[jihad-bs] the load ended in a handoff: the page was moved since, its view left as it is\n");
     return;
   }
@@ -2896,6 +2896,12 @@ void BrowserPageGoanna::setScrollPosition(int x, int y) {
     return;
   }
   mLastScrollMs = jihadNowMs();   // a pan is in flight (see maybePaint)
+  // T-714 m9: the card's answer to the reset (its scroll to the top, our msgScrolledTo(0,0) echoed) is no move of the
+  // person's; a scroll anywhere else after a load's start is, and a handoff's end then leaves the view where they put it
+  if (mHandoffView.valid && !mHandoffView.moved && (x != 0 || y != 0)) {
+    mHandoffView.moved = true;
+    fprintf(stderr, "[jihad-bs] after a load's start the card scrolled to %d,%d (kept at %d,%d): a move of the person's\n", x, y, mHandoffView.ax, mHandoffView.ay);
+  }
   jihadDrag565Move();   // T-637
   if (mPage->GpuPath() && !getenv("JIHAD_GPU_OLD_SCROLL")) {
     // T-502: the compositor applies the card's scroll (CSS px = zoomed px over the zoom);
@@ -3040,6 +3046,10 @@ void BrowserPageGoanna::setZoomAndScroll(double zoom, int x, int y) {
     mGpuZoomCmdMs = jihadNowMs(); mGpuZoomDumpN++;   // T-504: JIHAD_GPU_ZOOM_DUMP's next file
   }
   mLastScrollMs = jihadNowMs();   // a pan is in flight (see maybePaint)
+  if (mHandoffView.valid && !mHandoffView.moved && (x != 0 || y != 0)) {   // T-714 m9: as setScrollPosition
+    mHandoffView.moved = true;
+    fprintf(stderr, "[jihad-bs] after a load's start the card zoomed and scrolled to %d,%d (kept at %d,%d): a move of the person's\n", x, y, mHandoffView.ax, mHandoffView.ay);
+  }
   jihadDrag565Move();   // T-637
   if (zoom >= 0.05 && zoom <= 20.0) mZoom = zoom;   // sane range for coord mapping (R5, Codex P0)
   double z = (mZoom >= 0.05 && mZoom <= 20.0) ? mZoom : 1.0;

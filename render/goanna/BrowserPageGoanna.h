@@ -995,7 +995,7 @@ private:
   bool mHandoffRefused = false;   // T-712: the last handoff was refused as too long (handOffUrl's 3)
   // T-711 review F3: where the page stood when a navigation's reset moved it (resetScrollForNavigation), put back when
   // the load ends in a handoff with no document (restoreViewAfterHandoff); dropped at any other load's end
-  struct HandoffView { bool valid = false; int64_t atMs = 0; int ex = 0, ey = 0, ax = 0, ay = 0; double px = 0, py = 0; };
+  struct HandoffView { bool valid = false, moved = false; int64_t atMs = 0; int ex = 0, ey = 0, ax = 0, ay = 0; double px = 0, py = 0; };
   HandoffView mHandoffView;
   void restoreViewAfterHandoff();
   int64_t mOffSeenMs = 0;       // T-584: when the express thread first saw a noted frame the card has not (0: none)

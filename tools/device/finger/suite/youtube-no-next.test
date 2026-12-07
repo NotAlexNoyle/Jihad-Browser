@@ -14,4 +14,6 @@ expect probe-has '"paused":false'
 wait quiet 'play() allowed' 70
 probe after-the-end '(function(){var v=document.querySelector("video");return JSON.stringify({paused:v.paused,ended:v.ended,t:Math.round(v.currentTime),url:location.href.slice(0,60)});})()'
 expect probe-has '"paused":true'
-expect url jNQXAC9IVRw
+# the address from the page's own location: the daemon's log hides an address's query since T-711 (R7), so its
+# "load done" line no longer names the video (2026-12-07)
+expect probe-has 'watch?v=jNQXAC9IVRw'

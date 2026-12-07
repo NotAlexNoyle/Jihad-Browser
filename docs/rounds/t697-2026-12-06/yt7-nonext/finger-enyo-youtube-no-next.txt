@@ -1,0 +1,21 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-rect sel:video
+CLOCK 0 s: line 10 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 11 wait
+WAIT ok 11-line: [jihad-bs] js-console (no source):0:0 compat: youtube [m.youtube.com] play() allowed: 2206 ms after a click
+CLOCK 4 s: line 12 probe
+  probe playing: {"paused":false,"t":0,"url":"https://m.youtube.com/watch?v=jNQXAC9IVRw"}
+CLOCK 6 s: line 13 expect
+CHECK ok 13-probe-has: the probe's answer holds ["paused":false]
+CLOCK 6 s: line 14 wait
+CHECK ok 14-quiet: no line play() allowed for 70 s
+CLOCK 76 s: line 15 probe
+  probe after-the-end: {"paused":true,"ended":true,"t":19,"url":"https://m.youtube.com/watch?v=jNQXAC9IVRw"}
+CLOCK 76 s: line 16 expect
+CHECK ok 16-probe-has: the probe's answer holds ["paused":true]
+CLOCK 77 s: line 17 expect
+CHECK FAIL 17-url: load done uri=[https://m.youtube.com/watch?<13 bytes>] lacks jNQXAC9IVRw
+  frame kept: /media/internal/.jihad-finger/17-url_.last.raw
+CHECKS 4 FAILS 1
+novacom: unexpected EOF from server

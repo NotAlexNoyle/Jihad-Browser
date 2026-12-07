@@ -46,3 +46,11 @@ pictures out", and YouTube's own stats request around it read `el=adunit`, `adfo
 the tap. So the hardware decoder was right all along; the gate cut the chain ad-then-video. The gate now keys on the
 page: an element a gesture started may play again for 60 s while the page's address is the one it had at that start
 (autonav goes to the next video's address first; a feed preview never had a gesture's start). Host harness 9/0. yt7.
+
+## yt7: the gate keyed on the page; YouTube plays with the hardware decoder (7:28 AM)
+
+**Three hardware runs of three played**: 2 of 409, 2 of 877 and 2 of 392 dropped (0.2-0.5 %), the gate saying "the
+player carrying on a start 13 s ago on the same page" where it refused before. Software (yt2): 15.5 % and 28 %.
+youtube-no-next: nothing played after the 19 s video's end, the page paused and ended at 19 s **on its own address**
+(the probe's location); the one failed check read the address from the daemon's "load done" line, whose query T-711's
+R7 rule now hides: the script reads the page's location instead.

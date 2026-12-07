@@ -102,3 +102,10 @@ three runs a shell interleaved: every run at `large` 854x480. In the 60 s window
   YouTube's player said "Something went wrong. Refresh or try again later." and the video stood at 0x0 for the rest;
   the daemon held 124 % of a core (its main thread 72 %) and 256-272 MB throughout. yt15 runs the stream three
   minutes with the hardware decoder and in software, the daemon's log kept.
+
+## yt15: the live stream fails in software too (12:35 PM)
+
+Three minutes of the 24/7 live stream (rFZHOHl-L8A) with the hardware decoder: its first minute played (149 frames, 3
+dropped), then YouTube's player said "Something went wrong. Refresh or try again later." and the video stood at 0x0.
+In software it never started: the same message, no picture. So it is not the decoder: YouTube's live streams do not
+play here (T-721, found). youtube-10min now plays Blender's Big Buck Bunny (aqz-KE-bpKQ, 10 min 34 s).

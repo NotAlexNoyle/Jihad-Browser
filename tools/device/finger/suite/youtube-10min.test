@@ -21,11 +21,14 @@
 # none runs) and no verb times a call; detached-run.sh does it from the host. What stands for it: every minute's probe
 # answered within 30 s, the load in each cpu-say, and the runner's look at the device after the script (a USB drop is
 # said with the seconds it was away).
+# 2026-12-07 (t697 yt14, yt15): the 24/7 live stream (rFZHOHl-L8A) is no measure: YouTube's player says "Something
+# went wrong" after its first minute with the hardware decoder and before any picture in software (T-721, live
+# streams). The ten minutes use Blender's Big Buck Bunny (aqz-KE-bpKQ, 10 min 34 s, 16:9: 854x480 at 480p).
 id: youtube-10min
 section: Media and sound
 item: YouTube in landscape full screen at 480p with the hardware decoder for ten minutes: no minute at 5 % dropped or more, the daemon's memory within 20 MB of the first minute's, the video still playing
 shells: enyo
-page: https://m.youtube.com/watch?v=rFZHOHl-L8A
+page: https://m.youtube.com/watch?v=aqz-KE-bpKQ
 kit: cavekit-youtube-acceleration.md R2
 needs: internet
 prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true full-screen-api.allow-trusted-requests-only=false

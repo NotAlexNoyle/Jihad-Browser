@@ -1,0 +1,120 @@
+# R7 (cavekit-email-phone-links.md: "When the system has no app for the scheme, or the app cannot be opened, the person
+# is told so; the page stays and nothing hangs"), by touch in each interface on jihad-links-ways.html. On the bench every
+# scheme has its app, so the system's refusal is made by the shell's test hook (T-720): the inject channel's
+# `cardhook handoff-refuse` reaches the cards on their notification channel as category "test-hook" (the daemon's
+# "notify: test-hook: handoff-refuse (pushed)" line: posted; the card's own "[test-hook] armed" line in the system log: the
+# card in front heard it, a card behind does not arm), and the card in front answers its NEXT open of a
+# mailto:, tel: or sms: address with the application manager's own refusal ({"returnValue":false,"errorText":"No handler
+# for ..."}) through the same request and failure callback, once; no app is asked. Off unless armed, held in memory only.
+# Each refusal: armed, then a tap on #mail-blank (a mailto: link, target=_blank), #tel-link or #sms-link; the daemon hands
+# the link off as for any tap; the card says "No app on this device opens this link." (its "[word]" line, kept by
+# shoot-screen); the system's list of running apps never shows the app (fixture app-watch: its APP.shut file still there
+# five seconds on, APP.opened still 0, no reads owed); the toast gone, the page's picture as before; the next tap reaching
+# the page (its clickAt) is the card still answering. Last, with the hook spent and not armed again, a tap on #mail-blank
+# opens the Email app as usual (no word said), which is closed as links-way-new-card closes it (card-away, card-back).
+# At the end, as links-way-tap-phone: no new draft, no history entry of the addresses, the page's address and title
+# unchanged, no failed load, no new card, no load of an address, and no address or number in the daemon's log or in the
+# browser cards' lines of the system's log.
+id: links-noapp
+section: Email and phone links
+item: With the system refusing the handoff (the shell's test hook, armed by the inject channel), a tap on a mailto:, tel: or sms: link says "No app on this device opens this link.", opens no app and keeps the page and the card answering; the hook spent, the next tap opens the Email app as usual
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-ways.html
+kit: cavekit-email-phone-links.md R7
+fixture: app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+inject cardhook handoff-refuse
+wait line 'notify: test-hook: handoff-refuse (pushed)' 5
+wait card '\[test-hook\] armed' 5
+tap mail-blank
+wait line 'url handed off: mailto to' 15
+wait word 'No app on this device opens this link\.' 5
+shoot-screen noapp-mailto
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+dwell 5000
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+expect no-file /tmp/jihad-fl-apps/reads.owed
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+inject cardhook handoff-refuse
+wait line 'notify: test-hook: handoff-refuse (pushed)' 5
+wait card '\[test-hook\] armed' 5
+tap tel-link
+wait line 'url handed off: tel to' 15
+wait word 'No app on this device opens this link\.' 5
+shoot-screen noapp-tel
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+dwell 5000
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+expect no-file /tmp/jihad-fl-apps/reads.owed
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+inject cardhook handoff-refuse
+wait line 'notify: test-hook: handoff-refuse (pushed)' 5
+wait card '\[test-hook\] armed' 5
+tap sms-link
+wait line 'url handed off: sms to' 15
+wait word 'No app on this device opens this link\.' 5
+shoot-screen noapp-sms
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+dwell 5000
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 0$'
+expect no-file /tmp/jihad-fl-apps/reads.owed
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+tap mail-blank
+wait line 'url handed off: mailto to' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+wait quiet-word 'No app on this device opens this link\.' 3
+pause 2000
+shoot-screen open-mailto
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-ways.html
+inject title
+wait line 'inject title=\[jihad-links-ways\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

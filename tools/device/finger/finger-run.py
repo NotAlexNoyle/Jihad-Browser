@@ -28,6 +28,8 @@
 #   wait load|painted|zoom|settled [BOUND]      a mark with a bound (a wait that times out is a FAILED check)
 #   wait word TEXT [BOUND]              the card's own word since the last gesture: an image entry's toast, which each card
 #                                       logs as "[word] TEXT" (the system's log, this interface's card's lines only)
+#   wait card TEXT [BOUND]              a line of this interface's card with TEXT in the system log since the last mark (a
+#                                       card's own say that it heard something, e.g. T-720's "[test-hook] armed")
 #   wait quiet-word TEXT SECS           no card of the browser (any shell's) says TEXT since the last mark, for SECS from
 #   cpu-mark | cpu-say NAME             the daemon's CPU from a mark: its threads together and its main thread, in % of a core
 #                                       over the window, its resident memory and the load, said (T-697: YouTube's R2)
@@ -180,7 +182,7 @@ def lint(tests):
             if verb in ("sleep", "usleep"):
                 errs.append(f"{t['id']}:{n}: `{verb}` is not a verb of the form (wait on a mark)")
             elif verb == "wait":
-                if not a or a[0] not in ("load", "painted", "zoom", "settled", "rect", "rect-ok", "dialogs-ok", "gone", "line", "still", "changed", "content", "differs", "text", "url", "pref", "log", "quiet", "word", "quiet-word"):
+                if not a or a[0] not in ("load", "painted", "zoom", "settled", "rect", "rect-ok", "dialogs-ok", "gone", "line", "still", "changed", "content", "differs", "text", "url", "pref", "log", "quiet", "word", "quiet-word", "card"):
                     errs.append(f"{t['id']}:{n}: wait needs a mark: load|painted|zoom|settled|rect SEL|gone SEL|line PATTERN|still REGION|changed REGION|differs REGION SAMPLE|text SEL TEXT|url PART|pref T NAME TEXT|quiet PATTERN SECS")
                 pending = None
             elif verb in GESTURES:
@@ -271,6 +273,8 @@ def compile_steps(t, shell=None):
                 out.append(f'fl_wait_differs {q[1]} {q[2]} {a[3] if len(a) > 3 else 5} && echo "WAIT ok {n}-differs {m[1]}" || fl_check FAIL "{n}-wait-differs" "{m[1]} still shows the sample {m[2]} after the bound"')
             elif mark == "line":
                 out.append(f'l=$(fl_wait {q[1]} {b or 5}) && echo "WAIT ok {n}-line: $l" || fl_check FAIL "{n}-wait-line" "no line {m[1]} within the bound"')
+            elif mark == "card":
+                out.append(f'fl_wait_card {q[1]} {b or 5} >/dev/null && echo "WAIT ok {n}-card: the card said [{m[1]}]" || fl_check FAIL "{n}-wait-card" "the card never logged {m[1]} within the bound"')
             elif mark == "word":
                 out.append(f'fl_wait_word {q[1]} {b or 5} >/dev/null && echo "WAIT ok {n}-word: the card said [{m[1]}]" || fl_check FAIL "{n}-wait-word" "the card never said {m[1]} within the bound"')
             elif mark == "quiet":

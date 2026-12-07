@@ -259,25 +259,26 @@ MainAssistant.prototype.toggleDesktopSite = function () {
 MainAssistant.prototype.setupCommandMenu = function () {
 	// The always-visible bottom bar: back / forward / (stop | reload) / new card /
 	// history / share. The empty items are Mojo's spacers, which centre the group.
-	// Icons are the framework's own menu-icon set (images/menu-icon-<name>.png);
-	// history and share have no stock icon, so they carry an app-shipped one via
-	// iconPath, which the menu widget turns into the button's background-image.
+	// Icons are all by class (cavekit-mojo-toolbar-icons.md): back, forward and new card the
+	// framework's own; home, bookmark, share and find this package's (jihad-browser.css, the
+	// framework's embossed grey on its 32x64 canvas), so the Persona's tint reaches all seven
+	// alike (app/models/jihad-icon-tint.js).
 	this.backItem = {icon: "back", command: "jihad-back", disabled: true};
 	this.forwardItem = {icon: "forward", command: "jihad-forward", disabled: true};
 	// Home: immediately right of forward, goes to the page JihadChromePrefs holds
 	// (default https://lite.duckduckgo.com/lite/). Never disabled — unlike back/forward
 	// it does not depend on page history.
-	this.homeItem = {iconPath: "images/menu-icon-home.png", command: "jihad-home"};
+	this.homeItem = {icon: "jihad-home", command: "jihad-home"};
 	this.newCardItem = {icon: "new", command: "jihad-new-card"};
 	// Share and Bookmarks open their submenus (setupSubmenus): Add Bookmark · Share Link · Add to
 	// Launcher, and Bookmarks · History · Downloads — the upper-right menu of the other shells.
-	this.libraryItem = {iconPath: "images/menu-icon-bookmark.png", submenu: "jihad-library-menu"};
-	this.shareItem = {iconPath: "images/menu-icon-share.png", submenu: "jihad-share-menu"};
+	this.libraryItem = {icon: "jihad-bookmark", submenu: "jihad-library-menu"};
+	this.shareItem = {icon: "jihad-share", submenu: "jihad-share-menu"};
 	// The row scrolls now (see the jihad-cmdmenu rules), so find lives here with the rest of
 	// the controls rather than being tucked into the app menu for want of space. An icon, not
 	// a label: a text item is the one thing in this row that cannot be a circle, and the row
 	// reads as a set of round controls.
-	this.findItem = {iconPath: "images/menu-icon-find.png", command: "jihad-find"};
+	this.findItem = {icon: "jihad-find", command: "jihad-find"};
 	this.setupSubmenus();
 	this.commandMenuModel = {visible: true, items: []};
 	this.syncCommandMenu();
@@ -1287,6 +1288,20 @@ MainAssistant.prototype.handleNotification = function (response) {
 	// card in front
 	if (response.category === "link-refused") {
 		if (this.cardInFront !== false) { JihadToast.show("info", $L("This link is too long to open."), true); }
+		return;
+	}
+	// T-720: the test rig's hook (the daemon's inject channel, `cardhook handoff-refuse`, the only source of this category:
+	// the engine drops it from its script route, so no page or add-on raises one). The card in front (not one behind, nor
+	// one not yet activated) answers its next open of a mailto:, tel: or sms: address as the system answers a refusal
+	// (handleUrlRedirect), once. Kept in memory only, off at every start
+	if (response.category === "test-hook") {
+		var win = this.controller.window;
+		var behind = this.cardInFront === false || !!(win && win.PalmSystem && win.PalmSystem.isActivated === false);
+		if (response.text === "handoff-refuse" && !behind) {
+			this._refuseNextHandoff = true;
+			// error, as the card's words are: Mojo's info lines do not reach the system log
+			Mojo.Log.error("[test-hook] armed: the next email or phone handoff is refused");
+		}
 		return;
 	}
 	if (response.category === "chrome-clear-history") {
@@ -2630,8 +2645,18 @@ MainAssistant.prototype.handleUrlRedirect = function (event) {
 	}
 	// T-710 (cavekit-email-phone-links.md R1, R7): a link no app opened (a tap or the hold menu's Send Email, Call, Send
 	// Message) is said, never silence; the word holds no link
-	this.controller.serviceRequest("palm://com.palm.applicationManager", {method: "open", parameters: {target: String(url)},
-		onFailure: function () { JihadToast.show("info", $L("No app on this device opens this link."), true); }});
+	var open = {method: "open", parameters: {target: String(url)},
+		onFailure: function () { JihadToast.show("info", $L("No app on this device opens this link."), true); }};
+	if (this._refuseNextHandoff && /^(mailto|tel|sms):/i.test(String(url))) {
+		// T-720: the test hook armed (handleNotification). The system's refusal, as the application manager replies when
+		// no app opens an address, handed to this request's own onFailure a moment later in place of the call: the same
+		// path runs and no app is asked
+		this._refuseNextHandoff = false;
+		var refusal = {returnValue: false, errorText: "No handler for " + String(url)};
+		setTimeout(function () { open.onFailure(refusal); }, 0);
+		return;
+	}
+	this.controller.serviceRequest("palm://com.palm.applicationManager", open);
 };
 
 MainAssistant.prototype.handleServerConnect = function () {

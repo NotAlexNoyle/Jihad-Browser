@@ -311,6 +311,18 @@ enyo.kind({
 		// T-712: a page's mailto:, tel: or sms: address too long to hand to its app (the daemon opened nothing): said by
 		// the card in front
 		if (inResponse.category === "link-refused") { if (this._cardInFront !== false) { enyo.jihadToast.show("info", $L("This link is too long to open."), true); } return; }
+		// T-720: the test rig's hook (the daemon's inject channel, `cardhook handoff-refuse`, the only source of this
+		// category: the engine drops it from its script route, so no page or add-on raises one). The card in front (not
+		// one behind, nor one not yet activated) answers its next open of a mailto:, tel: or sms: address as the system
+		// answers a refusal (openResource), once. Kept in memory only, off at every start
+		if (inResponse.category === "test-hook") {
+			var behind = this._cardInFront === false || (window.PalmSystem && PalmSystem.isActivated === false);
+			if (inResponse.text === "handoff-refuse" && !behind) {
+				this._refuseNextHandoff = true;
+				try { window.console.error("[test-hook] armed: the next email or phone handoff is refused"); } catch (e) {}
+			}
+			return;
+		}
 		// cavekit-find-on-page.md: the count of a search, and Ctrl+F on a keyboard (to the card in front)
 		if (inResponse.category === "find-result") { if (this._cardInFront !== false) { this.$.browser.findResult(inResponse.text); } return; }
 		if (inResponse.category === "find-open") { if (this._cardInFront !== false && !this.$.browser.isPageFullScreen()) { this.showFindOnPage(); } return; }   // not over a page in full screen: its bar is hidden there (T-695)
@@ -796,7 +808,7 @@ enyo.kind({
 		} else if (inResponse.canStream) {
 			this.openResourceWithApp(inResponse.appIdByExtension, inResponse.uri, inRequest.params.mime);
 		} else if (uri.scheme != "http" && uri.scheme != "https" && uri.scheme != "ftp") {
-			this.openResource(inResponse.uri);
+			this.openResource(this, inResponse.uri);   // (isis passed the address as the sender: its open had no target)
 		} else {
 			this.downloadResource(inResponse.uri, inRequest.params.mime);
 		}
@@ -930,6 +942,18 @@ enyo.kind({
 	openResource: function(inSender, inUrl) {
 		if (enyo.uri.cleanPersonalLink(inUrl, 8192) === null) {
 			enyo.jihadToast.show("info", $L("This link is too long to open."), true);
+			return;
+		}
+		if (this._refuseNextHandoff && /^(mailto|tel|sms):/i.test(inUrl)) {
+			// T-720: the test hook armed (gotNotification). The same request as below, with the system's refusal for its
+			// answer in place of the call: what the application manager replies when no app opens an address, a moment
+			// later, so the request's own failure path runs (gotResourceError) and no app is asked
+			this._refuseNextHandoff = false;
+			var refusal = enyo.json.stringify({returnValue: false, errorText: "No handler for " + inUrl});
+			this.$.launchApplicationService.call({target: inUrl}, {call: function() {
+				var request = this;
+				window.setTimeout(function() { request.receive(refusal); }, 0);
+			}});
 			return;
 		}
 		this.$.launchApplicationService.call({target: inUrl});

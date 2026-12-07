@@ -435,6 +435,9 @@ class JihadNotifyObserver final : public nsIObserver {
     nsAutoString category, text;
     bag->GetPropertyAsAString(NS_LITERAL_STRING("category"), category);
     bag->GetPropertyAsAString(NS_LITERAL_STRING("text"), text);
+    // T-720: "test-hook" is the test rig's alone (the daemon's inject channel, `cardhook`, posts it directly, not by this
+    // route); a script with chrome rights (an installed add-on) cannot raise it here
+    if (category.EqualsLiteral("test-hook")) return NS_OK;
     // Same sanitising, and the same reason, as the XPI confirm above: an add-on name comes
     // out of install.rdf, i.e. from content, so it can carry control characters (which would
     // break the JSON line this becomes on the wire) or be long enough to fill the card.

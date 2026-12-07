@@ -559,7 +559,22 @@ enyo.kind({
 			try { r = JSON.parse(inText); } catch (e) {}
 			if (!r || r.returnValue === false) { enyo.jihad.toast("info", "No app on this device opens this link.", true); }
 		});
+		if (this._refuseNextHandoff && /^(mailto|tel|sms):/i.test(String(inUrl))) {
+			// T-720: the test hook armed (refuseNextHandoff). The system's refusal, as the application manager replies when
+			// no app opens an address, handed to this request's own callback a moment later in place of the call: the
+			// same path runs and no app is asked
+			this._refuseNextHandoff = false;
+			var answer = JSON.stringify({returnValue: false, errorText: "No handler for " + String(inUrl)}), cb = this._openCallback;
+			window.setTimeout(function() { cb(answer); }, 0);
+			return;
+		}
 		req.call("palm://com.palm.applicationManager/open", JSON.stringify({target: String(inUrl)}));
+	},
+	//* T-720: the test rig's hook, armed by the card's notification channel (JihadBrowser): the next open of a mailto:,
+	//* tel: or sms: address answered as the system answers a refusal, once. Kept in memory only, off at every start.
+	refuseNextHandoff: function() {
+		this._refuseNextHandoff = true;
+		enyo.log("[test-hook] armed: the next email or phone handoff is refused");
 	},
 
 	// --- viewport sizing (mirrors BasicWebView.updateViewportSize) ----------

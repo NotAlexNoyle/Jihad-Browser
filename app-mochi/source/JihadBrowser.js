@@ -535,6 +535,15 @@ enyo.kind({
 				// T-712: a page's mailto:, tel: or sms: address too long to hand to its app (the daemon opened nothing):
 				// said by the card in front
 				if (resp.category === "link-refused") { if (this._cardInFront !== false) { enyo.jihad.toast("info", "This link is too long to open.", true); } return; }
+				// T-720: the test rig's hook (the daemon's inject channel, `cardhook handoff-refuse`, the only source of this
+				// category: the engine drops it from its script route, so no page or add-on raises one). The card in front
+				// (not one behind, nor one not yet activated) answers its next open of a mailto:, tel: or sms: address as
+				// the system answers a refusal (JihadWebView.urlRedirected), once. Kept in memory only, off at every start
+				if (resp.category === "test-hook") {
+					var behind = this._cardInFront === false || (window.PalmSystem && window.PalmSystem.isActivated === false);
+					if (resp.text === "handoff-refuse" && !behind) { this.$.view.refuseNextHandoff(); }
+					return;
+				}
 				// cavekit-find-on-page.md: the count of a search, and Ctrl+F on a keyboard (to the card in front)
 				if (resp.category === "find-result") { this.findResult(resp.text); return; }
 				if (resp.category === "find-open") { if (this._cardInFront !== false && !this._pageFs) { this.showFindBar(); } return; }   // not over a page in full screen: its bar is hidden there (T-695)

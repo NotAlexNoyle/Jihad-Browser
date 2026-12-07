@@ -367,6 +367,8 @@ void JihadBrowserServer::clientDisconnected(YapProxy* proxy) {
 //                         the focus (two cards driven in turn), back to the newest connection, or
 //                         to the oldest one (the first of two cards: a card picked in the card
 //                         view says nothing of focus, T-580)
+//   cardhook NAME      -> the cards' notification "test-hook" with NAME ([a-z-], at most 32): a test hook of the card
+//                         in front (handoff-refuse: its next mailto:/tel:/sms: open refused as the system refuses, T-720)
 //
 // HOW TO TURN IT ON (T-057): set $JIHAD_INJECT in the daemon's environment —
 // in the variant's upstart job, or on an ad-hoc novacom run:
@@ -742,6 +744,21 @@ void JihadBrowserServer::processInjectFile() {
     else if (strncmp(c.c_str(), "stop", 4) == 0)      { p->pageStop(); }
     else if (sscanf(c.c_str(), "scroll %d %d", &x, &y) == 2) { p->setScrollPosition(x, y); }
     else if (sscanf(c.c_str(), "cardscroll %d %d", &x, &y) == 2) { p->debugCardScrollTo(x, y); }   // T-527: the card's own view
+    else if (strncmp(c.c_str(), "cardhook ", 9) == 0) {
+      // T-720: a test hook of the shells, `cardhook NAME`. The cards hear it on the notification channel they already
+      // keep (category "test-hook", the hook's name as the text), which a page cannot raise: this verb is the only
+      // place the category comes from. Each shell takes the names it knows (handoff-refuse: its next open of a
+      // mailto:, tel: or sms: address answered as the system answers a refusal, once) and ignores any other. A name is
+      // lower-case letters and hyphens, at most 32
+      std::string w = c.substr(9);
+      while (!w.empty() && (w.back()=='\n' || w.back()=='\r' || w.back()==' ')) w.pop_back();
+      if (!w.empty() && w.size() <= 32 && w.find_first_not_of("abcdefghijklmnopqrstuvwxyz-") == std::string::npos) {
+        printf("[jihad-bs] inject cardhook %s\n", w.c_str());
+        jihad::PostNotification("test-hook", w.c_str());   // its own line says whether a card heard it ("pushed")
+      } else {
+        printf("[jihad-bs] inject cardhook: a hook's name is lower-case letters and hyphens, at most 32\n");
+      }
+    }
     else if (sscanf(c.c_str(), "drag %d %d %d %d", &x, &y, &a, &b) == 4) {
       p->dragStart(x, y); p->dragProcess(a, b); p->dragEnd(x + a, y + b);
     } else if (sscanf(c.c_str(), "size %d %d", &x, &y) == 2) {

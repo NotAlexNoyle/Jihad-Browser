@@ -314,6 +314,8 @@ fl_wait() {
 # the card's own word since the mark: an image entry's toast, which each card logs as "[word] TEXT" (JihadToast): the
 # system log's line of THIS interface's card (its id and a colon: Enyo's id begins the other two's), within BOUND s
 fl_wait_word() { fl_wait "$FL_ID: .*\[word\] $1" "${2:-5}" sys; }
+# a line of this card with TEXT in the system log since the mark (fl_wait_card TEXT [BOUND]: the card's own say, T-720)
+fl_wait_card() { fl_wait "$FL_ID: .*$1" "${2:-5}" sys; }
 # the card's word NOT said: no card of the browser (any shell's id, so one card may not speak for another's page) logs
 # "[word] TEXT" since the mark, looked for each second until SECS from now (cavekit-email-phone-links.md R7: a page's
 # script makes no card say a refusal). 0 when none came, 1 (the line printed) when one did; the mark stays as it was

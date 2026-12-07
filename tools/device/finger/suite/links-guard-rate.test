@@ -65,10 +65,9 @@ launch http://192.168.1.245:8077/jihad-links-guard.html?k=refresh&n=0
 wait line 'url handed off: mailto to' 20
 expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
 expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
-# the loop's tel: step comes inside the page's 2.9 s bound in Enyo; in Mochi and Mojo the card, behind the Email app the
-# loop's first step opened, loads more slowly and the step comes late with no launch (m10, 2026-12-07): the counts below
-# hold the rule there (no second app in 3 s), Enyo shows the gate's own drop
-enyo: wait line 'url handoff: a tel: address dropped (a page.s launches without a tap, one in 3 s)' 10
+# the refresh loop: the counts below hold the rule (no second app in 3 s)
+# (no wait for the loop's own drop line: whether its tel: step comes inside the page's 2.9 s bound is the device's load
+# time, in each shell (m10 Mochi and Mojo, m11 Enyo); the burst and the frames above show the gate's drop)
 wait text note "refresh: 4 (the last)" 15
 wait quiet 'handed off' 4
 expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'

@@ -56,7 +56,9 @@ wait still 0,140,756,930 5
 expect card-scroll 1200 10
 expect zoom 1.0 0.05
 shoot view1-after
-expect region-equal 0,140,756,930 view1
+# near, not equal: after the restore the compositor draws the page, before it the CPU had (m11, 2026-12-07: the two screen
+# shots alike to one pixel, the framebuffer's hash not)
+expect region-near 0,140,756,930 view1
 drag 384 700 384 400
 wait still 0,140,756,930 4
 expect card-scroll-min 1300

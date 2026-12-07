@@ -61,3 +61,18 @@ service and media indexer are closed: nothing in that column was read from their
 `com.webos.service.systemservice`. No second name is tried; if a system ever answers neither, the entry says the
 wallpaper could not be set and nothing hangs (each shell's call has its failure branch, and the save before it a
 deadline of 20 s).
+
+## The same hold menus for email and phone links (2026-12-07)
+
+The menus of a `mailto:`, `tel:` or `sms:` link (cavekit-email-phone-links.md R1 to R3, built 2026-12-06) stand in
+the same control as the image's entries and add no system call of their own:
+- **Copy Email Address** and **Copy Phone Number** put the daemon's `linkCopy` on the system clipboard by the card's own
+  copy, the clipboard row of the table above.
+- **Send Email**, **Call** and **Send Message** take the way a tapped link takes: the application manager's `open` with
+  the cleaned link as its `target` (Mochi's and Mojo's handoff; Enyo's `openResource`, after the manager's
+  `getResourceInfo`), the system choosing the app from its own handler list (`/usr/palm/command-resource-handlers.json`
+  on webOS 3.x). A refused launch says "No app on this device opens this link."
+
+On webOS CE 3.1.0 the menus and the copies are proven (docs/rounds/t714-2026-12-06 m1), and the tap's handoff (m5,
+m7); the menus' own Send Email, Call and Send Message are being run (m17). The other systems' handler lists are their
+own and are not part of R6's table.

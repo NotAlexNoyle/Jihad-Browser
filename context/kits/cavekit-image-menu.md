@@ -1,6 +1,6 @@
 ---
 created: "2026-11-23"
-last_edited: "2026-11-30"
+last_edited: "2026-12-07"
 complexity: medium
 ---
 
@@ -50,8 +50,8 @@ LuneOS's `luna-sysservice` for the same calls, cavekit-ui-shell.md R7, cavekit-i
   Photos** and **Set Wallpaper**, under those names in the three interfaces (Share Image stays where it is today) *(2026-11-30: `image-menu-copy`, `-address`, `-photos`, `-wallpaper`, round 11; the menus pictured)*
 - [x] The menu is each interface's own control in that interface's own look (Enyo's popup menu, Mochi's sheet, Mojo's
   submenu), not one menu drawn alike in all three; a worn Persona colours the bar and not this menu *(the owner,
-  2026-11-30, asked whether the menu takes a Persona's colours: "Per interface", as the login sheet, 2026-11-29)* *(2026-11-30: `image-menu-persona`, round 12: with a Persona worn the menu is each interface's own control, pictured in the three)*
-- [x] An image that is a link offers the link's entries and the image's four *(2026-11-30: `image-menu-linked`)*
+  2026-11-30, asked whether the menu takes a Persona's colours: "Per interface", as the login sheet, 2026-11-29)* *(2026-11-30: `image-menu-persona`, round 12: with a Persona worn the menu is each interface's own control, pictured in the three)* *(2026-12-06: the email and phone menus' review (docs/rounds/t707-2026-12-06/review-menus.md, F2) found a worn Persona's popup rules still reaching the hold menus in the three shells; since, every hold menu is kept out of them (`jihad-hold-menu`), and `image-menu-persona` passes again in Enyo, Mochi and Mojo with the change (docs/rounds/t695-2026-12-05 hw13))*
+- [x] An image that is a link offers the link's entries and the image's four *(2026-11-30: `image-menu-linked`)* *(2026-12-06: an image inside an email or a phone link offers that link's two entries (cavekit-email-phone-links.md R1) and the image's four: `email-menu-image`, `phone-menu-image` pass in the three shells (docs/rounds/t714-2026-12-06 m1); `image-menu-linked` passes again with the change (t695 hw13); an `sms:` link around an image, `links-menu-image`, being run (t714 m17))*
 - [x] The image is the one under the finger and the one shown: the chosen source of a `srcset` or `<picture>`, an
   image inside a frame (of the page's origin or another), an SVG `<image>`, an `<input type=image>` *(2026-11-30: `image-menu-touch-kinds` by touch (a frame of the page's origin and of another, an SVG image, an image button, a srcset alone), `image-menu-address` (`<picture>`, `srcset`), `image-menu-kinds`)*
 - [x] A page that handles the hold itself gets no second menu (cavekit-ui-shell.md R7's rule), and a hold on anything
@@ -158,6 +158,7 @@ script's.
 - cavekit-input-bridging.md (Paste and the clipboard's text), cavekit-site-data.md R2 (Copy username's clipboard path)
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 - cavekit-global-jihad.md (LuneOS and the phones: where R6's open criteria are closed)
+- cavekit-email-phone-links.md R1 (an email or phone link's entries, and an image inside such a link)
 
 ## Changelog
 - 2026-11-23: written at the owner's word, with two answers asked the same day (the three copy entries in each
@@ -167,3 +168,7 @@ script's.
   criteria as built: Copy Image's file is a PNG of the frame shown; the address bound (4096) holds for every scheme;
   the hold's own address is never used cut; Copy To Photos' word stays when the system's indexer hangs (the owner).
   The record: docs/rounds/t693-2026-11-27/README.md.
+- 2026-12-07: R1's notes brought to the email and phone link menus (T-708..T-710): the hold menus are kept out of a
+  worn Persona's popup colours in the three shells (their review's F2 found the Persona still reaching them), an image
+  inside an email or phone link offers that link's two entries and the image's four; the image scripts pass again
+  with the change (t695 hw13: copy, linked, page-hold, Persona). No box changed state.

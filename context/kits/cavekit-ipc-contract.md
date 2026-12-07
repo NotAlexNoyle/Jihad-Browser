@@ -1,6 +1,6 @@
 ---
 created: "2026-06-30"
-last_edited: "2026-11-07"
+last_edited: "2026-12-07"
 ---
 
 # Cavekit: IPC Contract Preservation
@@ -19,7 +19,7 @@ only the adapter's NPAPI MIME and the YAP server socket name (auto-memory
 ### R1: YAP command/message interface is byte-identical to upstream
 **Description:** The set and signatures of YAP commands (async + sync) and messages match the isis-project BrowserServer exactly.
 **Acceptance Criteria:**
-- [x] The generated YAP interface (commands and messages, including argument types and order) is unchanged from upstream `BrowserServerBase.h`.
+- [x] The generated YAP interface (commands and messages, including argument types and order) is unchanged from upstream `BrowserServerBase.h`. *(2026-12-07: `build/webos-oe/check-yap-contract.sh` on the tree with T-707..T-713: "YAP contract OK: 73 commands (incl. the 0x1600 Jihad addition), 58 messages, both sides agree". The hold's answer, the JSON string `msgHitTestResponse` already carries, gained three optional fields for an email or phone link (T-707: `linkKind`, `linkCopy` or `linkCopyRefused`; a web link's answer byte for byte the old one, `render/goanna/JihadHoldAnswer.h`, kept to 16,000 bytes, inside one YAP message's 16 KB); the message's signature is unchanged. The adapter's own schema for that answer takes the three (`render/adapter/BrowserAdapter.cpp`), so the adapter and the daemon ship together from T-707 on: an older adapter refuses such an answer.)*
 - [x] **No existing command or message is removed, renamed, or has its signature altered, and nothing is added except a NEW id that is optional in both directions and documented.** *(Wording amended 2026-08-10: it read "No command or message is added, removed, renamed, or has its signature altered". The owner authorised one addition that day to fix the Flash frame rate; any further addition needs the same three properties and its own authorisation. The addition: `asyncCmdSetExtraBuffer` (0x1600, two int32s) announces a third shared-memory buffer; `connect`/`thaw` are unchanged. Optional both ways: an adapter that never sends it leaves the daemon on two buffers (`mKey3` stays 0); a daemon without it hits `BrowserServerBase`'s `default:` arm (`Unknown async cmd`), because the server declaration is a non-pure virtual with an empty body. Measured: `deferred` 77 → 0, `wanted` == `done`, composite 27.1–32.2 fps, frame-gap max 127 ms → 52–57 ms. Wire detail: docs/IPC-CONTRACT.md.)*
 - [x] If regenerated, it is regenerated from the in-tree `.defs` definition with the in-tree generator, not hand-edited. *(Wording amended 2026-08-15: it named "the upstream `.yap` definition", which must never be used — the upstream `.defs` is stale against its own generated output (KeyDown/KeyUp 0x1008/0x1009 lack the third `int32 chr` upstream hand-added), so regenerating from it breaks every keystroke.)* *(Closed 2026-08-15. Inputs: the corrected `render/browserserver/CodeGen/BrowserYapCommandMessages.defs` (0x1600 marked `async optional`) and the vendored, patched generator `render/browserserver/CodeGen/YapCodeGen.cpp` (README beside it): `ignoreLine()` advances its pointer, so a `.defs` line starting with a space no longer hangs it (upstream still hangs); the type field takes flags; an `optional` async command is emitted as a non-pure virtual with an empty body, so 0x1600's default body is generated. Host results (Qt 5.15.11 / g++ 14.2.1): generated `BrowserServerBase.cpp` differs from the shipped file by four cosmetic diffs only; the generated `.h` reproduces the 0x1600 declaration and body byte for byte; both generators give byte-identical output from the upstream `.defs`. `build/webos-oe/check-yap-contract.sh` (run by `build-daemon-arm.sh`; frozen manifest of 73 commands and 58 messages, the 0x1600 arm and the `chr` argument asserted) reports zero defects on the generated set and passes on the shipped tree. Not byte-reproducible and harmless: the copyright year, one comment, and 0x1600's declaration position in the server `.h` (the shipped `.h` and `.cpp` disagree on it). The generated files were not copied over `render/browserserver/Src/`. `JihadBrowserServer.h` marks `asyncCmdSetExtraBuffer` and `asyncCmdKeyDown` `override`, so losing a declaration fails to compile; the `case 0x1600:` arm is what the check script guards. Full record: `context/impl/impl-yap-codegen.md`.)*
 **Dependencies:** none
@@ -65,6 +65,9 @@ only the adapter's NPAPI MIME and the YAP server socket name (auto-memory
 - See also: cavekit-offscreen-rendering.md, cavekit-engine-embedding.md, cavekit-browser-services.md, cavekit-ui-shell.md
 
 ## Changelog
+- 2026-12-07: R1 checked after the email and phone links' work (T-707..T-713): the contract unchanged, 73 commands
+  and 58 messages; the hold's answer, a JSON string inside an existing message, carries three new optional fields, and
+  the adapter and the daemon now ship together. No box changed state.
 - 2026-11-07: Sweep: evidence notes compacted to date, task, proof and the deciding numbers; superseded notes and session narrative moved verbatim to `archive/ipc-contract-history.md`. No box changed state.
 - 2026-10-01: **Target platform is now webOS CE 3.1.0.** No box changed state. R4's Luna-service
   box is 3.0.5 evidence, and a fresh install on CE logged the service FAILING to register on first

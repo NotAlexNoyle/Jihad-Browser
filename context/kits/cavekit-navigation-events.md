@@ -1,6 +1,6 @@
 ---
 created: "2026-06-30"
-last_edited: "2026-11-07"
+last_edited: "2026-12-07"
 ---
 
 # Cavekit: Navigation, Loading & Events
@@ -42,7 +42,7 @@ the engine's progress/URI listeners. Reference: `docs/IPC-CONTRACT.md`
 **Acceptance Criteria:**
 - [x] Navigation emits a location-changed message with the URL and back/forward state.
 - [x] Title resolution emits title-changed (and the combined title-and-url message where upstream did).
-- [x] An ordinary HTTP 3xx redirect is FOLLOWED in-browser (final location reported via location-changed) and does NOT emit url-redirected. *(2026-07: the isis app sends `onUrlRedirected` to the stock browser, so url-redirected is reserved for `addUrlRedirect` hand-off rules (R6).)* *(2026-10-01, CE, all three shells: a `302` from the test server ended on `load done uri=…/jihad-popup-target.html` with that URL in `titleAndUrl`.)*
+- [x] An ordinary HTTP 3xx redirect is FOLLOWED in-browser (final location reported via location-changed) and does NOT emit url-redirected. *(2026-07: the isis app sends `onUrlRedirected` to the stock browser, so url-redirected is reserved for `addUrlRedirect` hand-off rules (R6).)* *(2026-10-01, CE, all three shells: a `302` from the test server ended on `load done uri=…/jihad-popup-target.html` with that URL in `titleAndUrl`.)* *(2026-12-07: a document's redirect to a `mailto:`, `tel:` or `sms:` address is not followed: it is handed to the system's app and the load ends with no document, the page's own address reported back (R6; cavekit-content-blocking.md R8).)*
 **Dependencies:** cavekit-offscreen-rendering.md (R4)
 
 ### R5: History-state queries answered
@@ -69,6 +69,18 @@ the engine's progress/URI listeners. Reference: `docs/IPC-CONTRACT.md`
   opens for it). `site-handoff-mailto` passes in Enyo and Mochi (docs/rounds/t703-2026-11-27/handoff3) and Mojo
   (handoff4): 16 rules registered, "url handed off: mailto to com.palm.app.email", the load not made, the page left
   as it was.)*
+- [x] A `mailto:`, `tel:` or `sms:` address reaches the system's app from every way in, not only a tapped link: typed
+  or pasted in the address bar, a page's script (its location, a window it opens, one the popup blocker stopped), a
+  form, a frame of the page's origin or another, a link or a script asking for a new card, and a server's redirect of
+  the page or a frame. No load is made, no error page or empty card comes, nothing enters the history, and the bar
+  goes back to the page's address. A page with no tap or key opens one app in 3 s at most; a frame sandboxed without
+  popups or top navigation opens none (cavekit-email-phone-links.md R4, R6, R7 hold the details, the page's view after
+  a redirect's handoff among them) *(2026-12-07, T-711/T-713: the eleven `links-way-*` scripts pass in Enyo, Mochi and
+  Mojo on webOS CE 3.1.0, 33 of 33, the app's opening read from the system's list of running apps, the history read
+  after each in Enyo's and Mochi's own kinds (docs/rounds/t714-2026-12-06 m5, m7; Mojo's, in the card's store, is read
+  from m17 on); the rate and the sandbox by `links-guard-rate` and `links-guard-sandbox` in the three shells (m12, m8).
+  Bookmarks, the launch target and start-page links go the same way in the three shells' code (the T-711 review's
+  F6), not scripted)*
 **Dependencies:** cavekit-browser-services.md
 
 ### R7: Same-document (fragment) navigation
@@ -85,6 +97,9 @@ the engine's progress/URI listeners. Reference: `docs/IPC-CONTRACT.md`
 - See also: cavekit-ipc-contract.md, cavekit-offscreen-rendering.md, cavekit-browser-services.md, cavekit-ui-shell.md
 
 ## Changelog
+- 2026-12-07: R6 gains a criterion, met: `mailto:`, `tel:` and `sms:` reach the system's app from every way in, not
+  only a tap (T-711, T-713; t714 m5 and m7, 33 of 33 scripts in the three shells), with the rate and the sandboxed-frame
+  rule; R4's redirect criterion notes that a redirect to such an address is handed off, not followed.
 - 2026-11-07: Sweep: evidence notes compacted to date, task, proof and the deciding numbers; superseded notes and session narrative moved verbatim to `archive/navigation-events-history.md`. No box changed state.
 - 2026-10-01: **Target platform is now webOS CE 3.1.0.** No box changed state. The two boxes with
   device evidence (R4 redirect followed in-browser, R6 link-clicked on a tap) are listed in

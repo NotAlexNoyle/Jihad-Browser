@@ -600,3 +600,18 @@ addresses from generic hiding). Logs and shots: `docs/rounds/t520-2026-10-24/` (
 | the generic sheet's cost (R4) | **not met as found**: the MDN page's copy, hiding off 2622, 3046, 2996 ms; on 3728, 7416, 7098 ms; the real cached page off 11, 11 s; on 15, 15 s (the host's 1 s timer); a daemon's first load 8-12 s. Four variants of the cached sheet (`t520-sheet-variants-host.log`): under `url-prefix` scopes on 2742/3282 against off 2672/2714; no wrapper 3038/2684 against 2730/2758; half the selectors with the regexps kept, still slow on the first load — the cost is the 268 `@-moz-document regexp` groups (one per site-excepted generic selector, each with the 160 generic-hide hosts' regexp), evaluated per document, not the 13,079 keyed selectors. **Met after T-522** (the excepted selectors in the per-document sheet, one regexp group left): off 2712, 2578, 2846; on 2868, 3104, 2876 (+8.7 %); first load 3686 ms (`t522-run2-host.log`) |
 | `shouldLoad`'s latency on 200 refused images (R7) | on 8592, 4852, 4498, 8078 ms (mean 6505); off (the hosts answering with a refused connection at once) 5746, 6016, 6304, 6108 (mean 6044): within 10 % on the mean; the 4.5-6 s floor is the engine's per-image work on this CPU |
 | MSE with FFmpeg's decoders (T-501) | `MediaSource.isTypeSupported`: H.264 yes, AAC yes, MP3 no (as Firefox 52); `canPlayType` the same |
+
+## T-697: YouTube's player and the site shim (2026-12-07, webOS CE 3.1.0)
+
+The record: `docs/rounds/t697-2026-12-06/README.md`. With the hardware H.264 decoder on, YouTube's video stayed at 0:00 in four
+runs of five. The cause was the shim's own play gate (`jihad.youtube.stopAutoplay`: a `play()` only within 30 s of a
+tap or a key): the watch page's player calls `play()` 17 to 26 s after the tap, plays a 4.8 s pre-roll ad in the same
+element, then calls `play()` again for the video itself 35 s after the tap, which the gate refused. **Fixed**: an
+element a tap started may play again for 60 s while the page's address is the one it had at that start (autonav goes to
+the next video's address first, and a feed preview never had a tap's start); three hardware runs of three then played
+(0.2 to 0.5 % of frames dropped, yt7), and the next video still does not start by itself (`youtube-no-next` passes,
+yt12). A second finding is **YouTube's own rule**: its player offers no level taller than its box, so the
+portrait card's 768x432 player gets 360p at most; in landscape full screen (1024x576) 480p is offered but the player
+picked 360p. **Fixed** by writing YouTube's own quality preference (`yt-player-quality`) as 480 rows when none is kept,
+never over a person's pick: it then starts at 480p (854x480) in nine runs of nine in the three shells (yt12, yt13).
+Seek, a change of quality, the first frame's time and ten minutes of play are being run (yt14).

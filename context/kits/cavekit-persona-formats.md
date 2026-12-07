@@ -1,6 +1,6 @@
 ---
 created: "2026-10-11"
-last_edited: "2026-10-11"
+last_edited: "2026-12-07"
 complexity: medium
 ---
 
@@ -114,6 +114,14 @@ palette theme does not stop at the toolbar.
   app menus, Mojo's share menu.)* *(Mojo, 2026-10-12: a highlighted row's label takes
   `popup_highlight_text` — read from the stylesheet with the row's `selected` class set by the test
   hook, not under a finger.)*
+- [x] **A hold menu is never coloured by a Persona**: the long press's menu on a link, an image, an email link or a
+  phone link keeps its interface's own look (Enyo's popup menu, Mochi's sheet, Mojo's submenu) whatever is worn; the
+  Persona colours the bars, the app menu, the share menus and the select popups as above (the owner, 2026-11-30:
+  "Per interface"). *(2026-12-06, T-708..T-710: the hold menus are kept out of the Persona's popup rules in the three
+  shells (`jihad-hold-menu`), after their review's F2 found those rules still reaching them
+  (docs/rounds/t707-2026-12-06/review-menus.md); with the test Persona worn, `email-menu-persona` passes in Enyo, Mochi
+  and Mojo (docs/rounds/t714-2026-12-06 m1) and `image-menu-persona` again (docs/rounds/t695-2026-12-05 hw13), each
+  menu's frame kept; a web link's menu is the same control in each shell, not scripted with a Persona on its own)*
 - [x] A shell's second bar (Mojo's command menu, Mochi's lower bar where shown) takes `toolbar` and
   `toolbar_text`; the glyph set (light or dark) follows `icons` when given, else the text colour.
   *(Device, Mojo; Enyo and Mochi have no second bar.)*
@@ -168,6 +176,10 @@ palette theme does not stop at the toolbar.
 - cavekit-addons-site.md: the site's Personas carry the classic fields and may carry these.
 
 ## Changelog
+- 2026-12-07: R3 gains a criterion, met: a hold menu (a link's, an image's, an email or phone link's) is never
+  coloured by a Persona, each interface's own look kept (the owner's "Per interface", 2026-11-30; T-708..T-710, their
+  review's F2; t714 m1 and t695 hw13 in the three shells). The menus criterion above it was reworded on 2026-12-06 to
+  leave the hold menus out.
 - 2026-10-11 (later): Built and device-verified in all three shells; the inspector's review (Codex out
   of credits) fixed the colour-only bar's fit, the pane's layered rows, re-installs under the worn
   id, colour values that were text, and the pixel budget's timing. R1/R2's about:personas card and

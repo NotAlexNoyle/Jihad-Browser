@@ -1,6 +1,6 @@
 ---
 created: "2026-11-30"
-last_edited: "2026-11-30"
+last_edited: "2026-12-07"
 complexity: medium
 ---
 
@@ -9,14 +9,22 @@ complexity: medium
 ## Scope
 The owner, 2026-11-30: **"new kit: copy email address. plus support mailto urls"**.
 
-Where it stands (read in the source and the rounds, 2026-11-30):
-- A tap on a `mailto:` link is handed to the system's Email app in the three interfaces, the page staying where it is
-  (cavekit-navigation-events.md R6, proven 2026-11-28). Whether the message's recipients, subject and body arrive in
-  the Email app has not been looked at.
-- A hold on such a link raises the web link's menu: Open in New Card (refused for it), Share Link, and a copy of the
-  whole `mailto:` string. Nothing copies the address alone.
-- A `mailto:` typed in the address bar, one a page's script opens, one in a frame, and one that asks for a new card
-  are unproven. `tel:` and `sms:` links are in the same handoff list and have never been tested.
+Where it stands (2026-12-07, 11:30 AM New York; when the kit was written, 2026-11-30, only a tapped `mailto:` link
+was handed to Email, its hold raised the web link's menu, and nothing else was built or proven):
+- Built and reviewed (T-707 to T-713): one parser in the daemon reads a held link's addresses, numbers and fields
+  (`render/goanna/JihadLinkParts.h`); the hold's answer tells the card what to copy (`linkKind`, `linkCopy`,
+  `linkCopyRefused`); each interface's hold menu offers the link's two entries; a `mailto:`, `tel:` or `sms:` address
+  from every way in reaches the system's app through one cleaning rule (the addresses alone, one subject, the body as
+  text), with no load, no error page and no empty card; a page with no tap opens one app in 3 s at most, a sandboxed
+  frame none.
+- Proven on webOS CE 3.1.0 in Enyo, Mochi and Mojo (docs/rounds/t714-2026-12-06): the menus and the copies (m1, 30 of
+  30), the eleven ways in (m5 and m7, 33 of 33), the Email app's new message with a throwaway account (m6), the four
+  protective scripts (m8 to m16). 44 of 51 criteria ticked.
+- Open: the menus' Send Email, Call and Send Message, a long link from the menu, R4's top sites and thumbnails, a
+  page's events and the clipboard through an entry, and an `sms:` link around an image: their scripts
+  (`links-menu-open`, `-long`, `-events`, `-image`) are being run (t714 m17). The no-app word (R7) is in each shell
+  and not yet run (a scheme's handler has to be taken off the bench), then the whole round's criterion. CE 3.1.0's
+  Messaging opens its list for an `sms:`, not a new message: it reads no launch's target (R6's note).
 
 **The owner's three answers, 2026-11-30 (asked the same day):**
 1. A hold on an email link offers **"Send Email + Copy Email Address"** and nothing else: the web link's entries are
@@ -57,9 +65,13 @@ and Mojo, in that interface's own menu.
 - [x] A hold on a web link offers what it offered before this kit, unchanged *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
 - [x] A page that handles the hold itself gets no second menu (cavekit-ui-shell.md R7's rule) *(2026-12-06, T-714 m1: the ten email-menu-* and phone-menu-* scripts pass in Enyo, Mochi and Mojo, the menus' frames kept: docs/rounds/t714-2026-12-06)*
 - [ ] Send Email, Call and Send Message do what a tap on the link does (R4, R6); each entry ends with the app opened
-  or a word to the person, never silence, and never a menu that stays up or a card that stops answering
+  or a word to the person, never silence, and never a menu that stays up or a card that stops answering *(2026-12-07:
+  `links-menu-open` written for it (each link's first entry chosen in the three shells, the app seen opened in the
+  system's list, the menu gone and the card answering after); being run, t714 m17)*
 - [ ] A link longer than the hold's bound (4096 characters, as the hold's answer carries it) is not opened from the
   menu, where a cut address would go to the app; the person is told to tap the link instead (T-708 review, F6)
+  *(2026-12-07: `links-menu-long` written for it (160 recipients, a 4100-character number, 300 numbers: the word, no
+  app opened, then a tap on the link opens Email); being run, t714 m17)*
 **Dependencies:** cavekit-ui-shell.md R7, cavekit-image-menu.md R1, cavekit-mochi-ui.md, cavekit-mojo-ui.md
 
 ### R2: Copy Email Address
@@ -116,7 +128,10 @@ browser's page stays as it was.
   empty card behind *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture)*
 - [x] A server's redirect to a `mailto:` address opens the Email app; the page the person was on stays *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture)*
 - [ ] A `mailto:` address never becomes the card's address or title, an entry of the history, a top site or a
-  thumbnail
+  thumbnail *(2026-12-07: the card's address and title and the history read after each of the 33 links-way runs
+  (t714 m5, m7). Top sites and thumbnails: the app-watch fixture now reads the bookmarks, their thumbnails and the
+  card's own store, where each shell's start-page shortcuts stand in for top sites (no interface keeps a list of the
+  sites most visited); `links-menu-open`, with `links-way-tap-phone` as the fixture's regression, being run, t714 m17)*
 **Dependencies:** cavekit-navigation-events.md R6, cavekit-ui-shell.md
 
 ### R5: The message arrives whole, and nothing else does
@@ -166,7 +181,9 @@ else is dropped.
 criterion is a script's.
 **Acceptance Criteria:**
 - [ ] When the system has no app for the scheme, or the app cannot be opened, the person is told so; the page stays
-  and nothing hangs
+  and nothing hangs *(2026-12-07: each shell's launch says "No app on this device opens this link." when the system
+  refuses it (the T-708 review's F1; Mochi and Mojo had been silent for every handoff); not yet run on the device,
+  which needs a scheme's handler taken off the bench)*
 - [x] No log of the browser or its daemon holds an email address, a phone number, a subject or a body of such a link:
   the scheme and the app it went to, nothing more. The lines that name a tapped link's whole address today (the tap's
   and the link-clicked line) are among them *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture; each script's end reads the daemon's log and the browser cards' lines of the system log for the page's words and numbers)*
@@ -174,17 +191,23 @@ criterion is a script's.
   launched with, or the draft it keeps, removed after), named in the kit when built: never by a log line of the
   browser's that would hold the address or the text *(2026-12-07: the system's running list (the app-watch fixture: each app's opening and close counted, the drafts and history read by id after each close), and for R5 the system's own screenshot of the Email app's new message, t714 m6)*
 - [ ] A page gets no event for a menu entry, and no page's script can put anything on the clipboard through these
-  entries
+  entries *(2026-12-07: `links-menu-events` written for it (a page counting every input and clipboard event and
+  copying from each and from a timer while the menu is up; each of the six entries chosen); being run, t714 m17)*
 - [x] The BrowserAdapter↔BrowserServer IPC contract is byte-identical (`check-yap-contract.sh`) *(2026-12-07: 73 commands, 58 messages, both sides agree)*
 - [ ] Test pages exist for: an email link with every field; one with several recipients; one with escaped and
   non-ASCII parts; one with no recipient; one with a hostile field and an escaped line break; a `mailto:` from a
   script without a tap, from a form, in a frame of another origin, with a new-card target, and behind a server's
   redirect; a `+` in an address, a field named in capitals and a recipient written with a name; a `tel:` link with
   parameters; an `sms:` link with a body and one with several numbers; the links with no number (`tel://`,
-  `sms:?body=`); each of those kinds around an image
+  `sms:?body=`); each of those kinds around an image *(2026-12-07: `render/goanna/test/jihad-links.html`,
+  `jihad-links-ways.html`, `jihad-links-guard.html`, `jihad-links-r5.html`, `jihad-links-menu.html` and the redirect
+  responder hold every kind; the `sms:` link around an image (`jihad-links.html?k=image`) is new with
+  `links-menu-image`, being run, t714 m17)*
 - [ ] A finger script per criterion of R1 to R6 passes in Enyo, Mochi and Mojo on webOS CE 3.1.0, with a kept frame
   of each interface's menu for an email link and for a phone link and of the Email app's new message; a round leaves
-  no draft in the Email app and the clipboard's text as a later script expects it
+  no draft in the Email app and the clipboard's text as a later script expects it *(2026-12-07: met for R1's menus,
+  R2, R3, R4's ways in, R5 and R6 (t714 m1, m5 to m7; the menus' and the new message's frames kept, the drafts read
+  after each run); left: the scripts being run in m17 and the no-app case)*
 - [x] A page cannot open the Email, Phone or Messaging app more than once in three seconds without a person's tap or key
   (a script's loop, a refresh or redirect loop, many frames or popups); a tap's own link always opens (the T-711
   review, F1, 2026-12-06) *(2026-12-07: links-guard-rate passes in Enyo, Mochi and Mojo (docs/rounds/t714-2026-12-06 m12): a script's burst and twenty hidden frames open one app and the rest are dropped by the gate's line, a refresh loop opens no second app, a tap still opens at once)*
@@ -204,6 +227,12 @@ criterion is a script's.
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 
 ## Changelog
+- 2026-12-07 (11:30 AM): the scope's status brought to the day; each open criterion names its script and its state
+  (links-menu-open, -long, -events, -image being run in t714 m17; the no-app word not yet run). Two records made
+  exact: R5's long-body and bounded-reading criteria were ticked with the ways in (08914080: the long body on the
+  device in m6, the bounded reading on the host by the T-712 review's F1), after the R5 entry below that calls them
+  open; and R7's view criterion stands in Enyo on m16's restores, its exact picture check having failed there and
+  since made near (not yet run again).
 - 2026-12-07: R6's three open criteria met (the apps opened from every way; Messaging logs the number and body it was
   handed; CE 3.1.0's Messaging never reads a target). Proposed, not built: an `sms:` handed to Messaging as its own
   `compose` launch (recipients and text) would show the number and body in a new message; today it opens its list.

@@ -1,6 +1,6 @@
 ---
 created: "2026-08-05"
-last_edited: "2026-11-07"
+last_edited: "2026-12-07"
 ---
 
 # Cavekit: In-Browser Preferences (`about:preferences`)
@@ -52,6 +52,18 @@ Basilisk that page is application chrome, so this port supplies its own, as it d
 - [x] **The rows DO what they say — effect-verified, not value-verified.** *(2026-10-06, owner: "ensure all options … that are relevant are working". Host page (`echo-server.py`: `/effects`, `/echo`) on the Mochi card, prefs set in `prefs.js` between daemon restarts. Effect seen, both ways where there are two: images, JavaScript, pop-ups, Adobe Flash, local storage, default and minimum font size, languages (`Accept-Language: de-DE,de;q=0.5`), location, referer, cookies, maximum TLS. Decorative rows dealt with: DNT is now sent by the daemon's request observer (UXP has no DNT code); "Disable WebGL" and "Zoom text and images together" removed. Daemon fixes from the audit: Referer on re-driven navigations; title changes after load reported (`nsIEmbeddingSiteWindow::SetTitle`). Value-verified only (2026-10-01): smooth scrolling, session history size, frame rate, caret browsing, the about:config warning, media autoplay, page fonts/colors, referer spoofing, history/form memory, cookie lifetime/third-party, add-on install/blocklist/update/compatibility, logins, minimum TLS, mixed content, OCSP, client certificate, cache, connections/pipelining/prefetch/IPv6/proxy, animated images. 55 rows.)*
 
 - [x] **DuckDuckGo Lite is the default search engine, with DuckDuckGo HTML beside it** (owner 2026-10-06: "add lite/html duckduckgo as a default search engine option and make it the default"). The list, in every shell and on this page: DuckDuckGo Lite (`https://lite.duckduckgo.com/lite/?q=`, the default), DuckDuckGo HTML (`https://html.duckduckgo.com/html/?q=`), DuckDuckGo, Google, Wikipedia. A stored choice of the OLD default ("duckduckgo") moves to Lite ONCE and the move is recorded, so a user who picks full DuckDuckGo afterwards keeps it; any other stored choice is left alone. The page migrates only its own stored copy — a card's payload is that card's choice and is not re-migrated. *(Device: Mochi reads `engine=duckduckgo-lite`, search url `lite.duckduckgo.com`; Mojo's migration checked under node; Enyo's stored "google" kept.)*
+
+- [ ] **"Hardware video decoding"** (cavekit-youtube-acceleration.md R1: "A setting turns hardware decoding off"): a
+  row of General > Browsing, after the frame-rate cap (where Pale Moon keeps its hardware acceleration row, after smooth
+  scrolling), bound to `media.jihad-omx.enabled`. **Off by default until the YouTube kit's R1 is met**; turning it on
+  by default is a decision of its own. The default is written in `packaging/prefs/jihad-platform-prefs.js` as the
+  engine's own (false), so a fresh profile shows the row and not "not available", and nothing changes. A change applies
+  to the next video opened, with no restart; a video already loaded keeps the decoder it began with. Effect-verified
+  in the three shells: off, the next H.264 video plays with no hardware decoder made; on, the next one makes it
+  *(2026-12-07, T-696, 1ce2641f: the row in the three shells' about:settings; `render/goanna/test/prefs-hwvideo-row.test.js`
+  9 of 9 on the host (the page's own table read). `settings-hwvideo-row` (the row tapped off and on, the daemon's log
+  read for the decoder's creation) is queued for the device after the row's deploy, docs/rounds/t695-2026-12-05/hw22.sh;
+  not yet run)*
 
 ### R3: A change reaches the live engine AND the disk
 **Description:** Changing a setting takes effect and survives a restart.
@@ -236,6 +248,9 @@ ensure software and font licensing / redistribution terms are respected").
   call throws.
 
 ## Changelog
+- 2026-12-07: R2 gains the "Hardware video decoding" row's criterion (General > Browsing, `media.jihad-omx.enabled`,
+  off by default until cavekit-youtube-acceleration.md R1 is met; T-696): built in the three shells and host-tested,
+  its device script queued (t695 hw22), open.
 - 2026-11-07: sweep; long evidence notes shortened, history moved verbatim to `archive/preferences-ui-history.md`.
 - 2026-11-06 (T-565's whole runs): an emptied number field gives the setting its default back and shows it (`settings-int-emptied`). It wrote 0, and "Back/forward entries to keep" at 0 turned the Back button off with no word said; the three profiles on the bench had carried that 0 since a round between 2026-10-25 and 2026-11-04.
 - 2026-10-12: R8 added (the owner's asks): a Personas, Extensions and Plugins group heads the Browser

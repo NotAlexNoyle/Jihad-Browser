@@ -1,6 +1,6 @@
 ---
 created: "2026-10-15"
-last_edited: "2026-10-15"
+last_edited: "2026-12-07"
 ---
 
 # Cavekit: Content Blocking (ads and trackers)
@@ -166,6 +166,31 @@ adverts.
 - [x] The inspector's review of the tier finds no licence gap (every bundled file named, its licence text shipped, the GPLv3+ choice stated). *(`context/impl/impl-review-findings-6.md` round 26, the inspector on Tier 86: F-20 (about:jihad, CREDITS and the lists' README incomplete) fixed, and the packaging and the NOTICE entry found complete with the lists taken under GPLv3+; the licensing audit of 2026-10-14 extended to the lists.)*
 **Dependencies:** R2, R3
 
+### R8: The system's handoffs the component sees
+**Description:** The component sees every document's load and response, so it carries three things that are not
+blocking (T-711, T-713, 2026-12-06; cavekit-email-phone-links.md R4, R6, R7, cavekit-navigation-events.md R6): a
+navigation of the page or a frame to a scheme the web does not load is asked of the card's handoff rules through the
+daemon before any channel (since 2026-11-28); a server's redirect of a document (300, 301, 302, 303, 307 or 308, a
+fresh, cached or merged response) to a `mailto:`, `tel:` or `sms:` address is handed off the same way and its request
+ended as the engine ends an external protocol's (no document: the page and the frame stay); a script's `window.open`
+of such an address that the popup blocker stopped (the engine's trusted `DOMPopupBlocked`, heard in the system group)
+is handed off with no card. A frame sandboxed with neither `allow-popups` nor `allow-top-navigation` is refused all
+three (the daemon refuses the same frame's own navigations, GoannaRenderPage.cpp). Logged by scheme and way only, never the address. These run whatever the lists' state.
+**Acceptance Criteria:**
+- [x] A server's redirect of the page, of a frame, or of a typed address to a `mailto:` address opens the Email app;
+  no error page comes and the page stays *(2026-12-07: `links-way-redirect-link`, `-redirect-frame` and
+  `-redirect-typed` pass in Enyo, Mochi and Mojo on webOS CE 3.1.0 (docs/rounds/t714-2026-12-06 m5, m7))*
+- [x] A script's `window.open` of such an address with no tap, which the popup blocker stops, opens the app and no
+  card *(2026-12-07: `links-way-window-open` passes in the three shells (m5): "window.open of a mailto: address,
+  stopped as a popup: handed off, no card")*
+- [x] A frame sandboxed without `allow-popups` and `allow-top-navigation` opens none of the apps (its own address, its
+  script's location, a tapped link, a stopped `window.open`); a frame with `allow-popups` may *(2026-12-07:
+  `links-guard-sandbox` passes in the three shells (m8))*
+- [ ] With **Block ads and trackers** off, and before the lists have loaded, the handoffs are the same *(code: the
+  content policy asks the daemon before its switch is read, and the response observers are registered at the
+  component's start, apart from the lists' load; not yet run on the device with blocking off)*
+**Dependencies:** cavekit-navigation-events.md R6, cavekit-email-phone-links.md
+
 ## Non-goals (this version)
 - Scriptlet injection, `$domain=`/`$redirect`/`$csp`/`$removeparam`/`$popup` options, wildcard and
   regex rules, `~domain` negations, complex generic cosmetic selectors: skipped and counted, listed
@@ -178,3 +203,9 @@ adverts.
 - `third_party/uxp/dom/base/nsIContentPolicy.idl`, `layout/base/nsIStyleSheetService.idl`,
   `netwerk/dns/nsIEffectiveTLDService.idl`.
 - The Palefill bundling pattern: `third_party/palefill/README.md`, `build/webos-oe/make-device-bundle.sh`.
+
+## Changelog
+- 2026-12-07: R8 added for what the component carries beside blocking (T-711, T-713): the redirect watcher that hands
+  a document's redirect to `mailto:`, `tel:` or `sms:` to the system's app, the stopped popup's handoff, and the
+  refusal for a frame sandboxed without popups or top navigation. Three criteria met on the device in the three shells
+  (t714 m5, m7, m8); the same with blocking off is open. No blocking criterion changed.

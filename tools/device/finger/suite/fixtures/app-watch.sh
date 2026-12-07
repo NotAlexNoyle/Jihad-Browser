@@ -177,9 +177,12 @@ case "$h" in ''|*[!0-9]*) ;; *) if [ "$h" -gt 1 ]; then case "$(tr '\0' ' ' < /p
 EOW
     echo 'EOW'
     cat <<'EOS'
-# the holder and the watcher joined by a pipe (m2b, 2026-12-06: the folder's `hold` came out a plain file, mkfifo's
-# fifo not made, and the watcher gave no start reading): each writes its own pid, the down step ends both by them
-( sh -c "echo \$\$ > $D/holder; exec sleep 4300" | sh $D/watch.sh "$1" > /dev/null 2> $D/watch.err ) &
+# the holder and the watcher joined by a pipe (m2b, 2026-12-06: the device's BusyBox has no mkfifo, the `hold` came out
+# a plain file, and the watcher met its stdin's end): each writes its own pid, the down step ends both by them. A plain
+# background pipeline, never a ( ) subshell: a subshell is a fork that keeps this script's /tmp/dev-sh.N command line,
+# and the next dev-sh call ends such a process, and all under it, once this script's file is gone (m4, 2026-12-07: the
+# watcher and its holder died right after their start). No member keeps the session's output open either.
+sh -c "echo \$\$ > $D/holder; exec sleep 4300" 2> /dev/null | sh $D/watch.sh "$1" > /dev/null 2> $D/watch.err &
 i=0; while { [ ! -f $D/holder ] || [ ! -f $D/watcher ]; } && [ $i -lt 20 ]; do usleep 250000; i=$((i + 1)); done
 echo "$(cat $D/watcher 2>/dev/null) $(cat $D/holder 2>/dev/null)" > $D/pids
 i=0; while [ ! -f $D/ready ] && [ $i -lt 60 ]; do usleep 500000; i=$((i + 1)); done

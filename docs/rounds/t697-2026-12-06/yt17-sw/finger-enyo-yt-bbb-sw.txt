@@ -1,0 +1,53 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect sel:video
+CLOCK 0 s: line 14 dismiss
+  a tap to dismiss at 384,346
+CLOCK 0 s: line 15 wait
+CHECK ok 15-quiet: no line jihad-omx. create for 20 s
+CLOCK 21 s: line 16 wait
+CHECK ok 16-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 41 s: line 17 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 41 s: line 18 wait
+CHECK ok 18-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 47 s: line 19 probe
+  probe fs: asked
+CLOCK 48 s: line 20 wait
+CHECK ok 20-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 68 s: line 21 probe
+  probe levels: fs=movie_player levels=large medium small tiny auto now=medium video=640x360 box 1024x576
+CLOCK 70 s: line 22 wait
+CHECK ok 22-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 129 s: line 23 rss-mark
+  the daemon's resident memory marked: 317344 kB (process 19885)
+CLOCK 129 s: line 24 cpu-mark
+  the daemon's CPU marked (process 19885)
+CLOCK 129 s: line 25 probe
+  probe m0: m0 total=0 dropped=0 paused=true 0x0
+CLOCK 130 s: line 26 expect
+CHECK FAIL 26-probe-has: the probe's answer [m0 total=0 dropped=0 paused=true 0x0] lacks [paused=false]
+  frame kept: /media/internal/.jihad-finger/26-probe-has_.last.raw
+CLOCK 130 s: line 27 wait
+CHECK ok 27-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 190 s: line 28 cpu-say
+  cpu youtube-10min-m1: over 60 s the daemon 128 % of a core, its main thread 71 %; resident 280 MB; the load 3.63
+CLOCK 190 s: line 29 probe
+  probe m1: m1 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 191 s: line 30 wait
+CHECK ok 30-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 251 s: line 31 cpu-say
+  cpu youtube-10min-m2: over 121 s the daemon 128 % of a core, its main thread 71 %; resident 288 MB; the load 3.45
+CLOCK 251 s: line 32 probe
+  probe m2: m2 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 252 s: line 33 wait
+CHECK ok 33-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 313 s: line 34 cpu-say
+  cpu youtube-10min-m3: over 183 s the daemon 129 % of a core, its main thread 71 %; resident 276 MB; the load 3.50
+CLOCK 313 s: line 35 probe
+  probe after: paused=true size=0x0 err=0 msg=Something went wrong. Refresh or try again later. Learn more
+CLOCK 314 s: line 36 shoot
+  frame kept: /media/internal/.jihad-finger/yt-bbb-sw_.last.raw
+CLOCK 314 s: line 37 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CHECKS 9 FAILS 1
+novacom: unexpected EOF from server

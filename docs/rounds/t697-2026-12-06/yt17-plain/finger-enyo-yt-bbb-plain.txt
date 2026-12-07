@@ -1,0 +1,21 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect sel:video
+CLOCK 1 s: line 13 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 14 wait
+CHECK ok 14-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 21 s: line 15 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 21 s: line 16 wait
+CHECK ok 16-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 82 s: line 17 shoot
+  frame kept: /media/internal/.jihad-finger/yt-bbb-plain-1min_.last.raw
+CLOCK 82 s: line 18 wait
+CHECK ok 18-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 142 s: line 19 wait
+CHECK ok 19-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 202 s: line 20 shoot
+  frame kept: /media/internal/.jihad-finger/yt-bbb-plain-3min_.last.raw
+CLOCK 202 s: line 21 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CHECKS 4 FAILS 0

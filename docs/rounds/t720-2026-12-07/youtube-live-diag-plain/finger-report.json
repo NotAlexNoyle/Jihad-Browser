@@ -1,0 +1,36 @@
+{
+ "date": "2026-12-07T14:18:19",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "youtube-live-diag-plain",
+   "kit": "cavekit-modern-web.md R2",
+   "item": "The live stream in software for three minutes with the page's console in the daemon's log and trace mode off (T-721): whatever youtube-live-diag records, without the trace's wrappers",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 20-log: [jihad-bs] js-console (no source):0:0 compat: page console on for m.youtube.com (a line at most 300 bytes, at most 50 console and 30 media lines a 10 s, an address cut to its host)",
+    "WAIT ok 21-rect sel:video",
+    "WAIT ok 26-log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 sourceopen: readyState open, duration 15.0, 2 SourceBuffer(s)",
+    "CHECK ok 28-quiet: no line FATAL SIGNAL for 20 s",
+    "CHECK ok 32-quiet: no line FATAL SIGNAL for 60 s",
+    "CHECK ok 34-quiet: no line FATAL SIGNAL for 60 s",
+    "CHECK ok 36-quiet: no line FATAL SIGNAL for 60 s",
+    "WAIT ok 40-line: [jihad-bs] js-console (no source):0:0 compat: probe [m.youtube.com] player status=OK | debug debug_error={\"errorCode\":\"ump.spsrejectfailure\",\"errorMessage\":\"Something went wrong. Refres",
+    "WAIT ok 42-log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:129 unreachable code after return statement"
+   ],
+   "kept": [
+    "kept/enyo-youtube-live-diag-plain-youtube-live-diag-plain_.jpg"
+   ],
+   "seconds": 292,
+   "note": "",
+   "start": "enyo card on https://m.youtube.com/watch?v=rFZHOHl-L8A: connected at +2 s, load done at +20 s, 9 content frames at +20 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_G",
+   "restore": "enyo: (41378/776185173) jihad (start) running, process 18876; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (41379/971004284) jihad (start) running, process 18876\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (41384/757301911) jihad-mochi (start) running, process 31791\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (41390/856549910) jihad-mojo (start) running, process 12991\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 313
+}

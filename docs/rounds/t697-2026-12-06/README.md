@@ -125,3 +125,12 @@ play here (T-721, found). youtube-10min now plays Blender's Big Buck Bunny (aqz-
   227-253 MB with nothing playing (its compositor drawing frame after frame). So the error of yt14/yt15 is not the
   live stream's alone (T-721 is wider). Both runs had jihad.compat.trace on (about 100 wrappers in the page); yt17
   rules the trace and the decoder in or out.
+
+## yt17: Big Buck Bunny three ways (1:42 to 2:00 PM)
+
+- plain (the hardware decoder, the compat trace OFF, no probes): playing at 0:59 (a loading ring), at three minutes
+  "Something went wrong. Refresh or try again later.": not the trace.
+- sw (software): never started (0 frames, paused, 0x0), the same message: not the decoder.
+- hw (the hardware decoder, the trace on): its first minute played (1803 frames, 18 dropped), then the message.
+The cause, read in t720's diag runs (docs/rounds/t720-2026-12-07/README.md): the player's {"errorCode":
+"ump.spsrejectfailure"} after the pre-roll ads: YouTube's servers refuse the main video's stream (T-721).

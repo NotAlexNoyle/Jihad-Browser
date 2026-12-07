@@ -94,9 +94,71 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 - **The end goal stands** (2026-11-13): better than the stock browser AND Atlas in speed AND memory. Scoreboard
   2026-11-12: ahead of Atlas on both; ahead of stock on speed, behind on memory by 1.3-2.7x (T-652's target, later).
 
-## HANDOFF 2026-11-23 — START HERE
+## HANDOFF 2026-12-07 3:15 PM New York — START HERE (the owner stopped the session here)
 
-## STATE AT 2026-12-07 11:25 AM New York (read this block first; the blocks below are older)
+**Model and reviews:** as below (Opus 5.5; Codex back 2026-12-10 6:38 AM, Fable 2026-12-12 6 AM; ONE adversarial review
+per piece, by the first with credit, via ck:inspector). All work is committed; 8 commits since the owner's push at
+3fb17fe8 (`bash tools/host/push.sh` pushes them: no engine change since, so no gitlink bump). Nothing uncommitted of
+ours but the round in flight's own output.
+
+**On the device at the handoff:** t722 `r2` (docs/rounds/t722-2026-12-07/r2.sh, started 3:00 PM, about 20 minutes):
+the bundle of bb46a5db to the three shells, the four redrawn icons put, the Mojo card JS (main-assistant.js,
+jihad-icon-tint.js, jihad-browser.css, sources.json), then mojo-toolbar-icons and links-noapp in Mojo. It cleans up
+after itself (the Personas fixture puts the theme back; daemon-stop.sh restores prefs). READ docs/rounds/t722-2026-12-07/
+r2.log and round.out first; then close the USB alert if one shows (tools/device/close-usb-alert.sh). Battery 100 %.
+
+**Done today after the 11:25 AM block** (each reviewed adversarially by Opus, its findings fixed):
+- The owner's push (above), the work order (below), README ETAs per area.
+- T-720 (the no-app word's test hook): the daemon's inject verb `cardhook NAME` posts category "test-hook" to the
+  cards (dropped from the engine's script route: no page or add-on raises it); the card in front arms in memory and
+  logs "[test-hook] armed"; its next mailto:/tel:/sms: open gets the application manager's own refusal. links-noapp
+  PASSES in Enyo and Mochi; Mojo in r2. A new finger verb `wait card TEXT` (the card's own line in the system log).
+  Also fixed: isis's gotResourceInfo passed the address as openResource's sender (a file: download's open had no target).
+- T-721 tooling: `jihad.compat.consoleHosts` (empty as shipped) bridges a listed host's page console and media states
+  to the daemon's log, privacy-cut; youtube-live-diag (trace on) and -plain (trace off).
+- **T-721's CAUSE FOUND:** YouTube's player reports `ump.spsrejectfailure` after the pre-roll ads, in software and
+  hardware, with and without the trace, on the live stream and on Big Buck Bunny alike: the servers refuse the main
+  video's SABR stream ("sps", stream protection status). From the agent's knowledge (not yet confirmed): the page's
+  proof of origin, made by YouTube's BotGuard script, is missing or rejected. Every ordinary YouTube video past its
+  first minute (hardware) or from the start (software) is affected. docs/rounds/t720-2026-12-07/README.md.
+- T-697: yt16 (seek and quality play on with a Shift first; the hardware decoder's first picture 3-5 s later than
+  software's: T-695 R1 open) and yt17 (above); youtube-seek-quality counts the video's time going on.
+- T-669 host half: tools/host/eaglercraft/server/ (Paper 1.12.2 + EaglerXServer + EaglerXRewind + ViaRewind, pinned
+  by SHA-256, fetched to ~/.cache/jihad-eaglercraft/server; ws and wss on 192.168.1.245:46188; a host CA
+  name-constrained to that one address). `server.sh up` refuses until THE OWNER accepts Mojang's EULA (README there):
+  never accept it for them.
+- Tier 103 (Mojo toolbar icons) built: home, bookmark, share and find redrawn (tools/host/mojo-icons/make.py), all
+  seven tinted together (app-mojo/app/models/jihad-icon-tint.js), stock grey when a tint would not stand off its
+  circle; host checks pass (check.py, tint-harness.cjs, bar-self.py with planted faults); the reference frame taken
+  from the old bar (docs/rounds/t722-2026-12-07/reference-bar.png); the device round is r2.
+
+**Traps learnt today:**
+- Agents editing the same file at once: fc8aa4bd took in four lines of another agent's unfinished work (the bar showed
+  four blank buttons until bb46a5db). Re-diff a shared file right before `git add`; stage hunks with a filtered index
+  (git hash-object + update-index) when a file holds two agents' work.
+- push-card-js.sh proves a reload by a stamp in ONE file (Enyo: source/Browser.js; Mojo: main-assistant.js): pushing
+  only another file reports "FAIL: card did not prove reload" though the file did load; push the stamped file along.
+- finger-run compiles tools/device/finger/finger.c and fbstream.c from the working tree at every run: an uncommitted
+  edit there reaches the device at the next round.
+- Finger frames are kept as NAME_.png (a trailing underscore): a round script looking for NAME.png finds nothing.
+- tools/device/battery.sh runs on the device (through dev-sh), not on the host.
+
+**Next, in the owner's order (2026-12-07 ~1:15 PM: "the last 3 items should be eaglercraft, optimization (including
+pgo), then tabs. everything else should be ordered in terms of what makes the most chronological sense"):**
+0. Read r2 (Tier 103 and T-720 in Mojo); fix what fails; T-720 and Tier 103 DONE when they pass.
+1. T-584 (Flash: a start's silence, the cold first tap), then T-583 (Flash finished: it waits on T-584's round)
+2. T-655 (the Etsy segfault), T-695, T-696 (the first picture 3-5 s later in hardware, seeks, the resume within a
+   second, which decoder plays readable, Flash after an HTML video in Mochi (hw21 not drawn), then the default on),
+   T-697 (what is left: the content rate, 720p, ten minutes once T-721 plays), T-699 (the daemon's memory after
+   flash-crash), T-706 (learn-to-fly-3), T-715, T-719, T-721 (why YouTube's attestation fails here: the main video's
+   stream refused; this blocks long YouTube playback, so it may deserve going first among these: the owner's call)
+3. Tier 97, Eaglercraft (T-666..T-671; T-669's host half built; the owner's EULA step first)
+4. Optimization, PGO included: T-592 and T-698 after it, T-505, T-604, T-628, T-629, T-652, T-656, T-673, T-576's buffer
+   change, the PGO retrain (feedback-jihad-pgo-retrain-at-milestones)
+5. Tabs (Tier 71), held until then
+Also open: three scripts' stale `known: T-567` tags; T-698 blocked by T-592.
+
+## STATE AT 2026-12-07 11:25 AM New York (older: the HANDOFF block above is current)
 
 **Model and reviews:** Opus 5.5 (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38 AM): subagents and the
 one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`. All work committed
@@ -132,23 +194,12 @@ exec); the daemon's log hides an address's query since T-711 (R7), so a script r
   the other app to go and taps only when the card has not come back; fixtures app-watch (pipe holder, background apps
   closed), mail-account, redirect-server.
 
-**Running or queued on the device (in order):** t697 `yt14` (seek and quality change, first frame hw against sw, ten
+**Running or queued on the device at 11:25 AM (all since finished; see the HANDOFF block):** t697 `yt14` (seek and quality change, first frame hw against sw, ten
 minutes live at 480p); t695 `hw21` (Flash video after an HTML video: hw20's Flash part played, the HTML part's script
 fixed); t714 `m17` (links-menu-open, -long, -events, -image, and links-way-tap-phone for the fixture's new readings);
 t695 `hw22` (the Hardware video decoding row deployed and scripted).
 
-**Next, in the owner's order (2026-12-07 ~1:15 PM: "the last 3 items should be eaglercraft, optimization (including
-pgo), then tabs. everything else should be ordered in terms of what makes the most chronological sense"):** after the
-YouTube round in flight (yt16), oldest first by task number with dependencies kept:
-1. T-584 (Flash: a start's silence, the cold first tap), then T-583 (Flash finished: it waits on T-584's round)
-2. T-655 (the Etsy segfault), T-695, T-696 (the first picture, seeks, the resume within a second, which decoder plays
-   readable, Flash after an HTML video in Mochi, then the default on), T-697 (what yt16 leaves), T-699 (the daemon's
-   memory after flash-crash), T-706 (learn-to-fly-3), T-715, T-719, T-720 (the no-app word's hook), T-721 (YouTube live)
-3. Tier 103, the Mojo toolbar icons (T-722..T-724)
-4. Tier 97, Eaglercraft (T-666..T-671)
-5. Optimization, PGO included: T-592 and T-698 after it, T-505, T-604, T-628, T-629, T-652, T-656, T-673, T-576's buffer
-   change, the PGO retrain (feedback-jihad-pgo-retrain-at-milestones)
-6. Tabs (Tier 71), held until then
+**Next:** see the HANDOFF block above (the owner's order, 2026-12-07).
 
 ## 2026-11-21 — the Mojo shell's 13 % fixed; the games round re-read; soaks; the inspector's review
 

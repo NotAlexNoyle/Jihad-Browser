@@ -1,0 +1,133 @@
+CLOCK 0 s: line 25 wait
+WAIT ok 25-log: [jihad-bs] js-console (no source):0:0 compat: page console on for m.youtube.com (a line at most 300 bytes, at most 50 console and 30 media lines a 10 s, an address cut to its host)
+CLOCK 0 s: line 26 wait
+WAIT ok 26-rect sel:video
+CLOCK 0 s: line 29 show-log
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1272:29601 unreachable code after return statement
+CLOCK 0 s: line 31 dismiss
+  a tap to dismiss at 384,346
+CLOCK 0 s: line 32 wait
+WAIT ok 32-log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 sourceopen: readyState open, duration 15.0, 2 SourceBuffer(s)
+CLOCK 11 s: line 33 show-log
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 on a <video>: readyState open
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 SourceBuffer 0 made by addSourceBuffer(audio/webm; codecs="opus")
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 SourceBuffer 1 made by addSourceBuffer(video/mp4; codecs="avc1.4D401E")
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 sourceopen: readyState open, duration 15.0, 2 SourceBuffer(s)
+CLOCK 11 s: line 34 wait
+CHECK ok 34-quiet: no line FATAL SIGNAL\|play() refused for 20 s
+CLOCK 31 s: line 35 show-log
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 endOfStream() called: readyState now ended
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 sourceended: readyState ended, duration 15.0, 2 SourceBuffer(s)
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 1 sourceclose: readyState closed, duration NaN, 0 SourceBuffer(s)
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 2 on a <video>: readyState open
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 2 SourceBuffer 0 made by addSourceBuffer(audio/webm; codecs="opus")
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 2 SourceBuffer 1 made by addSourceBuffer(video/mp4; codecs="avc1.4D401E")
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 2 sourceopen: readyState open, duration 6.0, 2 SourceBuffer(s)
+CLOCK 31 s: line 36 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 31 s: line 37 wait
+CHECK ok 37-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 36 s: line 38 probe
+  probe fs: asked
+CLOCK 37 s: line 39 wait
+CHECK ok 39-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 58 s: line 40 show-log
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 2 sourceclose: readyState closed, duration NaN, 0 SourceBuffer(s)
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 3 on a <video>: readyState open
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 3 SourceBuffer 0 made by addSourceBuffer(audio/webm; codecs="opus")
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 3 SourceBuffer 1 made by addSourceBuffer(video/mp4; codecs="avc1.4D401E")
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 3 sourceopen: readyState open, duration 6.0, 2 SourceBuffer(s)
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 3 endOfStream() called: readyState now ended
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 3 sourceended: readyState ended, duration 6.1, 2 SourceBuffer(s)
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 3 sourceclose: readyState closed, duration NaN, 0 SourceBuffer(s)
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 4 on a <video>: readyState open
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 4 SourceBuffer 0 made by addSourceBuffer(audio/mp4; codecs="mp4a.40.2")
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 4 SourceBuffer 1 made by addSourceBuffer(video/mp4; codecs="avc1.4D401F")
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 4 sourceopen: readyState open, duration 50390.0, 2 SourceBuffer(s)
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning (CORS) - Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ...
+CLOCK 58 s: line 41 probe
+  probe levels: fs=movie_player levels=large medium small tiny auto now=large video=854x480 box 1024x576
+CLOCK 59 s: line 43 wait
+CHECK ok 43-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 119 s: line 44 show-log
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:96 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:96 unreachable code after return statement
+CLOCK 120 s: line 45 probe
+  probe m1: m1 frames=299 dropped=3 paused=false 854x480 at=46799.9 err=0
+CLOCK 120 s: line 46 wait
+CHECK ok 46-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 181 s: line 47 show-log
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1272:26475 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1272:26554 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1272:26690 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1272:27088 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] media MediaSource 4 sourceclose: readyState closed, duration NaN, 0 SourceBuffer(s)
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://m.youtube.com/<58 bytes>/base.js:8932:266 Error: WebGL: Disallowing antialiased backbuffers due to blacklisting.
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://m.youtube.com/<58 bytes>/base.js:8932:338 Error: WebGL: getParameter: parameter: invalid enum value <enum 0x9246>
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:373 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:93 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:129 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:98 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:93 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:98 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:373 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:129 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:96 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:96 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:373 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:93 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:129 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:98 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:93 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:98 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:373 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:129 unreachable code after return statement
+CLOCK 181 s: line 48 probe
+  probe m2: m2 frames=0 dropped=0 paused=true 0x0 at=0.0 err=0
+CLOCK 182 s: line 49 wait
+CHECK ok 49-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 241 s: line 50 show-log
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:96 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:96 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:373 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:93 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:129 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:98 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:93 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:98 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:373 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:129 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+  log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+CLOCK 242 s: line 51 probe
+  probe after: paused=true size=0x0 err=0 msg=Something went wrong. Refresh or try again later. Learn more
+CLOCK 242 s: line 52 show-log
+CLOCK 242 s: line 56 probe
+  probe player: player status=OK | debug debug_error={"errorCode":"ump.spsrejectfailure","errorMessage":"Something went wrong. Refres
+CLOCK 243 s: line 58 wait
+WAIT ok 58-log: [jihad-bs] js-console (no source):0:0 compat: page [m.youtube.com] warning https://www.google.com/<5 bytes>/rKdFUqkFHCcjlWU3KdobMxF8qc7aG7DuLnCPgI6BERU.js:1:91 unreachable code after return statement
+CLOCK 244 s: line 59 shoot
+  frame kept: /media/internal/.jihad-finger/youtube-live-diag_.last.raw
+CLOCK 244 s: line 60 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CHECKS 6 FAILS 0

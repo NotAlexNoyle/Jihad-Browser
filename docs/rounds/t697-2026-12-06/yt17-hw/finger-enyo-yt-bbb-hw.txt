@@ -1,0 +1,51 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-rect sel:video
+CLOCK 1 s: line 15 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 16 wait
+WAIT ok 16-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 5 s: line 17 wait
+CHECK ok 17-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 24 s: line 18 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 24 s: line 19 wait
+CHECK ok 19-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 29 s: line 20 probe
+  probe fs: asked
+CLOCK 30 s: line 21 wait
+CHECK ok 21-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 49 s: line 22 probe
+  probe levels: fs=movie_player levels=large medium small tiny auto now=large video=854x480 box 1024x576
+CLOCK 54 s: line 23 wait
+CHECK ok 23-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 113 s: line 24 rss-mark
+  the daemon's resident memory marked: 267696 kB (process 31025)
+CLOCK 113 s: line 25 cpu-mark
+  the daemon's CPU marked (process 31025)
+CLOCK 114 s: line 26 probe
+  probe m0: m0 total=1803 dropped=18 paused=false 854x480
+CLOCK 115 s: line 27 expect
+CHECK ok 27-probe-has: the probe's answer holds [paused=false]
+CLOCK 115 s: line 28 wait
+CHECK ok 28-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 174 s: line 29 cpu-say
+  cpu youtube-10min-m1: over 60 s the daemon 124 % of a core, its main thread 73 %; resident 228 MB; the load 2.64
+CLOCK 174 s: line 30 probe
+  probe m1: m1 dropped 0 of 0 BAD reset paused=true 0x0
+CLOCK 175 s: line 31 wait
+CHECK ok 31-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 235 s: line 32 cpu-say
+  cpu youtube-10min-m2: over 121 s the daemon 126 % of a core, its main thread 72 %; resident 235 MB; the load 3.50
+CLOCK 235 s: line 33 probe
+  probe m2: m2 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 235 s: line 34 wait
+CHECK ok 34-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 295 s: line 35 cpu-say
+  cpu youtube-10min-m3: over 181 s the daemon 128 % of a core, its main thread 71 %; resident 235 MB; the load 3.26
+CLOCK 295 s: line 36 probe
+  probe after: paused=true size=0x0 err=0 msg=Something went wrong. Refresh or try again later. Learn more
+CLOCK 296 s: line 37 shoot
+  frame kept: /media/internal/.jihad-finger/yt-bbb-hw_.last.raw
+CLOCK 297 s: line 38 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CHECKS 8 FAILS 0

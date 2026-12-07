@@ -1,0 +1,37 @@
+{
+ "date": "2026-12-07T13:54:10",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "yt-bbb-hw",
+   "kit": "cavekit-youtube-acceleration.md R2",
+   "item": "Big Buck Bunny at 480p in landscape full screen with the hardware decoder, three minutes (the error of yt16 looked for)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 14-rect sel:video",
+    "WAIT ok 16-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1",
+    "CHECK ok 17-quiet: no line FATAL SIGNAL for 20 s",
+    "CHECK ok 19-quiet: no line FATAL SIGNAL for 5 s",
+    "CHECK ok 21-quiet: no line FATAL SIGNAL for 20 s",
+    "CHECK ok 23-quiet: no line FATAL SIGNAL\\|play() refused for 60 s",
+    "CHECK ok 27-probe-has: the probe's answer holds [paused=false]",
+    "CHECK ok 28-quiet: no line FATAL SIGNAL\\|play() refused for 60 s",
+    "CHECK ok 31-quiet: no line FATAL SIGNAL\\|play() refused for 60 s",
+    "CHECK ok 34-quiet: no line FATAL SIGNAL\\|play() refused for 60 s"
+   ],
+   "kept": [
+    "kept/enyo-yt-bbb-hw-yt-bbb-hw_.jpg"
+   ],
+   "seconds": 366,
+   "note": "",
+   "start": "enyo card on https://m.youtube.com/watch?v=aqz-KE-bpKQ: connected at +2 s, load done at +18 s, 9 content frames at +18 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_G",
+   "restore": "enyo: (40004/567733735) jihad (start) running, process 6267; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (40005/549531661) jihad (start) running, process 6267\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (40011/563239362) jihad-mochi (start) running, process 11718\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (40016/769024399) jihad-mojo (start) running, process 23686\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 387
+}

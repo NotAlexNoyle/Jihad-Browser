@@ -1,0 +1,562 @@
+CLOCK 0 s: line 33 wait
+WAIT ok 33-rect sel:#mine .card
+CLOCK 1 s: line 34 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 271 landed on document y 198)
+CLOCK 6 s: line 36 tap
+  tap at 696,331 -> clickAt 697 258, seen 630 ms after the tap
+CLOCK 9 s: line 37 wait
+WAIT ok 37-pref lightweightThemes.isThemeSelected = [false]
+CLOCK 9 s: line 39 launch
+CHECK FAIL 39-launch: no load done for about:blank
+  frame kept: /media/internal/.jihad-finger/39-launch_.last.raw
+CLOCK 40 s: line 40 launch
+WAIT ok 40-launch: load done
+CLOCK 43 s: line 41 chrome
+  chrome back tapped at 222 983
+CLOCK 43 s: line 42 wait
+WAIT ok 42-load
+CLOCK 46 s: line 43 icons
+  frame kept: /media/internal/.jihad-finger/icons-none-white_.last.raw
+CLOCK 46 s: line 44 expect
+  (the bar's icons, r1-white, read on the host)
+CLOCK 46 s: line 46 launch
+WAIT ok 46-launch: load done
+CLOCK 48 s: line 47 launch
+WAIT ok 47-launch: load done
+CLOCK 52 s: line 48 chrome
+  chrome back tapped at 222 983
+CLOCK 52 s: line 49 wait
+WAIT ok 49-load
+CLOCK 54 s: line 50 wait
+WAIT ok 50-rect sel:#mine .card
+CLOCK 55 s: line 51 icons
+  frame kept: /media/internal/.jihad-finger/icons-none_.last.raw
+CLOCK 55 s: line 52 expect
+  (the bar's icons, r1, read on the host)
+CLOCK 55 s: line 53 expect
+  (the bar's icons, same, read on the host)
+CLOCK 55 s: line 54 press
+  frame kept: /media/internal/.jihad-finger/icons-p-none-back_.last.raw
+  pressed at 222,983 (no tap: lifted off it)
+CLOCK 57 s: line 55 press
+  frame kept: /media/internal/.jihad-finger/icons-p-none-forward_.last.raw
+  pressed at 276,983 (no tap: lifted off it)
+CLOCK 60 s: line 56 press
+  frame kept: /media/internal/.jihad-finger/icons-p-none-home_.last.raw
+  pressed at 330,983 (no tap: lifted off it)
+CLOCK 62 s: line 57 press
+  frame kept: /media/internal/.jihad-finger/icons-p-none-new_.last.raw
+  pressed at 384,983 (no tap: lifted off it)
+CLOCK 65 s: line 58 press
+  frame kept: /media/internal/.jihad-finger/icons-p-none-bookmark_.last.raw
+  pressed at 438,983 (no tap: lifted off it)
+CLOCK 67 s: line 59 press
+  frame kept: /media/internal/.jihad-finger/icons-p-none-share_.last.raw
+  pressed at 492,983 (no tap: lifted off it)
+CLOCK 69 s: line 60 press
+  frame kept: /media/internal/.jihad-finger/icons-p-none-find_.last.raw
+  pressed at 546,983 (no tap: lifted off it)
+CLOCK 72 s: line 61 expect
+  (the bar's icons, pressed, read on the host)
+CLOCK 72 s: line 63 tap
+  tap at 112,455 -> clickAt 113 1903, seen 750 ms after the tap
+CLOCK 76 s: line 64 wait
+WAIT ok 64-rect sel:#files button[data-file='jihad-icons-red.xpi']
+CLOCK 77 s: line 65 tap
+  tap at 382,625 -> clickAt 383 2073, seen 740 ms after the tap
+CLOCK 80 s: line 66 expect
+CHECK ok 66-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-1.fifo
+CLOCK 80 s: line 67 stream-start
+  stream on for 12 s (-X 190,950,580,1016 -z 10)
+CLOCK 80 s: line 68 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 81 s: line 69 expect
+CHECK ok 69-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 81 s: line 70 wait
+WAIT ok 70-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 83 s: line 71 wait
+CHECK ok 71-quiet: no line FATAL for 4 s
+CLOCK 87 s: line 72 stream-stop
+  stream: fbstream: 74 samples in 7.57 s (9.8/s, asked 10), read median~6.0 ms max 41.2 ms (mmap, stride 8: 96 rows of 768), 41 flips (frames shown, 5.4/s), 5470 polls (7
+  crops kept: /media/internal/.jihad-finger/crops-1.crops
+CLOCK 87 s: line 73 wait
+WAIT ok 73-rect sel:#mine .card
+CLOCK 88 s: line 74 expect
+  (the bar's icons, change, read on the host)
+CLOCK 88 s: line 75 icons
+  frame kept: /media/internal/.jihad-finger/icons-Red_.last.raw
+CLOCK 88 s: line 76 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 88 s: line 77 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Red-back_.last.raw
+  pressed at 222,983 (no tap: lifted off it)
+CLOCK 91 s: line 78 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Red-forward_.last.raw
+  pressed at 276,983 (no tap: lifted off it)
+CLOCK 93 s: line 79 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Red-home_.last.raw
+  pressed at 330,983 (no tap: lifted off it)
+CLOCK 96 s: line 80 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Red-new_.last.raw
+  pressed at 384,983 (no tap: lifted off it)
+CLOCK 98 s: line 81 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Red-bookmark_.last.raw
+  pressed at 438,983 (no tap: lifted off it)
+CLOCK 101 s: line 82 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Red-share_.last.raw
+  pressed at 492,983 (no tap: lifted off it)
+CLOCK 103 s: line 83 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Red-find_.last.raw
+  pressed at 546,983 (no tap: lifted off it)
+CLOCK 106 s: line 84 expect
+  (the bar's icons, pressed, read on the host)
+CLOCK 106 s: line 86 launch
+WAIT ok 86-launch: load done
+CLOCK 109 s: line 87 chrome
+  chrome back tapped at 222 983
+CLOCK 109 s: line 88 wait
+WAIT ok 88-load
+CLOCK 112 s: line 89 wait
+WAIT ok 89-rect sel:#mine .card
+CLOCK 112 s: line 90 icons
+  frame kept: /media/internal/.jihad-finger/icons-Red-load_.last.raw
+CLOCK 112 s: line 91 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 112 s: line 93 card-close
+  the card closed (1 process(es))
+CLOCK 113 s: line 94 card-open
+  card-open: a new card (process 1025 )
+WAIT ok 94-card-open: load done
+CLOCK 118 s: line 95 wait
+WAIT ok 95-rect sel:#mine .card
+CLOCK 118 s: line 96 launch
+WAIT ok 96-launch: load done
+CLOCK 121 s: line 97 launch
+WAIT ok 97-launch: load done
+CLOCK 123 s: line 98 launch
+WAIT ok 98-launch: load done
+CLOCK 126 s: line 99 chrome
+  chrome back tapped at 222 983
+CLOCK 126 s: line 100 wait
+WAIT ok 100-load
+CLOCK 129 s: line 101 wait
+WAIT ok 101-rect sel:#mine .card
+CLOCK 129 s: line 102 icons
+  frame kept: /media/internal/.jihad-finger/icons-Red-card2_.last.raw
+CLOCK 129 s: line 103 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 129 s: line 105 tap
+  tap at 112,455 -> clickAt 113 2000, seen 650 ms after the tap
+CLOCK 134 s: line 106 wait
+WAIT ok 106-rect sel:#files button[data-file='jihad-icons-blue-icons.xpi']
+CLOCK 135 s: line 107 tap
+  tap at 382,679 -> clickAt 383 2224, seen 850 ms after the tap
+CLOCK 138 s: line 108 expect
+CHECK ok 108-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-2.fifo
+CLOCK 138 s: line 109 stream-start
+  stream on for 12 s (-X 190,950,580,1016 -z 10)
+CLOCK 138 s: line 110 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 139 s: line 111 expect
+CHECK ok 111-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 139 s: line 112 wait
+WAIT ok 112-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 141 s: line 113 wait
+CHECK ok 113-quiet: no line FATAL for 4 s
+CLOCK 145 s: line 114 stream-stop
+  stream: fbstream: 78 samples in 7.73 s (10.1/s, asked 10), read median~6.5 ms max 86.1 ms (mmap, stride 8: 96 rows of 768), 42 flips (frames shown, 5.4/s), 5721 polls (
+  crops kept: /media/internal/.jihad-finger/crops-2.crops
+CLOCK 145 s: line 115 wait
+WAIT ok 115-rect sel:#mine .card
+CLOCK 146 s: line 116 expect
+  (the bar's icons, change, read on the host)
+CLOCK 146 s: line 117 icons
+  frame kept: /media/internal/.jihad-finger/icons-Blue-icons_.last.raw
+CLOCK 146 s: line 118 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 146 s: line 119 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Blue-icons-back_.last.raw
+  pressed at 222,983 (no tap: lifted off it)
+CLOCK 148 s: line 120 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Blue-icons-forward_.last.raw
+  pressed at 276,983 (no tap: lifted off it)
+CLOCK 151 s: line 121 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Blue-icons-home_.last.raw
+  pressed at 330,983 (no tap: lifted off it)
+CLOCK 153 s: line 122 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Blue-icons-new_.last.raw
+  pressed at 384,983 (no tap: lifted off it)
+CLOCK 156 s: line 123 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Blue-icons-bookmark_.last.raw
+  pressed at 438,983 (no tap: lifted off it)
+CLOCK 158 s: line 124 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Blue-icons-share_.last.raw
+  pressed at 492,983 (no tap: lifted off it)
+CLOCK 161 s: line 125 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Blue-icons-find_.last.raw
+  pressed at 546,983 (no tap: lifted off it)
+CLOCK 164 s: line 126 expect
+  (the bar's icons, pressed, read on the host)
+CLOCK 164 s: line 128 launch
+WAIT ok 128-launch: load done
+CLOCK 167 s: line 129 chrome
+  chrome back tapped at 222 983
+CLOCK 167 s: line 130 wait
+WAIT ok 130-load
+CLOCK 169 s: line 131 wait
+WAIT ok 131-rect sel:#mine .card
+CLOCK 170 s: line 132 icons
+  frame kept: /media/internal/.jihad-finger/icons-Blue-icons-load_.last.raw
+CLOCK 170 s: line 133 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 170 s: line 135 card-close
+  the card closed (1 process(es))
+CLOCK 171 s: line 136 card-open
+  card-open: a new card (process 1026 )
+WAIT ok 136-card-open: load done
+CLOCK 175 s: line 137 wait
+WAIT ok 137-rect sel:#mine .card
+CLOCK 176 s: line 138 launch
+WAIT ok 138-launch: load done
+CLOCK 179 s: line 139 launch
+WAIT ok 139-launch: load done
+CLOCK 181 s: line 140 launch
+WAIT ok 140-launch: load done
+CLOCK 183 s: line 141 chrome
+  chrome back tapped at 222 983
+CLOCK 183 s: line 142 wait
+WAIT ok 142-load
+CLOCK 186 s: line 143 wait
+WAIT ok 143-rect sel:#mine .card
+CLOCK 187 s: line 144 icons
+  frame kept: /media/internal/.jihad-finger/icons-Blue-icons-card2_.last.raw
+CLOCK 187 s: line 145 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 187 s: line 147 stream-start
+  stream on for 10 s (-X 190,950,580,1016 -z 10)
+CLOCK 187 s: line 148 tap
+  tap at 697,331 -> clickAt 698 258, seen 760 ms after the tap
+CLOCK 190 s: line 149 wait
+WAIT ok 149-pref lightweightThemes.isThemeSelected = [false]
+CLOCK 192 s: line 150 wait
+CHECK ok 150-quiet: no line FATAL for 4 s
+CLOCK 196 s: line 151 stream-stop
+  stream: fbstream: 93 samples in 9.44 s (9.9/s, asked 10), read median~4.6 ms max 40.2 ms (mmap, stride 8: 96 rows of 768), 31 flips (frames shown, 3.3/s), 7237 polls (7
+  crops kept: /media/internal/.jihad-finger/crops-3.crops
+CLOCK 196 s: line 152 expect
+  (the bar's icons, change, read on the host)
+CLOCK 196 s: line 153 icons
+  frame kept: /media/internal/.jihad-finger/icons-none-again_.last.raw
+CLOCK 196 s: line 154 expect
+  (the bar's icons, equal, read on the host)
+CLOCK 197 s: line 157 tap
+  tap at 112,455 -> clickAt 113 2097, seen 740 ms after the tap
+CLOCK 201 s: line 158 wait
+WAIT ok 158-rect sel:#files button[data-file='jihad-icons-white.xpi']
+CLOCK 202 s: line 159 tap
+  tap at 382,517 -> clickAt 383 2159, seen 770 ms after the tap
+CLOCK 205 s: line 160 expect
+CHECK ok 160-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-3.fifo
+CLOCK 205 s: line 161 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 205 s: line 162 expect
+CHECK ok 162-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 206 s: line 163 wait
+WAIT ok 163-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 208 s: line 164 wait
+WAIT ok 164-rect sel:#mine .card
+CLOCK 208 s: line 165 icons
+  frame kept: /media/internal/.jihad-finger/icons-White_.last.raw
+CLOCK 208 s: line 166 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 208 s: line 167 press
+  frame kept: /media/internal/.jihad-finger/icons-p-White-back_.last.raw
+  pressed at 222,983 (no tap: lifted off it)
+CLOCK 211 s: line 168 press
+  frame kept: /media/internal/.jihad-finger/icons-p-White-forward_.last.raw
+  pressed at 276,983 (no tap: lifted off it)
+CLOCK 214 s: line 169 press
+  frame kept: /media/internal/.jihad-finger/icons-p-White-home_.last.raw
+  pressed at 330,983 (no tap: lifted off it)
+CLOCK 216 s: line 170 press
+  frame kept: /media/internal/.jihad-finger/icons-p-White-new_.last.raw
+  pressed at 384,983 (no tap: lifted off it)
+CLOCK 218 s: line 171 press
+  frame kept: /media/internal/.jihad-finger/icons-p-White-bookmark_.last.raw
+  pressed at 438,983 (no tap: lifted off it)
+CLOCK 221 s: line 172 press
+  frame kept: /media/internal/.jihad-finger/icons-p-White-share_.last.raw
+  pressed at 492,983 (no tap: lifted off it)
+CLOCK 223 s: line 173 press
+  frame kept: /media/internal/.jihad-finger/icons-p-White-find_.last.raw
+  pressed at 546,983 (no tap: lifted off it)
+CLOCK 226 s: line 174 expect
+  (the bar's icons, pressed, read on the host)
+CLOCK 226 s: line 176 launch
+WAIT ok 176-launch: load done
+CLOCK 229 s: line 177 chrome
+  chrome back tapped at 222 983
+CLOCK 229 s: line 178 wait
+WAIT ok 178-load
+CLOCK 231 s: line 179 wait
+WAIT ok 179-rect sel:#mine .card
+CLOCK 232 s: line 180 icons
+  frame kept: /media/internal/.jihad-finger/icons-White-load_.last.raw
+CLOCK 232 s: line 181 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 232 s: line 183 card-close
+  the card closed (1 process(es))
+CLOCK 233 s: line 184 card-open
+  card-open: a new card (process 1027 )
+WAIT ok 184-card-open: load done
+CLOCK 237 s: line 185 wait
+WAIT ok 185-rect sel:#mine .card
+CLOCK 237 s: line 186 launch
+WAIT ok 186-launch: load done
+CLOCK 240 s: line 187 launch
+WAIT ok 187-launch: load done
+CLOCK 242 s: line 188 launch
+WAIT ok 188-launch: load done
+CLOCK 245 s: line 189 chrome
+  chrome back tapped at 222 983
+CLOCK 245 s: line 190 wait
+WAIT ok 190-load
+CLOCK 247 s: line 191 wait
+WAIT ok 191-rect sel:#mine .card
+CLOCK 248 s: line 192 icons
+  frame kept: /media/internal/.jihad-finger/icons-White-card2_.last.raw
+CLOCK 248 s: line 193 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 248 s: line 196 tap
+  tap at 112,455 -> clickAt 113 2194, seen 1070 ms after the tap
+CLOCK 253 s: line 197 wait
+WAIT ok 197-rect sel:#files button[data-file='jihad-icons-black.xpi']
+CLOCK 254 s: line 198 tap
+  tap at 382,571 -> clickAt 383 2310, seen 690 ms after the tap
+CLOCK 257 s: line 199 expect
+CHECK ok 199-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-4.fifo
+CLOCK 257 s: line 200 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 257 s: line 201 expect
+CHECK ok 201-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 258 s: line 202 wait
+WAIT ok 202-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 260 s: line 203 wait
+WAIT ok 203-rect sel:#mine .card
+CLOCK 261 s: line 204 icons
+  frame kept: /media/internal/.jihad-finger/icons-Black_.last.raw
+CLOCK 261 s: line 205 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 261 s: line 206 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Black-back_.last.raw
+  pressed at 222,983 (no tap: lifted off it)
+CLOCK 263 s: line 207 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Black-forward_.last.raw
+  pressed at 276,983 (no tap: lifted off it)
+CLOCK 266 s: line 208 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Black-home_.last.raw
+  pressed at 330,983 (no tap: lifted off it)
+CLOCK 268 s: line 209 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Black-new_.last.raw
+  pressed at 384,983 (no tap: lifted off it)
+CLOCK 271 s: line 210 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Black-bookmark_.last.raw
+  pressed at 438,983 (no tap: lifted off it)
+CLOCK 273 s: line 211 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Black-share_.last.raw
+  pressed at 492,983 (no tap: lifted off it)
+CLOCK 276 s: line 212 press
+  frame kept: /media/internal/.jihad-finger/icons-p-Black-find_.last.raw
+  pressed at 546,983 (no tap: lifted off it)
+CLOCK 278 s: line 213 expect
+  (the bar's icons, pressed, read on the host)
+CLOCK 278 s: line 215 launch
+WAIT ok 215-launch: load done
+CLOCK 281 s: line 216 chrome
+  chrome back tapped at 222 983
+CLOCK 281 s: line 217 wait
+WAIT ok 217-load
+CLOCK 284 s: line 218 wait
+WAIT ok 218-rect sel:#mine .card
+CLOCK 284 s: line 219 icons
+  frame kept: /media/internal/.jihad-finger/icons-Black-load_.last.raw
+CLOCK 285 s: line 220 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 285 s: line 222 card-close
+  the card closed (1 process(es))
+CLOCK 285 s: line 223 card-open
+  card-open: a new card (process 1028 )
+WAIT ok 223-card-open: load done
+CLOCK 290 s: line 224 wait
+WAIT ok 224-rect sel:#mine .card
+CLOCK 290 s: line 225 launch
+WAIT ok 225-launch: load done
+CLOCK 293 s: line 226 launch
+WAIT ok 226-launch: load done
+CLOCK 296 s: line 227 launch
+WAIT ok 227-launch: load done
+CLOCK 298 s: line 228 chrome
+  chrome back tapped at 222 983
+CLOCK 298 s: line 229 wait
+WAIT ok 229-load
+CLOCK 301 s: line 230 wait
+WAIT ok 230-rect sel:#mine .card
+CLOCK 301 s: line 231 icons
+  frame kept: /media/internal/.jihad-finger/icons-Black-card2_.last.raw
+CLOCK 301 s: line 232 expect
+  (the bar's icons, tint, read on the host)
+CLOCK 301 s: line 235 tap
+  tap at 112,455 -> clickAt 113 2291, seen 760 ms after the tap
+CLOCK 306 s: line 236 wait
+WAIT ok 236-rect sel:#files button[data-file='jihad-icons-ink.xpi']
+CLOCK 307 s: line 237 tap
+  tap at 382,733 -> clickAt 383 2569, seen 800 ms after the tap
+CLOCK 310 s: line 238 expect
+CHECK ok 238-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-5.fifo
+CLOCK 310 s: line 239 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 310 s: line 240 expect
+CHECK ok 240-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 310 s: line 241 wait
+WAIT ok 241-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 313 s: line 242 wait
+WAIT ok 242-rect sel:#mine .card
+CLOCK 314 s: line 243 icons
+  frame kept: /media/internal/.jihad-finger/icons-Ink_.last.raw
+CLOCK 314 s: line 244 expect
+  (the bar's icons, equal, read on the host)
+CLOCK 314 s: line 246 launch
+WAIT ok 246-launch: load done
+CLOCK 316 s: line 247 wait
+WAIT ok 247-rect sel:#mine .card
+CLOCK 317 s: line 248 tap
+  tap at 112,455 -> clickAt 113 2388, seen 920 ms after the tap
+CLOCK 322 s: line 249 wait
+WAIT ok 249-rect sel:#files button[data-file='jihad-icons-black.xpi']
+CLOCK 322 s: line 250 tap
+  tap at 382,571 -> clickAt 383 2504, seen 750 ms after the tap
+CLOCK 325 s: line 251 expect
+CHECK ok 251-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-6.fifo
+CLOCK 325 s: line 252 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 326 s: line 253 expect
+CHECK ok 253-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 326 s: line 254 wait
+WAIT ok 254-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 328 s: line 255 wait
+WAIT ok 255-rect sel:#mine .card
+CLOCK 328 s: line 256 card-close
+  the card closed (1 process(es))
+CLOCK 329 s: line 257 card-open
+  card-open: a new card (process 1029 )
+WAIT ok 257-card-open: load done
+CLOCK 334 s: line 258 icons
+  frame kept: /media/internal/.jihad-finger/icons-Black-dis_.last.raw
+CLOCK 334 s: line 259 expect
+  (the bar's icons, disabled, read on the host)
+CLOCK 334 s: line 260 launch
+WAIT ok 260-launch: load done
+CLOCK 337 s: line 261 wait
+WAIT ok 261-rect sel:#mine .card
+CLOCK 338 s: line 262 tap
+  tap at 112,455 -> clickAt 113 2388, seen 740 ms after the tap
+CLOCK 342 s: line 263 wait
+WAIT ok 263-rect sel:#files button[data-file='jihad-icons-red.xpi']
+CLOCK 343 s: line 264 tap
+  tap at 382,625 -> clickAt 383 2558, seen 780 ms after the tap
+CLOCK 347 s: line 265 expect
+CHECK ok 265-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-7.fifo
+CLOCK 347 s: line 266 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 347 s: line 267 expect
+CHECK ok 267-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 347 s: line 268 wait
+WAIT ok 268-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 349 s: line 269 wait
+WAIT ok 269-rect sel:#mine .card
+CLOCK 350 s: line 270 card-close
+  the card closed (1 process(es))
+CLOCK 351 s: line 271 card-open
+  card-open: a new card (process 1030 )
+WAIT ok 271-card-open: load done
+CLOCK 354 s: line 272 icons
+  frame kept: /media/internal/.jihad-finger/icons-Red-dis_.last.raw
+CLOCK 355 s: line 273 expect
+  (the bar's icons, disabled, read on the host)
+CLOCK 355 s: line 274 launch
+WAIT ok 274-launch: load done
+CLOCK 357 s: line 275 wait
+WAIT ok 275-rect sel:#mine .card
+CLOCK 358 s: line 276 tap
+  tap at 112,455 -> clickAt 113 2388, seen 710 ms after the tap
+CLOCK 363 s: line 277 wait
+WAIT ok 277-rect sel:#files button[data-file='jihad-icons-blue-icons.xpi']
+CLOCK 364 s: line 278 tap
+  tap at 382,679 -> clickAt 383 2612, seen 750 ms after the tap
+CLOCK 367 s: line 279 expect
+CHECK ok 279-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-8.fifo
+CLOCK 367 s: line 280 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 368 s: line 281 expect
+CHECK ok 281-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 368 s: line 282 wait
+WAIT ok 282-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 370 s: line 283 wait
+WAIT ok 283-rect sel:#mine .card
+CLOCK 371 s: line 284 card-close
+  the card closed (1 process(es))
+CLOCK 372 s: line 285 card-open
+  card-open: a new card (process 1031 )
+WAIT ok 285-card-open: load done
+CLOCK 376 s: line 286 icons
+  frame kept: /media/internal/.jihad-finger/icons-Blue-icons-dis_.last.raw
+CLOCK 377 s: line 287 expect
+  (the bar's icons, disabled, read on the host)
+CLOCK 377 s: line 288 launch
+WAIT ok 288-launch: load done
+CLOCK 379 s: line 289 wait
+WAIT ok 289-rect sel:#mine .card
+CLOCK 379 s: line 290 tap
+  tap at 112,455 -> clickAt 113 2388, seen 840 ms after the tap
+CLOCK 384 s: line 291 wait
+WAIT ok 291-rect sel:#files button[data-file='jihad-icons-white.xpi']
+CLOCK 386 s: line 292 tap
+  tap at 382,517 -> clickAt 383 2450, seen 760 ms after the tap
+CLOCK 389 s: line 293 expect
+CHECK ok 293-dialog: the dialog's reply pipe stands: /var/palm/jihad/mojo/dialog-9.fifo
+CLOCK 389 s: line 294 chrome
+  chrome dialog-ok tapped at 384 935
+CLOCK 389 s: line 295 expect
+CHECK ok 295-dialog: [jihad-bs] dialog confirm -> ACCEPT (answer=1)
+CLOCK 389 s: line 296 wait
+WAIT ok 296-pref lightweightThemes.isThemeSelected = [true]
+CLOCK 391 s: line 297 wait
+WAIT ok 297-rect sel:#mine .card
+CLOCK 392 s: line 298 card-close
+  the card closed (1 process(es))
+CLOCK 392 s: line 299 card-open
+  card-open: a new card (process 1032 )
+WAIT ok 299-card-open: load done
+CLOCK 396 s: line 300 icons
+  frame kept: /media/internal/.jihad-finger/icons-White-dis_.last.raw
+CLOCK 396 s: line 301 expect
+  (the bar's icons, disabled, read on the host)
+CLOCK 396 s: line 302 launch
+WAIT ok 302-launch: load done
+CLOCK 399 s: line 303 wait
+WAIT ok 303-rect sel:#mine .card
+CLOCK 399 s: line 304 tap
+  tap at 697,331 -> clickAt 698 258, seen 780 ms after the tap
+CLOCK 403 s: line 305 wait
+WAIT ok 305-pref lightweightThemes.isThemeSelected = [false]
+CLOCK 404 s: line 306 card-close
+  the card closed (1 process(es))
+CLOCK 405 s: line 307 card-open
+  card-open: a new card (process 1033 )
+WAIT ok 307-card-open: load done
+CLOCK 408 s: line 308 icons
+  frame kept: /media/internal/.jihad-finger/icons-none-dis_.last.raw
+CLOCK 409 s: line 309 expect
+  (the bar's icons, disabled, read on the host)
+CHECKS 22 FAILS 1
+novacom: unexpected EOF from server

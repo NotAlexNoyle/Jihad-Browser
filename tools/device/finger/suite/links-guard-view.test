@@ -37,6 +37,7 @@ card-to 1200
 expect card-scroll 1200 10
 wait still 0,140,756,930 4
 sample view1 0,140,756,930
+shoot view1-before
 tap view-mail
 wait line 'a server.s redirect of the page to a mailto: address: handed off, its load ended with no document' 15
 wait line 'the load ended in a handoff (a redirect to an app.s address): no document, the page stays' 15
@@ -54,6 +55,7 @@ wait text state "ready" 10
 wait still 0,140,756,930 5
 expect card-scroll 1200 10
 expect zoom 1.0 0.05
+shoot view1-after
 expect region-equal 0,140,756,930 view1
 drag 384 700 384 400
 wait still 0,140,756,930 4
@@ -76,7 +78,9 @@ expect zoom 1.0 0.05
 expect region-equal 0,140,756,930 view2
 card-to 1200
 wait still 0,140,756,930 4
-pinch 384 560 150 300
+# centred on the Text link (document 420..600 x 1642..1702, on the screen at y 642..702 at the card's 1200 in each
+# shell): it stays under the fingers (m10: a pinch at 384,560 left it at the screen's 1638 and the tap went nowhere)
+pinch 510 672 150 300
 wait zoom 10
 wait settled 6
 expect zoom-min 1.3

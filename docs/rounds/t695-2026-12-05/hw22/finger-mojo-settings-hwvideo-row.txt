@@ -1,0 +1,39 @@
+CLOCK 0 s: line 17 wait
+WAIT ok 17-rect page-title
+CLOCK 0 s: line 18 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 108 landed on document y 35)
+CLOCK 7 s: line 19 tap
+  tap at 155,190 -> clickAt 156 117, seen 720 ms after the tap
+CLOCK 9 s: line 20 wait
+WAIT ok 20-rect sel:button.pane-tab.on[data-pane='general']
+CLOCK 10 s: line 21 tap
+  tap at 720,688 -> clickAt 721 1065, seen 880 ms after the tap
+CLOCK 14 s: line 22 wait
+WAIT ok 22-pref media.jihad-omx.enabled = [false]
+CLOCK 14 s: line 23 launch
+WAIT ok 23-launch: load done
+CLOCK 17 s: line 24 wait
+WAIT ok 24-text st = [playing]
+CLOCK 18 s: line 27 expect
+CHECK ok 27-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (116553 bytes) lacks [jihad-omx. create]
+CLOCK 18 s: line 28 launch
+WAIT ok 28-launch: load done
+CLOCK 20 s: line 29 wait
+WAIT ok 29-rect page-title
+CLOCK 21 s: line 30 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 108 landed on document y 35)
+CLOCK 29 s: line 31 tap
+  tap at 155,190 -> clickAt 156 117, seen 690 ms after the tap
+CLOCK 31 s: line 32 wait
+WAIT ok 32-rect sel:button.pane-tab.on[data-pane='general']
+CLOCK 31 s: line 33 tap
+  tap at 720,688 -> clickAt 721 1065, seen 690 ms after the tap
+CLOCK 35 s: line 34 wait
+WAIT ok 34-pref media.jihad-omx.enabled = [true]
+CLOCK 35 s: line 35 launch
+WAIT ok 35-launch: load done
+CLOCK 38 s: line 36 wait
+WAIT ok 36-text st = [playing]
+CLOCK 39 s: line 37 wait
+WAIT ok 37-log: [jihad-omx] create: 854x480 (shown 854x480), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CHECKS 1 FAILS 0

@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-07T12:30:10",
+ "shells": [
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mojo",
+   "id": "settings-hwvideo-row",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "about:settings' \"Hardware video decoding\" row by finger: off, the next H.264 video plays with no hardware decoder made; on, the next one makes it (no restart)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 17-rect page-title",
+    "calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 108 landed on document y 35)",
+    "WAIT ok 20-rect sel:button.pane-tab.on[data-pane='general']",
+    "WAIT ok 22-pref media.jihad-omx.enabled = [false]",
+    "WAIT ok 23-launch: load done",
+    "WAIT ok 24-text st = [playing]",
+    "CHECK ok 27-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (116553 bytes) lacks [jihad-omx. create]",
+    "WAIT ok 28-launch: load done",
+    "WAIT ok 29-rect page-title",
+    "calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 108 landed on document y 35)",
+    "WAIT ok 32-rect sel:button.pane-tab.on[data-pane='general']",
+    "WAIT ok 34-pref media.jihad-omx.enabled = [true]",
+    "WAIT ok 35-launch: load done",
+    "WAIT ok 36-text st = [playing]",
+    "WAIT ok 37-log: [jihad-omx] create: 854x480 (shown 854x480), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1"
+   ],
+   "kept": [],
+   "seconds": 90,
+   "note": "",
+   "start": "mojo card on about:settings: connected at +2 s, load done at +8 s, 11 content frames at +8 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_GPU_COMPOSITOR)",
+   "restore": "mojo: (34689/20807950) jihad-mojo (start) running, process 26188; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (34690/390438024) jihad (start) running, process 11342\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (34695/41327949) jihad-mochi (start) running, process 18486\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (34700/9983651) jihad-mojo (start) running, process 26188\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 111
+}

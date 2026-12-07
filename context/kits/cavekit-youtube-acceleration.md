@@ -96,7 +96,7 @@ video.
   *(2026-12-07, T-696: the Hardware video decoding row in the three shells' about:settings, bound to
   `media.jihad-omx.enabled`, its default written in the platform's prefs as the engine's own, off, until this
   requirement is met; a host test passes 9 of 9 (`prefs-hwvideo-row`). Left: its device round, `settings-hwvideo-row`
-  in the three shells (hw22, queued))*
+  in the three shells (hw22, queued))* *(2026-12-07: the setting is built and works in the three shells (hw22: off, no decoder made; on, one made); the default stays off until R1's other criteria are met: this criterion closes when it is turned on)*
 - [ ] webOS CE 3.1.0 on the bench's TouchPad is where this is proven; for webOS 3.0.5 nothing is used that only CE
   has, and the proof there waits for a stock device (the owner is asked then)
 **Dependencies:** cavekit-gpu-rendering.md, cavekit-modern-web.md R6

@@ -53,7 +53,7 @@ Basilisk that page is application chrome, so this port supplies its own, as it d
 
 - [x] **DuckDuckGo Lite is the default search engine, with DuckDuckGo HTML beside it** (owner 2026-10-06: "add lite/html duckduckgo as a default search engine option and make it the default"). The list, in every shell and on this page: DuckDuckGo Lite (`https://lite.duckduckgo.com/lite/?q=`, the default), DuckDuckGo HTML (`https://html.duckduckgo.com/html/?q=`), DuckDuckGo, Google, Wikipedia. A stored choice of the OLD default ("duckduckgo") moves to Lite ONCE and the move is recorded, so a user who picks full DuckDuckGo afterwards keeps it; any other stored choice is left alone. The page migrates only its own stored copy — a card's payload is that card's choice and is not re-migrated. *(Device: Mochi reads `engine=duckduckgo-lite`, search url `lite.duckduckgo.com`; Mojo's migration checked under node; Enyo's stored "google" kept.)*
 
-- [ ] **"Hardware video decoding"** (cavekit-youtube-acceleration.md R1: "A setting turns hardware decoding off"): a
+- [x] **"Hardware video decoding"** (cavekit-youtube-acceleration.md R1: "A setting turns hardware decoding off"): a
   row of General > Browsing, after the frame-rate cap (where Pale Moon keeps its hardware acceleration row, after smooth
   scrolling), bound to `media.jihad-omx.enabled`. **Off by default until the YouTube kit's R1 is met**; turning it on
   by default is a decision of its own. The default is written in `packaging/prefs/jihad-platform-prefs.js` as the
@@ -65,7 +65,7 @@ Basilisk that page is application chrome, so this port supplies its own, as it d
   read for the decoder's creation) is queued for the device after the row's deploy, docs/rounds/t695-2026-12-05/hw22.sh;
   not yet run)*
 
-### R3: A change reaches the live engine AND the disk
+### R3: A change reaches the live engine AND the disk *(2026-12-07, T-696: settings-hwvideo-row passes in Enyo, Mochi and Mojo (docs/rounds/t695-2026-12-05 hw22): the row off, a video plays with no hardware decoder made; on, one made, no restart)*
 **Description:** Changing a setting takes effect and survives a restart.
 **Acceptance Criteria:**
 - [x] A change takes effect without restarting the daemon — demonstrated on a real page (e.g. disabling JavaScript stops a script from running on the next load), not merely by reading the pref back. *(Closed 2026-10-01, CE 3.1.0, all three variants: the page's JavaScript row off → marker page `JS:OFF`, a reload keeps it; card relaunched (`setEnableJavaScript 1` logged) → still off; daemon restarted → still off, one line in `prefs.js`; re-checking restores `JS:ON`. The failed 2026-08-05 run did not navigate after writing. The real defect was the card's relaunch value landing on the user branch; it is now the default, and the docShell's script flag follows the effective pref at each load.)*

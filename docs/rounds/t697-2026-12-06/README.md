@@ -71,3 +71,12 @@ Turned left and in full screen the box is 1024x576 and the levels are `large med
 picks `medium` (640x360). Run 2's 60 s: 1528 frames, 1 dropped (0.07 %); run 1 stood paused at 2.2 s after the turn.
 YouTube's starting quality is now written as 480 rows into its own preference (yt-player-quality) when none is kept,
 a person's pick never written over (yt12).
+
+## yt12: YouTube starts at 480p (9:38 AM)
+
+With YouTube's quality preference written as 480 rows (none was kept), in landscape full screen the player picks
+`large`, the video 854x480. 60 s windows: 0 of 1559 and 8 of 1523 dropped (0 %, 0.5 %); from the play's start 51 of
+2952 and 51 of 2761 (1.7 %, 1.8 %: most at the turn and the change from 360p). youtube-no-next passes (its address read
+from the page). In the portrait card the player stays at 360p: YouTube offers no level taller than its 432-row box.
+R2's round (`tools/device/finger/suite/youtube-480.test`, three runs a shell, the daemon's CPU and memory by the new
+`cpu-mark`/`cpu-say` verbs): yt13.

@@ -1,0 +1,15 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect sel:video
+CLOCK 0 s: line 13 dismiss
+  a tap to dismiss at 384,346
+CLOCK 0 s: line 14 wait
+WAIT ok 14-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 8 s: line 15 wait
+CHECK ok 15-quiet: no line FATAL SIGNAL for 30 s
+CLOCK 38 s: line 16 probe
+  probe levels: levels=medium tiny auto now=medium video=640x360 box 768x432
+CLOCK 41 s: line 17 probe
+  probe device: win=768x942 dpr=1 screen=768x942 cores=2 mc=false keys=yt-icons-last-purged yt-player-bandwidth ytidb::LAST_RESULT_ENTRY_KEY yt-player-caption-persistence yt-player-quality
+CLOCK 43 s: line 18 expect
+CHECK ok 18-probe-has: the probe's answer holds [win=]
+CHECKS 2 FAILS 0

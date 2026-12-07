@@ -136,7 +136,7 @@ def split_args(rest):
         else: cur += c
     if cur: out.append(cur)
     return out
-ARITY = {"sysmgr-restart": (0, 0), "turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "sound-record": (1, 2), "sound-record-end": (0, 0), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "shoot-screen": (1, 1), "measure": (1, 1),
+ARITY = {"sysmgr-restart": (0, 0), "turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "sound-record": (1, 2), "sound-record-end": (0, 0), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "cpu-mark": (0, 0), "cpu-say": (1, 1), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "shoot-screen": (1, 1), "measure": (1, 1),
          "hold-on": (1, 2), "hold-off": (3, 4), "stage-tap": (5, 5), "stage-drag": (7, 8), "touch": (1, 1), "key-hold": (1, 2), "drag": (4, 5), "drag-off": (5, 6), "drag-slow": (4, 4), "drag-jitter": (4, 5), "drag-paused": (4, 6), "flick": (4, 5), "pinch": (4, 5), "hold": (2, 3), "dtap": (2, 4),
          "key": (1, 1), "launch": (1, 2), "card-open": (1, 2), "card-second": (1, 2), "shell": (1, 1), "card-view": (0, 0), "card-pick": (2, 2), "pause": (1, 1), "daemon-restart": (1, 1), "stream-start": (0, 9), "stream-stop": (0, 0),
          "header-away": (0, 0), "kernel-key": (1, 1), "kernel-chord": (2, 2), "flash-tap": (6, 6), "flash-control": (2, 2), "plugin-signal": (1, 1), "sig-save": (2, 2), "probe": (2, 2)}
@@ -207,7 +207,7 @@ def lint(tests):
                     errs.append(f"{t['id']}:{n}: expect needs a check: {', '.join(sorted(CHECKS))}")
                 elif pending and a[0] not in WAITING_EXPECTS:
                     errs.append(f"{t['id']}:{n}: `expect {a[0]}` after `{pending[1]}` (line {pending[0]}) with no wait between: name the mark")
-            elif verb in ("sample", "shoot", "shoot-screen", "shell", "show-log", "measure", "flash-control", "sig-save", "header-away", "volume-mark", "volume-set", "clipboard-set", "sound-watch", "sound-record", "sound-record-end", "audio-watch", "audio-mark", "rss-mark", "mark", "setpref"):
+            elif verb in ("sample", "shoot", "shoot-screen", "shell", "show-log", "measure", "cpu-mark", "cpu-say", "flash-control", "sig-save", "header-away", "volume-mark", "volume-set", "clipboard-set", "sound-watch", "sound-record", "sound-record-end", "audio-watch", "audio-mark", "rss-mark", "mark", "setpref"):
                 pass
             else:
                 errs.append(f"{t['id']}:{n}: unknown verb `{verb}`")
@@ -335,6 +335,8 @@ def compile_steps(t, shell=None):
             out.append(f'fl_card_second {q[0]} {a[1] if len(a) > 1 else 40} && echo "WAIT ok {n}-card-second: load done" || fl_check FAIL "{n}-card-second" "no second card loaded for {m[0]}"')
         elif verb == "audio-mark": out.append("fl_audio_mark")
         elif verb == "rss-mark": out.append("fl_rss_mark")
+        elif verb == "cpu-mark": out.append("fl_cpu_mark")
+        elif verb == "cpu-say": out.append(f"fl_cpu_say {q[0]}")
         elif verb == "mark": out.append("fl_mark; echo '  the log marked'")
         elif verb == "setpref": out.append(f"fl_ask {sh_quote('setpref ' + ' '.join(a))} 'inject setpref' 5 >/dev/null; echo '  the pref {a[1]} set to {a[2]}'")
         elif verb == "volume-set": out.append(f"fl_volume_set {q[0]}")

@@ -1,0 +1,35 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect sel:video
+CLOCK 0 s: line 16 dismiss
+  a tap to dismiss at 384,346
+CLOCK 0 s: line 17 wait
+WAIT ok 17-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 5 s: line 18 wait
+CHECK ok 18-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 25 s: line 19 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 25 s: line 20 wait
+CHECK ok 20-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 30 s: line 21 probe
+  probe fs: asked
+CLOCK 34 s: line 22 wait
+CHECK ok 22-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 53 s: line 23 probe
+  probe levels: fs=movie_player levels=large medium small tiny auto now=large video=854x480 box 1024x576
+CLOCK 54 s: line 24 wait
+CHECK ok 24-quiet: no line FATAL SIGNAL for 10 s
+CLOCK 64 s: line 25 probe
+  probe levels2: levels=large medium small tiny auto now=large video=854x480 box 1024x576 win=1024x768
+CLOCK 65 s: line 26 probe
+  probe frames0: t=54.8 total=1393 dropped=51 paused=false size=854x480
+CLOCK 67 s: line 27 wait
+CHECK ok 27-quiet: no line FATAL SIGNAL for 60 s
+CLOCK 128 s: line 28 probe
+  probe frames60: t=116.7 total=2952 dropped=51 paused=false size=854x480
+CLOCK 129 s: line 29 shoot
+  frame kept: /media/internal/.jihad-finger/yt-land_.last.raw
+CLOCK 130 s: line 30 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 130 s: line 31 expect
+CHECK ok 31-probe-has: the probe's answer holds [paused=false]
+CHECKS 6 FAILS 0

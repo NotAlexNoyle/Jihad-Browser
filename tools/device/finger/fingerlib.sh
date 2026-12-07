@@ -1652,6 +1652,22 @@ fl_daemon_pid() {
   initctl status $FL_JOB 2>/dev/null | sed -n 's/.*process \([0-9]*\).*/\1/p'
 }
 # (the kernel writes a tab after the colon: a pattern of spaces alone read nothing, 2026-11-24)
+# the daemon's CPU from a mark (T-697, cavekit-youtube-acceleration.md R2: "the daemon's CPU, its main thread's and its
+# memory are recorded"): jiffies of 10 ms, its threads together and its main thread, over the mark's time; its memory now
+fl_cpu_jif() { # PID [TID]: utime + stime
+  local f=/proc/$1/stat; [ -n "${2:-}" ] && f=/proc/$1/task/$2/stat
+  set -- $(sed 's/^.*) //' $f 2>/dev/null); echo $(( ${12:-0} + ${13:-0} ))
+}
+fl_cpu_mark() { local p; p=$(fl_daemon_pid); echo "$p $(fl_cpu_jif $p) $(fl_cpu_jif $p $p) $(fl_cs)" > /tmp/fl-cpu0; echo "  the daemon's CPU marked (process $p)"; }
+fl_cpu_say() { # NAME
+  local p a m t s
+  set -- "$1" $(cat /tmp/fl-cpu0 2>/dev/null)
+  p=$(fl_daemon_pid)
+  if [ "$p" != "${2:-}" ]; then echo "  cpu $1: no mark of this daemon (process $p, marked ${2:-none})"; return; fi
+  a=$(( $(fl_cpu_jif $p) - $3 )); m=$(( $(fl_cpu_jif $p $p) - $4 )); t=$(( $(fl_cs) - $5 ))
+  [ $t -gt 0 ] || t=1
+  echo "  cpu $1: over $(( t / 100 )) s the daemon $(( a * 100 / t )) % of a core, its main thread $(( m * 100 / t )) %; resident $(( $(fl_rss_kb) / 1024 )) MB; the load $(cut -d' ' -f1 /proc/loadavg)"
+}
 fl_rss_kb() { sed -n 's/^VmRSS:[[:space:]]*\([0-9]*\) kB/\1/p' /proc/$(fl_daemon_pid)/status 2>/dev/null; }
 # (T-699: the daemon's mappings are kept at the mark, and when the check fails they are kept again beside the mark's
 # and the daemon's whole log, for the host to pull: which mapping grew, and what the daemon was doing)

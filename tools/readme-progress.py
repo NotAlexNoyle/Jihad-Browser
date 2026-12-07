@@ -11,8 +11,10 @@
 #
 # Nothing in the section is typed by hand: change a kit (a criterion met) or the finger-test list
 # and run this again.
+import datetime
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,9 +45,16 @@ AREAS = [
      "an emulated finger and screen checks that test the browser on the TouchPad unattended"),
     ("Tabs", ["tabbed-browsing"], "groundwork only, held by the owner's decision"),
 ]
+# The order the work goes in (the owner's, docs/PICKUP.md): Flash's hitches, then YouTube (speed and memory), the rows in
+# progress (the engine, the GPU, the modern web), the email and phone links (the interfaces), Eaglercraft, then what was
+# put off until the browser is finished. An area's ETA is reached in this order, at the project's own pace.
+ORDER = ["Flash, finished", "Speed and memory", "Engine and page drawing", "Drawing on the GPU", "The modern web",
+         "The three interfaces", "Eaglercraft", "Privacy and security", "Settings and services", "Add-ons and Personas",
+         "Building and updating", "Touch and keyboard"]
 GPU_KITS = {"gpu-rendering"}
 HELD_KITS = {"tabbed-browsing"}
 BAR = 20
+PACE_DAYS = 14   # the window an area's pace is read over (2026-12-07, the owner: "add etas")
 
 
 # an open criterion that waits on the owner's decision, or one that waits on tabs: the rest is work still to build
@@ -64,6 +73,34 @@ def count_kit(name):
     owner = sum(1 for o in opens if OWNER.search(o))
     tabs = sum(1 for o in opens if not OWNER.search(o) and TABS.search(o))
     return (len(re.findall(r"^- \[x\]", text, re.M)), len(opens), owner, tabs)
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True).stdout.strip()
+
+
+def met_at(rev, name):
+    """the kit's met criteria at a past revision (0 when the kit did not exist then)"""
+    if not rev:
+        return 0
+    text = git("show", "%s:context/kits/cavekit-%s.md" % (rev, name))
+    return len(re.findall(r"^- \[x\]", text, re.M))
+
+
+def pace_base():
+    """(the day the estimate is made from, the revision PACE_DAYS before it): the last commit that touched a kit, not
+    the clock, so the section is the same for the same records (--check stays true from one day to the next)"""
+    t = git("log", "-1", "--format=%ct", "--", "context/kits")
+    if not t:
+        return None, None
+    base = int(t)
+    rev = git("rev-list", "-1", "--before=%d" % (base - PACE_DAYS * 86400), "HEAD")
+    return base, rev
+
+
+def day_after(base, days):
+    when = datetime.datetime.fromtimestamp(base, datetime.timezone.utc).date() + datetime.timedelta(days=round(days + 0.5))
+    return "%s %d" % (when.strftime("%b"), when.day) + ("" if when.year == 2026 else ", %d" % when.year)
 
 
 def count_finger():
@@ -97,6 +134,8 @@ def section():
         raise SystemExit("readme-progress: kits in no area: " + ", ".join(missing))
     rows, everything = [], [0, 0]
     complete, owner_only, working = [], [], []
+    base, then_rev = pace_base()
+    all_work, all_then = 0, 0
     for label, kits, what in AREAS:
         c = [count_kit(k) for k in kits]
         met, open_ = sum(x[0] for x in c), sum(x[1] for x in c)
@@ -104,9 +143,13 @@ def section():
         work = open_ - owner - tabs
         total = met + open_
         held = bool(set(kits) & HELD_KITS)
-        rows.append((label, met, total, what, work, owner, tabs, held))
+        then = sum(met_at(then_rev, k) for k in kits)
+        rows.append([label, met, total, what, work, owner, tabs, held, then])
         if held:
             continue
+        if label != "Testing on the device":
+            all_work += work
+            all_then += then
         everything[0] += met
         everything[1] += total
         if open_ == 0:
@@ -118,6 +161,25 @@ def section():
     f_met, f_open = count_finger()
     f_total = f_met + f_open
     held = [r for r in rows if r[7]][0]
+    readers = [r for r in rows if not r[7] and r[0] != "Testing on the device"]
+    # the project's pace: the met criteria the readers' areas gained in PACE_DAYS, per day; each area's ETA is the day its
+    # open criteria are done when the areas are worked in ORDER at that pace (an area done before reads "done")
+    gained = sum(r[1] for r in readers) - all_then
+    rate = gained / PACE_DAYS if base is not None and gained > 0 else 0
+    missing_order = [r[0] for r in readers if r[0] not in ORDER]
+    if missing_order:
+        raise SystemExit("readme-progress: areas not in ORDER: " + ", ".join(missing_order))
+    done_by, eta_of = 0, {}
+    for label in ORDER:
+        r = [x for x in readers if x[0] == label][0]
+        if r[4] <= 0:
+            eta_of[label] = "done"
+            continue
+        done_by += r[4]
+        eta_of[label] = day_after(base, done_by / rate) if rate else "no pace yet"
+    for r in rows:
+        r.append("held" if r[7] else eta_of.get(r[0], ""))
+    all_eta = day_after(base, done_by / rate) if rate and done_by else ("done" if not done_by else "no pace yet")
 
     def left(work, owner, tabs, held_area):
         if held_area:
@@ -134,17 +196,21 @@ def section():
     out = []
     out.append("## Status")
     out.append("")
-    out.append("**%s %s done** (everything but tabs, which are on hold)." % (bar(*everything), pct(*everything)))
+    out.append("**%s %s done** (everything but tabs, which are on hold); at the last %d days' pace, finished about **%s**."
+               % (bar(*everything), pct(*everything), PACE_DAYS, all_eta))
     out.append("")
-    out.append("| Area | Progress | What it covers |")
-    out.append("|---|---|---|")
-    for label, met, total, what, work, owner, tabs, held_area in rows:
+    out.append("| Area | Progress | ETA | What it covers |")
+    out.append("|---|---|---|---|")
+    for label, met, total, what, work, owner, tabs, held_area, then, when in rows:
         # the README is for readers of the browser: the test rig's own row and the counts stay in the kits
         if label == "Testing on the device":
             continue
-        out.append("| %s | %s %s | %s |" % (label, bar(met, total), "held" if held_area else pct(met, total), what))
+        out.append("| %s | %s %s | %s | %s |" % (label, bar(met, total), "held" if held_area else pct(met, total), when, what))
     out.append("")
-    out.append("<sub>Generated by `tools/readme-progress.py`; don't edit it by hand.</sub>")
+    out.append("<sub>Generated by `tools/readme-progress.py`; don't edit it by hand. The ETAs: the areas worked one after another in "
+               "the owner's order (Flash, YouTube and speed, the engine, the GPU, the modern web, the interfaces, Eaglercraft, "
+               "the rest) at the pace the kits gained met criteria in the %d days before their last change (%.1f a day, %d "
+               "left); a guess from the records, not a promise.</sub>" % (PACE_DAYS, rate, done_by))
     return "\n".join(out)
 
 

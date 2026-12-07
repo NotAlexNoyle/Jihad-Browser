@@ -123,25 +123,25 @@ browser's page stays as it was.
 **Description:** What the link says about the message is in the Email app's new message; what it says about anything
 else is dropped.
 **Acceptance Criteria:**
-- [ ] The Email app's new message has the link's recipients in To, and its `cc`, `bcc`, `subject` and `body` fields
+- [x] The Email app's new message has the link's recipients in To, and its `cc`, `bcc`, `subject` and `body` fields
   in their places (a field's name in any case: `?Subject=`), each with its percent-escapes undone as UTF-8 and a `+`
-  left a `+`; a body's line breaks are kept
-- [ ] Several recipients, in the address part and in `to`, `cc` and `bcc` fields, each arrive
-- [ ] A bare `mailto:` with no address opens an empty new message
-- [ ] A field that is none of those five is dropped: no field of a link attaches a file, names a sender or an
-  account, or does anything but fill To, Cc, Bcc, Subject and Body
+  left a `+`; a body's line breaks are kept *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: the full link's three To, Cc, Bcc, its `Subject=` with é and €, its body's CRLF breaks and `1+1`)*
+- [x] Several recipients, in the address part and in `to`, `cc` and `bcc` fields, each arrive *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: two in the address part and one in `to=` all in To)*
+- [x] A bare `mailto:` with no address opens an empty new message *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: r5-bare)*
+- [x] A field that is none of those five is dropped: no field of a link attaches a file, names a sender or an
+  account, or does anything but fill To, Cc, Bcc, Subject and Body *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: r5-hostile's attach=, from=, account=, X-Foo= gone)*
 - [ ] A link with a very long body opens the message with the body whole or cut at a bound written in the kit when
   built; the browser and its daemon stay up. The bound (T-712): the address handed to the app is at most 8192 bytes
   (a tap, a script, a frame, a redirect, the address bar, a bookmark, a launch) and under 4096 from the hold menu's
   Send Email, Call or Send Message; the body is cut to fit at a whole character; a link whose recipients, subject or
   number alone pass the bound opens nothing, and the person is told when their own tap or entry made it (R7)
-- [ ] No markup from a link runs or renders in the Email app's new message: a body's `<script>`, `<img onerror>`,
+- [x] No markup from a link runs or renders in the Email app's new message: a body's `<script>`, `<img onerror>`,
   `<iframe>` or `<style>` shows as its text, an `&lt;` the page wrote shows as `&lt;`, and the body's runs of spaces,
-  a line's leading spaces and its tabs are kept. The Email app (com.palm.app.email) puts the body into its editor as
+  a line's leading spaces and its tabs are kept *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: r5-hostile's script, img, style and iframe shown as text, the card's title unchanged; r5-full's `<b>`, `&lt;`, four leading spaces, a tab, five spaces)*. The Email app (com.palm.app.email) puts the body into its editor as
   markup, so the body is handed to it as text written in HTML; that form is for com.palm.app.email alone (the T-712
   review, F5)
-- [ ] A recipient the Email app would divide in two (one holding `,` or `;` once its escapes are undone: it splits
-  To, Cc and Bcc there) is left out of the handoff; Copy Email Address keeps its own rule (R2)
+- [x] A recipient the Email app would divide in two (one holding `,` or `;` once its escapes are undone: it splits
+  To, Cc and Bcc there) is left out of the handoff; Copy Email Address keeps its own rule (R2) *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: r5-split's escaped-comma recipient left out, the other kept)*
 - [ ] Reading a link to hand it off stops at its bound: a link of several megabytes (a script's location with two
   million recipients, a huge body, subject or field name) costs the browser a few times the bound, not the link's size
 **Dependencies:** R4
@@ -204,6 +204,9 @@ criterion is a script's.
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 
 ## Changelog
+- 2026-12-07: R5's first four criteria, its markup criterion and its split-recipient criterion met on the device in
+  the three shells with a throwaway mail account (t714 m6); the long body's cut and the bounded reading stay open (the
+  cut is below the new message's first screen; the reading is host-tested only).
 - 2026-12-06: the T-712 review's minor findings taken in: R5 gains three criteria (no markup from a link runs or
   renders in the Email app, a literal `&lt;` shown as written, spaces and tabs kept; a recipient the Email app would
   divide left out of the handoff; reading a link to hand it off stops at its bound), R6 one (Messaging never handed

@@ -27,7 +27,7 @@ page: http://192.168.1.245:8077/jihad-links-r5.html
 kit: cavekit-email-phone-links.md R5
 fixture: mail-account app-watch
 wait text state "ready" 20
-expect file /media/internal/.jihad-mail-bench-account '^[A-Za-z0-9]'
+expect file /media/internal/.jihad-mail-bench-account '^[+A-Za-z0-9]'
 calibrate calib
 expect zoom 1.0 0.05
 wait still 0,140,756,930 4

@@ -45,3 +45,21 @@ the daemon said "tel to the card" (no rule of the card's took it; both open the 
 and `script`: card-back's tap in the middle re-opened the Email card still closing there, or left the browser card
 frozen behind. card-back now waits for the other app to leave the running list and taps only when the card has not
 come back by itself (the daemon's "card thawed"); the scripts take either handoff line (f8ee3725).
+
+## m6: R5 on the device, the Email app's new message (4:54 to 5:27 AM)
+
+The mail bench up (dovecot and mailpit on 192.168.1.245), a throwaway account added (`com.palm.imap`, the bench's
+made-up user; its sync manual, notifications off), the five `links-r5-*` scripts in each shell, then the account
+deleted (its mail account gone in 4 s) and the bench down. **Every new message is as the rule means, in the three
+shells alike** (kept frames `m6/kept/<shell>-links-r5-<kind>_-screen.jpg`):
+- full: To `ann…com; bert…org; cid…net` (two from the address part, one from `to=`), Cc and Bcc in their places, the
+  subject `zandavel café €12 ▯C++` (the emoji a box: the device's font has none), the body's CRLF breaks, four leading
+  spaces, a tab, five spaces, `<b>not bold</b>` and `&lt;` shown as written, `1+1` kept.
+- hostile: `<img onerror>`, `<script>`, `<style>`, `<iframe>` shown as text, nothing ran (the card's title kept), the
+  unknown fields gone, the subject's escaped line break one space.
+- bare: an empty new message. split: only the good recipient (the one holding an escaped comma left out).
+- long: the 12 000-character body arrives line by line; its cut is below the first screen (not seen).
+
+**Failures, all the test's:** each script's check of the account's record wanted an id starting with a letter or digit
+(db8's start `++`): fixed. In Mochi (1) and Mojo (3) the Email app's Inbox stayed in front after card-back: with an
+account the app stays resident and its main window came up; card-back then could not reach the browser card. Open.

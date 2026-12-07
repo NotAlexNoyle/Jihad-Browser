@@ -96,32 +96,47 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 
 ## HANDOFF 2026-11-23 — START HERE
 
-## STATE AT 2026-12-07 2:55 AM New York (read this block first; the blocks below are older)
+## STATE AT 2026-12-07 11:35 AM New York (read this block first; the blocks below are older)
 
-**THE BENCH IS DOWN.** 2026-12-06 3:15 PM the agent, debugging the link scripts' app watcher by hand, gave the
-watcher `1` as its holder pid; its exit `kill`ed it: SIGTERM to init, upstart 0.3.8 re-executed itself twice and lost
-every job's state. Rebooted with `machineReboot` at 3:16 PM; by 3:24 the device was on USB (mass storage + novacom
-interface) but the host's novacomd (pid 4583, root, 9 days up) never listed it; `pkexec /usr/bin/kill 4583` waited
-for the owner's password and timed out ("Not authorized"); by 2:53 AM the device was gone from USB altogether
-(battery? the USB-driver panic?). **To resume:** the owner restarts the host's novacomd (`pkexec /usr/bin/kill <pid>`,
-then `cd / && pkexec /opt/nova/bin/novacomd` in the background) and/or replugs the TouchPad and powers it on; then read
-`/sys/power/charger/currentlimit` and the battery, `status LunaSysMgr` (must say running) and the three jihad jobs.
+**Model and reviews:** Opus 5.5 (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38 AM): subagents and the
+one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`. All work committed
+(unpushed: the owner pushes) but the `third_party/uxp` gitlink (the owner bumps it). Engine patches to 0152.
 
-**Model and reviews:** Opus 5.5 (Fable out until 2026-12-12 6 AM, Codex until 2026-12-10 6:38 AM). Trailer:
-`Co-Authored-By: Claude Opus 5.5`. All work committed (unpushed) but the `third_party/uxp` gitlink.
+**The bench:** up since the owner's reboot and replug at 2:55 AM (the agent had signalled init the day before:
+never pass a placeholder pid to a device script; upstart 0.3.8 re-execs on SIGTERM and loses its jobs). Charging at
+1400 mA, the battery at 100 %. **Device traps learnt today:** BusyBox 1.17.3 has no `mkfifo` and no `grep -x`;
+dev-sh's cleanup ends any process whose dev-sh script file is gone and all under it, so a `( )` subshell started by a
+device script dies at the next dev-sh call (start long-lived helpers as a plain background pipeline whose members
+exec); the daemon's log hides an address's query since T-711 (R7), so a script reads a query from the page.
 
-**Next on the device, in order:**
-1. The app watcher (tools/device/finger/suite/fixtures/app-watch.sh) failed to start in m2b: its folder held `hold`
-   as a PLAIN file (mkfifo failed?) and no start reading; check `mkfifo` on the device first.
-2. Deploy T-712 (d17cb6e6: daemon, content component, three shells' card JS; the adapter ships with the daemon), then
-   `links-way-*` in Enyo (t714 m2b.sh), then Mochi and Mojo; the menus' regression (m3).
-3. The mail bench (tools/host/mail-bench/mail-bench.sh up; account add) for R5's picture of the Email app's new message
-   (escaped body, line breaks, recipients); account remove after.
-4. T-697 YouTube 480p with the hardware decoder: docs/rounds/t697-2026-12-06/yt1.sh.
+**Done since the last block:**
+- Tier 102 (email and phone links): T-707..T-713 DONE. Every way in (bar typed and pasted, tap, script, form, frames,
+  new card, window.open, redirect) opens Email, Phone or Messaging in the three shells (33 of 33); one cleaning rule
+  (T-712) hands the Email app the addresses, the first subject on one line and the first body HTML-escaped (the
+  Email app put a link's body into its compose as HTML); R5 seen in the Email app's new message with a throwaway
+  account (tools/host/mail-bench); R7's launch gate, sandboxed frames, the page's view kept after a redirect and the
+  "too long" word pass in the three shells. T-714 (the scripts) nearly done: links-menu-* running now (m17).
+- Tier 101: YouTube plays with the hardware decoder. The play gate (jihadWebCompat.js YT_QUIET) refused the player's
+  play() after a pre-roll ad and left the video at 0:00: a start the person made may now carry on for 60 s on the same
+  watch address. The player offers no level taller than its box (360p in the portrait card); in landscape full screen
+  it now starts at 480p (the browser writes 480 rows into YouTube's quality preference when none is kept). R2's round:
+  nine runs in the three shells, under 2 % dropped in every 60 s window, the daemon 124-128 % of a core, 271-370 MB.
+  The Settings row "Hardware video decoding" exists (default off until R1 is met).
+- Finger tools: `cpu-mark`/`cpu-say`, `wait quiet-word`, a tap waits 8 s and says its click's delay, card-back waits for
+  the other app to go and taps only when the card has not come back; fixtures app-watch (pipe holder, background apps
+  closed), mail-account, redirect-server.
 
-**Where things stand:** Tier 102: T-707..T-710 DONE; T-711, T-713 in progress (typed and pasted ways proven on the
-device); T-712 built and reviewed (one cleaning rule; a mailto body can no longer run as HTML in the Email app); T-714
-half. T-697: a 480p play started after its page's load drops 1.2-1.8 % (under R2's 5 %). T-584, T-695, T-696 as below.
+**Running or queued on the device (in order):** t697 `yt14` (seek and quality change, first frame hw against sw, ten
+minutes live at 480p); t695 `hw21` (Flash video after an HTML video: hw20's Flash part played, the HTML part's script
+fixed); t714 `m17` (links-menu-open, -long, -events, -image, and links-way-tap-phone for the fixture's new readings);
+t695 `hw22` (the Hardware video decoding row deployed and scripted).
+
+**Next, in the owner's order:** read those rounds; T-697's yt14 findings (the quality change made through the player's
+API paused the video: no gesture, the gate; the software first frame run showed none: check); T-695/T-696's open
+items (the first picture 0.2-1.5 s later than software, the resume after a give-back 1.2-1.4 s against the kit's 1 s,
+Mochi's resume glitch once, which decoder plays readable by a tool) and then R1's default on; T-698 (the table, the
+project's clips, the ten-minute stress, the youtube-* scripts in the three shells); T-584 (the start silence, the cold
+first tap); then T-583, T-699, T-706, T-655, T-715, T-719; then Tier 97 (Eaglercraft).
 
 ## 2026-11-21 — the Mojo shell's 13 % fixed; the games round re-read; soaks; the inspector's review
 

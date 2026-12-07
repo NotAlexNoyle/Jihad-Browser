@@ -106,6 +106,11 @@ all three; each keeps its own profile, add-ons, Personas, history and bookmarks.
   offered as an update; a site's saved accounts listed under its username field, the one used last
   filled; logins a page's script sends without a form offered too. No login is ever written to a
   log.
+- **Email, phone and text links** open the TouchPad's own Email, Phone and Messaging apps, from a
+  tap, the address bar, a page's script or form, a frame or a server's redirect, and the page stays
+  where it was. A hold on one offers Send Email or Call or Send Message, and Copy Email Address or
+  Copy Phone Number. The new message gets the link's recipients, subject and body as written; a
+  link's markup never runs in the Email app, and a page cannot open these apps over and over.
 - **Find on Page** in every interface: found as you type, "3 of 12", Next and Previous going round,
   matches inside text fields and frames, and Ctrl+F on a Bluetooth keyboard.
 - **Bot checks**: a site that turns Firefox 52 away is retried once as a current Firefox and
@@ -127,8 +132,10 @@ In the order they are being done; the requirements are in `context/kits/`, the d
 - **Flash, the rest**: video on busy pages, sound across cards, twenty open-and-close cycles, a
   movie under pan, pinch and rotation.
 - **Eaglercraft** (Minecraft's web port): starts, not yet playable.
-- **YouTube acceleration**: H.264 video through the TouchPad's hardware decoder, 480p without
-  dropped frames, and lighter YouTube pages.
+- **YouTube acceleration**: H.264 video through the TouchPad's hardware decoder. YouTube already
+  plays on it at 480p in landscape full screen with under 2 % of frames dropped (15 to 28 % in
+  software); the switch is in Settings (Hardware video decoding), off by default until the last
+  checks (resume speed, the first frame, ten minutes of play) are done.
 - **One image menu in every interface**: Copy Image, Copy Image Address, Copy To Photos and Set
   Wallpaper, by calls webOS 3.0.5, webOS CE and LuneOS all have.
 - **Tabs** are on hold.
@@ -167,7 +174,9 @@ The short list; the rest, with causes, is in `docs/KNOWN-ISSUES.md` and `docs/MO
 
 - Tested on a TouchPad running webOS CE 3.1.0 only; the TouchPad Go and stock 3.0.5 are untested.
 - Heavy single-page applications (GitLab, Reddit's login) take tens of seconds of script.
-- YouTube plays at 144p to 360p, decoded in software, and is heavy.
+- YouTube decodes in software unless Settings' Hardware video decoding is turned on (off by
+  default for now); in the portrait card YouTube's own player picks 360p (its box is 432 rows), 480p
+  in landscape full screen.
 - Flash movies made for Flash Player 11 and later may show nothing (Run 3, Learn to Fly 3); the
   stock browser does the same. Flash Player itself is the device's and is not distributed.
 - A few Flash games show slightly fewer frames than in the stock browser (Raft Wars: 13 to 15 a

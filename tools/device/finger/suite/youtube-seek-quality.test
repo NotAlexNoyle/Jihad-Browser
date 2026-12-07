@@ -14,6 +14,8 @@
 # browser's 480-row default never writes over: the probe after each change puts back the value found before the first,
 # so only a run cut short inside those 15 s leaves a 360p pick behind (youtube-480 would then start at 360p).
 # dQw4w9WgXcQ is 3:33: from the seek to 90 s the steps take some 80 to 90 s of it.
+# "grew": the frames grew, or the video's time went on 5 s or more since the last reading: a change of quality that
+# rebuilds YouTube's source starts the page's frame count again (yt16, 2026-12-07: playing, t 105 to 122 s, "grew=false")
 id: youtube-seek-quality
 section: Media and sound
 item: YouTube in landscape full screen with the hardware decoder: a seek, the quality changed to 360p and back to 480p, full screen left and the device turned up, the video playing on after each
@@ -34,10 +36,10 @@ wait quiet 'FATAL SIGNAL' 20
 probe levels '(function(){var p=document.getElementById("movie_player");var l=p&&p.getAvailableQualityLevels?p.getAvailableQualityLevels().join(" "):"no api";var q=p&&p.getPlaybackQuality?p.getPlaybackQuality():"?";var v=document.querySelector("video");var fe=document.fullscreenElement||document.mozFullScreenElement;return "fs="+(fe?fe.id||fe.tagName:"none")+" levels="+l+" now="+q+" video="+(v?v.videoWidth+"x"+v.videoHeight+" box "+v.clientWidth+"x"+v.clientHeight:"none");})()'
 expect probe-has 'now=large'
 # the seek
-probe seek '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video");if(!p||!p.seekTo)return "no api";window.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;var t=v.currentTime;p.seekTo(90,true);return "seek from "+t.toFixed(1)+" fwd="+(t<85)+" ad="+(p.getAdState?p.getAdState():"?");})()'
+probe seek '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video");if(!p||!p.seekTo)return "no api";window.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;w.__ysT=v.currentTime;var t=v.currentTime;p.seekTo(90,true);return "seek from "+t.toFixed(1)+" fwd="+(t<85)+" ad="+(p.getAdState?p.getAdState():"?");})()'
 expect probe-has 'fwd=true'
 wait quiet 'FATAL SIGNAL\|play() refused' 10
-probe seeked '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+probe seeked '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF||v.currentTime-(w.__ysT||0)>=5,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;w.__ysT=v.currentTime;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
 expect probe-has 'paused=false'
 expect probe-has 'past90=true'
 expect probe-has 'grew=true'
@@ -49,33 +51,33 @@ expect probe-has 'setPlaybackQualityRange'
 # window (yt14, 2026-12-07: "play() refused: 82 s since the last gesture"). A left Shift on the emulated keyboard is
 # that gesture (a keydown that reaches the window), with no effect on the page
 kernel-key 42
-probe medium '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window;if(!p||!p.setPlaybackQualityRange)return "no range api";if(!w.__yq0s){w.__yq0s=1;w.__yq0=localStorage.getItem("yt-player-quality");}w.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;var q=p.getPlaybackQuality();p.setPlaybackQualityRange("medium","medium");return "asked medium, was "+q;})()'
+probe medium '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window;if(!p||!p.setPlaybackQualityRange)return "no range api";if(!w.__yq0s){w.__yq0s=1;w.__yq0=localStorage.getItem("yt-player-quality");}w.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;w.__ysT=v.currentTime;var q=p.getPlaybackQuality();p.setPlaybackQualityRange("medium","medium");return "asked medium, was "+q;})()'
 expect probe-has 'asked medium'
 wait quiet 'FATAL SIGNAL\|play() refused' 15
-probe at-medium '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+probe at-medium '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF||v.currentTime-(w.__ysT||0)>=5,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;w.__ysT=v.currentTime;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
 expect probe-has 'now=medium'
 expect probe-has 'grew=true'
 expect probe-has 'paused=false'
 kernel-key 42
-probe large '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window;if(!p||!p.setPlaybackQualityRange)return "no range api";w.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;var q=p.getPlaybackQuality();p.setPlaybackQualityRange("large","large");return "asked large, was "+q;})()'
+probe large '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window;if(!p||!p.setPlaybackQualityRange)return "no range api";w.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;w.__ysT=v.currentTime;var q=p.getPlaybackQuality();p.setPlaybackQualityRange("large","large");return "asked large, was "+q;})()'
 expect probe-has 'asked large'
 wait quiet 'FATAL SIGNAL\|play() refused' 15
-probe at-large '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+probe at-large '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF||v.currentTime-(w.__ysT||0)>=5,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;w.__ysT=v.currentTime;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
 expect probe-has 'now=large'
 expect probe-has 'grew=true'
 expect probe-has 'paused=false'
 # full screen left
-probe exit-fs '(function(){var d=document,f=d.mozCancelFullScreen||d.exitFullscreen;if(!f)return "no exit";window.__ysF=d.querySelector("video").getVideoPlaybackQuality().totalVideoFrames;f.call(d);return "asked to leave";})()'
+probe exit-fs '(function(){var d=document,f=d.mozCancelFullScreen||d.exitFullscreen;if(!f)return "no exit";window.__ysF=d.querySelector("video").getVideoPlaybackQuality().totalVideoFrames;w.__ysT=d.querySelector("video").currentTime;f.call(d);return "asked to leave";})()'
 expect probe-has 'asked to leave'
 wait quiet 'FATAL SIGNAL\|play() refused' 10
-probe left-fs '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+probe left-fs '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF||v.currentTime-(w.__ysT||0)>=5,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;w.__ysT=v.currentTime;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
 expect probe-has 'fs=none'
 expect probe-has 'paused=false'
 expect probe-has 'grew=true'
 # the device turned up (the count to grow from is the last probe's)
 turn up
 wait quiet 'FATAL SIGNAL\|play() refused' 10
-probe turned-up '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
+probe turned-up '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window,f=v.getVideoPlaybackQuality().totalVideoFrames,g=f>w.__ysF||v.currentTime-(w.__ysT||0)>=5,e=document.mozFullScreenElement||document.fullscreenElement;w.__ysF=f;w.__ysT=v.currentTime;if(w.__yq0s){if(w.__yq0===null)localStorage.removeItem("yt-player-quality");else localStorage.setItem("yt-player-quality",w.__yq0);}return "paused="+v.paused+" t="+v.currentTime.toFixed(1)+" past90="+(v.currentTime>90)+" grew="+g+" now="+p.getPlaybackQuality()+" "+v.videoWidth+"x"+v.videoHeight+" fs="+(e?"on":"none");})()'
 shoot yt-turned-up
 expect probe-has 'paused=false'
 expect probe-has 'grew=true'

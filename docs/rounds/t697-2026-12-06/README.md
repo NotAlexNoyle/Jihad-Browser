@@ -109,3 +109,19 @@ Three minutes of the 24/7 live stream (rFZHOHl-L8A) with the hardware decoder: i
 dropped), then YouTube's player said "Something went wrong. Refresh or try again later." and the video stood at 0x0.
 In software it never started: the same message, no picture. So it is not the decoder: YouTube's live streams do not
 play here (T-721, found). youtube-10min now plays Blender's Big Buck Bunny (aqz-KE-bpKQ, 10 min 34 s).
+
+## yt16: seek and quality with Shift, the first frame, ten minutes on Big Buck Bunny (12:54 to 1:38 PM)
+
+- youtube-seek-quality (Enyo, Mochi): the changes of quality with a Shift first now play on (medium 640x360 at 105 s,
+  large 854x480 at 122 s, playing); "grew=false" only because a change of quality starts the page's frame count
+  again: the check now also counts the video's time going on (committed 1fc93a48; Mojo not reached in this round).
+- youtube-first-frame, two more pairs: hardware 9.4 and 11.4 s to the first picture (a 6 s pre-roll ad both times,
+  the video's own at 17.4 and 31.8 s); software 32.2 and 6.3 s, no ad. Over yt14 and yt16: hardware 9.4 to 11.4 s,
+  always with an ad; software 5.7 to 6.3 s, once 32.2 s, once none, never an ad. The hardware decoder's first picture
+  is about 3 to 5 s later than software's (R2 "no longer than before": open, T-695).
+- youtube-10min (Big Buck Bunny, aqz-KE-bpKQ, not live; hardware, 480p, full screen): its first minute played (1803
+  frames, 41 dropped), then between 117 and 179 s YouTube's player said "Something went wrong. Refresh or try again
+  later." and the video stood paused at 0x0 for the rest; the daemon held 125 % of a core (its main thread 71 %) and
+  227-253 MB with nothing playing (its compositor drawing frame after frame). So the error of yt14/yt15 is not the
+  live stream's alone (T-721 is wider). Both runs had jihad.compat.trace on (about 100 wrappers in the page); yt17
+  rules the trace and the decoder in or out.

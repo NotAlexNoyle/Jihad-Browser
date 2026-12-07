@@ -1,0 +1,61 @@
+{
+ "date": "2026-12-07T13:07:05",
+ "shells": [
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mojo",
+   "id": "youtube-seek-quality",
+   "kit": "cavekit-youtube-acceleration.md R2",
+   "item": "YouTube in landscape full screen with the hardware decoder: a seek, the quality changed to 360p and back to 480p, full screen left and the device turned up, the video playing on after each",
+   "section": "Media and sound",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 28-rect sel:video",
+    "WAIT ok 30-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1",
+    "CHECK ok 31-quiet: no line FATAL SIGNAL for 20 s",
+    "CHECK ok 33-quiet: no line FATAL SIGNAL for 5 s",
+    "CHECK ok 35-quiet: no line FATAL SIGNAL for 20 s",
+    "CHECK ok 37-probe-has: the probe's answer holds [now=large]",
+    "CHECK FAIL 40-probe-has: the probe's answer [threw ReferenceError: w is not defined] lacks [fwd=true]",
+    "CHECK ok 41-quiet: no line FATAL SIGNAL\\|play() refused for 10 s",
+    "CHECK ok 43-probe-has: the probe's answer holds [paused=false]",
+    "CHECK FAIL 44-probe-has: the probe's answer [paused=false t=38.0 past90=false grew=true now=large 854x480 fs=on] lacks [past90=true]",
+    "CHECK ok 45-probe-has: the probe's answer holds [grew=true]",
+    "CHECK ok 48-probe-has: the probe's answer holds [setPlaybackQualityRange]",
+    "CHECK ok 55-probe-has: the probe's answer holds [asked medium]",
+    "CHECK ok 56-quiet: no line FATAL SIGNAL\\|play() refused for 15 s",
+    "CHECK ok 58-probe-has: the probe's answer holds [now=medium]",
+    "CHECK ok 59-probe-has: the probe's answer holds [grew=true]",
+    "CHECK ok 60-probe-has: the probe's answer holds [paused=false]",
+    "CHECK ok 63-probe-has: the probe's answer holds [asked large]",
+    "CHECK ok 64-quiet: no line FATAL SIGNAL\\|play() refused for 15 s",
+    "CHECK ok 66-probe-has: the probe's answer holds [now=large]",
+    "CHECK ok 67-probe-has: the probe's answer holds [grew=true]",
+    "CHECK ok 68-probe-has: the probe's answer holds [paused=false]",
+    "CHECK FAIL 71-probe-has: the probe's answer [threw ReferenceError: w is not defined] lacks [asked to leave]",
+    "CHECK ok 72-quiet: no line FATAL SIGNAL\\|play() refused for 10 s",
+    "CHECK FAIL 74-probe-has: the probe's answer [paused=false t=83.1 past90=false grew=true now=large 854x480 fs=on] lacks [fs=none]",
+    "CHECK ok 75-probe-has: the probe's answer holds [paused=false]",
+    "CHECK ok 76-probe-has: the probe's answer holds [grew=true]",
+    "CHECK ok 79-quiet: no line FATAL SIGNAL\\|play() refused for 10 s",
+    "CHECK ok 82-probe-has: the probe's answer holds [paused=false]",
+    "CHECK ok 83-probe-has: the probe's answer holds [grew=true]"
+   ],
+   "kept": [
+    "kept/mojo-youtube-seek-quality-40-probe-has_.jpg",
+    "kept/mojo-youtube-seek-quality-44-probe-has_.jpg",
+    "kept/mojo-youtube-seek-quality-71-probe-has_.jpg",
+    "kept/mojo-youtube-seek-quality-74-probe-has_.jpg",
+    "kept/mojo-youtube-seek-quality-yt-turned-up_.jpg"
+   ],
+   "seconds": 359,
+   "note": "kernel keyboard: up",
+   "start": "mojo card on https://m.youtube.com/watch?v=dQw4w9WgXcQ: connected at +3 s, load done at +22 s, 13 content frames at +22 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_",
+   "restore": "mojo: (37104/258006297) jihad-mojo (start) running, process 23686; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (37173/158615173) jihad (start) running, process 31168\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (37179/407874430) jihad-mochi (start) running, process 11718\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (37184/573702578) jihad-mojo (start) running, process 23686\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 381
+}

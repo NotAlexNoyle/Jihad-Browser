@@ -1,0 +1,25 @@
+CLOCK 0 s: line 21 wait
+WAIT ok 21-rect sel:video
+CLOCK 0 s: line 22 probe
+  probe arm: armed video
+CLOCK 1 s: line 23 expect
+CHECK ok 23-probe-has: the probe's answer holds [armed video]
+CLOCK 1 s: line 24 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 25 wait
+CHECK ok 25-quiet: no line FATAL SIGNAL\|play() refused for 45 s
+CLOCK 46 s: line 26 wait
+WAIT ok 26-line: [jihad-bs] js-console (no source):0:0 compat: youtube [m.youtube.com] play() allowed: 23456 ms after a click
+CLOCK 46 s: line 27 wait
+WAIT ok 27-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 46 s: line 28 wait
+CHECK ok 28-quiet: no line FATAL SIGNAL\|play() refused for 15 s
+CLOCK 61 s: line 29 probe
+  probe first: tap=ok pre=0 first=11420 dur=6 video=31820 playing=11428
+CLOCK 62 s: line 30 shoot
+  frame kept: /media/internal/.jihad-finger/yt-first-hw_.last.raw
+CLOCK 63 s: line 31 expect
+CHECK ok 31-probe-has: the probe's answer holds [tap=ok]
+CLOCK 63 s: line 32 expect
+CHECK ok 32-probe-lacks: the probe's answer lacks [first=none]
+CHECKS 5 FAILS 0

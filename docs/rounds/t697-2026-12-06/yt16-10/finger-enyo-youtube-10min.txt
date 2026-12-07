@@ -1,0 +1,108 @@
+CLOCK 0 s: line 35 wait
+WAIT ok 35-rect sel:video
+CLOCK 0 s: line 36 dismiss
+  a tap to dismiss at 384,346
+CLOCK 0 s: line 37 wait
+WAIT ok 37-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 4 s: line 38 wait
+CHECK ok 38-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 25 s: line 39 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 25 s: line 40 wait
+CHECK ok 40-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 30 s: line 41 probe
+  probe fs: asked
+CLOCK 32 s: line 42 wait
+CHECK ok 42-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 52 s: line 43 probe
+  probe levels: fs=movie_player levels=large medium small tiny auto now=large video=854x480 box 1024x576
+CLOCK 56 s: line 44 expect
+CHECK ok 44-probe-has: the probe's answer holds [now=large]
+CLOCK 56 s: line 46 wait
+CHECK ok 46-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 116 s: line 47 rss-mark
+  the daemon's resident memory marked: 269764 kB (process 24404)
+CLOCK 116 s: line 48 cpu-mark
+  the daemon's CPU marked (process 24404)
+CLOCK 117 s: line 49 probe
+  probe m0: m0 total=1803 dropped=41 paused=false 854x480
+CLOCK 118 s: line 50 expect
+CHECK ok 50-probe-has: the probe's answer holds [paused=false]
+CLOCK 118 s: line 52 wait
+CHECK ok 52-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 179 s: line 53 cpu-say
+  cpu youtube-10min-m1: over 62 s the daemon 125 % of a core, its main thread 72 %; resident 233 MB; the load 3.24
+CLOCK 179 s: line 54 probe
+  probe m1: m1 dropped 0 of 0 BAD reset paused=true 0x0
+CLOCK 180 s: line 55 wait
+CHECK ok 55-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 241 s: line 56 cpu-say
+  cpu youtube-10min-m2: over 124 s the daemon 127 % of a core, its main thread 71 %; resident 240 MB; the load 2.79
+CLOCK 241 s: line 57 probe
+  probe m2: m2 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 242 s: line 58 wait
+CHECK ok 58-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 301 s: line 59 cpu-say
+  cpu youtube-10min-m3: over 184 s the daemon 127 % of a core, its main thread 71 %; resident 241 MB; the load 2.87
+CLOCK 302 s: line 60 probe
+  probe m3: m3 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 302 s: line 61 wait
+CHECK ok 61-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 362 s: line 62 cpu-say
+  cpu youtube-10min-m4: over 245 s the daemon 128 % of a core, its main thread 71 %; resident 253 MB; the load 2.98
+CLOCK 362 s: line 63 probe
+  probe m4: m4 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 363 s: line 64 wait
+CHECK ok 64-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 423 s: line 65 cpu-say
+  cpu youtube-10min-m5: over 306 s the daemon 127 % of a core, its main thread 71 %; resident 233 MB; the load 2.62
+CLOCK 423 s: line 66 probe
+  probe m5: m5 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 424 s: line 67 wait
+CHECK ok 67-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 485 s: line 68 cpu-say
+  cpu youtube-10min-m6: over 368 s the daemon 126 % of a core, its main thread 71 %; resident 227 MB; the load 2.51
+CLOCK 486 s: line 69 probe
+  probe m6: m6 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 486 s: line 70 wait
+CHECK ok 70-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 546 s: line 71 cpu-say
+  cpu youtube-10min-m7: over 429 s the daemon 126 % of a core, its main thread 71 %; resident 228 MB; the load 2.38
+CLOCK 546 s: line 72 probe
+  probe m7: m7 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 547 s: line 73 wait
+CHECK ok 73-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 607 s: line 74 cpu-say
+  cpu youtube-10min-m8: over 490 s the daemon 125 % of a core, its main thread 71 %; resident 228 MB; the load 3.05
+CLOCK 607 s: line 75 probe
+  probe m8: m8 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 608 s: line 76 wait
+CHECK ok 76-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 668 s: line 77 cpu-say
+  cpu youtube-10min-m9: over 551 s the daemon 125 % of a core, its main thread 71 %; resident 228 MB; the load 3.39
+CLOCK 668 s: line 78 probe
+  probe m9: m9 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 669 s: line 79 wait
+CHECK ok 79-quiet: no line FATAL SIGNAL\|play() refused for 60 s
+CLOCK 730 s: line 80 cpu-say
+  cpu youtube-10min-m10: over 613 s the daemon 125 % of a core, its main thread 71 %; resident 228 MB; the load 4.06
+CLOCK 730 s: line 81 probe
+  probe m10: m10 dropped 0 of 0 BAD paused=true 0x0
+CLOCK 731 s: line 82 probe
+  probe all: all dropped 0 of 0 (? %) bad=10 of 10 resets=1 paused=true now=large 0x0
+CLOCK 731 s: line 83 expect
+CHECK ok 83-rss-within: the daemon's resident memory 234424 kB, -35340 kB from the mark (at most 20480)
+CLOCK 732 s: line 84 shoot
+  frame kept: /media/internal/.jihad-finger/yt-10min_.last.raw
+CLOCK 732 s: line 85 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 732 s: line 86 expect
+CHECK FAIL 86-probe-has: the probe's answer [all dropped 0 of 0 (? %) bad=10 of 10 resets=1 paused=true now=large 0x0] lacks [bad=0 of 10]
+  frame kept: /media/internal/.jihad-finger/86-probe-has_.last.raw
+CLOCK 733 s: line 87 expect
+CHECK FAIL 87-probe-has: the probe's answer [all dropped 0 of 0 (? %) bad=10 of 10 resets=1 paused=true now=large 0x0] lacks [paused=false]
+  frame kept: /media/internal/.jihad-finger/87-probe-has_.last.raw
+CLOCK 734 s: line 88 expect
+CHECK ok 88-probe-has: the probe's answer holds [now=large]
+CHECKS 20 FAILS 2
+novacom: unexpected EOF from server

@@ -1,0 +1,21 @@
+# T-697 (yt17): Big Buck Bunny with the hardware decoder and the compat trace OFF (no probes: they need it), its picture
+# at one and at three minutes: yt14/yt16's "Something went wrong" came with jihad.compat.trace on (about 100 wrappers in
+# the page: MediaSource, play, fetch, XHR, cookie); this rules the trace in or out as its cause (T-721 review, F5).
+id: yt-bbb-plain
+section: Media and sound
+item: Big Buck Bunny at 480p with the hardware decoder, the compat trace off, three minutes (the error of yt16 looked for)
+shells: enyo
+page: https://m.youtube.com/watch?v=aqz-KE-bpKQ
+kit: cavekit-youtube-acceleration.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 full-screen-api.allow-trusted-requests-only=false
+wait rect 'sel:video' 60
+dismiss 384 346
+wait quiet 'FATAL SIGNAL' 20
+turn left
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+shoot yt-bbb-plain-1min
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+shoot yt-bbb-plain-3min
+turn up

@@ -1,0 +1,100 @@
+CLOCK 0 s: line 26 wait
+WAIT ok 26-rect sel:video
+CLOCK 1 s: line 27 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 28 wait
+WAIT ok 28-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 7 s: line 29 wait
+CHECK ok 29-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 27 s: line 30 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 28 s: line 31 wait
+CHECK ok 31-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 32 s: line 32 probe
+  probe fs: asked
+CLOCK 33 s: line 33 wait
+CHECK ok 33-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 54 s: line 34 probe
+  probe levels: fs=movie_player levels=large medium small tiny auto now=large video=854x480 box 1024x576
+CLOCK 58 s: line 35 expect
+CHECK ok 35-probe-has: the probe's answer holds [now=large]
+CLOCK 58 s: line 37 probe
+  probe seek: seek from 26.7 fwd=true ad=-1
+CLOCK 59 s: line 38 expect
+CHECK ok 38-probe-has: the probe's answer holds [fwd=true]
+CLOCK 59 s: line 39 wait
+CHECK ok 39-quiet: no line FATAL SIGNAL\|play() refused for 10 s
+CLOCK 70 s: line 40 probe
+  probe seeked: paused=false t=95.5 past90=true grew=true now=large 854x480 fs=on
+CLOCK 71 s: line 41 expect
+CHECK ok 41-probe-has: the probe's answer holds [paused=false]
+CLOCK 71 s: line 42 expect
+CHECK ok 42-probe-has: the probe's answer holds [past90=true]
+CLOCK 71 s: line 43 expect
+CHECK ok 43-probe-has: the probe's answer holds [grew=true]
+CLOCK 71 s: line 45 probe
+  probe setters: setters=setPlaybackQualityRange,setPlaybackQuality,setUserAudioQualitySetting
+CLOCK 73 s: line 46 expect
+CHECK ok 46-probe-has: the probe's answer holds [setPlaybackQualityRange]
+CLOCK 73 s: line 51 kernel-key
+  kernel key 42
+CLOCK 74 s: line 52 probe
+  probe medium: asked medium, was large
+CLOCK 76 s: line 53 expect
+CHECK ok 53-probe-has: the probe's answer holds [asked medium]
+CLOCK 76 s: line 54 wait
+CHECK ok 54-quiet: no line FATAL SIGNAL\|play() refused for 15 s
+CLOCK 91 s: line 55 probe
+  probe at-medium: paused=false t=105.4 past90=true grew=false now=medium 640x360 fs=on
+CLOCK 92 s: line 56 expect
+CHECK ok 56-probe-has: the probe's answer holds [now=medium]
+CLOCK 92 s: line 57 expect
+CHECK FAIL 57-probe-has: the probe's answer [paused=false t=105.4 past90=true grew=false now=medium 640x360 fs=on] lacks [grew=true]
+  frame kept: /media/internal/.jihad-finger/57-probe-has_.last.raw
+CLOCK 93 s: line 58 expect
+CHECK ok 58-probe-has: the probe's answer holds [paused=false]
+CLOCK 93 s: line 59 kernel-key
+  kernel key 42
+CLOCK 93 s: line 60 probe
+  probe large: asked large, was medium
+CLOCK 96 s: line 61 expect
+CHECK ok 61-probe-has: the probe's answer holds [asked large]
+CLOCK 96 s: line 62 wait
+CHECK ok 62-quiet: no line FATAL SIGNAL\|play() refused for 15 s
+CLOCK 110 s: line 63 probe
+  probe at-large: paused=false t=122.0 past90=true grew=false now=large 854x480 fs=on
+CLOCK 112 s: line 64 expect
+CHECK ok 64-probe-has: the probe's answer holds [now=large]
+CLOCK 112 s: line 65 expect
+CHECK FAIL 65-probe-has: the probe's answer [paused=false t=122.0 past90=true grew=false now=large 854x480 fs=on] lacks [grew=true]
+  frame kept: /media/internal/.jihad-finger/65-probe-has_.last.raw
+CLOCK 113 s: line 66 expect
+CHECK ok 66-probe-has: the probe's answer holds [paused=false]
+CLOCK 113 s: line 68 probe
+  probe exit-fs: asked to leave
+CLOCK 118 s: line 69 expect
+CHECK ok 69-probe-has: the probe's answer holds [asked to leave]
+CLOCK 118 s: line 70 wait
+CHECK ok 70-quiet: no line FATAL SIGNAL\|play() refused for 10 s
+CLOCK 128 s: line 71 probe
+  probe left-fs: paused=false t=139.4 past90=true grew=true now=large 854x480 fs=none
+CLOCK 130 s: line 72 expect
+CHECK ok 72-probe-has: the probe's answer holds [fs=none]
+CLOCK 130 s: line 73 expect
+CHECK ok 73-probe-has: the probe's answer holds [paused=false]
+CLOCK 130 s: line 74 expect
+CHECK ok 74-probe-has: the probe's answer holds [grew=true]
+CLOCK 130 s: line 76 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 130 s: line 77 wait
+CHECK ok 77-quiet: no line FATAL SIGNAL\|play() refused for 10 s
+CLOCK 141 s: line 78 probe
+  probe turned-up: paused=false t=153.0 past90=true grew=true now=large 854x480 fs=none
+CLOCK 142 s: line 79 shoot
+  frame kept: /media/internal/.jihad-finger/yt-turned-up_.last.raw
+CLOCK 142 s: line 80 expect
+CHECK ok 80-probe-has: the probe's answer holds [paused=false]
+CLOCK 142 s: line 81 expect
+CHECK ok 81-probe-has: the probe's answer holds [grew=true]
+CHECKS 28 FAILS 2
+novacom: unexpected EOF from server

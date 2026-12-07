@@ -1,0 +1,38 @@
+# T-697 (yt17): yt16's youtube-10min (Big Buck Bunny, aqz-KE-bpKQ, not live) played its first minute at 480p with the
+# hardware decoder (1803 frames, 41 dropped), then YouTube's player said "Something went wrong. Refresh or try again
+# later." and the video stood at 0x0, as the live stream did in yt14/yt15. Three minutes of it, the hardware decoder
+# on (-hw) and off (-sw), the daemon's log kept: is it the decoder, or YouTube on any video here (T-721)?
+id: yt-bbb-hw
+section: Media and sound
+item: Big Buck Bunny at 480p in landscape full screen with the hardware decoder, three minutes (the error of yt16 looked for)
+shells: enyo
+page: https://m.youtube.com/watch?v=aqz-KE-bpKQ
+kit: cavekit-youtube-acceleration.md R2
+env: JIHAD_OMX_TRACE=1
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true full-screen-api.allow-trusted-requests-only=false
+wait rect 'sel:video' 60
+dismiss 384 346
+wait line 'jihad-omx. create' 40
+wait quiet 'FATAL SIGNAL' 20
+turn left
+wait quiet 'FATAL SIGNAL' 5
+probe fs '(function(){var p=document.getElementById("movie_player")||document.querySelector("video");var f=p.requestFullscreen||p.mozRequestFullScreen;if(!f)return "no request";f.call(p);return "asked";})()'
+wait quiet 'FATAL SIGNAL' 20
+probe levels '(function(){var p=document.getElementById("movie_player");var l=p&&p.getAvailableQualityLevels?p.getAvailableQualityLevels().join(" "):"no api";var q=p&&p.getPlaybackQuality?p.getPlaybackQuality():"?";var v=document.querySelector("video");var fe=document.fullscreenElement||document.mozFullScreenElement;return "fs="+(fe?fe.id||fe.tagName:"none")+" levels="+l+" now="+q+" video="+(v?v.videoWidth+"x"+v.videoHeight+" box "+v.clientWidth+"x"+v.clientHeight:"none");})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+rss-mark
+cpu-mark
+probe m0 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window;w.__ymT=q.totalVideoFrames;w.__ymD=q.droppedVideoFrames;w.__ymN=0;w.__ymBad=0;w.__ymST=0;w.__ymSD=0;w.__ymR=0;return "m0 total="+w.__ymT+" dropped="+w.__ymD+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+expect probe-has 'paused=false'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m1
+probe m1 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m2
+probe m2 '(function(){var v=document.querySelector("video"),q=v.getVideoPlaybackQuality(),w=window,t=q.totalVideoFrames,d=q.droppedVideoFrames;var r=0;if(t<w.__ymT){w.__ymT=0;w.__ymD=0;w.__ymR++;r=1;}var n=t-w.__ymT,k=d-w.__ymD,ok=n>0&&k*20<n;w.__ymT=t;w.__ymD=d;w.__ymN++;w.__ymST+=n;w.__ymSD+=k;if(!ok)w.__ymBad++;return "m"+w.__ymN+" dropped "+k+" of "+n+(ok?" ok":" BAD")+(r?" reset":"")+" paused="+v.paused+" "+v.videoWidth+"x"+v.videoHeight;})()'
+wait quiet 'FATAL SIGNAL\|play() refused' 60
+cpu-say youtube-10min-m3
+probe after '(function(){var v=document.querySelector("video");var e=document.querySelector(".ytp-error,.player-error,ytm-player-error-message-renderer");return "paused="+v.paused+" size="+v.videoWidth+"x"+v.videoHeight+" err="+(v.error?v.error.code:0)+" msg="+(e?e.textContent.trim().slice(0,60):"none");})()'
+shoot yt-bbb-hw
+turn up

@@ -1,0 +1,33 @@
+2026-12-07 12:54:24 start battery: 100 % 4143 mV 4 mA (out), full 6347 mAh, up 600 min
+[enyo] youtube-seek-quality: fail (30 lines, 3 kept, 334 s)
+CHECK FAIL 57-probe-has: the probe's answer [paused=false t=105.4 past90=true grew=false now=medium 640x360 fs=on] lacks [grew=true]
+CHECK FAIL 65-probe-has: the probe's answer [paused=false t=122.0 past90=true grew=false now=large 854x480 fs=on] lacks [grew=true]
+[mochi] youtube-seek-quality: fail (30 lines, 3 kept, 362 s)
+CHECK FAIL 57-probe-has: the probe's answer [paused=false t=115.5 past90=true grew=false now=medium 640x360 fs=on] lacks [grew=true]
+CHECK FAIL 65-probe-has: the probe's answer [paused=false t=129.3 past90=true grew=false now=large 854x480 fs=on] lacks [grew=true]
+[mojo] youtube-seek-quality: fail (30 lines, 5 kept, 359 s)
+CHECK FAIL 40-probe-has: the probe's answer [threw ReferenceError: w is not defined] lacks [fwd=true]
+CHECK FAIL 44-probe-has: the probe's answer [paused=false t=38.0 past90=false grew=true now=large 854x480 fs=on] lacks [past90=true]
+CHECK FAIL 71-probe-has: the probe's answer [threw ReferenceError: w is not defined] lacks [asked to leave]
+CHECK FAIL 74-probe-has: the probe's answer [paused=false t=83.1 past90=false grew=true now=large 854x480 fs=on] lacks [fs=none]
+first frame hw 1: pass (8 lines, 1 kept, 147 s)   probe arm: armed video   probe first: tap=ok pre=0 first=9362 dur=6 video=17400 playing=6944 
+first frame sw 1: pass (7 lines, 1 kept, 144 s)   probe arm: armed video   probe first: tap=ok pre=0 first=32244 dur=213 video=32244 playing=32114 
+first frame hw 2: pass (8 lines, 1 kept, 140 s)   probe arm: armed video   probe first: tap=ok pre=0 first=11420 dur=6 video=31820 playing=11428 
+first frame sw 2: pass (7 lines, 1 kept, 138 s)   probe arm: armed video   probe first: tap=ok pre=0 first=6298 dur=213 video=6298 playing=5866 
+2026-12-07 13:24:30 before ten minutes battery: 100 % 4143 mV 4 mA (out), full 6355 mAh, up 630 min
+[enyo] youtube-10min: fail (22 lines, 3 kept, 810 s)
+  cpu youtube-10min-m1: over 62 s the daemon 125 % of a core, its main thread 72 %; resident 233 MB; the load 3.24
+  cpu youtube-10min-m2: over 124 s the daemon 127 % of a core, its main thread 71 %; resident 240 MB; the load 2.79
+  cpu youtube-10min-m3: over 184 s the daemon 127 % of a core, its main thread 71 %; resident 241 MB; the load 2.87
+  cpu youtube-10min-m4: over 245 s the daemon 128 % of a core, its main thread 71 %; resident 253 MB; the load 2.98
+  cpu youtube-10min-m5: over 306 s the daemon 127 % of a core, its main thread 71 %; resident 233 MB; the load 2.62
+  cpu youtube-10min-m6: over 368 s the daemon 126 % of a core, its main thread 71 %; resident 227 MB; the load 2.51
+  cpu youtube-10min-m7: over 429 s the daemon 126 % of a core, its main thread 71 %; resident 228 MB; the load 2.38
+  cpu youtube-10min-m8: over 490 s the daemon 125 % of a core, its main thread 71 %; resident 228 MB; the load 3.05
+  cpu youtube-10min-m9: over 551 s the daemon 125 % of a core, its main thread 71 %; resident 228 MB; the load 3.39
+  cpu youtube-10min-m10: over 613 s the daemon 125 % of a core, its main thread 71 %; resident 228 MB; the load 4.06
+CHECK FAIL 86-probe-has: the probe's answer [all dropped 0 of 0 (? %) bad=10 of 10 resets=1 paused=true now=large 0x0] lacks [bad=0 of 10]
+CHECK FAIL 87-probe-has: the probe's answer [all dropped 0 of 0 (? %) bad=10 of 10 resets=1 paused=true now=large 0x0] lacks [paused=false]
+2026-12-07 13:38:26 ended battery: 100 % 4143 mV 4 mA (out), full 6362 mAh, up 644 min
+usb-alert: none
+exit 0

@@ -30,3 +30,18 @@ ran the eleven `links-way-*` scripts in the three shells and was stopped after t
   `watch.sh`); stopped to debug it. While debugging it by hand the agent gave the watcher `1` as its holder's pid:
   its exit's `kill` sent SIGTERM to init, upstart 0.3.8 re-executed itself twice and lost every job's state
   (LunaSysMgr, novacomd and jihad read "stop/waiting" while running). The bench was rebooted (`machineReboot`, 3:16 PM).
+
+## After the reboot: m4, m5 (2026-12-07, 2:56 AM on)
+
+The bench came back clean (owner's reboot and replug, 2:55 AM): upstart's jobs consistent, `current1400ma`, 591 mA
+in. **The device's BusyBox 1.17.3 has no `mkfifo`**: m2b's watcher read an empty plain file as its stdin. m4 deployed
+T-712 (d17cb6e6) and stopped after one script: the watcher, started in a `( )` subshell, kept up.sh's `/tmp/dev-sh.N`
+command line, and the next dev-sh call's cleanup ended it and its holder. Now a plain background pipeline; proven on
+the device (it outlives the next call, counts an Email opening and its close, reads the drafts after it).
+
+m5, Enyo: **8 of 11 pass** (the bar typed and pasted, forms, frames, a new card's target, a frame's redirect, a link's
+redirect, window.open). The three failures were the test's: `tap-phone` waited for "tel to com.palm.app.phone" where
+the daemon said "tel to the card" (no rule of the card's took it; both open the app, and it opened); `redirect-typed`
+and `script`: card-back's tap in the middle re-opened the Email card still closing there, or left the browser card
+frozen behind. card-back now waits for the other app to leave the running list and taps only when the card has not
+come back by itself (the daemon's "card thawed"); the scripts take either handoff line (f8ee3725).

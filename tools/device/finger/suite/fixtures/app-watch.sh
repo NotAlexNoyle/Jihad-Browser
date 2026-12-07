@@ -52,9 +52,11 @@ if [ "$1" = up ]; then
     echo 'rm -rf $D; mkdir -p $D'
     echo "cat > \$D/watch.sh <<'EOW'"
     cat <<'EOW'
-# the watcher (busybox sh): sh watch.sh SHELL HOLDER_PID
-V=$1; SP=$2
+# the watcher (busybox sh): sh watch.sh SHELL, its stdin a pipe from the holder (a `sleep 4300` whose pid is in
+# $D/holder): luna-send quits at its stdin's end before an answer comes
+V=$1
 D=/tmp/jihad-fl-apps
+echo $$ > $D/watcher
 APPS="com.palm.app.email com.palm.app.phone com.palm.app.messaging"
 case $V in enyo) BID=net.riverstonerelay.jihad-browser;; mochi) BID=net.riverstonerelay.jihad-browser-mochi;; *) BID="";; esac
 T0=$(cut -d. -f1 /proc/uptime)
@@ -168,17 +170,21 @@ while [ -d $D ] && [ ! -e $D/stop ] && [ $(( $(cut -d. -f1 /proc/uptime) - T0 ))
   esac
   sleep 1
 done
-kill $SP 2>/dev/null
+# the holder ended only if it is still the `sleep 4300` this fixture started: never a number given from outside (a
+# pid of 1 here, 2026-12-06, was init: upstart re-executed itself and lost every job)
+h=$(cat $D/holder 2>/dev/null)
+case "$h" in ''|*[!0-9]*) ;; *) if [ "$h" -gt 1 ]; then case "$(tr '\0' ' ' < /proc/$h/cmdline 2>/dev/null)" in "sleep 4300"*) kill "$h";; esac; fi;; esac
 EOW
     echo 'EOW'
     cat <<'EOS'
-mkfifo $D/hold
-sleep 4300 > $D/hold &
-SP=$!
-sh $D/watch.sh "$1" $SP < $D/hold > /dev/null 2>&1 &
-echo "$! $SP" > $D/pids
+# the holder and the watcher joined by a pipe (m2b, 2026-12-06: the folder's `hold` came out a plain file, mkfifo's
+# fifo not made, and the watcher gave no start reading): each writes its own pid, the down step ends both by them
+( sh -c "echo \$\$ > $D/holder; exec sleep 4300" | sh $D/watch.sh "$1" > /dev/null 2> $D/watch.err ) &
+i=0; while { [ ! -f $D/holder ] || [ ! -f $D/watcher ]; } && [ $i -lt 20 ]; do usleep 250000; i=$((i + 1)); done
+echo "$(cat $D/watcher 2>/dev/null) $(cat $D/holder 2>/dev/null)" > $D/pids
 i=0; while [ ! -f $D/ready ] && [ $i -lt 60 ]; do usleep 500000; i=$((i + 1)); done
-[ -f $D/ready ] && cat $D/start.txt || echo "app watch ($1): the watcher gave no start reading in 30 s"
+if [ -f $D/ready ]; then cat $D/start.txt; else
+  echo "app watch ($1): the watcher gave no start reading in 30 s; its folder: $(ls $D | tr '\012' ' '); its errors: $(head -c 300 $D/watch.err 2>/dev/null | tr '\012' ' ')"; fi
 EOS
   } > "$T/up.sh"
   bash "$ROOT/build/webos-oe/dev-sh.sh" -t 90 "$T/up.sh" "$2" 2>&1 | grep -v '^novacom' | tail -1

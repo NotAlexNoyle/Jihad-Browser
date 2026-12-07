@@ -1,0 +1,33 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text vmeta = [vmeta codec=7 w=854 h=480 d=20.025]
+CLOCK 1 s: line 16 wait
+WAIT ok 16-text video = [video t=0.731 dropped=0 fps=45.73170731707317]
+CLOCK 3 s: line 17 audio-watch
+  the audio watched every second from here
+CLOCK 3 s: line 18 expect
+CHECK FAIL 18-flash-rate: content 40,119-440,417: 6.0 s, flips 60 (10.0/s), changes 55 (9.2/s), reads 63, distinct 52, spacing median 97 p90 160 max 270 ms (wanted 9.3..40/s)
+  frame kept: /media/internal/.jihad-finger/18-flash-rate_.last.raw
+CLOCK 10 s: line 19 expect
+CHECK ok 19-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CLOCK 10 s: line 20 expect
+CHECK ok 20-flash-drawn: drawn: region 40,119-440,417: colours 3317 hash 60870ab5 rows 298 uniform 0 light none blue 119-416
+CLOCK 11 s: line 21 expect
+CHECK ok 21-audio: the movie's audio: open running audible
+CLOCK 11 s: line 22 expect
+CHECK ok 22-sound: sound at the output sink: peak 3897 rms 2750 frames 45056 hz 440 env 3896,3895,3897,3895,3895,3893, the speaker amp on, the media volume 23, the pitch wanted 440 Hz
+CLOCK 13 s: line 23 expect
+CHECK ok 23-flash-drawn: drawn: region 40,119-440,417: colours 3099 hash 50a62b8b rows 298 uniform 0 light none blue 119-416
+CLOCK 14 s: line 24 wait
+WAIT ok 24-text vend = [vend NetStream.Play.Stop t=20.01 after video t=19.025 dropped=126 fps=40.106951871657756 1092 ms before]
+CLOCK 21 s: line 25 expect
+CHECK ok 25-audio-watched: the audio watched: 15 readings over 15 s, all running, the stream the plugin's
+CLOCK 23 s: line 26 expect
+CHECK ok 26-number: vendtime = 19.025 (wanted 17.5..20.5)
+CLOCK 23 s: line 27 expect
+CHECK ok 27-number: venddropped = 126 (wanted 0..288)
+CLOCK 23 s: line 28 expect
+CHECK ok 28-flash-drawn: drawn: region 40,119-440,417: colours 3453 hash 9b0abca1 rows 298 uniform 0 light none blue 119-416
+CLOCK 24 s: line 29 expect
+CHECK ok 29-plugin: plugin-container 1366: alive (state S, cpu ticks 1365 to 1381)
+CHECKS 11 FAILS 1
+novacom: unexpected EOF from server

@@ -1,0 +1,24 @@
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 1 ms
+[jihad-omx] open: handle in 425 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 741 ms in all
+[jihad-omx] open: the port says 640x368 stride 640 slice 368, 18 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 3 ms
+[jihad-omx] reconfigure: the port says 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] test: the component's error event is raised after 100 pictures (media.jihad-omx.test.error-after)
+[jihad-omx] event: error 0x80001009 (0)
+[jihad-omx] FAILED: the component reported error 0x80001009 (106 samples in, 100 pictures out)
+[jihad-omx] no hardware decoding for the next 10000 ms: a decoder failed in mid-stream
+[jihad-omx] this video (container 0x4111f6f0) stays with software from now on
+[jihad-omx] GIVEN UP: the worker has been inside OMX_FreeHandle for 1579 ms while the reader waits for its answer. The reader is answered in its place, every input from here is answered with an error and software takes over.
+[jihad-omx] no hardware decoding for the next 10000 ms: a decoder was given up
+[jihad-omx] fallback: the hardware decoder was given up in mid-stream (the component reported error 0x80001009); the reader was told 1579 ms after that, 1631 ms after the hardware's last picture (or its open or flush); software goes on from the last picture returned
+[jihad-omx] shutdown: the component did not close in 100 ms: left behind. The hardware decoder stays unavailable to this process until it does.
+[jihad-omx] shutdown: the worker has been inside OMX_FreeHandle for 1679 ms
+[jihad-omx] not taken: the module is declining after a failure, software plays this video
+[jihad-omx] close: handle freed as it was, OMX_FreeHandle 0x0, 12997 ms (0 ms before the handle)
+[jihad-omx] after the failure: the hardware given back, 12997 ms
+[jihad-omx] shutdown: closed and the hardware given back, 0 ms; 106 samples in, 100 pictures out

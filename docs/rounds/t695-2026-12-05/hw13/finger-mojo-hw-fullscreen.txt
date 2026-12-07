@@ -1,0 +1,55 @@
+CLOCK 0 s: line 16 wait
+WAIT ok 16-text st = [playing]
+CLOCK 0 s: line 17 wait
+WAIT ok 17-log: [jihad-omx] open: executing, 542 ms in all
+CLOCK 0 s: line 18 tap
+  tap at 67,328 -> clickAt 86 325
+CLOCK 2 s: line 19 wait
+WAIT ok 19-text info = [size=640x360 t=5.773 dur=30.02 rs=4 frames=178/6 first=2058ms painted=93 decoded=182 stall=554 ok EV waiting@0.00+332 resize@0.00+1272 loadedmetadata@0.00+1272 canplay@0.00+1820 playing@0.00+1820 fson+6672]
+CLOCK 4 s: line 20 wait
+WAIT ok 20-log: [jihad-bs] the page's full screen entered: the card told (page-fullscreen 1)
+CLOCK 4 s: line 21 wait
+WAIT ok 21-settled: the card's scroll 0 0
+CLOCK 6 s: line 22 shoot
+  frame kept: /media/internal/.jihad-finger/full_.last.raw
+CLOCK 6 s: line 23 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 6 s: line 24 wait
+WAIT ok 24-line: [jihad-bs] emitGeometry contentSize=1024x768 win=1024x768 mZoom=1.0449
+CLOCK 7 s: line 25 wait
+WAIT ok 25-settled: the card's scroll 0 0
+CLOCK 9 s: line 26 shoot
+  frame kept: /media/internal/.jihad-finger/full-landscape_.last.raw
+CLOCK 9 s: line 27 wait
+WAIT ok 27-text st = [playing]
+CLOCK 10 s: line 28 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 10 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] emitGeometry contentSize=768x1024 win=768x1024 mZoom=0.7500
+CLOCK 11 s: line 30 wait
+WAIT ok 30-settled: the card's scroll 0 0
+CLOCK 13 s: line 31 wait
+WAIT ok 31-text info = [size=640x360 t=14.807 dur=30.02 rs=4 frames=447/85 first=2058ms painted=186 decoded=451 stall=554 ok EV waiting@0.00+332 resize@0.00+1272 loadedmetadata@0.00+1272 canplay@0.00+1820 playing@0.00+1820 fson+6672]
+CLOCK 13 s: line 32 wait
+WAIT ok 32-text st = [playing]
+CLOCK 14 s: line 33 kernel-key
+  kernel key 1
+CLOCK 14 s: line 34 wait
+WAIT ok 34-settled: the card's scroll 0 0
+CLOCK 16 s: line 35 probe
+  probe x: exit full screen
+CLOCK 17 s: line 36 wait
+WAIT ok 36-text info = [size=640x360 t=19.069 dur=30.02 rs=4 frames=576/91 first=2058ms painted=236 decoded=579 stall=554 ok EV waiting@0.00+332 resize@0.00+1272 loadedmetadata@0.00+1272 canplay@0.00+1820 playing@0.00+1820 fson+6672 fsoff+20634]
+CLOCK 17 s: line 37 wait
+WAIT ok 37-log: [jihad-bs] the page's full screen left: the card told (page-fullscreen 0)
+CLOCK 18 s: line 38 wait
+WAIT ok 38-settled: the card's scroll 0 0
+CLOCK 19 s: line 39 shoot
+  frame kept: /media/internal/.jihad-finger/after_.last.raw
+CLOCK 20 s: line 40 wait
+WAIT ok 40-text st = [playing]
+CLOCK 20 s: line 41 expect
+CHECK ok 41-url: load done uri=http://192.168.1.245:8078/jihad-hwvideo.html?<37 bytes>
+CLOCK 21 s: line 42 wait
+CHECK ok 42-quiet: no line FATAL SIGNAL for 3 s
+CHECKS 2 FAILS 0

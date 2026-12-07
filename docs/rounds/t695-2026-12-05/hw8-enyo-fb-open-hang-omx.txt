@@ -1,0 +1,12 @@
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 1 ms
+[jihad-omx] test: the open stays inside OMX_GetHandle for 5000 ms (media.jihad-omx.test.open-hang-ms)
+[jihad-omx] open: no answer in 1500 ms: not used. The worker is left to finish by itself and holds the hardware until it does.
+[jihad-omx] open: the worker has been inside OMX_GetHandle for 1499 ms
+[jihad-omx] fallback: the hardware decoder could not be opened (the open was not answered in time): software plays this video, 1500 ms after the hardware was asked for
+[jihad-omx] the hardware could not be opened, 1 time(s) in a row
+[jihad-omx] no hardware decoding for the next 2000 ms: the hardware could not be opened
+[jihad-omx] open: handle in 5390 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] open: no Idle within the open's 1300 ms (5394 ms gone, last error 0x0)
+[jihad-omx] close: handle freed as it was, OMX_FreeHandle 0x0, 25 ms (0 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 0 ms; 0 samples in, 0 pictures out

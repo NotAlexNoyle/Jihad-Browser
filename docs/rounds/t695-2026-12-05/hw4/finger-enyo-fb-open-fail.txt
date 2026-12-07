@@ -1,0 +1,13 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-text st = [playing]
+CLOCK 0 s: line 10 wait
+WAIT ok 10-log: [jihad-omx] fallback: the hardware decoder could not be opened (the open failed): software plays this video, 8 ms after the hardware was asked for
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text info = [size=640x360 t=6.588 dur=30.02 rs=4 frames=198/109 first=798ms painted=66 decoded=116 stall=2 ok EV waiting@0.00+220 resize@0.00+594 loadedmetadata@0.00+594 canplay@0.00+740 playing@0.00+742]
+CLOCK 5 s: line 12 wait
+WAIT ok 12-text st = [playing]
+CLOCK 5 s: line 13 wait
+WAIT ok 13-text info = [size=640x360 t=7.325 dur=30.02 rs=4 frames=221/109 first=798ms painted=80 decoded=136 stall=2 ok EV waiting@0.00+220 resize@0.00+594 loadedmetadata@0.00+594 canplay@0.00+740 playing@0.00+742]
+CLOCK 6 s: line 14 wait
+CHECK ok 14-quiet: no line FATAL SIGNAL for 2 s
+CHECKS 1 FAILS 0

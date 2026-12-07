@@ -1,0 +1,52 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text st = [playing]
+CLOCK 1 s: line 14 probe
+  probe c1: asked 3.3
+CLOCK 2 s: line 15 wait
+WAIT ok 15-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]
+CLOCK 3 s: line 16 wait
+WAIT ok 16-settled: the card's scroll 0 0
+CLOCK 4 s: line 17 shoot
+  frame kept: /media/internal/.jihad-finger/rest_.last.raw
+CLOCK 5 s: line 18 drag
+CLOCK 8 s: line 19 wait
+WAIT ok 19-settled: the card's scroll 0 300
+CLOCK 9 s: line 20 shoot
+  frame kept: /media/internal/.jihad-finger/scrolled_.last.raw
+CLOCK 10 s: line 21 pinch
+  pinch 384 500 120 230 700
+CLOCK 11 s: line 22 wait
+WAIT ok 22-settled: the card's scroll 166 482
+CLOCK 12 s: line 23 shoot
+  frame kept: /media/internal/.jihad-finger/zoomed_.last.raw
+CLOCK 13 s: line 24 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 13 s: line 25 wait
+WAIT ok 25-line: [jihad-bs] emitGeometry contentSize=1024x2024 win=1024x690 mZoom=1.1984
+CLOCK 14 s: line 26 wait
+WAIT ok 26-settled: the card's scroll 138 482
+CLOCK 15 s: line 27 shoot
+  frame kept: /media/internal/.jihad-finger/landscape_.last.raw
+CLOCK 16 s: line 28 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 16 s: line 29 wait
+WAIT ok 29-line: [jihad-bs] emitGeometry contentSize=768x2024 win=768x946 mZoom=1.1984
+CLOCK 16 s: line 30 wait
+WAIT ok 30-settled: the card's scroll 127 482
+CLOCK 18 s: line 31 tap
+  tap at 102,482 -> clickAt 85 418
+CLOCK 21 s: line 32 wait
+CHECK FAIL 32-wait-text: info never read fson within the bound
+  frame kept: /media/internal/.jihad-finger/32-wait-text_.last.raw
+CLOCK 36 s: line 33 wait
+WAIT ok 33-settled: the card's scroll 0 81
+CLOCK 37 s: line 34 shoot
+  frame kept: /media/internal/.jihad-finger/full_.last.raw
+CLOCK 38 s: line 35 probe
+  probe go: play
+CLOCK 39 s: line 36 wait
+WAIT ok 36-text st = [playing]
+CLOCK 39 s: line 37 wait
+CHECK ok 37-quiet: no line FATAL SIGNAL for 3 s
+CHECKS 2 FAILS 1
+novacom: unexpected EOF from server

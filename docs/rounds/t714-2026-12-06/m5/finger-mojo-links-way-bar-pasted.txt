@@ -1,0 +1,87 @@
+CLOCK 0 s: line 24 wait
+WAIT ok 24-text state = [ready]
+CLOCK 0 s: line 25 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 5 s: line 26 expect
+CHECK ok 26-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 5 s: line 27 wait
+WAIT ok 27-still 0,140,756,930
+CLOCK 7 s: line 28 sample
+  sample page of 0,140,756,930: hash 0ffb1fd7
+CLOCK 7 s: line 33 wait
+WAIT ok 33-still 80,38,680,64
+CLOCK 8 s: line 34 sample
+  sample bar of 80,38,680,64: hash 77d7424e
+CLOCK 8 s: line 35 clipboard-set
+  the system clipboard set to [mailto:pasted.zandavel@example.com?subject=zandavel%20pasted&body=zandavel%20pasted%20body]
+CLOCK 8 s: line 36 chrome
+  chrome address tapped at 385 51
+CLOCK 12 s: line 37 pause
+  pause 800 ms (the slow human)
+CLOCK 12 s: line 38 kernel-chord
+  kernel chord 29+47
+CLOCK 13 s: line 39 pause
+  pause 500 ms (the slow human)
+CLOCK 14 s: line 40 kernel-key
+  kernel key 28
+CLOCK 14 s: line 41 wait
+CHECK ok 41-quiet: no line loaderr failed=1\|createPage -> card for 3 s
+CLOCK 17 s: line 42 expect
+CHECK ok 42-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 17 s: line 43 expect
+CHECK ok 43-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 17 s: line 44 pause
+  pause 2000 ms (the slow human)
+CLOCK 19 s: line 45 shoot-screen
+  screen kept: /media/internal/.jihad-finger/pasted-mailto_.screen.png
+CLOCK 21 s: line 46 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 22 s: line 47 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 30 s: line 48 expect
+CHECK ok 48-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 30 s: line 49 expect
+CHECK ok 49-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 30 s: line 50 wait
+WAIT ok 50-text state = [ready]
+CLOCK 30 s: line 51 wait
+WAIT ok 51-still 0,140,756,930
+CLOCK 31 s: line 52 expect
+CHECK ok 52-region-equal: region 0,140-756,930: colours 534 hash 0ffb1fd7 rows 790 uniform 257 light 140-929 blue none = the sample's hash
+CLOCK 32 s: line 57 wait
+WAIT ok 57-still 80,38,680,64
+CLOCK 32 s: line 58 expect
+CHECK ok 58-region-equal: region 80,38-680,64: colours 167 hash 77d7424e rows 26 uniform 8 light 38-63 blue none = the sample's hash
+CLOCK 32 s: line 59 clipboard-set
+  the system clipboard set to [jihad-links-way-done]
+CLOCK 32 s: line 60 expect
+CHECK ok 60-file: /tmp/jihad-fl-apps/reads.state (193 bytes) holds [email drafts read ok]
+CLOCK 32 s: line 61 expect
+CHECK ok 61-file: /tmp/jihad-fl-apps/reads.state (193 bytes) holds [message drafts read ok]
+CLOCK 32 s: line 64 expect
+CHECK ok 64-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 33 s: line 65 expect
+CHECK ok 65-url: load done uri=http://192.168.1.245:8077/jihad-links-ways.html
+CLOCK 33 s: line 66 inject
+  inject title
+CLOCK 33 s: line 67 wait
+WAIT ok 67-line: [jihad-bs] inject title=[jihad-links-ways]
+CLOCK 33 s: line 70 expect
+CHECK ok 70-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (83539 bytes) lacks [loaderr failed=1]
+CLOCK 33 s: line 73 expect
+CHECK ok 73-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (83539 bytes) lacks [createPage -> card]
+CLOCK 33 s: line 76 expect
+CHECK ok 76-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (83539 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 33 s: line 79 expect
+CHECK ok 79-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (83539 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 33 s: line 82 expect
+CHECK ok 82-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (83539 bytes) lacks [not handed off\|no window to ask for\|no page has the window]
+CLOCK 33 s: line 85 expect
+CHECK ok 85-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (83539 bytes) lacks [zandavel]
+CLOCK 33 s: line 88 expect
+CHECK ok 88-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (83539 bytes) lacks [312-555-01]
+CLOCK 33 s: line 89 expect
+CHECK ok 89-file-lacks: /var/log/messages (1412059 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CLOCK 35 s: line 90 expect
+CHECK ok 90-file-lacks: /var/log/messages (1412059 bytes) lacks [jihad-browser[a-z-]*: .*312-555-01]
+CHECKS 21 FAILS 0

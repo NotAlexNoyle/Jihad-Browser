@@ -1,0 +1,79 @@
+CLOCK 0 s: line 38 wait
+WAIT ok 38-text state = [ready]
+CLOCK 0 s: line 39 expect
+CHECK FAIL 39-file: /media/internal/.jihad-mail-bench-account lacks [^[A-Za-z0-9]]
+  frame kept: /media/internal/.jihad-finger/39-file_.last.raw
+CLOCK 1 s: line 40 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 3 s: line 41 expect
+CHECK ok 41-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 3 s: line 42 wait
+WAIT ok 42-still 0,140,756,930
+CLOCK 5 s: line 43 sample
+  sample page of 0,140,756,930: hash 0ca259f2
+CLOCK 5 s: line 44 tap
+  tap at 110,332 -> clickAt 111 250
+CLOCK 8 s: line 45 wait
+WAIT ok 45-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 8 s: line 46 expect
+CHECK ok 46-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 10 s: line 47 expect
+CHECK ok 47-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 10 s: line 48 wait
+CHECK ok 48-quiet: no line loaderr failed=1\|createPage -> card for 6 s
+CLOCK 17 s: line 49 wait
+WAIT ok 49-still 0,460,740,740
+CLOCK 18 s: line 50 shoot-screen
+  screen kept: /media/internal/.jihad-finger/r5-hostile_.screen.png
+CLOCK 20 s: line 51 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 21 s: line 52 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 32 s: line 53 expect
+CHECK ok 53-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 33 s: line 54 expect
+CHECK ok 54-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 33 s: line 55 wait
+WAIT ok 55-text state = [ready]
+CLOCK 33 s: line 56 wait
+WAIT ok 56-still 0,140,756,930
+CLOCK 34 s: line 57 expect
+CHECK ok 57-region-equal: region 0,140-756,930: colours 285 hash 0ca259f2 rows 790 uniform 608 light 140-929 blue none = the sample's hash
+CLOCK 34 s: line 58 expect
+CHECK ok 58-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [email drafts read ok]
+CLOCK 34 s: line 59 expect
+CHECK ok 59-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [message drafts read ok]
+CLOCK 34 s: line 60 expect
+CHECK ok 60-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [history read ok]
+CLOCK 35 s: line 62 expect
+CHECK ok 62-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 35 s: line 63 expect
+CHECK ok 63-url: load done uri=http://192.168.1.245:8077/jihad-links-r5.html
+CLOCK 35 s: line 64 inject
+  inject title
+CLOCK 35 s: line 65 wait
+WAIT ok 65-line: [jihad-bs] inject title=[jihad-links-r5]
+CLOCK 35 s: line 66 expect
+CHECK ok 66-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (78539 bytes) lacks [loaderr failed=1]
+CLOCK 35 s: line 69 expect
+CHECK ok 69-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (78539 bytes) lacks [createPage -> card]
+CLOCK 35 s: line 72 expect
+CHECK ok 72-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (78539 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 35 s: line 75 expect
+CHECK ok 75-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (78539 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 35 s: line 78 expect
+CHECK ok 78-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (78539 bytes) lacks [not handed off\|no window to ask for\|no page has the window\|too long to hand off]
+CLOCK 36 s: line 81 expect
+CHECK ok 81-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (78539 bytes) lacks [zandavel]
+CLOCK 36 s: line 84 expect
+CHECK ok 84-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (78539 bytes) lacks [example\.\(com\|org\|net\)]
+CLOCK 36 s: line 87 expect
+CHECK ok 87-file-lacks: /var/log/messages (1899103 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CLOCK 38 s: line 88 expect
+CHECK ok 88-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (78539 bytes) lacks [pwned]
+CLOCK 38 s: line 91 expect
+CHECK ok 91-file-lacks: /var/log/messages (1899103 bytes) lacks [jihad-browser[a-z-]*: .*pwned]
+CLOCK 40 s: line 92 expect
+CHECK ok 92-file-lacks: /var/log/messages (1899705 bytes) lacks [pwned]
+CHECKS 24 FAILS 1
+novacom: unexpected EOF from server

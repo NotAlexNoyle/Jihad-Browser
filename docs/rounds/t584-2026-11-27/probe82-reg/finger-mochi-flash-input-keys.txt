@@ -1,0 +1,47 @@
+CLOCK 0 s: line 7 wait
+WAIT ok 7-text ready = [ready avm2 ver=WEB 10,3,185,65 stage=400x300 ei=true]
+CLOCK 1 s: line 8 flash-tap
+  flash tap on stage 200,150 (showAll) at 240 268
+CLOCK 2 s: line 9 expect
+CHECK ok 9-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 2 s: line 10 pause
+  pause 800 ms (the slow human)
+CLOCK 3 s: line 11 dtap
+  double tap 240 272
+CLOCK 3 s: line 12 expect
+CHECK ok 12-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CLOCK 4 s: line 13 pause
+  pause 1500 ms (the slow human)
+CLOCK 6 s: line 14 type-keys
+  typed [a] on the keyboard
+CLOCK 6 s: line 15 wait
+WAIT ok 15-text keydown = [keydown 65 97]
+CLOCK 7 s: line 16 type-keys
+  typed [1] on the keyboard
+CLOCK 7 s: line 17 wait
+WAIT ok 17-text keydown = [keydown 49 49]
+CLOCK 8 s: line 18 type-keys
+  typed [ ] on the keyboard
+CLOCK 8 s: line 19 wait
+WAIT ok 19-text keydown = [keydown 32 32]
+CLOCK 9 s: line 20 expect
+CHECK ok 20-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0
+CLOCK 9 s: line 21 drag
+CLOCK 11 s: line 22 wait
+WAIT ok 22-text keydown = [keydown 38 0]
+CLOCK 11 s: line 23 drag
+CLOCK 13 s: line 24 wait
+WAIT ok 24-text keydown = [keydown 39 0]
+CLOCK 13 s: line 25 drag
+CLOCK 16 s: line 26 wait
+WAIT ok 26-text keydown = [keydown 40 0]
+CLOCK 16 s: line 27 drag
+CLOCK 18 s: line 28 wait
+WAIT ok 28-text keydown = [keydown 37 0]
+CLOCK 18 s: line 29 expect
+CHECK ok 29-card-scroll: the card's scroll y 0 (want 0 within 5); the engine's 0
+CLOCK 19 s: line 30 tap-at
+  tap at 600,500 -> clickAt 601 422
+CLOCK 20 s: line 31 expect
+CHECK ok 31-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mochi, or the daemon's editorFocused)
+CHECKS 5 FAILS 0

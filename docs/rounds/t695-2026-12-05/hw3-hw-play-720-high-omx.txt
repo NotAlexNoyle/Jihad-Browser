@@ -1,0 +1,16 @@
+[jihad-omx] create: 1280x720 (shown 1280x720), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 1 ms
+[jihad-omx] open: handle in 191 ms; input 2 buffers of 1048576 B; output 11 buffers of 1433600 B, 1280x720 stride 1280 slice 720, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 496 ms in all
+[jihad-omx] open: the port says 1280x720 stride 1280 slice 720, 11 buffers of 1433600 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 1280x720: 20 across, 23 rows of luma tiles, 12 of chroma, chroma at 942080, 1433600 B a picture
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 245760 and alignment: 8192[jihad-omx] reconfigure: 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (11 of 11 old buffers freed), 15 ms
+[jihad-omx] reconfigure: the port says 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 1280x720: 20 across, 23 rows of luma tiles, 12 of chroma, chroma at 942080, 1433600 B a picture
+[jihad-omx] out: time 0 us, 1433600 B filled of 1433600, offset 0, flags 0x10; 1433600 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 4 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] drain: the end of the stream came out, 132 ms; 692 samples in, 674 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 394 ms (31 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 394 ms; 692 samples in, 674 pictures out

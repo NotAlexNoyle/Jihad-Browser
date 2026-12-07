@@ -1,0 +1,38 @@
+{
+ "date": "2026-12-06T06:16:03",
+ "shells": [
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mojo",
+   "id": "legs-keys",
+   "kit": "cavekit-flash.md R14",
+   "item": "A Flash control movie's tap sounds against their pictures (five keys: PCM and MP3 at three rates): each key's sound heard within 45 ms before and 125 ms after the key is drawn pressed, with no dropout or click at the sink",
+   "section": "Flash",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 17-rect m",
+    "WAIT ok 18-still m",
+    "CHECK ok 39-quiet: no line FATAL SIGNAL for 4 s",
+    "CHECK ok 48-plugin: plugin-container 10639: alive (state S, cpu ticks 402 to 416)",
+    "SOUND sound: 56.0 s, peak 20397: dropouts 0, clicks 0; named, not counted: cuts 0, edges 0; onsets 10 | onsets at ms: 1796555806558 1796555809832 1796555813082 1796555816426 1796555819677 1796555822742 1796555826039 1796555829127 1796555832587 1796555835606 | tap at 1796555806201 ms: the first sound 357 ms after it | tap at 1796555809483 ms: the first sound 349 ms after it | tap at 1796555812776 ms: the first sound 306 ms after it | tap at 1796555816054 ms: the first sound 372 ms after it | tap at 1796555819353 ms: the first sound 324 ms after it | tap at 1796555822412 ms: the first sound 330 ms after it | tap at 1796555825722 ms: the first sound 317 ms after it | tap at 1796555828786 ms: the first sound 341 ms after it | tap at 1796555832213 ms: the first sound 374 ms after it | tap at 1796555835318 ms: the first sound 288 ms after it",
+    "CHECK ok 41-sound-onsets-min: 10 sounds begin (at least 8)",
+    "CHECK ok 42-sound-dropouts: dropouts 0 in 56.007 s (at most 0)",
+    "CHECK ok 43-sound-clicks: clicks 0 in 56.007 s (at most 0)",
+    "AVSYNC av-sync: first sample at 1796555804552.1 ms by the reads' lowest (1796555804794.2 by the first read's), pcm_output read but not running: nothing added, the recorder's own latency 0.0 ms; 10 sounds, 354 reads, 337 flips | 10 of 10 events paired: the sound 48.7 ms after its picture at the median, from -22.4 to 97.7 (negative: early) | the monitor's samples had gaps (time, ms late against the start): [(1796555807309.5, 6.5), (1796555807628.7, 10.0), (1796555860095.9, 13.1), (1796555860560.8, 25.4)] | without the sink's latency: from -22.4 to 97.7 | a tap's first changed picture 45.8 ms after it at the median, 137.2 at most | {\"tap\": 1796555806201.0, \"picture_wait\": 137.2, \"sound_wait\": 114.8, \"offset\": -22.4, \"offset_mixed\": -22.4} | {\"tap\": 1796555809483.0, \"picture_wait\": 46.5, \"sound_wait\": 116.1, \"offset\": 69.5, \"offset_mixed\": 69.5} | {\"tap\": 1796555812776.0, \"picture_wait\": 45.0, \"sou",
+    "CHECK ok 44-av-sync-events-min: 10 of 10 events with a sound and a picture (at least 8)",
+    "CHECK ok 45-av-sync-early-max: the earliest sound -22.4 ms against its picture without the sink's latency (-22.4 with it), the median 48.7 (at most 45 early)",
+    "CHECK ok 46-av-sync-late-max: the latest sound 97.7 ms after its picture, the median 48.7 (at most 125 late)",
+    "CHECK ok 47-av-sync-picture-wait-max: a tap's first changed picture 45.8 ms after it at the median, 137.2 at most (at most 250)"
+   ],
+   "kept": [],
+   "seconds": 128,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8077/jihad-flash-instr.html?v=1&quiet=1&swf=jihad-sync-keys.swf&w=600&h=300: connected at +1 s, load done at +9 s, 11 content frames at +9 s; the GPU path, frames off",
+   "restore": "mojo: (585662/417458109) jihad-mojo (start) running, process 13983; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (585664/123858997) jihad (start) running, process 24597\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (585669/744345811) jihad-mochi (start) running, process 8812\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (585675/680467440) jihad-mojo (start) running, process 13983\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 7% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 151
+}

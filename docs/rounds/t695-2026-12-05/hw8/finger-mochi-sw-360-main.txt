@@ -1,0 +1,23 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text st = [playing]
+CLOCK 0 s: line 14 wait
+CHECK ok 14-quiet: no line [jihad-omx] open for 2 s
+CLOCK 3 s: line 15 probe
+  probe c1: asked 3.3
+CLOCK 3 s: line 16 wait
+WAIT ok 16-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]
+CLOCK 5 s: line 17 probe
+  probe c2: asked 14.966667
+CLOCK 5 s: line 18 wait
+WAIT ok 18-text cap = [cap t=14.967 640x360 sum=87310618 grid=780b0439ad0453ff02ffff020000fda600fdcc4ccd50f9a5fe000059a60253ff02ffff022901fbc606c6ac60c901fffffe000059a60239ea2db1ab5b1f00fd9f07fbac53fe01ffffd62b033ac53550f630ffff020000fda40afaac53fe01ffffdf2f0159a60253ff02ffff020000fda500fdac53fd01fffffe0000609f085af809ffff020000fd823ce0807fdd01fffffe0000609f085af809ffff020000fd8831e58a75e501fffffe000059a60153ff02ffff020]
+CLOCK 6 s: line 19 probe
+  probe c3: asked 25
+CLOCK 7 s: line 20 wait
+WAIT ok 20-text cap = [cap t=25.000 640x360 sum=87163420 grid=790b0438ac0453ff02ffff020000fda600fdac53fb02fefefe000059a60253ff02ffff020000fda600fda45bfb01fffffe000059a60153ff02ffff020000fda600fdab5dee04fefcfb100559a60153ff02ffff020000fda600fda956fa01fffffa3c015cc50253ff05ffff020000fda500fcac53fd01fffffe00005ca30439fc22a5f0570009fd823ce07f7fdc01fffffe00005ca30456fc05feff030308fd8132e58975e201fffffe000059a60153ff02ffff020]
+CLOCK 8 s: line 21 probe
+  probe go: play
+CLOCK 9 s: line 22 wait
+WAIT ok 22-text st = [ended]
+CLOCK 15 s: line 23 wait
+WAIT ok 23-text info = [size=640x360 t=30.023 dur=30.02 rs=2 frames=295/147 first=1026ms painted=99 decoded=354 stall=120 ok EV seeked@3.30+6740 seeking@14.97+8098 canplay@14.97+8538 seeked@14.97+8540 seeking@25.00+9714 canplay@25.00+10474 seeked@25.00+10474 playing@25.00+11780 pause@30.02+17034 ended@30.02+17034]
+CHECKS 1 FAILS 0

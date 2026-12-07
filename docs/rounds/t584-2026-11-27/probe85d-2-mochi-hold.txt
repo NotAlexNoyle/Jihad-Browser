@@ -1,0 +1,28 @@
+the trace: 718 pictures in, 716 out, 759 buffers returned; the port: PORT get port=0 actual=2 min=1 size=1048576 1920x1088 result=0 tid=3683; PORT get port=0 actual=2 min=1 size=1048576 1920x1088 result=0 tid=3683; PORT raise port=1 own=6 extra=4 result=0 tid=3683; POR
+the timestamps: first 0, last 30042, the usual step 42 (so a unit of ms?)
+the gate's wait, DLV - FBD (ms): n 716: min 0, median 143, p90 201, max 491 ; at once (under 3 ms): 1 of 716
+pictures the player never handed in (a step in the timestamps): 4 steps [(0, 83), (5417, 5500), (9500, 9583), (19500, 19583)]
+the decoder's hold, FBD - ETB (ms): n 716: min 20, median 231, p90 352, max 689
+   by two seconds (min-max): 146-689 169-465 190-388 192-366 193-425 195-366 140-353 170-383 184-377 143-427 142-366 159-392 165-355 197-400 128-396 20-343
+pictures inside the decoder as one comes out: n 716: min 2, median 7, p90 7, max 8
+between two pictures out (ms): n 715: min 0, median 42, p90 59, max 156
+handed in ahead of the sound the player believes (ms): n 709: min -80, median 44, p90 150, max 302
+handed in ahead of the sound heard (ms): n 709: min 420, median 541, p90 648, max 802
+decoded ahead of the sound heard (ms; below 0: the picture is late before the player has it): n 715: min 164, median 286, p90 337, max 547
+the player keeps a decoded picture, FTB - FBD (ms): n 711: min 157, median 280, p90 340, max 708
+per sync event (the white frame: the first long compressed picture at its moment): the hand-in's lead on the sound heard (ts - heard at ETB);
+  the decoder's hold (ETB to FBD); FBD to the player's show of it; show to the lane's publish; publish to the screen; the sum; the offset
+   1 (1.000 s): no white picture found in the trace
+   2 (2.708 s): no white picture found in the trace
+   3 (4.083 s): no white picture found in the trace
+   4 (6.917 s): no white picture found in the trace
+   5 (8.292 s): no white picture found in the trace
+   6 (10.583 s): no white picture found in the trace
+   7 (12.208 s): no white picture found in the trace
+   8 (14.917 s): no white picture found in the trace
+   9 (16.417 s): no white picture found in the trace
+  10 (18.792 s): no white picture found in the trace
+  11 (20.500 s): no white picture found in the trace
+  12 (23.083 s): no white picture found in the trace
+  13 (24.583 s): no white picture found in the trace
+  14 (27.000 s): no white picture found in the trace

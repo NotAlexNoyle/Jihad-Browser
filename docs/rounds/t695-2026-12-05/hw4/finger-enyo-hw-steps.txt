@@ -1,0 +1,31 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-text st = [playing]
+CLOCK 1 s: line 11 wait
+WAIT ok 11-log: [jihad-omx] open: executing, 450 ms in all
+CLOCK 1 s: line 12 probe
+  probe s1: timing pause
+CLOCK 1 s: line 13 wait
+WAIT ok 13-text tm = [tm pause=10 ok]
+CLOCK 2 s: line 14 probe
+  probe s2: timing play
+CLOCK 3 s: line 15 wait
+WAIT ok 15-text tm = [tm play=96 ok]
+CLOCK 3 s: line 16 probe
+  probe s3: timing seek
+CLOCK 4 s: line 17 wait
+WAIT ok 17-text tm = [tm seek=1048 slow]
+CLOCK 5 s: line 18 probe
+  probe s4: timing seek
+CLOCK 6 s: line 19 wait
+WAIT ok 19-text tm = [tm seek=720 ok]
+CLOCK 8 s: line 20 probe
+  probe s5: timing seek
+CLOCK 8 s: line 21 wait
+WAIT ok 21-text tm = [tm seek=1132 slow]
+CLOCK 10 s: line 22 wait
+WAIT ok 22-text st = [ended]
+CLOCK 14 s: line 23 probe
+  probe ce: cap t=30.023 640x360 sum=87172181 grid=790b0439ac0553ff02ffff020000fda600fdac53fe01fffffe000059a60253ff02ffff020000fda600fdac53fe01fffffe000059a60153ff02ffff020100fda806f7a45ff501fffffe000059a60153ff02ffff020000fda600fdaf52f806fcf9fe000059a60153ff02ffff020000fda10bf3828aac03fadefe00005ca30456fc05fff
+CLOCK 14 s: line 24 wait
+WAIT ok 24-text cap = [cap t=30.023 640x360 sum=87172181 grid=790b0439ac0553ff02ffff020000fda600fdac53fe01fffffe000059a60253ff02ffff020000fda600fdac53fe01fffffe000059a60153ff02ffff020100fda806f7a45ff501fffffe000059a60153ff02ffff020000fda600fdaf52f806fcf9fe000059a60153ff02ffff020000fda10bf3828aac03fadefe00005ca30456fc05fff403551faa8e75a57c84d901fffffe000060980f7da755feb0250600f78831e58b74e501ffffa43b5a437b5056f907ffff020]
+CHECKS 0 FAILS 0

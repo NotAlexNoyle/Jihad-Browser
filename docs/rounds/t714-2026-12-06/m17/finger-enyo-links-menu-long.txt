@@ -1,0 +1,139 @@
+CLOCK 0 s: line 25 wait
+WAIT ok 25-text state = [ready]
+CLOCK 0 s: line 26 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 3 s: line 27 expect
+CHECK ok 27-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 3 s: line 28 wait
+WAIT ok 28-still 0,140,756,930
+CLOCK 4 s: line 29 sample
+  sample page of 0,140,756,930: hash 22f6b036
+CLOCK 5 s: line 30 hold-off
+  hold on long-mail +160,12 at 180 678
+CLOCK 7 s: line 31 pause
+  pause 1500 ms (the slow human)
+CLOCK 9 s: line 32 shoot-screen
+  screen kept: /media/internal/.jihad-finger/long-mail-menu_.screen.png
+CLOCK 11 s: line 33 dismiss
+  a tap to dismiss at 272,669
+CLOCK 11 s: line 36 wait
+WAIT ok 36-word: the card said [This link is too long to open from here; tap the link instead\.]
+CLOCK 11 s: line 37 shoot-screen
+  screen kept: /media/internal/.jihad-finger/long-mail-word_.screen.png
+CLOCK 13 s: line 38 expect
+CHECK ok 38-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 0$]
+CLOCK 13 s: line 39 dwell
+  dwell 4000 ms (does it still hold?)
+CLOCK 17 s: line 40 expect
+CHECK ok 40-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 0$]
+CLOCK 17 s: line 41 expect
+CHECK ok 41-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 17 s: line 42 expect
+CHECK ok 42-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 18 s: line 43 hold-off
+  hold on long-tel +160,12 at 180 590
+CLOCK 21 s: line 44 pause
+  pause 1500 ms (the slow human)
+CLOCK 22 s: line 45 dismiss
+  a tap to dismiss at 272,581
+CLOCK 22 s: line 48 wait
+WAIT ok 48-word: the card said [This link is too long to open from here; tap the link instead\.]
+CLOCK 23 s: line 49 expect
+CHECK ok 49-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 0$]
+CLOCK 23 s: line 50 dwell
+  dwell 4000 ms (does it still hold?)
+CLOCK 27 s: line 51 expect
+CHECK ok 51-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 0$]
+CLOCK 27 s: line 52 expect
+CHECK ok 52-file: /tmp/jihad-fl-apps/com.palm.app.phone.shut (5 bytes) holds [shut]
+CLOCK 27 s: line 53 expect
+CHECK ok 53-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 28 s: line 54 hold-off
+  hold on long-sms +160,12 at 180 502
+CLOCK 31 s: line 55 pause
+  pause 1500 ms (the slow human)
+CLOCK 32 s: line 56 dismiss
+  a tap to dismiss at 272,493
+CLOCK 32 s: line 59 wait
+WAIT ok 59-word: the card said [This link is too long to open from here; tap the link instead\.]
+CLOCK 33 s: line 60 expect
+CHECK ok 60-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 0$]
+CLOCK 33 s: line 61 dwell
+  dwell 4000 ms (does it still hold?)
+CLOCK 37 s: line 62 expect
+CHECK ok 62-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 0$]
+CLOCK 37 s: line 63 expect
+CHECK ok 63-file: /tmp/jihad-fl-apps/com.palm.app.messaging.shut (5 bytes) holds [shut]
+CLOCK 37 s: line 64 expect
+CHECK ok 64-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 37 s: line 65 wait
+WAIT ok 65-still 0,140,756,930
+CLOCK 39 s: line 66 expect
+CHECK ok 66-region-equal: region 0,140-756,930: colours 227 hash 22f6b036 rows 790 uniform 391 light 140-929 blue none = the sample's hash
+CLOCK 39 s: line 67 tap
+  tap at 110,696 -> clickAt 111 614, seen 1380 ms after the tap
+CLOCK 42 s: line 68 wait
+WAIT ok 68-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 42 s: line 69 expect
+CHECK ok 69-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 43 s: line 70 expect
+CHECK ok 70-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 43 s: line 71 pause
+  pause 2000 ms (the slow human)
+CLOCK 45 s: line 72 shoot-screen
+  screen kept: /media/internal/.jihad-finger/long-mail-tap-app_.screen.png
+CLOCK 48 s: line 73 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 48 s: line 74 card-back
+  the other app closed (0 s off the list), the card came to the front by itself, no tap (the log marked)
+CLOCK 55 s: line 75 expect
+CHECK ok 75-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 60 s: line 76 expect
+CHECK ok 76-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 60 s: line 77 wait
+WAIT ok 77-text state = [ready]
+CLOCK 61 s: line 78 wait
+WAIT ok 78-still 0,140,756,930
+CLOCK 62 s: line 79 expect
+CHECK ok 79-region-equal: region 0,140-756,930: colours 227 hash 22f6b036 rows 790 uniform 391 light 140-929 blue none = the sample's hash
+CLOCK 62 s: line 80 expect
+CHECK ok 80-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 0$]
+CLOCK 63 s: line 81 expect
+CHECK ok 81-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 0$]
+CLOCK 63 s: line 82 expect
+CHECK ok 82-file: /tmp/jihad-fl-apps/reads.state (350 bytes) holds [email drafts read ok]
+CLOCK 63 s: line 83 expect
+CHECK ok 83-file: /tmp/jihad-fl-apps/reads.state (350 bytes) holds [message drafts read ok]
+CLOCK 63 s: line 84 expect
+CHECK ok 84-file: /tmp/jihad-fl-apps/reads.state (350 bytes) holds [history read ok]
+CLOCK 63 s: line 86 expect
+CHECK ok 86-file: /tmp/jihad-fl-apps/reads.state (350 bytes) holds [bookmarks read ok]
+CLOCK 63 s: line 88 expect
+CHECK ok 88-file: /tmp/jihad-fl-apps/reads.state (350 bytes) holds [thumbnails read ok]
+CLOCK 63 s: line 89 expect
+CHECK ok 89-file: /tmp/jihad-fl-apps/reads.state (350 bytes) holds [card store read ok]
+CLOCK 63 s: line 90 expect
+CHECK ok 90-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 63 s: line 91 expect
+CHECK ok 91-file: /tmp/jihad-fl-apps/calls.state (41 bytes) holds [call state read ok]
+CLOCK 63 s: line 92 expect
+CHECK ok 92-no-file: no file /tmp/jihad-fl-apps/call-active
+CLOCK 63 s: line 93 expect
+CHECK ok 93-url: load done uri=http://192.168.1.245:8077/jihad-links-menu.html
+CLOCK 63 s: line 94 inject
+  inject title
+CLOCK 63 s: line 95 wait
+WAIT ok 95-line: [jihad-bs] inject title=[jihad-links-menu]
+CLOCK 64 s: line 96 expect
+CHECK ok 96-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (74964 bytes) lacks [loaderr failed=1]
+CLOCK 64 s: line 99 expect
+CHECK ok 99-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (74964 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 64 s: line 102 expect
+CHECK ok 102-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (74964 bytes) lacks [zandavel]
+CLOCK 64 s: line 105 expect
+CHECK ok 105-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (74964 bytes) lacks [312-555-01]
+CLOCK 64 s: line 108 expect
+CHECK ok 108-file-lacks: /var/log/messages (1094279 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CLOCK 65 s: line 109 expect
+CHECK ok 109-file-lacks: /var/log/messages (1094279 bytes) lacks [jihad-browser[a-z-]*: .*312-555-01]
+CHECKS 37 FAILS 0

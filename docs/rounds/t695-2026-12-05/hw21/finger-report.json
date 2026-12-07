@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-07T11:43:49",
+ "shells": [
+  "mojo"
+ ],
+ "tests": [
+  {
+   "shell": "mojo",
+   "id": "flash-after-html-video",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "A Flash H.264 video in another card plays after an HTML video on the hardware decoder was paused and gave it back",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 15-text info = [size=854x480 t=0.000 dur=30.02 rs=4 frames=0/0 first=1318ms painted=1 decoded=11 stall=0 ok EV resize@0.00+570 loadedmetadata@0.00+572 canplay@0.00+1240]",
+    "WAIT ok 17-text st = [playing]",
+    "WAIT ok 18-log: [jihad-omx] open: executing, 488 ms in all",
+    "CHECK ok 19-quiet: no line FATAL SIGNAL for 4 s",
+    "WAIT ok 21-text st = [paused]",
+    "WAIT ok 22-line: [jihad-omx] give back: the video is paused",
+    "WAIT ok 23-card-second: load done",
+    "WAIT ok 24-text vmeta = [vmeta codec=7 w=640 h=360 d=20.025]",
+    "WAIT ok 25-text video = [video t=0.627 dropped=0 fps=50.847457627118644]",
+    "CHECK ok 26-decoder: the kernel's video decoder: no arena fault in the last two minutes",
+    "CHECK ok 27-flash-drawn: drawn: region 40,114-440,412: colours 3631 hash a7a75899 rows 298 uniform 0 light none blue 114-411",
+    "WAIT ok 28-text vend = [vend NetStream.Play.Stop t=19.983 after video t=19.644 dropped=47 fps=66.96428571428571 508 ms before]",
+    "CHECK ok 29-number: vendtime = 19.644 (wanted 17.5..20.5)",
+    "CHECK ok 30-flash-drawn: drawn: region 40,114-440,412: colours 3581 hash 0222bbd0 rows 298 uniform 0 light none blue 114-411",
+    "CHECK ok 31-plugin: plugin-container 20016: alive (state S, cpu ticks 1535 to 1556)"
+   ],
+   "kept": [],
+   "seconds": 95,
+   "note": "",
+   "start": "mojo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4&play=0&loop=1: connected at +1 s, load done at +7 s, 11 content frames at +7 s; the GPU path, frames off the main th",
+   "restore": "mojo: (31913/185604042) jihad-mojo (start) running, process 22610; daemons running: 1"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (31914/339943598) jihad (start) running, process 6475\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (31919/354612042) jihad-mochi (start) running, process 15728\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (31923/880584930) jihad-mojo (start) running, process 22610\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 115
+}

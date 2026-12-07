@@ -1,0 +1,121 @@
+CLOCK 0 s: line 22 wait
+WAIT ok 22-text state = [ready]
+CLOCK 0 s: line 23 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 5 s: line 24 expect
+CHECK ok 24-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 6 s: line 25 wait
+WAIT ok 25-still 0,140,756,930
+CLOCK 7 s: line 26 sample
+  sample page of 0,140,756,930: hash 0ffb1fd7
+CLOCK 7 s: line 31 wait
+WAIT ok 31-still 80,38,680,64
+CLOCK 8 s: line 32 sample
+  sample bar of 80,38,680,64: hash 77d7424e
+CLOCK 8 s: line 33 chrome
+  chrome address tapped at 385 51
+CLOCK 12 s: line 34 expect
+CHECK ok 34-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 12 s: line 35 type-keys
+  typed [http://192.168.1.245:8087/r/mail] on the keyboard
+CLOCK 23 s: line 36 chrome
+  chrome kb-enter tapped at 715 873
+CLOCK 23 s: line 37 wait
+WAIT ok 37-line: [jihad-bs] a server's redirect of the page to a mailto: address: handed off, its load ended with no document
+CLOCK 24 s: line 38 wait
+WAIT ok 38-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 24 s: line 39 expect
+CHECK ok 39-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 26 s: line 40 expect
+CHECK ok 40-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 26 s: line 41 pause
+  pause 2000 ms (the slow human)
+CLOCK 28 s: line 42 shoot-screen
+  screen kept: /media/internal/.jihad-finger/redirect-typed-mailto_.screen.png
+CLOCK 31 s: line 43 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 31 s: line 44 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 41 s: line 45 expect
+CHECK ok 45-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 41 s: line 46 expect
+CHECK ok 46-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 41 s: line 47 wait
+WAIT ok 47-text state = [ready]
+CLOCK 42 s: line 48 wait
+WAIT ok 48-still 0,140,756,930
+CLOCK 43 s: line 49 expect
+CHECK ok 49-region-equal: region 0,140-756,930: colours 534 hash 0ffb1fd7 rows 790 uniform 257 light 140-929 blue none = the sample's hash
+CLOCK 43 s: line 54 wait
+WAIT ok 54-still 80,38,680,64
+CLOCK 44 s: line 55 expect
+CHECK ok 55-region-equal: region 80,38-680,64: colours 167 hash 77d7424e rows 26 uniform 8 light 38-63 blue none = the sample's hash
+CLOCK 44 s: line 56 chrome
+  chrome address tapped at 385 51
+CLOCK 48 s: line 57 expect
+CHECK ok 57-keyboard: the keyboard is up (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 48 s: line 58 type-keys
+  typed [http://192.168.1.245:8087/r/tel] on the keyboard
+CLOCK 59 s: line 59 chrome
+  chrome kb-enter tapped at 715 873
+CLOCK 59 s: line 60 wait
+WAIT ok 60-line: [jihad-bs] a server's redirect of the page to a tel: address: handed off, its load ended with no document
+CLOCK 60 s: line 61 wait
+WAIT ok 61-line: [jihad-bs] url handed off: tel to com.palm.app.phone
+CLOCK 60 s: line 62 expect
+CHECK ok 62-no-file: no file /tmp/jihad-fl-apps/com.palm.app.phone.shut
+CLOCK 62 s: line 63 expect
+CHECK ok 63-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 1$]
+CLOCK 62 s: line 64 card-away
+  com.palm.app.phone asked to the front (the log marked), the card behind it
+CLOCK 63 s: line 65 card-back
+  the other app closed (0 s off the list), the card came to the front by itself, no tap (the log marked)
+CLOCK 70 s: line 66 expect
+CHECK ok 66-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 73 s: line 67 expect
+CHECK ok 67-file: /tmp/jihad-fl-apps/com.palm.app.phone.shut (5 bytes) holds [shut]
+CLOCK 73 s: line 68 wait
+WAIT ok 68-text state = [ready]
+CLOCK 73 s: line 69 wait
+WAIT ok 69-still 0,140,756,930
+CLOCK 74 s: line 70 expect
+CHECK ok 70-region-equal: region 0,140-756,930: colours 534 hash 0ffb1fd7 rows 790 uniform 257 light 140-929 blue none = the sample's hash
+CLOCK 75 s: line 75 wait
+WAIT ok 75-still 80,38,680,64
+CLOCK 76 s: line 76 expect
+CHECK ok 76-region-equal: region 80,38-680,64: colours 167 hash 77d7424e rows 26 uniform 8 light 38-63 blue none = the sample's hash
+CLOCK 76 s: line 77 expect
+CHECK ok 77-file: /tmp/jihad-fl-apps/reads.state (193 bytes) holds [email drafts read ok]
+CLOCK 76 s: line 78 expect
+CHECK ok 78-file: /tmp/jihad-fl-apps/reads.state (193 bytes) holds [message drafts read ok]
+CLOCK 76 s: line 81 expect
+CHECK ok 81-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 76 s: line 82 expect
+CHECK ok 82-file: /tmp/jihad-fl-apps/calls.state (41 bytes) holds [call state read ok]
+CLOCK 76 s: line 83 expect
+CHECK ok 83-no-file: no file /tmp/jihad-fl-apps/call-active
+CLOCK 76 s: line 84 expect
+CHECK ok 84-url: load done uri=http://192.168.1.245:8077/jihad-links-ways.html
+CLOCK 76 s: line 85 inject
+  inject title
+CLOCK 76 s: line 86 wait
+WAIT ok 86-line: [jihad-bs] inject title=[jihad-links-ways]
+CLOCK 76 s: line 89 expect
+CHECK ok 89-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (114784 bytes) lacks [loaderr failed=1]
+CLOCK 76 s: line 92 expect
+CHECK ok 92-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (114784 bytes) lacks [createPage -> card]
+CLOCK 77 s: line 95 expect
+CHECK ok 95-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (114784 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 77 s: line 98 expect
+CHECK ok 98-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (114784 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 77 s: line 101 expect
+CHECK ok 101-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (114784 bytes) lacks [not handed off\|no window to ask for\|no page has the window]
+CLOCK 77 s: line 104 expect
+CHECK ok 104-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (114784 bytes) lacks [zandavel]
+CLOCK 77 s: line 107 expect
+CHECK ok 107-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (114784 bytes) lacks [312-555-01]
+CLOCK 77 s: line 108 expect
+CHECK ok 108-file-lacks: /var/log/messages (662492 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CLOCK 78 s: line 109 expect
+CHECK ok 109-file-lacks: /var/log/messages (662492 bytes) lacks [jihad-browser[a-z-]*: .*312-555-01]
+CHECKS 30 FAILS 0

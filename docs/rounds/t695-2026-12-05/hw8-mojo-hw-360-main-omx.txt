@@ -1,0 +1,18 @@
+[jihad-omx] selftest: ok (256x144, 426x240, 854x480, 1280x720; NEON path and plain loop agree), 159 ms
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 2 ms
+[jihad-omx] open: handle in 473 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 773 ms in all
+[jihad-omx] open: the port says 640x368 stride 640 slice 368, 18 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 8 ms
+[jihad-omx] reconfigure: the port says 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 4 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 6 ms
+[jihad-omx] drain: the end of the stream came out, 74 ms; 388 samples in, 370 pictures out
+[jihad-omx] give back: all of the video is decoded
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 20 ms (3 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 21 ms; 388 samples in, 370 pictures out

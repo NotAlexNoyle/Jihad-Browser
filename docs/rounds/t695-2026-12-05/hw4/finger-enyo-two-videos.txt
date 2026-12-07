@@ -1,0 +1,11 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-text st = [A:playing B:playing]
+CLOCK 1 s: line 10 wait
+WAIT ok 10-log: [jihad-omx] open: executing, 434 ms in all
+CLOCK 1 s: line 11 wait
+WAIT ok 11-log: [jihad-omx] not taken: the hardware decoder is held, software plays this video
+CLOCK 1 s: line 12 wait
+WAIT ok 12-text info = [A size=640x360 t=4.33 frames=131/103 B size=640x360 t=2.56 frames=76/4 both moving]
+CLOCK 1 s: line 13 wait
+WAIT ok 13-text st = [A:playing B:playing]
+CHECKS 0 FAILS 0

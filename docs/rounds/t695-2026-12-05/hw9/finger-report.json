@@ -1,0 +1,232 @@
+{
+ "date": "2026-12-06T09:38:46",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "hw-over",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video sits under what the page lays over it (the hardware decoder)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 450 ms in all",
+    "WAIT ok 14-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]",
+    "WAIT ok 15-settled: the card's scroll 0 0",
+    "WAIT ok 16-still sel:video",
+    "WAIT ok 19-text st = [playing]",
+    "CHECK ok 20-quiet: no line FATAL SIGNAL for 3 s"
+   ],
+   "kept": [
+    "kept/enyo-hw-over-rest_.jpg"
+   ],
+   "seconds": 73,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&over=1: connected at +2 s, load done at +8 s, 11 content frames at +8 s; the GPU path, frames off the main thread (t",
+   "restore": "enyo: (597108/992206409) jihad (start) running, process 11668; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "sw-over",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video sits under what the page lays over it (the software decoder, the reference)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 13-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]",
+    "WAIT ok 14-settled: the card's scroll 0 0",
+    "WAIT ok 15-still sel:video",
+    "WAIT ok 18-text st = [playing]",
+    "CHECK ok 19-quiet: no line FATAL SIGNAL for 3 s"
+   ],
+   "kept": [
+    "kept/enyo-sw-over-rest_.jpg"
+   ],
+   "seconds": 66,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&over=1: connected at +2 s, load done at +7 s, 12 content frames at +7 s; the GPU path, frames off the main thread (t",
+   "restore": "enyo: (597198/931868466) jihad (start) running, process 17347; daemons running: 1",
+   "rerun": "2026-12-06T09:29:21"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-round",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video takes CSS (rounded corners) (the hardware decoder)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 425 ms in all",
+    "WAIT ok 14-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]",
+    "WAIT ok 15-settled: the card's scroll 0 0",
+    "WAIT ok 16-still sel:video",
+    "WAIT ok 19-text st = [playing]",
+    "CHECK ok 20-quiet: no line FATAL SIGNAL for 3 s"
+   ],
+   "kept": [
+    "kept/enyo-hw-round-rest_.jpg"
+   ],
+   "seconds": 64,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&round=1: connected at +2 s, load done at +8 s, 31 content frames at +8 s; the GPU path, frames off the main thread (",
+   "restore": "enyo: (597287/226872893) jihad (start) running, process 23044; daemons running: 1",
+   "rerun": "2026-12-06T09:30:51"
+  },
+  {
+   "shell": "enyo",
+   "id": "sw-round",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video takes CSS (rounded corners) (the software decoder, the reference)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 13-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]",
+    "WAIT ok 14-settled: the card's scroll 0 0",
+    "WAIT ok 15-still sel:video",
+    "WAIT ok 18-text st = [playing]",
+    "CHECK ok 19-quiet: no line FATAL SIGNAL for 3 s"
+   ],
+   "kept": [
+    "kept/enyo-sw-round-rest_.jpg"
+   ],
+   "seconds": 63,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&round=1: connected at +2 s, load done at +7 s, 9 content frames at +7 s; the GPU path, frames off the main thread (t",
+   "restore": "enyo: (597375/25618951) jihad (start) running, process 28628; daemons running: 1",
+   "rerun": "2026-12-06T09:32:20"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-rot",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video takes CSS (a turn) (the hardware decoder)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 451 ms in all",
+    "WAIT ok 14-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]",
+    "WAIT ok 15-settled: the card's scroll 0 0",
+    "WAIT ok 16-still sel:video",
+    "WAIT ok 19-text st = [playing]",
+    "CHECK ok 20-quiet: no line FATAL SIGNAL for 3 s"
+   ],
+   "kept": [
+    "kept/enyo-hw-rot-rest_.jpg"
+   ],
+   "seconds": 69,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&rot=1: connected at +3 s, load done at +9 s, 34 content frames at +9 s; the GPU path, frames off the main thread (th",
+   "restore": "enyo: (597466/147000118) jihad (start) running, process 1977; daemons running: 1",
+   "rerun": "2026-12-06T09:33:45"
+  },
+  {
+   "shell": "enyo",
+   "id": "sw-rot",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video takes CSS (a turn) (the software decoder, the reference)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 13-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]",
+    "WAIT ok 14-settled: the card's scroll 0 0",
+    "WAIT ok 15-still sel:video",
+    "WAIT ok 18-text st = [playing]",
+    "CHECK ok 19-quiet: no line FATAL SIGNAL for 3 s"
+   ],
+   "kept": [
+    "kept/enyo-sw-rot-rest_.jpg"
+   ],
+   "seconds": 69,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&rot=1: connected at +2 s, load done at +8 s, 10 content frames at +8 s; the GPU path, frames off the main thread (th",
+   "restore": "enyo: (597558/367064693) jihad (start) running, process 7697; daemons running: 1",
+   "rerun": "2026-12-06T09:35:18"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-tall",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video scrolls, zooms and rotates with the page (the hardware decoder)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 492 ms in all",
+    "WAIT ok 14-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]",
+    "WAIT ok 15-settled: the card's scroll 0 0",
+    "WAIT ok 16-still sel:video",
+    "WAIT ok 19-settled: the card's scroll 0 300",
+    "WAIT ok 20-still sel:video",
+    "WAIT ok 23-settled: the card's scroll 0 197",
+    "WAIT ok 24-still sel:video",
+    "WAIT ok 27-line: [jihad-bs] emitGeometry contentSize=1024x2024 win=1024x686 mZoom=1.2005",
+    "WAIT ok 28-settled: the card's scroll 0 197",
+    "WAIT ok 29-still sel:video",
+    "WAIT ok 32-line: [jihad-bs] emitGeometry contentSize=768x2024 win=768x686 mZoom=1.2005",
+    "WAIT ok 33-settled: the card's scroll 0 197",
+    "WAIT ok 35-text st = [playing]",
+    "CHECK ok 36-quiet: no line FATAL SIGNAL for 3 s"
+   ],
+   "kept": [
+    "kept/enyo-hw-tall-rest_.jpg",
+    "kept/enyo-hw-tall-scrolled_.jpg",
+    "kept/enyo-hw-tall-zoomed_.jpg",
+    "kept/enyo-hw-tall-landscape_.jpg"
+   ],
+   "seconds": 92,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&tall=1: connected at +2 s, load done at +7 s, 15 content frames at +7 s; the GPU path, frames off the main thread (t",
+   "restore": "enyo: (597675/120702893) jihad (start) running, process 14538; daemons running: 1",
+   "rerun": "2026-12-06T09:36:52"
+  },
+  {
+   "shell": "enyo",
+   "id": "sw-tall",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video scrolls, zooms and rotates with the page (the software decoder, the reference)",
+   "section": "Media and sound",
+   "verdict": "fail",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 13-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]",
+    "WAIT ok 14-settled: the card's scroll 0 0",
+    "WAIT ok 15-still sel:video",
+    "WAIT ok 18-settled: the card's scroll 0 300",
+    "WAIT ok 19-still sel:video",
+    "WAIT ok 22-settled: the card's scroll 164 436",
+    "CHECK FAIL 23-wait-still: the region sel:video never held still",
+    "WAIT ok 26-line: [jihad-bs] emitGeometry contentSize=1024x2024 win=1024x686 mZoom=1.1910",
+    "WAIT ok 27-settled: the card's scroll 139 436",
+    "CHECK FAIL 28-wait-still: the region sel:video never held still",
+    "WAIT ok 31-line: [jihad-bs] emitGeometry contentSize=768x2024 win=768x686 mZoom=1.1910",
+    "WAIT ok 32-settled: the card's scroll 123 436",
+    "WAIT ok 34-text st = [playing]",
+    "CHECK ok 35-quiet: no line FATAL SIGNAL for 3 s"
+   ],
+   "kept": [
+    "kept/enyo-sw-tall-rest_.jpg",
+    "kept/enyo-sw-tall-scrolled_.jpg",
+    "kept/enyo-sw-tall-23-wait-still_.jpg",
+    "kept/enyo-sw-tall-zoomed_.jpg",
+    "kept/enyo-sw-tall-28-wait-still_.jpg",
+    "kept/enyo-sw-tall-landscape_.jpg"
+   ],
+   "seconds": 153,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-360-main.mp4&tall=1: connected at +2 s, load done at +8 s, 15 content frames at +8 s; the GPU path, frames off the main thread (t",
+   "restore": "enyo: (597850/319291895) jihad (start) running, process 25655; daemons running: 1",
+   "rerun": "2026-12-06T09:38:46"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (597851/422644784) jihad (start) running, process 25655\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (597856/345207894) jihad-mochi (start) running, process 31523\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (597861/900908634) jihad-mojo (start) running, process 5129\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 3% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 823,
+ "first_date": "2026-12-06T09:27:44"
+}

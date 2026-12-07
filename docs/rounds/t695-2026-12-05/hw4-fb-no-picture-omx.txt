@@ -1,0 +1,19 @@
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 1 ms
+[jihad-omx] open: handle in 223 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 534 ms in all
+[jihad-omx] open: the port says 640x368 stride 640 slice 368, 18 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] event: port settings changed (port 1, 0x0)
+[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 15 ms
+[jihad-omx] reconfigure: the port says 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] test: pictures are thrown away from here, after 100 (media.jihad-omx.test.no-picture-after)
+[jihad-omx] FAILED: 170 samples in and no picture for 2004 ms (276 samples in, 100 pictures out)
+[jihad-omx] no hardware decoding for the next 10000 ms: a decoder failed in mid-stream
+[jihad-omx] this video (container 0x397d1560) stays with software from now on
+ERROR: read from pipe failed, ret -1 errno 9[jihad-omx] close: handle freed as it was, OMX_FreeHandle 0x0, 3 ms (0 ms before the handle)
+[jihad-omx] after the failure: the hardware given back, 3 ms
+[jihad-omx] fallback: the hardware decoder was given up in mid-stream (170 samples in and no picture for 2004 ms); the reader was told 10 ms after that, 2056 ms after the hardware's last picture (or its open or flush); software goes on from the last picture returned
+[jihad-omx] shutdown: closed and the hardware given back, 0 ms; 276 samples in, 100 pictures out
+[jihad-omx] not taken: the module is declining after a failure, software plays this video

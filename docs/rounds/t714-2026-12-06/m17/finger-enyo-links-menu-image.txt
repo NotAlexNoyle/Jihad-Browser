@@ -1,0 +1,107 @@
+CLOCK 0 s: line 19 wait
+WAIT ok 19-text state = [loaded]
+CLOCK 0 s: line 20 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 3 s: line 21 expect
+CHECK ok 21-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 3 s: line 22 clipboard-set
+  the system clipboard set to [before-the-mail-copy]
+CLOCK 3 s: line 23 hold-off
+  hold on mail-img +160,32 at 180 162
+CLOCK 5 s: line 24 pause
+  pause 1500 ms (the slow human)
+CLOCK 7 s: line 25 shoot-screen
+  screen kept: /media/internal/.jihad-finger/mail-image-menu_.screen.png
+CLOCK 8 s: line 26 dismiss
+  a tap to dismiss at 272,197
+CLOCK 8 s: line 29 wait
+WAIT ok 29-word: the card said [Email address copied]
+CLOCK 9 s: line 30 expect
+CHECK ok 30-clipboard: the system clipboard holds [gail.quillon@example.com]
+CLOCK 9 s: line 31 expect
+CHECK ok 31-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 9 s: line 32 clipboard-set
+  the system clipboard set to [before-the-mail-image]
+CLOCK 9 s: line 33 hold-off
+  hold on mail-img +160,32 at 180 162
+CLOCK 12 s: line 34 pause
+  pause 1500 ms (the slow human)
+CLOCK 14 s: line 35 dismiss
+  a tap to dismiss at 272,285
+CLOCK 14 s: line 38 wait
+WAIT ok 38-line: [jihad-bs] imageInfo q=3: an image (2x2 image/png)
+CLOCK 14 s: line 39 expect
+CHECK ok 39-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]
+CLOCK 15 s: line 40 wait
+WAIT ok 40-word: the card said [Image address copied]
+CLOCK 15 s: line 41 expect
+CHECK ok 41-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 15 s: line 42 clipboard-set
+  the system clipboard set to [before-the-tel-copy]
+CLOCK 15 s: line 43 hold-off
+  hold on tel-img +160,32 at 180 254
+CLOCK 18 s: line 44 pause
+  pause 1500 ms (the slow human)
+CLOCK 19 s: line 45 shoot-screen
+  screen kept: /media/internal/.jihad-finger/tel-image-menu_.screen.png
+CLOCK 21 s: line 46 dismiss
+  a tap to dismiss at 272,289
+CLOCK 21 s: line 49 wait
+WAIT ok 49-word: the card said [Phone number copied]
+CLOCK 21 s: line 50 expect
+CHECK ok 50-clipboard: the system clipboard holds [+1-212-555-0150]
+CLOCK 21 s: line 51 expect
+CHECK ok 51-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 22 s: line 52 clipboard-set
+  the system clipboard set to [before-the-tel-image]
+CLOCK 22 s: line 53 hold-off
+  hold on tel-img +160,32 at 180 254
+CLOCK 25 s: line 54 pause
+  pause 1500 ms (the slow human)
+CLOCK 26 s: line 55 dismiss
+  a tap to dismiss at 272,377
+CLOCK 27 s: line 58 wait
+WAIT ok 58-line: [jihad-bs] imageInfo q=6: an image (200x150 image/svg+xml)
+CLOCK 27 s: line 59 expect
+CHECK ok 59-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-im-a.svg]
+CLOCK 27 s: line 60 wait
+WAIT ok 60-word: the card said [Image address copied]
+CLOCK 27 s: line 61 expect
+CHECK ok 61-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 27 s: line 62 launch
+WAIT ok 62-launch: load done
+CLOCK 29 s: line 63 wait
+WAIT ok 63-text state = [loaded]
+CLOCK 29 s: line 64 wait
+WAIT ok 64-rect sms-img
+CLOCK 29 s: line 65 clipboard-set
+  the system clipboard set to [before-the-sms-copy]
+CLOCK 29 s: line 66 hold-off
+  hold on sms-img +160,32 at 180 162
+CLOCK 32 s: line 67 pause
+  pause 1500 ms (the slow human)
+CLOCK 34 s: line 68 shoot-screen
+  screen kept: /media/internal/.jihad-finger/sms-image-menu_.screen.png
+CLOCK 35 s: line 69 dismiss
+  a tap to dismiss at 272,197
+CLOCK 36 s: line 72 wait
+WAIT ok 72-word: the card said [Phone number copied]
+CLOCK 36 s: line 73 expect
+CHECK ok 73-clipboard: the system clipboard holds [+1-212-555-0152]
+CLOCK 36 s: line 74 expect
+CHECK ok 74-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 36 s: line 75 clipboard-set
+  the system clipboard set to [before-the-sms-image]
+CLOCK 36 s: line 76 hold-off
+  hold on sms-img +160,32 at 180 162
+CLOCK 39 s: line 77 pause
+  pause 1500 ms (the slow human)
+CLOCK 41 s: line 78 dismiss
+  a tap to dismiss at 272,285
+CLOCK 41 s: line 81 wait
+WAIT ok 81-line: [jihad-bs] imageInfo q=9: an image (2x2 image/png)
+CLOCK 41 s: line 82 expect
+CHECK ok 82-clipboard: the system clipboard holds [http://192.168.1.245:8077/jihad-plain-ok.png]
+CLOCK 42 s: line 83 wait
+WAIT ok 83-word: the card said [Image address copied]
+CHECKS 12 FAILS 0

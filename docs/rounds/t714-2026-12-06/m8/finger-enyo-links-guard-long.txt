@@ -1,0 +1,84 @@
+CLOCK 0 s: line 31 wait
+WAIT ok 31-text state = [ready]
+CLOCK 0 s: line 32 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 3 s: line 33 expect
+CHECK ok 33-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 3 s: line 34 launch
+WAIT ok 34-launch: load done
+CLOCK 4 s: line 35 wait
+WAIT ok 35-line: [jihad-bs] url handoff: a mailto: address too long to hand off (past 8 KiB without its body), not told (no tap on this page)
+CLOCK 7 s: line 36 wait
+WAIT ok 36-line: [jihad-bs] navigation to a mailto: address: refused (too long), not loaded
+CLOCK 8 s: line 37 wait
+CHECK ok 37-quiet-word: no card said This link is too long to open\. (since the mark, 5 s more)
+CLOCK 13 s: line 38 wait
+WAIT ok 38-text note = [long: fired]
+CLOCK 13 s: line 39 launch
+WAIT ok 39-launch: load done
+CLOCK 15 s: line 40 wait
+WAIT ok 40-text state = [ready]
+CLOCK 15 s: line 41 tap
+  tap at 110,172 -> clickAt 111 90
+CLOCK 18 s: line 42 wait
+WAIT ok 42-line: [jihad-bs] url handoff: a mailto: address too long to hand off (past 8 KiB without its body), the card told
+CLOCK 18 s: line 43 wait
+WAIT ok 43-word: the card said [This link is too long to open\.]
+CLOCK 18 s: line 44 shoot-screen
+  screen kept: /media/internal/.jihad-finger/long-tap-word_.screen.png
+CLOCK 19 s: line 45 wait
+CHECK ok 45-quiet: no line handed off for 4 s
+CLOCK 23 s: line 46 expect
+CHECK ok 46-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 0$]
+CLOCK 23 s: line 47 launch
+WAIT ok 47-launch: load done
+CLOCK 25 s: line 48 wait
+WAIT ok 48-text note = [long: armed]
+CLOCK 25 s: line 49 card-second
+  card-second: a second card on http://192.168.1.245:8077/jihad-links-guard.html
+WAIT ok 49-card-second: load done
+CLOCK 29 s: line 50 wait
+WAIT ok 50-text state = [ready]
+CLOCK 29 s: line 51 wait
+WAIT ok 51-line: [jihad-bs] url handoff: a mailto: address too long to hand off (past 8 KiB without its body), not told (no tap on this page)
+CLOCK 55 s: line 52 wait
+CHECK ok 52-quiet-word: no card said This link is too long to open\. (since the mark, 5 s more)
+CLOCK 60 s: line 53 expect
+CHECK ok 53-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 0$]
+CLOCK 60 s: line 54 expect
+CHECK ok 54-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 0$]
+CLOCK 60 s: line 55 expect
+CHECK ok 55-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 0$]
+CLOCK 60 s: line 56 expect
+CHECK ok 56-file: /tmp/jihad-fl-apps/reads.state (138 bytes) holds [email drafts read ok]
+CLOCK 60 s: line 57 expect
+CHECK ok 57-file: /tmp/jihad-fl-apps/reads.state (138 bytes) holds [message drafts read ok]
+CLOCK 60 s: line 58 expect
+CHECK ok 58-file: /tmp/jihad-fl-apps/reads.state (138 bytes) holds [history read ok]
+CLOCK 60 s: line 60 expect
+CHECK ok 60-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 60 s: line 61 expect
+CHECK ok 61-file: /tmp/jihad-fl-apps/calls.state (41 bytes) holds [call state read ok]
+CLOCK 60 s: line 62 expect
+CHECK ok 62-no-file: no file /tmp/jihad-fl-apps/call-active
+CLOCK 60 s: line 63 expect
+CHECK ok 63-url: load done uri=http://192.168.1.245:8077/jihad-links-guard.html
+CLOCK 60 s: line 64 inject
+  inject title
+CLOCK 60 s: line 65 wait
+WAIT ok 65-line: [jihad-bs] inject title=[jihad-links-guard]
+CLOCK 61 s: line 66 expect
+CHECK ok 66-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (130907 bytes) lacks [loaderr failed=1]
+CLOCK 61 s: line 69 expect
+CHECK ok 69-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (130907 bytes) lacks [createPage -> card]
+CLOCK 61 s: line 72 expect
+CHECK ok 72-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (130907 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 61 s: line 75 expect
+CHECK ok 75-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (130907 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 61 s: line 78 expect
+CHECK ok 78-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (130907 bytes) lacks [not handed off\|no window to ask for\|no page has the window]
+CLOCK 61 s: line 81 expect
+CHECK ok 81-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (130907 bytes) lacks [zandavel]
+CLOCK 62 s: line 84 expect
+CHECK ok 84-file-lacks: /var/log/messages (1370677 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CHECKS 22 FAILS 0

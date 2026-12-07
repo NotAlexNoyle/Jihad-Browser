@@ -1,0 +1,58 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-text st = [playing]
+CLOCK 0 s: line 11 wait
+WAIT ok 11-log: [jihad-omx] open: executing, 521 ms in all
+CLOCK 0 s: line 12 wait
+WAIT ok 12-text info = [size=640x360 t=3.616 dur=30.02 rs=4 frames=109/40 first=1474ms painted=54 decoded=113 stall=20 ok EV waiting@0.00+194 resize@0.00+876 loadedmetadata@0.00+876 canplay@0.00+1390 playing@0.00+1390]
+CLOCK 2 s: line 13 probe
+  probe s1: timing pause
+CLOCK 2 s: line 14 wait
+WAIT ok 14-text tm = [tm pause=12 ok]
+CLOCK 2 s: line 15 wait
+WAIT ok 15-text tm = [tm pause=12 ok]
+CLOCK 3 s: line 16 probe
+  probe s2: timing play
+CLOCK 4 s: line 17 wait
+WAIT ok 17-text tm = [tm play=352 ok]
+CLOCK 4 s: line 18 wait
+WAIT ok 18-text tm = [tm play=352 ok]
+CLOCK 5 s: line 19 wait
+CHECK FAIL 19-wait-text: info never read  t=5. within the bound
+  frame kept: /media/internal/.jihad-finger/19-wait-text_.last.raw
+CLOCK 26 s: line 20 probe
+  probe s3: timing seek
+CLOCK 27 s: line 21 wait
+WAIT ok 21-text tm = [tm seek=1128 slow]
+CLOCK 28 s: line 22 wait
+CHECK FAIL 22-wait-text: tm never read ok within the bound
+  frame kept: /media/internal/.jihad-finger/22-wait-text_.last.raw
+CLOCK 33 s: line 23 wait
+CHECK FAIL 23-wait-text: info never read  t=21. within the bound
+  frame kept: /media/internal/.jihad-finger/23-wait-text_.last.raw
+CLOCK 54 s: line 24 probe
+  probe s4: timing seek
+CLOCK 55 s: line 25 wait
+CHECK FAIL 25-wait-text: tm never read tm seek= within the bound
+  frame kept: /media/internal/.jihad-finger/25-wait-text_.last.raw
+CLOCK 69 s: line 26 wait
+CHECK FAIL 26-wait-text: tm never read ok within the bound
+  frame kept: /media/internal/.jihad-finger/26-wait-text_.last.raw
+CLOCK 73 s: line 27 wait
+CHECK FAIL 27-wait-text: info never read  t=6. within the bound
+  frame kept: /media/internal/.jihad-finger/27-wait-text_.last.raw
+CLOCK 93 s: line 28 probe
+  probe s5: timing seek
+CLOCK 94 s: line 29 wait
+WAIT ok 29-text tm = [tm seek=never slow]
+CLOCK 105 s: line 30 wait
+CHECK FAIL 30-wait-text: tm never read ok within the bound
+  frame kept: /media/internal/.jihad-finger/30-wait-text_.last.raw
+CLOCK 108 s: line 31 wait
+WAIT ok 31-text st = [ended]
+CLOCK 108 s: line 32 probe
+  probe ce: cap t=26.000 640x360 sum=87132239 grid=790b0437ac0553ff02ffff020000fda600fdac53fe01fffffe000059a60253ff02ffff020000fda600fdac53fe01fffffe000059a60153ff02ffff020000fda600fda463ec04fefbfe000059a60153ff02ffff020000fda600fda857f80dfcf3fe000059a60153ff02ffff020000fda501f8c839b74fdbb0fe00005ca30456fc05f4f
+CLOCK 109 s: line 33 wait
+CHECK FAIL 33-wait-text: cap never read cap t=30.0 within the bound
+  frame kept: /media/internal/.jihad-finger/33-wait-text_.last.raw
+CHECKS 8 FAILS 8
+novacom: unexpected EOF from server

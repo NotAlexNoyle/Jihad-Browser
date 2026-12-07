@@ -1,0 +1,80 @@
+CLOCK 0 s: line 38 wait
+WAIT ok 38-text state = [ready]
+CLOCK 0 s: line 39 expect
+CHECK FAIL 39-file: /media/internal/.jihad-mail-bench-account lacks [^[A-Za-z0-9]]
+  frame kept: /media/internal/.jihad-finger/39-file_.last.raw
+CLOCK 1 s: line 40 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 6 s: line 41 expect
+CHECK ok 41-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 6 s: line 42 wait
+WAIT ok 42-still 0,140,756,930
+CLOCK 7 s: line 43 sample
+  sample page of 0,140,756,930: hash 98e65227
+CLOCK 8 s: line 44 tap
+  tap at 110,323 -> clickAt 111 250
+CLOCK 10 s: line 45 wait
+WAIT ok 45-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 10 s: line 46 expect
+CHECK ok 46-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 11 s: line 47 expect
+CHECK ok 47-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 11 s: line 48 wait
+CHECK ok 48-quiet: no line loaderr failed=1\|createPage -> card for 6 s
+CLOCK 17 s: line 49 wait
+WAIT ok 49-still 0,460,740,740
+CLOCK 18 s: line 50 shoot-screen
+  screen kept: /media/internal/.jihad-finger/r5-hostile_.screen.png
+CLOCK 20 s: line 51 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 21 s: line 52 card-back
+  the other app closed (10 s off the list), the card tapped in the card view, NO thaw within 6 s (another card in front?) (the log marked)
+CLOCK 52 s: line 53 expect
+CHECK FAIL 53-no-file: still there after 30 s: /tmp/jihad-fl-apps/reads.owed 
+  frame kept: /media/internal/.jihad-finger/53-no-file_.last.raw
+CLOCK 86 s: line 54 expect
+CHECK FAIL 54-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut on the device
+  frame kept: /media/internal/.jihad-finger/54-file_.last.raw
+CLOCK 86 s: line 55 wait
+WAIT ok 55-text state = [ready]
+CLOCK 87 s: line 56 wait
+WAIT ok 56-still 0,140,756,930
+CLOCK 88 s: line 57 expect
+CHECK FAIL 57-region-equal: region 0,140-756,930: colours 360 hash 349a07e2 rows 790 uniform 0 light 140-929 blue none, the sample's hash 98e65227
+  frame kept: /media/internal/.jihad-finger/57-region-equal_.last.raw
+CLOCK 88 s: line 58 expect
+CHECK ok 58-file: /tmp/jihad-fl-apps/reads.state (159 bytes) holds [email drafts read ok]
+CLOCK 88 s: line 59 expect
+CHECK ok 59-file: /tmp/jihad-fl-apps/reads.state (159 bytes) holds [message drafts read ok]
+CLOCK 88 s: line 62 expect
+CHECK ok 62-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 88 s: line 63 expect
+CHECK ok 63-url: load done uri=http://192.168.1.245:8077/jihad-links-r5.html
+CLOCK 89 s: line 64 inject
+  inject title
+CLOCK 89 s: line 65 wait
+WAIT ok 65-line: [jihad-bs] inject title=[jihad-links-r5]
+CLOCK 89 s: line 68 expect
+CHECK ok 68-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (75104 bytes) lacks [loaderr failed=1]
+CLOCK 89 s: line 71 expect
+CHECK ok 71-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (75104 bytes) lacks [createPage -> card]
+CLOCK 89 s: line 74 expect
+CHECK ok 74-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (75104 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 89 s: line 77 expect
+CHECK ok 77-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (75104 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 90 s: line 80 expect
+CHECK ok 80-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (75104 bytes) lacks [not handed off\|no window to ask for\|no page has the window\|too long to hand off]
+CLOCK 90 s: line 83 expect
+CHECK ok 83-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (75104 bytes) lacks [zandavel]
+CLOCK 90 s: line 86 expect
+CHECK ok 86-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (75104 bytes) lacks [example\.\(com\|org\|net\)]
+CLOCK 90 s: line 87 expect
+CHECK ok 87-file-lacks: /var/log/messages (680213 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CLOCK 90 s: line 90 expect
+CHECK ok 90-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (75104 bytes) lacks [pwned]
+CLOCK 91 s: line 91 expect
+CHECK ok 91-file-lacks: /var/log/messages (680213 bytes) lacks [jihad-browser[a-z-]*: .*pwned]
+CLOCK 91 s: line 92 expect
+CHECK ok 92-file-lacks: /var/log/messages (680962 bytes) lacks [pwned]
+CHECKS 23 FAILS 4
+novacom: unexpected EOF from server

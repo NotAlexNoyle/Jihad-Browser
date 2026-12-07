@@ -1,0 +1,30 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-text st = [playing]
+CLOCK 0 s: line 10 wait
+WAIT ok 10-log: [jihad-omx] open: executing, 575 ms in all
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text info = [size=640x360 t=3.676 dur=30.02 rs=4 frames=113/18 first=1964ms painted=61 decoded=117 stall=62 ok EV waiting@0.00+498 resize@0.00+980 loadedmetadata@0.00+980 canplay@0.00+1798 playing@0.00+1798]
+CLOCK 2 s: line 12 probe
+  probe p1: timing pause
+CLOCK 3 s: line 13 wait
+WAIT ok 13-text tm = [tm pause=38 ok]
+CLOCK 3 s: line 14 wait
+WAIT ok 14-log: [jihad-omx] give back: the video is paused
+CLOCK 6 s: line 15 wait
+WAIT ok 15-log: [jihad-omx] shutdown: closed and the hardware given back, 32 ms; 146 samples in, 140 pictures out
+CLOCK 6 s: line 16 probe
+  probe p2: timing play
+CLOCK 7 s: line 17 wait
+WAIT ok 17-text tm = [tm play=702 ok]
+CLOCK 8 s: line 18 wait
+CHECK FAIL 18-wait-text: info never read  t=8. within the bound
+  frame kept: /media/internal/.jihad-finger/18-wait-text_.last.raw
+CLOCK 34 s: line 19 wait
+CHECK FAIL 19-wait-text: st never read playing within the bound
+  frame kept: /media/internal/.jihad-finger/19-wait-text_.last.raw
+CLOCK 38 s: line 20 probe
+  probe c1: asked 14.966667
+CLOCK 38 s: line 21 wait
+WAIT ok 21-text cap = [cap t=14.967 640x360 sum=87310618 grid=780b0439ad0453ff02ffff020000fda600fdcc4ccd50f9a5fe000059a60253ff02ffff022901fbc606c6ac60c901fffffe000059a60239ea2db1ab5b1f00fd9f07fbac53fe01ffffd62b033ac53550f630ffff020000fda40afaac53fe01ffffdf2f0159a60253ff02ffff020000fda500fdac53fd01fffffe0000609f085af809ffff020000fd823ce0807fdd01fffffe0000609f085af809ffff020000fd8831e58a75e501fffffe000059a60153ff02ffff020]
+CHECKS 2 FAILS 2
+novacom: unexpected EOF from server

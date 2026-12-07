@@ -1,0 +1,67 @@
+== [ARM] YAP wire-contract guard ==
+YAP contract OK: 73 commands (incl. the 0x1600 Jihad addition), 58 messages, both sides agree.
+== [ARM] libYap + BrowserServerBase ==
+== [ARM] Goanna backend ==
+In file included from /tc/arm-webos-linux-gnueabi/include/c++/9.4.0/vector:67,
+                 from /jihad/render/goanna/BrowserPageGoanna.h:28,
+                 from /jihad/render/goanna/BrowserPageGoanna.cpp:9:
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/stl_vector.h: In member function 'std::vector<_Tp, _Alloc>::iterator std::vector<_Tp, _Alloc>::erase(std::vector<_Tp, _Alloc>::const_iterator) [with _Tp = jihad::BrowserPageGoanna::GpuJob; _Alloc = std::allocator<jihad::BrowserPageGoanna::GpuJob>]':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/stl_vector.h:1427:7: note: parameter passing for argument of type 'std::vector<jihad::BrowserPageGoanna::GpuJob>::const_iterator' {aka '__gnu_cxx::__normal_iterator<const jihad::BrowserPageGoanna::GpuJob*, std::vector<jihad::BrowserPageGoanna::GpuJob> >'} changed in GCC 7.1
+ 1427 |       erase(const_iterator __position)
+      |       ^~~~~
+In file included from /tc/arm-webos-linux-gnueabi/include/c++/9.4.0/vector:72,
+                 from /jihad/render/goanna/BrowserPageGoanna.h:28,
+                 from /jihad/render/goanna/BrowserPageGoanna.cpp:9:
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc: In member function 'void std::vector<_Tp, _Alloc>::_M_realloc_insert(std::vector<_Tp, _Alloc>::iterator, _Args&& ...) [with _Args = {const jihad::BrowserPageGoanna::GpuJob&}; _Tp = jihad::BrowserPageGoanna::GpuJob; _Alloc = std::allocator<jihad::BrowserPageGoanna::GpuJob>]':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc:426:7: note: parameter passing for argument of type 'std::vector<jihad::BrowserPageGoanna::GpuJob>::iterator' {aka '__gnu_cxx::__normal_iterator<jihad::BrowserPageGoanna::GpuJob*, std::vector<jihad::BrowserPageGoanna::GpuJob> >'} changed in GCC 7.1
+  426 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc: In member function 'void std::vector<_Tp, _Alloc>::_M_realloc_insert(std::vector<_Tp, _Alloc>::iterator, _Args&& ...) [with _Args = {jihad::JihadOvGrave}; _Tp = jihad::JihadOvGrave; _Alloc = std::allocator<jihad::JihadOvGrave>]':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc:426:7: note: parameter passing for argument of type 'std::vector<jihad::JihadOvGrave>::iterator' {aka '__gnu_cxx::__normal_iterator<jihad::JihadOvGrave*, std::vector<jihad::JihadOvGrave> >'} changed in GCC 7.1
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc: In member function 'std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {jihad::JihadOvGrave}; _Tp = jihad::JihadOvGrave; _Alloc = std::allocator<jihad::JihadOvGrave>]':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc:121:4: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<jihad::JihadOvGrave*, std::vector<jihad::JihadOvGrave> >' changed in GCC 7.1
+  121 |    _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |    ^~~~~~~~~~~~~~~~~
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc: In member function 'void std::vector<_Tp, _Alloc>::_M_realloc_insert(std::vector<_Tp, _Alloc>::iterator, _Args&& ...) [with _Args = {jihad::BrowserPageGoanna::PartsLend}; _Tp = jihad::BrowserPageGoanna::PartsLend; _Alloc = std::allocator<jihad::BrowserPageGoanna::PartsLend>]':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc:426:7: note: parameter passing for argument of type 'std::vector<jihad::BrowserPageGoanna::PartsLend>::iterator' {aka '__gnu_cxx::__normal_iterator<jihad::BrowserPageGoanna::PartsLend*, std::vector<jihad::BrowserPageGoanna::PartsLend> >'} changed in GCC 7.1
+  426 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc: In member function 'void jihad::BrowserPageGoanna::partsBufLend(unsigned char*, uint32_t)':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc:121:4: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<jihad::BrowserPageGoanna::PartsLend*, std::vector<jihad::BrowserPageGoanna::PartsLend> >' changed in GCC 7.1
+  121 |    _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |    ^~~~~~~~~~~~~~~~~
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc: In member function 'void std::vector<_Tp, _Alloc>::_M_realloc_insert(std::vector<_Tp, _Alloc>::iterator, _Args&& ...) [with _Args = {jihad::BrowserPageGoanna::HeldKeyUp}; _Tp = jihad::BrowserPageGoanna::HeldKeyUp; _Alloc = std::allocator<jihad::BrowserPageGoanna::HeldKeyUp>]':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc:426:7: note: parameter passing for argument of type 'std::vector<jihad::BrowserPageGoanna::HeldKeyUp>::iterator' {aka '__gnu_cxx::__normal_iterator<jihad::BrowserPageGoanna::HeldKeyUp*, std::vector<jihad::BrowserPageGoanna::HeldKeyUp> >'} changed in GCC 7.1
+  426 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc: In member function 'void jihad::BrowserPageGoanna::keyUp(int, int, int)':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/vector.tcc:121:4: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<jihad::BrowserPageGoanna::HeldKeyUp*, std::vector<jihad::BrowserPageGoanna::HeldKeyUp> >' changed in GCC 7.1
+  121 |    _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |    ^~~~~~~~~~~~~~~~~
+In file included from /tc/arm-webos-linux-gnueabi/include/c++/9.4.0/vector:67,
+                 from /jihad/render/goanna/BrowserPageGoanna.h:28,
+                 from /jihad/render/goanna/BrowserPageGoanna.cpp:9:
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/stl_vector.h: In member function 'bool jihad::BrowserPageGoanna::gpuJobStart(int, int, unsigned char*, size_t, int, int, double, int, int)':
+/tc/arm-webos-linux-gnueabi/include/c++/9.4.0/bits/stl_vector.h:1195:4: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<jihad::BrowserPageGoanna::GpuJob*, std::vector<jihad::BrowserPageGoanna::GpuJob> >' changed in GCC 7.1
+ 1195 |    _M_realloc_insert(end(), __x);
+      |    ^~~~~~~~~~~~~~~~~
+/jihad/render/goanna/BrowserPageGoanna.cpp: In member function 'bool jihad::BrowserPageGoanna::xStart(int64_t, double, const jihad::BrowserPageGoanna::XWant&, int64_t, const jihad::BrowserPageGoanna::XJob*)':
+/jihad/render/goanna/BrowserPageGoanna.cpp:6879:44: note: parameter passing for argument of type 'std::vector<jihad::BrowserPageGoanna::GpuJob>::const_iterator' {aka '__gnu_cxx::__normal_iterator<const jihad::BrowserPageGoanna::GpuJob*, std::vector<jihad::BrowserPageGoanna::GpuJob> >'} changed in GCC 7.1
+ 6879 |         mGpuJobs.erase(mGpuJobs.begin() + k);
+      |                                            ^
+/jihad/render/goanna/BrowserPageGoanna.cpp: In member function 'void jihad::BrowserPageGoanna::paintToSharedBuffer()':
+/jihad/render/goanna/BrowserPageGoanna.cpp:8727:40: note: parameter passing for argument of type 'std::vector<jihad::BrowserPageGoanna::GpuJob>::const_iterator' {aka '__gnu_cxx::__normal_iterator<const jihad::BrowserPageGoanna::GpuJob*, std::vector<jihad::BrowserPageGoanna::GpuJob> >'} changed in GCC 7.1
+ 8727 |         mGpuJobs.erase(mGpuJobs.begin());
+      |                                        ^
+/jihad/render/goanna/BrowserPageGoanna.cpp: In function 'bool jihad::BrowserPageGoanna::expressStep(int64_t)':
+/jihad/render/goanna/BrowserPageGoanna.cpp:6736:38: note: parameter passing for argument of type 'std::vector<jihad::BrowserPageGoanna::GpuJob>::const_iterator' {aka '__gnu_cxx::__normal_iterator<const jihad::BrowserPageGoanna::GpuJob*, std::vector<jihad::BrowserPageGoanna::GpuJob> >'} changed in GCC 7.1
+ 6736 |       mGpuJobs.erase(mGpuJobs.begin());
+      |                                      ^
+== [ARM] PmLogLib named-semaphore interposition ==
+== [ARM] the Flash player's ALSA shim (libasound-jihad.so, shipped as libasound.so) ==
+== [ARM] the Flash player's OpenMAX core shim (libomxcore-jihad.so, shipped as libmm-omxcore.so) ==
+== [ARM] JihadBrowserServer + Main ==
+   allocator + glue objects: /out/obj-jihad-goanna-arm/mozglue/build/arm.o /out/obj-jihad-goanna-arm/mozglue/build/dummy.o /out/obj-jihad-goanna-arm/memory/mozalloc/Unified_cpp_memory_mozalloc0.o /out/obj-jihad-goanna-arm/mozglue/misc/StackWalk.o /out/obj-jihad-goanna-arm/mozglue/misc/TimeStamp.o /out/obj-jihad-goanna-arm/mozglue/misc/TimeStamp_posix.o /out/obj-jihad-goanna-arm/mfbt/lz4.o /out/obj-jihad-goanna-arm/mfbt/Compression.o /out/obj-jihad-goanna-arm/mfbt/Decimal.o /out/obj-jihad-goanna-arm/mfbt/Unified_cpp_mfbt0.o /out/obj-jihad-goanna-arm/memory/build/mozmemory_wrap.o /out/obj-jihad-goanna-arm/memory/build/jemalloc_config.o /out/obj-jihad-goanna-arm/memory/mozjemalloc/jemalloc.o 
+== [ARM] linking jihad-browserserver-arm (jemalloc in the program) ==
+== jemalloc: the daemon exports the allocator (malloc … jemalloc_stats); the whole process allocates through it ==
+== built: /out/jihad-browserserver-arm ==

@@ -1,0 +1,27 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-text st = [playing]
+CLOCK 0 s: line 10 wait
+WAIT ok 10-log: [jihad-omx] open: executing, 455 ms in all
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text info = [size=640x360 t=3.653 dur=30.02 rs=4 frames=112/3 first=1424ms painted=67 decoded=116 stall=30 ok EV waiting@0.00+310 resize@0.00+868 loadedmetadata@0.00+868 canplay@0.00+1336 playing@0.00+1338]
+CLOCK 1 s: line 12 probe
+  probe p1: timing pause
+CLOCK 2 s: line 13 wait
+WAIT ok 13-text tm = [tm pause=26 ok]
+CLOCK 2 s: line 14 wait
+WAIT ok 14-log: [jihad-omx] give back: the video is paused
+CLOCK 6 s: line 15 wait
+WAIT ok 15-log: [jihad-omx] shutdown: closed and the hardware given back, 26 ms; 136 samples in, 130 pictures out
+CLOCK 6 s: line 16 probe
+  probe p2: timing play
+CLOCK 6 s: line 17 wait
+WAIT ok 17-text tm = [tm play=740 ok]
+CLOCK 7 s: line 18 wait
+WAIT ok 18-text info = [size=640x360 t=8.236 dur=30.02 rs=4 frames=254/10 first=1424ms painted=169 decoded=264 stall=734 ok EV waiting@0.00+310 resize@0.00+868 loadedmetadata@0.00+868 canplay@0.00+1336 playing@0.00+1338 pause@4.04+5672 playing@4.08+10282]
+CLOCK 11 s: line 19 wait
+WAIT ok 19-text st = [playing]
+CLOCK 12 s: line 20 probe
+  probe c1: asked 14.966667
+CLOCK 13 s: line 21 wait
+WAIT ok 21-text cap = [cap t=14.967 640x360 sum=87310618 grid=780b0439ad0453ff02ffff020000fda600fdcc4ccd50f9a5fe000059a60253ff02ffff022901fbc606c6ac60c901fffffe000059a60239ea2db1ab5b1f00fd9f07fbac53fe01ffffd62b033ac53550f630ffff020000fda40afaac53fe01ffffdf2f0159a60253ff02ffff020000fda500fdac53fd01fffffe0000609f085af809ffff020000fd823ce0807fdd01fffffe0000609f085af809ffff020000fd8831e58a75e501fffffe000059a60153ff02ffff020]
+CHECKS 0 FAILS 0

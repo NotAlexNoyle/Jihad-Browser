@@ -1,0 +1,29 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-text st = [playing]
+CLOCK 0 s: line 10 wait
+WAIT ok 10-log: [jihad-omx] open: executing, 716 ms in all
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text info = [size=640x360 t=3.027 dur=30.02 rs=4 frames=94/17 first=1806ms painted=54 decoded=96 stall=66 ok EV waiting@0.00+344 resize@0.00+772 loadedmetadata@0.00+772 canplay@0.00+1570 playing@0.00+1570]
+CLOCK 1 s: line 12 card-away
+  com.palm.app.notes asked to the front (the log marked), the card behind it
+CLOCK 2 s: line 13 wait
+WAIT ok 13-log: [jihad-omx] give back: the video plays in a page that is not shown
+CLOCK 8 s: line 14 wait
+WAIT ok 14-log: [jihad-omx] shutdown: closed and the hardware given back, 21 ms; 295 samples in, 289 pictures out
+CLOCK 8 s: line 15 card-back
+  the other app closed and the card tapped in the card view (the log marked)
+CLOCK 12 s: line 16 wait
+WAIT ok 16-text st = [playing]
+CLOCK 12 s: line 17 probe
+  probe c0: cap t=14.111 640x360 sum=87513364 grid=790b0438ac0453ff02ffff020000fda600fda95cf501fffffe000059a60153ff02ffff020000fda600fda95bf601fffffe000059a60155fa06ffff020000fda600fda25df602fefefe000059a60153ff02ffff020000fda600fda957fa01fffffe0000639c0b5df50cffff020000fda500fdac53fd01fffffe000066990e60f20ffff
+CLOCK 13 s: line 18 wait
+WAIT ok 18-text cap = [cap t=14.111 640x360 sum=87513364 grid=790b0438ac0453ff02ffff020000fda600fda95cf501fffffe000059a60153ff02ffff020000fda600fda95bf601fffffe000059a60155fa06ffff020000fda600fda25df602fefefe000059a60153ff02ffff020000fda600fda957fa01fffffe0000639c0b5df50cffff020000fda500fdac53fd01fffffe000066990e60f20fffff020000fd813ddf827add25adfefb0049827d1b60f20fffff020008f95971dc5f7ae502f6fffe000078880c90dc0cdaff020]
+CLOCK 13 s: line 19 probe
+  probe c1: asked 14.966667
+CLOCK 14 s: line 20 wait
+WAIT ok 20-text cap = [cap t=14.967 640x360 sum=87310618 grid=780b0439ad0453ff02ffff020000fda600fdcc4ccd50f9a5fe000059a60253ff02ffff022901fbc606c6ac60c901fffffe000059a60239ea2db1ab5b1f00fd9f07fbac53fe01ffffd62b033ac53550f630ffff020000fda40afaac53fe01ffffdf2f0159a60253ff02ffff020000fda500fdac53fd01fffffe0000609f085af809ffff020000fd823ce0807fdd01fffffe0000609f085af809ffff020000fd8831e58a75e501fffffe000059a60153ff02ffff020]
+CLOCK 15 s: line 21 probe
+  probe go: play
+CLOCK 16 s: line 22 wait
+WAIT ok 22-text info = [size=640x360 t=17.447 dur=30.02 rs=4 frames=516/73 first=1806ms painted=112 decoded=557 stall=524 ok EV waiting@0.00+344 resize@0.00+772 loadedmetadata@0.00+772 canplay@0.00+1570 playing@0.00+1570 pause@14.97+17314 seeking@14.97+17356 canplay@14.97+17922 seeked@14.97+17922 playing@14.97+19118]
+CHECKS 0 FAILS 0

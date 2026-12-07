@@ -1,0 +1,36 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-text info = [size=854x480 t=0.000 dur=30.02 rs=4 frames=0/0 first=1126ms painted=1 decoded=11 stall=0 ok EV resize@0.00+546 loadedmetadata@0.00+546 canplay@0.00+980]
+CLOCK 0 s: line 16 probe
+  probe go: play
+CLOCK 1 s: line 17 wait
+WAIT ok 17-text st = [playing]
+CLOCK 1 s: line 18 wait
+WAIT ok 18-log: [jihad-omx] open: executing, 461 ms in all
+CLOCK 1 s: line 19 wait
+CHECK ok 19-quiet: no line FATAL SIGNAL for 4 s
+CLOCK 5 s: line 20 probe
+  probe pause: pause
+CLOCK 6 s: line 21 wait
+WAIT ok 21-text st = [paused]
+CLOCK 6 s: line 22 wait
+WAIT ok 22-line: [jihad-omx] give back: the video is paused
+CLOCK 9 s: line 23 card-second
+  card-second: a second card on http://192.168.1.245:8077/jihad-flash-instr.html?v=2&movie=avm2&vars=video=http://192.168.1.245:8097/video/gen-h264-360.flv
+WAIT ok 23-card-second: load done
+CLOCK 16 s: line 24 wait
+WAIT ok 24-text vmeta = [vmeta codec=7 w=640 h=360 d=20.025]
+CLOCK 18 s: line 25 wait
+WAIT ok 25-text video = [video t=0.705 dropped=0 fps=66.66666666666667]
+CLOCK 20 s: line 26 expect
+CHECK ok 26-decoder: the kernel's video decoder: no arena fault in the last two minutes
+CLOCK 20 s: line 27 expect
+CHECK ok 27-flash-drawn: drawn: region 40,123-440,421: colours 3929 hash a20a5150 rows 298 uniform 0 light none blue 123-420
+CLOCK 21 s: line 28 wait
+WAIT ok 28-text vend = [vend NetStream.Play.Stop t=20.01 after video t=19.749 dropped=54 fps=66.66666666666667 302 ms before]
+CLOCK 38 s: line 29 expect
+CHECK ok 29-number: vendtime = 19.749 (wanted 17.5..20.5)
+CLOCK 38 s: line 30 expect
+CHECK ok 30-flash-drawn: drawn: region 40,123-440,421: colours 3810 hash 5055dd4f rows 298 uniform 0 light none blue 123-420
+CLOCK 39 s: line 31 expect
+CHECK ok 31-plugin: plugin-container 3844: alive (state S, cpu ticks 1521 to 1545)
+CHECKS 6 FAILS 0

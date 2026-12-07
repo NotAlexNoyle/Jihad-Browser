@@ -1,0 +1,155 @@
+CLOCK 0 s: line 33 wait
+WAIT ok 33-text state = [ready]
+CLOCK 0 s: line 34 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 2 s: line 35 expect
+CHECK ok 35-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 2 s: line 36 launch
+WAIT ok 36-launch: load done
+CLOCK 4 s: line 37 wait
+WAIT ok 37-line: [jihad-bs] url handed off: sms to com.palm.app.messaging
+CLOCK 7 s: line 38 expect
+CHECK ok 38-no-file: no file /tmp/jihad-fl-apps/com.palm.app.messaging.shut
+CLOCK 9 s: line 39 expect
+CHECK ok 39-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 1$]
+CLOCK 9 s: line 40 wait
+WAIT ok 40-line: [jihad-bs] url handoff: a tel: address dropped (a page's launches without a tap, one in 3 s)
+CLOCK 9 s: line 41 wait
+WAIT ok 41-line: [jihad-bs] url handoff: a mailto: address dropped (a page's launches without a tap, one in 3 s)
+CLOCK 9 s: line 42 wait
+WAIT ok 42-text note = [burst: 5 of 5]
+CLOCK 10 s: line 43 wait
+CHECK ok 43-quiet: no line handed off for 4 s
+CLOCK 14 s: line 44 expect
+CHECK ok 44-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 0$]
+CLOCK 14 s: line 45 expect
+CHECK ok 45-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 0$]
+CLOCK 14 s: line 46 card-away
+  com.palm.app.messaging asked to the front (the log marked), the card behind it
+CLOCK 14 s: line 47 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 27 s: line 48 expect
+CHECK ok 48-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 27 s: line 49 expect
+CHECK ok 49-file: /tmp/jihad-fl-apps/com.palm.app.messaging.shut (5 bytes) holds [shut]
+CLOCK 27 s: line 50 launch
+WAIT ok 50-launch: load done
+CLOCK 29 s: line 51 wait
+WAIT ok 51-line: [jihad-bs] url handed off: tel to com.palm.app.phone
+CLOCK 32 s: line 52 expect
+CHECK ok 52-no-file: no file /tmp/jihad-fl-apps/com.palm.app.phone.shut
+CLOCK 35 s: line 53 expect
+CHECK ok 53-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 1$]
+CLOCK 35 s: line 54 wait
+WAIT ok 54-line: [jihad-bs] url handoff: a mailto: address dropped (a page's launches without a tap, one in 3 s)
+CLOCK 35 s: line 55 wait
+WAIT ok 55-line: [jihad-bs] url handoff: a sms: address dropped (a page's launches without a tap, one in 3 s)
+CLOCK 35 s: line 56 wait
+WAIT ok 56-text note = [frames: 20]
+CLOCK 35 s: line 57 wait
+CHECK ok 57-quiet: no line handed off for 4 s
+CLOCK 38 s: line 58 expect
+CHECK ok 58-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 0$]
+CLOCK 39 s: line 59 expect
+CHECK ok 59-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 1$]
+CLOCK 39 s: line 60 card-away
+  com.palm.app.phone asked to the front (the log marked), the card behind it
+CLOCK 39 s: line 61 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 51 s: line 62 expect
+CHECK ok 62-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 56 s: line 63 expect
+CHECK ok 63-file: /tmp/jihad-fl-apps/com.palm.app.phone.shut (5 bytes) holds [shut]
+CLOCK 56 s: line 64 launch
+WAIT ok 64-launch: load done
+CLOCK 58 s: line 65 wait
+WAIT ok 65-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 62 s: line 66 expect
+CHECK ok 66-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 63 s: line 67 expect
+CHECK ok 67-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 63 s: line 71 wait
+WAIT ok 71-text note = [refresh: 4 (the last)]
+CLOCK 69 s: line 72 wait
+CHECK ok 72-quiet: no line handed off for 4 s
+CLOCK 72 s: line 73 expect
+CHECK ok 73-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 1$]
+CLOCK 72 s: line 74 expect
+CHECK ok 74-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 1$]
+CLOCK 72 s: line 75 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 73 s: line 76 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 83 s: line 77 expect
+CHECK ok 77-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 84 s: line 78 expect
+CHECK ok 78-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 84 s: line 79 launch
+WAIT ok 79-launch: load done
+CLOCK 86 s: line 80 wait
+WAIT ok 80-line: [jihad-bs] url handoff: a mailto: address too long to hand off (past 8 KiB without its body), not told (no tap on this page)
+CLOCK 88 s: line 81 wait
+WAIT ok 81-line: [jihad-bs] url handoff: a sms: address dropped (a page's launches without a tap, one in 3 s)
+CLOCK 89 s: line 82 tap
+  tap at 110,172 -> clickAt 111 90
+CLOCK 92 s: line 83 wait
+WAIT ok 83-line: [jihad-bs] url handed off: tel to com.palm.app.phone
+CLOCK 92 s: line 84 expect
+CHECK ok 84-no-file: no file /tmp/jihad-fl-apps/com.palm.app.phone.shut
+CLOCK 93 s: line 85 expect
+CHECK ok 85-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 2$]
+CLOCK 94 s: line 86 pause
+  pause 2000 ms (the slow human)
+CLOCK 96 s: line 87 shoot-screen
+  screen kept: /media/internal/.jihad-finger/window-tap-tel_.screen.png
+CLOCK 98 s: line 88 card-away
+  com.palm.app.phone asked to the front (the log marked), the card behind it
+CLOCK 99 s: line 89 card-back
+  the other app closed (0 s off the list), the card came to the front by itself, no tap (the log marked)
+CLOCK 114 s: line 90 expect
+CHECK ok 90-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 117 s: line 91 expect
+CHECK ok 91-file: /tmp/jihad-fl-apps/com.palm.app.phone.shut (5 bytes) holds [shut]
+CLOCK 117 s: line 92 expect
+CHECK ok 92-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 118 s: line 93 expect
+CHECK ok 93-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 1$]
+CLOCK 118 s: line 94 wait
+WAIT ok 94-text state = [ready]
+CLOCK 118 s: line 95 expect
+CHECK ok 95-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [email drafts read ok]
+CLOCK 118 s: line 96 expect
+CHECK ok 96-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [message drafts read ok]
+CLOCK 118 s: line 97 expect
+CHECK ok 97-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [history read ok]
+CLOCK 118 s: line 99 expect
+CHECK ok 99-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 118 s: line 100 expect
+CHECK ok 100-file: /tmp/jihad-fl-apps/calls.state (41 bytes) holds [call state read ok]
+CLOCK 119 s: line 101 expect
+CHECK ok 101-no-file: no file /tmp/jihad-fl-apps/call-active
+CLOCK 119 s: line 102 expect
+CHECK ok 102-url: load done uri=http://192.168.1.245:8077/jihad-links-guard.html?<8 bytes>
+CLOCK 119 s: line 103 inject
+  inject title
+CLOCK 119 s: line 104 wait
+WAIT ok 104-line: [jihad-bs] inject title=[jihad-links-guard]
+CLOCK 119 s: line 105 expect
+CHECK ok 105-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (171494 bytes) lacks [loaderr failed=1]
+CLOCK 119 s: line 108 expect
+CHECK ok 108-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (171494 bytes) lacks [createPage -> card]
+CLOCK 120 s: line 111 expect
+CHECK ok 111-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (171494 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 120 s: line 114 expect
+CHECK ok 114-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (171494 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 120 s: line 117 expect
+CHECK ok 117-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (171494 bytes) lacks [not handed off\|no window to ask for\|no page has the window]
+CLOCK 120 s: line 120 expect
+CHECK ok 120-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (171494 bytes) lacks [zandavel]
+CLOCK 120 s: line 123 expect
+CHECK ok 123-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (171494 bytes) lacks [312-555-01]
+CLOCK 121 s: line 126 expect
+CHECK ok 126-file-lacks: /var/log/messages (1238413 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CLOCK 122 s: line 127 expect
+CHECK ok 127-file-lacks: /var/log/messages (1238413 bytes) lacks [jihad-browser[a-z-]*: .*312-555-01]
+CHECKS 44 FAILS 0

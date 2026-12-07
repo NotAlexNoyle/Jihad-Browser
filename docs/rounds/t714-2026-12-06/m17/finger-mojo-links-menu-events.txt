@@ -1,0 +1,213 @@
+CLOCK 0 s: line 38 wait
+WAIT ok 38-text state = [ready]
+CLOCK 1 s: line 39 wait
+WAIT ok 39-text note = [events 0 | copies 0 of 0 | clipboard api absent]
+CLOCK 1 s: line 40 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 7 s: line 41 expect
+CHECK ok 41-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 7 s: line 42 hold-off
+  hold on hold-mail +160,12 at 180 405
+CLOCK 10 s: line 43 wait
+WAIT ok 43-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 10 s: line 44 wait
+CHECK ok 44-quiet: no line clickAt x= for 2 s
+CLOCK 13 s: line 45 shoot-screen
+  screen kept: /media/internal/.jihad-finger/listen-mail-menu_.screen.png
+CLOCK 14 s: line 46 probe
+  probe mail-copy-before: before: events 15 click:1,contextmenu:1,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1; copied 5; clipboard api absent
+CLOCK 14 s: line 47 clipboard-set
+  the system clipboard set to [before-the-mail-copy]
+CLOCK 14 s: line 50 dismiss
+  a tap to dismiss at 383,556
+CLOCK 15 s: line 51 wait
+WAIT ok 51-word: the card said [Email address copied]
+CLOCK 15 s: line 52 probe
+  probe mail-copy-after: events same [15 click:1,contextmenu:1,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1] -> [15 click:1,contextmenu:1,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1]; copied same [5] 
+CLOCK 15 s: line 53 expect
+CHECK ok 53-probe-has: the probe's answer holds [events same]
+CLOCK 15 s: line 54 expect
+CHECK ok 54-probe-has: the probe's answer holds [copied same]
+CLOCK 15 s: line 55 expect
+CHECK ok 55-clipboard: the system clipboard holds [hold.zandavel@example.com]
+CLOCK 15 s: line 56 dwell
+  dwell 3000 ms (does it still hold?)
+CLOCK 18 s: line 57 expect
+CHECK ok 57-clipboard: the system clipboard holds [hold.zandavel@example.com]
+CLOCK 18 s: line 58 expect
+CHECK ok 58-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 20 s: line 59 hold-off
+  hold on hold-mail +160,12 at 180 405
+CLOCK 23 s: line 60 wait
+WAIT ok 60-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 23 s: line 61 wait
+CHECK ok 61-quiet: no line clickAt x= for 2 s
+CLOCK 24 s: line 62 probe
+  probe mail-open-before: before: events 16 click:1,contextmenu:2,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1; copied 5; clipboard api absent
+CLOCK 25 s: line 63 clipboard-set
+  the system clipboard set to [before-the-mail-open]
+CLOCK 25 s: line 66 dismiss
+  a tap to dismiss at 383,505
+CLOCK 25 s: line 67 wait
+CHECK ok 67-quiet: no line clickAt x= for 3 s
+CLOCK 29 s: line 68 expect
+CHECK ok 68-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 29 s: line 69 probe
+  probe mail-open-after: events same [16 click:1,contextmenu:2,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1] -> [16 click:1,contextmenu:2,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1]; copied same [5] 
+CLOCK 30 s: line 70 expect
+CHECK ok 70-probe-has: the probe's answer holds [events same]
+CLOCK 30 s: line 71 expect
+CHECK ok 71-probe-has: the probe's answer holds [copied same]
+CLOCK 30 s: line 72 expect
+CHECK ok 72-clipboard: the system clipboard holds [before-the-mail-open]
+CLOCK 30 s: line 73 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 30 s: line 74 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 38 s: line 75 expect
+CHECK ok 75-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 40 s: line 76 expect
+CHECK ok 76-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 40 s: line 77 expect
+CHECK ok 77-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 40 s: line 78 wait
+WAIT ok 78-text state = [ready]
+CLOCK 41 s: line 79 hold-off
+  hold on hold-tel +160,12 at 180 757
+CLOCK 44 s: line 80 wait
+WAIT ok 80-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 44 s: line 81 wait
+CHECK ok 81-quiet: no line clickAt x= for 2 s
+CLOCK 46 s: line 82 shoot-screen
+  screen kept: /media/internal/.jihad-finger/listen-tel-menu_.screen.png
+CLOCK 48 s: line 83 probe
+  probe tel-copy-before: before: events 17 click:1,contextmenu:3,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1; copied 5; clipboard api absent
+CLOCK 48 s: line 84 clipboard-set
+  the system clipboard set to [before-the-tel-copy]
+CLOCK 48 s: line 87 dismiss
+  a tap to dismiss at 383,556
+CLOCK 48 s: line 88 wait
+WAIT ok 88-word: the card said [Phone number copied]
+CLOCK 49 s: line 89 probe
+  probe tel-copy-after: events same [17 click:1,contextmenu:3,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1] -> [17 click:1,contextmenu:3,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1]; copied same [5] 
+CLOCK 49 s: line 90 expect
+CHECK ok 90-probe-has: the probe's answer holds [events same]
+CLOCK 49 s: line 91 expect
+CHECK ok 91-probe-has: the probe's answer holds [copied same]
+CLOCK 49 s: line 92 expect
+CHECK ok 92-clipboard: the system clipboard holds [+1-312-555-0194]
+CLOCK 49 s: line 93 dwell
+  dwell 3000 ms (does it still hold?)
+CLOCK 52 s: line 94 expect
+CHECK ok 94-clipboard: the system clipboard holds [+1-312-555-0194]
+CLOCK 52 s: line 95 expect
+CHECK ok 95-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 54 s: line 96 hold-off
+  hold on hold-tel +160,12 at 180 757
+CLOCK 57 s: line 97 wait
+WAIT ok 97-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 57 s: line 98 wait
+CHECK ok 98-quiet: no line clickAt x= for 2 s
+CLOCK 59 s: line 99 probe
+  probe tel-open-before: before: events 18 click:1,contextmenu:4,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1; copied 5; clipboard api absent
+CLOCK 60 s: line 100 clipboard-set
+  the system clipboard set to [before-the-tel-open]
+CLOCK 60 s: line 103 dismiss
+  a tap to dismiss at 383,505
+CLOCK 60 s: line 104 wait
+CHECK ok 104-quiet: no line clickAt x= for 3 s
+CLOCK 64 s: line 105 expect
+CHECK ok 105-no-file: no file /tmp/jihad-fl-apps/com.palm.app.phone.shut
+CLOCK 64 s: line 106 probe
+  probe tel-open-after: events same [18 click:1,contextmenu:4,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1] -> [18 click:1,contextmenu:4,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1]; copied same [5] 
+CLOCK 64 s: line 107 expect
+CHECK ok 107-probe-has: the probe's answer holds [events same]
+CLOCK 64 s: line 108 expect
+CHECK ok 108-probe-has: the probe's answer holds [copied same]
+CLOCK 64 s: line 109 expect
+CHECK ok 109-clipboard: the system clipboard holds [before-the-tel-open]
+CLOCK 64 s: line 110 card-away
+  com.palm.app.phone asked to the front (the log marked), the card behind it
+CLOCK 65 s: line 111 card-back
+  the other app closed (1 s off the list), the card came to the front by itself, no tap (the log marked)
+CLOCK 77 s: line 112 expect
+CHECK ok 112-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 77 s: line 113 expect
+CHECK ok 113-file: /tmp/jihad-fl-apps/com.palm.app.phone.shut (5 bytes) holds [shut]
+CLOCK 77 s: line 114 expect
+CHECK ok 114-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 1$]
+CLOCK 77 s: line 115 wait
+WAIT ok 115-text state = [ready]
+CLOCK 77 s: line 116 hold-off
+  hold on hold-sms +160,12 at 180 845
+CLOCK 80 s: line 117 wait
+WAIT ok 117-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 80 s: line 118 wait
+CHECK ok 118-quiet: no line clickAt x= for 2 s
+CLOCK 83 s: line 119 shoot-screen
+  screen kept: /media/internal/.jihad-finger/listen-sms-menu_.screen.png
+CLOCK 84 s: line 120 probe
+  probe sms-copy-before: before: events 19 click:1,contextmenu:5,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1; copied 5; clipboard api absent
+CLOCK 84 s: line 121 clipboard-set
+  the system clipboard set to [before-the-sms-copy]
+CLOCK 84 s: line 124 dismiss
+  a tap to dismiss at 383,556
+CLOCK 84 s: line 125 wait
+WAIT ok 125-word: the card said [Phone number copied]
+CLOCK 85 s: line 126 probe
+  probe sms-copy-after: events same [19 click:1,contextmenu:5,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1] -> [19 click:1,contextmenu:5,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1]; copied same [5] 
+CLOCK 85 s: line 127 expect
+CHECK ok 127-probe-has: the probe's answer holds [events same]
+CLOCK 85 s: line 128 expect
+CHECK ok 128-probe-has: the probe's answer holds [copied same]
+CLOCK 85 s: line 129 expect
+CHECK ok 129-clipboard: the system clipboard holds [+1-312-555-0195]
+CLOCK 85 s: line 130 dwell
+  dwell 3000 ms (does it still hold?)
+CLOCK 88 s: line 131 expect
+CHECK ok 131-clipboard: the system clipboard holds [+1-312-555-0195]
+CLOCK 88 s: line 132 expect
+CHECK ok 132-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser-mojo, or the daemon's editorFocused)
+CLOCK 89 s: line 133 hold-off
+  hold on hold-sms +160,12 at 180 845
+CLOCK 92 s: line 134 wait
+WAIT ok 134-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 93 s: line 135 wait
+CHECK ok 135-quiet: no line clickAt x= for 2 s
+CLOCK 94 s: line 136 probe
+  probe sms-open-before: before: events 20 click:1,contextmenu:6,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1; copied 5; clipboard api absent
+CLOCK 94 s: line 137 clipboard-set
+  the system clipboard set to [before-the-sms-open]
+CLOCK 94 s: line 140 dismiss
+  a tap to dismiss at 383,505
+CLOCK 95 s: line 141 wait
+CHECK ok 141-quiet: no line clickAt x= for 3 s
+CLOCK 98 s: line 142 expect
+CHECK ok 142-no-file: no file /tmp/jihad-fl-apps/com.palm.app.messaging.shut
+CLOCK 98 s: line 143 probe
+  probe sms-open-after: events same [20 click:1,contextmenu:6,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1] -> [20 click:1,contextmenu:6,copy:5,mousedown:1,mousemove:1,mouseover:1,mouseup:1,pointerdown:1,pointermove:1,pointerover:1,pointerup:1]; copied same [5] 
+CLOCK 98 s: line 144 expect
+CHECK ok 144-probe-has: the probe's answer holds [events same]
+CLOCK 98 s: line 145 expect
+CHECK ok 145-probe-has: the probe's answer holds [copied same]
+CLOCK 98 s: line 146 expect
+CHECK ok 146-clipboard: the system clipboard holds [before-the-sms-open]
+CLOCK 98 s: line 147 card-away
+  com.palm.app.messaging asked to the front (the log marked), the card behind it
+CLOCK 99 s: line 148 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 108 s: line 149 expect
+CHECK ok 149-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 110 s: line 150 expect
+CHECK ok 150-file: /tmp/jihad-fl-apps/com.palm.app.messaging.shut (5 bytes) holds [shut]
+CLOCK 110 s: line 151 expect
+CHECK ok 151-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 1$]
+CLOCK 110 s: line 152 wait
+WAIT ok 152-text state = [ready]
+CLOCK 111 s: line 153 expect
+CHECK ok 153-file: /tmp/jihad-fl-apps/calls.state (41 bytes) holds [call state read ok]
+CLOCK 111 s: line 154 expect
+CHECK ok 154-no-file: no file /tmp/jihad-fl-apps/call-active
+CLOCK 111 s: line 155 expect
+CHECK ok 155-no-file: no file /tmp/jihad-fl-apps/new-*
+CHECKS 49 FAILS 0

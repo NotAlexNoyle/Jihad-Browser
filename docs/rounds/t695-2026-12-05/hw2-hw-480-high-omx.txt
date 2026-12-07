@@ -1,0 +1,18 @@
+[jihad-omx] selftest: ok (256x144, 426x240, 854x480, 1280x720; NEON path and plain loop agree), 182 ms
+[jihad-omx] create: 854x480 (shown 854x480), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 1 ms
+[jihad-omx] open: handle in 156 ms; input 2 buffers of 1048576 B; output 18 buffers of 663552 B, 854x480 stride 864 slice 480, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 454 ms in all
+[jihad-omx] open: the port says 854x480 stride 864 slice 480, 18 buffers of 663552 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 854x480: 14 across, 15 rows of luma tiles, 8 of chroma, chroma at 434176, 663552 B a picture
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 114688 and alignment: 8192[jihad-omx] reconfigure: 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 3 ms
+[jihad-omx] reconfigure: the port says 854x480 stride 864 slice 480, 10 buffers of 663552 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 854x480: 14 across, 15 rows of luma tiles, 8 of chroma, chroma at 434176, 663552 B a picture
+[jihad-omx] out: time 0 us, 663552 B filled of 663552, offset 0, flags 0x10; 663552 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 3 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 0 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 1 ms
+[jihad-omx] drain: the end of the stream came out, 118 ms; 552 samples in, 528 pictures out
+[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 524 ms (15 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 525 ms; 552 samples in, 528 pictures out

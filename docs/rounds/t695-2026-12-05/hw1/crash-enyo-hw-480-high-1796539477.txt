@@ -1,0 +1,98 @@
+CRASH-BEGIN
+[jihad-gpu] tick: loop gap 7 ms before it, pump 20 ms, paint 30 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 0.6 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 14.5 ms, upload 0.8 ms (all 15.3)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 0.9 ms
+[jihad-gpu] maybePaint +39 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 9/9)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 10 ms, paint 0 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 1: 1.3 ms
+[jihad-gpu] texture source update: make current 0.0 ms, texture created 13.1 ms, upload 1.5 ms (all 14.6)
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 0.8 ms
+[jihad-gpu] upload call 256x256 format 0x80e1 type 0x1401 init 0: 0.9 ms
+[jihad-gpu] diff first: changed 150..452, shift 0 (none), fixed 0..0 -> 302 rows, the band pass
+[jihad-gpu] band pbuffer 768x512 made (the tall one)
+[jihad-gpu] band target 768x512: FBO 5 on its own pbuffer (the tall one)
+[jihad-gpu] BeginFrame 11: render bounds 0,0 768x512, target 768x512, clip 0,0 768x302, widget 768x512, window fbo 5
+[jihad-gpu] maybePaint +24 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 10/10)
+[jihad-gpu] tick: loop gap 0 ms before it, pump 24 ms, paint 0 ms
+[jihad-gpu] maybePaint +7 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 10/10)
+[jihad-gpu] tick: loop gap 1 ms before it, pump 5 ms, paint 3 ms
+[jihad-gpu] maybePaint +6 ms (1 jobs, needsPaint 1, dirtyPending 0, seq 10/10)
+
+[jihad-bs] *** FATAL SIGNAL sig=0x0000000b faultaddr=0x7bc02000
+[jihad-bs] pc=0x2aab66b0 lr=0x43a6080c sp=0x368c3224
+[jihad-bs]   00010000-000d4000 r-xp 00000000 00:12 276233     /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/jihad-browserserver
+[jihad-bs]   2aabf000-2c9fb000 r-xp 00000000 00:12 276236     /media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser/deviceroot/hl/libxul.so
+[jihad-bs] backtrace (raw return addresses; same base subtraction):
+[jihad-bs] stack words in libxul's code (sp+offset, address; same base subtraction):
+[jihad-bs]   sp+0x00000180 0x2c0decb7
+[jihad-bs]   sp+0x000001b0 0x2c0e2a43
+[jihad-bs]   sp+0x000002a8 0x2c0e3539
+[jihad-bs]   sp+0x000002e8 0x2c0e6b4b
+[jihad-bs]   sp+0x00000330 0x2c9c173c
+[jihad-bs]   sp+0x00000334 0x2c0e6aa5
+[jihad-bs]   sp+0x00000348 0x2c0e0de3
+[jihad-bs]   sp+0x00000398 0x2c115417
+[jihad-bs]   sp+0x00000498 0x2c9c173c
+[jihad-bs]   sp+0x00000500 0x2c115249
+[jihad-bs]   sp+0x00000518 0x2c0fc0cb
+[jihad-bs]   sp+0x00000548[jihad-bs] state top f=0x10010 doc=0 win=0 net=0 STOP status=0x0
+[jihad-bs]   sp+0x00000560 0x2c0fc325
+[jihad-bs]   sp+0x0000056c 0x2c0fba3d
+[jihad-bs]   sp+0x00000578 0x2c0fc3f1
+[jihad-bs]   sp+0x00000580 0x2b0d78d9
+[jihad-bs]   sp+0x00000588 0x2b0d7a39
+[jihad-bs]   sp+0x00000658 0x2b0d7921
+[jihad-bs]   sp+0x00000660 0x2b0d17cb
+[jihad-bs]   sp+0x00000678 0x2bdc218d
+[jihad-bs]   sp+0x00000690 0x2b0d71ab
+[jihad-bs]   sp+0x0000072c 0x2c6961d3
+[jihad-bs]   sp+0x00000738 0x2c696100
+[jihad-bs]   sp+0x00000794 0x2c10ec01
+[jihad-bs]   sp+0x00000818 0x2b0d75e5
+[jihad-bs]   sp+0x00000824 0x2c0fd039
+[jihad-bs]   sp+0x00000828 0x2bdc3d75
+[jihad-bs]   sp+0x00000848 0x2c8c6d28
+[jihad-bs]   sp+0x000009f0 0x2c0fc8a3
+[jihad-bs]   sp+0x00000a60 0x2c0fc869
+[jihad-bs]   sp+0x00000a70 0x2c0fe693
+[jihad-bs]   sp+0x00000adc 0x2c9c1744
+[jihad-bs]   sp+0x00000be8 0x2c0ff15b
+[jihad-bs]   sp+0x00000c10 0x2c103729
+[jihad-bs]   sp+0x00000c84 0x2c9c173c
+[jihad-bs]   sp+0x00000c98 0x2c9c173c
+[jihad-bs]   sp+0x00000d08 0x2c0ff601
+[jihad-bs]   sp+0x00000d28 0x2c109c43
+[jihad-bs]   sp+0x00000e48 0x2c1110cb
+[jihad-bs]   sp+0x00000e58 0x2c112253
+[jihad-bs]   sp+0x00000e60 0x2c68d000
+[jihad-bs]   sp+0x00000eb0 0x2c10b19f
+[jihad-bs]   sp+0x00000ec8 0x2c694ebc
+[jihad-bs]   sp+0x00001200 0x2c9c173c
+[jihad-bs]   sp+0x00001204 0x2c0e6aa5
+[jihad-bs]   sp+0x00001218 0x2c0e0de3
+[jihad-bs]   sp+0x00001258 0x2bfb3089
+[jihad-bs]   sp+0x00001268 0x2c11544d
+[jihad-bs]   sp+0x0000126c 0x2c697cdc
+[jihad-bs]   sp+0x000014b8 0x2c105915
+[jihad-bs]   sp+0x000014d0 0x2bdc21a1
+[jihad-bs]   sp+0x000014e8 0x2c105b95
+[jihad-bs]   sp+0x00001570 0x2bdc54f9
+[jihad-bs]   sp+0x00001574 0x2bdb6679
+[jihad-bs]   sp+0x00001598 0x2bdc5595
+[jihad-bs]   sp+0x00001600 0x2c1042cd
+[jihad-bs]   sp+0x00001604 0x2c107d21
+[jihad-bs]   sp+0x00001618 0x2c108b0f
+[jihad-bs]   sp+0x000019c8 0x2bde892d
+[jihad-bs]   sp+0x000019f0 0x2bf93ae5
+[jihad-bs]   sp+0x00001a08 0x2bf93ae5
+[jihad-bs]   sp+0x00001a50 0x2c31f5af
+[jihad-bs]   sp+0x00001a58 0x2c03d271
+[jihad-bs]   sp+0x00001a68 0x2bd9a627
+[jihad-bs]   sp+0x00001ad0 0x2c03e5ad
+[jihad-bs]   sp+0x00001ae8 0x2c03c773
+[jihad-bs]   sp+0x00001af0 0x2c03e800
+[jihad-bs]   sp+0x00001b00 0x2c03eaf1
+[jihad-bs]   sp+0x00001c10 0x2c03c335
+[jihad-bs]   sp+0x00001c14 0x2c03c32d
+[jihad-bs]   sp+0x00002438 0x2c03c32d

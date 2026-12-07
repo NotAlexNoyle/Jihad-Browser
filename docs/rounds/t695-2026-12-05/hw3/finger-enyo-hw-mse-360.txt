@@ -1,0 +1,25 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-text st = [playing]
+CLOCK 0 s: line 11 wait
+WAIT ok 11-log: [jihad-omx] open: executing, 539 ms in all
+CLOCK 1 s: line 12 probe
+  probe c1: asked 3.3
+CLOCK 1 s: line 13 wait
+WAIT ok 13-text cap = [cap t=3.300 640x360 sum=88135078 grid=780b0436ab0453ff02fffe033f00f6c20ab5c860a529fed2fe000059a60236da44bca65b1300fda308f5a956fb1dffd2bf43083ac44253f91affff020000fd9d0ef8ac53fe01ffffeb180059a60153ff02ffff020001fda702fcac53fe01fffffe000059a60153ff02ffff020000fda500fdac53fd01fffffe00009e624598bb46ffff020000fd813ddf817edd01fffffe00009e614598bb46ffff020000fd8931e68974e501fffffe000059a60153ff02ffff0200]
+CLOCK 2 s: line 14 probe
+  probe c2: asked 14.966667
+CLOCK 3 s: line 15 wait
+WAIT ok 15-text cap = [cap t=14.967 640x360 sum=87364061 grid=780b0439ad0453ff02ffff020000fda600fdc34ce24ff9a7fe000059a60253ff02ffff021500fbc606c9b55eb502fffefe000059a60242f416b2ac5a3300fca007fbac53fe01ffffea14023bc43346ed47fefe030000fda20afaac53fe01ffffcb460158a70253ff02ffff020000fda600fdac53fd01fffffe0000639c0c5df50cffff020000fd833ae07f81dd01fffffe0000639b0c5df50cffff020000fd8831e48a74e501fffffe000059a60153ff02ffff020]
+CLOCK 4 s: line 16 probe
+  probe c3: asked 25
+CLOCK 5 s: line 17 wait
+WAIT ok 17-text cap = [cap t=25.000 640x360 sum=87196319 grid=790b0438ad0453ff02ffff020000fda600fdad52fa01fffffe000059a60253ff02ffff020000fda600fda55bfb01fffffe000059a60153ff02ffff020000fda600fdab5dee04fefcfb1d0559a60153ff02ffff020000fda600fda956fa01fffffb2c0160c50252ff09ffff020000fda500fcac53fd01fffffe00005da1063cfa1ca5f256000efd823be0807fdd01fffffe00005da10657fa07ffff020303fd8231e58c73de01fffffe000059a60153ff02ffff020]
+CLOCK 6 s: line 18 probe
+  probe go: play
+CLOCK 6 s: line 19 wait
+WAIT ok 19-text st = [ended]
+CLOCK 11 s: line 20 wait
+WAIT ok 20-text info = [size=640x360 t=30.067 dur=30.07 rs=4 frames=169/0 first=2786ms painted=151 decoded=273 stall=0 ok EV stalled@3.30+4708 seeking@14.97+5176 canplay@14.97+5678 seeked@14.97+5678 seeking@25.00+7012 canplay@25.00+7474 seeked@25.00+7474 playing@25.00+8416 pause@30.07+13460 ended@30.07+13462]
+CLOCK 12 s: line 21 wait
+CHECK ok 21-quiet: no line jihad-omx. not taken for 2 s
+CHECKS 1 FAILS 0

@@ -1,0 +1,29 @@
+CLOCK 0 s: line 10 wait
+WAIT ok 10-text st = [playing]
+CLOCK 2 s: line 11 wait
+WAIT ok 11-log: [jihad-omx] open: executing, 432 ms in all
+CLOCK 2 s: line 12 probe
+  probe c1: asked 3.3
+CLOCK 3 s: line 13 wait
+WAIT ok 13-text cap = [cap t=3.300 640x360 sum=88135078 grid=780b0436ab0453ff02fffe033f00f6c20ab5c860a529fed2fe000059a60236da44bca65b1300fda308f5a956fb1dffd2bf43083ac44253f91affff020000fd9d0ef8ac53fe01ffffeb180059a60153ff02ffff020001fda702fcac53fe01fffffe000059a60153ff02ffff020000fda500fdac53fd01fffffe00009e624598bb46ffff020000fd813ddf817edd01fffffe00009e614598bb46ffff020000fd8931e68974e501fffffe000059a60153ff02ffff0200]
+CLOCK 4 s: line 14 probe
+  probe c2: asked 14.966667
+CLOCK 5 s: line 15 wait
+WAIT ok 15-text cap = [cap t=14.967 854x480 sum=155936724 grid=a10a0353ac0153ff02ffff020202fba900fdbb51e93bfabcfe000053ac0153ff02ffff021203f9c105d5b05fc601fffffe000053ac0146f611c5bf452a02faa406fbaa56fe01fffff00e013ec1284bf136ffff020202fba707faaa56fe01ffffd6350253ac0253ff02ffff020202fba900fda956fd01fffffe00005ca30a5bf809ffff020302fb8140dd7f80e001fffffe00005ca30a5bf809ffff020202fb8836e3847be401fffffe000053ac0153ff02ffff02]
+CLOCK 6 s: line 16 probe
+  probe c3: asked 8.5
+CLOCK 7 s: line 17 wait
+WAIT ok 17-text cap = [cap t=8.500 640x360 sum=87407480 grid=790b0438ac0553ff02ffff020000fd9d09faa95cf501ffffed001b59a60153ff02ffff020000fda204fca75cf701ffffe9013f936c3f6ee406ffff020000fda600fdaa55fb01fffffe000059a50174cb04fcec02121be2a600fdb050fa01fffffe000059a60153ff02ffff02173fbf6b5abf916ef901fffffe0000609f185be819ffff020000fd833be0678fdd04b7fefc0005609f185be818ffff020000fd8931e58a75e601fffffe000059a60153ff02ffff0200]
+CLOCK 8 s: line 18 probe
+  probe go: play
+CLOCK 9 s: line 19 wait
+WAIT ok 19-text info = [size=854x480 t=11.105 dur=30.07 rs=4 frames=132/21 first=4016ms painted=88 decoded=224 stall=404 ok EV seeking@14.97+7636 canplay@14.97+8614 resize@14.97+8614 seeked@14.97+8616 seeking@8.50+9516 canplay@8.50+10260 resize@8.50+10262 seeked@8.50+10262 playing@8.50+11398 resize@10.80+13702]
+CLOCK 11 s: line 20 probe
+  probe c4: timing seek
+CLOCK 12 s: line 21 wait
+WAIT ok 21-text tm = [tm seek=822 ok]
+CLOCK 14 s: line 22 wait
+WAIT ok 22-text st = [ended]
+CLOCK 23 s: line 23 wait
+WAIT ok 23-log: [jihad-omx] create: 854x480 (shown 854x480), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CHECKS 0 FAILS 0

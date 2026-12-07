@@ -1,0 +1,55 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text st = [playing]
+CLOCK 0 s: line 15 wait
+WAIT ok 15-log: [jihad-omx] open: executing, 491 ms in all
+CLOCK 0 s: line 16 tap
+  tap at 67,337 -> clickAt 86 325
+CLOCK 4 s: line 17 wait
+WAIT ok 17-text info = [size=640x360 t=6.833 dur=30.02 rs=4 frames=208/58 first=2410ms painted=86 decoded=211 stall=16 ok EV waiting@0.00+642 resize@0.00+1640 loadedmetadata@0.00+1640 canplay@0.00+2300 playing@0.00+2300 fson+8774]
+CLOCK 6 s: line 18 wait
+WAIT ok 18-log: [jihad-bs] the page's full screen entered: the card told (page-fullscreen 1)
+CLOCK 6 s: line 19 wait
+WAIT ok 19-settled: the card's scroll 0 0
+CLOCK 7 s: line 20 shoot
+  frame kept: /media/internal/.jihad-finger/full_.last.raw
+CLOCK 8 s: line 21 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 8 s: line 22 wait
+WAIT ok 22-line: [jihad-bs] emitGeometry contentSize=1024x768 win=1024x768 mZoom=1.0449
+CLOCK 9 s: line 23 wait
+WAIT ok 23-settled: the card's scroll 0 0
+CLOCK 11 s: line 24 shoot
+  frame kept: /media/internal/.jihad-finger/full-landscape_.last.raw
+CLOCK 12 s: line 25 wait
+WAIT ok 25-text st = [playing]
+CLOCK 12 s: line 26 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 12 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] emitGeometry contentSize=768x1024 win=768x1024 mZoom=0.7500
+CLOCK 13 s: line 28 wait
+WAIT ok 28-settled: the card's scroll 0 0
+CLOCK 15 s: line 29 wait
+WAIT ok 29-text info = [size=640x360 t=16.400 dur=30.02 rs=4 frames=499/142 first=2410ms painted=183 decoded=501 stall=102 ok EV waiting@0.00+642 resize@0.00+1640 loadedmetadata@0.00+1640 canplay@0.00+2300 playing@0.00+2300 fson+8774]
+CLOCK 15 s: line 30 wait
+WAIT ok 30-text st = [playing]
+CLOCK 16 s: line 31 kernel-key
+  kernel key 1
+CLOCK 16 s: line 32 wait
+CHECK FAIL 32-wait-text: info never read fsoff within the bound
+  frame kept: /media/internal/.jihad-finger/32-wait-text_.last.raw
+CLOCK 30 s: line 33 wait
+CHECK FAIL 33-wait-log: no line the page.s full screen left in the daemon log within the bound
+  frame kept: /media/internal/.jihad-finger/33-wait-log_.last.raw
+CLOCK 37 s: line 34 wait
+WAIT ok 34-settled: the card's scroll 0 0
+CLOCK 39 s: line 35 shoot
+  frame kept: /media/internal/.jihad-finger/after_.last.raw
+CLOCK 39 s: line 36 wait
+CHECK FAIL 36-wait-text: st never read playing within the bound
+  frame kept: /media/internal/.jihad-finger/36-wait-text_.last.raw
+CLOCK 43 s: line 37 expect
+CHECK ok 37-url: load done uri=http://192.168.1.245:8078/jihad-hwvideo.html?<30 bytes>
+CLOCK 43 s: line 38 wait
+CHECK ok 38-quiet: no line FATAL SIGNAL for 3 s
+CHECKS 5 FAILS 3
+novacom: unexpected EOF from server

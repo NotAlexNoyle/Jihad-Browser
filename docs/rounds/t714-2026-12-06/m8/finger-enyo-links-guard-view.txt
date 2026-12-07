@@ -1,0 +1,251 @@
+CLOCK 0 s: line 33 wait
+WAIT ok 33-text state = [ready]
+CLOCK 0 s: line 34 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 3 s: line 35 expect
+CHECK ok 35-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 3 s: line 36 card-to
+CLOCK 5 s: line 37 expect
+CHECK ok 37-card-scroll: the card's scroll y 1200 (want 1200 within 10); the engine's 1200
+CLOCK 5 s: line 38 wait
+WAIT ok 38-still 0,140,756,930
+CLOCK 6 s: line 39 sample
+  sample view1 of 0,140,756,930: hash f3adf281
+CLOCK 7 s: line 40 tap
+  tap at 110,562 -> clickAt 111 1680
+CLOCK 10 s: line 41 wait
+WAIT ok 41-line: [jihad-bs] a server's redirect of the page to a mailto: address: handed off, its load ended with no document
+CLOCK 10 s: line 42 wait
+WAIT ok 42-line: [jihad-bs] the load ended in a handoff (a redirect to an app's address): no document, the page stays
+CLOCK 10 s: line 43 wait
+CHECK FAIL 43-wait-line: no line the load ended in a handoff: the page.s view put back as it stood within the bound
+  frame kept: /media/internal/.jihad-finger/43-wait-line_.last.raw
+CLOCK 34 s: line 44 wait
+WAIT ok 44-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 34 s: line 45 expect
+CHECK ok 45-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 34 s: line 46 expect
+CHECK ok 46-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 34 s: line 47 pause
+  pause 2000 ms (the slow human)
+CLOCK 36 s: line 48 shoot-screen
+  screen kept: /media/internal/.jihad-finger/view-scrolled-mailto_.screen.png
+CLOCK 37 s: line 49 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 38 s: line 50 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 46 s: line 51 expect
+CHECK ok 51-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 47 s: line 52 expect
+CHECK ok 52-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 47 s: line 53 wait
+WAIT ok 53-text state = [ready]
+CLOCK 48 s: line 54 wait
+WAIT ok 54-still 0,140,756,930
+CLOCK 49 s: line 55 expect
+CHECK FAIL 55-card-scroll: the card's scroll y 0 (want 1200 within 10); the engine's 0
+  frame kept: /media/internal/.jihad-finger/55-card-scroll_.last.raw
+CLOCK 50 s: line 56 expect
+CHECK ok 56-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 50 s: line 57 expect
+CHECK FAIL 57-region-equal: region 0,140-756,930: colours 348 hash e8f7cee7 rows 790 uniform 657 light 140-281 blue 482-681, the sample's hash f3adf281
+  frame kept: /media/internal/.jihad-finger/57-region-equal_.last.raw
+CLOCK 50 s: line 58 drag
+CLOCK 53 s: line 59 wait
+WAIT ok 59-still 0,140,756,930
+CLOCK 54 s: line 60 expect
+CHECK FAIL 60-card-scroll-min: the card's scroll y 295 (want at least 1300)
+  frame kept: /media/internal/.jihad-finger/60-card-scroll-min_.last.raw
+CLOCK 55 s: line 61 sample
+  sample view2 of 0,140,756,930: hash aec3538d
+CLOCK 55 s: line 62 tap
+  tap at 110,500 -> clickAt 111 1780
+CLOCK 60 s: line 63 wait
+WAIT ok 63-line: [jihad-bs] a server's redirect of the page to a tel: address: handed off, its load ended with no document
+CLOCK 60 s: line 64 wait
+CHECK FAIL 64-wait-line: no line the load ended in a handoff: the page.s view put back as it stood within the bound
+  frame kept: /media/internal/.jihad-finger/64-wait-line_.last.raw
+CLOCK 83 s: line 65 wait
+WAIT ok 65-line: [jihad-bs] url handed off: tel to com.palm.app.phone
+CLOCK 83 s: line 66 expect
+CHECK ok 66-no-file: no file /tmp/jihad-fl-apps/com.palm.app.phone.shut
+CLOCK 83 s: line 67 expect
+CHECK ok 67-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 1$]
+CLOCK 83 s: line 68 card-away
+  com.palm.app.phone asked to the front (the log marked), the card behind it
+CLOCK 85 s: line 69 card-back
+  the other app closed (0 s off the list), the card came to the front by itself, no tap (the log marked)
+CLOCK 93 s: line 70 expect
+CHECK ok 70-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 96 s: line 71 expect
+CHECK ok 71-file: /tmp/jihad-fl-apps/com.palm.app.phone.shut (5 bytes) holds [shut]
+CLOCK 96 s: line 72 wait
+WAIT ok 72-text state = [ready]
+CLOCK 97 s: line 73 wait
+WAIT ok 73-still 0,140,756,930
+CLOCK 98 s: line 74 expect
+CHECK FAIL 74-card-scroll-min: the card's scroll y 0 (want at least 1300)
+  frame kept: /media/internal/.jihad-finger/74-card-scroll-min_.last.raw
+CLOCK 98 s: line 75 expect
+CHECK ok 75-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 99 s: line 76 expect
+CHECK FAIL 76-region-equal: region 0,140-756,930: colours 348 hash e8f7cee7 rows 790 uniform 657 light 140-281 blue 482-681, the sample's hash aec3538d
+  frame kept: /media/internal/.jihad-finger/76-region-equal_.last.raw
+CLOCK 99 s: line 77 card-to
+CLOCK 101 s: line 78 wait
+WAIT ok 78-still 0,140,756,930
+CLOCK 102 s: line 79 pinch
+  pinch 384 560 150 300
+CLOCK 103 s: line 80 wait
+WAIT ok 80-zoom
+CLOCK 105 s: line 81 wait
+WAIT ok 81-settled: the card's scroll 137 1370
+CLOCK 106 s: line 82 expect
+CHECK ok 82-zoom-min: zoom 1.5529 (at least 1.3)
+CLOCK 106 s: line 83 expect
+CHECK ok 83-visible: view-sms on the screen at 439,688-719,781 (the reach ends at 1024, keyboard 0)
+CLOCK 108 s: line 84 wait
+WAIT ok 84-still 0,140,756,930
+CLOCK 110 s: line 85 sample
+  sample view3 of 0,140,756,930: hash fd70079a
+CLOCK 111 s: line 86 tap
+  tap at 579,734 -> clickAt 510 1790
+CLOCK 113 s: line 87 wait
+WAIT ok 87-line: [jihad-bs] a server's redirect of the page to a sms: address: handed off, its load ended with no document
+CLOCK 114 s: line 88 wait
+CHECK FAIL 88-wait-line: no line the load ended in a handoff: the page.s view put back as it stood within the bound
+  frame kept: /media/internal/.jihad-finger/88-wait-line_.last.raw
+CLOCK 138 s: line 89 wait
+WAIT ok 89-line: [jihad-bs] url handed off: sms to com.palm.app.messaging
+CLOCK 138 s: line 90 expect
+CHECK ok 90-no-file: no file /tmp/jihad-fl-apps/com.palm.app.messaging.shut
+CLOCK 138 s: line 91 expect
+CHECK ok 91-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 1$]
+CLOCK 138 s: line 92 pause
+  pause 2000 ms (the slow human)
+CLOCK 140 s: line 93 shoot-screen
+  screen kept: /media/internal/.jihad-finger/view-zoomed-sms_.screen.png
+CLOCK 141 s: line 94 card-away
+  com.palm.app.messaging asked to the front (the log marked), the card behind it
+CLOCK 142 s: line 95 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 149 s: line 96 expect
+CHECK ok 96-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 150 s: line 97 expect
+CHECK ok 97-file: /tmp/jihad-fl-apps/com.palm.app.messaging.shut (5 bytes) holds [shut]
+CLOCK 151 s: line 98 wait
+WAIT ok 98-text state = [ready]
+CLOCK 151 s: line 99 wait
+WAIT ok 99-still 0,140,756,930
+CLOCK 152 s: line 100 expect
+CHECK ok 100-zoom-min: zoom 1.5529 (at least 1.3)
+CLOCK 152 s: line 101 expect
+CHECK FAIL 101-region-near: the picture against the sample view3: difference 27.8 (wanted 2 or less)
+  frame kept: /media/internal/.jihad-finger/101-region-near_.last.raw
+CLOCK 153 s: line 102 launch
+WAIT ok 102-launch: load done
+CLOCK 157 s: line 103 wait
+WAIT ok 103-text state = [ready]
+CLOCK 158 s: line 104 wait
+WAIT ok 104-still 0,140,756,930
+CLOCK 159 s: line 105 expect
+CHECK ok 105-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 159 s: line 106 wait
+WAIT ok 106-rect movie
+CLOCK 159 s: line 107 card-to
+CLOCK 161 s: line 108 wait
+WAIT ok 108-content movie
+CLOCK 162 s: line 109 wait
+WAIT ok 109-still movie
+CLOCK 164 s: line 110 expect
+CHECK ok 110-flash-drawn: drawn: region 420,363-740,601: colours 25 hash e39c80a8 rows 238 uniform 0 light none blue none
+CLOCK 164 s: line 111 sample
+  sample movie4 of movie: hash e39c80a8
+CLOCK 165 s: line 112 wait
+WAIT ok 112-still 0,140,400,930
+CLOCK 166 s: line 113 sample
+  sample view4 of 0,140,400,930: hash 2a3f1583
+CLOCK 166 s: line 114 tap
+  tap at 110,562 -> clickAt 111 1680
+CLOCK 169 s: line 115 wait
+WAIT ok 115-line: [jihad-bs] a server's redirect of the page to a mailto: address: handed off, its load ended with no document
+CLOCK 169 s: line 116 wait
+CHECK FAIL 116-wait-line: no line the load ended in a handoff: the page.s view put back as it stood within the bound
+  frame kept: /media/internal/.jihad-finger/116-wait-line_.last.raw
+CLOCK 192 s: line 117 wait
+WAIT ok 117-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 192 s: line 118 expect
+CHECK ok 118-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 192 s: line 119 expect
+CHECK ok 119-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 2$]
+CLOCK 192 s: line 120 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 193 s: line 121 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 200 s: line 122 expect
+CHECK ok 122-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 201 s: line 123 expect
+CHECK ok 123-file: /tmp/jihad-fl-apps/com.palm.app.email.shut (5 bytes) holds [shut]
+CLOCK 201 s: line 124 wait
+WAIT ok 124-text state = [ready]
+CLOCK 201 s: line 125 wait
+CHECK FAIL 125-wait-content: no content in movie within the bound
+  frame kept: /media/internal/.jihad-finger/125-wait-content_.last.raw
+CLOCK 272 s: line 126 wait
+CHECK FAIL 126-wait-still: the region movie never held still
+  frame kept: /media/internal/.jihad-finger/126-wait-still_.last.raw
+CLOCK 315 s: line 127 expect
+CHECK FAIL 127-card-scroll: the card's scroll y 0 (want 1200 within 10); the engine's 0
+  frame kept: /media/internal/.jihad-finger/127-card-scroll_.last.raw
+CLOCK 316 s: line 128 expect
+CHECK ok 128-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 316 s: line 129 expect
+CHECK FAIL 129-flash-drawn: not drawn: 
+  frame kept: /media/internal/.jihad-finger/129-flash-drawn_.last.raw
+CLOCK 317 s: line 130 expect
+CHECK FAIL 130-region-near: the picture against the sample movie4: difference (none read) (wanted 2 or less)
+  frame kept: /media/internal/.jihad-finger/130-region-near_.last.raw
+CLOCK 318 s: line 131 expect
+CHECK FAIL 131-region-equal: region 0,140-400,930: colours 8 hash 3c42c9e5 rows 790 uniform 790 light 140-281 blue 482-681, the sample's hash 2a3f1583
+  frame kept: /media/internal/.jihad-finger/131-region-equal_.last.raw
+CLOCK 319 s: line 132 shoot
+  frame kept: /media/internal/.jihad-finger/view-movie-back_.last.raw
+CLOCK 319 s: line 133 expect
+CHECK ok 133-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [email drafts read ok]
+CLOCK 319 s: line 134 expect
+CHECK ok 134-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [message drafts read ok]
+CLOCK 319 s: line 135 expect
+CHECK ok 135-file: /tmp/jihad-fl-apps/reads.state (176 bytes) holds [history read ok]
+CLOCK 319 s: line 137 expect
+CHECK ok 137-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 319 s: line 138 expect
+CHECK ok 138-file: /tmp/jihad-fl-apps/calls.state (42 bytes) holds [call state read ok]
+CLOCK 319 s: line 139 expect
+CHECK ok 139-no-file: no file /tmp/jihad-fl-apps/call-active
+CLOCK 319 s: line 140 expect
+CHECK ok 140-url: load done uri=http://192.168.1.245:8077/jihad-links-guard.html?<14 bytes>
+CLOCK 319 s: line 141 inject
+  inject title
+CLOCK 319 s: line 142 wait
+WAIT ok 142-line: [jihad-bs] inject title=[jihad-links-guard]
+CLOCK 320 s: line 143 expect
+CHECK ok 143-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (370859 bytes) lacks [loaderr failed=1]
+CLOCK 320 s: line 146 expect
+CHECK ok 146-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (371426 bytes) lacks [createPage -> card]
+CLOCK 321 s: line 149 expect
+CHECK ok 149-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (372125 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 321 s: line 152 expect
+CHECK ok 152-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (372515 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 321 s: line 155 expect
+CHECK FAIL 155-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log holds [not handed off\|no window to ask for\|no page has the window\|its view left as it is]
+  frame kept: /media/internal/.jihad-finger/155-file-lacks_.last.raw
+CLOCK 322 s: line 158 expect
+CHECK ok 158-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (373337 bytes) lacks [zandavel]
+CLOCK 322 s: line 161 expect
+CHECK ok 161-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (374112 bytes) lacks [312-555-01]
+CLOCK 323 s: line 164 expect
+CHECK ok 164-file-lacks: /var/log/messages (1835874 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CLOCK 324 s: line 165 expect
+CHECK ok 165-file-lacks: /var/log/messages (1835874 bytes) lacks [jihad-browser[a-z-]*: .*312-555-01]
+CHECKS 58 FAILS 17
+novacom: unexpected EOF from server

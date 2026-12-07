@@ -1,0 +1,19 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text st = [playing]
+CLOCK 0 s: line 12 probe
+  probe c1: asked 3.3
+CLOCK 1 s: line 13 wait
+WAIT ok 13-text cap = [cap t=3.300 640x360 sum=88450012 grid=780b0437ac0453ff02fbf60a4d00f4c20bb5c860a616fee9fe000059a50a36d454c0ae530600fda308f5aa56fa2ffebbb253093ac43c53fd09ffff020001fd9e0ff8ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda500fdac53fd01fffffe0000a95751a3b051ffff020000fd813ce0817ddf01fffffe0000a95751a3b051ffff020000fd8832e58a74e601fffffe0000629d0a5cf60bffff0200]
+CLOCK 2 s: line 14 wait
+WAIT ok 14-settled: the card's scroll 0 0
+CLOCK 3 s: line 15 wait
+WAIT ok 15-still sel:video
+CLOCK 5 s: line 16 shoot
+  frame kept: /media/internal/.jihad-finger/rest_.last.raw
+CLOCK 6 s: line 17 probe
+  probe go: play
+CLOCK 6 s: line 18 wait
+WAIT ok 18-text st = [playing]
+CLOCK 6 s: line 19 wait
+CHECK ok 19-quiet: no line FATAL SIGNAL for 3 s
+CHECKS 1 FAILS 0

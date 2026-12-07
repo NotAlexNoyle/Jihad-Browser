@@ -1,0 +1,23 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-text st = [playing]
+CLOCK 0 s: line 14 wait
+CHECK ok 14-quiet: no line [jihad-omx] open for 2 s
+CLOCK 3 s: line 15 probe
+  probe c1: asked 3.3
+CLOCK 4 s: line 16 wait
+WAIT ok 16-text cap = [cap t=3.300 640x360 sum=88471955 grid=780b0437ac0453ff02fbf60a4c01f5c20bb7c860a616fee9fe000059a50a36d454beaf520500fda308f5aa55fa30febcb353093ac43b53fd09ffff020001fd9e0ff7ac53fe01fffff9080059a60153ff02ffff020000fda600fdac53fe01fffffe0000629d0a5cf60bffff020000fda501fdac53fd01fffffe0000a95651a3af51ffff020000fd823de0817ddf01fffffe0000a95651a3af51ffff020000fd8832e58b74e501fffffe0000629d0a5cf60bffff0200]
+CLOCK 4 s: line 17 probe
+  probe c2: asked 14.966667
+CLOCK 5 s: line 18 wait
+WAIT ok 18-text cap = [cap t=14.967 640x360 sum=87322331 grid=780b0438ad0453ff02ffff020000fda600fdcc4ccd50f9a5fe000059a60153ff02ffff022900fac607c6ac60c901fffffe000059a60139ea2db1aa5b2000fd9f07fbac53fe01ffffd62b023ac53550f630ffff020000fda40af9ac53fe01ffffdf2f0159a60153ff02ffff020000fda501fdac53fd01fffffe0000609f085af809ffff020000fd823ce0807fde01fffffe0000609f085af809ffff020000fd8832e58a75e501fffffe000059a60153ff02ffff020]
+CLOCK 5 s: line 19 probe
+  probe c3: asked 25
+CLOCK 5 s: line 20 wait
+WAIT ok 20-text cap = [cap t=25.000 640x360 sum=87190639 grid=790b0438ac0453ff02ffff020000fda600fdac53fb02fefefe000059a60153ff02ffff020000fda600fda45bfb01fffffe000059a60153ff02ffff020000fda600fdab5dee04fefcfc0f0559a60153ff02ffff020000fda600fda957fa01fffffb3b015dc50253ff05ffff020000fda500fdac53fd01fffffe00005ca30438fc21a5f1560009fd823ce0807fdd01fffffe00005ca30456fc05feff030308fd8132e58a75e201fffffe000059a60153ff02ffff020]
+CLOCK 7 s: line 21 probe
+  probe go: play
+CLOCK 7 s: line 22 wait
+WAIT ok 22-text st = [ended]
+CLOCK 13 s: line 23 wait
+WAIT ok 23-text info = [size=640x360 t=30.023 dur=30.02 rs=2 frames=313/87 first=1278ms painted=157 decoded=371 EV seeked@3.30+7316 seeking@14.97+8014 canplay@14.97+8326 seeked@14.97+8326 seeking@25.00+9054 canplay@25.00+9420 seeked@25.00+9420 playing@25.00+10566 pause@30.02+15840 ended@30.02+15842]
+CHECKS 1 FAILS 0

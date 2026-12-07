@@ -1,0 +1,97 @@
+CLOCK 0 s: line 24 wait
+WAIT ok 24-text state = [ready]
+CLOCK 0 s: line 25 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 5 s: line 26 expect
+CHECK ok 26-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 5 s: line 27 wait
+WAIT ok 27-still 0,140,756,930
+CLOCK 7 s: line 28 sample
+  sample page of 0,140,756,930: hash 0ffb1fd7
+CLOCK 7 s: line 29 tap
+  tap at 110,163 -> clickAt 111 90, seen 870 ms after the tap
+CLOCK 9 s: line 30 wait
+WAIT ok 30-line: [jihad-bs] url handed off: tel to com.palm.app.phone
+CLOCK 9 s: line 31 expect
+CHECK ok 31-no-file: no file /tmp/jihad-fl-apps/com.palm.app.phone.shut
+CLOCK 11 s: line 32 expect
+CHECK ok 32-file: /tmp/jihad-fl-apps/com.palm.app.phone.opened (9 bytes) holds [^opened 1$]
+CLOCK 11 s: line 33 pause
+  pause 2000 ms (the slow human)
+CLOCK 13 s: line 34 shoot-screen
+  screen kept: /media/internal/.jihad-finger/tap-tel_.screen.png
+CLOCK 15 s: line 35 card-away
+  com.palm.app.phone asked to the front (the log marked), the card behind it
+CLOCK 16 s: line 36 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 25 s: line 37 expect
+CHECK ok 37-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 29 s: line 38 expect
+CHECK ok 38-file: /tmp/jihad-fl-apps/com.palm.app.phone.shut (5 bytes) holds [shut]
+CLOCK 29 s: line 39 wait
+WAIT ok 39-text state = [ready]
+CLOCK 30 s: line 40 wait
+WAIT ok 40-still 0,140,756,930
+CLOCK 31 s: line 41 expect
+CHECK ok 41-region-equal: region 0,140-756,930: colours 534 hash 0ffb1fd7 rows 790 uniform 257 light 140-929 blue none = the sample's hash
+CLOCK 31 s: line 42 tap
+  tap at 110,243 -> clickAt 111 170, seen 780 ms after the tap
+CLOCK 33 s: line 43 wait
+WAIT ok 43-line: [jihad-bs] url handed off: sms to com.palm.app.messaging
+CLOCK 33 s: line 44 expect
+CHECK ok 44-no-file: no file /tmp/jihad-fl-apps/com.palm.app.messaging.shut
+CLOCK 35 s: line 45 expect
+CHECK ok 45-file: /tmp/jihad-fl-apps/com.palm.app.messaging.opened (9 bytes) holds [^opened 1$]
+CLOCK 35 s: line 46 pause
+  pause 2000 ms (the slow human)
+CLOCK 37 s: line 47 shoot-screen
+  screen kept: /media/internal/.jihad-finger/tap-sms_.screen.png
+CLOCK 40 s: line 48 card-away
+  com.palm.app.messaging asked to the front (the log marked), the card behind it
+CLOCK 41 s: line 49 card-back
+  the other app closed (0 s off the list), the card tapped in the card view (the log marked)
+CLOCK 53 s: line 50 expect
+CHECK ok 50-no-file: no file /tmp/jihad-fl-apps/reads.owed
+CLOCK 53 s: line 51 expect
+CHECK ok 51-file: /tmp/jihad-fl-apps/com.palm.app.messaging.shut (5 bytes) holds [shut]
+CLOCK 54 s: line 52 wait
+WAIT ok 52-text state = [ready]
+CLOCK 54 s: line 53 wait
+WAIT ok 53-still 0,140,756,930
+CLOCK 55 s: line 54 expect
+CHECK ok 54-region-equal: region 0,140-756,930: colours 534 hash 0ffb1fd7 rows 790 uniform 257 light 140-929 blue none = the sample's hash
+CLOCK 55 s: line 55 expect
+CHECK ok 55-file: /tmp/jihad-fl-apps/reads.state (402 bytes) holds [email drafts read ok]
+CLOCK 55 s: line 56 expect
+CHECK ok 56-file: /tmp/jihad-fl-apps/reads.state (402 bytes) holds [message drafts read ok]
+CLOCK 55 s: line 59 expect
+CHECK ok 59-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 55 s: line 60 expect
+CHECK ok 60-file: /tmp/jihad-fl-apps/calls.state (41 bytes) holds [call state read ok]
+CLOCK 55 s: line 61 expect
+CHECK ok 61-no-file: no file /tmp/jihad-fl-apps/call-active
+CLOCK 55 s: line 62 expect
+CHECK ok 62-url: load done uri=http://192.168.1.245:8077/jihad-links-ways.html
+CLOCK 56 s: line 63 inject
+  inject title
+CLOCK 56 s: line 64 wait
+WAIT ok 64-line: [jihad-bs] inject title=[jihad-links-ways]
+CLOCK 56 s: line 67 expect
+CHECK ok 67-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (85667 bytes) lacks [loaderr failed=1]
+CLOCK 56 s: line 70 expect
+CHECK ok 70-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (85667 bytes) lacks [createPage -> card]
+CLOCK 56 s: line 73 expect
+CHECK ok 73-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (85667 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 56 s: line 76 expect
+CHECK ok 76-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (85667 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 56 s: line 79 expect
+CHECK ok 79-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (85667 bytes) lacks [not handed off\|no window to ask for\|no page has the window]
+CLOCK 56 s: line 82 expect
+CHECK ok 82-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (85667 bytes) lacks [zandavel]
+CLOCK 56 s: line 85 expect
+CHECK ok 85-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (85768 bytes) lacks [312-555-01]
+CLOCK 57 s: line 86 expect
+CHECK ok 86-file-lacks: /var/log/messages (247860 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CLOCK 57 s: line 87 expect
+CHECK ok 87-file-lacks: /var/log/messages (247860 bytes) lacks [jihad-browser[a-z-]*: .*312-555-01]
+CHECKS 26 FAILS 0

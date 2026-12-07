@@ -1,0 +1,63 @@
+CLOCK 0 s: line 17 wait
+WAIT ok 17-text st = [playing]
+CLOCK 1 s: line 18 wait
+WAIT ok 18-log: [jihad-omx] open: executing, 490 ms in all
+CLOCK 1 s: line 19 pinch
+  pinch 150 300 120 180 700
+CLOCK 2 s: line 20 wait
+WAIT ok 20-settled: the card's scroll 42 62
+CLOCK 4 s: line 21 tap
+  tap at 43,342 -> clickAt 85 324
+CLOCK 7 s: line 22 wait
+WAIT ok 22-text info = [size=640x360 t=10.056 dur=30.02 rs=4 frames=317/56 first=1768ms painted=132 decoded=320 stall=400 ok EV waiting@0.00+294 resize@0.00+798 loadedmetadata@0.00+800 canplay@0.00+1586 playing@0.00+1586 fson+11862]
+CLOCK 9 s: line 23 wait
+WAIT ok 23-log: [jihad-bs] the page's full screen entered: the card told (page-fullscreen 1)
+CLOCK 9 s: line 24 wait
+WAIT ok 24-settled: the card's scroll 42 62
+CLOCK 11 s: line 25 shoot
+  frame kept: /media/internal/.jihad-finger/full_.last.raw
+CLOCK 12 s: line 26 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 12 s: line 27 wait
+WAIT ok 27-line: [jihad-bs] emitGeometry contentSize=1024x768 win=1024x768 mZoom=1.0036
+CLOCK 13 s: line 28 wait
+WAIT ok 28-settled: the card's scroll 2 3
+CLOCK 16 s: line 29 shoot
+  frame kept: /media/internal/.jihad-finger/full-landscape_.last.raw
+CLOCK 17 s: line 30 wait
+WAIT ok 30-text st = [playing]
+CLOCK 17 s: line 31 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 17 s: line 32 wait
+WAIT ok 32-line: [jihad-bs] emitGeometry contentSize=768x1024 win=768x1024 mZoom=1.0036
+CLOCK 18 s: line 33 wait
+WAIT ok 33-settled: the card's scroll 2 0
+CLOCK 21 s: line 34 wait
+CHECK FAIL 34-wait-text: info never read  t=1 within the bound
+  frame kept: /media/internal/.jihad-finger/34-wait-text_.last.raw
+CLOCK 47 s: line 35 wait
+CHECK FAIL 35-wait-text: st never read playing within the bound
+  frame kept: /media/internal/.jihad-finger/35-wait-text_.last.raw
+CLOCK 51 s: line 36 kernel-key
+  kernel key 1
+CLOCK 51 s: line 37 wait
+WAIT ok 37-settled: the card's scroll 2 0
+CLOCK 53 s: line 38 probe
+  probe x: exit full screen
+CLOCK 53 s: line 39 wait
+WAIT ok 39-text info = [size=640x360 t=30.023 dur=30.02 rs=2 frames=899/246 first=1768ms painted=298 decoded=900 stall=400 ok EV waiting@0.00+294 resize@0.00+798 loadedmetadata@0.00+800 canplay@0.00+1586 playing@0.00+1586 fson+11862 pause@30.02+32082 ended@30.02+32084 fsoff+56836]
+CLOCK 53 s: line 40 wait
+WAIT ok 40-log: [jihad-bs] the page's full screen left: the card told (page-fullscreen 0)
+CLOCK 54 s: line 41 wait
+WAIT ok 41-settled: the card's scroll 3 0
+CLOCK 55 s: line 42 shoot
+  frame kept: /media/internal/.jihad-finger/after_.last.raw
+CLOCK 56 s: line 43 wait
+CHECK FAIL 43-wait-text: st never read playing within the bound
+  frame kept: /media/internal/.jihad-finger/43-wait-text_.last.raw
+CLOCK 59 s: line 44 expect
+CHECK ok 44-url: load done uri=http://192.168.1.245:8078/jihad-hwvideo.html?<30 bytes>
+CLOCK 60 s: line 45 wait
+CHECK ok 45-quiet: no line FATAL SIGNAL for 3 s
+CHECKS 5 FAILS 3
+novacom: unexpected EOF from server

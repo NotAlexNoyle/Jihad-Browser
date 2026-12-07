@@ -1,0 +1,27 @@
+CLOCK 0 s: line 14 wait
+WAIT ok 14-text st = [playing]
+CLOCK 0 s: line 15 wait
+CHECK FAIL 15-wait-line: no line [jihad-omx] open: executing within the bound
+  frame kept: /media/internal/.jihad-finger/15-wait-line_.last.raw
+CLOCK 9 s: line 16 probe
+  probe c1: asked 3.3
+CLOCK 9 s: line 17 wait
+WAIT ok 17-text cap = [cap t=3.300 854x480 sum=157948477 grid=a0090453ac0153ff02fcf9083d02f5bd08c7bf61ba19fee5fe000053ab073edd42cfc23f0502fba706f6a758fb1bffd6c241083dc12d53fe05ffff020304faa30cf9aa56fe01fffffc030053ac0153ff02ffff020202fba900fdaa56fe01fffffe00005ba40a5bf70affff020202fba900fda956fe01fffffe0000a45b52a2b150ffff020202fb8140de7e80e001fffffe0000a45b52a2b150ffff020202fb8836e3847ae501fffffe00005ba30a5bf70affff020]
+CLOCK 11 s: line 18 probe
+  probe c2: asked 14.966667
+CLOCK 11 s: line 19 wait
+WAIT ok 19-text cap = [cap t=14.967 854x480 sum=155874676 grid=a10a0453ac0153ff02ffff020202fba900fdc350d83bfbbbfe000053ac0153ff02ffff022203f8c005d3a861d601fffffe000053ac013eee22c5bf451a02fba406fbaa56fe01ffffe020023dc12853f925ffff020202fba707faaa56fe01ffffe6240153ac0253ff02ffff020202fba900fda956fe01fffffe000059a60758fa07ffff020302fb8140de7f80e101fffffe000059a60758fa07ffff020202fb8836e2857ae401fffffe000053ac0153ff02ffff02]
+CLOCK 12 s: line 20 probe
+  probe c3: asked 25
+CLOCK 13 s: line 21 wait
+WAIT ok 21-text cap = [cap t=25.000 854x480 sum=155690909 grid=a10a0353ac0153ff02ffff020202fba900fdaa55fc01fffffe000053ac0153ff02ffff020202fba900fda35cfb01fffffe000053ac0153ff02ffff020202fba900fda95ef103fefdfd0b0353ac0153ff02ffff020202fba900fda758fb01fffffb2d0157c20254ff04ffff020202fba900fda956fd01fffffe000055a9043ffd1bbbf4420209fb8240de7d81e001fffffe000055a90455fd04ffff020508fa8437e2857be301fffffe000053ac0153ff02ffff02]
+CLOCK 14 s: line 22 probe
+  probe go: play
+CLOCK 15 s: line 23 wait
+WAIT ok 23-text st = [ended]
+CLOCK 20 s: line 24 wait
+WAIT ok 24-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=496/156 first=1614ms painted=251 decoded=526 EV seeked@3.30+13686 seeking@14.97+14826 canplay@14.97+15296 seeked@14.97+15304 seeking@25.00+16704 canplay@25.00+17144 seeked@25.00+17144 playing@25.00+18272 pause@30.02+23558 ended@30.02+23560]
+CLOCK 21 s: line 25 wait
+CHECK ok 25-quiet: no line [jihad-omx] not taken for 2 s
+CHECKS 2 FAILS 1
+novacom: unexpected EOF from server

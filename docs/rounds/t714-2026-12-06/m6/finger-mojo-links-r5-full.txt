@@ -1,0 +1,74 @@
+CLOCK 0 s: line 35 wait
+WAIT ok 35-text state = [ready]
+CLOCK 0 s: line 36 expect
+CHECK FAIL 36-file: /media/internal/.jihad-mail-bench-account lacks [^[A-Za-z0-9]]
+  frame kept: /media/internal/.jihad-finger/36-file_.last.raw
+CLOCK 0 s: line 37 calibrate
+calibrated (mojo): the page's top on the screen 73 (the table said 73, the tap at y 149 landed on document y 76)
+CLOCK 6 s: line 38 expect
+CHECK ok 38-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 6 s: line 39 wait
+WAIT ok 39-still 0,140,756,930
+CLOCK 7 s: line 40 sample
+  sample page of 0,140,756,930: hash 98e65227
+CLOCK 8 s: line 41 tap
+  tap at 110,163 -> clickAt 111 90
+CLOCK 10 s: line 42 wait
+WAIT ok 42-line: [jihad-bs] url handed off: mailto to com.palm.app.email
+CLOCK 10 s: line 43 expect
+CHECK ok 43-no-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut
+CLOCK 11 s: line 44 expect
+CHECK ok 44-file: /tmp/jihad-fl-apps/com.palm.app.email.opened (9 bytes) holds [^opened 1$]
+CLOCK 11 s: line 45 wait
+CHECK ok 45-quiet: no line loaderr failed=1\|createPage -> card for 6 s
+CLOCK 17 s: line 46 wait
+WAIT ok 46-still 0,460,740,740
+CLOCK 18 s: line 47 shoot-screen
+  screen kept: /media/internal/.jihad-finger/r5-full_.screen.png
+CLOCK 20 s: line 48 card-away
+  com.palm.app.email asked to the front (the log marked), the card behind it
+CLOCK 20 s: line 49 card-back
+  the other app closed (10 s off the list), the card tapped in the card view, NO thaw within 6 s (another card in front?) (the log marked)
+CLOCK 53 s: line 50 expect
+CHECK FAIL 50-no-file: still there after 30 s: /tmp/jihad-fl-apps/reads.owed 
+  frame kept: /media/internal/.jihad-finger/50-no-file_.last.raw
+CLOCK 87 s: line 51 expect
+CHECK FAIL 51-file: no file /tmp/jihad-fl-apps/com.palm.app.email.shut on the device
+  frame kept: /media/internal/.jihad-finger/51-file_.last.raw
+CLOCK 88 s: line 52 wait
+WAIT ok 52-text state = [ready]
+CLOCK 88 s: line 53 wait
+WAIT ok 53-still 0,140,756,930
+CLOCK 89 s: line 54 expect
+CHECK FAIL 54-region-equal: region 0,140-756,930: colours 360 hash 349a07e2 rows 790 uniform 0 light 140-929 blue none, the sample's hash 98e65227
+  frame kept: /media/internal/.jihad-finger/54-region-equal_.last.raw
+CLOCK 90 s: line 55 expect
+CHECK ok 55-file: /tmp/jihad-fl-apps/reads.state (159 bytes) holds [email drafts read ok]
+CLOCK 90 s: line 56 expect
+CHECK ok 56-file: /tmp/jihad-fl-apps/reads.state (159 bytes) holds [message drafts read ok]
+CLOCK 90 s: line 59 expect
+CHECK ok 59-no-file: no file /tmp/jihad-fl-apps/new-*
+CLOCK 90 s: line 60 expect
+CHECK ok 60-url: load done uri=http://192.168.1.245:8077/jihad-links-r5.html
+CLOCK 90 s: line 61 inject
+  inject title
+CLOCK 90 s: line 62 wait
+WAIT ok 62-line: [jihad-bs] inject title=[jihad-links-r5]
+CLOCK 90 s: line 65 expect
+CHECK ok 65-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (72403 bytes) lacks [loaderr failed=1]
+CLOCK 90 s: line 68 expect
+CHECK ok 68-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (72403 bytes) lacks [createPage -> card]
+CLOCK 90 s: line 71 expect
+CHECK ok 71-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (72403 bytes) lacks [uri=\(mailto\|tel\|sms\):]
+CLOCK 90 s: line 74 expect
+CHECK ok 74-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (72403 bytes) lacks [openUrl https\|load done uri=https]
+CLOCK 91 s: line 77 expect
+CHECK ok 77-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (72403 bytes) lacks [not handed off\|no window to ask for\|no page has the window\|too long to hand off]
+CLOCK 91 s: line 80 expect
+CHECK ok 80-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (72403 bytes) lacks [zandavel]
+CLOCK 91 s: line 83 expect
+CHECK ok 83-file-lacks: /var/palm/jihad/mojo/daemon-gpu.log (72403 bytes) lacks [example\.\(com\|org\|net\)]
+CLOCK 91 s: line 84 expect
+CHECK ok 84-file-lacks: /var/log/messages (600022 bytes) lacks [jihad-browser[a-z-]*: .*zandavel]
+CHECKS 20 FAILS 4
+novacom: unexpected EOF from server

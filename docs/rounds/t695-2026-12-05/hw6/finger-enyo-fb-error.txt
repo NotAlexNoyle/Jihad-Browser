@@ -1,0 +1,16 @@
+CLOCK 0 s: line 9 wait
+WAIT ok 9-text st = [playing]
+CLOCK 0 s: line 10 wait
+WAIT ok 10-log: [jihad-omx] fallback: the hardware decoder was given up in mid-stream (the component reported error 0x80001009); the reader was told 29 ms after that, 72 ms after the hardware's last picture (or its open or flush); software goes on from the last picture returned
+CLOCK 1 s: line 11 wait
+CHECK FAIL 11-wait-text: info never read  t=6. within the bound
+  frame kept: /media/internal/.jihad-finger/11-wait-text_.last.raw
+CLOCK 38 s: line 12 wait
+CHECK FAIL 12-wait-text: st never read playing within the bound
+  frame kept: /media/internal/.jihad-finger/12-wait-text_.last.raw
+CLOCK 42 s: line 13 wait
+WAIT ok 13-text info = [size=640x360 t=30.023 dur=30.02 rs=2 frames=898/114 first=1948ms painted=606 decoded=824 stall=68 ok EV waiting@0.00+446 resize@0.00+1292 loadedmetadata@0.00+1292 canplay@0.00+1872 playing@0.00+1890 pause@30.02+32294 ended@30.02+32294]
+CLOCK 42 s: line 14 wait
+CHECK ok 14-quiet: no line FATAL SIGNAL for 2 s
+CHECKS 3 FAILS 2
+novacom: unexpected EOF from server

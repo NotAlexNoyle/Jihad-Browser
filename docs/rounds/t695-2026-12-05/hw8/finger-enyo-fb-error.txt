@@ -1,0 +1,11 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text st = [playing]
+CLOCK 0 s: line 12 wait
+WAIT ok 12-log: [jihad-omx] fallback: the hardware decoder was given up in mid-stream (the component reported error 0x80001009); the reader was told 34 ms after that, 43 ms after the hardware's last picture (or its open or flush); software goes on from the last picture returned
+CLOCK 1 s: line 13 wait
+WAIT ok 13-text st = [ended]
+CLOCK 28 s: line 14 wait
+WAIT ok 14-text info = [size=640x360 t=30.023 dur=30.02 rs=2 frames=898/130 first=1512ms painted=580 decoded=828 stall=62 ok EV waiting@0.00+306 resize@0.00+858 loadedmetadata@0.00+858 canplay@0.00+1418 playing@0.00+1418 pause@30.02+31986 ended@30.02+31990]
+CLOCK 28 s: line 15 wait
+CHECK ok 15-quiet: no line FATAL SIGNAL for 2 s
+CHECKS 1 FAILS 0

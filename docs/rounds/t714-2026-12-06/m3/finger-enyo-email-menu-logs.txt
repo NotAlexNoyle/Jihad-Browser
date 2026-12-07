@@ -1,0 +1,123 @@
+CLOCK 0 s: line 17 wait
+WAIT ok 17-text state = [loaded]
+CLOCK 1 s: line 18 calibrate
+calibrated (enyo): the page's top on the screen 82 (the table said 82, the tap at y 158 landed on document y 76)
+CLOCK 3 s: line 19 expect
+CHECK ok 19-zoom: zoom 1.0000 (want 1.0 within 0.05)
+CLOCK 3 s: line 20 hold-off
+  hold on mail-every +160,12 at 180 414
+CLOCK 6 s: line 21 pause
+  pause 1500 ms (the slow human)
+CLOCK 8 s: line 22 dismiss
+  a tap to dismiss at 272,449
+CLOCK 8 s: line 25 wait
+WAIT ok 25-word: the card said [Email address copied]
+CLOCK 8 s: line 26 expect
+CHECK ok 26-keyboard: the keyboard is down (the window server's last IME line for net.riverstonerelay.jihad-browser, or the daemon's editorFocused)
+CLOCK 9 s: line 27 hold-off
+  hold on mail-none +160,12 at 180 502
+CLOCK 12 s: line 28 pause
+  pause 1500 ms (the slow human)
+CLOCK 14 s: line 29 dismiss
+  a tap to dismiss at 272,537
+CLOCK 14 s: line 32 wait
+WAIT ok 32-word: the card said [This link has no email address to copy\.]
+CLOCK 14 s: line 33 hold-off
+  hold on mail-unsafe +160,12 at 180 590
+CLOCK 17 s: line 34 pause
+  pause 1500 ms (the slow human)
+CLOCK 19 s: line 35 dismiss
+  a tap to dismiss at 272,625
+CLOCK 19 s: line 38 wait
+WAIT ok 38-word: the card said [This link.s email address holds characters that cannot be copied\.]
+CLOCK 19 s: line 39 hold-off
+  hold on mail-long +160,12 at 180 678
+CLOCK 22 s: line 40 pause
+  pause 1500 ms (the slow human)
+CLOCK 24 s: line 41 dismiss
+  a tap to dismiss at 272,713
+CLOCK 24 s: line 44 wait
+WAIT ok 44-word: the card said [This link.s email addresses cannot be copied: the link is too long\.]
+CLOCK 24 s: line 45 hold-off
+  hold on tel-ext +160,12 at 180 766
+CLOCK 27 s: line 46 pause
+  pause 1500 ms (the slow human)
+CLOCK 29 s: line 47 dismiss
+  a tap to dismiss at 272,801
+CLOCK 29 s: line 50 wait
+WAIT ok 50-word: the card said [Phone number copied]
+CLOCK 29 s: line 51 hold-off
+  hold on sms-two +160,12 at 180 854
+CLOCK 32 s: line 52 pause
+  pause 1500 ms (the slow human)
+CLOCK 33 s: line 53 dismiss
+  a tap to dismiss at 272,889
+CLOCK 34 s: line 56 wait
+WAIT ok 56-word: the card said [Phone number copied]
+CLOCK 34 s: line 57 hold-off
+  hold on mail-img +160,32 at 180 162
+CLOCK 37 s: line 58 pause
+  pause 1500 ms (the slow human)
+CLOCK 38 s: line 59 dismiss
+  a tap to dismiss at 272,197
+CLOCK 38 s: line 62 wait
+WAIT ok 62-word: the card said [Email address copied]
+CLOCK 39 s: line 63 hold-off
+  hold on tel-img +160,32 at 180 254
+CLOCK 42 s: line 64 pause
+  pause 1500 ms (the slow human)
+CLOCK 43 s: line 65 dismiss
+  a tap to dismiss at 272,289
+CLOCK 44 s: line 68 wait
+WAIT ok 68-word: the card said [Phone number copied]
+CLOCK 44 s: line 69 launch
+WAIT ok 69-launch: load done
+CLOCK 46 s: line 70 wait
+WAIT ok 70-text state = [loaded]
+CLOCK 46 s: line 71 hold-off
+  hold on sms-none +160,12 at 180 414
+CLOCK 49 s: line 72 pause
+  pause 1500 ms (the slow human)
+CLOCK 51 s: line 73 dismiss
+  a tap to dismiss at 272,449
+CLOCK 51 s: line 76 wait
+WAIT ok 76-word: the card said [This link has no phone number to copy\.]
+CLOCK 51 s: line 77 hold-off
+  hold on tel-unsafe +160,12 at 180 590
+CLOCK 55 s: line 78 pause
+  pause 1500 ms (the slow human)
+CLOCK 56 s: line 79 dismiss
+  a tap to dismiss at 272,625
+CLOCK 56 s: line 82 wait
+WAIT ok 82-word: the card said [This link.s phone number holds characters that cannot be copied\.]
+CLOCK 57 s: line 83 hold-off
+  hold on sms-long +160,12 at 180 678
+CLOCK 60 s: line 84 pause
+  pause 1500 ms (the slow human)
+CLOCK 61 s: line 85 dismiss
+  a tap to dismiss at 272,713
+CLOCK 61 s: line 88 wait
+WAIT ok 88-word: the card said [This link.s phone numbers cannot be copied: the link is too long\.]
+CLOCK 62 s: line 89 launch
+WAIT ok 89-launch: load done
+CLOCK 63 s: line 90 wait
+WAIT ok 90-text state = [loaded]
+CLOCK 64 s: line 91 hold-off
+  hold on mail-every +160,12 at 180 414
+CLOCK 68 s: line 92 wait
+WAIT ok 92-line: [jihad-bs] js-console (no source):0:0 page: hold: the page left its contextmenu event alone, the card's menu for the link or image
+CLOCK 68 s: line 93 pause
+  pause 1500 ms (the slow human)
+CLOCK 69 s: line 94 dismiss
+  a tap to dismiss at 272,449
+CLOCK 69 s: line 97 wait
+WAIT ok 97-word: the card said [Email address copied]
+CLOCK 70 s: line 98 expect
+CHECK ok 98-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (211670 bytes) lacks [quillon]
+CLOCK 70 s: line 101 expect
+CHECK ok 101-file-lacks: /var/palm/jihad/enyo/daemon-gpu.log (212011 bytes) lacks [212-555-01]
+CLOCK 70 s: line 104 expect
+CHECK ok 104-file-lacks: /var/log/messages (1171194 bytes) lacks [quillon]
+CLOCK 71 s: line 105 expect
+CHECK ok 105-file-lacks: /var/log/messages (1171194 bytes) lacks [212-555-01]
+CHECKS 6 FAILS 0

@@ -1,0 +1,192 @@
+{
+ "date": "2026-12-06T13:42:26",
+ "shells": [
+  "enyo"
+ ],
+ "tests": [
+  {
+   "shell": "enyo",
+   "id": "hw-rotate",
+   "kit": "cavekit-gpu-rendering.md R3",
+   "item": "Elements turned by CSS are drawn: a colour box, an image, a canvas and a video, each beside its unturned twin (hw)",
+   "section": "Pages and rendering",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-text st = [ready]",
+    "WAIT ok 11-settled: the card's scroll 0 0"
+   ],
+   "kept": [
+    "kept/enyo-hw-rotate-rows_.jpg"
+   ],
+   "seconds": 53,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-rotate.html: connected at +2 s, load done at +9 s, 12 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_",
+   "restore": "enyo: (611592/202224050) jihad (start) running, process 5095; daemons running: 1"
+  },
+  {
+   "shell": "enyo",
+   "id": "sw-rotate",
+   "kit": "cavekit-gpu-rendering.md R3",
+   "item": "Elements turned by CSS are drawn: a colour box, an image, a canvas and a video, each beside its unturned twin (sw)",
+   "section": "Pages and rendering",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-text st = [ready]",
+    "WAIT ok 11-settled: the card's scroll 0 0"
+   ],
+   "kept": [
+    "kept/enyo-sw-rotate-rows_.jpg"
+   ],
+   "seconds": 51,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-rotate.html: connected at +2 s, load done at +9 s, 14 content frames at +9 s; the GPU path, frames off the main thread (the express lane) (the job's JIHAD_",
+   "restore": "enyo: (611668/257070107) jihad (start) running, process 10437; daemons running: 1",
+   "rerun": "2026-12-06T13:30:45"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-play-480-high",
+   "kit": "cavekit-youtube-acceleration.md R1",
+   "item": "An H.264 video (854x480 high profile) plays 30 s straight through; its frames shown and dropped are the page's own count (the hardware decoder)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 10-text st = [playing]",
+    "WAIT ok 11-log: [jihad-omx] open: executing, 502 ms in all",
+    "WAIT ok 12-text st = [ended]",
+    "WAIT ok 13-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/157 first=1684ms painted=558 decoded=820 stall=176 ok EV waiting@0.00+252 resize@0.00+964 loadedmetadata@0.00+980 canplay@0.00+1534 playing@0.00+1534 pause@30.02+31982 ended@30.02+31982]",
+    "WAIT ok 14-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/157 first=1684ms painted=558 decoded=820 stall=176 ok EV waiting@0.00+252 resize@0.00+964 loadedmetadata@0.00+980 canplay@0.00+1534 playing@0.00+1534 pause@30.02+31982 ended@30.02+31982]"
+   ],
+   "kept": [],
+   "seconds": 86,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4: connected at +2 s, load done at +8 s, 11 content frames at +8 s; the GPU path, frames off the main thread (the expr",
+   "restore": "enyo: (611777/883617939) jihad (start) running, process 16758; daemons running: 1",
+   "rerun": "2026-12-06T13:32:01"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-play-480-high-cpu",
+   "kit": "cavekit-youtube-acceleration.md R2",
+   "item": "An H.264 video (854x480) plays 30 s straight through with its frames composed on the CPU; the page's own count of frames shown and dropped (the hardware decoder)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 12-text st = [playing]",
+    "WAIT ok 13-log: [jihad-omx] open: executing, 532 ms in all",
+    "WAIT ok 14-text st = [ended]",
+    "WAIT ok 15-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/155 first=1284ms painted=600 decoded=819 stall=138 ok EV waiting@0.00+148 resize@0.00+540 loadedmetadata@0.00+540 canplay@0.00+1158 playing@0.00+1158 pause@30.02+31544 ended@30.02+31544]",
+    "WAIT ok 16-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/155 first=1284ms painted=600 decoded=819 stall=138 ok EV waiting@0.00+148 resize@0.00+540 loadedmetadata@0.00+540 canplay@0.00+1158 playing@0.00+1158 pause@30.02+31544 ended@30.02+31544]"
+   ],
+   "kept": [],
+   "seconds": 80,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4: connected at +2 s, load done at +7 s, 9 content frames at +7 s; the GPU path, frames off the main thread (the expre",
+   "restore": "enyo: (611884/242086363) jihad (start) running, process 23040; daemons running: 1",
+   "rerun": "2026-12-06T13:33:52"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-play-480-ov-cpu",
+   "kit": "cavekit-youtube-acceleration.md R2",
+   "item": "An H.264 video (854x480 high profile) plays 30 s straight through; the frames shown and dropped (the CPU way and the overlap (JIHAD_GPU_OVERLAP: the next band job posted while the one before it is composed))",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 508 ms in all",
+    "WAIT ok 13-text st = [ended]",
+    "WAIT ok 14-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/173 first=1532ms painted=615 decoded=823 stall=88 ok EV waiting@0.00+166 resize@0.00+682 loadedmetadata@0.00+682 canplay@0.00+1460 playing@0.00+1462 pause@30.02+31900 ended@30.02+31900]"
+   ],
+   "kept": [],
+   "seconds": 79,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4: connected at +2 s, load done at +8 s, 12 content frames at +8 s; the GPU path, frames off the main thread (the expr",
+   "restore": "enyo: (611986/215063528) jihad (start) running, process 29115; daemons running: 1",
+   "rerun": "2026-12-06T13:35:36"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-play-480-ov-gpu",
+   "kit": "cavekit-youtube-acceleration.md R2",
+   "item": "An H.264 video (854x480 high profile) plays 30 s straight through; the frames shown and dropped (the GPU way and the overlap)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 435 ms in all",
+    "WAIT ok 13-text st = [ended]",
+    "WAIT ok 14-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/163 first=1540ms painted=540 decoded=833 stall=120 ok EV waiting@0.00+346 resize@0.00+892 loadedmetadata@0.00+892 canplay@0.00+1548 playing@0.00+1548 pause@30.02+31856 ended@30.02+31856]"
+   ],
+   "kept": [],
+   "seconds": 77,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4: connected at +2 s, load done at +9 s, 18 content frames at +9 s; the GPU path, frames off the main thread (the expr",
+   "restore": "enyo: (612086/468448990) jihad (start) running, process 3043; daemons running: 1",
+   "rerun": "2026-12-06T13:37:18"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-play-480-vp-ov-cpu",
+   "kit": "cavekit-youtube-acceleration.md R2",
+   "item": "An H.264 video (854x480 high profile) plays 30 s straight through; the frames shown and dropped (zoom 1, the CPU way and the overlap)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 483 ms in all",
+    "WAIT ok 13-text st = [ended]",
+    "WAIT ok 14-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/125 first=2356ms painted=692 decoded=823 stall=94 ok EV waiting@0.00+916 resize@0.00+1634 loadedmetadata@0.00+1634 canplay@0.00+2208 playing@0.00+2216 pause@30.02+32694 ended@30.02+32694]"
+   ],
+   "kept": [],
+   "seconds": 79,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4&vp=1: connected at +2 s, load done at +8 s, 16 content frames at +8 s; the GPU path, frames off the main thread (the",
+   "restore": "enyo: (612188/818761711) jihad (start) running, process 9254; daemons running: 1",
+   "rerun": "2026-12-06T13:38:58"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-play-480-ov-verify",
+   "kit": "cavekit-youtube-acceleration.md R2",
+   "item": "An H.264 video (854x480 high profile) plays 30 s straight through; the frames shown and dropped (the CPU way and the overlap with every frame checked against a whole reference composed behind it (JIHAD_GPU_VERIFY))",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 554 ms in all",
+    "WAIT ok 13-text st = [ended]",
+    "WAIT ok 14-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/42 first=4548ms painted=206 decoded=900 stall=658 ok EV waiting@0.00+374 resize@0.00+1724 loadedmetadata@0.00+1724 canplay@0.00+3568 playing@0.00+3568 pause@30.02+32836 ended@30.02+32838]"
+   ],
+   "kept": [],
+   "seconds": 80,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4: connected at +2 s, load done at +10 s, 15 content frames at +10 s; the GPU path, frames off the main thread (the ex",
+   "restore": "enyo: (612292/986288654) jihad (start) running, process 15444; daemons running: 1",
+   "rerun": "2026-12-06T13:40:41"
+  },
+  {
+   "shell": "enyo",
+   "id": "hw-play-480-timeline",
+   "kit": "cavekit-youtube-acceleration.md R2",
+   "item": "An H.264 video (854x480 high profile) plays 30 s straight through; the frames shown and dropped (the CPU way with the frame pipeline's timeline lines (JIHAD_GPU_TIMELINE, JIHAD_TICK_LONG_MS=8): what the main thread's turnaround is)",
+   "section": "Media and sound",
+   "verdict": "pass",
+   "checks": [
+    "WAIT ok 11-text st = [playing]",
+    "WAIT ok 12-log: [jihad-omx] open: executing, 419 ms in all",
+    "WAIT ok 13-text st = [ended]",
+    "WAIT ok 14-text info = [size=854x480 t=30.023 dur=30.02 rs=2 frames=900/148 first=1556ms painted=608 decoded=817 stall=130 ok EV waiting@0.00+146 resize@0.00+840 loadedmetadata@0.00+840 canplay@0.00+1238 playing@0.00+1238 pause@30.02+31816 ended@30.02+31816]"
+   ],
+   "kept": [],
+   "seconds": 80,
+   "note": "",
+   "start": "enyo card on http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4: connected at +2 s, load done at +7 s, 7 content frames at +7 s; the GPU path, frames off the main thread (the expre",
+   "restore": "enyo: (612397/50392040) jihad (start) running, process 21861; daemons running: 1",
+   "rerun": "2026-12-06T13:42:26"
+  }
+ ],
+ "end_check": "DEVICE ok job-enyo: (612398/550912040) jihad (start) running, process 21861\nDEVICE ok daemons-enyo: one daemon\nDEVICE ok hand-daemon-enyo: none\nDEVICE ok hooks-enyo: none\nDEVICE ok adapter-gates-enyo: none\nDEVICE ok proxy-enyo: network.proxy.type unset\nDEVICE ok history-enyo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-enyo: none\nDEVICE ok audio-lib-enyo: the device's own\nDEVICE ok look-enyo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mochi: (612403/189058410) jihad-mochi (start) running, process 31582\nDEVICE ok daemons-mochi: one daemon\nDEVICE ok hand-daemon-mochi: none\nDEVICE ok hooks-mochi: none\nDEVICE ok adapter-gates-mochi: none\nDEVICE ok proxy-mochi: network.proxy.type unset\nDEVICE ok history-mochi: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mochi: none\nDEVICE ok audio-lib-mochi: the device's own\nDEVICE ok look-mochi: {\"returnValue\":true,\"theme\":null}\nDEVICE ok job-mojo: (612408/840221521) jihad-mojo (start) running, process 32640\nDEVICE ok daemons-mojo: one daemon\nDEVICE ok hand-daemon-mojo: none\nDEVICE ok hooks-mojo: none\nDEVICE ok adapter-gates-mojo: none\nDEVICE ok proxy-mojo: network.proxy.type unset\nDEVICE ok history-mojo: browser.sessionhistory.max_entries the default\nDEVICE ok cards-mojo: none\nDEVICE ok audio-lib-mojo: the device's own\nDEVICE ok look-mojo: {\"returnValue\":true,\"theme\":null}\nDEVICE ok gate-files: none in /tmp\nDEVICE ok test-pads-enyo: none\nDEVICE ok dialog-pipes-enyo: none\nDEVICE ok test-pads-mochi: none\nDEVICE ok dialog-pipes-mochi: none\nDEVICE ok test-pads-mojo: none\nDEVICE ok dialog-pipes-mojo: none\nDEVICE ok tmp-dumps: none\nDEVICE ok volume-subscribers: none without its daemon\nDEVICE ok media-scratch: none\nDEVICE ok overall: 2% of /tmp used\ngrep: invalid option -- 'x'\nBusyBox v1.17.3 () multi-call binary.\n\nUsage: grep [-HhnlLoqvsriwFE] [-m N] [-A/B/C N] PATTERN/-e PATTERN.../-f FILE [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\nOptions:\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file\nDEVICE ok wallpaper: as the run found it",
+ "seconds": 860,
+ "first_date": "2026-12-06T13:29:28"
+}

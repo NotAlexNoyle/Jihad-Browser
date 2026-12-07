@@ -1,0 +1,27 @@
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 19 ms
+[jihad-omx] open: handle in 412 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 716 ms in all
+[jihad-omx] open: the port says 640x368 stride 640 slice 368, 18 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 16 ms
+[jihad-omx] reconfigure: the port says 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] out: time 0 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] give back: the video plays in a page that is not shown
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 21 ms (3 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 21 ms; 295 samples in, 289 pictures out
+[jihad-omx] create: 640x360 (shown 640x360), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] open: handle in 450 ms; input 2 buffers of 1048576 B; output 18 buffers of 368640 B, 640x368 stride 640 slice 368, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 769 ms in all
+[jihad-omx] open: the port says 640x368 stride 640 slice 368, 18 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 65536 and alignment: 8192[jihad-omx] reconfigure: 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (18 of 18 old buffers freed), 9 ms
+[jihad-omx] reconfigure: the port says 640x360 stride 640 slice 368, 10 buffers of 368640 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 640x360: 10 across, 12 rows of luma tiles, 6 of chroma, chroma at 245760, 368640 B a picture
+[jihad-omx] out: time 14000000 us, 368640 B filled of 368640, offset 0, flags 0x10; 368640 B read; the sample is known
+[jihad-omx] picture: through a scratch buffer and the image's CopyData (two copies: the image is a shared texture, or there is no container)
+[jihad-omx] flush: OMX flush on both ports, the output buffers given back, 2 ms
+[jihad-omx] flush: nothing was fed since the open, the component is kept, 0 ms
+ Error in ioctl read next msg[jihad-omx] close: states walked down, OMX_FreeHandle 0x0, 43 ms (25 ms before the handle)
+[jihad-omx] shutdown: closed and the hardware given back, 43 ms; 330 samples in, 324 pictures out

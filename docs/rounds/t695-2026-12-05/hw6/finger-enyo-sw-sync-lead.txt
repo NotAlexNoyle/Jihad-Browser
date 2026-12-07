@@ -1,0 +1,22 @@
+CLOCK 0 s: line 11 wait
+WAIT ok 11-text info = [size=426x240 t=0.000 dur=30.02 rs=4 frames=0/0 first=766ms painted=1 decoded=11 stall=0 ok EV resize@0.00+636 loadedmetadata@0.00+636 canplay@0.00+708]
+CLOCK 0 s: line 12 sound-record
+  the sink's samples recorded for 36000 ms from here, and the pictures of m
+CLOCK 1 s: line 13 probe
+  probe go: play
+CLOCK 2 s: line 14 wait
+WAIT ok 14-text st = [ended]
+CLOCK 32 s: line 15 sound-record-end
+  pictures: content 9,92-386,302: 37.0 s, flips 632 (17.1/s), changes 28 (0.8/s), reads 658, distinct 2, spacing median 45 p90 83 max 285 ms
+  recorded: peak 19266 rms 2311 frames 1588224 hz 1000 env 0,0,0,0,0,0,0,0,0,0,0,18571,18550,0,0,0,0,0,0,0,19223,0,0,0,0,0,0,19177,0,0,0,0,0,0,0,0,0,0,0,0,0,19120,0,0,0,0,0,0,19207,0,0,0,0,0,0,0,0,0,0
+  recorded: pcm /media/internal/.jihad-finger/sound.raw t0 1796559406852 bytes 6352896
+pcm /media/internal/.jihad-finger/sound.raw t0 1796559406852 bytes 6352896
+CLOCK 38 s: line 16 expect
+  (the recording's onsets-min checked on the host)
+CLOCK 38 s: line 17 expect
+  (the sound against its picture, events-min, checked on the host)
+CLOCK 38 s: line 18 expect
+  (the sound against its picture, early-max, checked on the host)
+CLOCK 38 s: line 19 expect
+  (the sound against its picture, late-max, checked on the host)
+CHECKS 0 FAILS 0

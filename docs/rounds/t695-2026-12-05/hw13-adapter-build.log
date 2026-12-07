@@ -1,0 +1,84 @@
+== [pdk-adapter] AdapterBase ==
+  CXX AdapterBase.cpp
+== [pdk-adapter] Yap (Jihad daemon's — wire-identical) ==
+  CXX YapClient.cpp
+  CXX YapPacket.cpp
+  CXX YapProxy.cpp
+  CXX YapServer.cpp
+  CXX OffscreenBuffer.cpp
+  CXX BufferLock.cpp
+  CXX ProcessMutex.cpp
+  CXX IpcBuffer.cpp
+== [pdk-adapter] glib_compat (g_malloc0_n shim for device glib 2.16) ==
+/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/glib_compat.c: In function ‘g_atomic_int_inc’:
+/home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/glib_compat.c:27: warning: ‘g_atomic_int_exchange_and_add’ is deprecated (declared at /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/glib_compat.c:22)
+== [pdk-adapter] BrowserAdapter sources (variant-independent) ==
+  CXX BrowserClientBase.cpp
+  CXX BrowserAdapterManager.cpp
+  CXX Rectangle.cpp
+  CXX UrlInfo.cpp
+  CXX InteractiveInfo.cpp
+  CXX ElementInfo.cpp
+  CXX ImageInfo.cpp
+  CXX JsonNPObject.cpp
+  CXX NPObjectEvent.cpp
+  CXX KineticScroller.cpp
+  CXX BrowserOffscreen.cpp
+== [pdk-adapter] ===== variant enyo (MIME application/x-jihad-browser, YAP jihad-browser) =====
+  CXX BrowserAdapter.cpp [enyo]
+== [pdk-adapter] link enyo/BrowserAdapterImpl.so (device libstdc++/Qt/pbnjson, dynamic) ==
+== built: /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/build-pdk/enyo/BrowserAdapterImpl.so ==
+ size 192404
+== [pdk-adapter] shim BrowserAdapterShim.cpp -> BrowserAdapterJihad.so ==
+== built: /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/build-pdk/BrowserAdapterJihad.so ==
+ size 7668
+== [enyo] impl GLIBCXX/GLIBC floor ==
+GLIBCXX_3.4
+GLIBC_2.4
+== [enyo] impl NEEDED ==
+[libQtGui.so.4] [libQtCore.so.4] [libQtNetwork.so.4] [libpbnjson_cpp.so] [libpbnjson_c.so] [libyajl.so.1] [libpng12.so.0] [libglib-2.0.so.0] [libgthread-2.0.so.0] [librt.so.1] [libpthread.so.0] [libstdc++.so.6] [libm.so.6] [libgcc_s.so.1] [libc.so.6] 
+== [enyo] shim NEEDED ==
+[libdl.so.2] [libstdc++.so.6] [libm.so.6] [libgcc_s.so.1] [libc.so.6] 
+== [enyo] shim exports (should be NP_*) ==
+NP_GetMIMEDescription NP_GetValue NP_Initialize NP_Shutdown 
+== [enyo] identity verified in both .so (MIME + YAP name + impl path + state dirs, no /media) ==
+== staged impl -> app/BrowserAdapterImpl.so (palm-package will bundle it) ==
+== [pdk-adapter] ===== variant mochi (MIME application/x-jihad-browser-mochi, YAP jihad-browser-mochi) =====
+  CXX BrowserAdapter.cpp [mochi]
+== [pdk-adapter] link mochi/BrowserAdapterImpl.so (device libstdc++/Qt/pbnjson, dynamic) ==
+== built: /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/build-pdk/mochi/BrowserAdapterImpl.so ==
+ size 192420
+== [pdk-adapter] shim BrowserAdapterShim.cpp -> BrowserAdapterJihadMochi.so ==
+== built: /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/build-pdk/BrowserAdapterJihadMochi.so ==
+ size 7704
+== [mochi] impl GLIBCXX/GLIBC floor ==
+GLIBCXX_3.4
+GLIBC_2.4
+== [mochi] impl NEEDED ==
+[libQtGui.so.4] [libQtCore.so.4] [libQtNetwork.so.4] [libpbnjson_cpp.so] [libpbnjson_c.so] [libyajl.so.1] [libpng12.so.0] [libglib-2.0.so.0] [libgthread-2.0.so.0] [librt.so.1] [libpthread.so.0] [libstdc++.so.6] [libm.so.6] [libgcc_s.so.1] [libc.so.6] 
+== [mochi] shim NEEDED ==
+[libdl.so.2] [libstdc++.so.6] [libm.so.6] [libgcc_s.so.1] [libc.so.6] 
+== [mochi] shim exports (should be NP_*) ==
+NP_GetMIMEDescription NP_GetValue NP_Initialize NP_Shutdown 
+== [mochi] identity verified in both .so (MIME + YAP name + impl path + state dirs, no /media) ==
+== staged impl -> app-mochi/BrowserAdapterImpl.so (palm-package will bundle it) ==
+== [pdk-adapter] ===== variant mojo (MIME application/x-jihad-browser-mojo, YAP jihad-browser-mojo) =====
+  CXX BrowserAdapter.cpp [mojo]
+== [pdk-adapter] link mojo/BrowserAdapterImpl.so (device libstdc++/Qt/pbnjson, dynamic) ==
+== built: /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/build-pdk/mojo/BrowserAdapterImpl.so ==
+ size 192412
+== [pdk-adapter] shim BrowserAdapterShim.cpp -> BrowserAdapterJihadMojo.so ==
+== built: /home/notalexnoyle/eclipse-workspace/Jihad/Jihad-Browser/build/webos-oe/adapter-deps/build-pdk/BrowserAdapterJihadMojo.so ==
+ size 7680
+== [mojo] impl GLIBCXX/GLIBC floor ==
+GLIBCXX_3.4
+GLIBC_2.4
+== [mojo] impl NEEDED ==
+[libQtGui.so.4] [libQtCore.so.4] [libQtNetwork.so.4] [libpbnjson_cpp.so] [libpbnjson_c.so] [libyajl.so.1] [libpng12.so.0] [libglib-2.0.so.0] [libgthread-2.0.so.0] [librt.so.1] [libpthread.so.0] [libstdc++.so.6] [libm.so.6] [libgcc_s.so.1] [libc.so.6] 
+== [mojo] shim NEEDED ==
+[libdl.so.2] [libstdc++.so.6] [libm.so.6] [libgcc_s.so.1] [libc.so.6] 
+== [mojo] shim exports (should be NP_*) ==
+NP_GetMIMEDescription NP_GetValue NP_Initialize NP_Shutdown 
+== [mojo] identity verified in both .so (MIME + YAP name + impl path + state dirs, no /media) ==
+== staged impl -> app-mojo/BrowserAdapterImpl.so (palm-package will bundle it) ==
+== [pdk-adapter] DONE: variants [enyo mochi mojo] ==

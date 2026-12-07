@@ -1,0 +1,11 @@
+[jihad-omx] selftest: ok (256x144, 426x240, 854x480, 1280x720; NEON path and plain loop agree), 286 ms
+[jihad-omx] create: 1280x720 (shown 1280x720), BT.601, limited range; swap-chroma 0, flush mode 1, split-headers 1
+[jihad-omx] core: /usr/lib/libOmxCore.so loaded, OMX_Init ok, 10 ms
+[jihad-omx] open: handle in 203 ms; input 2 buffers of 1048576 B; output 11 buffers of 1433600 B, 1280x720 stride 1280 slice 720, colour format 0x7fa30c03; the output size set: 0x0
+[jihad-omx] open: executing, 516 ms in all
+[jihad-omx] open: the port says 1280x720 stride 1280 slice 720, 11 buffers of 1433600 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 1280x720: 20 across, 23 rows of luma tiles, 12 of chroma, chroma at 942080, 1433600 B a picture
+[jihad-omx] event: port settings changed (port 1, 0x0)
+GET_MV_BUFFER_SIZE returned: Size: 245760 and alignment: 8192[jihad-omx] reconfigure: 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (11 of 11 old buffers freed), 14 ms
+[jihad-omx] reconfigure: the port says 1280x720 stride 1280 slice 720, 10 buffers of 1433600 B, colour format 0x7fa30c03 (not acted on). Read as tiles for 1280x720: 20 across, 23 rows of luma tiles, 12 of chroma, chroma at 942080, 1433600 B a picture
+[jihad-omx] out: time 0 us, 1433600 B filled of 1433600, offset 0, flags 0x10; 1433600 B read; the sample is known
+[jihad-omx] picture: written straight into the image's buffer (one copy)

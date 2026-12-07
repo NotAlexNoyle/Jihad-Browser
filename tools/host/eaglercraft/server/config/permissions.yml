@@ -1,0 +1,9 @@
+# CraftBukkit permissions.yml (bukkit.yml's settings.permissions-file), copied by server.sh at every up.
+# Paper's /version (also /ver, /about, /bukkit:version) asks ci.destroystokyo.com and api.github.com for updates, and
+# bukkit.command.version is default TRUE. This file is read before CraftBukkit registers its own permissions, and
+# DefaultPermissions.registerPermission keeps a node already defined, so this default wins: no player may run it.
+# No other command a player may run reaches the internet (EaglercraftXServer's and ViaVersion's are operators' only,
+# and there are no operators). The console still can.
+bukkit.command.version:
+  description: "Paper's /version, which reaches the internet; nobody on this test server"
+  default: false

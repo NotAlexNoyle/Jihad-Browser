@@ -1,0 +1,20 @@
+# EaglercraftXServer listener.yml (the Bukkit platform's one listener: the server's own port), copied by server.sh at
+# every up. enable_tls with require_tls false: one port answers ws:// (plain HTTP), wss:// (TLS) and Java TCP (dual_stack).
+# The certificate paths are relative to the server's directory; server.sh issues them from the host CA.
+dual_stack: true
+server_motd:
+  - "&6Jihad test server"
+  - "&7cavekit-eaglercraft.md R5"
+tls_config:
+  enable_tls: true
+  require_tls: false
+  tls_managed_by_external_plugin: false
+  tls_public_chain_file: "tls/server-chain.pem"
+  tls_private_key_file: "tls/server-key.pem"
+  tls_private_key_password: ""
+  tls_auto_refresh_cert: true
+ratelimit:
+  disable_ratelimit:
+    - "127.0.0.0/8"
+    - "::1/128"
+    - "192.168.1.0/24"

@@ -74,6 +74,14 @@ const PANES = [
 					{pref: "layout.frame_rate", type: "int",
 					 label: "Frame-rate cap (Hz)",
 					 help: "-1 leaves it uncapped. This build ships 30 for the TouchPad."},
+					// T-696 (cavekit-youtube-acceleration.md R1: "A setting turns hardware decoding off"). Pale Moon keeps
+					// its hardware acceleration row here, after smooth scrolling. The engine's decoder module (patch
+					// 0145) is put in a video's list of decoders only when this pref is on; the list is made once a
+					// video loads (PDMFactory), so a change applies to the next video opened, with no restart, and a
+					// video already loaded keeps the decoder it began with. Its default stays off in
+					// packaging/prefs/jihad-platform-prefs.js until R1's criteria are met.
+					{pref: "media.jihad-omx.enabled", type: "bool", label: "Hardware video decoding",
+					 help: "Plays H.264 video on the TouchPad's own decoder: smoother, less battery. Applies to videos opened after the change."},
 					{pref: "accessibility.browsewithcaret", type: "bool",
 					 label: "Always use the caret to navigate pages"},
 					{pref: "general.warnOnAboutConfig", type: "bool",

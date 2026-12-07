@@ -167,6 +167,13 @@ pref("media.jihad.video-lead-ms", 125);
 // with 10, three runs each way (docs/rounds/t695-2026-12-05, hw15; T-695's first review, F-005).
 pref("media.video-queue.hw-accel-size", 10);
 
+// The TouchPad's hardware H.264 decoder (engine 0145, cavekit-youtube-acceleration.md R1): off, as the engine's own
+// default (MediaPrefs.h) has it, until R1's criteria are met; turning it on by default is a decision of its own. Written
+// here so the Settings page's "Hardware video decoding" row (General, Browsing) finds the pref: the engine declares it
+// only in code, and a row whose pref has no entry is shown as not available. The value is the engine's, so nothing
+// changes. Read when a video loads, so the row applies to the next video with no restart.
+pref("media.jihad-omx.enabled", false);
+
 // A page's element in full screen (a <video>'s own button; YouTube's): off in the engine's defaults (a browser's own
 // prefs turn it on), and this embedding refused it besides (engine 0149: done inside the card's view, the card told to
 // hide its bars; the card's back gesture leaves it). A user's gesture is still needed to ask for it.

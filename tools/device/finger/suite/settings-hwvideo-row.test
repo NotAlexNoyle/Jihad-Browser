@@ -1,0 +1,37 @@
+# T-696, cavekit-youtube-acceleration.md R1 ("A setting turns hardware decoding off"): the Settings page's "Hardware
+# video decoding" row (General, Browsing; media.jihad-omx.enabled) by finger, and what it does to the next video with
+# no restart. The run starts with the pref on. The row's checkbox is tapped off and the pref read back, then the H.264
+# clip opened: it plays, and the daemon's whole log (daemon-start.sh cuts it at the script's start) holds no
+# "[jihad-omx] create" line, so the module made no hardware decoder. Read from the whole log after "playing", by each
+# shell's own log path: the decoder is made while the page loads, before any later mark (hw20, flash-after-html-video).
+# Then back on the page, the row tapped on and read back, the same clip opened: it plays and the create line is there.
+# The engine puts the module in a video's decoder list when the video loads (PDMFactory, engine 0145), so the next
+# video follows the row; a video already loaded keeps the decoder it began with.
+id: settings-hwvideo-row
+section: Media and sound
+item: about:settings' "Hardware video decoding" row by finger: off, the next H.264 video plays with no hardware decoder made; on, the next one makes it (no restart)
+shells: enyo mochi mojo
+page: about:settings
+kit: cavekit-youtube-acceleration.md R1
+prefs: media.jihad-omx.enabled=true
+wait rect page-title 20
+calibrate page-title
+tap 'sel:button.pane-tab[data-pane="general"]'
+wait rect 'sel:button.pane-tab.on[data-pane="general"]' 5
+tap 'sel:.row[data-pref="media.jihad-omx.enabled"] input'
+wait pref b media.jihad-omx.enabled false 5
+launch http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4&loop=1
+wait text st "playing" 20
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'jihad-omx. create'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'jihad-omx. create'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'jihad-omx. create'
+launch about:settings
+wait rect page-title 20
+calibrate page-title
+tap 'sel:button.pane-tab[data-pane="general"]'
+wait rect 'sel:button.pane-tab.on[data-pane="general"]' 5
+tap 'sel:.row[data-pref="media.jihad-omx.enabled"] input'
+wait pref b media.jihad-omx.enabled true 5
+launch http://192.168.1.245:8078/jihad-hwvideo.html?v=clip30h264-480-high.mp4&loop=1
+wait text st "playing" 20
+wait log 'jihad-omx. create' 10

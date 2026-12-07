@@ -1,0 +1,14 @@
+[enyo] yt-land-480: fail (8 lines, 2 kept, 217 s)
+  probe fs: asked
+  probe levels: fs=movie_player levels=large medium small tiny auto now=medium video=640x360 box 1024x576
+  probe levels2: levels=large medium small tiny auto now=medium video=640x360 box 1024x576 win=1024x768
+  probe frames0: t=2.2 total=86 dropped=2 paused=true size=640x360
+  probe frames60: t=2.2 total=86 dropped=2 paused=true size=640x360
+[enyo] yt-land-480: pass (8 lines, 1 kept, 222 s)
+  probe fs: asked
+  probe levels: fs=movie_player levels=large medium small tiny auto now=medium video=640x360 box 1024x576
+  probe levels2: levels=large medium small tiny auto now=medium video=640x360 box 1024x576 win=1024x768
+  probe frames0: t=47.0 total=1199 dropped=4 paused=false size=640x360
+  probe frames60: t=108.7 total=2727 dropped=5 paused=false size=640x360
+usb-alert: none
+exit 0

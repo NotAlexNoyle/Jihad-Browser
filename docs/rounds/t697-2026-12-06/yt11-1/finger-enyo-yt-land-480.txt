@@ -1,0 +1,37 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect sel:video
+CLOCK 1 s: line 16 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 17 wait
+WAIT ok 17-line: [jihad-omx] create: 640x360 (shown 640x360), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 10 s: line 18 wait
+CHECK ok 18-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 30 s: line 19 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 30 s: line 20 wait
+CHECK ok 20-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 36 s: line 21 probe
+  probe fs: asked
+CLOCK 43 s: line 22 wait
+CHECK ok 22-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 64 s: line 23 probe
+  probe levels: fs=movie_player levels=large medium small tiny auto now=medium video=640x360 box 1024x576
+CLOCK 64 s: line 24 wait
+CHECK ok 24-quiet: no line FATAL SIGNAL for 10 s
+CLOCK 74 s: line 25 probe
+  probe levels2: levels=large medium small tiny auto now=medium video=640x360 box 1024x576 win=1024x768
+CLOCK 75 s: line 26 probe
+  probe frames0: t=2.2 total=86 dropped=2 paused=true size=640x360
+CLOCK 76 s: line 27 wait
+CHECK ok 27-quiet: no line FATAL SIGNAL for 60 s
+CLOCK 137 s: line 28 probe
+  probe frames60: t=2.2 total=86 dropped=2 paused=true size=640x360
+CLOCK 137 s: line 29 shoot
+  frame kept: /media/internal/.jihad-finger/yt-land_.last.raw
+CLOCK 138 s: line 30 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 138 s: line 31 expect
+CHECK FAIL 31-probe-has: the probe's answer [t=2.2 total=86 dropped=2 paused=true size=640x360] lacks [paused=false]
+  frame kept: /media/internal/.jihad-finger/31-probe-has_.last.raw
+CHECKS 6 FAILS 1
+novacom: unexpected EOF from server

@@ -92,6 +92,19 @@ const YT_LITE = String.raw`
     W.HTMLMediaElement.prototype.canPlayType = function (t) { return tooMuch(t) ? "" : cpt.call(this, t); };
     done.push("youtube: canPlayType");
   }
+  // The quality a video starts at (cavekit-youtube-acceleration.md R2: 480 rows by default): offered 480p in a box tall
+  // enough for it, the player's own choice was 360p every time (t697 yt11: landscape full screen, "large" offered, "medium"
+  // picked). Its quality menu keeps a person's pick in localStorage's yt-player-quality; with none kept, this browser's
+  // default is written there, maxH rows, for 30 days. A pick the person makes replaces it and is never written over.
+  try {
+    var LS = W.localStorage;
+    if (LS && LS.getItem("yt-player-quality") == null) {
+      var now = Date.now();
+      LS.setItem("yt-player-quality", JSON.stringify({ data: JSON.stringify({ quality: maxH, previousQuality: maxH }),
+                                                       expiration: now + 30 * 864e5, creation: now }));
+      done.push("youtube: " + maxH + " rows to start");
+    }
+  } catch (e) {}
   return done;
 })`;
 

@@ -64,3 +64,10 @@ R7 rule now hides: the script reads the page's location instead.
 - yt10: in full screen (from a probe, the trusted-request pref off for the run) the player is the full-screen element but
   in portrait its box stays 768x432: still 360p. Frames there: 2 of 1098 and 9 of 1139 dropped (0.2 %, 0.8 %).
 - yt11 turns the device to landscape (a 1024-wide screen: a 1024x576 box) in full screen, with a 3:33 video.
+
+## yt11: landscape full screen offers 480p; YouTube still starts at 360p (9:25 AM)
+
+Turned left and in full screen the box is 1024x576 and the levels are `large medium small tiny auto`, but the player
+picks `medium` (640x360). Run 2's 60 s: 1528 frames, 1 dropped (0.07 %); run 1 stood paused at 2.2 s after the turn.
+YouTube's starting quality is now written as 480 rows into its own preference (yt-player-quality) when none is kept,
+a person's pick never written over (yt12).

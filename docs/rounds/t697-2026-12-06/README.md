@@ -36,3 +36,13 @@ pictures shown (the most the element ever showed: 60 = 2 s), and a refusal says 
 how many it showed (yt6). youtube-no-next: nothing played after the 19 s video's end (no `play()` allowed for 70 s,
 its purpose kept), but the page's address moved to the next video: YouTube now navigates without playing (it did not
 on 2026-11-08); the check of the address no longer says what the gate does.
+
+## yt6: the early end was a pre-roll ad (7:04 AM)
+
+The retry by pictures: run 1 played (the retry allowed, 507 frames, 2 dropped); run 3 was refused with "this element
+started 13 s ago, 143 pictures shown". Its log: the decoder drained "the end of the stream ... 144 samples in, 144
+pictures out", and YouTube's own stats request around it read `el=adunit`, `adformat=15_2_4`, another `video_id`,
+`cmt=4.606`: **a 4.8 s pre-roll ad played and ended**, and the player's play() for the video itself came 35 s after
+the tap. So the hardware decoder was right all along; the gate cut the chain ad-then-video. The gate now keys on the
+page: an element a gesture started may play again for 60 s while the page's address is the one it had at that start
+(autonav goes to the next video's address first; a feed preview never had a gesture's start). Host harness 9/0. yt7.

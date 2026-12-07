@@ -1,0 +1,27 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect sel:video
+CLOCK 0 s: line 14 probe
+  probe arm: armed video
+CLOCK 1 s: line 15 expect
+CHECK ok 15-probe-has: the probe's answer holds [armed video]
+CLOCK 1 s: line 16 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 17 wait
+CHECK FAIL 17-wait-quiet: the line came: [jihad-bs] js-console (no source):0:0 compat: youtube [m.youtube.com] play() refused: 32 s since the last gesture (click); no start of this element
+  frame kept: /media/internal/.jihad-finger/17-wait-quiet_.last.raw
+CLOCK 35 s: line 18 wait
+CHECK FAIL 18-wait-line: no line play() allowed within the bound
+  frame kept: /media/internal/.jihad-finger/18-wait-line_.last.raw
+CLOCK 91 s: line 19 wait
+CHECK ok 19-quiet: no line jihad-omx. create\|FATAL SIGNAL\|play() refused for 15 s
+CLOCK 106 s: line 20 probe
+  probe first: tap=ok pre=0 first=none dur=-1 video=none playing=none
+CLOCK 107 s: line 21 shoot
+  frame kept: /media/internal/.jihad-finger/yt-first-sw_.last.raw
+CLOCK 107 s: line 22 expect
+CHECK ok 22-probe-has: the probe's answer holds [tap=ok]
+CLOCK 107 s: line 23 expect
+CHECK FAIL 23-probe-lacks: the probe's answer [tap=ok pre=0 first=none dur=-1 video=none playing=none] holds [first=none]
+  frame kept: /media/internal/.jihad-finger/23-probe-lacks_.last.raw
+CHECKS 6 FAILS 3
+novacom: unexpected EOF from server

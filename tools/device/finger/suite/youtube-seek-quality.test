@@ -20,6 +20,7 @@ item: YouTube in landscape full screen with the hardware decoder: a seek, the qu
 shells: enyo mochi mojo
 page: https://m.youtube.com/watch?v=dQw4w9WgXcQ
 kit: cavekit-youtube-acceleration.md R2
+fixture: kernel-kbd
 needs: internet
 prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true full-screen-api.allow-trusted-requests-only=false
 wait rect 'sel:video' 60
@@ -43,6 +44,11 @@ expect probe-has 'grew=true'
 # the quality: medium, then large
 probe setters '(function(){var p=document.getElementById("movie_player");return p?"setters="+Object.keys(p).filter(function(k){return /^set.*Quality/.test(k);}).join(","):"no player";})()'
 expect probe-has 'setPlaybackQualityRange'
+# the person's gesture before each change: a person changes the quality in YouTube's menu, by taps that arm the play
+# gate; the change made here by the player's API had none, and YouTube's play() after it was refused past the gate's
+# window (yt14, 2026-12-07: "play() refused: 82 s since the last gesture"). A left Shift on the emulated keyboard is
+# that gesture (a keydown that reaches the window), with no effect on the page
+kernel-key 42
 probe medium '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window;if(!p||!p.setPlaybackQualityRange)return "no range api";if(!w.__yq0s){w.__yq0s=1;w.__yq0=localStorage.getItem("yt-player-quality");}w.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;var q=p.getPlaybackQuality();p.setPlaybackQualityRange("medium","medium");return "asked medium, was "+q;})()'
 expect probe-has 'asked medium'
 wait quiet 'FATAL SIGNAL\|play() refused' 15
@@ -50,6 +56,7 @@ probe at-medium '(function(){var p=document.getElementById("movie_player"),v=doc
 expect probe-has 'now=medium'
 expect probe-has 'grew=true'
 expect probe-has 'paused=false'
+kernel-key 42
 probe large '(function(){var p=document.getElementById("movie_player"),v=document.querySelector("video"),w=window;if(!p||!p.setPlaybackQualityRange)return "no range api";w.__ysF=v.getVideoPlaybackQuality().totalVideoFrames;var q=p.getPlaybackQuality();p.setPlaybackQualityRange("large","large");return "asked large, was "+q;})()'
 expect probe-has 'asked large'
 wait quiet 'FATAL SIGNAL\|play() refused' 15

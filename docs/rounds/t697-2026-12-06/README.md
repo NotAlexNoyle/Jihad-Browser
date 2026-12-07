@@ -88,3 +88,17 @@ three runs a shell interleaved: every run at `large` 854x480. In the 60 s window
 0/1561, 0/1579, 9/1555; Mojo 27/1532 (1.8 %), 0/1538, 10/1528. The daemon 124-128 % of a core, its main thread 39-45 %,
 271-370 MB resident, the load 5-6. From the play's start (the turn, the change from 360p): Mochi 298/2635 and
 247/2979 (11 %, 8 %), the others 1-4 %. The screen's content rate not yet taken.
+
+## yt14: seek and quality, the first frame, ten minutes (11:00 to 11:38 AM)
+
+- youtube-seek-quality, three shells: the seek to 90 s plays on (past 90, frames grew); the change of quality made by
+  the player's API (setPlaybackQualityRange) left the video paused: YouTube's play() after it was refused by the play
+  gate ("82 s since the last gesture"). A person changes the quality in YouTube's menu by taps that arm the gate; the
+  script now presses a left Shift (a gesture with no effect) before each change.
+- youtube-first-frame (Enyo, from the tap): hardware twice, a 6 s pre-roll ad each time: its first picture at 9.6 and
+  9.9 s, the video's own at 17.7 s, playing at 7.4 and 7.5 s; software once with no ad: the first picture at 5.7 s,
+  playing at 5.5 s; the other software run showed no picture (looked into with more runs). Not yet comparable.
+- youtube-10min (the 24/7 live stream at 480p, hardware): its first minute played (299 frames, 38 dropped), then
+  YouTube's player said "Something went wrong. Refresh or try again later." and the video stood at 0x0 for the rest;
+  the daemon held 124 % of a core (its main thread 72 %) and 256-272 MB throughout. yt15 runs the stream three
+  minutes with the hardware decoder and in software, the daemon's log kept.

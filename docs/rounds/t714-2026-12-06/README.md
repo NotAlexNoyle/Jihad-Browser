@@ -88,3 +88,9 @@ account the app stays resident and its main window came up; card-back then could
 - R6 read on the device: CE 3.1.0's Messaging logs the launch it was handed (`window reactivated: {"target":"sms:...
   ?body=..."}`) and reads compose, message, messageText, never a target; Phone's Utils.js reads a `tel:` target.
 - **m17** (queued): links-menu-open, -long, -events, -image and links-way-tap-phone (the app watcher's new readings).
+
+## m17: the menus' open entries, long links, page events, image links (11:46 AM to 12:23 PM)
+
+links-menu-open, links-menu-long, links-menu-events, links-menu-image and links-way-tap-phone (the app watcher's new
+readings: bookmarks, thumbnails, the stored start-page words) **pass in the three shells, 15 of 15**. T-714 is done;
+the no-app word, which needs a scheme's open to fail, moves to T-720 (a test hook in each shell).

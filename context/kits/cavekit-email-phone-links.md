@@ -149,16 +149,16 @@ else is dropped.
 ### R6: Phone links open the system's own apps
 **Description:** A `tel:` link and an `sms:` link reach the app the system gives them.
 **Acceptance Criteria:**
-- [ ] A tap on a `tel:` link opens the system's app for calls and hands it the link's number; a tap on an `sms:` link
+- [x] A tap on a `tel:` link opens the system's app for calls and hands it the link's number; a tap on an `sms:` link
   opens the system's messaging app and hands it the link's number, and the link's body as the message's text; the
   page stays. What the system's app then shows of them is the system's: the criterion is the app opened and the
-  number and body handed to it
-- [ ] The same from the address bar, from a page's script, from a form, from a frame, from a link that asks for a new
-  card (no empty card left) and from a server's redirect, as R4 has it for `mailto:`
+  number and body handed to it *(2026-12-07: opened from a tap in the three shells (t714 m5, m7: links-way-tap-phone); handed: the Messaging app logs the launch it was given, `window reactivated: {"target":"sms:<number>?body=<body>"}` (its MessagingApp.js windowParamsChangeHandler, in the system log), and the Phone app reads a `tel:` target itself (its Utils.js, `tel:`, `wtai:` or `skypevm:` stripped to the number). CE 3.1.0's Messaging takes no `target` for its new message (it reads compose, message, messageText), so the number and body are handed but not shown: the system's own, as the criterion has it)*
+- [x] The same from the address bar, from a page's script, from a form, from a frame, from a link that asks for a new
+  card (no empty card left) and from a server's redirect, as R4 has it for `mailto:` *(2026-12-07: the eleven links-way scripts, 33 of 33 in the three shells (t714 m5, m7): Phone and Messaging opened from each way, by the same handoff as a tap)*
 - [x] A `tel:` or `sms:` address never becomes the card's address or title or an entry of the history *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture; the address and title read after each, the history read for new entries)*
-- [ ] The Messaging app is never handed markup it would render. The SDK's webOS 3.0 Messaging app reads no launch's
+- [x] The Messaging app is never handed markup it would render. The SDK's webOS 3.0 Messaging app reads no launch's
   address at all (its source, 2026-12-06), so an `sms:` body goes as written; to be checked against webOS CE 3.1.0's
-  Messaging on the device
+  Messaging on the device *(2026-12-07: CE 3.1.0's own Messaging app read on the device, /usr/palm/applications/com.palm.app.messaging/app/MessagingApp.js handleDisplayMessageLaunch: it reads compose, message and messageText, never a launch's target: an `sms:` body is never put into its view)*
 **Dependencies:** cavekit-navigation-events.md R6
 
 ### R7: Told, private, inside the contract, proven by instruments
@@ -204,6 +204,9 @@ criterion is a script's.
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 
 ## Changelog
+- 2026-12-07: R6's three open criteria met (the apps opened from every way; Messaging logs the number and body it was
+  handed; CE 3.1.0's Messaging never reads a target). Proposed, not built: an `sms:` handed to Messaging as its own
+  `compose` launch (recipients and text) would show the number and body in a new message; today it opens its list.
 - 2026-12-07: R7's four protective criteria met on the device in the three shells (t714 m8-m16).
 - 2026-12-07: R4's six ways in, R6's no-address-or-history criterion, R7's logs, instrument and contract criteria met
   (t714 m5, m7: 33 of 33 links-way scripts in three shells). R6's number and body handed to Phone and Messaging stay

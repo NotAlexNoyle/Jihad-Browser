@@ -101,7 +101,7 @@ per piece, by the first with credit, via ck:inspector). All work is committed; 8
 3fb17fe8 (`bash tools/host/push.sh` pushes them: no engine change since, so no gitlink bump). Nothing uncommitted of
 ours but the round in flight's own output.
 
-**On the device at the handoff:** t722 `r2` (docs/rounds/t722-2026-12-07/r2.sh, started 3:00 PM, about 20 minutes):
+**On the device at the handoff (ended 3:15 PM, see step 0 below):** t722 `r2` (docs/rounds/t722-2026-12-07/r2.sh, started 3:00 PM, about 20 minutes):
 the bundle of bb46a5db to the three shells, the four redrawn icons put, the Mojo card JS (main-assistant.js,
 jihad-icon-tint.js, jihad-browser.css, sources.json), then mojo-toolbar-icons and links-noapp in Mojo. It cleans up
 after itself (the Personas fixture puts the theme back; daemon-stop.sh restores prefs). READ docs/rounds/t722-2026-12-07/
@@ -145,7 +145,14 @@ r2.log and round.out first; then close the USB alert if one shows (tools/device/
 
 **Next, in the owner's order (2026-12-07 ~1:15 PM: "the last 3 items should be eaglercraft, optimization (including
 pgo), then tabs. everything else should be ordered in terms of what makes the most chronological sense"):**
-0. Read r2 (Tier 103 and T-720 in Mojo); fix what fails; T-720 and Tier 103 DONE when they pass.
+0. r2 ENDED 3:15 PM: the bundle of bb46a5db pushed to the three shells, the Mojo card running the push (stamp seen);
+   **links-noapp PASSES in Mojo** (so T-720 passes in all three shells: mark it DONE after a look at the kept pictures);
+   **mojo-toolbar-icons: the device's 21 checks pass but NO icon reading was made**: tools/host/mojo-icons/bar-read.py:84
+   looks for the kept frame NAME.png, the finger tool keeps NAME_.png (the trailing-underscore trap below), so all 20
+   `expect icons` lines say "no kept frame". Fix the reader's name (accept the underscore), then re-read the round's 62
+   kept frames ON THE HOST (docs/rounds/t722-2026-12-07/round/icons/, left untracked: 8 MB) without the device, by
+   bar-read.py as finger-run calls it; rerun the script on the device only if the readings need it. Tier 103 DONE when
+   they pass.
 1. T-584 (Flash: a start's silence, the cold first tap), then T-583 (Flash finished: it waits on T-584's round)
 2. T-655 (the Etsy segfault), T-695, T-696 (the first picture 3-5 s later in hardware, seeks, the resume within a
    second, which decoder plays readable, Flash after an HTML video in Mochi (hw21 not drawn), then the default on),

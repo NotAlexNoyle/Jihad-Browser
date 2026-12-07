@@ -60,6 +60,8 @@ shoot view1-after
 # shots alike to one pixel, the framebuffer's hash not)
 expect region-near 0,140,756,930 view1
 drag 384 700 384 400
+# the fling settled before the tap (m12, 2026-12-07: a tap while the card still glided stopped the glide, no click)
+wait settled 6
 wait still 0,140,756,930 4
 expect card-scroll-min 1300
 sample view2 0,140,756,930

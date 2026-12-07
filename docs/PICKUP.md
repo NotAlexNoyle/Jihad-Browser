@@ -102,7 +102,7 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`. All work committed
 (unpushed: the owner pushes) but the `third_party/uxp` gitlink (the owner bumps it). Engine patches to 0152.
 
-**PUSHED (the owner, 2026-12-07 ~1:30 PM) with `bash tools/host/push.sh`:** the engine fork's jihad/uxp-RB_20261027 to
+**PUSHED (the owner, 2026-12-07 ~1:05 PM) with `bash tools/host/push.sh`:** the engine fork's jihad/uxp-RB_20261027 to
 9d923367 (8 commits), the gitlink commit 3fb17fe8 (the owner's: the engine to 9d923367, 41 commits), main to Gitea
 (135 commits); both read back OK, the engine pin public. The first run stopped at the fork's read with Gitea's 403
 before pushing anything (the credential not given: the passphrase prompt missed); the second asked and went through.

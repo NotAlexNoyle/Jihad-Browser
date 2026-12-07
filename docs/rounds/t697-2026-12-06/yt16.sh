@@ -1,5 +1,5 @@
 #!/bin/bash
-# T-697, yt16 (2026-12-07): yt16 again with its fixes: youtube-seek-quality (a left Shift, the gesture a person makes
+# T-697, yt16 (2026-12-07): yt14 again with its fixes: youtube-seek-quality (a left Shift, the gesture a person makes
 # in the quality menu, before each change) in the three shells; youtube-first-frame hardware and software in Enyo,
 # twice more each; youtube-10min in Enyo on Big Buck Bunny (the live stream fails in software too: T-721).
 set -u

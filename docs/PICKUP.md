@@ -102,9 +102,11 @@ target line (both webOS 3.0.5 and CE 3.1.0).
 one adversarial review per piece use Opus. Commit trailer: `Co-Authored-By: Claude Opus 5.5`. All work committed
 (unpushed: the owner pushes) but the `third_party/uxp` gitlink (the owner bumps it). Engine patches to 0152.
 
-**THE OWNER PUSHES AT THE NEXT MILESTONE (the owner, 2026-12-07 noon):** the milestone is Tier 102 finished (T-714 DONE: the links-menu-* scripts of m17 and the kit's last criteria closed or recorded as limits). Then: start no new work, every change committed, and tell the owner, in order: (1) push the engine fork's branch jihad/uxp-RB_20261027 (8 commits, fac2b0f8..9d923367, patches 0145-0152, to git.trueog.net UXP-Jihad); (2) bump the third_party/uxp gitlink to 9d923367 (the owner's step); (3) push main to origin (git.trueog.net, never GitHub: 120+ commits ahead). **All three are one script since 12:55 PM:
-`bash tools/host/push.sh` (`--dry-run` first if wanted; reviewed: docs/rounds/push-2026-12-07/review.md).** The
-milestone was reached at 12:23 PM (T-714 done); the owner runs the script.
+**PUSHED (the owner, 2026-12-07 ~1:30 PM) with `bash tools/host/push.sh`:** the engine fork's jihad/uxp-RB_20261027 to
+9d923367 (8 commits), the gitlink commit 3fb17fe8 (the owner's: the engine to 9d923367, 41 commits), main to Gitea
+(135 commits); both read back OK, the engine pin public. The first run stopped at the fork's read with Gitea's 403
+before pushing anything (the credential not given: the passphrase prompt missed); the second asked and went through.
+Everything after 3fb17fe8 is for the next push (`bash tools/host/push.sh`).
 
 **The bench:** up since the owner's reboot and replug at 2:55 AM (the agent had signalled init the day before:
 never pass a placeholder pid to a device script; upstart 0.3.8 re-execs on SIGTERM and loses its jobs). Charging at

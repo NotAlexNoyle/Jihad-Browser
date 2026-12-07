@@ -1,0 +1,14 @@
+# T-697 (yt8): what YouTube's player keeps about this device's quality (R2: "not less because the player thinks the device
+# slow"): every run since 2026-11-08 picked 640x360 with the rows capped at 480. Its localStorage keys whose names speak
+# of quality, performance, bandwidth or caps, with their values cut to 300 characters. Read only: nothing is changed.
+id: yt-quality-keys
+section: Media and sound
+item: YouTube's stored quality, performance cap and bandwidth estimate on this device (read only)
+shells: enyo
+page: https://m.youtube.com/watch?v=ZgZM0ewM4lU
+kit: cavekit-youtube-acceleration.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true
+wait rect 'sel:video' 60
+probe keys '(function(){var o=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/qual|perf|band|cap|resol|format|abr/i.test(k))o.push(k+"="+String(localStorage.getItem(k)).slice(0,300));}return JSON.stringify({n:localStorage.length,keys:o,w:innerWidth,dpr:devicePixelRatio,sw:screen.width,sh:screen.height});})()'
+expect probe-has '"n":'

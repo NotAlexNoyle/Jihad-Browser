@@ -1,0 +1,18 @@
+# T-697 (yt9): why YouTube picks 360p (R2 wants 480 rows by default). yt8: its bandwidth estimate is about 4.9 Mbit/s,
+# plenty for 480p; the probe's answer is cut near 300 characters, so this one is short: the player's own quality
+# levels and choice, the window, the screen, the cores, MediaCapabilities, and localStorage's key names. Read only.
+id: yt-quality-why
+section: Media and sound
+item: What YouTube's player offers and picks on this device, and what it sees of the device (read only)
+shells: enyo
+page: https://m.youtube.com/watch?v=ZgZM0ewM4lU
+kit: cavekit-youtube-acceleration.md R2
+needs: internet
+prefs: media.jihad-omx.enabled=true jihad.youtube.lite=true jihad.youtube.maxRows=480 jihad.compat.trace=true
+wait rect 'sel:video' 60
+dismiss 384 346
+wait line 'jihad-omx. create' 40
+wait quiet 'FATAL SIGNAL' 30
+probe levels '(function(){var p=document.getElementById("movie_player");var l=p&&p.getAvailableQualityLevels?p.getAvailableQualityLevels().join(" "):"no api";var q=p&&p.getPlaybackQuality?p.getPlaybackQuality():"?";var v=document.querySelector("video");return "levels="+l+" now="+q+" video="+(v?v.videoWidth+"x"+v.videoHeight+" box "+v.clientWidth+"x"+v.clientHeight:"none");})()'
+probe device '(function(){var k=[];for(var i=0;i<localStorage.length;i++)k.push(localStorage.key(i));return "win="+innerWidth+"x"+innerHeight+" dpr="+devicePixelRatio+" screen="+screen.width+"x"+screen.height+" cores="+navigator.hardwareConcurrency+" mc="+("mediaCapabilities" in navigator)+" keys="+k.join(" ");})()'
+expect probe-has 'win='

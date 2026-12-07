@@ -1,0 +1,7 @@
+CLOCK 0 s: line 12 wait
+WAIT ok 12-rect sel:video
+CLOCK 0 s: line 13 probe
+  probe keys: {"n":4,"keys":["yt-player-bandwidth={\"data\":\"{\\\"delay\\\":0.9506666666666665,\\\"stall\\\":2.754492945504251e-7,\\\"byterate\\\":607920.77321527,\\\"init\\\":1792897450348,\\\"interruptions\\\":[{\\\"stamp\\\":1796648400000,\\\"net\\\":10456,\\\"max\\\":1600},{\\\"stamp\\\":1796648400000,\\\"ne
+CLOCK 1 s: line 14 expect
+CHECK ok 14-probe-has: the probe's answer holds ["n":]
+CHECKS 1 FAILS 0

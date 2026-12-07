@@ -1,0 +1,125 @@
+# R1 (cavekit-email-phone-links.md: "Send Email, Call and Send Message do what a tap on the link does (R4, R6); each
+# entry ends with the app opened or a word to the person, never silence, and never a menu that stays up or a card that
+# stops answering") and R4's "a mailto: address never becomes the card's address or title, an entry of the history, a
+# top site or a thumbnail", by touch in each interface on jihad-links-menu.html: a hold on #hold-mail, #hold-tel and
+# #hold-sms (each menu pictured), its first row chosen (Send Email, Call, Send Message: the entry a tap's handoff stands
+# for, BrowserApp.openResource, JihadWebView.urlRedirected, handleUrlRedirect), and the app a tap on the link opens is
+# seen opened in the system's own list of running apps (fixture app-watch: its APP.shut file gone, APP.opened counting
+# it), its screen kept, then closed as links-way-tap-phone closes it (card-away APP, card-back) with nothing tapped
+# inside it (the Phone app is never asked to dial: the call state read the whole time it runs); the watcher's readings
+# after each close waited for (reads.owed gone). After each: the menu gone and the page's picture as before (screen y
+# 140 to 930), so no menu stayed up; at the end a tap on #calib reaches the page (the card answers).
+# The picks as email-menu-copy has them (`dismiss` at the entry's screen point): the first row is Enyo's at the held
+# point less 9 px (#hold-mail 405, #hold-tel 757, #hold-sms 845, x 272), Mochi's at y 220, Mojo's the upper of two at
+# y 505. Another row chosen there says a copy's word and opens no app: the check on the app fails.
+# At the end, read by the fixture after each close: no new draft in the Email app or Messaging, no history entry (Enyo,
+# Mochi: the db8 kind), no bookmark (Enyo, Mochi: the db8 kind) of a mailto:, tel: or sms: address, no new bookmark
+# thumbnail (Enyo's icons folder, the daemon's thumbnails folder), and no more of the page's words in the card's own
+# store (its localStorage: Mojo's history and bookmarks, every shell's start page shortcuts, which is what each
+# interface has in place of top sites: none keeps a list of the sites most visited) than at the start; no call; the
+# page's address and title unchanged; the run's daemon log (emptied at the script's start) holds no failed load, no new
+# card asked for, no load of a mailto:, tel: or sms: address or of a search, and none of the page's addresses or
+# numbers; the system's log holds none of them in a line of the browser's own cards (the Email, Phone and Messaging
+# apps' own lines are the system's).
+id: links-menu-open
+section: Email and phone links
+item: Send Email, Call and Send Message in the hold menu of a mailto:, a tel: and an sms: link open Email, Phone and Messaging (each pictured); the menu gone, the page as before, the card answering, no call placed, no draft, no history entry, bookmark, thumbnail or stored address, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-menu.html
+kit: cavekit-email-phone-links.md R1
+fixture: app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+hold-off hold-mail 160 12 1000
+pause 1500
+shoot-screen menu-mail
+enyo: dismiss 272 405
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+pause 2000
+shoot-screen menu-mail-app
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+hold-off hold-tel 160 12 1000
+pause 1500
+shoot-screen menu-tel
+enyo: dismiss 272 757
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
+pause 2000
+shoot-screen menu-tel-app
+card-away com.palm.app.phone
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+hold-off hold-sms 160 12 1000
+pause 1500
+shoot-screen menu-sms
+enyo: dismiss 272 845
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
+pause 2000
+shoot-screen menu-sms-app
+card-away com.palm.app.messaging
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+tap calib
+expect hit calib
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'bookmarks read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'bookmarks read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'thumbnails read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'card store read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-menu.html
+inject title
+wait line 'inject title=\[jihad-links-menu\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

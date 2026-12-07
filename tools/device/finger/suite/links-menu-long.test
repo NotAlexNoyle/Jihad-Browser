@@ -1,0 +1,109 @@
+# R1 (cavekit-email-phone-links.md: "A link longer than the hold's bound (4096 characters, as the hold's answer carries
+# it) is not opened from the menu, where a cut address would go to the app; the person is told to tap the link
+# instead", the T-708 review's F6), by touch in each interface on jihad-links-menu.html: a hold on #long-mail (160
+# recipients, some 4600 characters), #long-tel (a number of some 4100 characters) and #long-sms (300 numbers, some 4800
+# characters), each past the bound even without a subject or body, so the hold's answer carries the link cut at 4096
+# (render/goanna/JihadHoldAnswer.h); its first row chosen (Send Email, Call, Send Message): the card says "This link is
+# too long to open from here; tap the link instead." (a toast each shell logs as "[word] TEXT", the screen kept for the
+# first), and no app opens: the system's own list of running apps (fixture app-watch) shows the app shut and its
+# opening count 0, read again 4 s later. The menus gone and the page's picture as before. Then the word's advice: a
+# tap on #long-mail (under the 8 KiB a tap hands an app) opens Email, closed as links-way-tap-phone closes it
+# (card-away, card-back). The picks as email-menu-copy has them (`dismiss` at the entry's screen point): the first row
+# is Enyo's at the held point less 9 px (#long-sms 493, #long-tel 581, #long-mail 669, x 272), Mochi's at y 220, Mojo's
+# the upper of two at y 505. Another row chosen there says another word (the copy refused as too long), and the word
+# check fails.
+# At the end: no new draft, history entry, bookmark, thumbnail or stored address, no call, the page's address and title,
+# and none of the page's addresses or numbers in the run's daemon log or in a line of the browser's own cards in the
+# system's log.
+id: links-menu-long
+section: Email and phone links
+item: Send Email, Call and Send Message on links past the hold's bound of 4096 characters open no app and say "This link is too long to open from here; tap the link instead."; a tap on the email one then opens Email; the menus gone, the page as before, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-menu.html
+kit: cavekit-email-phone-links.md R1
+fixture: app-watch
+wait text state "ready" 20
+calibrate calib
+expect zoom 1.0 0.05
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+hold-off long-mail 160 12 1000
+pause 1500
+shoot-screen long-mail-menu
+enyo: dismiss 272 669
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+wait word 'This link is too long to open from here; tap the link instead\.' 5
+shoot-screen long-mail-word
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+dwell 4000
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+expect keyboard down 6
+hold-off long-tel 160 12 1000
+pause 1500
+enyo: dismiss 272 581
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+wait word 'This link is too long to open from here; tap the link instead\.' 5
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+dwell 4000
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+expect keyboard down 6
+hold-off long-sms 160 12 1000
+pause 1500
+enyo: dismiss 272 493
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+wait word 'This link is too long to open from here; tap the link instead\.' 5
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 0$'
+dwell 4000
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+expect keyboard down 6
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+tap long-mail
+wait line 'url handed off: mailto to' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+pause 2000
+shoot-screen long-mail-tap-app
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 0$'
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'bookmarks read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'bookmarks read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'thumbnails read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'card store read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect url jihad-links-menu.html
+inject title
+wait line 'inject title=\[jihad-links-menu\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 312-555-01
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 312-555-01
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 312-555-01
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*312-555-01'

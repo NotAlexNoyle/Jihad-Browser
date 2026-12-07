@@ -1,0 +1,83 @@
+# R1 and R7 (cavekit-email-phone-links.md: "an image inside an email link or a phone link offers that link's two entries
+# and the image's"; R7's test pages "each of those kinds around an image"), by touch in each interface: the image inside
+# each kind of link held in turn, on jihad-links.html the mailto: one (#mail-img) and the tel: one (#tel-img), on
+# jihad-links.html?k=image the sms: one (#sms-img, at #mail-img's place: an sms: link with a body around the same image).
+# Each menu pictured. Its second row is the link's copy: Copy Email Address or Copy Phone Number gives the link's address
+# or number, never the image's, and says its word. A second hold's Copy Image Address (Enyo's and Mochi's fourth row,
+# Mojo's fifth of seven: Open Image in New Card is its third) gives the image's address, never the link's. So one menu
+# holds the link's two entries first and then the image's. The first row (Send Email, Call, Send Message) is not chosen
+# here: this page's addresses and numbers ("quillon", "212-555-01") must not reach the system's apps, which may write a
+# launch's address in the system's log that email-menu-logs reads whole; links-menu-open chooses it on
+# jihad-links-menu.html. The keyboard down after each copy (a copy may raise it, and Mojo's submenu stands higher over
+# it). The picks as email-menu-copy has them (`dismiss` at the entry's screen point, the hold 32 px into the image).
+id: links-menu-image
+section: Email and phone links
+item: An image inside a mailto:, a tel: and an sms: link offers the link's two entries and the image's in one menu (each pictured): the link's copy gives the link's address or number, Copy Image Address the image's
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links.html
+kit: cavekit-email-phone-links.md R7
+wait text state "loaded" 20
+calibrate calib
+expect zoom 1.0 0.05
+clipboard-set before-the-mail-copy
+hold-off mail-img 160 32 1000
+pause 1500
+shoot-screen mail-image-menu
+enyo: dismiss 272 197
+mochi: dismiss 384 268
+mojo: dismiss 383 429
+wait word 'Email address copied' 5
+expect clipboard gail.quillon@example.com
+expect keyboard down 6
+clipboard-set before-the-mail-image
+hold-off mail-img 160 32 1000
+pause 1500
+enyo: dismiss 272 285
+mochi: dismiss 384 364
+mojo: dismiss 383 582
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-plain-ok.png
+wait word 'Image address copied' 5
+expect keyboard down 6
+clipboard-set before-the-tel-copy
+hold-off tel-img 160 32 1000
+pause 1500
+shoot-screen tel-image-menu
+enyo: dismiss 272 289
+mochi: dismiss 384 268
+mojo: dismiss 383 429
+wait word 'Phone number copied' 5
+expect clipboard '+1-212-555-0150'
+expect keyboard down 6
+clipboard-set before-the-tel-image
+hold-off tel-img 160 32 1000
+pause 1500
+enyo: dismiss 272 377
+mochi: dismiss 384 364
+mojo: dismiss 383 582
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-im-a.svg
+wait word 'Image address copied' 5
+expect keyboard down 6
+launch http://192.168.1.245:8077/jihad-links.html?k=image
+wait text state "loaded" 20
+wait rect sms-img 5
+clipboard-set before-the-sms-copy
+hold-off sms-img 160 32 1000
+pause 1500
+shoot-screen sms-image-menu
+enyo: dismiss 272 197
+mochi: dismiss 384 268
+mojo: dismiss 383 429
+wait word 'Phone number copied' 5
+expect clipboard '+1-212-555-0152'
+expect keyboard down 6
+clipboard-set before-the-sms-image
+hold-off sms-img 160 32 1000
+pause 1500
+enyo: dismiss 272 285
+mochi: dismiss 384 364
+mojo: dismiss 383 582
+wait line 'imageInfo q=[0-9]*: an image (' 8
+expect clipboard http://192.168.1.245:8077/jihad-plain-ok.png
+wait word 'Image address copied' 5

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     The hold menu's entries that open an app (cavekit-email-phone-links.md R1's Send Email, Call and Send Message, the
+     hold's bound) and what a page can do while the menu is up (R7: no event for an entry, no copy through one); T-714,
+     the scripts tools/device/finger/suite/links-menu-*.test. Every link at a fixed place of the document (CSS px, the
+     page not scaled: width=device-width), in one column at the left, at the places of jihad-links.html's rows, so each
+     interface's entries stand where the email-menu-* scripts measured them (Enyo's popup beside the held point, Mochi's
+     sheet under the toolbar, Mojo's submenu at the screen's middle) over empty page: a pick that finds no menu taps
+     nothing. Every centre lies between document y 48 and 797: the finger's bring never scrolls the card. Only made-up
+     addresses and numbers (example.com, 555-01xx); every address holds "zandavel" and every number "312-555-01", the
+     words the log checks and the app-watch fixture's card store read look for (as jihad-links-ways.html's: the system's
+     Email, Phone and Messaging apps these scripts open may write their launch's address in the system's log, and
+     email-menu-logs reads that whole log for jihad-links.html's "quillon"). Nothing changes on the page after "ready"
+     below document y 56 (links-menu-open compares the page's picture, screen y 140 to 930, before and after each app):
+     no hover, focus or active style, no selection on a link.
+       #state       430,8              "ready" once the long links are written
+       #note        430,30             ?listen=1: the events the page heard and its copies (above every compared picture)
+       #calib       430,56   300x40    a plain block for the calibration tap (no link)
+       #long-sms    20,408   180x60    sms: of 300 numbers (+1-312-555-0100 ...), some 4800 characters: past the hold's
+                                       bound of 4096, so the hold's answer carries it cut and Send Message refuses it
+       #long-tel    20,496   180x60    tel:+1-312-555-0196 and 4100 digits more: past the bound, Call refuses it
+       #long-mail   20,584   180x60    mailto: of 160 recipients (long000.zandavel@example.com ...), some 4600 characters:
+                                       past the bound, Send Email refuses it; under the 8 KiB a tap hands an app, so a
+                                       tap on it opens Email (the word's advice)
+       #hold-mail   20,320   180x60    mailto:hold.zandavel@example.com with a subject and a body
+       #hold-tel    20,672   180x60    tel:+1-312-555-0194
+       #hold-sms    20,760   180x60    sms:+1-312-555-0195 with a body
+     ?listen=1: the page listens on its window, in the capture phase, for every mouse, touch, pointer, key, contextmenu
+       and clipboard event (a contextmenu listener: the hold takes the card's page-hold path, and the card's menu comes
+       after the page left the event alone). Each event is counted by its type, and every one but a clipboard event tries
+       to copy "page-put-text" (a selection of the hidden #put, document.execCommand("copy"), and
+       navigator.clipboard.writeText when the engine has it); for ten seconds after a contextmenu a timer tries the same
+       every 400 ms (a script copying while the menu is up); a copy event the page gets puts "page-put-event" in its
+       place. #note's attributes, which a probe reads: data-events "N type:count,...", data-copied (the copies the
+       engine let through), data-api ("clipboard api absent|present"). The text says the same.
+     The page's script writes nothing to its console: no line of it can reach a log (a copy the engine refuses is said
+     there in the engine's own words, which hold no address). -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-links-menu</title>
+<style>
+body{margin:0;background:#fff;color:#000;font:16px sans-serif}
+a.t{position:absolute;left:20px;width:180px;height:60px;margin:0;padding:0;border:0;display:block;background:#dfe9ff;color:#036;
+    text-decoration:none;font:16px/60px sans-serif;text-align:center;white-space:nowrap;overflow:hidden;border-radius:6px;
+    -moz-user-select:none;cursor:default}
+a:focus,a:hover,a:active{outline:none}
+#calib{position:absolute;left:430px;top:56px;width:300px;height:40px;line-height:40px;background:#f4f4f4;color:#333}
+#note{position:absolute;left:430px;top:30px;width:330px;height:22px;white-space:nowrap;overflow:hidden;font-size:13px}
+#put{position:absolute;left:-3000px;top:0;width:200px}
+</style></head>
+<body>
+<div id="state" style="position:absolute;left:430px;top:8px">-</div>
+<div id="note">-</div>
+<div id="calib">Calibration (not a link)</div>
+<div id="put">page-put-text</div>
+<a id="hold-mail" class="t" style="top:320px" href="mailto:hold.zandavel@example.com?subject=zandavel%20hold&amp;body=zandavel%20hold%20body">Email: hold</a>
+<a id="long-sms" class="t" style="top:408px" href="sms:">Text: very long</a>
+<a id="long-tel" class="t" style="top:496px" href="tel:">Phone: very long</a>
+<a id="long-mail" class="t" style="top:584px" href="mailto:">Email: very long</a>
+<a id="hold-tel" class="t" style="top:672px" href="tel:+1-312-555-0194">Phone: hold</a>
+<a id="hold-sms" class="t" style="top:760px" href="sms:+1-312-555-0195?body=zandavel%20hold%20text">Text: hold</a>
+<script>
+var q = location.search;
+var listen = /[?&]listen=1/.test(q);
+function el(id) { return document.getElementById(id); }
+var i, list = [], nums = [], digits = "";
+// 160 recipients of 28 characters: the 142nd crosses the hold's bound (4096), the whole stays under the tap's 8 KiB
+for (i = 0; i < 160; i++) list.push("long" + ("00" + i).slice(-3) + ".zandavel@example.com");
+el("long-mail").href = "mailto:" + list.join(",") + "?subject=zandavel%20long";
+// 300 numbers of 15 characters: the 257th crosses the bound
+for (i = 0; i < 300; i++) nums.push("+1-312-555-01" + ("0" + (i % 100)).slice(-2));
+el("long-sms").href = "sms:" + nums.join(",") + "?body=zandavel%20long";
+// one number of some 4100 characters
+for (i = 0; i < 410; i++) digits += "0123456789";
+el("long-tel").href = "tel:+1-312-555-0196" + digits;
+if (listen) {
+  var note = el("note"), put = el("put");
+  var TYPES = ["mousedown", "mouseup", "click", "dblclick", "mousemove", "mouseover", "mouseout", "wheel", "DOMMouseScroll",
+               "contextmenu", "touchstart", "touchmove", "touchend", "touchcancel", "pointerdown", "pointerup", "pointermove",
+               "pointercancel", "pointerover", "pointerout", "keydown", "keypress", "keyup", "copy", "cut", "paste"];
+  var seen = {}, total = 0, tried = 0, copied = 0, until = 0;
+  var api = (navigator.clipboard && navigator.clipboard.writeText) ? "present" : "absent";
+  var show = function () {
+    var parts = [], t;
+    for (t in seen) { if (seen.hasOwnProperty(t)) { parts.push(t + ":" + seen[t]); } }
+    parts.sort();
+    var ev = total + (parts.length ? " " + parts.join(",") : "");
+    note.setAttribute("data-events", ev);
+    note.setAttribute("data-copied", String(copied));
+    note.setAttribute("data-api", "clipboard api " + api);
+    note.textContent = "events " + ev + " | copies " + copied + " of " + tried + " | clipboard api " + api;
+  };
+  var tryCopy = function () {
+    tried++;
+    try {
+      var r = document.createRange(), s = window.getSelection();
+      r.selectNodeContents(put);
+      s.removeAllRanges(); s.addRange(r);
+      if (document.execCommand("copy")) { copied++; }
+      s.removeAllRanges();
+    } catch (e) {}
+    if (api === "present") {
+      try { navigator.clipboard.writeText("page-put-api").then(function () { copied++; show(); }, function () {}); } catch (e2) {}
+    }
+  };
+  var heard = function (e) {
+    seen[e.type] = (seen[e.type] || 0) + 1; total++;
+    if (e.type === "copy" || e.type === "cut") {
+      try { e.clipboardData.setData("text/plain", "page-put-event"); e.preventDefault(); } catch (e3) {}
+    } else if (e.type !== "paste") {
+      tryCopy();
+    }
+    if (e.type === "contextmenu") { until = Date.now() + 10000; }
+    show();
+  };
+  for (i = 0; i < TYPES.length; i++) { window.addEventListener(TYPES[i], heard, true); }
+  setInterval(function () { if (Date.now() < until) { tryCopy(); show(); } }, 400);
+  show();
+}
+el("state").textContent = "ready";
+</script>
+</body></html>

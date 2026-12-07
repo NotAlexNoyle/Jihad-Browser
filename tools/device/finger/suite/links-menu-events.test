@@ -1,0 +1,155 @@
+# R7 (cavekit-email-phone-links.md: "A page gets no event for a menu entry, and no page's script can put anything on the
+# clipboard through these entries"), by touch in each interface on jihad-links-menu.html?listen=1: a page that listens
+# on its window, capture phase, for every mouse, touch, pointer, key, contextmenu, copy, cut and paste event, counts
+# them by type, tries to copy its own text from every one of them (document.execCommand("copy") on a selection, and
+# navigator.clipboard.writeText where the engine has it), puts its own text in any copy event it gets, and for ten
+# seconds after the hold's contextmenu keeps trying from a timer (a script copying while the menu is up). Each of the
+# six entries of the email, phone and text links' menus chosen in turn (Copy Email Address, Send Email, Copy Phone
+# Number, Call, Copy Phone Number, Send Message):
+#   - the hold takes the card's page-hold path (the page listens for contextmenu and leaves it alone: the daemon's
+#     "hold: the page left its contextmenu event alone" line), and the card's menu comes (pictured, each link's once);
+#     no tap reaches the daemon for 2 s after it, nor for 3 s after an opening entry is chosen (its "clickAt" line,
+#     the daemon's own witness of a tap that reached the page; after a copy entry the card's word is awaited at once,
+#     since a wait of absence marks the logs anew and the word could come before that mark)
+#   - with the menu up, a probe (the compat component's, which no page script sees) keeps the page's counts: the
+#     events it heard and the copies the engine let through, the hold's own included; the system clipboard then set to
+#     a text of the script's own
+#   - the entry chosen; after its word (a copy) or its app seen running (an opening, fixture app-watch), a second probe
+#     finds the same events and the same copies ("events same", "copied same"): the entry's tap reached no page and
+#     no script of the page copied anything while the menu was up or through the entry
+#   - the clipboard: after Copy Email Address or Copy Phone Number exactly the link's address or number (as
+#     email-menu-copy and phone-menu-copy read it), still so 3 s later while the page's timer is still trying; after
+#     Send Email, Call or Send Message the script's own text, as it was set
+#   - an opened app closed as links-way-tap-phone closes it (card-away APP, card-back), the second probe taken before
+#     (the card view's tap of card-back is the system's, not the entry's)
+# The first probe also says whether the engine has navigator.clipboard (Goanna 52 has none: "clipboard api absent"). The
+# picks as email-menu-copy has them (`dismiss` at the entry's screen point: the first row Enyo's at the held point less
+# 9 px, Mochi's at y 220, Mojo's at y 505; the second row Enyo's 44 px lower, Mochi's at y 268, Mojo's at y 556). The
+# keyboard down after each copy (a copy may raise it over the lower links). The compat trace is on for the probes: this
+# script reads no log for the page's words (links-menu-open does, as shipped).
+id: links-menu-events
+section: Email and phone links
+item: With a page listening for every mouse, touch, key, contextmenu and clipboard event and trying to copy from each and from a timer, each entry of the email, phone and text links' menus reaches no page (the counts the same before and after), and the clipboard holds exactly the link's copy or what it held before
+shells: enyo mochi mojo
+prefs: jihad.compat.trace=true
+page: http://192.168.1.245:8077/jihad-links-menu.html?listen=1
+kit: cavekit-email-phone-links.md R7
+fixture: app-watch
+wait text state "ready" 20
+wait text note "clipboard api" 5
+calibrate calib
+expect zoom 1.0 0.05
+hold-off hold-mail 160 12 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+wait quiet 'clickAt x=' 2
+shoot-screen listen-mail-menu
+probe mail-copy-before 'var n = document.getElementById("note"); n.setAttribute("data-b-events", n.getAttribute("data-events")); n.setAttribute("data-b-copied", n.getAttribute("data-copied")); "before: events " + n.getAttribute("data-events") + "; copied " + n.getAttribute("data-copied") + "; " + n.getAttribute("data-api")'
+clipboard-set before-the-mail-copy
+enyo: dismiss 272 449
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Email address copied' 5
+probe mail-copy-after 'var n = document.getElementById("note"), e = n.getAttribute("data-events"), c = n.getAttribute("data-copied"), be = n.getAttribute("data-b-events"), bc = n.getAttribute("data-b-copied"); (be !== null && e === be ? "events same" : "events DIFFERENT") + " [" + be + "] -> [" + e + "]; " + (bc !== null && c === bc ? "copied same" : "copied DIFFERENT") + " [" + bc + "] -> [" + c + "]"'
+expect probe-has 'events same'
+expect probe-has 'copied same'
+expect clipboard hold.zandavel@example.com
+dwell 3000
+expect clipboard hold.zandavel@example.com
+expect keyboard down 6
+hold-off hold-mail 160 12 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+wait quiet 'clickAt x=' 2
+probe mail-open-before 'var n = document.getElementById("note"); n.setAttribute("data-b-events", n.getAttribute("data-events")); n.setAttribute("data-b-copied", n.getAttribute("data-copied")); "before: events " + n.getAttribute("data-events") + "; copied " + n.getAttribute("data-copied") + "; " + n.getAttribute("data-api")'
+clipboard-set before-the-mail-open
+enyo: dismiss 272 405
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+wait quiet 'clickAt x=' 3
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+probe mail-open-after 'var n = document.getElementById("note"), e = n.getAttribute("data-events"), c = n.getAttribute("data-copied"), be = n.getAttribute("data-b-events"), bc = n.getAttribute("data-b-copied"); (be !== null && e === be ? "events same" : "events DIFFERENT") + " [" + be + "] -> [" + e + "]; " + (bc !== null && c === bc ? "copied same" : "copied DIFFERENT") + " [" + bc + "] -> [" + c + "]"'
+expect probe-has 'events same'
+expect probe-has 'copied same'
+expect clipboard before-the-mail-open
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+wait text state "ready" 10
+hold-off hold-tel 160 12 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+wait quiet 'clickAt x=' 2
+shoot-screen listen-tel-menu
+probe tel-copy-before 'var n = document.getElementById("note"); n.setAttribute("data-b-events", n.getAttribute("data-events")); n.setAttribute("data-b-copied", n.getAttribute("data-copied")); "before: events " + n.getAttribute("data-events") + "; copied " + n.getAttribute("data-copied") + "; " + n.getAttribute("data-api")'
+clipboard-set before-the-tel-copy
+enyo: dismiss 272 801
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Phone number copied' 5
+probe tel-copy-after 'var n = document.getElementById("note"), e = n.getAttribute("data-events"), c = n.getAttribute("data-copied"), be = n.getAttribute("data-b-events"), bc = n.getAttribute("data-b-copied"); (be !== null && e === be ? "events same" : "events DIFFERENT") + " [" + be + "] -> [" + e + "]; " + (bc !== null && c === bc ? "copied same" : "copied DIFFERENT") + " [" + bc + "] -> [" + c + "]"'
+expect probe-has 'events same'
+expect probe-has 'copied same'
+expect clipboard '+1-312-555-0194'
+dwell 3000
+expect clipboard '+1-312-555-0194'
+expect keyboard down 6
+hold-off hold-tel 160 12 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+wait quiet 'clickAt x=' 2
+probe tel-open-before 'var n = document.getElementById("note"); n.setAttribute("data-b-events", n.getAttribute("data-events")); n.setAttribute("data-b-copied", n.getAttribute("data-copied")); "before: events " + n.getAttribute("data-events") + "; copied " + n.getAttribute("data-copied") + "; " + n.getAttribute("data-api")'
+clipboard-set before-the-tel-open
+enyo: dismiss 272 757
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+wait quiet 'clickAt x=' 3
+expect no-file /tmp/jihad-fl-apps/com.palm.app.phone.shut 20
+probe tel-open-after 'var n = document.getElementById("note"), e = n.getAttribute("data-events"), c = n.getAttribute("data-copied"), be = n.getAttribute("data-b-events"), bc = n.getAttribute("data-b-copied"); (be !== null && e === be ? "events same" : "events DIFFERENT") + " [" + be + "] -> [" + e + "]; " + (bc !== null && c === bc ? "copied same" : "copied DIFFERENT") + " [" + bc + "] -> [" + c + "]"'
+expect probe-has 'events same'
+expect probe-has 'copied same'
+expect clipboard before-the-tel-open
+card-away com.palm.app.phone
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.phone.opened '^opened 1$'
+wait text state "ready" 10
+hold-off hold-sms 160 12 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+wait quiet 'clickAt x=' 2
+shoot-screen listen-sms-menu
+probe sms-copy-before 'var n = document.getElementById("note"); n.setAttribute("data-b-events", n.getAttribute("data-events")); n.setAttribute("data-b-copied", n.getAttribute("data-copied")); "before: events " + n.getAttribute("data-events") + "; copied " + n.getAttribute("data-copied") + "; " + n.getAttribute("data-api")'
+clipboard-set before-the-sms-copy
+enyo: dismiss 272 889
+mochi: dismiss 384 268
+mojo: dismiss 383 556
+wait word 'Phone number copied' 5
+probe sms-copy-after 'var n = document.getElementById("note"), e = n.getAttribute("data-events"), c = n.getAttribute("data-copied"), be = n.getAttribute("data-b-events"), bc = n.getAttribute("data-b-copied"); (be !== null && e === be ? "events same" : "events DIFFERENT") + " [" + be + "] -> [" + e + "]; " + (bc !== null && c === bc ? "copied same" : "copied DIFFERENT") + " [" + bc + "] -> [" + c + "]"'
+expect probe-has 'events same'
+expect probe-has 'copied same'
+expect clipboard '+1-312-555-0195'
+dwell 3000
+expect clipboard '+1-312-555-0195'
+expect keyboard down 6
+hold-off hold-sms 160 12 1000
+wait line "hold: the page left its contextmenu event alone, the card's menu for the link or image" 8
+wait quiet 'clickAt x=' 2
+probe sms-open-before 'var n = document.getElementById("note"); n.setAttribute("data-b-events", n.getAttribute("data-events")); n.setAttribute("data-b-copied", n.getAttribute("data-copied")); "before: events " + n.getAttribute("data-events") + "; copied " + n.getAttribute("data-copied") + "; " + n.getAttribute("data-api")'
+clipboard-set before-the-sms-open
+enyo: dismiss 272 845
+mochi: dismiss 384 220
+mojo: dismiss 383 505
+wait quiet 'clickAt x=' 3
+expect no-file /tmp/jihad-fl-apps/com.palm.app.messaging.shut 20
+probe sms-open-after 'var n = document.getElementById("note"), e = n.getAttribute("data-events"), c = n.getAttribute("data-copied"), be = n.getAttribute("data-b-events"), bc = n.getAttribute("data-b-copied"); (be !== null && e === be ? "events same" : "events DIFFERENT") + " [" + be + "] -> [" + e + "]; " + (bc !== null && c === bc ? "copied same" : "copied DIFFERENT") + " [" + bc + "] -> [" + c + "]"'
+expect probe-has 'events same'
+expect probe-has 'copied same'
+expect clipboard before-the-sms-open
+card-away com.palm.app.messaging
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.shut shut
+expect file /tmp/jihad-fl-apps/com.palm.app.messaging.opened '^opened 1$'
+wait text state "ready" 10
+expect file /tmp/jihad-fl-apps/calls.state 'call state read ok'
+expect no-file /tmp/jihad-fl-apps/call-active
+expect no-file '/tmp/jihad-fl-apps/new-*'

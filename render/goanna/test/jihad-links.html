@@ -25,6 +25,9 @@
      ?k=phone: the four refusal rows become phone links, the places kept and the ids changed:
        #sms-none (#mail-every's place) sms:?body=...  "none"     #tel-none (#mail-none's)    tel://      "none"
        #tel-unsafe (#mail-unsafe's)    a %0A in the number "unsafe"  #sms-long (#mail-long's) 300 numbers "long"
+     ?k=image: the default page with the image link of the first row an sms: link (the place, the size and the image
+       kept): #sms-img-link sms:+1-312-555-0152?body=quillon image text around #sms-img (jihad-plain-ok.png), so each
+       kind (mailto:, tel:, sms:) stands around an image at #mail-img's or #tel-img's place (links-menu-image)
      ?hold=heard: #mail-every's page listens for contextmenu and leaves it alone (the card's menu comes after it);
      ?hold=handled: it takes the event (preventDefault): no menu of the card's. #note counts the events.
      The page writes nothing to its console: no line of it can reach a log. -->
@@ -67,6 +70,11 @@ if (k === "phone") {
   var nums = [];
   for (i = 0; i < 300; i++) nums.push("+1-212-555-01" + ("0" + (i % 100)).slice(-2));
   become("mail-long", "sms-long", "sms:" + nums.join(",") + "?body=quillon%20long", "Text: very long");
+}
+if (k === "image") {
+  var si = el("mail-img-link"), sm = el("mail-img");
+  si.id = "sms-img-link"; si.href = "sms:+1-212-555-0152?body=quillon%20image%20text";
+  sm.id = "sms-img"; sm.alt = "Text image";
 }
 if (hold === "heard" || hold === "handled") {
   var seen = 0, note = el("note");

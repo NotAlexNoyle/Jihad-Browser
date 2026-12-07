@@ -113,16 +113,25 @@ const YT_QUIET = String.raw`
   var P = W.HTMLMediaElement.prototype, play = P.play;
   if (typeof play !== "function") return [];
   // A start the person made, retried by the player (T-697, 2026-12-07): on this device the watch page's player calls
-  // play() 17-23 s after the tap, the state machine may reach its end before a picture is shown, and the player calls
-  // play() again: past the window that retry was refused and the video stayed at 0:00 (yt4). So an element a gesture's
-  // play() started may play again for twice the window after that start, until it has played 2 s of its media: a
-  // video that played and ended (autonav's next one) and a feed preview (never started by a gesture) are refused as before.
+  // play() 17-26 s after the tap, the state machine may reach its end before a picture is shown, and the player calls
+  // play() again: past the window that retry was refused and the video stayed at 0:00 (yt4, yt5). So an element a
+  // gesture's play() started may play again for twice the window after that start until it has shown 60 pictures (2 s):
+  // the most it showed, not its time (an early end moves currentTime to the end, yt5), and not its count now (a next
+  // video's new source starts the count again). A video that played and ended (autonav's next one) and a feed preview
+  // (never started by a gesture) are refused as before.
   var starts = new W.WeakMap();
+  function shown(el) {
+    try { if (el.getVideoPlaybackQuality) return el.getVideoPlaybackQuality().totalVideoFrames; } catch (e) {}
+    return Math.round((el.currentTime || 0) * 30);
+  }
   function started(el) {
-    var g = { at: now(), from: el.currentTime || 0, done: false };
+    var g = { at: now(), from: shown(el), most: 0, done: false };
     starts.set(el, g);
-    var moved = function () { if ((el.currentTime || 0) - g.from >= 2) { g.done = true; el.removeEventListener("timeupdate", moved); } };
-    el.addEventListener("timeupdate", moved);
+    var look = function () {
+      var n = shown(el) - g.from; if (n > g.most) g.most = n;
+      if (g.most >= 60) { g.done = true; el.removeEventListener("timeupdate", look); }
+    };
+    el.addEventListener("timeupdate", look);
   }
   P.play = function () {
     var since = now() - last, g = starts.get(this);
@@ -131,7 +140,8 @@ const YT_QUIET = String.raw`
         if (trace) trace("play() allowed: the player's own retry of a start " + Math.round((now() - g.at) / 1000) + " s ago (" + kind + " " + Math.round(since / 1000) + " s ago)");
         return play.apply(this, arguments);
       }
-      if (trace) trace("play() refused: " + Math.round(since / 1000) + " s since the last gesture (" + kind + ")" + (this.muted ? ", muted" : ""));
+      if (trace) trace("play() refused: " + Math.round(since / 1000) + " s since the last gesture (" + kind + ")" + (this.muted ? ", muted" : "") +
+                       (g ? "; this element started " + Math.round((now() - g.at) / 1000) + " s ago, " + g.most + " pictures shown" : "; no start of this element"));
       var err; try { err = new W.DOMException("Only a tap starts a video (the browser's YouTube setting)", "NotAllowedError"); } catch (e) { err = new W.Error("NotAllowedError"); }
       return W.Promise.reject(err);
     }

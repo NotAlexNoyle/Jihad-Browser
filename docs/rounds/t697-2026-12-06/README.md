@@ -26,3 +26,13 @@ gesture started play again for twice the window, until it has played 2 s of its 
 a host harness: the retry allowed, autonav after a real play, a preview with no gesture and a retry after 60 s refused).
 Why the state machine ends before the first picture is still to be found (it happens with the hardware decoder in
 every run read; software runs have no log).
+
+## yt5: the gate's first retry rule did not hold (6:07 AM)
+
+Deployed (the startup cache cleared by push-engine-update), then youtube-no-next and three hardware runs: one played
+(738, 2 dropped), two stayed at 0:00 with the retry refused again (37-39 s since the tap). The rule counted "played
+2 s" by currentTime, and an early end moves currentTime to the media's end: the start looked done. Now it counts the
+pictures shown (the most the element ever showed: 60 = 2 s), and a refusal says whether the element had a start and
+how many it showed (yt6). youtube-no-next: nothing played after the 19 s video's end (no `play()` allowed for 70 s,
+its purpose kept), but the page's address moved to the next video: YouTube now navigates without playing (it did not
+on 2026-11-08); the check of the address no longer says what the gate does.

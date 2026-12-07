@@ -510,6 +510,20 @@ then the pages and scripts.
 | T-713 | Phone links: `tel:` to the system's app for calls with the number, `sms:` to the messaging app with the number and the body, from a tap, the address bar, a script, a frame and a new-card target; never the card's address, title or history; a system with no app for the scheme, or an app that cannot be opened, told | cavekit-email-phone-links.md | R6, R7 | T-711 | yes | M | DONE 2026-12-07 (with T-711: tel: and sms: from the bar, a tap, a script, a form, a frame, a new card, window.open and a redirect open Phone and Messaging in the three shells (m5, m7); what the apps show of the number is theirs: no account on the bench) |
 | T-714 | Test pages (an email link with every field, several recipients, escaped and non-ASCII parts, no recipient, a hostile field and an escaped line break, from a script without a tap, a form, another origin's frame, a new-card target, a redirect; a `tel:` link with parameters; `sms:` links with a body and with several numbers; each around an image) and the finger scripts for R1-R6 in Enyo, Mochi and Mojo on webOS CE 3.1.0: kept frames of each menu and of the Email app's new message, no draft left in the Email app, the logs read for an address, a number, a subject or a body, the contract check; then the kit ticked with a verifier pass | cavekit-email-phone-links.md | R7 | T-708..T-713 | no | L | DONE 2026-12-07 (every criterion of R1-R7 scripted and passing in Enyo, Mochi and Mojo: the menus (m1, 30 of 30), every way in (m5, m7, 33 of 33), R5's new message with a throwaway mail account (m6), the protective four (m8-m16), the menus' open entries, a long link, no page event or clipboard write, image links (m17, 15 of 15); the no-app word moved to T-720. docs/rounds/t714-2026-12-06/README.md) |
 
+## Tier 103 — Mojo toolbar icons (2026-12-07; cavekit-mojo-toolbar-icons.md)
+
+The owner, 2026-12-07: "new kit: make all the mojo toolbar icons in the exact same style and color so that when themes
+change them no buttons look out of place", and four answers the same day: the webOS embossed grey look for every
+icon; tinted to the theme with the shading kept; the bottom command bar only; a theme's icon colour before its text
+colour. In the owner's order this tier comes after the tiers before it (oldest first). First the four redrawn icons and
+the reference frame, then the tint and the states, then the device round.
+
+| Task | Title | Cavekit | Requirement | blockedBy | Device | Effort | Status |
+|------|-------|---------|-------------|-----------|--------|--------|--------|
+| T-722 | The reference frame (the bar with no Persona, before anything changes) kept; home, the library's bookmark, share and find redrawn in the framework's embossed grey on its icon canvas (normal and pressed frames), measured against the framework's back icon by R1's checks on the host | cavekit-mojo-toolbar-icons.md | R1 | none | yes | M | PENDING |
+| T-723 | The seven icons tinted to the Persona's icon colour, else its toolbar text colour, else its text colour, the shading kept, every icon alike; the stock embossed grey with no Persona; pressed and disabled alike under any theme; a theme change recolouring all seven at once; the dark copy set retired | cavekit-mojo-toolbar-icons.md | R2, R3 | T-722 | yes | M | PENDING |
+| T-724 | The four test Personas as fixtures (White with a toolbar text colour, Black, Red, Blue-icons) and a finger script in Mojo on webOS CE 3.1.0 applying R1-R3's measures, keeping the pictures, putting back the device's theme and removing only the Personas it installed | cavekit-mojo-toolbar-icons.md | R4 | T-723 | yes | M | PENDING |
+
 ## Tier 101 — YouTube acceleration (2026-11-23; cavekit-youtube-acceleration.md)
 
 The owner, 2026-11-23: "new kit: youtube acceleration", and two answers the same day: hardware video decoding and the

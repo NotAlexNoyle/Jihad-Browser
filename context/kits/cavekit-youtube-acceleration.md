@@ -66,11 +66,20 @@ video.
 ### R2: YouTube plays at 480p without dropping frames
 **Description:** The owner's bar, on YouTube itself.
 **Acceptance Criteria:**
-- [ ] With the default settings and a connection that carries it, YouTube plays 480 rows (H.264, at most 30 frames a
-  second): not less because the player thinks the device slow, not more unless the person picks it
+- [x] With the default settings and a connection that carries it, YouTube plays 480 rows (H.264, at most 30 frames a
+  second): not less because the player thinks the device slow, not more unless the person picks it *(2026-12-07, T-697: YouTube's player offers no level taller than its box: in the portrait card's
+  768x432 it is offered 360p at most, in landscape full screen (1024x576) up to 480p, where it started at 360p until the
+  browser's default, 480 rows, was written into its own quality preference when none is kept (jihadWebCompat.js
+  YT_LITE; a person's pick is never written over); since, it starts at 480p there in the three shells, nine runs of
+  nine (docs/rounds/t697-2026-12-06 yt12, yt13). Its bandwidth estimate (4.9 Mbit/s) and stored keys hold no cap: the
+  portrait card's 360p is the box, not the device judged slow)*
 - [ ] **A 60-second play at 480p drops under 5 % of its frames** (the page's own count and the screen's content
   rate), in Enyo, Mochi and Mojo, three runs each; the daemon's CPU, its main thread's and its memory are recorded
-  beside the 2026-11-08 baseline
+  beside the 2026-11-08 baseline *(2026-12-07, yt13, youtube-480 in landscape full screen with the hardware decoder, the page's own
+  count over 60 s: Enyo 0, 0 and 0 of about 1560 dropped, Mochi 0, 0 and 9, Mojo 27 (1.8 %), 0 and 10; the daemon
+  124-128 % of a core, its main thread 39-45 %, resident 271-370 MB, the load 5-6 (the 2026-11-08 baseline, software at
+  360p in the card: 1.0-1.2 cores, the main thread 35-84 %, 220-251 MB, 22.7 % dropped). From the play's start, with
+  the turn and the change from 360p in it, two Mochi runs reached 8 % and 11 %. Left: the screen's content rate)*
 - [ ] 720p can be picked and is measured the same way; its numbers are recorded, and it is offered by YouTube's own
   menu only if it too stays under 10 %
 - [ ] From the tap on a video to its first frame takes no longer than before the change, recorded
@@ -121,6 +130,9 @@ video.
 - cavekit-finger-testing.md (instruments only), cavekit-preferences-ui.md (the settings rows)
 
 ## Changelog
+- 2026-12-07: R2's first criterion met (480p started in a box tall enough for it, the browser's default written into
+  YouTube's quality preference); its second measured in the three shells by the page's count (under 2 % in every 60 s
+  window), the screen's content rate left.
 - 2026-11-23: written at the owner's word, with two answers asked the same day (hardware decoding and the pages;
   480p under 5 % dropped). Takes over cavekit-device-headroom.md's open YouTube criteria. Nothing built yet beyond
   T-594's probe.

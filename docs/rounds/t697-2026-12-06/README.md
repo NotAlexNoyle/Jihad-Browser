@@ -80,3 +80,11 @@ With YouTube's quality preference written as 480 rows (none was kept), in landsc
 from the page). In the portrait card the player stays at 360p: YouTube offers no level taller than its 432-row box.
 R2's round (`tools/device/finger/suite/youtube-480.test`, three runs a shell, the daemon's CPU and memory by the new
 `cpu-mark`/`cpu-say` verbs): yt13.
+
+## yt13: R2's round, 480p in the three shells (10:05 to 10:41 AM)
+
+youtube-480 (landscape, full screen, the hardware decoder, 60 s of the page's own count, the daemon's CPU and memory),
+three runs a shell interleaved: every run at `large` 854x480. In the 60 s window: Enyo 0/1566, 0/1587, 0/1556; Mochi
+0/1561, 0/1579, 9/1555; Mojo 27/1532 (1.8 %), 0/1538, 10/1528. The daemon 124-128 % of a core, its main thread 39-45 %,
+271-370 MB resident, the load 5-6. From the play's start (the turn, the change from 360p): Mochi 298/2635 and
+247/2979 (11 %, 8 %), the others 1-4 %. The screen's content rate not yet taken.

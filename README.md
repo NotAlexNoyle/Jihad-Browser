@@ -43,7 +43,7 @@ and touches nothing else.
 | Engine and page drawing | `██████████████████░░` 94 % | Goanna inside the webOS card, frames to the card, the card's messages |
 | Drawing on the GPU | `██████████████████░░` 90 % | the Adreno 220 composes the page; WebGL; pan and zoom speed |
 | The modern web | `█████████████████░░░` 87 % | today's sites: TLS, missing features filled in, video |
-| Speed and memory | `███████████░░░░░░░░░` 56 % | the engine tuned for the TouchPad; no page can starve the device; YouTube made light |
+| Speed and memory | `███████████░░░░░░░░░` 58 % | the engine tuned for the TouchPad; no page can starve the device; YouTube made light |
 | The three interfaces | `██████████████████░░` 90 % | Enyo, Mochi and Mojo |
 | Touch and keyboard | `████████████████████` 100 % | taps, gestures, the on-screen keyboard |
 | Settings and services | `███████████████████░` 96 % | the settings panes, downloads, history, printing |

@@ -1,0 +1,41 @@
+CLOCK 0 s: line 15 wait
+WAIT ok 15-rect sel:video
+CLOCK 1 s: line 16 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 17 wait
+WAIT ok 17-line: [jihad-omx] create: 854x480 (shown 854x480), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 8 s: line 18 wait
+CHECK ok 18-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 27 s: line 19 turn
+  the device turned left (orientation 5 to sensord's subscribers)
+CLOCK 27 s: line 20 wait
+CHECK ok 20-quiet: no line FATAL SIGNAL for 5 s
+CLOCK 32 s: line 21 probe
+  probe fs: asked
+CLOCK 33 s: line 22 wait
+CHECK ok 22-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 53 s: line 23 probe
+  probe levels: fs=movie_player levels=large medium small tiny auto now=large video=854x480 box 1024x576
+CLOCK 56 s: line 24 wait
+CHECK ok 24-quiet: no line FATAL SIGNAL for 10 s
+CLOCK 67 s: line 25 probe
+  probe levels2: levels=large medium small tiny auto now=large video=854x480 box 1024x576 win=1024x768
+CLOCK 69 s: line 26 cpu-mark
+  the daemon's CPU marked (process 29101)
+CLOCK 69 s: line 27 probe
+  probe frames0: t=36.4 total=926 dropped=19 paused=false size=854x480
+CLOCK 71 s: line 28 wait
+CHECK ok 28-quiet: no line FATAL SIGNAL for 60 s
+CLOCK 132 s: line 29 cpu-say
+  cpu youtube-480: over 62 s the daemon 125 % of a core, its main thread 43 %; resident 285 MB; the load 5.63
+CLOCK 132 s: line 30 probe
+  probe frames60: t=99.1 total=2505 dropped=19 paused=false size=854x480
+CLOCK 134 s: line 31 shoot
+  frame kept: /media/internal/.jihad-finger/yt-land_.last.raw
+CLOCK 134 s: line 32 turn
+  the device turned up (orientation 4 to sensord's subscribers)
+CLOCK 134 s: line 33 expect
+CHECK ok 33-probe-has: the probe's answer holds [paused=false]
+CLOCK 134 s: line 34 expect
+CHECK ok 34-probe-has: the probe's answer holds [size=854x480]
+CHECKS 7 FAILS 0

@@ -25,6 +25,8 @@
 #   fl_drag X0 Y0 X1 Y1 [MS]        a drag, then the card's scroll settled (two equal reads); fl_drag_slow (2 px a scan),
 #                                   fl_drag_jitter (+-2 px a scan), fl_drag_paused X0 Y0 X1 Y1 [PAUSE] [MS] (held mid-way)
 #   fl_stream_start [S] [opts] / fl_stream_stop   the frame sampler over the gestures between (the report reads it)
+#   fl_icons NAME / fl_press X Y NAME   Mojo's bottom bar kept for the host's reader, as shown or with a button held
+#                                   (T-724); a stream with -X RECT keeps the rectangle at every sample (crops-K.crops)
 #   fl_daemon_restart URL           the daemon stopped as upstart does and started again on URL (a persistence check)
 #   fl_card_to Y                    the card's own view to Y (cardscroll), settled
 #   fl_load URL [BOUND]             a page through the inject channel, its load done and a content frame painted
@@ -578,11 +580,29 @@ fl_drag_paused() { local b; b=$(fl_card_scroll); FINGER_PAUSE_MS=${5:-700} /tmp/
 # the frame sampler over the gestures that follow (T-565, R6: the stream's numbers in the report): the stream under
 # /media/internal/.jihad-finger/stream.fbs, the finger's trace joined; fl_stream_stop waits for it
 fl_stream_start() { # [SECONDS] [fbstream options...]
-  local s; s=${1:-30}; shift 2>/dev/null; mkdir -p $FL_KEEP; rm -f $FL_KEEP/stream.fbs $FL_KEEP/stream.fin
+  local s; s=${1:-30}; shift 2>/dev/null; mkdir -p $FL_KEEP; rm -f $FL_KEEP/stream.fbs $FL_KEEP/stream.fin $FL_KEEP/stream.fbs.crops
   /tmp/fbstream $FL_KEEP/stream.fbs -s $s -f $FL_KEEP/stream.fin "$@" > /tmp/fl-stream.out 2>&1 & FL_SP=$!
   export FINGER_TRACE=$FL_KEEP/stream.fin; usleep 500000; echo "  stream on for $s s ($*)"
 }
-fl_stream_stop() { [ -n "${FL_SP:-}" ] && { kill $FL_SP 2>/dev/null; wait $FL_SP 2>/dev/null; }; unset FINGER_TRACE FL_SP; echo "  stream: $(cat /tmp/fl-stream.out 2>/dev/null | head -1 | cut -c1-160)"; }
+fl_stream_stop() {
+  [ -n "${FL_SP:-}" ] && { kill $FL_SP 2>/dev/null; wait $FL_SP 2>/dev/null; }; unset FINGER_TRACE FL_SP; echo "  stream: $(cat /tmp/fl-stream.out 2>/dev/null | head -1 | cut -c1-160)"
+  # a stream started with -X RECT (fbstream: the rectangle at every sample): kept as the script's K-th, the finger's
+  # trace beside it, for the host (T-724: tools/host/mojo-icons/bar-read.py's `change`)
+  if [ -s $FL_KEEP/stream.fbs.crops ]; then
+    FL_SK=$((${FL_SK:-0} + 1)); mv $FL_KEEP/stream.fbs.crops $FL_KEEP/crops-$FL_SK.crops; cp $FL_KEEP/stream.fin $FL_KEEP/crops-$FL_SK.fin 2>/dev/null
+    echo "  crops kept: $FL_KEEP/crops-$FL_SK.crops"
+  fi
+}
+# Mojo's bottom bar kept for the host's reader (T-724, `icons NAME`): the shown frame whole, as a failed check's is; the
+# runner keeps the bar's rows of it without loss (tools/host/mojo-icons/bar-read.py reads them)
+fl_icons() { fl_keep "icons-$1"; }
+# a button held under the finger and its frame kept meanwhile (`press X Y NAME`): the finger down 1.5 s, the frame kept
+# 0.9 s in, then the finger slid up off the bar and lifted there, so Mojo sends no tap (finger.c `press`)
+fl_press() { # X Y NAME
+  local p
+  /tmp/finger press $1 $2 1500 $1 $(($2 - 140)) & p=$!
+  usleep 900000; fl_keep "icons-$3"; wait $p; usleep 400000; echo "  pressed at $1,$2 (no tap: lifted off it)"
+}
 # the daemon stopped as upstart stops it (SIGTERM) and started again on the same page: a persistence check's restart
 # (/tmp/fl-daemon-start.sh is daemon-start.sh, put there by the runner; KEEP=1 leaves the profile and the log alone)
 fl_daemon_restart() { # URL

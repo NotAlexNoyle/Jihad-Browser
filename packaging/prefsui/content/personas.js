@@ -206,6 +206,9 @@ function setupMine() {
 				afterChange();
 			});
 			b.className = "file";
+			// the file's name on the button too, so a finger round taps the one it put there (mojo-toolbar-icons.test:
+			// the list's order is the folder's)
+			b.setAttribute("data-file", String(f.name));
 			box.appendChild(b);
 		});
 		box.hidden = !box.hidden;

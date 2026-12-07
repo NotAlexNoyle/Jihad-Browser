@@ -90,24 +90,27 @@ paths used here exists in the adapter.
 | `app/models/jihad-engine-override.js` | The per-variant plugin MIME swap. |
 | `app/models/jihad-url.js` | URL-vs-search resolution (same rules as the other two variants). |
 | `app/models/jihad-history.js` | This variant's history store (card-local, capped, de-duplicated). |
+| `app/models/jihad-icon-tint.js` | The bottom bar's seven icons tinted to a worn Persona, their shading kept (cavekit-mojo-toolbar-icons.md R2, R3). |
 | `app/views/main/main-scene.html` | The `main` scene view template. |
 | `app/views/history/*.html` | The `history` scene, list container, row and empty templates. |
 | `app/views/{bookmarks,history,downloads,print}/*-scene.html` | Each list scene's fixed `palm-header` with its `palm-header-spacer` after it (without it the first row, the newest entry, stands under the header). |
-| `images/menu-icon-*.png` | Command-menu icons the framework has no glyph for (32×64 sprites). |
+| `images/menu-icon-*.png` | Home, bookmark, share and find for the bottom bar, in the framework's embossed grey on its 32×64 two-frame canvas, drawn by `tools/host/mojo-icons/make.py` (cavekit-mojo-toolbar-icons.md R1). |
 
 ## UI
 
 - Address `TextField` (Enter navigates; a URL loads, anything else searches, using the
   same `looksLikeHost` rules as `../app/source/URLSearch.js`).
-- `Mojo.Menu.commandMenu` with back / forward / stop-or-reload / **new card / history /
-  share**. Back and forward are disabled until the engine reports history state, the
-  third button shows **stop** while a load is in flight and **reload** otherwise, and
-  share is disabled on the start page. New card opens a real second card (another Mojo
-  *stage*); share hands the page to the mail app with the same launch id and parameters
-  as the Enyo shell's share dialog. The framework has no glyph for history or share, so
-  those two carry an app-shipped icon via the menu item's `iconPath` — **32×64 two-frame
-  sprites** (soft-white normal frame on top, opaque pressed frame below), because a
-  32×32 image renders as a cropped, off-centre glyph.
+- `Mojo.Menu.commandMenu` with back / forward / home / **new card / the library
+  (Bookmarks, History, Downloads) / share / find**; reload and stop sit inside the
+  address field. Back and forward are disabled until the engine reports history state,
+  and share is disabled on the start page. New card opens a real second card (another
+  Mojo *stage*); share hands the page to the mail app with the same launch id and
+  parameters as the Enyo shell's share dialog. Every icon is set by class: back, forward
+  and new card are the framework's own; home, bookmark, share and find are this
+  package's, drawn in the framework's embossed grey on its **32×64 two-frame canvas**
+  (normal frame on top, pressed below; a 32×32 image renders as a cropped, off-centre
+  glyph) by `tools/host/mojo-icons/make.py`. A worn Persona tints all seven alike
+  (`app/models/jihad-icon-tint.js`, cavekit-mojo-toolbar-icons.md).
 - `ProgressBar`, shown only during a load.
 - The address field reflects the committed URL. There is no separate title row: the
   card's own title bar and the address field already carry it, so a third line of the

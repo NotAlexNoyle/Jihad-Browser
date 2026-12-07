@@ -1,0 +1,309 @@
+# cavekit-mojo-toolbar-icons.md R1-R4 (T-724), in Mojo on webOS CE 3.1.0: the bottom bar's seven icons (back, forward,
+# home, new card, the library's bookmark, share, find) read from the frames the card shows, with no Persona worn and
+# under each of the kit's test Personas (fixture icon-personas: White, Black, Red, Blue-icons and Ink, installed from
+# their files on about:personas), by tools/host/mojo-icons/bar-read.py on the host (the frames kept without loss under
+# the round's icons/). R1 is read over about:personas (a dark page), where the glyph positions are found (`none`: no
+# Persona, back, forward and share enabled, a history either side of the page), and over about:blank (white), where the
+# framework's own new card misses back's thirds (6.0 points) and the redrawn four are held to the framework's spread.
+# Every reading under a Persona is made on `none`'s glyph positions, as the kit has it.
+#
+# THE REFERENCE FRAME (R4, R1's first criterion) is a device task done once, before Tier 103 is pushed to the device:
+# the device's current Mojo, app-mojo as of d17cb6e6 (not fc8aa4bd, whose icon classes came without their stylesheet).
+# With that build on the device, run this script (--only mojo-toolbar-icons); its `icons none` is the bar as it was:
+# keep the round's icons/mojo-mojo-toolbar-icons-none.png as docs/rounds/t722-2026-12-07/reference-bar.png, then push
+# Tier 103 and run the round. Until the reference is there, `expect icons same` fails saying so.
+#
+# Pressed: `press X Y NAME` holds a button 1.5 s and keeps the frame 0.9 s in, then slides the finger up off the bar
+# before it lifts, so Mojo sends no tap (finger.c press); a press or a disable must show (back's reading 5 % or 3 points
+# from its normal one). Disabled: back, forward and share are all disabled only on the start page of a new card, so each
+# Persona is worn again (Install from file) and a new card opened there. The theme changes R3 reads (none to Red, Red to
+# Blue-icons, Blue-icons to none) are each streamed (fbstream -X: the bar at every sample, crops-1..3) from before the
+# touch that makes them to 4 s after. Under every tinting Persona the tint is read again after a page load and in a new
+# card (closing the first: one card at a time on the bench).
+# The device is left as found: daemon-stop.sh puts the profile's prefs back (the Persona worn before, or none, and none
+# of the five installed); the fixture removes the five packages and their pictures by name and lets about:personas
+# prune their card pictures.
+id: mojo-toolbar-icons
+section: Personas and add-ons
+item: Mojo's bottom bar: the seven icons in one embossed grey with no Persona, tinted alike to each test Persona's icon colour (else its toolbar text colour, else its text colour) with their shading kept, left grey where the tint would not stand out, pressed and disabled alike, and a theme change reaching all seven at once (pictured)
+shells: mojo
+page: about:personas
+kit: cavekit-mojo-toolbar-icons.md R1 R2 R3 R4
+fixture: icon-personas
+wait rect 'sel:#mine .card' 30
+calibrate 'sel:.group-title'
+# no Persona: the device's own taken off for the round (Default look, the first card)
+tap 'sel:#mine .card:first-child button'
+wait pref b lightweightThemes.isThemeSelected false 8
+# R1 over a white page (about:blank, a page either side of it): the redrawn four within the framework's own spread
+launch about:blank
+launch about:addons
+chrome back
+wait load 20
+icons none-white
+expect icons r1-white none-white
+# R1 over the dark page the glyph positions come from: about:personas, a page either side of it
+launch about:personas
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons none
+expect icons r1 none
+expect icons same none docs/rounds/t722-2026-12-07/reference-bar.png
+press 222 983 p-none-back
+press 276 983 p-none-forward
+press 330 983 p-none-home
+press 384 983 p-none-new
+press 438 983 p-none-bookmark
+press 492 983 p-none-share
+press 546 983 p-none-find
+expect icons pressed none p-none- none none
+# Red (R3's change 1: none to Red, streamed from before the OK that wears it)
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-red.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-red.xpi"]'
+expect dialog present 8
+stream-start 12 -X 190,950,580,1016 -z 10
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait quiet FATAL 4
+stream-stop
+wait rect 'sel:#mine .card' 8
+expect icons change 1 none none Red
+icons Red
+expect icons tint Red Red none
+press 222 983 p-Red-back
+press 276 983 p-Red-forward
+press 330 983 p-Red-home
+press 384 983 p-Red-new
+press 438 983 p-Red-bookmark
+press 492 983 p-Red-share
+press 546 983 p-Red-find
+expect icons pressed Red p-Red- Red none
+# R2 under Red: after the card's own page loads (a load, then back: back, forward and share enabled again)
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons Red-load
+expect icons tint Red-load Red none
+# R2 under Red: a new card opened while it is worn, its history made the same way
+card-close
+card-open about:personas
+wait rect 'sel:#mine .card' 30
+launch about:addons
+launch about:personas
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons Red-card2
+expect icons tint Red-card2 Red none
+# Blue-icons (R3's change 2: Red to Blue-icons, streamed from before the OK that wears it)
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-blue-icons.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-blue-icons.xpi"]'
+expect dialog present 8
+stream-start 12 -X 190,950,580,1016 -z 10
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait quiet FATAL 4
+stream-stop
+wait rect 'sel:#mine .card' 8
+expect icons change 2 none Red Blue-icons
+icons Blue-icons
+expect icons tint Blue-icons Blue-icons none
+press 222 983 p-Blue-icons-back
+press 276 983 p-Blue-icons-forward
+press 330 983 p-Blue-icons-home
+press 384 983 p-Blue-icons-new
+press 438 983 p-Blue-icons-bookmark
+press 492 983 p-Blue-icons-share
+press 546 983 p-Blue-icons-find
+expect icons pressed Blue-icons p-Blue-icons- Blue-icons none
+# R2 under Blue-icons: after the card's own page loads (a load, then back: back, forward and share enabled again)
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons Blue-icons-load
+expect icons tint Blue-icons-load Blue-icons none
+# R2 under Blue-icons: a new card opened while it is worn, its history made the same way
+card-close
+card-open about:personas
+wait rect 'sel:#mine .card' 30
+launch about:addons
+launch about:personas
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons Blue-icons-card2
+expect icons tint Blue-icons-card2 Blue-icons none
+# Blue-icons to none (R3's third change): Default look, and R2's grey given back
+stream-start 10 -X 190,950,580,1016 -z 10
+tap 'sel:#mine .card:first-child button'
+wait pref b lightweightThemes.isThemeSelected false 8
+wait quiet FATAL 4
+stream-stop
+expect icons change 3 none Blue-icons none
+icons none-again
+expect icons equal none-again none
+# White: a pale toolbar text colour with a hue before a text colour with another (a bar left grey fails it)
+# White
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-white.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-white.xpi"]'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait rect 'sel:#mine .card' 8
+icons White
+expect icons tint White White none
+press 222 983 p-White-back
+press 276 983 p-White-forward
+press 330 983 p-White-home
+press 384 983 p-White-new
+press 438 983 p-White-bookmark
+press 492 983 p-White-share
+press 546 983 p-White-find
+expect icons pressed White p-White- White none
+# R2 under White: after the card's own page loads (a load, then back: back, forward and share enabled again)
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons White-load
+expect icons tint White-load White none
+# R2 under White: a new card opened while it is worn, its history made the same way
+card-close
+card-open about:personas
+wait rect 'sel:#mine .card' 30
+launch about:addons
+launch about:personas
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons White-card2
+expect icons tint White-card2 White none
+# Black: a dark tint
+# Black
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-black.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-black.xpi"]'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait rect 'sel:#mine .card' 8
+icons Black
+expect icons tint Black Black none
+press 222 983 p-Black-back
+press 276 983 p-Black-forward
+press 330 983 p-Black-home
+press 384 983 p-Black-new
+press 438 983 p-Black-bookmark
+press 492 983 p-Black-share
+press 546 983 p-Black-find
+expect icons pressed Black p-Black- Black none
+# R2 under Black: after the card's own page loads (a load, then back: back, forward and share enabled again)
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons Black-load
+expect icons tint Black-load Black none
+# R2 under Black: a new card opened while it is worn, its history made the same way
+card-close
+card-open about:personas
+wait rect 'sel:#mine .card' 30
+launch about:addons
+launch about:personas
+launch about:addons
+chrome back
+wait load 20
+wait rect 'sel:#mine .card' 20
+icons Black-card2
+expect icons tint Black-card2 Black none
+# Ink: a dark text colour and no accent: the tint would not stand out from the framework's dark circles, so the
+# seven stay grey (R2), the bar as with no Persona
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-ink.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-ink.xpi"]'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait rect 'sel:#mine .card' 8
+icons Ink
+expect icons equal Ink none
+# R3's disabled: back, forward and share disabled on a new card's start page, under each test Persona and none
+launch about:personas
+wait rect 'sel:#mine .card' 20
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-black.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-black.xpi"]'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait rect 'sel:#mine .card' 8
+card-close
+card-open file:///media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mojo/start.html
+icons Black-dis
+expect icons disabled Black Black-dis Black none
+launch about:personas
+wait rect 'sel:#mine .card' 20
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-red.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-red.xpi"]'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait rect 'sel:#mine .card' 8
+card-close
+card-open file:///media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mojo/start.html
+icons Red-dis
+expect icons disabled Red Red-dis Red none
+launch about:personas
+wait rect 'sel:#mine .card' 20
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-blue-icons.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-blue-icons.xpi"]'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait rect 'sel:#mine .card' 8
+card-close
+card-open file:///media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mojo/start.html
+icons Blue-icons-dis
+expect icons disabled Blue-icons Blue-icons-dis Blue-icons none
+launch about:personas
+wait rect 'sel:#mine .card' 20
+tap from-file
+wait rect 'sel:#files button[data-file="jihad-icons-white.xpi"]' 8
+tap 'sel:#files button[data-file="jihad-icons-white.xpi"]'
+expect dialog present 8
+chrome dialog-ok
+expect dialog answered 8
+wait pref b lightweightThemes.isThemeSelected true 15
+wait rect 'sel:#mine .card' 8
+card-close
+card-open file:///media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mojo/start.html
+icons White-dis
+expect icons disabled White White-dis White none
+launch about:personas
+wait rect 'sel:#mine .card' 20
+tap 'sel:#mine .card:first-child button'
+wait pref b lightweightThemes.isThemeSelected false 8
+card-close
+card-open file:///media/cryptofs/apps/usr/palm/applications/net.riverstonerelay.jihad-browser-mojo/start.html
+icons none-dis
+expect icons disabled none none-dis none none

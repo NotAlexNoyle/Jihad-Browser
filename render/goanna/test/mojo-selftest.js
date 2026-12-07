@@ -301,9 +301,9 @@
 					var tb = sc.get("jihad-toolbar");
 					var ic0 = doc.querySelector(".jihad-cmdmenu .palm-menu-button");
 					log(name, "toolbar style: background=[" + (tb ? tb.style.background : "?").slice(0, 160) + "] color=[" + (tb ? tb.style.color : "?") + "]" +
-						" glyphs: " + (function() { var n = 0, d = 0, all = doc.querySelectorAll(".jihad-cmdmenu .palm-menu-button, .jihad-cmdmenu .palm-menu-icon"), j;
-							for (j = 0; j < all.length; j++) { if (all[j].getAttribute("data-jihad-sprite")) { n++; if (/\/dark\//.test(all[j].style.backgroundImage)) { d++; } } }
-							return d + " of " + n + " ink"; })());
+						// the seven icons' tint (cavekit-mojo-toolbar-icons.md R2: app/models/jihad-icon-tint.js marks the body)
+						" icons: " + (/\bjihad-tinted\b/.test(doc.body.className) ? "tinted " + doc.body.getAttribute("data-jihad-tint") : "grey") +
+						" (" + doc.querySelectorAll(".jihad-cmdmenu .palm-menu-icon").length + " in the bar)");
 				} else if (st.charAt(0) === "f") {
 					var fin = sc.get("jihad-find-input");
 					app.showFind();

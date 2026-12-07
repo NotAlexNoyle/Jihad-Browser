@@ -23,7 +23,7 @@
  *          (TC = build/webos-oe/toolchain/out-toolchain/x-tools/arm-webos-linux-gnueabi/bin; GLIBC_2.4 symbols only,
  *          so it runs on the device's own libc — no clock_gettime, which would need the bundled loader)
  *   on the device (root):
- *     fbstream OUT [-s SECONDS] [-z HZ] [-k STRIDE] [-d /dev/fb1] [-p] [-P POLL_US] [-R N] [-L] [-f TRACE]
+ *     fbstream OUT [-s SECONDS] [-z HZ] [-k STRIDE] [-d /dev/fb1] [-p] [-P POLL_US] [-R N] [-L] [-f TRACE] [-X RECT]
  *       -s   how long (default 12 s); SIGTERM or SIGINT ends it early, the file complete
  *       -z   samples a second (default 15)              -k  every STRIDE-th framebuffer row read (default 8: 96 of 768;
  *                                                            measured 2026-11-03: 2.7 ms a read and 5.6 % of a core at 15/s,
@@ -32,6 +32,10 @@
  *       -R N also write every N-th sample's whole shown page to OUT.rawNNNN (3 MB each: /tmp is a 40 MB tmpfs
  *            that the daemon's dumps share — a round's OUT belongs under /media/internal; a failed write is fatal)
  *       -L   write the last shown page whole to OUT.last.raw at the end
+ *       -X X0,Y0,X1,Y1  every sample's portrait rectangle [X0,X1) x [Y0,Y1) of the shown page, whole, appended to OUT.crops
+ *            (T-724, cavekit-mojo-toolbar-icons.md R3: Mojo's bottom bar at every sample, read on the host by
+ *            tools/host/mojo-icons/bar-read.py): "FBX1", u32 x0 y0 x1 y1, then per sample u64 t ms (the sample's), u32
+ *            yoffset, and (x1-x0)*(y1-y0) pixels of 4 bytes as the framebuffer has them (B, G, R, X), portrait rows top first
  *       -f   the finger's trace (FINGER_TRACE of finger.c): each sample gets the finger's last scan at or before it
  *       -c X0-X1 the portrait columns (0..767) the content signatures take (default all); the rest go to sig2
  *       -U ROWS  shoot on the event: when a run of ROWS or more one-colour rows appears where the previous sample had
@@ -143,6 +147,7 @@ int main(int argc, char** argv) {
   double seconds = 12; int hz = 15, stride = 8, use_pread = 0, poll_us = 1000, raw_every = 0, last_raw = 0, uni_event = 0;
   int col_lo = 0, col_hi = 768; const char* region = NULL; const char* content = NULL; const char* baseline = NULL; const char* timeline = NULL;
   int want_grid = 0; const char* grid_ref = NULL; int cells_w = 16, cells_h = 12;
+  int crop[4] = {0, 0, 0, 0}, want_crop = 0;
   for (int i = 2; i < argc; i++) {
     const char* a = argv[i]; const char* v = (i + 1 < argc) ? argv[i + 1] : "";
     if (!strcmp(a, "-s")) { seconds = atof(v); i++; } else if (!strcmp(a, "-z")) { hz = atoi(v); i++; }
@@ -155,6 +160,7 @@ int main(int argc, char** argv) {
     else if (!strcmp(a, "-Q")) { region = v; i++; }
     else if (!strcmp(a, "-C")) { content = v; i++; } else if (!strcmp(a, "-B")) { baseline = v; i++; } else if (!strcmp(a, "-T")) { timeline = v; i++; }
     else if (!strcmp(a, "-G")) { if (sscanf(v, "%dx%d", &cells_w, &cells_h) != 2 || cells_w < 1 || cells_h < 1 || cells_w > 64 || cells_h > 48) { fprintf(stderr, "fbstream: -G wants WxH, 64x48 at most\n"); return 2; } i++; }
+    else if (!strcmp(a, "-X")) { if (sscanf(v, "%d,%d,%d,%d", &crop[0], &crop[1], &crop[2], &crop[3]) != 4 || crop[0] < 0 || crop[1] < 0 || crop[2] > 768 || crop[3] > 1024 || crop[2] <= crop[0] || crop[3] <= crop[1]) { fprintf(stderr, "fbstream: -X wants X0,Y0,X1,Y1 inside 768x1024\n"); return 2; } want_crop = 1; i++; }
     else if (!strcmp(a, "-S")) want_grid = 1; else if (!strcmp(a, "-M")) { grid_ref = v; want_grid = 1; i++; }
     else { fprintf(stderr, "fbstream: unknown option %s\n", a); return 2; }
   }
@@ -344,6 +350,14 @@ int main(int argc, char** argv) {
   w32(f, vi.bits_per_pixel); w32(f, rows); w32(f, cols); w32(f, stride); w32(f, hz); w32(f, 1); w32(f, poll_us); w32(f, use_pread);
   w64(f, start / 1000); w32(f, col_lo); w32(f, col_hi);
   signal(SIGTERM, on_sig); signal(SIGINT, on_sig);
+  FILE* cf = NULL; uint32_t* cbuf = NULL; uint32_t* cline = NULL;
+  if (want_crop) {
+    char cpath[512]; snprintf(cpath, sizeof cpath, "%s.crops", out);
+    cf = fopen(cpath, "wb"); if (!cf) die("open crops");
+    cbuf = malloc((size_t)(crop[2] - crop[0]) * (crop[3] - crop[1]) * 4); if (!cbuf) die("malloc crops");
+    cline = malloc((size_t)(crop[3] - crop[1]) * 4); if (!cline) die("malloc crops");
+    fwrite("FBX1", 4, 1, cf); for (int k = 0; k < 4; k++) w32(cf, (uint32_t)crop[k]);
+  }
 
   const int64_t period = 1000000 / hz, end = start + (int64_t)(seconds * 1000000);
   int64_t next = start; uint32_t last_yoff = vi.yoffset, samples = 0, flips = 0, polls = 0;
@@ -378,6 +392,16 @@ int main(int argc, char** argv) {
           if (p != first[x]) uni[x >> 3] &= (unsigned char)~(1u << (x & 7));
         }
       }
+      if (cf) {   /* -X: the rectangle of the same page, inside the flip check: a portrait column is a framebuffer row
+                     (767 - column), and only its [Y0,Y1) columns are copied */
+        const int cw = crop[2] - crop[0], ch = crop[3] - crop[1];
+        for (int px = crop[0]; px < crop[2]; px++) {
+          const size_t off = (size_t)(yoff0 + (int)vi.yres - 1 - px) * line + (size_t)crop[1] * 4;
+          if (use_pread) { if (pread(fd, cline, (size_t)ch * 4, off) != (ssize_t)ch * 4) die("pread"); }
+          else memcpy(cline, map + off, (size_t)ch * 4);
+          for (int k = 0; k < ch; k++) cbuf[(size_t)k * cw + (px - crop[0])] = cline[k];
+        }
+      }
       r1 = now_us();
       if (ioctl(fd, FBIOGET_VSCREENINFO, &vi) < 0) die("FBIOGET_VSCREENINFO");
       polls++;
@@ -390,6 +414,7 @@ int main(int argc, char** argv) {
     w64(f, r0 / 1000); w32(f, yoff0); w32(f, vi.yoffset); w32(f, (uint32_t)rd); w32(f, flips); w32(f, tries);
     wi32(f, -1); wi32(f, -1); wi32(f, -2);          /* the finger: filled at the end from the trace */
     fwrite(sig, 4, rows, f); fwrite(first, 4, rows, f); fwrite(prof, 4, rows, f); fwrite(sig2, 4, rows, f); fwrite(uni, 1, (rows + 7) / 8, f);
+    if (cf) { w64(cf, r0 / 1000); w32(cf, yoff0); fwrite(cbuf, 4, (size_t)(crop[2] - crop[0]) * (crop[3] - crop[1]), cf); }
     samples++;
     if (uni_event > 0 && samples > 1 && events < 3 && tries > 0) {   /* a new one-colour run where there was content */
       int run = 0, hit = 0;
@@ -419,6 +444,7 @@ int main(int argc, char** argv) {
   struct rusage ru; getrusage(RUSAGE_SELF, &ru);
   const uint32_t cpu_ms = (uint32_t)(ru.ru_utime.tv_sec * 1000 + ru.ru_utime.tv_usec / 1000 + ru.ru_stime.tv_sec * 1000 + ru.ru_stime.tv_usec / 1000);
   w32(f, 3); w32(f, 24); w32(f, samples); w32(f, flips); w32(f, polls); w32(f, cpu_ms); w64(f, endt / 1000);
+  if (cf && (ferror(cf) || fclose(cf) != 0)) { fprintf(stderr, "fbstream: FATAL: writing %s.crops failed (%s)\n", out, strerror(errno)); return 1; }
   if (ferror(f) || fclose(f) != 0) { fprintf(stderr, "fbstream: FATAL: writing %s failed (%s): the stream is short — is the file system full?\n", out, strerror(errno)); return 1; }
   if (trace) {   /* the finger's scan at each sample's time, written into the records in place */
     read_trace(trace);

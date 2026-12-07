@@ -15,6 +15,9 @@
  *     finger tap X Y [MS]                 a tap (down, MS default 80, up)
  *     finger dtap X Y [TAP_MS] [GAP_MS]   a double tap (two taps of TAP_MS, default 70, GAP_MS apart, default 120)
  *     finger hold X Y [MS]                a long press (default 1500 ms)
+ *     finger press X Y MS X1 Y1           a button held still for MS (scans going on), then slid off to X1,Y1 in 150 ms
+ *                                         and lifted there: its pressed look held for a frame to be read, and no tap,
+ *                                         since Mojo sends none for a finger lifted off the button it went down on (T-724)
  *     finger drag X0 Y0 X1 Y1 [MS]        a drag, the finger moving at the panel's scan rate (default 600 ms), lifted at rest
  *     finger flick X0 Y0 X1 Y1 [MS]       a flick: the same move but fast (default 160 ms) and lifted while moving
  *     finger pinch CX CY D0 D1 [MS]       two fingers on the horizontal through (CX,CY), D0 apart to D1 apart (default 600 ms)
@@ -149,6 +152,12 @@ int main(int argc, char** argv) {
     int ms = a[2] > 0 ? a[2] : 1500; Finger f = { 1, a[0], a[1], 1, 0, 0 }; scan(&f, 1); f.phase = 0;
     for (int t = 0; t < ms; t += 1000 / g_hz) { sleep_ms(1000 / g_hz); scan(&f, 1); }
     f.phase = -1; scan(&f, 1);
+  } else if (!strcmp(cmd, "press")) {
+    int ms = a[2] > 0 ? a[2] : 1200, steps = 150 * g_hz / 1000; Finger f = { 1, a[0], a[1], 1, 0, 0 }; scan(&f, 1); f.phase = 0;
+    for (int t = 0; t < ms; t += 1000 / g_hz) { sleep_ms(1000 / g_hz); scan(&f, 1); }
+    if (steps < 2) steps = 2;
+    for (int i = 1; i <= steps; i++) { sleep_ms(1000 / g_hz); f.x = lerp(a[0], a[3], (double)i / steps); f.y = lerp(a[1], a[4], (double)i / steps); scan(&f, 1); }
+    sleep_ms(60); f.phase = -1; scan(&f, 1);
   } else if (!strcmp(cmd, "drag")) {
     move_one(1, a[0], a[1], a[2], a[3], a[4] > 0 ? a[4] : 600, 0);
   } else if (!strcmp(cmd, "flick")) {

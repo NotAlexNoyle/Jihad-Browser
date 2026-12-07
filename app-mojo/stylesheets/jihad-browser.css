@@ -440,16 +440,24 @@ body.jihad-themed .palm-menu.command-menu.jihad-cmdmenu .palm-menu-button.select
 	-webkit-box-shadow: inset 0 0 0 25px rgba(0, 0, 0, 0.22);
 	box-shadow: inset 0 0 0 25px rgba(0, 0, 0, 0.22);
 }
-/* The ink glyph set (a theme with a dark text colour): the framework's own icons by class,
-   ours (iconPath, an inline background-image) by the file they name. */
-body.jihad-themed-ink .jihad-cmdmenu .palm-menu-icon.back    { background-image: url(../images/dark/menu-icon-back.png) !important; }
-body.jihad-themed-ink .jihad-cmdmenu .palm-menu-icon.forward { background-image: url(../images/dark/menu-icon-forward.png) !important; }
-body.jihad-themed-ink .jihad-cmdmenu .palm-menu-icon.new     { background-image: url(../images/dark/menu-icon-new.png) !important; }
-body.jihad-themed-ink .jihad-cmdmenu .palm-menu-icon[style*="menu-icon-home.png"]     { background-image: url(../images/dark/menu-icon-home.png) !important; }
-body.jihad-themed-ink .jihad-cmdmenu .palm-menu-icon[style*="menu-icon-bookmark.png"] { background-image: url(../images/dark/menu-icon-bookmark.png) !important; }
-body.jihad-themed-ink .jihad-cmdmenu .palm-menu-icon[style*="menu-icon-share.png"]    { background-image: url(../images/dark/menu-icon-share.png) !important; }
-body.jihad-themed-ink .jihad-cmdmenu .palm-menu-icon[style*="menu-icon-find.png"]     { background-image: url(../images/dark/menu-icon-find.png) !important; }
-body.jihad-themed-ink .jihad-cmdmenu .palm-menu-icon[style*="menu-icon-history.png"]  { background-image: url(../images/dark/menu-icon-history.png) !important; }
+/* The bar's seven icons (cavekit-mojo-toolbar-icons.md). With no Persona: the framework's back, forward and new card by
+   its own classes, and this package's home, bookmark, share and find by these, drawn in the framework's embossed grey on
+   its 32x64 two-frame canvas (tools/host/mojo-icons/make.py); classes, not iconPath, so the tint reads all seven the
+   same way. With one worn: all seven tinted to its colour (app/models/jihad-icon-tint.js), each a CSS canvas the tint
+   draws before it sets body.jihad-tinted, so the seven change in one frame. The framework's sliding of the sprite for the
+   pressed frame and its 0.4 opacity when disabled apply to them all alike. (The ink copy set in images/dark/ is retired:
+   one set tinted replaces a light and a dark one.) */
+.palm-menu-icon.jihad-home     { background-image: url(../images/menu-icon-home.png); }
+.palm-menu-icon.jihad-bookmark { background-image: url(../images/menu-icon-bookmark.png); }
+.palm-menu-icon.jihad-share    { background-image: url(../images/menu-icon-share.png); }
+.palm-menu-icon.jihad-find     { background-image: url(../images/menu-icon-find.png); }
+body.jihad-tinted .palm-menu.command-menu.jihad-cmdmenu .palm-menu-icon.back           { background-image: -webkit-canvas(jihad-icon-back) !important; }
+body.jihad-tinted .palm-menu.command-menu.jihad-cmdmenu .palm-menu-icon.forward        { background-image: -webkit-canvas(jihad-icon-forward) !important; }
+body.jihad-tinted .palm-menu.command-menu.jihad-cmdmenu .palm-menu-icon.new            { background-image: -webkit-canvas(jihad-icon-new) !important; }
+body.jihad-tinted .palm-menu.command-menu.jihad-cmdmenu .palm-menu-icon.jihad-home     { background-image: -webkit-canvas(jihad-icon-jihad-home) !important; }
+body.jihad-tinted .palm-menu.command-menu.jihad-cmdmenu .palm-menu-icon.jihad-bookmark { background-image: -webkit-canvas(jihad-icon-jihad-bookmark) !important; }
+body.jihad-tinted .palm-menu.command-menu.jihad-cmdmenu .palm-menu-icon.jihad-share    { background-image: -webkit-canvas(jihad-icon-jihad-share) !important; }
+body.jihad-tinted .palm-menu.command-menu.jihad-cmdmenu .palm-menu-icon.jihad-find     { background-image: -webkit-canvas(jihad-icon-jihad-find) !important; }
 
 /* T-600: the failed address under the error's words */
 .jihad-error-address { font-size: 14px; color: #888; word-break: break-all; margin: 6px 0 16px; }

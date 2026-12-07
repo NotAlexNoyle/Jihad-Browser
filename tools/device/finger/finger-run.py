@@ -101,6 +101,14 @@
 #                                       tap-sound-max MS: every tap of the recording is followed by a sound within MS
 #   expect verify-outside SEL            the verify mode's lines since the mark (env: JIHAD_GPU_VERIFY=1): no structurally
 #                                       wrong rows outside SEL's rows (a playing movie's own rows differ, as its picture does)
+#   icons NAME | press X Y NAME        Mojo's bottom bar kept for the host's reader (T-724), as shown, or with the button at
+#                                       X,Y held (the finger slid off it before it lifts: no tap); the runner keeps the
+#                                       bar's rows of the frame without loss under the round's icons/; a `stream-start S
+#                                       -X RECT` keeps RECT at every sample there too (crops-K, the script's K-th stream)
+#   expect icons KIND ARGS...           read on the host from those frames by tools/host/mojo-icons/bar-read.py
+#                                       (cavekit-mojo-toolbar-icons.md R1-R3): r1 FRAME | same FRAME REF | equal FRAME BASE |
+#                                       tint FRAME PERSONA BASE | disabled ENABLED DISABLED PERSONA BASE |
+#                                       pressed NORMAL PREFIX PERSONA BASE | change K BASE FROM TO (bar-read.py's header)
 #   probe NAME 'JS'                    a script run inside the page (the compat component's on-demand probe: the header
 #                                       needs prefs: jihad.compat.trace=true); what it returns is printed and kept for
 #                                       `expect probe-has TEXT`. A page's Content-Security-Policy cannot refuse it.
@@ -113,9 +121,9 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEVSH = os.path.join(ROOT, "build", "webos-oe", "dev-sh.sh")
 REFS = os.path.join(os.environ.get("JIHAD_FLASH_CACHE", os.path.expanduser("~/.cache/jihad-flash")), "refs")   # a movie's screens (cavekit-flash R2)
 SHELLS = ["enyo", "mochi", "mojo"]
-GESTURES = {"sysmgr-restart", "card-close", "card-second", "card-view", "card-pick", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart"}
-UNMARKED = {"kernel-key", "kernel-chord", "chrome", "dismiss", "touch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pinch", "type-keys", "key-hold"}       # no mark of their own: a wait must follow before an expect
-WAITING_EXPECTS = {"photos", "no-file", "clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "sound-read", "av-sync", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio"}            # these expects wait with a bound themselves
+GESTURES = {"sysmgr-restart", "card-close", "card-second", "card-view", "card-pick", "card-away", "card-back", "turn", "volume-key", "launch-from", "kernel-key", "kernel-chord", "flash-tap", "plugin-signal", "tap", "tap-off", "touch", "dismiss", "tap-at", "chrome", "drag", "drag-off", "drag-slow", "drag-jitter", "drag-paused", "flick", "pinch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pick", "card-to", "pull-header", "key", "type", "type-keys", "key-hold", "inject", "launch", "card-open", "calibrate", "daemon-restart", "press"}
+UNMARKED = {"kernel-key", "kernel-chord", "chrome", "dismiss", "touch", "hold", "hold-on", "hold-off", "stage-tap", "stage-drag", "stage-tap", "stage-drag", "dtap", "pinch", "type-keys", "key-hold", "press"}       # no mark of their own: a wait must follow before an expect
+WAITING_EXPECTS = {"photos", "no-file", "clipboard", "sound", "nav-paint", "volume-hud", "sound-watched", "sound-read", "av-sync", "audio-watched", "audio-renewed", "volume", "lock", "keyboard", "dialog", "flash-at", "flash-rate", "flash-rate-report", "flash-reacted", "plugin", "audio", "icons"}            # these expects wait with a bound themselves (icons: read on the host from kept frames)
 _cs = importlib.util.spec_from_file_location("corpus", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flash", "corpus.py")); CORPUS = importlib.util.module_from_spec(_cs); _cs.loader.exec_module(CORPUS)
 CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "card-scroll-min": "fl_check_card_scroll_min", "zoom": "fl_check_zoom",
           "zoom-min": "fl_check_zoom_min", "zoom-max": "fl_check_zoom_max", "visible": "fl_check_visible", "stream": None, "hit": "fl_check_hit", "file": "fl_check_file", "file-lacks": "fl_check_file_lacks", "gpu-calm": "fl_check_gpu_calm", "min-height": "fl_check_min_height",
@@ -123,7 +131,7 @@ CHECKS = {"scroll": "fl_check_scroll", "card-scroll": "fl_check_card_scroll", "c
           "dialog": "fl_check_dialog", "keyboard": "fl_check_keyboard", "content": "fl_check_content", "wallpaper": "fl_check_wallpaper", "photos": "fl_check_photos", "file-sum": "fl_check_file_sum", "no-file": "fl_check_no_file", "wallpaper-kept": "fl_check_wallpaper_kept",
           "region-equal": "fl_check_region_equal", "region-near": "fl_check_region_near", "region-changed": "fl_check_region_changed", "top": "fl_check_top",
           "flash-at": "fl_check_flash_at", "flash-drawn": "fl_check_flash_drawn", "flash-rate": "fl_check_flash_rate", "flash-rate-report": "fl_check_flash_rate_report", "flash-reacted": "fl_check_flash_reacted",
-          "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "verify-outside": "fl_check_verify_outside", "sound-read": None, "av-sync": None, "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock"}
+          "plugin": "fl_check_plugin", "memory-left": "fl_check_memory_left", "verify-outside": "fl_check_verify_outside", "sound-read": None, "av-sync": None, "audio": "fl_check_audio", "sound": "fl_check_sound", "nav-paint": "fl_check_nav_paint", "volume-hud": "fl_check_volume_hud", "sound-watched": "fl_check_sound_watched", "audio-watched": "fl_check_audio_watched", "audio-renewed": "fl_check_audio_renewed", "plugins": "fl_check_plugins", "rss-within": "fl_check_rss_within", "volume": "fl_check_volume", "screen": "fl_check_screen", "flash-behind": "fl_check_flash_behind", "above-keyboard": "fl_check_above_keyboard", "press-rate": "fl_check_press_rate", "number": "fl_check_number", "decoder": "fl_check_decoder", "flash-el": "fl_check_flash_el", "lock": "fl_check_lock", "icons": None}
 
 def sh_quote(s):
     return "'" + s.replace("'", "'\\''") + "'"
@@ -147,10 +155,10 @@ def split_args(rest):
 ARITY = {"sysmgr-restart": (0, 0), "turn": (1, 1), "volume-key": (1, 2), "volume-mark": (0, 0), "volume-set": (1, 1), "clipboard-set": (1, 1), "sound-watch": (0, 1), "sound-record": (1, 2), "sound-record-end": (0, 0), "audio-watch": (0, 0), "card-close": (0, 0), "card-away": (1, 1), "card-back": (0, 0), "audio-mark": (0, 0), "rss-mark": (0, 0), "cpu-mark": (0, 0), "cpu-say": (1, 1), "mark": (0, 0), "setpref": (3, 3), "launch-from": (2, 2), "show-log": (0, 1), "calibrate": (1, 2), "tap": (1, 1), "dismiss": (2, 2), "tap-off": (3, 3), "dwell": (1, 1), "tap-at": (2, 2), "chrome": (1, 1), "pick": (2, 3), "card-to": (1, 1), "sample": (2, 2), "shoot": (1, 1), "shoot-screen": (1, 1), "measure": (1, 1),
          "hold-on": (1, 2), "hold-off": (3, 4), "stage-tap": (5, 5), "stage-drag": (7, 8), "touch": (1, 1), "key-hold": (1, 2), "drag": (4, 5), "drag-off": (5, 6), "drag-slow": (4, 4), "drag-jitter": (4, 5), "drag-paused": (4, 6), "flick": (4, 5), "pinch": (4, 5), "hold": (2, 3), "dtap": (2, 4),
          "key": (1, 1), "launch": (1, 2), "card-open": (1, 2), "card-second": (1, 2), "shell": (1, 1), "card-view": (0, 0), "card-pick": (2, 2), "pause": (1, 1), "daemon-restart": (1, 1), "stream-start": (0, 9), "stream-stop": (0, 0),
-         "header-away": (0, 0), "kernel-key": (1, 1), "kernel-chord": (2, 2), "flash-tap": (6, 6), "flash-control": (2, 2), "plugin-signal": (1, 1), "sig-save": (2, 2), "probe": (2, 2)}
+         "header-away": (0, 0), "kernel-key": (1, 1), "kernel-chord": (2, 2), "flash-tap": (6, 6), "flash-control": (2, 2), "plugin-signal": (1, 1), "sig-save": (2, 2), "probe": (2, 2), "icons": (1, 1), "press": (3, 3)}
 EXPECT_ARITY = {"photos": (2, 3), "file-sum": (2, 2), "no-file": (1, 2), "wallpaper-kept": (1, 1), "above-keyboard": (1, 1), "press-rate": (1, 1), "number": (3, 3), "decoder": (1, 1), "flash-el": (4, 4), "lock": (1, 2), "flash-behind": (3, 3), "flash-rate-report": (2, 2), "flash-at": (2, 3), "flash-drawn": (2, 2), "flash-rate": (4, 4), "flash-reacted": (3, 3), "plugin": (0, 2), "audio": (1, 2), "screen": (3, 4), "scroll": (3, 3), "card-scroll": (2, 2), "card-scroll-min": (1, 1), "zoom": (2, 2), "zoom-min": (1, 1), "zoom-max": (1, 1), "visible": (1, 1), "stream": (2, 2),
                 "hit": (1, 1), "file": (2, 2), "file-lacks": (2, 2), "gpu-calm": (0, 0), "min-height": (2, 2), "element-at": (3, 3), "text": (2, 2), "text-has": (2, 2), "text-lacks": (2, 2), "clipboard": (1, 1),
-                "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "memory-left": (1, 1), "verify-outside": (1, 1), "sound-read": (2, 2), "av-sync": (2, 2), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1)}
+                "url": (1, 1), "dialog": (1, 2), "keyboard": (1, 2), "content": (2, 3), "region-equal": (1, 2), "region-near": (2, 3), "region-changed": (1, 2), "top": (1, 2), "probe-has": (1, 1), "memory-left": (1, 1), "verify-outside": (1, 1), "sound-read": (2, 2), "av-sync": (2, 2), "probe-lacks": (1, 1), "sound": (1, 4), "volume": (1, 1), "nav-paint": (1, 2), "volume-hud": (0, 1), "sound-watched": (1, 2), "audio-watched": (1, 1), "audio-renewed": (0, 1), "plugins": (1, 1), "rss-within": (1, 1), "icons": (2, 5)}
 
 def parse(path):
     t = {"id": os.path.basename(path)[:-5], "shells": SHELLS[:], "page": "about:blank", "prefs": [], "env": [], "kit": "", "person": "", "steps": [], "path": path,
@@ -215,7 +223,7 @@ def lint(tests):
                     errs.append(f"{t['id']}:{n}: expect needs a check: {', '.join(sorted(CHECKS))}")
                 elif pending and a[0] not in WAITING_EXPECTS:
                     errs.append(f"{t['id']}:{n}: `expect {a[0]}` after `{pending[1]}` (line {pending[0]}) with no wait between: name the mark")
-            elif verb in ("sample", "shoot", "shoot-screen", "shell", "show-log", "measure", "cpu-mark", "cpu-say", "flash-control", "sig-save", "header-away", "volume-mark", "volume-set", "clipboard-set", "sound-watch", "sound-record", "sound-record-end", "audio-watch", "audio-mark", "rss-mark", "mark", "setpref"):
+            elif verb in ("sample", "shoot", "shoot-screen", "icons", "shell", "show-log", "measure", "cpu-mark", "cpu-say", "flash-control", "sig-save", "header-away", "volume-mark", "volume-set", "clipboard-set", "sound-watch", "sound-record", "sound-record-end", "audio-watch", "audio-mark", "rss-mark", "mark", "setpref"):
                 pass
             else:
                 errs.append(f"{t['id']}:{n}: unknown verb `{verb}`")
@@ -367,6 +375,7 @@ def compile_steps(t, shell=None):
             if a[0] == "stream": out.append(f"echo \"  (the stream's {a[1]} checked on the host)\"")
             elif a[0] == "sound-read": out.append(f"echo \"  (the recording's {a[1]} checked on the host)\"")
             elif a[0] == "av-sync": out.append(f"echo \"  (the sound against its picture, {a[1]}, checked on the host)\"")
+            elif a[0] == "icons": out.append(f"echo \"  (the bar's icons, {a[1]}, read on the host)\"")
             elif a[0] == "screen":      # expect screen REGION REF same|other [TOL]: the reference by id, from the corpus's cache
                 ref = os.path.join(REFS, a[2] + ".sig")
                 if os.path.exists(ref): out.append(f"fl_check_screen \"{n}-screen\" {q[1]} {open(ref).read().strip()} {' '.join(q[3:])}")
@@ -374,6 +383,8 @@ def compile_steps(t, shell=None):
             else: out.append(f"{CHECKS[a[0]]} \"{n}-{a[0]}\" {' '.join(q[1:])}")
         elif verb == "sample": out.append(f"fl_sample {' '.join(q)}")
         elif verb == "shoot": out.append(f"fl_keep {q[0]}")
+        elif verb == "icons": out.append(f"fl_icons {q[0]}")
+        elif verb == "press": out.append(f"fl_mark; fl_press {q[0]} {q[1]} {q[2]}")
         elif verb == "shoot-screen": out.append(f"fl_keep_screen {q[0]}")
         elif verb == "measure": out.append(f"echo \"  measure {m[0]}: $(fl_rect {q[0]} 2>/dev/null || echo none) (x y w h card-x card-y scroll-x scroll-y center-x center-y, document px)\"")
         elif verb == "probe":        # a different text each time (a comment with the line): an unchanged pref fires nothing
@@ -427,6 +438,20 @@ def raw_to_jpg(raw, jpg):
         return True
     except Exception as e:
         print(f"  (the frame {raw} could not be converted: {e})"); return False
+
+def raw_to_bar_png(raw, png, y0=940):
+    # a kept frame's rows y0..1023 (Mojo's bottom bar) as a PNG, without loss (T-724: bar-read.py measures it)
+    try:
+        import numpy as np
+        from PIL import Image
+        b = np.fromfile(raw, dtype=np.uint8)
+        fb = b[:1024 * 768 * 4].reshape(768, 1024, 4)[:, :, [2, 1, 0]]
+        im = np.ascontiguousarray(np.transpose(fb[::-1], (1, 0, 2)))
+        os.makedirs(os.path.dirname(png), exist_ok=True)
+        Image.fromarray(im[y0:]).save(png)
+        return True
+    except Exception as e:
+        print(f"  (the frame {raw} could not be kept as the bar: {e})"); return False
 
 def main():
     ap = argparse.ArgumentParser()
@@ -567,9 +592,26 @@ def main():
                 body = "chmod +x /tmp/fbstream /tmp/finger /tmp/hwinput 2>/dev/null\n" + lib + f"fl_init {shell}\n" + compile_steps(t, shell) + "fl_summary\n"
                 bound = script_bound(t)
                 rc, out = devsh(body, [shell], bound, tmp)
+                icons_pulled = []     # the bar's frames and streams pulled for bar-read.py: removed from the device after, by name
                 for l in out.splitlines():
                     if l.startswith("CHECK ") or l.startswith("WAIT ") or l.startswith("CALIBRATION FAIL") or l.startswith("calibrated"):
                         rec["checks"].append(l)
+                    m = re.search(r"frame kept: (/media/internal/.jihad-finger/(icons-\S+)\.last\.raw)", l)
+                    if m:   # `icons NAME` / `press X Y NAME`: the bar's rows without loss for bar-read.py (T-724)
+                        raw = os.path.join(tmp, os.path.basename(m.group(1)))
+                        with open(raw, "wb") as fh: subprocess.run(["novacom", "get", "file://" + m.group(1)], stdout=fh)
+                        png = os.path.join(round_dir, "icons", f"{shell}-{t['id']}-{m.group(2)[6:]}.png")
+                        if raw_to_bar_png(raw, png): rec["kept"].append(os.path.relpath(png, round_dir))
+                        os.unlink(raw); icons_pulled.append(m.group(1))
+                        continue
+                    m = re.search(r"crops kept: (/media/internal/.jihad-finger/crops-(\d+))\.crops", l)
+                    if m:   # a stream of the bar (fbstream -X) and the finger's trace beside it
+                        os.makedirs(os.path.join(round_dir, "icons"), exist_ok=True)
+                        for ext in ("crops", "fin"):
+                            with open(os.path.join(round_dir, "icons", f"{shell}-{t['id']}-crops-{m.group(2)}.{ext}"), "wb") as fh:
+                                subprocess.run(["novacom", "get", f"file://{m.group(1)}.{ext}"], stdout=fh)
+                            icons_pulled.append(f"{m.group(1)}.{ext}")
+                        continue
                     m = re.search(r"frame kept: (/media/internal/.jihad-finger/\S+)", l)
                     if m:
                         raw = os.path.join(tmp, os.path.basename(m.group(1)))
@@ -699,6 +741,16 @@ def main():
                         for n2, v2, rest2, _sh in t["steps"]:
                             a2 = split_args(rest2)
                             if v2 == "expect" and a2 and a2[0] in ("sound-read", "av-sync"): rec["checks"].append(f"CHECK FAIL {n2}-{a2[0]}-{a2[1] if len(a2) > 1 else ''}: no recording pulled")
+                if icons_pulled:   # 3 MB a frame: the device's copies go once the host has them
+                    devsh("rm -f " + " ".join(sorted(set(icons_pulled))) + "\n", [], 60, tmp)
+                # `expect icons KIND ...` (T-724): Mojo's bar read on the host from the frames kept above
+                for n2, v2, rest2, sh2 in t["steps"]:
+                    a2 = split_args(rest2)
+                    if v2 != "expect" or not a2 or a2[0] != "icons" or (sh2 and sh2 != shell): continue
+                    r5 = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "host", "mojo-icons", "bar-read.py"), "--dir", os.path.join(round_dir, "icons"),
+                                         "--prefix", f"{shell}-{t['id']}-"] + a2[1:], capture_output=True, text=True, errors="replace")
+                    got = [l for l in r5.stdout.splitlines() if l.startswith("CHECK ")]
+                    rec["checks"] += [re.sub(r"^CHECK (ok|FAIL) ", lambda mm: f"CHECK {mm.group(1)} {n2}-", l) for l in got] or [f"CHECK FAIL {n2}-icons-{a2[1] if len(a2) > 1 else ''}: no reading ({(r5.stderr.strip() or r5.stdout.strip())[-200:]})"]
                 fails = [l for l in rec["checks"] if l.startswith("CHECK FAIL") or l.startswith("CALIBRATION FAIL")]
                 ended = any(l.startswith("CHECKS ") for l in out.splitlines())
                 if not ended and not any("CALIBRATION FAIL" in l for l in rec["checks"]):

@@ -1114,7 +1114,7 @@ MainAssistant.prototype.applyTheme = function (theme) {
 	this.theme = theme || null;
 	if (!theme || typeof theme !== "object") {
 		bar.style.background = ""; bar.style.color = "";
-		this.themeCommandRow(false, "");
+		this.themeCommandRow("", "");
 		this.applyThemeColors(null);
 		return;
 	}
@@ -1130,10 +1130,10 @@ MainAssistant.prototype.applyTheme = function (theme) {
 	bar.style.backgroundSize = bg.size;
 	bar.style.color = text;
 	// The command row is this shell's second bar (cavekit-persona-formats.md R3): the theme's toolbar
-	// colour fills its circles when it names one, else the accent; its glyphs follow the theme's icon
-	// colour, else the toolbar text colour, else the text colour.
+	// colour fills its circles when it names one, else the accent; its seven icons are tinted to the
+	// theme's icon colour, else the toolbar text colour, else the text colour (cavekit-mojo-toolbar-icons.md R2).
 	var cols = (theme.colors && typeof theme.colors === "object") ? theme.colors : {};
-	this.themeCommandRow(this.isDarkColor(color(cols.icons) || color(cols.toolbar_text) || text), color(cols.toolbar) || accent);
+	this.themeCommandRow(color(cols.icons) || color(cols.toolbar_text) || text, color(cols.toolbar) || accent);
 	this.applyThemeColors(theme);
 };
 
@@ -1235,24 +1235,28 @@ MainAssistant.prototype.isDarkColor = function (c) {
 	return !!m && (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) < 128;
 };
 
-//* The command row's glyphs: the framework's sprites (back, forward, refresh, stop, new) and
-//* this shell's own (home, history, share, find), each a background-image sprite on the button.
-//* With a dark theme text colour they switch to the ink set in images/dark/ (same file names;
-//* the framework's five drawn from isis-browser's Apache-2.0 art), as Firefox 52 / Pale Moon /
-//* Basilisk switch icon sets on the theme's text colour. The sprite position the framework
-//* slides for the pressed state is left alone. The framework redraws the row when its model
-//* changes, so updateCommandMenu re-applies.
-MainAssistant.prototype.themeCommandRow = function (ink, accent) {
+//* The command row under a Persona: its circles take ACCENT, its seven icons TINT (the theme's
+//* icon colour, else its toolbar text colour, else its text colour; "" for none). The icons are
+//* the framework's back, forward and new card and this shell's home, bookmark, share and find, all
+//* in the framework's embossed grey; a tint colours all seven as one set, their shading kept
+//* (app/models/jihad-icon-tint.js, cavekit-mojo-toolbar-icons.md R2, R3), but only where the tint
+//* stands out from the circle under it (ACCENT, else the framework's own dark circle): a dark text
+//* colour with no accent leaves the bar grey, as the ink set's guard did (Codex r13). The light and
+//* dark copy sets this chose between are retired.
+//* The sprite position the framework slides for the pressed state is left alone. The framework
+//* redraws the row when its model changes; the tint, like the circles, is stylesheet and survives it.
+MainAssistant.prototype.themeCommandRow = function (tint, accent) {
 	// All of it is STYLESHEET, keyed off classes on <body> plus one generated colour rule: the
 	// menu widget rebuilds the row's buttons whenever its model changes (every load start and
 	// stop), and theming set on the buttons themselves was wiped by each rebuild and put back a
 	// tick later — the circles flashed at every load (owner 2026-10-07). Rules apply to the
 	// rebuilt buttons as they appear. See "theme on the command row" in jihad-browser.css.
-	// Without an accent colour the row keeps the framework's own dark circles, so it keeps their
-	// light glyphs too: ink glyphs on those circles would not read (Codex r13 asked for ink there).
-	var doc = this.controller.document, body = doc.body;
+	// Without an accent colour the row keeps the framework's own dark circles. jihad-themed-ink
+	// now darkens only the circles' inner ring, for a dark tint.
+	var doc = this.controller.document, body = doc.body, ink = this.isDarkColor(tint);
 	body.className = body.className.replace(/\s*jihad-themed(-ink)?/g, "") +
 		(accent ? " jihad-themed" + (ink ? " jihad-themed-ink" : "") : "");
+	JihadIconTint.apply(doc, this.controller.window, tint, accent);
 	var css = doc.getElementById("jihad-theme-css");
 	if (!css) {
 		css = doc.createElement("style");

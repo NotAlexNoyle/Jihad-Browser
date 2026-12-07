@@ -63,3 +63,28 @@ shells alike** (kept frames `m6/kept/<shell>-links-r5-<kind>_-screen.jpg`):
 **Failures, all the test's:** each script's check of the account's record wanted an id starting with a letter or digit
 (db8's start `++`): fixed. In Mochi (1) and Mojo (3) the Email app's Inbox stayed in front after card-back: with an
 account the app stays resident and its main window came up; card-back then could not reach the browser card. Open.
+
+## m7-m17: the rest of the ways in, the protective criteria, the menus (5:27 AM to now)
+
+- **m7** (5:27 AM): the five links-way scripts m5 failed on the test's own faults, run again with card-back's fix:
+  all pass (Enyo redirect-typed, script, tap-phone; Mochi script, tap-phone). **The eleven links-way scripts: 33 of
+  33 in the three shells.**
+- **m8** (6:20 AM), the four links-guard scripts: sandbox passes in the three shells, long in Enyo and Mojo; rate
+  missed the refresh loop's drop line (the page's 2.2 s bound: the device's loads came past it and launched
+  nothing); view showed the real fault: after a redirect's handoff the page stood at the top.
+- **m9** (7:16 AM), view and rate with the daemon's whole log: the restore ran but took the card's answer to the reset
+  (its scroll to 0,0) for the person's move ("moved since"). Fixed (b60c853b): only a scroll away from the top after
+  the load's start counts, logged once.
+- **m10** (7:41 AM, the fix deployed): the restores made ("view put back as it stood"), the card's scroll back at 1200
+  and 1500 after a drag, a Flash movie's picture identical after the handoff; rate passes in Enyo. Left: the pinch
+  centred off its link (fixed), exact picture hashes after the restore (made near: the compositor redraws).
+- **m11-m13**: rate passes in the three shells (m12; the refresh loop's drop line no longer waited for: its timing is
+  the device's load); view's tap after the drag reached its click past the tap's 4 s (m14 captured it: the click came
+  and the link was followed).
+- **m15** (9:56 AM, the tap waiting 8 s and saying its delay): view passes in Mochi and Mojo, the clicks 0.7 to 1.9 s
+  after the tap (once 6.1 s); in Enyo the first restore was not made, once.
+- **m16** (10:41 AM, Enyo with the whole log): every restore made; one exact picture check on the movie page (made
+  near). **The four protective criteria met in the three shells** (rate m12, sandbox m8, view m15/m16, long m8/m10).
+- R6 read on the device: CE 3.1.0's Messaging logs the launch it was handed (`window reactivated: {"target":"sms:...
+  ?body=..."}`) and reads compose, message, messageText, never a target; Phone's Utils.js reads a `tel:` target.
+- **m17** (queued): links-menu-open, -long, -events, -image and links-way-tap-phone (the app watcher's new readings).

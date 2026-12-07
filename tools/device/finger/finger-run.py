@@ -21,12 +21,18 @@
 #   launch URL                          a page through the inject channel, its load done and a frame painted
 #   card-open URL [SECS]                a new card of the shell on URL (after card-close), its load done and a frame painted
 #   card-second URL [SECS]              a second card of the shell beside the one there (the inject channel then speaks to it)
+#   card-away APP | card-back           another app asked to the front, the card behind it | that app closed (waited off the
+#                                       running list), the card tapped in the card view only if it has not come back by itself
 #   card-view | card-pick X Y           the card view (card-away's other app closed) | a tap on a card there (screen px)
 #   shell other|own                     the verbs turned to the other shell's daemon (fixture: other-shell) and back
 #   wait load|painted|zoom|settled [BOUND]      a mark with a bound (a wait that times out is a FAILED check)
 #   wait word TEXT [BOUND]              the card's own word since the last gesture: an image entry's toast, which each card
 #                                       logs as "[word] TEXT" (the system's log, this interface's card's lines only)
 #   wait quiet-word TEXT SECS           no card of the browser (any shell's) says TEXT since the last mark, for SECS from
+#   cpu-mark | cpu-say NAME             the daemon's CPU from a mark: its threads together and its main thread, in % of a core
+#                                       over the window, its resident memory and the load, said (T-697: YouTube's R2)
+#   rss-mark | expect rss-within KB     the daemon's resident memory marked; within KB of the mark later (a failure keeps its
+#                                       mappings at both and its whole log, T-699)
 #                                       now: a word a page's script must not bring (the system's log); its coming FAILS
 #   wait rect SEL [BOUND] | wait line PATTERN [BOUND] | wait still REGION [BOUND] | wait changed REGION [BOUND] |
 #   wait text SEL TEXT [BOUND]

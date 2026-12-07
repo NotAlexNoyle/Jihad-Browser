@@ -54,3 +54,13 @@ player carrying on a start 13 s ago on the same page" where it refused before. S
 youtube-no-next: nothing played after the 19 s video's end, the page paused and ended at 19 s **on its own address**
 (the probe's location); the one failed check read the address from the daemon's "load done" line, whose query T-711's
 R7 rule now hides: the script reads the page's location instead.
+
+## yt8-yt10: why YouTube picks 360p (8:20 to 9:10 AM)
+
+- yt8: YouTube keeps four localStorage keys here; its bandwidth estimate is about 600 KB/s (4.9 Mbit/s): plenty for
+  480p, and no performance cap is stored.
+- yt9: the inline player is offered `medium tiny auto` only (360p at most) and picks medium: its video box is 768x432
+  at a pixel ratio of 1, and YouTube offers no level taller than the player's box. Not the device judged slow.
+- yt10: in full screen (from a probe, the trusted-request pref off for the run) the player is the full-screen element but
+  in portrait its box stays 768x432: still 360p. Frames there: 2 of 1098 and 9 of 1139 dropped (0.2 %, 0.8 %).
+- yt11 turns the device to landscape (a 1024-wide screen: a 1024x576 box) in full screen, with a 3:33 video.

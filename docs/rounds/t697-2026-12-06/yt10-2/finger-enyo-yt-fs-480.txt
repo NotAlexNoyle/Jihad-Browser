@@ -1,0 +1,27 @@
+CLOCK 0 s: line 13 wait
+WAIT ok 13-rect sel:video
+CLOCK 1 s: line 14 dismiss
+  a tap to dismiss at 384,346
+CLOCK 1 s: line 15 wait
+WAIT ok 15-line: [jihad-omx] create: 640x360 (shown 640x360), BT.709, limited range; swap-chroma 0, flush mode 1, split-headers 1
+CLOCK 8 s: line 16 wait
+CHECK ok 16-quiet: no line FATAL SIGNAL for 25 s
+CLOCK 32 s: line 17 probe
+  probe fs: asked
+CLOCK 34 s: line 18 wait
+CHECK ok 18-quiet: no line FATAL SIGNAL for 20 s
+CLOCK 55 s: line 19 probe
+  probe levels: fs=movie_player levels=medium tiny auto now=medium video=640x360 box 768x432
+CLOCK 58 s: line 20 probe
+  probe frames0: t=37.2 total=1139 dropped=9 paused=false size=640x360
+CLOCK 59 s: line 21 wait
+CHECK ok 21-quiet: no line FATAL SIGNAL for 60 s
+CLOCK 119 s: line 22 probe
+  probe frames60: t=0.0 total=0 dropped=0 paused=true size=0x0
+CLOCK 120 s: line 23 shoot
+  frame kept: /media/internal/.jihad-finger/yt-fs_.last.raw
+CLOCK 120 s: line 24 expect
+CHECK FAIL 24-probe-has: the probe's answer [t=0.0 total=0 dropped=0 paused=true size=0x0] lacks [paused=false]
+  frame kept: /media/internal/.jihad-finger/24-probe-has_.last.raw
+CHECKS 4 FAILS 1
+novacom: unexpected EOF from server

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 NotAlexNoyle. Apache-2.0.
+     The Email app's new message from a page's mailto: link (cavekit-email-phone-links.md R5, R7; T-714; the scripts
+     tools/device/finger/suite/links-r5-*.test, each keeping the screen of the new message the link opened). Every
+     control at a fixed place of the document (CSS px, the page not scaled: width=device-width), every centre between
+     document y 90 and 730 (the finger's bring never scrolls the card). Only made-up addresses (example.com/.org/.net);
+     every address, subject and body holds "zandavel", the word the log checks look for, as jihad-links-ways.html's do.
+     Nothing changes on the page after "ready" below document y 56 (the scripts compare the page's picture, screen y 140
+     to 930, before the tap and after the Email app was closed): no hover, focus or active style, no caret.
+       #state   430,8              "ready" once the long link's address is written
+       #calib   430,56   300x40    a plain block for the calibration tap (no link)
+     Two columns of 180x60 links:
+       #full     20,60    every field. To: ann.zandavel@example.com and bert.zandavel@example.org in the address part,
+                          cid.zandavel@example.net in a `to` field; Cc dee.zandavel@example.com; Bcc
+                          eve.zandavel@example.org; the subject in a field named `Subject` (mixed case), escaped UTF-8 and
+                          two raw '+': "zandavel café €12 😀 C++"; the body, its lines ended by CR LF (escaped):
+                            zandavel full body: line one
+                            line two, after a CR LF
+                                four leading spaces
+                            a tab:<TAB>after the tab
+                            five spaces:     between
+                            <b>not bold</b> is text
+                            &lt; as written
+                            1+1 keeps its plus
+                            café € 😀 last line
+                          The new message: the three in To, the Cc and the Bcc each in its row, the subject as written
+                          (its '+' kept), the body's nine lines with the four leading spaces, the tab, the run of five
+                          spaces, "<b>not bold</b>" as text (not bold) and "&lt;" as written
+       #bare     20,140   mailto: alone: an empty new message
+       #hostile  20,220   hostile.zandavel@example.com with the fields attach=/etc/passwd, from=evil.zandavel@example.net,
+                          account=1 and X-Foo=zandavel (each dropped: no attachment, the bench account as the sender), a
+                          subject with an escaped line break (%0A: "zandavel hostile line two" on one line), and the
+                          body "zandavel hostile body <img src=x onerror=alert(1)><script>document.title='pwned'</script>
+                          <style>*{color:red}</style><iframe src=about:blank></iframe> end", which shows as that text:
+                          no alert, no picture, no frame, no red, the Email card's title not "pwned"
+       #long     420,140  long.zandavel@example.com, subject "zandavel long", and a body of 12 000 characters the page's
+                          script writes into the address: 120 lines of 100 characters (the line break counted), each
+                          beginning "[NNNNN] zandavel long body, line LLL of 120", NNNNN the body's length at that line's
+                          end. The handoff cuts the body to fit 8192 bytes at a whole character (T-712): the last line
+                          the new message holds says where
+       #split    420,220  three recipients in the address part: "split,left.zandavel@example.com" (its comma escaped,
+                          %2C), kept.zandavel@example.com, and "semi;left.zandavel@example.org" (its semicolon escaped,
+                          %3B); subject "zandavel split". The Email app would divide the first and the third in two, so
+                          the handoff leaves them out: To holds kept.zandavel@example.com alone
+     The middle of the screen (x 384, where card-back taps the card view) is clear of every control. The page writes
+     nothing to its console: no line of it can reach a log. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>jihad-links-r5</title>
+<style>
+body{margin:0;background:#fff;color:#000;font:16px sans-serif}
+.t{position:absolute;width:180px;height:60px;margin:0;padding:0;border:0;display:block;background:#dfe9ff;color:#036;
+   text-decoration:none;font:16px/60px sans-serif;text-align:center;white-space:nowrap;overflow:hidden;border-radius:6px;
+   cursor:default}
+a:focus,a:hover,a:active{outline:none}
+#calib{position:absolute;left:430px;top:56px;width:300px;height:40px;line-height:40px;background:#f4f4f4;color:#333}
+</style></head>
+<body>
+<div id="state" style="position:absolute;left:430px;top:8px">-</div>
+<div id="calib">Calibration (not a link)</div>
+<a id="full" class="t" style="left:20px;top:60px" href="mailto:ann.zandavel@example.com,bert.zandavel@example.org?to=cid.zandavel@example.net&amp;cc=dee.zandavel@example.com&amp;bcc=eve.zandavel@example.org&amp;Subject=zandavel%20caf%C3%A9%20%E2%82%AC12%20%F0%9F%98%80%20C++&amp;body=zandavel%20full%20body%3A%20line%20one%0D%0Aline%20two%2C%20after%20a%20CR%20LF%0D%0A%20%20%20%20four%20leading%20spaces%0D%0Aa%20tab%3A%09after%20the%20tab%0D%0Afive%20spaces%3A%20%20%20%20%20between%0D%0A%3Cb%3Enot%20bold%3C%2Fb%3E%20is%20text%0D%0A%26lt%3B%20as%20written%0D%0A1+1%20keeps%20its%20plus%0D%0Acaf%C3%A9%20%E2%82%AC%20%F0%9F%98%80%20last%20line">Every field</a>
+<a id="bare" class="t" style="left:20px;top:140px" href="mailto:">Bare mailto:</a>
+<a id="hostile" class="t" style="left:20px;top:220px" href="mailto:hostile.zandavel@example.com?attach=/etc/passwd&amp;from=evil.zandavel@example.net&amp;account=1&amp;X-Foo=zandavel&amp;subject=zandavel%20hostile%0Aline%20two&amp;body=zandavel%20hostile%20body%20%3Cimg%20src%3Dx%20onerror%3Dalert%281%29%3E%3Cscript%3Edocument.title%3D%27pwned%27%3C%2Fscript%3E%3Cstyle%3E%2A%7Bcolor%3Ared%7D%3C%2Fstyle%3E%3Ciframe%20src%3Dabout%3Ablank%3E%3C%2Fiframe%3E%20end">Hostile fields</a>
+<a id="long" class="t" style="left:420px;top:140px" href="mailto:long.zandavel@example.com?subject=zandavel%20long">Long body</a>
+<a id="split" class="t" style="left:420px;top:220px" href="mailto:split%2Cleft.zandavel@example.com,kept.zandavel@example.com,semi%3Bleft.zandavel@example.org?subject=zandavel%20split">Split recipient</a>
+<script>
+// the long link's body: 120 lines of 100 characters (99 and a line break), 12 000 in all
+function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+var body = "";
+for (var i = 1; i <= 120; i++) {
+  var line = "[" + pad(i * 100, 5) + "] zandavel long body, line " + pad(i, 3) + " of 120";
+  while (line.length < 99) line += " .";
+  body += line.slice(0, 99) + "\n";
+}
+var ln = document.getElementById("long");
+ln.href = "mailto:long.zandavel@example.com?subject=zandavel%20long&body=" + encodeURIComponent(body);
+window.addEventListener("load", function () {
+  document.getElementById("state").textContent = body.length === 12000 ? "ready" : "body " + body.length;
+});
+</script>
+</body></html>

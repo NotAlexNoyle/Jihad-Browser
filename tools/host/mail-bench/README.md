@@ -22,7 +22,8 @@ it after them.
 | `mail-bench.sh` | `up`, `down`, `status`, `check` on the host; `account add\|remove\|status` runs the device script |
 | `dovecot.conf` | the whole IMAP configuration (mounted over the image's) |
 | `bench-check.py` | the host checks: IMAP login with the run's password (and a wrong one refused), folders, SMTP accepts a message |
-| `state/` | gitignored: `password`, `bench-users` (dovecot's salted hash), `device-account-added` |
+| `state/` | gitignored: `password`, `bench-users` (dovecot's salted hash), `device-account-added`, `fixture-made` (what the finger fixture `mail-account.sh` brought up and takes down: `bench`, `account`) |
+| `../../device/finger/suite/fixtures/mail-account.sh` | the finger suite's fixture: `up` adds the account (and the bench when down) or keeps both when already up; `down` removes only what its `up` made |
 | `../../device/mail-bench-account.sh` | device side, `ADD PASSWORD`, `REMOVE`, `STATUS` (BusyBox ash, run by `build/webos-oe/dev-sh.sh`) |
 
 ## A round

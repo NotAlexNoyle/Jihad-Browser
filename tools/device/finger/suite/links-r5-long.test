@@ -1,0 +1,85 @@
+# R5 (cavekit-email-phone-links.md: "a link with a very long body opens the message with the body whole or cut at a
+# bound written in the kit when built; the browser and its daemon stay up. The bound (T-712): the address handed to the
+# app is at most 8192 bytes ...; the body is cut to fit at a whole character"), by touch in each interface on
+# render/goanna/test/jihad-links-r5.html: #long, a body of 12 000 characters the page's script writes into the address
+# (21 422 bytes escaped): 120 lines, each beginning "[NNNNN] zandavel long body, line LLL of 120", NNNNN the body's
+# length at that line's end. The daemon hands it off cut to 8192 bytes (no "too long to hand off": the recipient and
+# the subject fit), in its line 045 (JihadLinkParts.h's CleanPersonalLink run on the host on the page's address,
+# 2026-12-07). The instrument is the kept screen r5-long (R7: read outside the browser's logs): the new message with
+# To, the subject and the body's first lines; the cut itself is at the body's end, below the screen (seeing it takes a
+# scroll inside the Email app, which no script makes: the last line there names its own length). After it the page
+# answers as before (its picture, address and title): the browser and its daemon stayed up.
+# The Email app writes a new message only when the device has a mail account: the fixture mail-account adds the mail
+# bench's throwaway one (tools/host/mail-bench; the fixture's line in the report says added, kept or refused), and the
+# first check is the device's record of it. It comes before app-watch, so that the watcher closes an Email app that the
+# account's creation may have started: the tap's Email app then starts cold, reads the account, and is the one opening
+# counted. The new message is given 6 s (a cold Email app; the daemon's log holds no failed load and no new card
+# meanwhile), then the screen's middle under the subject row (where the compose puts the caret for a mailto:) and
+# above the keyboard that focus raises must hold still, then the screen is kept. The Email app is closed as
+# links-way-tap-phone closes its apps (card-away APP, card-back: the application manager's close by its process
+# number, the card tapped in the card view) with nothing tapped inside it: its compose saves a draft only after a
+# person's edit (Compose.js: draftIsDirty is set by oninput alone), so none is expected; the watcher's readings after
+# the close are waited for (reads.owed gone) and the app is seen shut.
+# At the end: no new draft in the Email app or Messaging and (Enyo, Mochi) no history entry of a mailto: address (no
+# new-* file), the page's picture, address and title as before, and the run's daemon log (emptied at the script's
+# start) holds no failed load, no new card asked for, no load of a mailto: address or of a search, no handoff refused
+# or too long, none of the page's words ("zandavel": every address, subject and body of the page holds it) and no
+# example.com, .org or .net; the system's log holds "zandavel" in no line of the browser's own cards (the Email app's
+# own lines are the system's).
+id: links-r5-long
+section: Email and phone links
+item: A tap on a mailto: link with a 12 000-character body opens a new message, its body cut at the 8192-byte bound (the kept screen); the browser and its daemon stay up, the page as before, no draft, no address in a log
+shells: enyo mochi mojo
+page: http://192.168.1.245:8077/jihad-links-r5.html
+kit: cavekit-email-phone-links.md R5
+fixture: mail-account app-watch
+wait text state "ready" 20
+expect file /media/internal/.jihad-mail-bench-account '^[A-Za-z0-9]'
+calibrate calib
+expect zoom 1.0 0.05
+wait still 0,140,756,930 4
+sample page 0,140,756,930
+tap long
+wait line 'url handed off: mailto to com.palm.app.email' 15
+expect no-file /tmp/jihad-fl-apps/com.palm.app.email.shut 20
+expect file /tmp/jihad-fl-apps/com.palm.app.email.opened '^opened 1$'
+wait quiet 'loaderr failed=1\|createPage -> card' 6
+wait still 0,460,740,740 10
+shoot-screen r5-long
+card-away com.palm.app.email
+card-back
+expect no-file /tmp/jihad-fl-apps/reads.owed 30
+expect file /tmp/jihad-fl-apps/com.palm.app.email.shut shut
+wait text state "ready" 10
+wait still 0,140,756,930 5
+expect region-equal 0,140,756,930 page
+expect file /tmp/jihad-fl-apps/reads.state 'email drafts read ok'
+expect file /tmp/jihad-fl-apps/reads.state 'message drafts read ok'
+enyo: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+mochi: expect file /tmp/jihad-fl-apps/reads.state 'history read ok'
+expect no-file '/tmp/jihad-fl-apps/new-*'
+expect url jihad-links-r5.html
+inject title
+wait line 'inject title=\[jihad-links-r5\]' 5
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'loaderr failed=1'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'loaderr failed=1'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'loaderr failed=1'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'createPage -> card'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'createPage -> card'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'createPage -> card'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'uri=\(mailto\|tel\|sms\):'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'openUrl https\|load done uri=https'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'openUrl https\|load done uri=https'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'openUrl https\|load done uri=https'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window\|too long to hand off'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window\|too long to hand off'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'not handed off\|no window to ask for\|no page has the window\|too long to hand off'
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log zandavel
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log zandavel
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log zandavel
+enyo: expect file-lacks /var/palm/jihad/enyo/daemon-gpu.log 'example\.\(com\|org\|net\)'
+mochi: expect file-lacks /var/palm/jihad/mochi/daemon-gpu.log 'example\.\(com\|org\|net\)'
+mojo: expect file-lacks /var/palm/jihad/mojo/daemon-gpu.log 'example\.\(com\|org\|net\)'
+expect file-lacks /var/log/messages 'jihad-browser[a-z-]*: .*zandavel'

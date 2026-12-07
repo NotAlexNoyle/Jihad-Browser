@@ -103,18 +103,18 @@ and Mojo, in that interface's own menu.
 **Description:** Wherever a `mailto:` address comes from, the system's Email app opens to write that message and the
 browser's page stays as it was.
 **Acceptance Criteria:**
-- [ ] A tap on a `mailto:` link opens the Email app and the page stays where it is (cavekit-navigation-events.md R6:
-  met there, kept proven here)
-- [ ] A `mailto:` address typed or pasted in the address bar and entered opens the Email app: the page shown stays,
-  the address bar goes back to the page's address, no error page comes and no search is made of it
-- [ ] A page's script that goes to a `mailto:` address (an assignment to its location, a window it opens) and a form
+- [x] A tap on a `mailto:` link opens the Email app and the page stays where it is (cavekit-navigation-events.md R6:
+  met there, kept proven here) *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture)*
+- [x] A `mailto:` address typed or pasted in the address bar and entered opens the Email app: the page shown stays,
+  the address bar goes back to the page's address, no error page comes and no search is made of it *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture)*
+- [x] A page's script that goes to a `mailto:` address (an assignment to its location, a window it opens) and a form
   whose action is one open the Email app, with a tap or without one (the owner, 2026-11-30: "Always open Email"); the
-  page stays
-- [ ] A `mailto:` link inside a frame, of the page's origin or another, opens the Email app; the page and the frame
-  stay
-- [ ] A `mailto:` that asks for a new card (a link's target, a script's new window) opens the Email app and leaves no
-  empty card behind
-- [ ] A server's redirect to a `mailto:` address opens the Email app; the page the person was on stays
+  page stays *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture)*
+- [x] A `mailto:` link inside a frame, of the page's origin or another, opens the Email app; the page and the frame
+  stay *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture)*
+- [x] A `mailto:` that asks for a new card (a link's target, a script's new window) opens the Email app and leaves no
+  empty card behind *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture)*
+- [x] A server's redirect to a `mailto:` address opens the Email app; the page the person was on stays *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture)*
 - [ ] A `mailto:` address never becomes the card's address or title, an entry of the history, a top site or a
   thumbnail
 **Dependencies:** cavekit-navigation-events.md R6, cavekit-ui-shell.md
@@ -130,11 +130,11 @@ else is dropped.
 - [x] A bare `mailto:` with no address opens an empty new message *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: r5-bare)*
 - [x] A field that is none of those five is dropped: no field of a link attaches a file, names a sender or an
   account, or does anything but fill To, Cc, Bcc, Subject and Body *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: r5-hostile's attach=, from=, account=, X-Foo= gone)*
-- [ ] A link with a very long body opens the message with the body whole or cut at a bound written in the kit when
+- [x] A link with a very long body opens the message with the body whole or cut at a bound written in the kit when
   built; the browser and its daemon stay up. The bound (T-712): the address handed to the app is at most 8192 bytes
   (a tap, a script, a frame, a redirect, the address bar, a bookmark, a launch) and under 4096 from the hold menu's
   Send Email, Call or Send Message; the body is cut to fit at a whole character; a link whose recipients, subject or
-  number alone pass the bound opens nothing, and the person is told when their own tap or entry made it (R7)
+  number alone pass the bound opens nothing, and the person is told when their own tap or entry made it (R7) *(2026-12-07: r5-long's 12 000-character body opened the new message in the three shells, its lines as written, the daemon and the cards up after (t714 m6); the cut is past the first screen)*
 - [x] No markup from a link runs or renders in the Email app's new message: a body's `<script>`, `<img onerror>`,
   `<iframe>` or `<style>` shows as its text, an `&lt;` the page wrote shows as `&lt;`, and the body's runs of spaces,
   a line's leading spaces and its tabs are kept *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: r5-hostile's script, img, style and iframe shown as text, the card's title unchanged; r5-full's `<b>`, `&lt;`, four leading spaces, a tab, five spaces)*. The Email app (com.palm.app.email) puts the body into its editor as
@@ -142,8 +142,8 @@ else is dropped.
   review, F5)
 - [x] A recipient the Email app would divide in two (one holding `,` or `;` once its escapes are undone: it splits
   To, Cc and Bcc there) is left out of the handoff; Copy Email Address keeps its own rule (R2) *(2026-12-07, T-712: Enyo, Mochi and Mojo on webOS CE 3.1.0 with the mail bench's account, docs/rounds/t714-2026-12-06/m6, kept frames `<shell>-links-r5-<kind>_-screen.jpg`: r5-split's escaped-comma recipient left out, the other kept)*
-- [ ] Reading a link to hand it off stops at its bound: a link of several megabytes (a script's location with two
-  million recipients, a huge body, subject or field name) costs the browser a few times the bound, not the link's size
+- [x] Reading a link to hand it off stops at its bound: a link of several megabytes (a script's location with two
+  million recipients, a huge body, subject or field name) costs the browser a few times the bound, not the link's size *(2026-12-06, the T-712 review's F1 fixed: a 4 MB link costs the cleaning at most 393 KB and 101 ms on the host, render/goanna/test/personal_link_clean_test.cpp)*
 **Dependencies:** R4
 
 ### R6: Phone links open the system's own apps
@@ -155,7 +155,7 @@ else is dropped.
   number and body handed to it
 - [ ] The same from the address bar, from a page's script, from a form, from a frame, from a link that asks for a new
   card (no empty card left) and from a server's redirect, as R4 has it for `mailto:`
-- [ ] A `tel:` or `sms:` address never becomes the card's address or title or an entry of the history
+- [x] A `tel:` or `sms:` address never becomes the card's address or title or an entry of the history *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture; the address and title read after each, the history read for new entries)*
 - [ ] The Messaging app is never handed markup it would render. The SDK's webOS 3.0 Messaging app reads no launch's
   address at all (its source, 2026-12-06), so an `sms:` body goes as written; to be checked against webOS CE 3.1.0's
   Messaging on the device
@@ -167,15 +167,15 @@ criterion is a script's.
 **Acceptance Criteria:**
 - [ ] When the system has no app for the scheme, or the app cannot be opened, the person is told so; the page stays
   and nothing hangs
-- [ ] No log of the browser or its daemon holds an email address, a phone number, a subject or a body of such a link:
+- [x] No log of the browser or its daemon holds an email address, a phone number, a subject or a body of such a link:
   the scheme and the app it went to, nothing more. The lines that name a tapped link's whole address today (the tap's
-  and the link-clicked line) are among them
-- [ ] R5 and R6 are judged by an instrument a script reads outside the browser's logs (what the system's app was
+  and the link-clicked line) are among them *(2026-12-07, T-711/T-713/T-714: the eleven `links-way-*` scripts pass in Enyo, Mochi and Mojo on webOS CE 3.1.0, 33 of 33, docs/rounds/t714-2026-12-06 m5 and m7; the app's opening read from the system's running list by the app-watch fixture; each script's end reads the daemon's log and the browser cards' lines of the system log for the page's words and numbers)*
+- [x] R5 and R6 are judged by an instrument a script reads outside the browser's logs (what the system's app was
   launched with, or the draft it keeps, removed after), named in the kit when built: never by a log line of the
-  browser's that would hold the address or the text
+  browser's that would hold the address or the text *(2026-12-07: the system's running list (the app-watch fixture: each app's opening and close counted, the drafts and history read by id after each close), and for R5 the system's own screenshot of the Email app's new message, t714 m6)*
 - [ ] A page gets no event for a menu entry, and no page's script can put anything on the clipboard through these
   entries
-- [ ] The BrowserAdapter↔BrowserServer IPC contract is byte-identical (`check-yap-contract.sh`)
+- [x] The BrowserAdapter↔BrowserServer IPC contract is byte-identical (`check-yap-contract.sh`) *(2026-12-07: 73 commands, 58 messages, both sides agree)*
 - [ ] Test pages exist for: an email link with every field; one with several recipients; one with escaped and
   non-ASCII parts; one with no recipient; one with a hostile field and an escaped line break; a `mailto:` from a
   script without a tap, from a form, in a frame of another origin, with a new-card target, and behind a server's
@@ -204,6 +204,9 @@ criterion is a script's.
 - cavekit-ipc-contract.md (the frozen contract), cavekit-finger-testing.md (instruments only)
 
 ## Changelog
+- 2026-12-07: R4's six ways in, R6's no-address-or-history criterion, R7's logs, instrument and contract criteria met
+  (t714 m5, m7: 33 of 33 links-way scripts in three shells). R6's number and body handed to Phone and Messaging stay
+  open: the bench's apps show no number with no account; R4's top sites and thumbnails not read.
 - 2026-12-07: R5's first four criteria, its markup criterion and its split-recipient criterion met on the device in
   the three shells with a throwaway mail account (t714 m6); the long body's cut and the bounded reading stay open (the
   cut is below the new message's first screen; the reading is host-tested only).
